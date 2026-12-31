@@ -83,4 +83,14 @@ describe.skipIf(!tools)("with a canvas", () => {
     const image = await loadImage(sheet.picture!.image);
     expect(image.width / image.height).toBeCloseTo(1.5, 2);
   });
+
+  it("looks at the picture of a plan in a brochure, but not at one beside a plan of lines", async () => {
+    const objects = [{ entries: "/Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /ASCIIHexDecode", content: "FF00FF80>" }];
+    const source = async (lines: number) => {
+      const content = `q 150 0 0 150 20 20 cm /X0 Do Q ${Array.from({ length: lines }, (_, i) => `300 ${10 + i * 5} m 500 ${10 + i * 5} l S`).join(" ")}`;
+      const drawing = await openDrawing(fileOf(writePdf([{ size: [600, 400], content, objects }]), "brochure.pdf"));
+      return (await drawing.read(0).finally(() => drawing.close())).source;
+    };
+    expect([await source(3), await source(70)]).toEqual(["picture", "pdf"]);
+  });
 });

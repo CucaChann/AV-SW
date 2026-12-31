@@ -36,8 +36,10 @@ const POINT = 0.0254 / 72;
 const NEAR = 0.045;
 /** Dashes are at most 7 mm long on paper. */
 const LONGEST_DASH = 0.007 / POINT;
-/** Pages with fewer lines than this and a large picture are scans. */
+/** Pages with fewer lines than this in and around a large picture are scans, and so are pages with next to no lines at all and a picture of some size. */
 const FEW_LINES = 60;
+const LARGE = 0.3;
+const FAIR = 0.06;
 const SCAN_DOTS = 200;
 /** Pixels of a scan; larger sheets are read with fewer dots per inch, 127 for 36 by 24 inches. That still leaves a dozen across a wall. */
 const MOST_PIXELS = 14e6;
@@ -105,7 +107,8 @@ async function readPage(pdf: PDFDocumentProxy, number: number, name: string): Pr
   const covered = pictures.reduce((sum, box) => sum + areaOf(box), 0);
   const around = boxAround(pictures.flatMap(({ left, top, right, bottom }) => [[left, top], [right, bottom]] as Array<[number, number]>));
   const inPictures = ink.lines.filter(({ a }) => a[0] > around.left && a[0] < around.right && a[1] > around.top && a[1] < around.bottom).length + ink.arcs.length;
-  if (covered > 0.3 * areaOf(bounds) && inPictures < FEW_LINES) {
+  const share = covered / areaOf(bounds);
+  if ((share > LARGE && inPictures < FEW_LINES) || (share > FAIR && ink.lines.length + ink.arcs.length + ink.fills.length < FEW_LINES)) {
     const scan = await readScan(page, name, texts);
     if (scan) return scan;
   }
