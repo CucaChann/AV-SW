@@ -24,6 +24,8 @@ import { iesProblem, keepPicture, pickTextFiles, readRoom, readTextFiles, type T
 import { FurnishPanel } from "./FurnishPanel";
 import { Inspector } from "./Inspector";
 import { RoomKeeper } from "./keeper";
+import { PlanImport } from "./plan/PlanImport";
+import type { FinishedPlan } from "./plan/PlanEditor";
 import { ProductPanel } from "./ProductPanel";
 import { brandsOf, productLines, type ProductLine } from "./productView";
 import { RoomPanel } from "./RoomPanel";
@@ -61,6 +63,8 @@ export function StudioApp({ base, initial, onChange, onHome }: StudioAppProps) {
   const [choosing, setChoosing] = useState(!initial);
   /** Opens once the person has decided about the room that is open now. */
   const [waiting, setWaiting] = useState<Opening | null>(null);
+  /** A floor plan is being made, from a drawing or on an empty sheet. */
+  const [planning, setPlanning] = useState<{ file: File | null } | null>(null);
   const makers = useMemo(() => {
     const real = lines.filter((line) => line.families[0].review !== "generic");
     return { products: real.length, brands: brandsOf(real).length };
@@ -83,12 +87,15 @@ export function StudioApp({ base, initial, onChange, onHome }: StudioAppProps) {
       return `${file.name}: ${error instanceof StudioFileError ? error.message : "this file can't be opened"}`;
     }
   };
+  /** The corrected plan arrives here; what is built from it comes next. */
+  const build = (_floor: FinishedPlan) => setPlanning(null);
   return (
     <div className="studio">
       {keeper ? <Workspace base={base} keeper={keeper} catalog={catalog} lines={lines} poster={poster} hidden={choosing} onRooms={() => setChoosing(true)} onOpenFile={openFile} onChange={onChange} /> : null}
       {choosing ? (
-        <StartScreen base={base} catalog={catalog} {...makers} onOpen={(room, picture) => open({ room, picture })} onOpenFile={openFile} onCancel={keeper ? () => setChoosing(false) : undefined} onHome={onHome} />
+        <StartScreen base={base} catalog={catalog} {...makers} onOpen={(room, picture) => open({ room, picture })} onOpenFile={openFile} onPlan={(file) => setPlanning({ file })} onCancel={keeper ? () => setChoosing(false) : undefined} onHome={onHome} />
       ) : null}
+      {planning ? <PlanImport file={planning.file} units={keeper?.store.document.view.units} onDone={build} onCancel={() => setPlanning(null)} /> : null}
       {keeper && waiting ? <UnsavedDialog keeper={keeper} onOpen={() => show(waiting)} onClose={() => setWaiting(null)} /> : null}
     </div>
   );
