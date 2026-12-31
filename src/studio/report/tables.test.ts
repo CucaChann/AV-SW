@@ -132,7 +132,7 @@ describe("linear light table", () => {
     expect(linear.footnotes).toEqual([
       "Ft is the length of the LED, not of the channel. Every cut is rounded up to the next whole foot.",
       "Items 1 to 3: the product library names no length type. If the maker sells both Optimal and Exact lengths, choose one on the order.",
-      "Items 1 to 3: the part # is the one listed for the option. " +
+      "Items 1 to 3: the part # is the one listed for the option, and the full one can be longer. " +
         "Check its color temperature, finish, mounting, length, location rating (dry, damp or wet) and wire feed before ordering.",
       "Location ratings the makers list (items 1 to 3: dry, wet and submersible). Check what the place needs: a rating can take its own version, lens or trim.",
       "Items 1 to 3: nobody has compared these numbers with the manufacturer's documents yet.",
@@ -295,7 +295,7 @@ describe("what an order needs besides the numbers", () => {
     expect(about(linear, /part #/)).toEqual([
       "Item 2: the product library has no part #. Get it from the maker.",
       "Item 1: the package only names the output. Get the full part # from the maker.",
-      "Item 3: the part # is the one listed for the option. " +
+      "Item 3: the part # is the one listed for the option, and the full one can be longer. " +
         "Check its color temperature, finish, mounting, length, location rating (dry, damp or wet) and wire feed before ordering.",
     ]);
     for (const table of [fixtures, linear]) {

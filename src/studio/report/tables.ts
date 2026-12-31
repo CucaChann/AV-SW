@@ -118,9 +118,9 @@ const DATA_UNCHECKED = `Product data: ${UNCHECKED}.`;
 const CODE_FIXED =
   "the order code is the one listed for the option, sometimes only for the LED module. Beam, trim, housing and driver can need codes of their own. " +
   "Check the color temperature, finish, location rating (dry, damp or wet) and driver or dimming type before ordering";
-/** A linear part # also names the clip or channel and the rating it was tested with, which nobody chooses here. */
+/** A linear part # also names the clip or channel and the rating it was tested with, which nobody chooses here, and can stop before the wiring and the length. */
 const PART_FIXED =
-  "the part # is the one listed for the option. " +
+  "the part # is the one listed for the option, and the full one can be longer. " +
   "Check its color temperature, finish, mounting, length, location rating (dry, damp or wet) and wire feed before ordering";
 const LENGTH_OPEN = "no length from the product library, so the actual run length is left open";
 const PIECES_OPEN = "the length of each piece isn't known, so the feet can't be rounded up yet";
