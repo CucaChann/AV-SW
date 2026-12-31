@@ -74,6 +74,8 @@ export type EngineOptions = {
 export type EngineStatus = SolverStatus & {
   /** Furniture files still on their way. */
   loading: number;
+  /** Furniture whose file is missing or damaged. */
+  missing: string[];
   /** The first lit picture is on screen. */
   ready: boolean;
 };
@@ -219,7 +221,7 @@ export class StudioEngine {
   }
 
   private report() {
-    this.onStatus({ ...this.status, loading: this.loading, ready: this.ready });
+    this.onStatus({ ...this.status, loading: this.loading, missing: [...this.furniture.failed], ready: this.ready });
   }
 
   private lost = (event: Event) => {
@@ -310,7 +312,7 @@ export class StudioEngine {
     for (const placement of geometry.models) {
       const model = this.furniture.peek(placement.modelId);
       if (!model) {
-        this.fetchModel(placement.modelId);
+        if (!this.furniture.failed.has(placement.modelId)) this.fetchModel(placement.modelId);
         continue;
       }
       model.parts.forEach((part, index) => {
@@ -353,13 +355,15 @@ export class StudioEngine {
     this.materials.setEnvironment(this.roomPicture?.texture ?? null);
     this.setEnvironment(this.roomPicture?.texture ?? null);
 
-    // Give furniture a moment to arrive, so the first picture has it in place.
     window.clearTimeout(this.modelTimer);
-    if (this.loading > 0 && !this.ready) {
-      this.modelTimer = window.setTimeout(() => this.solve(), 2500);
-    } else {
-      this.solve();
-    }
+    if (this.loading > 0 && !this.ready) this.waitForFurniture();
+    else this.solve();
+  }
+
+  /** Furniture gets a moment to arrive, so the first picture has it in place. */
+  private waitForFurniture() {
+    window.clearTimeout(this.modelTimer);
+    this.modelTimer = window.setTimeout(() => this.solve(), 2500);
   }
 
   private solve() {
@@ -435,6 +439,7 @@ export class StudioEngine {
       if (this.disposed) return;
       this.report();
       if (this.loading === 0) this.syncMeshes();
+      else if (!this.ready) this.waitForFurniture();
       this.invalidate();
     });
   }

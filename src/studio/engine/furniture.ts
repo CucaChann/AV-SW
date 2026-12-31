@@ -43,6 +43,8 @@ export class FurnitureLibrary {
   private loader = new GLTFLoader();
   private models = new Map<string, Promise<Model | null>>();
   private ready = new Map<string, Model>();
+  /** Files that are missing or damaged; asking again wouldn't help. */
+  readonly failed = new Set<string>();
 
   constructor(
     private readonly base: string,
@@ -64,7 +66,10 @@ export class FurnitureLibrary {
           this.ready.set(id, value);
           return value;
         },
-        () => null,
+        () => {
+          this.failed.add(id);
+          return null;
+        },
       );
       this.models.set(id, model);
     }

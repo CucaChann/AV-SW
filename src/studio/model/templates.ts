@@ -59,8 +59,8 @@ function greatRoom(catalog: Catalog) {
   d.model("sofa-boucle-modular", "Sofa, left", -1.72, 0.4, { rotation: 90 });
   d.model("sofa-boucle-modular", "Sofa, right", 1.72, 0.4, { rotation: -90 });
   d.model("coffee-table-marble-round", "Coffee table", 0, 0.4);
-  d.model("bowl-burl-wood", "Bowl", 0.22, 0.28, { elevation: 0.49, params: { scale: 2 } });
-  d.model("side-table-oak", "Side table", -1.85, -1.25);
+  d.model("bowl-burl-walnut", "Bowl", 0.22, 0.28, { elevation: 0.49, params: { scale: 1.25 } });
+  d.model("side-table-marble-round", "Side table", -1.85, -1.25);
   d.model("lounge-chair-midcentury", "Lounge chair", 3.1, -1.85, { rotation: -52 });
   d.model("plant-pachira-tree", "Tree", 3.55, 2.75);
   d.model("vase-bottle-white", "Vase", -4.02, -0.75, { elevation: 0.68 });
@@ -76,7 +76,7 @@ function greatRoom(catalog: Catalog) {
   d.linear("toe", "Low glow", { keys: ["toe", "hearth"] });
   d.linear("flame", "Fire", { owner: "fireplace", keys: ["burner"] });
   d.linear("grazer", "Accents", { kinds: ["drapery"] }, { lumens: 220, watts: 3.2 });
-  d.lamp("table-lamp", "Lamps", -1.85, 0.55, -1.25);
+  d.lamp("table-lamp", "Lamps", -1.85, 0.54, -1.25);
   d.lamp("floor-lamp", "Lamps", 3.75, 0, -1.05);
 
   d.scene("Evening", { Cove: 0.4, Downlights: 0.18, Accents: 0.75, Shelves: 0.6, "Low glow": 0.7, Lamps: 0.7, Fire: 1 });
@@ -96,14 +96,14 @@ function kitchen(catalog: Catalog) {
   d.zone("Downlights").zone("Pendants").zone("Under cabinets").zone("Above cabinets").zone("Toe-kicks").zone("Dining").zone("Art");
   d.onWall("kitchen", "Kitchen wall", "north", -1.35, { id: "kitchen", params: { width: 5.4, uppers: 1, upperHeight: 1.02 }, finishes: { cabinet: "oak-veneer", counter: "marble-white", splash: "marble-white", metal: "metal-brass" } });
   d.onFloor("island", "Island", -1.35, -0.35, { id: "island", rotation: 180, params: { width: 3.1, depth: 1.15 }, finishes: { cabinet: "walnut-veneer", counter: "marble-white" } });
-  for (const x of [-2.25, -1.35, -0.45]) d.model("bar-stool-brass", "Bar stool", x, 0.42, { rotation: 180 });
+  for (const x of [-2.25, -1.35, -0.45]) d.model("bar-stool-barrel", "Bar stool", x, 0.46, { rotation: 180 });
   d.onWall("window", "Window", "east", 0, { elevation: 0.1, params: { width: 3.4, height: 2.5, columns: 3 } });
   d.onWall("drapery", "Drapery, left", "east", -2.05, { params: { width: 0.75, height: 4 } });
   d.onWall("drapery", "Drapery, right", "east", 2.05, { params: { width: 0.75, height: 4 } });
   d.model("dining-table-marble-round", "Dining table", 2.75, 0.35);
   for (const angle of [40, 130, 220, 310]) {
     const a = (angle * Math.PI) / 180;
-    d.model("dining-chair-tufted", "Dining chair", 2.75 + Math.sin(a) * 0.92, 0.35 + Math.cos(a) * 0.92, { rotation: angle + 180 });
+    d.model("dining-chair-barrel", "Dining chair", 2.75 + Math.sin(a) * 0.92, 0.35 + Math.cos(a) * 0.92, { rotation: angle + 180 });
   }
   d.model("vase-bottle-white", "Vase", 2.75, 0.35, { elevation: 0.74 });
   d.onWall("art", "Art", "north", 3, { elevation: 0.95, params: { width: 1.5, height: 1.5 }, finishes: { art: "art-field", frame: "metal-black" } });
@@ -188,7 +188,7 @@ function bedroom(catalog: Catalog) {
   d.onWall("drapery", "Drapery, left", "east", -1.72, { params: { width: 0.85, height: 4 } });
   d.onWall("drapery", "Drapery, right", "east", 1.92, { params: { width: 0.85, height: 4 } });
   d.model("armchair-oak-leather", "Armchair", 2.15, 1.35, { rotation: -140 });
-  d.model("side-table-oak", "Side table", 2.55, 0.45);
+  d.model("side-table-marble-round", "Side table", 2.6, 0.42);
   d.model("ottoman-leather", "Bench", 0, 0.05, { params: { scale: 1.15 } });
   d.onWall("art", "Art", "west", 0.2, { elevation: 1.05, params: { width: 1.3, height: 1.3 }, finishes: { art: "art-ink", frame: "oak-veneer" } });
   d.againstWall("sideboard-slatted-walnut", "Sideboard", "west", 0.2, 0.28);
