@@ -61,7 +61,20 @@ describe("inkOf", () => {
     for (let y = 0; y < 400; y += 1) for (let x = 0; x < 600; x += 1) if (!isSheet(x, y)) beside = Math.max(beside, at(map, x, y));
     expect(beside).toBe(0);
 
+    // A narrow strip of a table that isn't lit evenly.
+    const strip = inkOf(picture(600, 400, (x, y) => (x > 14 && x < 588 && y > 12 && y < 390 ? (isInk(x, y) ? 40 : 230) : 60 + x * 0.1)));
+    expect(at(strip, 5, 200)).toBe(0);
+    expect(at(strip, 300, 109)).toBeGreaterThan(150);
+
     const shaded = inkOf(picture(600, 400, (x, y) => (240 - x * 0.25) * (isInk(x, y) ? 0.2 : 1)));
     expect(at(shaded, 530, 109)).toBeGreaterThan(170);
+  });
+
+  it("keeps thick walls that run along the edge of the picture", () => {
+    // One room up close, and a wall that the picture cuts off.
+    const room = inkOf(picture(600, 400, (x, y) => (x < 34 || x >= 566 || y < 34 || y >= 366 ? 25 : 255)));
+    for (const [x, y] of [[15, 200], [300, 15], [585, 200], [300, 385]]) expect(at(room, x, y)).toBeGreaterThan(190);
+    const cut = inkOf(picture(600, 400, (x, y) => (x > 40 && x < 80 && y > 250 ? 25 : 255)));
+    expect(at(cut, 60, 380)).toBeGreaterThan(190);
   });
 });

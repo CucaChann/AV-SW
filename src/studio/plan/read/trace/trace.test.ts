@@ -82,6 +82,25 @@ describe("trace", () => {
     expect([door[0].from, door[0].to]).toEqual([expect.closeTo(270, 0), expect.closeTo(360, 0)]);
   });
 
+  it("keeps the two panels of a sliding door apart, two pixels aside from each other", () => {
+    const { main, back } = traced({ lines: [line(0, 1, 1.5, 1), line(1.48, 1.022, 3, 1.022), line(0, 2, 3, 2)] });
+    expect(main).toHaveLength(3);
+    for (const { a, b } of main) expect(Math.abs(back(a)[1] - back(b)[1])).toBeLessThan(0.004);
+  });
+
+  it("gives back the end of a wall beside a door", () => {
+    const { main, back } = traced({
+      lines: [line(0, 1, 1, 1), line(0, 1.12, 1, 1.12), line(1, 1.12, 1, 0.1), line(1.9, 1, 3, 1), line(1.9, 1.12, 3, 1.12), line(1.9, 1, 1.9, 1.12)],
+      arcs: [swing(1, 1, 0.9, -90, 0)],
+    });
+    // It may begin a little early, where the swing already runs the same way.
+    const ends = main.map(({ a, b }) => [back(a), back(b)].sort((p, q) => p[1] - q[1])).filter((pair) => pair.every(([x]) => Math.abs(x - 1.9) < 0.01));
+    expect(ends).toHaveLength(1);
+    expect(ends[0][0][1]).toBeLessThan(1.01);
+    expect(ends[0][0][1]).toBeGreaterThan(0.85);
+    expect(ends[0][1][1]).toBeCloseTo(1.12, 1);
+  });
+
   it("finds whole circles where they touch a line", () => {
     const { arcs, back } = traced({ lines: [line(0, 1, 4, 1)], arcs: [swing(2, 1.5, 0.5, 0, 360)] });
     expect(arcs).toHaveLength(1);

@@ -12,6 +12,8 @@ export type Arc = Circle & { from: number; to: number; pen: number; first: numbe
 
 /** How far a track may be off its line or circle: usually, and at most. */
 const NEAR = { mean: 0.5, most: 1.05, worst: 1.7 };
+/** A line with a step in it: how long at least, and how far aside, pixels. */
+const STEP = { long: 50, least: 1.3 };
 /** A track turns a corner when its direction changes by more than this within a few pixels. */
 const CORNER = (38 * Math.PI) / 180;
 const CORNER_REACH = 5;
@@ -46,10 +48,27 @@ function turns({ x, y }: Trail): number[] {
 
 const close = ({ mean, most }: { mean: number; most: number }) => most <= NEAR.most || (mean <= NEAR.mean && most <= NEAR.worst);
 
+/**
+ * Where a track that is almost a line steps aside: two panels of a sliding door
+ * are only a pixel or two apart. Both sides have to be long, and parallel.
+ */
+function stepIn(trail: Trail, from: number, to: number): number | null {
+  if (to - from < STEP.long) return null;
+  let best = { at: 0, off: STEP.least };
+  for (let share = 0.35; share < 0.66; share += 0.05) {
+    const at = Math.round(from + (to - from) * share);
+    const [one, two] = [straightThrough(trail, from, at - 4), straightThrough(trail, at + 4, to)];
+    const turned = Math.abs(cross2([one.dx, one.dy], [two.dx, two.dy]));
+    const off = Math.abs(cross2([one.dx, one.dy], [two.x - one.x, two.y - one.y]));
+    if (Math.max(one.mean, two.mean) < 0.3 && turned * (to - from) < 1 && off > best.off) best = { at, off };
+  }
+  return best.at > 0 ? best.at : null;
+}
+
 /** A line or an arc through a stretch of a track; null when it is neither. */
 function partOf(trail: Trail, from: number, to: number): Part | null {
   const line = straightThrough(trail, from, to);
-  if (close(line)) return { from, to, circle: null, line };
+  if (close(line) && (line.most < 0.6 || stepIn(trail, from, to) === null)) return { from, to, circle: null, line };
   if (to - from < 9) return null;
   const circle = circleThrough(trail, from, to);
   if (!circle || circle.radius < SMALLEST || !close(circle)) return null;
@@ -71,8 +90,9 @@ function partsOf(trail: Trail, from: number, to: number): Part[] {
     const a: Point = [trail.x[start], trail.y[start]];
     const b: Point = [trail.x[end - 1], trail.y[end - 1]];
     const d = distance(a, b) < 3 ? null : toward(a, b);
-    let [cut, off] = [(start + end) >> 1, 0];
-    for (let i = start + 2; i < end - 2; i += 1) {
+    const step = stepIn(trail, start, end);
+    let [cut, off] = [step ?? (start + end) >> 1, 0];
+    for (let i = start + 2; i < end - 2 && step === null; i += 1) {
       const p: Point = [trail.x[i], trail.y[i]];
       const gap = d ? Math.abs(cross2(d, minus(p, a))) : distance(p, a);
       if (gap > off) [cut, off] = [i, gap];

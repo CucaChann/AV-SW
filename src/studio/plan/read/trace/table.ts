@@ -1,5 +1,7 @@
 /** Finds what lies around a sheet of paper that was photographed on a table, in a grid of light levels. */
 
+import { opened } from "./mask";
+
 type Grid = { columns: number; rows: number };
 type Cell = [x: number, y: number];
 
@@ -82,6 +84,26 @@ function hasEdge(marks: Uint8Array, levels: Float32Array, grid: Grid) {
 }
 
 /**
+ * Whether what is outside can be a table and no wall that runs along the edge of
+ * the picture: it shows around most of the sheet, and is uneven, or wider than
+ * any wall somewhere.
+ */
+function isTable(marks: Uint8Array, levels: Float32Array, { columns, rows }: Grid) {
+  const outside = Uint8Array.from(marks, (mark) => (mark === OUTSIDE ? 1 : 0));
+  let [shown, all] = [0, 0];
+  for (let i = 0; i < marks.length; i += 1) {
+    const [x, y] = [i % columns, Math.floor(i / columns)];
+    if (x > 0 && x < columns - 1 && y > 0 && y < rows - 1) continue;
+    all += 1;
+    shown += outside[i];
+  }
+  if (shown < all * 0.45) return false;
+  const light = levels.filter((_, i) => outside[i]).sort();
+  const spread = light[Math.floor(light.length * 0.8)] - light[Math.floor(light.length * 0.2)];
+  return spread >= 5 || opened(outside, { width: columns, height: rows }, Math.ceil(Math.max(columns, rows) * 0.08)).some((value) => value > 0);
+}
+
+/**
  * The squares that aren't on the paper, with 1 in them; null when the paper
  * fills the picture. `filled` are the levels with walls and lines taken away.
  */
@@ -102,7 +124,7 @@ export function aroundSheet(filled: Float32Array, levels: Float32Array, grid: Gr
     if (!marks[i] && (x === 0 || x === columns - 1 || i < columns || i >= marks.length - columns)) outside += flood(marks, i, OUTSIDE, grid, () => true);
   }
   // What is left between is on the sheet: walls and dark rooms.
-  if (marks.length - outside < filledOut(marks, grid) * 0.93 || !hasEdge(marks, levels, grid)) return null;
+  if (marks.length - outside < filledOut(marks, grid) * 0.93 || !hasEdge(marks, levels, grid) || !isTable(marks, levels, grid)) return null;
   // The edge of the sheet itself goes as well.
   const reach = Math.max(1, Math.round(Math.max(columns, rows) * 0.008));
   let out = Uint8Array.from(marks, (mark) => (mark === OUTSIDE ? 1 : 0));
