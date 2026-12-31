@@ -79,7 +79,7 @@ const SHARE = 0.08;
 const LEAST_LOOKS = 0.04;
 /** Highlights of strips, glowing shades and fire are kept lower, as their lenses are (see `setLenses` in the engine). */
 const STRIP_LIMIT = 0.5;
-const SHADE_LIMIT = 0.05;
+const SHADE_LIMIT = 0.03;
 
 /** Whether light gets here from a place; `behind` when it comes through a thin surface. */
 export type Reaches = (x: number, y: number, z: number, behind: boolean) => boolean;

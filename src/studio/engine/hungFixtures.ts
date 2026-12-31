@@ -134,7 +134,7 @@ function shadeLens({ top, bottom, height, bulb }: Shade) {
     turn(b, profile, { segments: 18, glow: profile.map(() => 3 / 7) });
   });
   const cloth = { around: Math.PI * (top + bottom), tall: height };
-  return glowing(geometry, shadeMaterial(cloth), (v) => 0.5 + 0.98 * Math.exp(-(((v - 0.44) / 0.3) ** 2)));
+  return glowing(geometry, shadeMaterial(cloth), (v) => 0.36 + 1.31 * Math.exp(-(((v - 0.44) / 0.28) ** 2)));
 }
 
 /** Tape sewn around the edges of a shade. */

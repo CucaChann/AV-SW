@@ -9,11 +9,12 @@ import { seededNumbers } from "../scene/meshBuilder";
 
 type Rgb = [number, number, number];
 
-/** Shares of the flame's brightness. The light itself is orange already, so blue needs a lot of it. */
-const CORE: Rgb = [0.92, 1, 1.15];
-const EDGE: Rgb = [1.15, 0.6, 0.16];
-const FOOT: Rgb = [0.01, 0.055, 0.85];
-const LUMA: Rgb = [0.2126, 0.7152, 0.0722];
+/** Shares of the flame's brightness. The light itself is deep orange already, so yellow and blue need more green and blue of it. */
+const CORE: Rgb = [0.72, 1.2, 2.6];
+const EDGE: Rgb = [0.95, 0.84, 0.5];
+const FOOT: Rgb = [0.01, 0.06, 2.6];
+/** How much red, green and blue count for the brightness of light in the color of a fire. */
+export const LUMA: Rgb = [0.44, 0.55, 0.01];
 
 /** Corners across a tongue, from its edge to its middle and back. */
 const ACROSS = [-1, -0.68, -0.34, 0, 0.34, 0.68, 1];

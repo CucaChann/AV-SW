@@ -53,7 +53,7 @@ export function buildLine(placed: PlacedRun, group: Group): RunVisual {
 
   const lean = placed.slot ? leanOf(face, across) : 0;
   // In millwork it reaches back to the wood; elsewhere it is as deep as the product.
-  const channel = channelShape(length, size.width, lean, (placed.slot ? LENS : size.height + 0.001) - 0.0002);
+  const channel = channelShape(length, size.width, lean, (placed.slot ? LENS : size.height + 0.001) - 0.0002, placed.slot ? FOOT : 0);
   place(add(group, channel, bodyMaterial(placed.run.product.finish || "aluminum")), centre);
 
   const half = litLength / 2;
@@ -82,28 +82,31 @@ function leanOf(face: Vector3, across: Vector3) {
 }
 
 const WALL = 0.0003;
+/** Height of the narrower foot between the wood and a channel in millwork: with it the channel looks as slim as it is. */
+const FOOT = 0.005;
 /** Clips are this wide and at most this far apart. */
 const CLIP = 0.011;
 const CLIPS_EVERY = 0.75;
 
 /** Channel along x with its lens facing +y. Its back lies flat on the surface, `depth` behind the lens and leaning by `lean`. */
-function channelShape(length: number, width: number, lean: number, depth: number) {
+function channelShape(length: number, width: number, lean: number, depth: number, foot: number) {
   const normal: [number, number] = [Math.cos(lean), Math.sin(lean)];
   const half = width / 2;
   /** Four corners around the channel: along the way it faces, and across. */
-  const outline = (grow: number, front: number): Array<[number, number]> => {
+  const outline = (grow: number, front: number, above = foot): Array<[number, number]> => {
     const corners: Array<[number, number]> = [[front, -half - grow], [front, half + grow]];
-    const foot = ([a, c]: [number, number]): [number, number] => {
-      const reach = a * normal[0] + c * normal[1] + depth;
+    const back = ([a, c]: [number, number]): [number, number] => {
+      const reach = Math.max(0.001, a * normal[0] + c * normal[1] + depth - above);
       return [a - normal[0] * reach, c - normal[1] * reach];
     };
-    return [...corners, foot(corners[1]), foot(corners[0])];
+    return [...corners, back(corners[1]), back(corners[0])];
   };
   const builder = new MeshBuilder();
   // Along the light, so that outlines can be drawn across it.
   const b = builder.placed({ origin: [0, 0, 0], x: [0, 1, 0], y: [0, 0, 1], z: [1, 0, 0] });
   const back = builder.placed({ origin: [0, 0, 0], x: [0, 1, 0], y: [0, 0, -1], z: [-1, 0, 0] });
-  b.slab(outline(0, -0.0001), -length / 2, length / 2);
+  b.slab(outline(0, -0.0001), -length / 2, length / 2, { back: foot > 0 });
+  if (foot > 0) b.slab(outline(-0.0026, -0.002, 0), -length / 2 + 0.0004, length / 2 - 0.0004, { back: true });
   const cap = outline(WALL, 0.0001);
   b.slab(cap, length / 2, length / 2 + 0.0014, { bevel: 0.0003, back: true });
   back.slab(cap.map(([a, c]): [number, number] => [a, -c]).reverse(), length / 2, length / 2 + 0.0014, { bevel: 0.0003, back: true });

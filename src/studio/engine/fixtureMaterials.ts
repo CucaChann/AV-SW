@@ -44,9 +44,9 @@ export type PartName = keyof typeof PARTS;
 
 const REFLECTORS = {
   /** Black baffle: only next to the lamp does it catch some of its light. */
-  dark: { color: "#0c0c0c", metalness: 0, roughness: 0.62, glow: 0.05 },
-  satin: { color: "#9a9995", metalness: 0.35, roughness: 0.6, glow: 0.12 },
-  white: { color: "#eeece6", metalness: 0, roughness: 0.65, glow: 0.12 },
+  dark: { color: "#0c0c0c", metalness: 0, roughness: 0.62, glow: 0.008 },
+  satin: { color: "#9a9995", metalness: 0.35, roughness: 0.6, glow: 0.035 },
+  white: { color: "#eeece6", metalness: 0, roughness: 0.65, glow: 0.05 },
 } as const;
 export type ReflectorName = keyof typeof REFLECTORS;
 

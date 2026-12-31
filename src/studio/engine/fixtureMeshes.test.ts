@@ -8,6 +8,7 @@ import type { Vec3 } from "../model/types";
 import { buildScene } from "../scene/build";
 import { LENS } from "../scene/elements/builder";
 import { buildFixture, buildRun, disposeVisual, fixtureMaterials, type FixtureVisual } from "./fixtureMeshes";
+import { LUMA } from "./flame";
 import { isFire } from "./linearMeshes";
 
 const catalog = createCatalog(GENERIC_FAMILIES);
@@ -153,9 +154,27 @@ describe("fixtures", () => {
     disposeVisual(buildFixture(light("downlight")).group);
     expect(freed).toBe(0);
   });
+
+  it("leaves only a thin rim around a trimless light", () => {
+    const width = (placed: PlacedFixture) => {
+      const [trim] = partsOf(buildFixture(placed));
+      trim.mesh.geometry.computeBoundingBox();
+      return trim.mesh.geometry.boundingBox!.max.x - 0.045;
+    };
+    expect(width(light("downlight"))).toBeGreaterThan(0.01);
+    expect(width(light("downlight", {}, { finish: "Trimless" }))).toBeLessThan(0.005);
+  });
 });
 
 describe("linear lights", () => {
+  it("frees what belongs to one strip", () => {
+    const { group, lens } = buildRun(run);
+    let freed = 0;
+    for (const item of [lens.geometry, lens.material]) item.addEventListener("dispose", () => (freed += 1));
+    disposeVisual(group);
+    expect(freed).toBe(2);
+  });
+
   it("shows the outside of every channel", () => {
     for (const placed of plans.flatMap(({ runs }) => runs)) {
       const visual = buildRun(placed);
@@ -187,7 +206,7 @@ describe("linear lights", () => {
     let glow = 0;
     for (const [a, b, c] of lens.triangles) {
       const area = lens.corner(b).sub(lens.corner(a)).cross(lens.corner(c).sub(lens.corner(a))).length() / 2;
-      for (const i of [a, b, c]) glow += (area / 3) * (0.2126 * color.getX(i) + 0.7152 * color.getY(i) + 0.0722 * color.getZ(i));
+      for (const i of [a, b, c]) for (const k of [0, 1, 2]) glow += (area / 3) * LUMA[k] * color.getComponent(i, k);
     }
     // Both sides of every tongue, against one side of the strip that stands for them.
     expect(visual.glowWidth! * fire.litLength).toBeCloseTo(glow * 2, 6);

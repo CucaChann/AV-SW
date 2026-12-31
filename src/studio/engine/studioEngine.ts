@@ -882,7 +882,7 @@ export class StudioEngine {
       }
       let value: number;
       if (visual.diffuse) {
-        value = soften((placed.product.lumens * mix.level) / (Math.PI * visual.lensArea), ceiling * 0.05);
+        value = soften((placed.product.lumens * mix.level) / (Math.PI * visual.lensArea), ceiling * 0.03);
       } else {
         value = soften(this.candela(placed.position, placed.axis, placed.front, placed.product.table, eye, visual.lensArea) * placed.product.lumens * mix.level, ceiling);
       }
@@ -894,7 +894,7 @@ export class StudioEngine {
       if (visual.glowWidth) {
         // Fire is the same from all sides, and nothing is left of it when it is out.
         const { level, color } = mix ?? { level: 0, color: [0, 0, 0] };
-        show(visual.lens.material.color, id, 0, color, soften((placed.product.lumensPerMeter * level) / (Math.PI * visual.glowWidth), ceiling * 0.05));
+        show(visual.lens.material.color, id, 0, color, soften((placed.product.lumensPerMeter * level) / (Math.PI * visual.glowWidth), ceiling * 0.03));
         continue;
       }
       if (!mix || mix.level <= 0) {
