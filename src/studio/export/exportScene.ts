@@ -222,7 +222,7 @@ export async function buildExportScene(input: ExportSceneInput): Promise<ExportS
   }
 
   for (const light of plan.lights) {
-    if (light.kind !== "sun") continue;
+    if (light.kind !== "sun" || light.later) continue;
     const { level, color } = lighting.layer(light.layer);
     if (!(level > 0)) continue;
     const sun = new DirectionalLight();

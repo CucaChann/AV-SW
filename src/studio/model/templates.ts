@@ -28,6 +28,9 @@ const room = (width: number, depth: number, height: number, change: Partial<Room
   ...change,
 });
 
+/** Minutes after midnight. */
+const clock = (hour: number, minute = 0) => hour * 60 + minute;
+
 function greatRoom(catalog: Catalog) {
   const d = new Draft(
     "Great room",
@@ -82,11 +85,13 @@ function greatRoom(catalog: Catalog) {
   d.lamp("table-lamp", "Lamps", -1.85, 0.54, -1.25);
   d.lamp("floor-lamp", "Lamps", 3.75, 0, -1.05);
 
+  d.rightFaces(235);
   d.scene("Evening", { Cove: 0.4, Downlights: 0.18, Accents: 0.75, Shelves: 0.6, Drapery: 0.6, "Low glow": 0.7, Lamps: 0.7, Fire: 1 }, 2500);
   d.scene("Entertain", { Cove: 0.8, Downlights: 0.5, Accents: 1, Shelves: 0.85, Drapery: 0.8, "Low glow": 0.8, Lamps: 0.8, Fire: 1 }, 2700);
   d.scene("Movie", { Cove: 0.05, Shelves: 0.12, "Low glow": 0.5, Lamps: 0.15, Fire: 0.7 }, 2200);
   d.scene("Bright", { Cove: 1, Downlights: 1, Accents: 1, Shelves: 1, Drapery: 1, "Low glow": 1, Lamps: 1 }, 3000);
-  d.scene("Late night", { "Low glow": 0.25 }, 2000);
+  d.scene("Late night", { "Low glow": 0.25 }, 2000, { time: clock(2, 30), moon: true });
+  d.scene("Afternoon", { Accents: 0.6, Shelves: 0.7 }, 3000, { time: clock(17) });
   d.view("From the entry", [-0.9, 1.5, 3.25], [0.35, 1.28, -3.4], 58);
   d.view("Bookcase", [0.6, 1.45, 0.5], [2.9, 1.35, -3.4], 44);
   d.view("Art wall", [1.6, 1.5, 1.9], [-4.3, 1.45, -0.3], 48);
@@ -124,10 +129,12 @@ function kitchen(catalog: Catalog) {
   d.ceiling("globe", "Dining", 2.75, 0.6, { drop: 1.2 });
   for (const x of [2.7, 3.3]) d.ceiling("accent", "Art", x, -1.92, { at: [x, 1.65, -2.86], beamDeg: 30 });
 
+  d.rightFaces(100);
   d.scene("Cooking", { Downlights: 0.8, Pendants: 0.8, "Under cabinets": 1, "Above cabinets": 0.7, "Toe-kicks": 0.6, Dining: 0.5, Art: 0.8 }, 3000);
   d.scene("Dinner", { Downlights: 0.08, Pendants: 0.3, "Under cabinets": 0.3, "Above cabinets": 0.25, "Toe-kicks": 0.7, Dining: 0.8, Art: 0.9 }, 2400);
   d.scene("Bright", { Downlights: 1, Pendants: 1, "Under cabinets": 1, "Above cabinets": 1, "Toe-kicks": 1, Dining: 1, Art: 1 }, 3500);
-  d.scene("Late night", { "Toe-kicks": 0.35, "Under cabinets": 0.06 }, 2000);
+  d.scene("Late night", { "Toe-kicks": 0.35, "Under cabinets": 0.06 }, 2000, { time: clock(23) });
+  d.scene("Breakfast", { Pendants: 0.35, "Under cabinets": 0.6, Art: 0.6 }, 3500, { time: clock(8, 30) });
   d.view("From the family room", [0.35, 1.5, 2.75], [-1.05, 1.15, -2.9], 60);
   d.view("Counter", [0.9, 1.5, 0.9], [-1.9, 1.1, -2.9], 46);
   d.view("Dining", [-0.4, 1.45, 2.4], [3.4, 1.05, -1.2], 50);
@@ -164,11 +171,11 @@ function primaryBath(catalog: Catalog) {
   d.ceiling("downlight", "Downlights", 0.2, 1.3);
   for (const z of [-0.6, 0.7]) d.ceiling("shower", "Shower", -2, z);
 
-  d.scene("Morning", { Vanity: 0.9, "Mirror halo": 0.9, Downlights: 0.7, Shower: 0.9, "Low glow": 0.6 });
+  d.rightFaces(95);
+  d.scene("Morning", { Vanity: 0.9, "Mirror halo": 0.9, Downlights: 0.7, Shower: 0.9, "Low glow": 0.6 }, null, { time: clock(7, 45) });
   d.scene("Soak", { Vanity: 0.12, "Mirror halo": 0.35, Downlights: 0.1, Shower: 0.06, "Low glow": 0.8 });
   d.scene("Bright", { Vanity: 1, "Mirror halo": 1, Downlights: 1, Shower: 1, "Low glow": 1 });
-  d.scene("Late night", { "Low glow": 0.18 });
-  d.settings({ exterior: "dusk" });
+  d.scene("Late night", { "Low glow": 0.18 }, null, { time: clock(23) });
   d.view("From the door", [-0.7, 1.5, 2.0], [0.75, 1.05, -2.1], 66);
   d.view("Vanity", [0.45, 1.5, 0.6], [0.45, 1.25, -2.1], 56);
   d.view("From above", [3.9, 5.4, 5.2], [0, 0.5, -0.2], 38);
@@ -209,10 +216,12 @@ function bedroom(catalog: Catalog) {
   d.linear("grazer", "Accents", { kinds: ["drapery"] }, { lumens: 180, watts: 2.8 });
   d.ceiling("downlight", "Reading", 2.2, 1.2, { beamDeg: 25, lumens: 500 });
 
+  d.rightFaces(110);
   d.scene("Evening", { Cove: 0.3, Headboard: 0.6, Lamps: 0.8, Reading: 0.1, Accents: 0.7, "Low glow": 0.7 });
   d.scene("Read", { Cove: 0.12, Headboard: 0.35, Lamps: 0.7, Reading: 0.7, Accents: 0.15, "Low glow": 0.4 });
   d.scene("Bright", { Cove: 1, Headboard: 1, Lamps: 1, Reading: 1, Accents: 1, "Low glow": 1 });
-  d.scene("Late night", { "Low glow": 0.22 });
+  d.scene("Late night", { "Low glow": 0.22 }, null, { time: clock(22, 30), moon: true });
+  d.scene("Wake up", { Cove: 0.25, Lamps: 0.3 }, null, { time: clock(8) });
   d.view("From the door", [-1.9, 1.5, 2.45], [0.35, 1.0, -2.6], 58);
   d.view("Bedside", [1.05, 1.3, 0.7], [-0.6, 0.85, -2.6], 48);
   d.view("From above", [4.3, 5.8, 6], [0, 0.5, -0.3], 38);
@@ -324,7 +333,6 @@ function emptyRoom(catalog: Catalog) {
   const d = new Draft("New room", room(feet(20), feet(16), feet(9)), catalog);
   d.zone("Zone 1");
   d.scene("Full", { "Zone 1": 1 });
-  d.settings({ exterior: "night" });
   d.view("Inside", [-0.6, 1.5, 2.3], [0.3, 1.25, -2.5], 60);
   d.view("From above", [5.2, 7.2, 7.4], [0, 0.4, 0], 38);
   return d.build();

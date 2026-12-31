@@ -150,12 +150,38 @@ export type LightingScene = {
   id: string;
   name: string;
   zones: Record<string, ZoneSetting>;
+  /** The scene's own time and sky; without it, the room's (`StudioView.outdoors`) stays. */
+  outdoors?: Moment;
 };
 
-export type Exterior = "night" | "dusk" | "day" | "sun";
+/** Where the building stands and how the room is turned in it, for sun and sky. */
+export type Site = {
+  name: string;
+  /** Degrees, north of the equator positive. */
+  latitude: number;
+  /** Degrees, east of Greenwich positive. */
+  longitude: number;
+  /** IANA name, such as "America/New_York". */
+  timeZone: string;
+  /** Compass direction the room's north wall faces, degrees clockwise from north. */
+  turn: number;
+};
+
+export type SkyType = "clear" | "partly" | "overcast";
+
+/** A time and a sky. */
+export type Moment = {
+  /** Day of the year, 1 to 365. */
+  day: number;
+  /** Time on the clocks there, minutes after midnight. */
+  time: number;
+  sky: SkyType;
+  /** Whether nights have a full moon. */
+  moon: boolean;
+};
 
 export type StudioView = {
-  exterior: Exterior;
+  outdoors: Moment;
   /** Exposure compensation in stops around automatic exposure. */
   exposure: number;
   /** Camera white balance in kelvin; null = automatic. */
@@ -186,6 +212,7 @@ export type StudioDocument = {
   version: 1;
   id: string;
   name: string;
+  site: Site;
   room: Room;
   elements: Element[];
   fixtures: Fixture[];

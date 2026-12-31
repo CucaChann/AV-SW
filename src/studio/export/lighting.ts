@@ -1,6 +1,7 @@
 /** Levels, colors and lamp sizes that the 3D file and the light list share. */
 import type { Mesh } from "three";
 import type { FixtureVisual } from "../engine/fixtureMeshes";
+import { daylightOf } from "../daylight/daylight";
 import {
   automaticWhiteBalance,
   layerCct,
@@ -29,16 +30,17 @@ export type SceneLighting = {
 export type SurfaceLight = Map<number, Rgb>;
 
 export function sceneLighting(document: StudioDocument, plan: LightPlan, scene: LightingScene, averages?: SurfaceLight): SceneLighting {
-  const { exterior, whiteBalanceK } = document.view;
-  const balance = whiteBalanceK ?? automaticWhiteBalance(plan.layers, scene, exterior, averages);
-  const mix: Map<number, LayerMix> = layerMix(plan.layers, scene, exterior, balance);
+  const { whiteBalanceK } = document.view;
+  const daylight = daylightOf(document, scene);
+  const balance = whiteBalanceK ?? automaticWhiteBalance(plan.layers, scene, daylight, averages);
+  const mix: Map<number, LayerMix> = layerMix(plan.layers, scene, daylight, balance);
   const infos = new Map<number, LayerInfo>(plan.layers.map((info) => [info.index, info]));
   return {
     whiteBalanceK: balance,
     layer(index) {
       const info = infos.get(index);
       const { level, color } = mix.get(index) ?? { level: 0, color: [1, 1, 1] };
-      return { level, color, cctK: info ? layerCct(info, scene, exterior) : balance };
+      return { level, color, cctK: info ? layerCct(info, scene, daylight) : balance };
     },
   };
 }

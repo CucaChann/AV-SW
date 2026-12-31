@@ -57,9 +57,17 @@ export function formatAbout(meters: number, units: UnitSystem, limit = false) {
 
 export function formatIlluminance(lux: number, units: UnitSystem) {
   const value = units === "imperial" ? lux / LUX_PER_FOOTCANDLE : lux;
-  const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2;
-  return `${value.toFixed(digits)} ${units === "imperial" ? "fc" : "lx"}`;
+  return `${grouped(value, value >= 100 ? 0 : value >= 10 ? 1 : 2)} ${units === "imperial" ? "fc" : "lx"}`;
 }
+
+/** For light that is only roughly known, like that of the sky: two digits that count. */
+export function formatRoughIlluminance(lux: number, units: UnitSystem) {
+  const value = Number((units === "imperial" ? lux / LUX_PER_FOOTCANDLE : lux).toPrecision(2));
+  return `${value.toLocaleString("en-US", { maximumFractionDigits: 6 })} ${units === "imperial" ? "fc" : "lx"}`;
+}
+
+/** 12,345.6: daylight reaches five digits. */
+const grouped = (value: number, digits: number) => value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 /**
  * Reads what people type: 9'6, 9' 6 1/2", 114", 9.5', 2.9m, 290cm, 2900mm.

@@ -7,7 +7,7 @@
  * the more often the more they give. The formulas are the light solver's own, so
  * both agree on every lux.
  */
-import { cross, dot, normalize, perpendicular, TRANSLUCENCY, type Vec3 } from "../light/lights";
+import { cross, dot, normalize, perpendicular, sunThroughGlass, TRANSLUCENCY, type SunLight, type Vec3 } from "../light/lights";
 import { luminanceOf } from "../photometry/color";
 import { sampleTable, type DistributionTable } from "../photometry/distribution";
 import { BOX, type Boxes } from "./boxes";
@@ -595,7 +595,8 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
         count = 0;
         shines = AT[GLOSS] > 0;
         coated = AT[COAT] > 0;
-        consider(lamp, o, x, y, z, 10000 * (1 + data[o + RADIUS] ** 2 * OUT[0]), 1);
+        const glass = sunThroughGlass(lamps[lamp].light as SunLight, AT[P], AT[P + 2]);
+        consider(lamp, o, x, y, z, 10000 * glass * (1 + data[o + RADIUS] ** 2 * OUT[0]), 1);
         if (count > 0 && weigh(o, 0, 1) > 0 && reaches(x, y, z, behind(x, y, z))) take(o, 0, 1);
       }
     },

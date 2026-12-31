@@ -1,14 +1,17 @@
 /** Rooms for the export tests. */
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog, type Catalog } from "../catalog/types";
+import { DEFAULT_OUTDOORS } from "../daylight/daylight";
 import { assembleLights, LayerTable } from "../light/assemble";
 import { activeScene, addFixtures, defaultChoice } from "../model/operations";
 import { TEMPLATES } from "../model/templates";
-import type { Fixture, ProductChoice, StudioDocument } from "../model/types";
+import type { Fixture, Moment, ProductChoice, StudioDocument } from "../model/types";
 import { buildScene } from "../scene/build";
 import type { BlenderKitInput } from "./blenderKit";
 
 export const catalog = createCatalog(GENERIC_FAMILIES);
+
+export const NIGHT: Moment = { ...DEFAULT_OUTDOORS, time: 22 * 60 };
 
 type Generic = Partial<NonNullable<ProductChoice["generic"]>>;
 
@@ -29,7 +32,7 @@ export function bareRoom(level = 0.5): StudioDocument {
     fixtures: [],
     runs: [],
     room: { ...document.room, width: 5, depth: 4, height: 2.7, ceiling: { type: "flat" } },
-    view: { ...document.view, exterior: "night", whiteBalanceK: null },
+    view: { ...document.view, outdoors: NIGHT, whiteBalanceK: null },
   };
 }
 

@@ -8,8 +8,10 @@ type LightBase = {
   id: string;
   /** Lights in one layer share a dimmer and a color, so they are solved together. */
   layer: number;
-  /** Delivered lumens; for the sun, lux on a surface facing it. */
+  /** Delivered lumens; for the sun, lux on a surface facing it, before the glass takes more at a slant. */
   output: number;
+  /** Not in the picture on screen, so it is solved after everything that is. */
+  later?: boolean;
 };
 
 export type PointLight = LightBase & {
@@ -45,7 +47,18 @@ export type SunLight = LightBase & {
   kind: "sun";
   /** Unit direction the light travels. */
   axis: Vec3;
+  /** Half of the room's width and depth: they tell which wall the light came in through. */
+  half: [number, number];
+  /** Share of it that the glass lets in there: in the walls that face east or west, and north or south. */
+  glass: [number, number];
 };
+
+/** Share of the sun's light that the glass on its way to a place lets in. */
+export function sunThroughGlass({ axis, half, glass }: SunLight, x: number, z: number) {
+  const acrossX = (half[0] - x * Math.sign(-axis[0])) / Math.max(1e-6, Math.abs(axis[0]));
+  const acrossZ = (half[1] - z * Math.sign(-axis[2])) / Math.max(1e-6, Math.abs(axis[2]));
+  return acrossX < acrossZ ? glass[0] : glass[1];
+}
 
 export type Light = PointLight | LineLight | AreaLight | SunLight;
 
@@ -82,21 +95,38 @@ export function perpendicular(axis: Vec3, hint: Vec3): Vec3 {
   return normalize(cross(axis, Math.abs(axis[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1]));
 }
 
+/** Lights with the same key are one opening seen in several ways, and can share their shadow rays. */
+export const openingKey = (light: Light) => (light.kind === "area" ? [...light.center, ...light.halfU, ...light.halfV, ...light.axis].map((value) => value.toFixed(4)).join() : light.id);
+
+/** The same as `directLight` for lights of one opening: their results follow each other in `out`. */
+export function directLights(bvh: Bvh, receivers: Receivers, lights: Light[], from: number, to: number, out: Float32Array) {
+  if (lights.length > 1 && lights.every(isArea)) {
+    out.fill(0, 0, (to - from) * lights.length);
+    areaDirect(bvh, receivers, lights, from, to, out);
+    return;
+  }
+  lights.forEach((light, k) => directLight(bvh, receivers, light, from, to, out.subarray(k * (to - from), (k + 1) * (to - from))));
+}
+
+const isArea = (light: Light): light is AreaLight => light.kind === "area";
+
+/** Contributions under 0.01 lux are invisible; no shadow rays are spent on them. */
+const thresholdOf = (light: Light) => 0.01 / Math.max(1e-6, light.output);
+
 /**
  * Lux at receivers `from`..`to` from one light at an output of 1 (1 lumen, or
  * 1 lux of sun). Written into `out` starting at index 0.
  */
 export function directLight(bvh: Bvh, receivers: Receivers, light: Light, from: number, to: number, out: Float32Array) {
   out.fill(0, 0, to - from);
-  // Contributions under 0.01 lux are invisible; don't spend shadow rays on them.
-  const threshold = 0.01 / Math.max(1e-6, light.output);
+  const threshold = thresholdOf(light);
   switch (light.kind) {
     case "point":
       return pointDirect(bvh, receivers, light, from, to, out, threshold);
     case "line":
       return lineDirect(bvh, receivers, light, from, to, out, threshold);
     case "area":
-      return areaDirect(bvh, receivers, light, from, to, out, threshold);
+      return areaDirect(bvh, receivers, [light], from, to, out);
     case "sun":
       return sunDirect(bvh, receivers, light, from, to, out);
   }
@@ -261,22 +291,24 @@ function visibleSum(value: Float64Array, pieces: number, sum: number, stretches:
   return total;
 }
 
-function areaDirect(
-  bvh: Bvh,
-  { samples, normals, twoSided }: Receivers,
-  light: AreaLight,
-  from: number,
-  to: number,
-  out: Float32Array,
-  threshold: number,
-) {
-  const [cx, cy, cz] = light.center;
-  const [ux, uy, uz] = light.halfU;
-  const [wx, wy, wz] = light.halfV;
-  const [ax, ay, az] = light.axis;
+/** Pieces along each side of a window: more where it fills more of the view. */
+const LEAST_PANES = 3;
+const MOST_PANES = 8;
+
+function areaDirect(bvh: Bvh, { samples, normals, twoSided }: Receivers, lights: AreaLight[], from: number, to: number, out: Float32Array) {
+  const [{ center, halfU, halfV, axis }] = lights;
+  const [cx, cy, cz] = center;
+  const [ux, uy, uz] = halfU;
+  const [wx, wy, wz] = halfV;
+  const [ax, ay, az] = axis;
+  const [fx, fy, fz] = normalize(halfU);
+  const [sx, sy, sz] = cross(axis, [fx, fy, fz]);
   const sizeU = Math.hypot(ux, uy, uz) * 2;
   const sizeV = Math.hypot(wx, wy, wz) * 2;
-  const { table } = light;
+  const count = to - from;
+  const threshold = Math.min(...lights.map(thresholdOf));
+  const plain = lights.every(({ table }) => table.cPlanes === 1);
+  const values = new Float64Array(lights.length);
 
   for (let i = from; i < to; i += 1) {
     const o = i * 3;
@@ -286,9 +318,8 @@ function areaDirect(
     // Entirely behind the emitter.
     if ((px - cx) * ax + (py - cy) * ay + (pz - cz) * az < 0.001) continue;
     const distance = Math.max(0.05, Math.hypot(px - cx, py - cy, pz - cz) - Math.max(sizeU, sizeV) / 2);
-    const nu = Math.min(6, Math.max(2, Math.ceil(sizeU / (distance * 0.8))));
-    const nv = Math.min(6, Math.max(2, Math.ceil(sizeV / (distance * 0.8))));
-    let total = 0;
+    const nu = Math.min(MOST_PANES, Math.max(LEAST_PANES, Math.ceil(sizeU / (distance * 0.7))));
+    const nv = Math.min(MOST_PANES, Math.max(LEAST_PANES, Math.ceil(sizeV / (distance * 0.7))));
     for (let iu = 0; iu < nu; iu += 1) {
       const u = ((iu + 0.5) / nu) * 2 - 1;
       for (let iv = 0; iv < nv; iv += 1) {
@@ -308,14 +339,19 @@ function areaDirect(
         }
         const cosGamma = (dx * ax + dy * ay + dz * az) * inverse;
         if (cosGamma <= 0) continue;
-        const value = (sampleTable(table, Math.acos(Math.min(1, cosGamma)), 0) * facing) / distanceSq;
-        if (value < threshold * 0.2) continue;
+        const gamma = Math.acos(Math.min(1, cosGamma));
+        const c = plain ? 0 : Math.atan2(dx * sx + dy * sy + dz * sz, dx * fx + dy * fy + dz * fz);
+        let any = 0;
+        for (let k = 0; k < values.length; k += 1) {
+          values[k] = (sampleTable(lights[k].table, gamma, c) * facing) / distanceSq;
+          any += values[k];
+        }
+        if (any < threshold * 0.2) continue;
         if (isBlocked(bvh, px, py, pz, lx + ax * 0.004, ly + ay * 0.004, lz + az * 0.004)) continue;
-        total += value;
+        for (let k = 0; k < values.length; k += 1) out[k * count + i - from] += values[k] / (nu * nv);
       }
     }
-    const lux = total / (nu * nv);
-    if (lux >= threshold) out[i - from] = lux;
+    for (let k = 0; k < values.length; k += 1) if (out[k * count + i - from] < threshold) out[k * count + i - from] = 0;
   }
 }
 
@@ -361,6 +397,6 @@ function sunDirect(
         else open += 1;
       }
     }
-    if (open > 0) out[i - from] = (facing * open) / (rays * rays - outside);
+    if (open > 0) out[i - from] = (facing * open * sunThroughGlass(light, samples[o], samples[o + 2])) / (rays * rays - outside);
   }
 }

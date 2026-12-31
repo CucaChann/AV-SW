@@ -6,11 +6,14 @@
 import { strToU8, zipSync, type Zippable } from "fflate";
 import type { Object3D } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { ExteriorView } from "../engine/exterior";
-import type { Exterior } from "../model/types";
+import { daylightAt } from "../daylight/daylight";
+import type { Sky } from "../daylight/sky";
+import { outdoorCanvas } from "../engine/exterior";
+import type { Moment, StudioDocument } from "../model/types";
+import type { Rgb } from "../photometry/color";
 import { buildExportScene, type ExportSceneInput } from "./exportScene";
 import { exportGlb } from "./glb";
-import { buildLightsFile, type ExportCamera, type LightsFile } from "./lightsFile";
+import { buildLightsFile, type Backdrop, type ExportCamera, type LightsFile } from "./lightsFile";
 import { soundJson } from "./names";
 import OPEN_IN_BLENDER from "./open_in_blender.py?raw";
 import { exportIesFiles } from "./sceneFiles";
@@ -29,8 +32,8 @@ export type BlenderKitInput = ExportSceneInput & {
 /** Files made in the browser that the rest of the kit refers to. */
 export type KitPictures = {
   glb: Uint8Array;
-  /** The view outside, wrapped once around the horizon. */
-  backdrop?: { jpeg: Uint8Array; brightness: number } | null;
+  /** The views outside, wrapped once around the horizon, by time and sky (see `momentKey`). */
+  backdrops?: Map<string, Omit<Backdrop, "file"> & { jpeg: Uint8Array }>;
   /** Names of furniture that couldn't be exported. */
   missing?: string[];
 };
@@ -62,7 +65,7 @@ What comes along
 What doesn't
 - Beam shapes. Spot lights have the right brightness and width but a plain round edge. For the real beam, assign the matching file from the ies folder as the light's IES profile (Unreal, or HDRP in Unity) and take the lumens from lights.json.
 - Light from linear lights. Place a rectangle light along each one. lights.json has its ends, direction, lumens and color.
-- Sky light through windows. lights.json has the size, position and lux of each window.
+- Sky light through windows. lights.json has the size and position of each window, and for every lighting scene its lux and color.
 
 Walls and ceiling have one side, toward the room, so you can look in from outside. If the sun shines through them, set Cast Shadows to Two Sided (Unity) or turn on Shadow Two Sided (Unreal) for the objects in Room.
 
@@ -79,9 +82,11 @@ function readableJson(value: LightsFile) {
 }
 
 /** Every file of the kit by its path. */
-export function kitFiles(input: BlenderKitInput, { glb, backdrop, missing }: KitPictures): Record<string, Uint8Array> {
+export function kitFiles(input: BlenderKitInput, { glb, backdrops = new Map(), missing }: KitPictures): Record<string, Uint8Array> {
   const { document, plan, camera, exposure, averages } = input;
   const ies = exportIesFiles(document, plan);
+  // The view of the scene that is on comes first and has the plain name.
+  const names = new Map([...backdrops.keys()].map((key, index) => [key, index === 0 ? "exterior.jpg" : `exterior-${index + 1}.jpg`]));
   const lights: LightsFile = buildLightsFile({
     document,
     plan,
@@ -90,14 +95,17 @@ export function kitFiles(input: BlenderKitInput, { glb, backdrop, missing }: Kit
     averages,
     ies,
     missing,
-    backdrop: backdrop ? { file: "exterior.jpg", brightness: Number(backdrop.brightness.toPrecision(4)) } : null,
+    backdrop: (outdoors) => {
+      const found = backdrops.get(momentKey(outdoors));
+      return found ? { file: names.get(momentKey(outdoors))!, white: Number(found.white.toPrecision(4)), color: found.color.map((value) => Number(value.toFixed(4))) as Rgb } : null;
+    },
   });
   return {
     "README.txt": plainText(README),
     "open_in_blender.py": strToU8(OPEN_IN_BLENDER),
     "scene.glb": glb,
     "lights.json": strToU8(readableJson(lights)),
-    ...(backdrop ? { "exterior.jpg": backdrop.jpeg } : {}),
+    ...Object.fromEntries([...backdrops].map(([key, { jpeg }]) => [names.get(key)!, jpeg])),
     "UNITY-UNREAL.txt": plainText(GAME_ENGINES),
     ...Object.fromEntries(ies.files.map(({ file, text }) => [`ies/${file}`, strToU8(text)])),
   };
@@ -115,39 +123,33 @@ export async function buildBlenderKit(input: BlenderKitInput): Promise<{ file: U
   const { scene, missing, dispose } = await buildExportScene(input);
   try {
     const glb = await exportGlb(scene);
-    const backdrop = await exteriorPicture(input.document.view.exterior);
-    return { file: packKit(kitFiles(input, { glb, backdrop, missing })), missing };
+    return { file: packKit(kitFiles(input, { glb, backdrops: await outdoorPictures(input.document), missing })), missing };
   } finally {
     dispose();
   }
 }
 
-/** Painting the view takes a moment and it never changes, so each one is made once. */
-const exteriorPictures = new Map<Exterior, KitPictures["backdrop"]>();
+export const momentKey = ({ day, time, sky, moon }: Moment) => [day, time, sky, moon].join(" ");
 
-/** Null leaves the picture out of the kit; the script then paints a plain sky. */
-async function exteriorPicture(exterior: Exterior): Promise<KitPictures["backdrop"]> {
-  const known = exteriorPictures.get(exterior);
-  if (known) return known;
-  const picture = await paintExterior(exterior).catch(() => null);
-  if (picture) exteriorPictures.set(exterior, picture);
-  return picture;
+/** The app's own view through the windows for every time of day in the lighting scenes, that of the active scene first. Without them the script shows a plain sky. */
+async function outdoorPictures(room: StudioDocument): Promise<KitPictures["backdrops"]> {
+  const pictures: NonNullable<KitPictures["backdrops"]> = new Map();
+  if (typeof document === "undefined" || !room.elements.some(({ kind }) => kind === "window")) return pictures;
+  const active = room.scenes.filter(({ id }) => id === room.activeSceneId);
+  for (const scene of [...active, ...room.scenes]) {
+    const moment = scene.outdoors ?? room.view.outdoors;
+    const key = momentKey(moment);
+    if (pictures.has(key)) continue;
+    const picture = await outdoorPicture(daylightAt(room.site, moment).sky).catch(() => null);
+    if (picture) pictures.set(key, picture);
+  }
+  return pictures;
 }
 
-/** The app's own view through the windows. */
-async function paintExterior(exterior: Exterior): Promise<KitPictures["backdrop"]> {
-  if (typeof document === "undefined") return null;
-  const view = new ExteriorView();
-  try {
-    view.set(exterior);
-    view.setExposure(1);
-    const { map, color } = view.mesh.material;
-    const canvas = map?.image as HTMLCanvasElement | undefined;
-    const blob = canvas && (await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92)));
-    return blob ? { jpeg: new Uint8Array(await blob.arrayBuffer()), brightness: color.r } : null;
-  } finally {
-    view.dispose();
-  }
+async function outdoorPicture(sky: Sky) {
+  const picture = outdoorCanvas(sky);
+  const blob = picture && (await new Promise<Blob | null>((resolve) => picture.canvas.toBlob(resolve, "image/jpeg", 0.92)));
+  return blob && { jpeg: new Uint8Array(await blob.arrayBuffer()), white: picture.white, color: picture.average };
 }
 
 /** Loads furniture files for an export. Each file is read once, and a missing one gives null. */

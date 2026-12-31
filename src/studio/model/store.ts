@@ -64,10 +64,10 @@ export class StudioStore {
     this.set({ document, selection: stillThere(document, selection), interacting: options.key !== undefined });
   }
 
-  /** Changes that aren't worth an undo step: the active scene, exposure, units. */
-  adjust(update: (document: StudioDocument) => StudioDocument) {
+  /** Changes that aren't worth an undo step: the active scene, the time of day, exposure, units. `dragging` until `settle` is called. */
+  adjust(update: (document: StudioDocument) => StudioDocument, dragging = false) {
     const document = update(this.state.document);
-    if (document !== this.state.document) this.set({ document });
+    if (document !== this.state.document) this.set(dragging ? { document, interacting: true } : { document });
   }
 
   /** Ends a continuous edit. */

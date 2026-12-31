@@ -5,20 +5,14 @@ import type { CameraMode } from "../engine/cameraRig";
 import { StudioEngine, type DisplayMode, type EngineStatus, type Quality } from "../engine/studioEngine";
 import { StudioTools } from "../engine/tools";
 import { newId } from "../model/operations";
-import type { Exterior, SavedView, StudioDocument } from "../model/types";
+import type { SavedView, StudioDocument } from "../model/types";
 import { formatIlluminance, formatLength, LUX_PER_FOOTCANDLE } from "../model/units";
 import { useStudio, useStudioState } from "./context";
 import { Button, CommitInput, Field, IconButton, Menu, MenuItem, Segmented, Select, Slider, Toggle } from "./controls";
+import { DaylightMenu } from "./DaylightMenu";
 import { Icon, type IconName } from "./icons";
 import { SceneKeypad } from "./SceneKeypad";
 import { readPlane, type PlaneReading } from "./workPlane";
-
-const EXTERIORS: ReadonlyArray<{ value: Exterior; label: string; icon: IconName; title: string }> = [
-  { value: "night", label: "", icon: "moon", title: "Night outside" },
-  { value: "dusk", label: "", icon: "dusk", title: "Dusk outside" },
-  { value: "day", label: "", icon: "cloud", title: "Overcast day outside" },
-  { value: "sun", label: "", icon: "sun", title: "Sun through the windows" },
-];
 
 const CAMERA_MODES: ReadonlyArray<{ value: CameraMode; label: string; icon: IconName; title: string }> = [
   { value: "orbit", label: "", icon: "orbit", title: "Orbit around the room" },
@@ -123,6 +117,7 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
       </div>
       <div className="st-hud is-top-right">
         <Segmented<DisplayMode> value={display} options={DISPLAYS} onChange={setDisplay} label="Display" />
+        <DaylightMenu />
         <Look labels={labels} onLabels={setLabels} />
       </div>
 
@@ -230,13 +225,9 @@ function Look({ labels, onLabels }: { labels: boolean; onLabels(on: boolean): vo
   const { view } = useStudioState().document;
   const set = (patch: Partial<StudioDocument["view"]>) => store.adjust((doc) => ({ ...doc, view: { ...doc.view, ...patch } }));
   return (
-    <Menu panel label="Daylight and exposure" button={<Icon name={EXTERIORS.find((item) => item.value === view.exterior)!.icon} />}>
+    <Menu panel label="Exposure and white balance" button={<Icon name="exposure" />}>
       {() => (
         <>
-          <div className="st-field">
-            <span>Outside</span>
-            <Segmented wide value={view.exterior} options={EXTERIORS} onChange={(exterior) => set({ exterior })} label="Outside" />
-          </div>
           <div className="st-field">
             <span>
               Exposure <b>{view.exposure === 0 ? "automatic" : `${view.exposure > 0 ? "+" : ""}${view.exposure.toFixed(1)}`}</b>
@@ -324,7 +315,7 @@ function Levels({ status }: { status: EngineStatus }) {
   useEffect(() => engine?.setDisplay("lux", topLux), [engine, topLux]);
 
   const settled = status.ready && !status.busy;
-  const { activeSceneId, scenes, view } = document;
+  const { activeSceneId, scenes, site, view } = document;
   useEffect(() => {
     setPlane(undefined);
     if (!engine || !settled) return;
@@ -336,7 +327,7 @@ function Levels({ status }: { status: EngineStatus }) {
       window.clearTimeout(timer);
     };
     // Only what changes the light at the table counts.
-  }, [engine, settled, status.light, activeSceneId, scenes, view.exterior, workPlane]);
+  }, [engine, settled, status.light, activeSceneId, scenes, site, view.outdoors, workPlane]);
 
   return (
     <div className="st-levels">

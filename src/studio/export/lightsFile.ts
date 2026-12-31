@@ -7,9 +7,12 @@
  */
 import { openingOf, type FixtureForm } from "../catalog/types";
 import { buildFixture, buildRun, disposeVisual } from "../engine/fixtureMeshes";
-import type { LightPlan, PlacedFixture } from "../light/assemble";
+import { outdoorsOf } from "../daylight/daylight";
+import { BANDS, type Band } from "../daylight/sky";
+import { BAND_BRIGHTNESS, sunOf, type LightPlan, type PlacedFixture } from "../light/assemble";
+import type { AreaLight, SunLight } from "../light/lights";
 import { activeScene } from "../model/operations";
-import type { Exterior, LightingScene, Room, StudioDocument, Vec3 } from "../model/types";
+import type { LightingScene, Moment, Room, Site, StudioDocument, Vec3 } from "../model/types";
 import { luminanceOf, type Rgb } from "../photometry/color";
 import { lightList } from "../report/format";
 import { ceilingHeightAt } from "../scene/frames";
@@ -114,34 +117,49 @@ export type WindowEntry = {
   up: Vec3;
   width: number;
   height: number;
-  /** Sky light that gets through the glass, lux. */
-  lux: number;
+};
+
+/** Light that gets through a window, by where it comes from: up from the ground, from the sky near the horizon and from high up. */
+export type WindowLight = Record<Band, { lux: number; color: Rgb }>;
+
+/** Panorama seen through the windows. */
+export type Backdrop = {
+  file: string;
+  /** What white in it stands for, cd/m2. */
+  white: number;
+  /** Average color, for when the file is missing. */
+  color: Rgb;
 };
 
 export type SceneEntry = {
   name: string;
   active: boolean;
+  /** Time of day and sky. */
+  outdoors: Moment;
   whiteBalanceK: number;
   /** Picture brightness per cd/m2 the app would pick for this scene, roughly. Good for going from one scene to another. */
   exposureGuess: number;
-  sky: Omit<LightState, "level">;
-  sun: Omit<LightState, "level">;
+  windows: Record<string, WindowLight>;
+  /** Direct sun or moonlight behind the glass, lux facing it. Null when it doesn't shine in. */
+  sun: { axis: Vec3; lux: number; color: Rgb } | null;
+  backdrop: Backdrop | null;
   lights: Record<string, LightState>;
 };
 
 export type LightsFile = {
   format: "light-studio-lights";
-  version: 1;
+  version: 2;
   about: string;
   room: { name: string; width: number; depth: number; height: number };
-  exterior: Exterior;
+  /** Where the room stands and which way its north wall faces. */
+  site: Site;
   /** Lighting scene the levels below belong to. */
   scene: string;
   fixtures: FixtureEntry[];
   runs: RunEntry[];
   windows: WindowEntry[];
-  /** Direct sun behind the glass, lux facing it. */
-  sun: { axis: Vec3; lux: number } | null;
+  /** Brightness of a window, cd/m2, for each lux it gives from one part of the outdoors, seen straight on from where all of it comes. */
+  windowBrightness: Record<Band, number>;
   scenes: SceneEntry[];
   camera: Required<ExportCamera>;
   views: Array<{ name: string; position: Vec3; target: Vec3; fov: number }>;
@@ -151,8 +169,6 @@ export type LightsFile = {
     /** The user's own correction in stops, already part of `fromApp`. */
     stops: number;
   };
-  /** Panorama seen through the windows; `brightness` is how bright its white looks in the picture. */
-  backdrop: { file: string; brightness: number } | null;
   notes: string[];
 };
 
@@ -164,7 +180,8 @@ export type LightsFileInput = {
   exposure?: number | null;
   /** The engine's `averages`; see ExportSceneInput. */
   averages?: SurfaceLight;
-  backdrop?: { file: string; brightness: number } | null;
+  /** The view outside for a time and sky. */
+  backdrop?: (outdoors: Moment) => Backdrop | null;
   /** Names of furniture that couldn't be exported. */
   missing?: string[];
 };
@@ -247,54 +264,38 @@ export function buildLightsFile(input: LightsFileInput): LightsFile {
       };
     });
 
-  const windows: WindowEntry[] = [];
-  let sun: LightsFile["sun"] = null;
-  let skyLayer = -1;
-  let sunLayer = -1;
-  for (const light of plan.lights) {
-    if (light.kind === "area") {
-      skyLayer = light.layer;
-      const halfWidth = Math.hypot(...light.halfU);
-      const halfHeight = Math.hypot(...light.halfV);
-      windows.push({
-        id: light.id,
-        center: vector(light.center),
-        axis: vector(light.axis),
-        right: vector(light.halfU.map((value) => value / halfWidth)),
-        up: vector(light.halfV.map((value) => value / halfHeight)),
-        width: number(halfWidth * 2),
-        height: number(halfHeight * 2),
-        lux: number((light.output * lighting.layer(light.layer).level) / (4 * halfWidth * halfHeight), 3),
-      });
-    } else if (light.kind === "sun") {
-      sunLayer = light.layer;
-      const lux = light.output * lighting.layer(light.layer).level;
-      if (lux > 0) sun = { axis: vector(light.axis), lux: number(lux, 1) };
-    }
-  }
-
-  const daylight = windows.reduce((sum, item) => sum + item.lux * item.width * item.height, 0);
-  const scenes = document.scenes.map((scene) => sceneEntry(input, scene, scene.id === current.id, { skyLayer, sunLayer, daylight }));
+  const windows = panes(plan).map(({ id, light }): WindowEntry => {
+    const halfWidth = Math.hypot(...light.halfU);
+    const halfHeight = Math.hypot(...light.halfV);
+    return {
+      id,
+      center: vector(light.center),
+      axis: vector(light.axis),
+      right: vector(light.halfU.map((value) => value / halfWidth)),
+      up: vector(light.halfV.map((value) => value / halfHeight)),
+      width: number(halfWidth * 2),
+      height: number(halfHeight * 2),
+    };
+  });
 
   return {
     format: "light-studio-lights",
-    version: 1,
+    version: 2,
     about: ABOUT,
     room: { name: document.name, width: document.room.width, depth: document.room.depth, height: document.room.height },
-    exterior: document.view.exterior,
+    site: document.site,
     scene: current.name,
     fixtures,
     runs,
     windows,
-    sun,
-    scenes,
+    windowBrightness: Object.fromEntries(BANDS.map((band) => [band, number(BAND_BRIGHTNESS[band], 5)])) as Record<Band, number>,
+    scenes: document.scenes.map((scene) => sceneEntry(input, scene, scene.id === current.id)),
     camera: { position: vector(camera.position), target: vector(camera.target), fov: number(camera.fov, 2), aspect: pictureShape(camera.aspect) },
     views: (document.views ?? []).map(({ name, position, target, fov }) => ({ name, position: vector(position), target: vector(target), fov: number(fov, 2) })),
     exposure: {
       fromApp: input.exposure && input.exposure > 0 ? Number(input.exposure.toPrecision(5)) : null,
       stops: number(document.view.exposure, 2),
     },
-    backdrop: input.backdrop ?? null,
     notes: notesFor(input),
   };
 }
@@ -307,15 +308,36 @@ function state(lighting: SceneLighting, layer: number): LightState {
   return { level: number(level), cctK: Math.round(cctK), color: vector(color) };
 }
 
-function sceneEntry(
-  { document, plan, averages }: LightsFileInput,
-  scene: LightingScene,
-  active: boolean,
-  outside: { skyLayer: number; sunLayer: number; daylight: number },
-): SceneEntry {
+/** Windows are one light for each part of the outdoors; here they are whole again. */
+function panes(plan: LightPlan) {
+  const found = new Map<string, { id: string; light: AreaLight; bands: Array<[Band, AreaLight]> }>();
+  for (const light of plan.lights) {
+    if (light.kind !== "area") continue;
+    const [, place, band] = light.id.split("/");
+    const id = `window/${Number(place) + 1}`;
+    const pane = found.get(id) ?? { id, light, bands: [] };
+    pane.bands.push([band as Band, light]);
+    found.set(id, pane);
+  }
+  return [...found.values()];
+}
+
+function sceneEntry(input: LightsFileInput, scene: LightingScene, active: boolean): SceneEntry {
+  const { document, plan, averages } = input;
   const lighting = sceneLighting(document, plan, scene, averages);
   const lights: Record<string, LightState> = {};
-  let lumens = outside.daylight;
+  let lumens = 0;
+  const windows: Record<string, WindowLight> = {};
+  for (const { id, bands } of panes(plan)) {
+    windows[id] = Object.fromEntries(
+      bands.map(([band, light]) => {
+        const { level, color } = lighting.layer(light.layer);
+        lumens += light.output * level;
+        const area = 4 * Math.hypot(...light.halfU) * Math.hypot(...light.halfV);
+        return [band, { lux: number((light.output * level) / area, 3), color: vector(color) }];
+      }),
+    ) as WindowLight;
+  }
   for (const { fixture, product, layer } of plan.fixtures) {
     const light = state(lighting, layer);
     lights[`fixture/${fixture.id}`] = light;
@@ -327,19 +349,28 @@ function sceneEntry(
     lumens += runLumens(placed) * light.level;
   }
   const luminance = averages?.size ? solvedLuminance(averages, lighting) : guessLuminance(document.room, lumens);
-  const tint = (layer: number) => {
-    const { color, cctK } = state(lighting, layer);
-    return { color, cctK };
-  };
+  const outdoors = outdoorsOf(document, scene);
   return {
     name: scene.name,
     active,
+    outdoors,
     whiteBalanceK: Math.round(lighting.whiteBalanceK),
     exposureGuess: Number(exposureFor(luminance).toPrecision(4)),
-    sky: tint(outside.skyLayer),
-    sun: tint(outside.sunLayer),
+    windows,
+    sun: sunEntry(plan, scene, lighting),
+    backdrop: windows && Object.keys(windows).length > 0 ? (input.backdrop?.(outdoors) ?? null) : null,
     lights,
   };
+}
+
+function sunEntry(plan: LightPlan, scene: LightingScene, lighting: SceneLighting): SceneEntry["sun"] {
+  const sun = plan.lights.find((light): light is SunLight => light.kind === "sun" && light.id === sunOf(scene));
+  if (!sun) return null;
+  const { level, color } = lighting.layer(sun.layer);
+  // One number has to do for all windows: that of the wall the sun strikes most squarely.
+  const glass = sun.glass[Math.abs(sun.axis[0]) > Math.abs(sun.axis[2]) ? 0 : 1];
+  const lux = sun.output * level * glass;
+  return lux > 0 ? { axis: vector(sun.axis), lux: number(lux, lux < 10 ? 5 : 1), color: vector(color) } : null;
 }
 
 /**
@@ -347,7 +378,7 @@ function sceneEntry(
  * The engine has the same rule: 18% gray, but a dark scene is only partly
  * brightened, so it still looks darker than a bright one.
  */
-export const exposureFor = (luminance: number) => 0.18 / (Math.max(0.02, luminance) ** 0.7 * 9 ** 0.3);
+export const exposureFor = (luminance: number) => 0.18 / (Math.max(0.004, luminance) ** 0.7 * 9 ** 0.3);
 
 /**
  * How bright a room is from its lumens alone, cd/m2. Light bounces around until

@@ -1,5 +1,5 @@
 /** What a solver worker does. Also runs on the main thread where workers aren't available. */
-import { directLight, type Light } from "./lights";
+import { directLights, type Light } from "./lights";
 import { LightSolver, RAY_BATCH, traceRays, type LayerSolution } from "./solver";
 import { buildSurfaces, type SolverMesh, type Surfaces } from "./surfaces";
 
@@ -7,7 +7,8 @@ export type SolverRequest =
   | { type: "build"; meshes: SolverMesh[] }
   | { type: "adopt"; surfaces: Surfaces }
   | { type: "trace"; from: number; to: number; rayFrom: number }
-  | { type: "direct"; light: Light; from: number; to: number }
+  /** Lights of one opening (see `openingKey`); their results follow each other. */
+  | { type: "direct"; lights: Light[]; from: number; to: number }
   | { type: "add-rays"; batch: Uint16Array }
   | { type: "set-light"; light: Light; dense: Float32Array }
   | { type: "rescale"; id: string; output: number; layer: number }
@@ -57,8 +58,8 @@ export class SolverCore {
       }
       case "direct": {
         const { surfaces } = this.active;
-        const out = new Float32Array(request.to - request.from);
-        directLight(surfaces.bvh, surfaces, request.light, request.from, request.to, out);
+        const out = new Float32Array((request.to - request.from) * request.lights.length);
+        directLights(surfaces.bvh, surfaces, request.lights, request.from, request.to, out);
         return { result: out, transfer: [out.buffer] };
       }
       case "add-rays":

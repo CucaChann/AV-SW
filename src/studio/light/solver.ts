@@ -455,6 +455,11 @@ export class LightField {
     return [...this.layers.keys()];
   }
 
+  /** Lux per sample straight from a layer's lights at full output, or null while that isn't known. */
+  directOf(layer: number): Float32Array | null {
+    return this.layers.get(layer)?.direct ?? null;
+  }
+
   /**
    * Average light on the surfaces per layer, as RGB lux for white lamps at full
    * output. The tint is what the room's own colors add. `weights` holds the

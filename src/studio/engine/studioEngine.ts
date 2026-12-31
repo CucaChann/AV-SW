@@ -23,6 +23,7 @@ import {
   type WebGLRenderTarget,
 } from "three";
 import type { Catalog } from "../catalog/types";
+import { daylightAt, outdoorsOf, type Daylight } from "../daylight/daylight";
 import {
   assembleLights,
   automaticWhiteBalance,
@@ -32,14 +33,15 @@ import {
   type LightPlan,
   type PlacedFixture,
   type PlacedRun,
+  withSun,
 } from "../light/assemble";
 import { SolverClient, type SolverOptions, type SolverStatus } from "../light/client";
-import { cross } from "../light/lights";
+import { cross, type SunLight } from "../light/lights";
 import type { LayerMix, LightField } from "../light/solver";
 import type { SolverMesh, Surfaces } from "../light/surfaces";
 import { activeScene } from "../model/operations";
 import type { SavedView, StudioDocument, Vec3, WallId } from "../model/types";
-import type { Rgb } from "../photometry/color";
+import { luminanceOf, type Rgb } from "../photometry/color";
 import { sampleTable } from "../photometry/distribution";
 import { SceneBuilder } from "../scene/build";
 import { averageRoughness, getFinish } from "../scene/finishes";
@@ -60,6 +62,7 @@ import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
 import { Pipeline } from "./pipeline";
 import { PlanarReflection } from "./reflection";
 import { overlapEdges } from "./seams";
+import { SunPicture } from "./sunlight";
 import { TracedRoom } from "./traced";
 import { frameOf } from "./traceRoom";
 
@@ -73,12 +76,14 @@ type QualitySettings = {
   floorReflection: boolean;
   /** Most pixels of the ray-traced picture on screen, which is enlarged to fit. */
   tracedPixels: number;
+  /** Pixels along each side of the picture that tells where the sun shines. */
+  sunPicture: number;
 };
 
 const QUALITY: Record<Quality, QualitySettings> = {
-  high: { samples: 4, pixelRatio: 2, roomPicture: 256, paneReflections: 2, floorReflection: true, tracedPixels: 1_800_000 },
-  balanced: { samples: 4, pixelRatio: 1.5, roomPicture: 256, paneReflections: 1, floorReflection: true, tracedPixels: 1_200_000 },
-  fast: { samples: 0, pixelRatio: 1, roomPicture: 128, paneReflections: 0, floorReflection: false, tracedPixels: 700_000 },
+  high: { samples: 4, pixelRatio: 2, roomPicture: 256, paneReflections: 2, floorReflection: true, tracedPixels: 1_800_000, sunPicture: 2048 },
+  balanced: { samples: 4, pixelRatio: 1.5, roomPicture: 256, paneReflections: 1, floorReflection: true, tracedPixels: 1_200_000, sunPicture: 2048 },
+  fast: { samples: 0, pixelRatio: 1, roomPicture: 128, paneReflections: 0, floorReflection: false, tracedPixels: 700_000, sunPicture: 1024 },
 };
 
 export type EngineOptions = {
@@ -96,7 +101,7 @@ export type EngineStatus = SolverStatus & {
   missing: string[];
   /** The first lit picture is on screen. */
   ready: boolean;
-  /** Counts up whenever newly calculated light arrives. */
+  /** Counts up whenever a calculation has finished. */
   light: number;
 };
 
@@ -122,6 +127,8 @@ type Drawn = Pickable & {
   mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
   light: BufferAttribute;
   toward: BufferAttribute;
+  /** The part of the light that comes straight from the sun. */
+  sun: BufferAttribute;
   solver: SolverMesh;
   hideBehind?: WallId | "ceiling";
   /** Attributes that belong to a shared furniture model. */
@@ -132,9 +139,13 @@ type Placed<T, V> = { placed: T; key: string; visual: V };
 
 /** Typical room brightness, cd/m2; darker scenes stay a little darker on screen. */
 const TYPICAL_LUMINANCE = 9;
+/** The eye never gets used to less than this, cd/m2: a room lit by the moon is made visible, one lit by nothing stays black. */
+const DARKEST = 0.004;
 const FADE_SECONDS = 0.8;
 /** Plain light to see a room by before it has lamps, lux. */
 const WORK_LUX = 95;
+/** With less light outdoors than this, a room without lamps gets that plain light. */
+const DARK_OUTSIDE = 2;
 /** The view has to be still for this long before it is ray-traced, and then fades in, milliseconds. */
 const STILL = 160;
 const FADE_IN = 260;
@@ -174,6 +185,9 @@ export class StudioEngine {
   private readonly materials: MaterialLibrary;
   private readonly furniture: FurnitureLibrary;
   private readonly exterior = new ExteriorView();
+  private readonly sunPicture: SunPicture;
+  private daylight: Daylight | null = null;
+  private exteriorTimer = 0;
   private readonly panes: PaneSet;
   private readonly pmrem: PMREMGenerator;
   private readonly solver: SolverClient;
@@ -209,6 +223,8 @@ export class StudioEngine {
   private exposure = 0;
   private exposureTarget = 0.02;
   private brightness = TYPICAL_LUMINANCE;
+  /** The same when the picture for reflections was made. */
+  private picturedBrightness = TYPICAL_LUMINANCE;
   private mode: DisplayMode = "picture";
 
   private roomPicture: WebGLRenderTarget | null = null;
@@ -271,6 +287,7 @@ export class StudioEngine {
       this.refreshRoomPicture();
     });
     this.furniture = new FurnitureLibrary(options.base, this.shared, anisotropy);
+    this.sunPicture = new SunPicture(this.settings.sunPicture);
     this.panes = new PaneSet(this.scene, this.shared);
     this.pmrem = new PMREMGenerator(this.renderer);
     this.pipeline = new Pipeline(this.renderer, this.settings.samples);
@@ -281,14 +298,15 @@ export class StudioEngine {
 
     this.solver = new SolverClient(options.solver);
     this.solver.onScene = (surfaces, field, tag) => this.adoptField(surfaces, field, tag as Drawn[]);
-    this.solver.onUpdate = (field) => {
+    this.solver.onUpdate = (field, shown) => {
       this.averages = field.averages(this.weights);
+      // Worked out ahead for another scene: nothing to see yet.
+      if (!shown) return;
       const mix = this.targetMix();
       if (this.fade) this.fade.to = mix;
       else this.mix = mix;
       this.lightDirty = true;
       this.lightVersion += 1;
-      this.lightCount += 1;
       if (!this.ready) this.ready = true;
       this.report();
       this.refreshRoomPicture();
@@ -296,6 +314,8 @@ export class StudioEngine {
     };
     this.solver.onStatus = (status) => {
       this.status = status;
+      // Taking away the last lamp of a zone finishes without new light, so updates alone don't tell.
+      if (!status.busy) this.lightCount += 1;
       this.report();
       // Ray tracing waits for the final light.
       if (this.mode === "traced") this.invalidate();
@@ -345,10 +365,15 @@ export class StudioEngine {
       this.shared.uProbe.value.set(0, Math.min(1.5, top * 0.55), 0);
       this.syncMeshes();
     }
-    if (newLights && this.geometry) {
-      this.plan = assembleLights(document, this.geometry, catalog, this.layers);
-      this.syncFixtures(this.plan);
-      this.roomVersion += 1;
+    const newSun = !before || !sameTimes(before, document);
+    if (this.geometry && (newLights || newSun)) {
+      if (newLights || !this.plan) {
+        this.plan = assembleLights(document, this.geometry, catalog, this.layers);
+        this.syncFixtures(this.plan);
+        this.roomVersion += 1;
+      } else {
+        this.plan = withSun(this.plan, document, this.geometry, this.layers);
+      }
       this.solver.setLights(this.plan.lights, interacting);
       // Nothing to wait for in an unlit room.
       if (this.plan.lights.length === 0 && !this.ready) {
@@ -357,19 +382,34 @@ export class StudioEngine {
       }
     }
     const newLook = newLights || before.scenes !== document.scenes || before.activeSceneId !== document.activeSceneId || before.view !== document.view;
-    if (newLook) {
-      this.exterior.set(document.view.exterior);
-      const jump = before !== null && (before.activeSceneId !== document.activeSceneId || before.view.exterior !== document.view.exterior);
+    if (newLook || newSun) {
+      const daylight = daylightAt(document.site, outdoorsOf(document));
+      const newSky = daylight !== this.daylight;
+      const jump = before !== null && !interacting && (before.activeSceneId !== document.activeSceneId || newSky);
+      this.daylight = daylight;
+      if (newSky) this.showSky(daylight, interacting, jump);
       this.setMix(jump);
     }
     this.invalidate();
+  }
+
+  /** The view outside. While the time is being dragged it is a coarser one, sharpened as soon as that stops. */
+  private showSky({ sky }: Daylight, quick: boolean, smooth: boolean) {
+    window.clearTimeout(this.exteriorTimer);
+    this.exterior.set(sky, { quick, smooth });
+    if (!quick) return;
+    this.exteriorTimer = window.setTimeout(() => {
+      this.exterior.set(sky);
+      this.lightVersion += 1;
+      this.refreshRoomPicture();
+    }, 250);
   }
 
   /** Level and color of every layer in the scene that is on. */
   private targetMix() {
     const { document, plan } = this;
     if (!document || !plan) return this.mix;
-    return layerMix(plan.layers, activeScene(document), document.view.exterior, this.whiteBalance);
+    return layerMix(plan.layers, activeScene(document), this.daylight, this.whiteBalance);
   }
 
   private setMix(smooth: boolean) {
@@ -390,19 +430,19 @@ export class StudioEngine {
     return this.ready && !this.status.busy && this.loading === 0;
   }
 
-  /** Nothing lights the room: it has no lamps, and outside there is at most the moon. */
+  /** Nothing lights the room: it has no lamps, and outside it is dark. */
   private get unlit() {
     const { document, plan } = this;
     if (!document || !plan) return false;
     if (plan.layers.some(fromLamps)) return false;
-    return plan.lights.length === 0 || document.view.exterior === "night";
+    return plan.lights.length === 0 || !this.daylight || luminanceOf(this.daylight.sky.daylight) < DARK_OUTSIDE;
   }
 
   /** White balance in use, for the readout next to the automatic setting. */
   get whiteBalance() {
     const { document, plan } = this;
     if (!document || !plan) return 3400;
-    return document.view.whiteBalanceK ?? automaticWhiteBalance(plan.layers, activeScene(document), document.view.exterior, this.averages);
+    return document.view.whiteBalanceK ?? automaticWhiteBalance(plan.layers, activeScene(document), this.daylight, this.averages);
   }
 
   // ---------------------------------------------------------------- meshes
@@ -464,6 +504,15 @@ export class StudioEngine {
     this.drawnModels = keepModels;
     this.materials.setEnvironment(this.roomPicture?.texture ?? null);
     this.setEnvironment(this.roomPicture?.texture ?? null);
+    const { width, depth } = this.document!.room;
+    // Windows sit a hand deep in the walls.
+    const reach = 0.25;
+    this.sunPicture.setRoom(
+      next.filter(({ solver }) => solver.occludes).map(({ mesh }) => mesh),
+      [-width / 2 - reach, -0.05, -depth / 2 - reach],
+      [width / 2 + reach, roomTop(this.document!.room) + 0.05, depth / 2 + reach],
+      geometry.openings,
+    );
 
     if (this.unlit) this.lightDirty = true;
     window.clearTimeout(this.modelTimer);
@@ -516,20 +565,23 @@ export class StudioEngine {
     const count = solver.positions.length;
     const light = new BufferAttribute(new Float32Array(count), 3);
     const toward = new BufferAttribute(new Float32Array(count), 3);
+    const sun = new BufferAttribute(new Float32Array(count / 3), 1);
     geometry.setAttribute("aLight", light);
     geometry.setAttribute("aToward", toward);
+    geometry.setAttribute("aSun", sun);
     const mesh = new Mesh(geometry, material);
     mesh.name = id;
     mesh.matrixAutoUpdate = false;
-    return { id, owner, finish, mesh, light, toward, solver, shared, positions: solver.positions, normals: solver.normals, indices: solver.indices, visible: true };
+    return { id, owner, finish, mesh, light, toward, sun, solver, shared, positions: solver.positions, normals: solver.normals, indices: solver.indices, visible: true };
   }
 
   /** Something plausible until the solver answers: the light it had before, or the room's average. */
   private borrowLight(drawn: Drawn, before: Drawn | undefined) {
-    const { light, toward } = drawn;
+    const { light, toward, sun } = drawn;
     if (before && before.light.array.length === light.array.length) {
       (light.array as Float32Array).set(before.light.array as Float32Array);
       (toward.array as Float32Array).set(before.toward.array as Float32Array);
+      (sun.array as Float32Array).set(before.sun.array as Float32Array);
       return;
     }
     const average = [0, 0, 0];
@@ -642,6 +694,8 @@ export class StudioEngine {
     const solved = field.layerIds;
     if (awaited.length > 0 && !awaited.some(({ index }) => solved.includes(index))) return;
     field.compose(this.mix, lux, toward);
+    const sun = this.currentSun()?.sun;
+    const straight = sun ? field.directOf(sun.layer) : null;
     this.solved.forEach((drawn, index) => {
       const offset = surfaces.meshOffset[index];
       if (offset < 0) return;
@@ -651,6 +705,11 @@ export class StudioEngine {
       (drawn.toward.array as Float32Array).set(toward.subarray(from, to));
       drawn.light.needsUpdate = true;
       drawn.toward.needsUpdate = true;
+      // In shares of the sun's full light, which the shader knows in color.
+      const own = drawn.sun.array as Float32Array;
+      if (straight) for (let i = 0; i < own.length; i += 1) own[i] = straight[offset + i] / sun!.output;
+      else own.fill(0);
+      drawn.sun.needsUpdate = true;
     });
 
     // Average of square roots: a few bright scallops don't darken the picture.
@@ -665,23 +724,55 @@ export class StudioEngine {
     }
     this.meanLux = mean / Math.max(area, 1e-6);
     this.shared.uMeanLux.value = this.meanLux;
-    this.brightness = Math.max(0.02, soft ** 2 / Math.PI);
+    this.setBrightness(Math.max(DARKEST, soft ** 2 / Math.PI));
     this.onLight();
+  }
+
+  /** The sun, or the moon, that shines into the room. While one scene fades into another it can still be the old one's. */
+  private currentSun() {
+    let current: { sun: SunLight; mix: LayerMix } | null = null;
+    for (const light of this.plan?.lights ?? []) {
+      const mix = light.kind === "sun" && this.mix.get(light.layer);
+      if (mix && mix.level > (current?.mix.level ?? 0)) current = { sun: light as SunLight, mix };
+    }
+    return current;
+  }
+
+  /** Points the sharp sunlight of the live picture. */
+  private placeSun() {
+    const { shared } = this;
+    const plain = this.unlit && (this.photoDisplay ?? this.mode) !== "lux";
+    const current = plain ? null : this.currentSun();
+    shared.uSunOn.value = current ? 1 : 0;
+    if (!current) return;
+    const { sun, mix } = current;
+    shared.uSunLux.value.fromArray(mix.color).multiplyScalar(sun.output * mix.level);
+    shared.uSunGlass.value.fromArray(sun.glass);
+    this.sunPicture.aim(shared, [-sun.axis[0], -sun.axis[1], -sun.axis[2]]);
+    this.sunPicture.render(this.renderer);
   }
 
   /** Shows a room without lamps. It comes from above and one side, so that shapes stand out. */
   private layWorkLight() {
-    for (const { light, toward, normals } of this.meshes) {
+    for (const { light, toward, sun, normals } of this.meshes) {
       const lux = light.array as Float32Array;
       for (let i = 0; i < lux.length; i += 3) lux.fill(WORK_LUX * (0.85 + 0.15 * normals[i + 1] + 0.06 * normals[i]), i, i + 3);
       (toward.array as Float32Array).fill(0);
+      (sun.array as Float32Array).fill(0);
       light.needsUpdate = true;
       toward.needsUpdate = true;
+      sun.needsUpdate = true;
     }
     this.meanLux = WORK_LUX;
     this.shared.uMeanLux.value = WORK_LUX;
-    this.brightness = TYPICAL_LUMINANCE;
+    this.setBrightness(TYPICAL_LUMINANCE);
     this.onLight();
+  }
+
+  private setBrightness(value: number) {
+    this.brightness = value;
+    // Reflections dim with the room, so nothing glows after the light has gone.
+    this.shared.uRoomLevel.value = value / this.picturedBrightness;
   }
 
   private updateExposure(seconds: number): boolean {
@@ -706,12 +797,16 @@ export class StudioEngine {
     fade.elapsed += seconds;
     const t = Math.min(1, fade.elapsed / FADE_SECONDS);
     const k = t * t * (3 - 2 * t);
+    this.exterior.fade(k);
+    // Only one sun can have sharp shadows, so another scene's goes before this one's comes.
+    const suns = new Map(this.plan?.layers.filter(({ colorMode }) => colorMode === "sun").map(({ index }) => [index, true]));
     const mix = new Map<number, LayerMix>();
     for (const layer of new Set([...fade.from.keys(), ...fade.to.keys()])) {
       const from = fade.from.get(layer) ?? { level: 0, color: fade.to.get(layer)!.color };
       const to = fade.to.get(layer) ?? { level: 0, color: from.color };
       // Even steps for the eye, not for the light meter.
-      const level = (Math.sqrt(from.level) + (Math.sqrt(to.level) - Math.sqrt(from.level)) * k) ** 2;
+      let level = (Math.sqrt(from.level) + (Math.sqrt(to.level) - Math.sqrt(from.level)) * k) ** 2;
+      if (suns.has(layer) && (from.level === 0) !== (to.level === 0)) level = k < 0.5 ? from.level * (1 - 2 * k) ** 2 : to.level * (2 * k - 1) ** 2;
       mix.set(layer, { level, color: [0, 1, 2].map((i) => from.color[i] + (to.color[i] - from.color[i]) * k) as LayerMix["color"] });
     }
     this.mix = t >= 1 ? fade.to : mix;
@@ -796,6 +891,8 @@ export class StudioEngine {
     const before = this.roomPicture;
     this.roomPicture = this.pmrem.fromScene(this.scene, 0, 0.05, 100, { size: this.settings.roomPicture, position: this.shared.uProbe.value });
     this.shared.uHeat.value = heat;
+    this.picturedBrightness = this.brightness;
+    this.shared.uRoomLevel.value = 1;
     before?.dispose();
     this.materials.setEnvironment(this.roomPicture.texture);
     this.setEnvironment(this.roomPicture.texture);
@@ -829,7 +926,7 @@ export class StudioEngine {
     const fading = this.advanceFade(seconds);
     if (this.lightDirty) this.composeLight();
     const adapting = this.updateExposure(seconds);
-    if (this.ready && this.roomPasses > 0 && performance.now() >= this.roomDue && !fading) this.captureRoom();
+    if (this.ready && this.roomPasses > 0 && performance.now() >= this.roomDue && !fading && !adapting) this.captureRoom();
     const wasMoving = this.moving;
     this.moving = travelling || fading || adapting;
     const traced = this.mode === "traced" ? this.trace(now) : null;
@@ -946,7 +1043,7 @@ export class StudioEngine {
     }
     if (this.tracedLight !== this.lightVersion) {
       this.tracedLight = this.lightVersion;
-      traced.setLight((model) => model.light(this.mix, this.meanLux, this.exterior.surroundings(), this.unlit));
+      traced.setLight((model) => model.light(this.plan!.lights, this.mix, this.meanLux, this.exterior.surroundings(), this.unlit));
     }
     return traced;
   }
@@ -984,6 +1081,7 @@ export class StudioEngine {
     pipeline.settings.exposure = this.exposure;
     this.showFrom(eye);
     this.exterior.setExposure(this.exposure);
+    this.placeSun();
     const backdrop = lux ? 0.012 : 0.028 / this.exposure;
     renderer.setClearColor(new Color(backdrop, backdrop * 1.04, backdrop * 1.12), 1);
 
@@ -1022,6 +1120,7 @@ export class StudioEngine {
   /** Ends fades at once, so a photo shows the scene as it will settle. */
   private settleLight() {
     if (this.fade) {
+      this.exterior.fade(1);
       this.mix = this.fade.to;
       this.fade = null;
       this.lightDirty = true;
@@ -1328,7 +1427,9 @@ export class StudioEngine {
     this.overlay.dispose();
     this.panes.dispose();
     this.floorMirror.dispose();
+    window.clearTimeout(this.exteriorTimer);
     this.exterior.dispose();
+    this.sunPicture.dispose();
     for (const { mesh } of this.meshes) mesh.geometry.dispose();
     for (const { visual } of [...this.fixtures.values(), ...this.runs.values()]) disposeVisual(visual.group);
     this.materials.dispose();
@@ -1340,4 +1441,14 @@ export class StudioEngine {
     this.canvas.remove();
     this.layer.remove();
   }
+}
+
+/** Whether every scene still has its time and sky, so that no sun has moved. */
+function sameTimes(a: StudioDocument, b: StudioDocument) {
+  return (
+    a.site === b.site &&
+    a.activeSceneId === b.activeSceneId &&
+    a.view.outdoors === b.view.outdoors &&
+    (a.scenes === b.scenes || (a.scenes.length === b.scenes.length && a.scenes.every(({ id, outdoors }, i) => id === b.scenes[i].id && outdoors === b.scenes[i].outdoors)))
+  );
 }

@@ -131,7 +131,7 @@ export class FurnitureLibrary {
     material.alphaTest = leaves ? 0.45 : 0;
     if (leaves) material.side = DoubleSide;
     for (const texture of [material.map, material.normalMap, material.roughnessMap]) if (texture) texture.anisotropy = this.anisotropy;
-    patchMaterial(material, this.shared);
+    patchMaterial(material, this.shared, { thin: leaves });
 
     const mean = source.map ? averageColor(source.map) : null;
     const metal = source.metalnessMap ? 0 : source.metalness;

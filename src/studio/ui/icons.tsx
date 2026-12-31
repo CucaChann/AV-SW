@@ -118,6 +118,14 @@ const PATHS = {
       <path d="M10 2.5v3M10 14.5v3M2.5 10h3M14.5 10h3" />
     </>
   ),
+  play: <path d="M7 4.5l8.5 5.5L7 15.5z" />,
+  pause: <path d="M7 5v10M13 5v10" />,
+  exposure: (
+    <>
+      <circle cx="10" cy="10" r="6.5" />
+      <path d="M10 3.5a6.5 6.5 0 010 13z" fill="currentColor" />
+    </>
+  ),
   home: <path d="M3.5 9.5L10 3.5l6.5 6M5.5 8.5V16h9V8.5M8.5 16v-4h3v4" />,
 } satisfies Record<string, ReactNode>;
 

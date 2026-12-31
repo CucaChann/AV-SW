@@ -12,6 +12,7 @@ import type {
   LightingScene,
   LinearRun,
   LoadedIes,
+  Moment,
   ProductChoice,
   Room,
   Selection,
@@ -353,7 +354,7 @@ export function setZoneInScene(document: StudioDocument, sceneId: string, zoneId
 /** New scene, starting as a copy of the one on screen. */
 export function addScene(document: StudioDocument, name: string): StudioDocument {
   const active = activeScene(document);
-  const scene = { id: newId("s"), name, zones: structuredClone(active.zones) };
+  const scene: LightingScene = { ...structuredClone(active), id: newId("s"), name };
   return { ...document, scenes: [...document.scenes, scene], activeSceneId: scene.id };
 }
 
@@ -361,6 +362,18 @@ export function removeScene(document: StudioDocument, id: string): StudioDocumen
   const scenes = document.scenes.filter((scene) => scene.id !== id);
   if (scenes.length === 0) return document;
   return { ...document, scenes, activeSceneId: document.activeSceneId === id ? scenes[0].id : document.activeSceneId };
+}
+
+/** Gives a scene its own time and sky, or with null makes it follow the room's again. */
+export function setSceneOutdoors(document: StudioDocument, sceneId: string, outdoors: Moment | null): StudioDocument {
+  return {
+    ...document,
+    scenes: document.scenes.map((scene) => {
+      if (scene.id !== sceneId) return scene;
+      const { outdoors: _, ...rest } = scene;
+      return outdoors ? { ...rest, outdoors } : rest;
+    }),
+  };
 }
 
 export function activeScene(document: StudioDocument) {

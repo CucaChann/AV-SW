@@ -23,7 +23,7 @@ import { buildExportScene, spotCone } from "./exportScene";
 import { runLumens, sceneLighting } from "./lighting";
 import { buildLightsFile } from "./lightsFile";
 import { sharedFaces } from "./overlaps";
-import { bareRoom, choice, kitInput, template, withFixture } from "./testRoom";
+import { bareRoom, choice, kitInput, NIGHT, template, withFixture } from "./testRoom";
 
 const all = (root: Object3D) => {
   const objects: Object3D[] = [];
@@ -50,9 +50,11 @@ function stool() {
 describe("room for other programs", () => {
   it("has the five folders, plus the sun by day", async () => {
     const document = template("great-room");
-    const night = await buildExportScene(kitInput({ ...document, view: { ...document.view, exterior: "night" } }));
+    const night = await buildExportScene(kitInput({ ...document, view: { ...document.view, outdoors: NIGHT } }));
     expect(night.scene.children.map(({ name }) => name)).toEqual(["Room", "Millwork", "Furniture", "Fixtures", "Linear"]);
-    const sunny = await buildExportScene(kitInput({ ...document, view: { ...document.view, exterior: "sun" } }));
+    // The great room's windows face southwest. The scenes with a time of their own have a sun, too, but not in this file.
+    const sunny = await buildExportScene(kitInput({ ...document, view: { ...document.view, outdoors: { ...NIGHT, time: 15 * 60 } } }));
+    expect(sunny.scene.children).toHaveLength(6);
     const sun = sunny.scene.children[5];
     expect(sun).toBeInstanceOf(DirectionalLight);
     expect(sun.name).toBe("Sun");

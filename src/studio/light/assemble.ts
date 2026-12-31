@@ -7,9 +7,11 @@
  */
 import type { Catalog, ColorMode } from "../catalog/types";
 import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
-import type { Exterior, Fixture, LightingScene, LinearRun, StudioDocument, Vec3 } from "../model/types";
-import { cctToRgb, hexToLinear, luminanceOf, rgbToCct, unitLuminance, type Rgb } from "../photometry/color";
-import { lambertTable } from "../photometry/distribution";
+import { daylightOf, type Daylight } from "../daylight/daylight";
+import { BANDS, bandShare, throughGlass, type Band } from "../daylight/sky";
+import type { Fixture, LightingScene, LinearRun, StudioDocument, Vec3, WallId } from "../model/types";
+import { cctToRgb, hexToLinear, luminanceOf, rgbToCct, tintUnder, unitLuminance, type Rgb } from "../photometry/color";
+import { buildTable, sampleTable } from "../photometry/distribution";
 import { headingToVector, wallFrame, wallNormal } from "../scene/frames";
 import { toWorld } from "../scene/meshBuilder";
 import type { LightSlot, SceneGeometry } from "../scene/types";
@@ -47,6 +49,8 @@ export type LayerInfo = {
   key: string;
   zoneId: string | null;
   colorMode: ColorMode | "sky" | "sun";
+  /** For the sky: the wall its windows are in, and the part of the outdoors the light comes from. */
+  window?: { wall: WallId; band: Band };
   cctK: number;
   cctRange?: [number, number];
   /** Lumens at full output, for automatic white balance. */
@@ -171,21 +175,31 @@ export function placeRun(run: LinearRun, product: ResolvedProduct, slots: LightS
   };
 }
 
-/** Outdoor light is solved once at this level and scaled by the exterior setting. */
-const SKY_REFERENCE_LUX = 10000;
-const GLASS_TRANSMITTANCE = 0.7;
+/** Outdoor light is solved once at this level; the time and the weather only scale it. */
+export const DAYLIGHT_LUX = 10000;
+/** What an insulated window lets through straight on. */
+export const GLASS_TRANSMITTANCE = 0.7;
 
 /**
- * Typical daylight levels for the preview: lux on a vertical window from the
- * sky, and direct sun. They set a mood; this isn't a daylight study.
+ * How light from one part of the outdoors leaves the glass into the room. The
+ * frame is the window's: c = 90 degrees is up.
  */
-export const EXTERIOR: Record<Exterior, { sky: number; skyK: number; sun: number }> = {
-  night: { sky: 0.4, skyK: 9000, sun: 0 },
-  dusk: { sky: 25, skyK: 11000, sun: 0 },
-  day: { sky: 5000, skyK: 6800, sun: 0 },
-  sun: { sky: 7000, skyK: 8000, sun: 45000 },
+const bandIntensity = (band: Band) => (gamma: number, c: number) => {
+  const cos = Math.cos(gamma);
+  // Light that travels upward comes from below.
+  return cos > 0 ? cos * throughGlass(cos) * bandShare(band, -Math.sin(gamma) * Math.sin(c)) : 0;
 };
-const SUN_K = 5200;
+
+const byBand = <T>(make: (band: Band) => T) => Object.fromEntries(BANDS.map((band) => [band, make(band)])) as Record<Band, T>;
+
+const BAND_TABLES = byBand((band) => buildTable(bandIntensity(band), 48, 72));
+
+/** Brightness of the glass, cd/m2, for each lux that a part of the outdoors sends through it, seen from where all of that comes and straight on. */
+export const BAND_BRIGHTNESS = byBand((band) => {
+  // Any direction does: the table is the same shape, made to add up to one lumen.
+  const [gamma, c] = band === "ground" ? [Math.PI / 6, Math.PI / 2] : band === "low" ? [Math.PI / 36, 1.5 * Math.PI] : [Math.PI / 3, 1.5 * Math.PI];
+  return sampleTable(BAND_TABLES[band], gamma, c) / bandIntensity(band)(gamma, c);
+});
 
 export function assembleLights(document: StudioDocument, scene: SceneGeometry, catalog: Catalog, table: LayerTable): LightPlan {
   const lights: Light[] = [];
@@ -239,47 +253,69 @@ export function assembleLights(document: StudioDocument, scene: SceneGeometry, c
   });
 
   const windows = scene.openings.filter((opening) => opening.window);
-  if (windows.length > 0) {
-    const sky = table.index("sky");
-    const sun = table.index("sun");
-    layers.set(sky, { index: sky, key: "sky", zoneId: null, colorMode: "sky", cctK: 6500, lumens: 0 });
-    layers.set(sun, { index: sun, key: "sun", zoneId: null, colorMode: "sun", cctK: SUN_K, lumens: 0 });
-    windows.forEach((opening, index) => {
-      const frame = wallFrame(document.room, opening.wall);
-      const w = opening.u1 - opening.u0;
-      const h = opening.v1 - opening.v0;
+  windows.forEach((opening, index) => {
+    const { wall } = opening;
+    const frame = wallFrame(document.room, wall);
+    const w = opening.u1 - opening.u0;
+    const h = opening.v1 - opening.v0;
+    for (const band of BANDS) {
+      const layer = table.index(`sky/${wall}/${band}`);
+      layers.set(layer, { index: layer, key: `sky/${wall}/${band}`, zoneId: null, colorMode: "sky", window: { wall, band }, cctK: 6500, lumens: 0 });
       lights.push({
         kind: "area",
-        id: `sky/${index}`,
-        layer: sky,
-        output: w * h * SKY_REFERENCE_LUX * GLASS_TRANSMITTANCE,
+        id: `sky/${index}/${band}`,
+        layer,
+        output: w * h * DAYLIGHT_LUX * GLASS_TRANSMITTANCE,
         center: toWorld(frame, [(opening.u0 + opening.u1) / 2, (opening.v0 + opening.v1) / 2, -0.1]),
         halfU: [(frame.x[0] * w) / 2, (frame.x[1] * w) / 2, (frame.x[2] * w) / 2],
         halfV: [0, h / 2, 0],
         axis: frame.z,
-        table: SKY_TABLE,
+        table: BAND_TABLES[band],
       });
-    });
-    lights.push({ kind: "sun", id: "sun", layer: sun, output: SKY_REFERENCE_LUX * GLASS_TRANSMITTANCE, axis: sunDirection(windows) });
-  }
-
-  return { lights, layers: [...layers.values()], fixtures, runs };
+    }
+  });
+  return withSun({ lights, layers: [...layers.values()], fixtures, runs }, document, scene, table);
 }
 
-const SKY_TABLE = lambertTable();
+/** Name of the layer with a scene's sun or moon. Scenes without a time of their own share the room's. */
+export const sunOf = (scene?: LightingScene) => (scene?.outdoors ? `sun/${scene.id}` : "sun");
 
-/** Sun low in front of the wall with the most glass, so it reaches into the room. */
-function sunDirection(windows: SceneGeometry["openings"]): Vec3 {
-  const areas = new Map<string, number>();
-  let best = windows[0];
-  for (const opening of windows) {
-    const area = (areas.get(opening.wall) ?? 0) + (opening.u1 - opening.u0) * (opening.v1 - opening.v0);
-    areas.set(opening.wall, area);
-    if (area > (areas.get(best.wall) ?? 0)) best = opening;
+/**
+ * The same plan with the sun, or the moon, where it stands now. Scenes with a time
+ * of their own have their own, worked out ahead so that switching is instant.
+ */
+export function withSun(plan: LightPlan, document: StudioDocument, scene: SceneGeometry, table: LayerTable): LightPlan {
+  const lights: Light[] = plan.lights.filter((light) => light.kind !== "sun");
+  const layers = plan.layers.filter(({ colorMode }) => colorMode !== "sun");
+  const walls = new Set(scene.openings.filter((opening) => opening.window).map(({ wall }) => wall));
+  if (walls.size > 0) {
+    const active = sunOf(document.scenes.find((item) => item.id === document.activeSceneId));
+    const { width, depth } = document.room;
+    for (const [key, item] of new Map(document.scenes.map((each) => [sunOf(each), each]))) {
+      const { beam } = daylightOf(document, item).sky;
+      if (!beam || ![...walls].some((wall) => facing(wall, beam.toward) > 0.01)) continue;
+      const layer = table.index(key);
+      layers.push({ index: layer, key, zoneId: null, colorMode: "sun", cctK: 5500, lumens: 0 });
+      const [x, y, z] = beam.toward;
+      lights.push({
+        kind: "sun",
+        id: key,
+        layer,
+        output: DAYLIGHT_LUX * GLASS_TRANSMITTANCE,
+        axis: [-x, -y, -z],
+        half: [width / 2, depth / 2],
+        glass: [throughGlass(Math.abs(x)), throughGlass(Math.abs(z))],
+        later: key !== active,
+      });
+    }
   }
-  const inward = wallNormal(best.wall);
-  const side = cross([0, 1, 0], inward);
-  return normalize([inward[0] + side[0] * 0.55, -0.75, inward[2] + side[2] * 0.55]);
+  return { ...plan, lights, layers };
+}
+
+/** How squarely light from a direction strikes the outside of a wall. */
+function facing(wall: WallId, toward: Vec3) {
+  const [x, , z] = wallNormal(wall);
+  return -(toward[0] * x + toward[2] * z);
 }
 
 /** Color temperature of a warm-dim light at a given output. */
@@ -290,10 +326,18 @@ export function warmDimCct(range: [number, number], level: number) {
   return range[0] + (range[1] - range[0]) * t;
 }
 
+/** Color of a layer's light in a scene, as an eye used to daylight sees it. Null daylight is a night without a moon. */
+export function layerColor(info: LayerInfo, scene: LightingScene, daylight: Daylight | null): Rgb {
+  if (info.window) return daylight?.walls[info.window.wall][info.window.band].color ?? [1, 1, 1];
+  if (info.colorMode === "sun") return daylight?.sky.beam?.color ?? [1, 1, 1];
+  const setting = info.zoneId ? scene.zones[info.zoneId] : undefined;
+  if (info.colorMode === "full-color" && setting?.color) return unitLuminance(hexToLinear(setting.color));
+  return cctToRgb(layerCct(info, scene, daylight));
+}
+
 /** Color temperature a layer shows in a scene. */
-export function layerCct(info: LayerInfo, scene: LightingScene, exterior: Exterior) {
-  if (info.colorMode === "sky") return EXTERIOR[exterior].skyK;
-  if (info.colorMode === "sun") return SUN_K;
+export function layerCct(info: LayerInfo, scene: LightingScene, daylight: Daylight | null) {
+  if (info.window || info.colorMode === "sun") return rgbToCct(layerColor(info, scene, daylight));
   const setting = info.zoneId ? scene.zones[info.zoneId] : undefined;
   if (info.colorMode === "warm-dim" && info.cctRange) return warmDimCct(info.cctRange, setting?.level ?? 0);
   if ((info.colorMode === "tunable" || info.colorMode === "full-color") && setting?.cctK) {
@@ -303,14 +347,17 @@ export function layerCct(info: LayerInfo, scene: LightingScene, exterior: Exteri
   return info.cctK;
 }
 
-export function layerLevel(info: LayerInfo, scene: LightingScene, exterior: Exterior) {
-  if (info.colorMode === "sky") return EXTERIOR[exterior].sky / SKY_REFERENCE_LUX;
-  if (info.colorMode === "sun") return EXTERIOR[exterior].sun / SKY_REFERENCE_LUX;
+export function layerLevel(info: LayerInfo, scene: LightingScene, daylight: Daylight | null) {
+  if (info.window) return (daylight?.walls[info.window.wall][info.window.band].lux ?? 0) / DAYLIGHT_LUX;
+  if (info.colorMode === "sun") return info.key === sunOf(scene) ? (daylight?.sky.beam?.lux ?? 0) / DAYLIGHT_LUX : 0;
   return info.zoneId ? scene.zones[info.zoneId]?.level ?? 0 : 0;
 }
 
 /** How far the automatic balance moves toward daylight, so warm light still looks warm. */
 const KEPT_WARMTH = 0.25;
+
+/** A camera set for this shows moonlight blue, as the eye believes to see it. */
+const BLUE_NIGHT = cctToRgb(3300);
 
 /**
  * White balance a photographer would pick: close to the light in the room.
@@ -318,16 +365,18 @@ const KEPT_WARMTH = 0.25;
  * With `averages` (what the solver found on the surfaces) that includes light
  * bounced off oak floors and colored walls, which is warmer than the lamps.
  */
-export function automaticWhiteBalance(layers: LayerInfo[], scene: LightingScene, exterior: Exterior, averages?: Map<number, Rgb>) {
+export function automaticWhiteBalance(layers: LayerInfo[], scene: LightingScene, daylight: Daylight | null, averages?: Map<number, Rgb>) {
   const solved = averages && averages.size > 0 ? averages : null;
+  const byNight = daylight !== null && daylight.sky.sun.altitude < -9;
   const sum: Rgb = [0, 0, 0];
   for (const info of layers) {
-    const level = layerLevel(info, scene, exterior);
+    const level = layerLevel(info, scene, daylight);
     // Color someone chose is meant to be seen, not corrected.
     if (info.colorMode === "full-color" && info.zoneId && scene.zones[info.zoneId]?.color) continue;
-    const lumens = info.colorMode === "sky" ? 60000 : info.colorMode === "sun" ? 20000 : info.lumens;
+    const lumens = info.window ? 20000 : info.colorMode === "sun" ? 20000 : info.lumens;
     const light = solved ? solved.get(info.index) ?? [0, 0, 0] : [lumens, lumens, lumens];
-    const tint = cctToRgb(layerCct(info, scene, exterior));
+    const outside = info.window !== undefined || info.colorMode === "sun";
+    const tint = outside && byNight ? BLUE_NIGHT : layerColor(info, scene, daylight);
     for (let i = 0; i < 3; i += 1) sum[i] += level * light[i] * tint[i];
   }
   if (luminanceOf(sum) <= 0) return 3400;
@@ -338,17 +387,18 @@ export function automaticWhiteBalance(layers: LayerInfo[], scene: LightingScene,
 export function layerMix(
   layers: LayerInfo[],
   scene: LightingScene,
-  exterior: Exterior,
+  daylight: Daylight | null,
   whiteBalanceK: number,
 ): Map<number, LayerMix> {
   const result = new Map<number, LayerMix>();
   for (const info of layers) {
-    const setting = info.zoneId ? scene.zones[info.zoneId] : undefined;
-    const color: Rgb =
-      info.colorMode === "full-color" && setting?.color
-        ? unitLuminance(hexToLinear(setting.color))
-        : cctToRgb(layerCct(info, scene, exterior), whiteBalanceK);
-    result.set(info.index, { level: layerLevel(info, scene, exterior), color });
+    const chosen = info.colorMode === "full-color" && info.zoneId && scene.zones[info.zoneId]?.color;
+    const color: Rgb = chosen
+      ? layerColor(info, scene, daylight)
+      : info.zoneId
+        ? cctToRgb(layerCct(info, scene, daylight), whiteBalanceK)
+        : tintUnder(layerColor(info, scene, daylight), whiteBalanceK);
+    result.set(info.index, { level: layerLevel(info, scene, daylight), color });
   }
   return result;
 }

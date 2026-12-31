@@ -1,5 +1,6 @@
 /** Checks a studio document read from a file or from browser storage. */
 import { z } from "zod";
+import { upgraded } from "./upgrade";
 import { WALLS, type StudioDocument } from "./types";
 
 const id = z.string().min(1).max(80);
@@ -89,6 +90,21 @@ const zoneSetting = z.object({
   color: z.string().regex(/^#[0-9a-f]{6}$/i).nullable(),
 });
 
+const moment = z.object({
+  day: z.number().int().min(1).max(365),
+  time: number.min(0).max(1440),
+  sky: z.enum(["clear", "partly", "overcast"]),
+  moon: z.boolean(),
+});
+
+const site = z.object({
+  name: label,
+  latitude: number.min(-90).max(90),
+  longitude: number.min(-180).max(180),
+  timeZone: z.string().min(1).max(80),
+  turn: number,
+});
+
 const documentSchema = z.object({
   version: z.literal(1),
   id,
@@ -107,10 +123,11 @@ const documentSchema = z.object({
     )
     .min(1)
     .max(500),
-  scenes: z.array(z.object({ id, name: label, zones: z.record(z.string(), zoneSetting) })).min(1).max(200),
+  scenes: z.array(z.object({ id, name: label, zones: z.record(z.string(), zoneSetting), outdoors: moment.optional() })).min(1).max(200),
   activeSceneId: id,
+  site,
   view: z.object({
-    exterior: z.enum(["night", "dusk", "day", "sun"]),
+    outdoors: moment,
     exposure: number,
     whiteBalanceK: number.nullable(),
     units: z.enum(["imperial", "metric"]),
@@ -133,7 +150,7 @@ export function parseStudioDocument(data: unknown): StudioDocument {
   if (typeof version === "number" && version > 1) {
     throw new StudioFileError("This room was saved by a newer version of Light Studio. Update the app to open it.");
   }
-  const result = documentSchema.safeParse(data);
+  const result = documentSchema.safeParse(upgraded(data));
   if (!result.success) {
     const looksLikeRoom = typeof data === "object" && data !== null && "room" in data && "fixtures" in data;
     if (!looksLikeRoom) throw new StudioFileError("This isn't a Light Studio room.");

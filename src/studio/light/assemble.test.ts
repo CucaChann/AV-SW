@@ -2,11 +2,30 @@ import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { resolveProduct } from "../catalog/resolve";
 import { createCatalog, type LightFamily } from "../catalog/types";
-import type { Fixture, LightingScene, LinearRun, StudioDocument, Vec3 } from "../model/types";
+import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
+import { BANDS, throughGlass, windowLight, type Sky } from "../daylight/sky";
+import type { Fixture, LightingScene, LinearRun, Moment, StudioDocument, Vec3 } from "../model/types";
 import { TEMPLATES } from "../model/templates";
+import { luminanceOf } from "../photometry/color";
 import { buildScene } from "../scene/build";
 import { aimAt, needsFlip } from "./aiming";
-import { assembleLights, automaticWhiteBalance, fixtureAxes, layerCct, layerMix, LayerTable, placeRun, warmDimCct } from "./assemble";
+import {
+  assembleLights,
+  automaticWhiteBalance,
+  BAND_BRIGHTNESS,
+  DAYLIGHT_LUX,
+  fixtureAxes,
+  GLASS_TRANSMITTANCE,
+  layerCct,
+  layerMix,
+  LayerTable,
+  placeRun,
+  sunOf,
+  warmDimCct,
+  withSun,
+} from "./assemble";
+import { directLight, sunThroughGlass, type AreaLight, type SunLight } from "./lights";
+import { buildSurfaces } from "./surfaces";
 
 const tunable: LightFamily = {
   ...GENERIC_FAMILIES[0],
@@ -154,21 +173,21 @@ describe("dimming layers", () => {
 
   it("follows the scene: level, tunable white and warm dim", () => {
     const set = scene({ a: { level: 0.5, cctK: 5000, color: null }, b: { level: 0.25, cctK: 5000, color: null } });
-    const mix = layerMix(plan.layers, set, "night", 6504);
+    const mix = layerMix(plan.layers, set, null, 6504);
     expect(mix.get(layerOf("1"))!.level).toBe(0.5);
     expect(mix.get(layerOf("5"))!.level).toBe(0.25);
     // A fixed-white fixture ignores the zone's color temperature; a tunable one follows it.
-    expect(layerCct(info("1"), set, "night")).toBe(2700);
-    expect(layerCct(info("5"), set, "night")).toBe(5000);
-    expect(layerCct(info("6"), set, "night")).toBeGreaterThan(1800);
-    expect(layerCct(info("6"), set, "night")).toBeLessThan(3000);
+    expect(layerCct(info("1"), set, null)).toBe(2700);
+    expect(layerCct(info("5"), set, null)).toBe(5000);
+    expect(layerCct(info("6"), set, null)).toBeGreaterThan(1800);
+    expect(layerCct(info("6"), set, null)).toBeLessThan(3000);
     // Zones missing from a scene are off.
-    expect(layerMix(plan.layers, scene({}), "night", 6504).get(layerOf("1"))!.level).toBe(0);
+    expect(layerMix(plan.layers, scene({}), null, 6504).get(layerOf("1"))!.level).toBe(0);
   });
 
   it("keeps tunable light inside the product's range", () => {
     const set = scene({ b: { level: 1, cctK: 12000, color: null } });
-    expect(layerCct(info("5"), set, "night")).toBe(6500);
+    expect(layerCct(info("5"), set, null)).toBe(6500);
   });
 
   it("warms as it dims, ending at the published range", () => {
@@ -178,8 +197,8 @@ describe("dimming layers", () => {
   });
 
   it("balances white near the light that is on", () => {
-    const warm = automaticWhiteBalance(plan.layers, scene({ a: { level: 1, cctK: null, color: null } }), "night");
-    const cool = automaticWhiteBalance(plan.layers, scene({ b: { level: 1, cctK: 6500, color: null } }), "night");
+    const warm = automaticWhiteBalance(plan.layers, scene({ a: { level: 1, cctK: null, color: null } }), null);
+    const cool = automaticWhiteBalance(plan.layers, scene({ b: { level: 1, cctK: 6500, color: null } }), null);
     expect(warm).toBeGreaterThan(2700);
     expect(warm).toBeLessThan(cool);
   });
@@ -187,20 +206,20 @@ describe("dimming layers", () => {
   it("balances for light bounced off warm surfaces once it is known", () => {
     const set = scene({ a: { level: 1, cctK: null, color: null } });
     const inLayer = (rgb: [number, number, number]) => new Map(plan.layers.map(({ index, lumens }) => [index, rgb.map((value) => value * lumens) as [number, number, number]]));
-    const lamps = automaticWhiteBalance(plan.layers, set, "night");
-    expect(automaticWhiteBalance(plan.layers, set, "night", new Map())).toBe(lamps);
+    const lamps = automaticWhiteBalance(plan.layers, set, null);
+    expect(automaticWhiteBalance(plan.layers, set, null, new Map())).toBe(lamps);
     // White surfaces change nothing; a wood floor moves the balance toward its color.
-    expect(automaticWhiteBalance(plan.layers, set, "night", inLayer([0.04, 0.04, 0.04]))).toBe(lamps);
-    expect(automaticWhiteBalance(plan.layers, set, "night", inLayer([0.04, 0.03, 0.022]))).toBeLessThan(lamps - 200);
+    expect(automaticWhiteBalance(plan.layers, set, null, inLayer([0.04, 0.04, 0.04]))).toBe(lamps);
+    expect(automaticWhiteBalance(plan.layers, set, null, inLayer([0.04, 0.03, 0.022]))).toBeLessThan(lamps - 200);
     // Zones that are off don't count, whatever they would add.
-    expect(automaticWhiteBalance(plan.layers, scene({}), "night", inLayer([0.04, 0.03, 0.022]))).toBe(3400);
+    expect(automaticWhiteBalance(plan.layers, scene({}), null, inLayer([0.04, 0.03, 0.022]))).toBe(3400);
   });
 
   it("leaves chosen colors alone", () => {
     const colored = plan.layers.map((layer) => ({ ...layer, colorMode: "full-color" as const }));
     const blue = scene({ a: { level: 1, cctK: null, color: "#2040ff" }, b: { level: 1, cctK: 3000, color: null } });
     const onlyWhite = scene({ b: { level: 1, cctK: 3000, color: null } });
-    expect(automaticWhiteBalance(colored, blue, "night")).toBe(automaticWhiteBalance(colored, onlyWhite, "night"));
+    expect(automaticWhiteBalance(colored, blue, null)).toBe(automaticWhiteBalance(colored, onlyWhite, null));
   });
 });
 
@@ -215,5 +234,132 @@ describe("resolving products", () => {
     const resolved = resolveProduct(catalog, { familyId: "test-tunable", optionId: "a", cctK: 3000, finish: "" });
     expect(resolved.assumptions.join(" ")).toMatch(/beam angle alone/);
     expect(resolved.measured).toBe(false);
+  });
+});
+
+describe("daylight in the plan", () => {
+  const great = TEMPLATES.find(({ id }) => id === "great-room")!.build(catalog);
+  const at = (moment: Partial<Moment>): StudioDocument => ({ ...great, view: { ...great.view, outdoors: { ...DEFAULT_OUTDOORS, ...moment } } });
+  const geometry = buildScene(great);
+  const windows = geometry.openings.filter(({ window }) => window).length;
+  const nothing = buildSurfaces([]).bvh;
+
+  it("has one light for each part of the outdoors behind every window, the same at any time", () => {
+    const table = new LayerTable();
+    const plan = assembleLights(at({ time: 12 * 60 }), geometry, catalog, table);
+    const panes = plan.lights.filter((light): light is AreaLight => light.kind === "area");
+    expect(panes).toHaveLength(windows * BANDS.length);
+    // Windows in one wall see the same sky and dim together.
+    expect(plan.layers.filter(({ window }) => window)).toHaveLength(BANDS.length);
+    const later = assembleLights(at({ time: 20 * 60, sky: "overcast" }), geometry, catalog, table);
+    expect(later.lights.filter(({ kind }) => kind === "area")).toEqual(panes);
+    // Time and weather come in as the strength of the layers.
+    const [noon, night] = [at({ time: 12 * 60 }), at({ time: 22 * 60 })].map((document) => layerMix(plan.layers, document.scenes[0], daylightOf(document), 5500));
+    const { walls } = daylightOf(at({ time: 12 * 60 }));
+    for (const { index, window } of plan.layers) {
+      if (!window) continue;
+      expect(noon.get(index)!.level).toBeCloseTo(walls.east[window.band].lux / DAYLIGHT_LUX, 9);
+      expect(night.get(index)!.level).toBeLessThan(noon.get(index)!.level / 1000);
+    }
+  });
+
+  it("lets a window under an even sky shine into the room as that sky would", () => {
+    // Everything outside is equally bright, 1000 cd/m2, ground and sky alike.
+    const sky = daylightAt(great.site, { ...DEFAULT_OUTDOORS, time: 720 }).sky;
+    const even: Sky = { ...sky, cover: 0, clear: { ...sky.clear, light: new Float32Array(sky.clear.light.length).fill(1000) }, ground: [1000, 1000, 1000] };
+    const lux = windowLight(even, 90);
+    const plan = assembleLights(great, geometry, catalog, new LayerTable());
+    const [pane] = plan.lights.filter((light): light is AreaLight => light.kind === "area");
+    const [low, high, ground] = (["low", "high", "ground"] as const).map((band) => plan.lights.find((light): light is AreaLight => light.kind === "area" && light.id === `sky/0/${band}`)!);
+    const [cx, cy, cz] = pane.center;
+    for (const [point, normal] of [[[cx - 2, 0.75, cz + 0.4], [0, 1, 0]], [[cx - 3.5, 2.6, cz], [0, -1, 0]], [[cx - 4, 1.2, cz - 1], [1, 0, 0]]] as Array<[Vec3, Vec3]>) {
+      const found = [low, high, ground].reduce((sum, light) => {
+        const out = new Float32Array(1);
+        directLight(nothing, { samples: Float32Array.from(point), normals: Float32Array.from(normal) }, light, 0, 1, out);
+        const band = light.id.split("/")[2] as (typeof BANDS)[number];
+        return sum + (out[0] * light.output * luminanceOf(lux[band])) / DAYLIGHT_LUX;
+      }, 0);
+      // The glass is as bright as what is behind it, less what it holds back.
+      let wanted = 0;
+      const steps = 80;
+      const [w, h] = [Math.hypot(...pane.halfU) * 2, Math.hypot(...pane.halfV) * 2];
+      for (let i = 0; i < steps; i += 1) {
+        for (let k = 0; k < steps; k += 1) {
+          const from = [0, 1, 2].map((n) => pane.center[n] + pane.halfU[n] * ((2 * i + 1) / steps - 1) + pane.halfV[n] * ((2 * k + 1) / steps - 1));
+          const d = from.map((value, n) => value - point[n]);
+          const far = Math.hypot(...d);
+          const cosGlass = -(d[0] * pane.axis[0] + d[1] * pane.axis[1] + d[2] * pane.axis[2]) / far;
+          const cosHere = (d[0] * normal[0] + d[1] * normal[1] + d[2] * normal[2]) / far;
+          if (cosGlass > 0 && cosHere > 0) wanted += (1000 * GLASS_TRANSMITTANCE * throughGlass(cosGlass) * cosGlass * cosHere * w * h) / (far * far * steps * steps);
+        }
+      }
+      expect(Math.abs(found / wanted - 1), point.join(", ")).toBeLessThan(0.04);
+    }
+    expect(cy).toBeGreaterThan(0);
+  });
+
+  it("knows how bright the glass itself is", () => {
+    // The light of a band, spread over the directions it comes from, adds up to the lux on the glass again.
+    for (const band of BANDS) {
+      let lux = 0;
+      const steps = 400;
+      for (let i = 0; i < steps; i += 1) {
+        const cos = (i + 0.5) / steps;
+        for (let k = 0; k < steps; k += 1) {
+          const up = Math.sqrt(1 - cos * cos) * Math.sin((2 * Math.PI * (k + 0.5)) / steps);
+          const height = (Math.asin(up) * 180) / Math.PI;
+          const high = Math.min(1, Math.max(0, (height - 8) / 52));
+          const share = band === "ground" ? (up < 0 ? 1 : 0) : up < 0 ? 0 : band === "high" ? high : 1 - high;
+          lux += (BAND_BRIGHTNESS[band] * throughGlass(cos) * share * cos * 2 * Math.PI) / (steps * steps);
+        }
+      }
+      expect(lux, band).toBeCloseTo(1, 2);
+    }
+  });
+
+  it("moves the sun without touching anything else", () => {
+    const table = new LayerTable();
+    const plan = assembleLights(at({ time: 15 * 60 }), geometry, catalog, table);
+    const sunIn = (lights: typeof plan.lights) => lights.find((light): light is SunLight => light.kind === "sun" && light.id === "sun");
+    const before = sunIn(plan.lights)!;
+    const { beam } = daylightOf(at({ time: 15 * 60 })).sky;
+    before.axis.forEach((value, k) => expect(value).toBeCloseTo(-beam!.toward[k], 9));
+    const moved = withSun(plan, at({ time: 17 * 60 }), geometry, table);
+    const after = sunIn(moved.lights)!;
+    expect(after.layer).toBe(before.layer);
+    expect(after.axis[1]).toBeGreaterThan(before.axis[1]);
+    expect(moved.lights.filter(({ kind }) => kind !== "sun")).toEqual(plan.lights.filter(({ kind }) => kind !== "sun"));
+    // In the morning the sun is behind the house.
+    expect(sunIn(withSun(plan, at({ time: 9 * 60 }), geometry, table).lights)).toBeUndefined();
+    expect(sunIn(withSun(plan, at({ time: 15 * 60, sky: "overcast" }), geometry, table).lights)).toBeUndefined();
+  });
+
+  it("works out the sun of scenes with a time of their own ahead", () => {
+    const table = new LayerTable();
+    const plan = assembleLights(at({ time: 15 * 60 }), geometry, catalog, table);
+    const named = (name: string) => great.scenes.find((item) => item.name === name)!;
+    const suns = (lights: typeof plan.lights) => lights.filter((light) => light.kind === "sun").map(({ id, later }) => [id, later ?? false]);
+    expect(sunOf(named("Movie"))).toBe("sun");
+    // The room's own sun is on; the afternoon's waits. The moon at half past two shines in, too.
+    expect(suns(plan.lights)).toEqual(expect.arrayContaining([["sun", false], [sunOf(named("Afternoon")), true]]));
+    const afternoon = withSun(plan, { ...at({ time: 15 * 60 }), activeSceneId: named("Afternoon").id }, geometry, table);
+    expect(suns(afternoon.lights)).toEqual(expect.arrayContaining([["sun", true], [sunOf(named("Afternoon")), false]]));
+    // Each scene gets the light of its own sun only.
+    const mix = layerMix(plan.layers, named("Afternoon"), daylightOf(great, named("Afternoon")), 5000);
+    for (const { index, key, colorMode } of plan.layers) if (colorMode === "sun") expect(mix.get(index)!.level > 0, key).toBe(key === sunOf(named("Afternoon")));
+  });
+
+  it("takes the glass that the sun came through", () => {
+    // A room of 6 x 4 m with the sun in the southwest, a third of the way up.
+    const sun: SunLight = { kind: "sun", id: "sun", layer: 0, output: 1, axis: [0.8, -0.36, -0.48], half: [3, 2], glass: [0.9, 0.6] };
+    for (let x = -2.9; x < 3; x += 0.37) {
+      for (let z = -1.9; z < 2; z += 0.31) {
+        const toWest = (x + 3) / 0.8;
+        const toSouth = (2 - z) / 0.48;
+        expect(sunThroughGlass(sun, x, z)).toBe(toWest < toSouth ? 0.9 : 0.6);
+      }
+    }
+    // Straight from the south there is only one way in.
+    expect(sunThroughGlass({ ...sun, axis: [0, -0.6, -0.8] }, 2.9, -1.9)).toBe(0.6);
   });
 });

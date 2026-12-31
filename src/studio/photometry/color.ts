@@ -96,6 +96,11 @@ export function cctToRgb(cctK: number, whiteBalanceK = NEUTRAL_K): Rgb {
   return unitLuminance(apply(XYZ_TO_SRGB, adapt(xyToXyz(planckianXy(cctK)), xyToXyz(planckianXy(whiteBalanceK)), D65)));
 }
 
+/** The same for a light of any color, given as linear sRGB. */
+export function tintUnder(rgb: Rgb, whiteBalanceK: number): Rgb {
+  return unitLuminance(apply(XYZ_TO_SRGB, adapt(apply(SRGB_TO_XYZ, rgb), xyToXyz(planckianXy(whiteBalanceK)), D65)));
+}
+
 /** Undoes cctToRgb: the correlated color temperature of a mix of lights, by McCamy's (1992) formula. */
 export function rgbToCct(rgb: Rgb) {
   const [x, y, z] = adapt(apply(SRGB_TO_XYZ, rgb), D65, xyToXyz(planckianXy(NEUTRAL_K)));

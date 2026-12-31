@@ -617,6 +617,8 @@
 
 .st-menu-list.is-panel {
   gap: 12px;
+  max-width: min(368px, calc(100vw - 24px));
+  max-height: min(80vh, 760px);
   padding: 14px;
 }
 
@@ -1441,6 +1443,153 @@
   color: var(--text);
 }
 
+.st-clock {
+  min-width: 58px;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-daylight {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 312px;
+  max-width: 100%;
+}
+
+.st-daylight .st-section > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.st-timeline {
+  display: flex;
+  gap: 8px;
+}
+
+.st-timeline > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Under a slider, whose handle stops half its width before each end. */
+.st-marks {
+  position: relative;
+  height: 18px;
+}
+
+.st-marks button {
+  position: absolute;
+  left: clamp(20px, calc(8px + (100% - 16px) * var(--at)), calc(100% - 20px));
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.st-marks button:hover {
+  color: var(--text);
+}
+
+.st-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.st-chips button {
+  flex: auto;
+  height: 28px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.st-chips button:hover {
+  color: var(--text);
+}
+
+.st-chips button.is-active {
+  background: #3a3d43;
+  color: var(--text);
+}
+
+.st-direction {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.st-direction svg {
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.st-direction svg:active {
+  cursor: grabbing;
+}
+
+.st-direction .is-horizon {
+  fill: #ffffff08;
+  stroke: #ffffff2e;
+}
+
+.st-direction text {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.st-direction .is-north {
+  fill: var(--aim);
+}
+
+.st-direction .is-way {
+  fill: none;
+  stroke: #ffc46b;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+
+.st-direction .is-room {
+  fill: #3a3d43;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.st-direction .is-glass {
+  stroke: var(--aim);
+  stroke-width: 3.5;
+}
+
+.st-direction .is-sun {
+  fill: #ffc46b;
+  stroke: #17181b;
+  stroke-width: 1.5;
+}
+
+.st-direction .is-sun.is-down {
+  fill: none;
+  stroke: #ffc46b;
+}
+
+.st-direction > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .st-hint {
   position: absolute;
   z-index: 11;
@@ -1590,6 +1739,13 @@
   height: 6px;
   border-radius: 50%;
   opacity: 0.22;
+}
+
+.st-keypad button small {
+  color: var(--muted);
+  font-weight: 450;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .st-keypad button.is-active i {

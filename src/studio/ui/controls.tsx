@@ -257,26 +257,33 @@ export function Section({ title, children, actions, open = true }: { title: stri
   );
 }
 
-/** Button that opens a small menu, or a `panel` of settings; closes on an outside press or Escape. */
+/**
+ * Button that opens a small menu, or a `panel` of settings; closes on an outside
+ * press or Escape. One that `stays` lets the room be used meanwhile.
+ */
 export function Menu({
   button,
   children,
   label,
   align = "right",
   panel,
+  stays,
 }: {
   button: ReactNode;
   children(close: () => void): ReactNode;
   label: string;
   align?: "left" | "right";
   panel?: boolean;
+  stays?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Element;
+      if (root.current?.contains(target) || (stays && !target.closest(".st-menu"))) return;
+      setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -290,7 +297,7 @@ export function Menu({
       window.removeEventListener("pointerdown", outside, true);
       window.removeEventListener("keydown", escape, true);
     };
-  }, [open]);
+  }, [open, stays]);
   return (
     <div className="st-menu" ref={root}>
       <button type="button" className={`st-iconbutton has-text${open ? " is-active" : ""}`} aria-haspopup={panel ? "dialog" : "menu"} aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen(!open)}>

@@ -1,5 +1,6 @@
-import { defineConfig, type Plugin } from "vite";
+import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
 
 /** Light Studio is the website's home page; the page of that name in the repository belongs to the desktop app. */
 const studioIsHome: Plugin = {
@@ -35,6 +36,10 @@ export default defineConfig(({ mode }) => {
       },
       // The product library is one large file.
       chunkSizeWarningLimit: 1400,
+    },
+    test: {
+      // Lighting a whole room takes seconds, and longer where several tests share a slow computer.
+      testTimeout: 30_000,
     },
     server: {
       port: 5173,

@@ -1,4 +1,5 @@
 /** Lighting scenes as an engraved wall keypad. */
+import { formatClock } from "../daylight/sun";
 import { automaticWhiteBalance } from "../light/assemble";
 import { cctToCss } from "../photometry/color";
 import { useStudio, useStudioState } from "./context";
@@ -13,7 +14,7 @@ export function SceneKeypad() {
       <div role="radiogroup" aria-label="Lighting scenes">
         {document.scenes.map((scene, index) => {
           const active = scene.id === document.activeSceneId;
-          const light = plan ? cctToCss(automaticWhiteBalance(plan.layers, scene, "night")) : "#ffb765";
+          const light = plan ? cctToCss(automaticWhiteBalance(plan.layers, scene, null)) : "#ffb765";
           return (
             <button
               key={scene.id}
@@ -26,6 +27,7 @@ export function SceneKeypad() {
             >
               <i style={{ background: light, color: light }} />
               {scene.name}
+              {scene.outdoors ? <small>{formatClock(scene.outdoors.time, document.view.units === "metric")}</small> : null}
             </button>
           );
         })}

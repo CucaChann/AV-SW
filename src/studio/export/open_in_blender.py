@@ -46,13 +46,8 @@ LUMA = (0.2126, 0.7152, 0.0722)
 MARK = "light_studio_kit"
 UNFINISHED = "unfinished"
 
-# Seen through the windows when exterior.jpg is missing: color and brightness.
-PLAIN_SKY = {
-    "night": ((0.004, 0.007, 0.014), 0.22),
-    "dusk": ((0.10, 0.14, 0.23), 0.36),
-    "day": ((0.55, 0.69, 0.85), 1.08),
-    "sun": ((0.45, 0.66, 0.88), 1.44),
-}
+# Windows give less light than this, in lux, when only the moon is out: too little for a picture.
+MOONLIGHT = 1.0
 
 notes = []
 
@@ -89,6 +84,8 @@ def find_folder(given=""):
 def read_kit(folder):
     with open(os.path.join(folder, "lights.json"), encoding="utf-8") as file:
         data = json.load(file)
+    for number, item in enumerate(data["scenes"]):
+        item["number"] = number
     mark = 0
     for name in ("scene.glb", "lights.json"):
         with open(os.path.join(folder, name), "rb") as file:
@@ -733,9 +730,38 @@ def close_openings(scene, collection, fixtures):
     leave_out(ignored)
 
 
+def window_light(light, brightness):
+    """
+    Daylight comes from three sides: up from the ground, from the sky near the
+    horizon and from high up. Light from high up lands on the floor near the
+    window and light from the ground on the ceiling, so one plain lamp won't do.
+    """
+    nodes = Nodes(light)
+    toward = nodes.add("ShaderNodeNewGeometry").outputs["Incoming"]
+    rising = nodes.add("ShaderNodeSeparateXYZ", {0: toward}).outputs[2]
+    local = nodes.add("ShaderNodeVectorTransform", {0: toward}, vector_type="NORMAL", convert_from="WORLD", convert_to="OBJECT")
+    straight = nodes.math("ABSOLUTE", nodes.add("ShaderNodeSeparateXYZ", {0: local.outputs[0]}).outputs[2])
+    # Clear glass lets less light through at a slant.
+    slant = nodes.math("POWER", nodes.math("SUBTRACT", 1.0, nodes.math("MULTIPLY", straight, straight)), 1.5)
+    glass = nodes.math("MINIMUM", 1.0, nodes.math("MULTIPLY", nodes.math("MULTIPLY", straight, 1.018), nodes.math("ADD", 1.0, slant)))
+    ground = nodes.math("GREATER_THAN", rising, 0.0)
+    height = nodes.math("ARCSINE", nodes.math("MAXIMUM", 0.0, nodes.math("MULTIPLY", rising, -1.0)))
+    high = nodes.math("MINIMUM", 1.0, nodes.math("MAXIMUM", 0.0, nodes.math("DIVIDE", nodes.math("SUBTRACT", height, math.radians(8)), math.radians(52))))
+    low = nodes.math("SUBTRACT", nodes.math("SUBTRACT", 1.0, high), ground)
+    whole = None
+    for name, share in (("ground", ground), ("low", low), ("high", high)):
+        part = nodes.math("MULTIPLY", share, nodes.value("Share, " + name, 0.0))
+        strength = nodes.math("MULTIPLY", nodes.math("MULTIPLY", part, glass), brightness[name] * math.pi)
+        tint = nodes.add("ShaderNodeRGB", label="Color, " + name).outputs[0]
+        shine = nodes.add("ShaderNodeEmission", {"Color": tint, "Strength": strength}).outputs[0]
+        whole = shine if whole is None else nodes.add("ShaderNodeAddShader", {0: whole, 1: shine}).outputs[0]
+    nodes.add("ShaderNodeOutputLight", {"Surface": whole})
+
+
 def add_daylight(scene, data):
-    """Sky light behind each window and the sun. Both already count the loss in the glass."""
-    if not data["windows"] and not data["sun"]:
+    """Sky light behind each window and the sun, both dark until a lighting scene sets them."""
+    shines_in = any(item["sun"] for item in data["scenes"])
+    if not data["windows"] and not shines_in:
         return
     collection = new_collection(scene, "Daylight")
     for index, window in enumerate(data["windows"], 1):
@@ -743,22 +769,68 @@ def add_daylight(scene, data):
         light.shape = "RECTANGLE"
         light.size = window["width"]
         light.size_y = window["height"]
-        light.energy = window["lux"] * window["width"] * window["height"] / LUMENS_PER_WATT / light_units["AREA"]
+        light.energy = 0.0
+        window_light(light, data["windowBrightness"])
         placement = aimed(window["axis"], window["up"], to_blender(window["center"]))
         lamp = link_light(collection, "Sky through window %d" % index, light, placement)
         # Reflections show the view outside instead of a white sheet.
         lamp.visible_glossy = False
         lamp["studio_daylight"] = "sky"
-        lamp["lux"] = window["lux"]
-    if data["sun"]:
+        lamp["studio_window"] = window["id"]
+    if shines_in:
         light = bpy.data.lights.new("Sun", "SUN")
-        light.energy = data["sun"]["lux"] / LUMENS_PER_WATT
         light.angle = math.radians(0.53)
-        across = (0.0, 1.0, 0.0) if abs(data["sun"]["axis"][1]) < 0.9 else (1.0, 0.0, 0.0)
-        lamp = link_light(collection, "Sun", light, aimed(data["sun"]["axis"], across, Vector((0, 0, data["room"]["height"] + 1))))
+        light.energy = 0.0
+        lamp = link_light(collection, "Sun", light, aimed((0, -1, 0), (1, 0, 0), Vector((0, 0, data["room"]["height"] + 1))))
         lamp["studio_daylight"] = "sun"
-        lamp["lux"] = data["sun"]["lux"]
         close_openings(scene, collection, data["fixtures"])
+
+
+def average_color(parts):
+    """Color of several lights together, each given as (lux, color)."""
+    total = sum(lux for lux, _ in parts)
+    if not total > 0:
+        return (1.0, 1.0, 1.0)
+    return tuple(sum(lux * color[i] for lux, color in parts) / total for i in range(3))
+
+
+def set_daylight(scene, lighting):
+    """Sun and sky at the time of one lighting scene. What gets through the glass is already counted."""
+    for lamp in scene.objects:
+        kind = lamp.get("studio_daylight")
+        light = lamp.data
+        if kind == "sky":
+            parts = lighting["windows"].get(lamp["studio_window"]) or {}
+            lux = sum(part["lux"] for part in parts.values())
+            light.energy = lux * light.size * light.size_y / LUMENS_PER_WATT / light_units["AREA"]
+            # Eevee knows only the lamp's own color; for Cycles each part of the sky has its own.
+            shaded = scene.render.engine == "CYCLES"
+            light.color = (1.0, 1.0, 1.0) if shaded else average_color([(part["lux"], part["color"]) for part in parts.values()])
+            for name, part in parts.items():
+                light.node_tree.nodes["Share, " + name].outputs[0].default_value = part["lux"] / lux if lux > 0 else 0.0
+                light.node_tree.nodes["Color, " + name].outputs[0].default_value = (*part["color"], 1.0)
+            lamp["lux"] = lux
+        elif kind == "sun":
+            sun = lighting["sun"]
+            light.energy = sun["lux"] / LUMENS_PER_WATT if sun else 0.0
+            if sun:
+                light.color = sun["color"]
+                across = (0.0, 1.0, 0.0) if abs(sun["axis"][1]) < 0.9 else (1.0, 0.0, 0.0)
+                lamp.matrix_world = aimed(sun["axis"], across, lamp.matrix_world.translation.copy())
+            lamp["lux"] = sun["lux"] if sun else 0.0
+
+
+def plain_view(data, lighting):
+    """Color and brightness for the windows when no picture was made: those of the light that comes in."""
+    light = [0.0, 0.0, 0.0]
+    count = 0
+    for parts in lighting["windows"].values():
+        for name, part in parts.items():
+            count += 1
+            for i in range(3):
+                light[i] += part["lux"] * data["windowBrightness"][name] * part["color"][i]
+    white = 1.8 * sum(w * c for w, c in zip(LUMA, light)) / max(1, count)
+    return {"file": "", "white": white, "color": [c / count / white for c in light] if white > 0 else [0.0, 0.0, 0.0]}
 
 
 def add_backdrop(scene, data, folder):
@@ -766,24 +838,33 @@ def add_backdrop(scene, data, folder):
     world = bpy.data.worlds.new("Outside")
     scene.world = world
     nodes = Nodes(world)
-    color, brightness = PLAIN_SKY.get(data["exterior"], PLAIN_SKY["dusk"])
-    color = (*color, 1.0)
-    if data["backdrop"]:
-        path = os.path.join(folder, data["backdrop"]["file"])
-        try:
-            image = bpy.data.images.load(path)
-            image.pack()
-            brightness = data["backdrop"]["brightness"]
-            place = nodes.add("ShaderNodeTexCoord").outputs["Generated"]
-            # The picture runs clockwise from north; Blender reads the other way around.
-            flipped = nodes.add("ShaderNodeMapping", {"Vector": place, "Scale": (1.0, -1.0, 1.0)}).outputs[0]
-            color = nodes.add("ShaderNodeTexEnvironment", {"Vector": flipped}, image=image).outputs[0]
-        except RuntimeError:
-            note("%s is missing, so the windows show a plain color." % data["backdrop"]["file"])
-    scene["studio_backdrop"] = brightness
+    pictures = {}
+    for item in data["scenes"]:
+        view = item["backdrop"] or plain_view(data, item)
+        name = view["file"]
+        if name and name not in pictures:
+            try:
+                pictures[name] = bpy.data.images.load(os.path.join(folder, name))
+                pictures[name].pack()
+            except RuntimeError:
+                pictures[name] = None
+                note("%s is missing, so the windows show a plain color." % name)
+        picture = pictures.get(name)
+        if picture is None:
+            picture = bpy.data.images.new("Plain view, %s" % item["name"], 8, 4, float_buffer=True)
+            picture.pixels = [*view["color"], 1.0] * 32
+            picture.pack()
+        # Pictures that no scene shows right now would be thrown away on saving.
+        picture.use_fake_user = True
+        scene["studio_view_%d" % item["number"]] = picture.name
+        scene["studio_white_%d" % item["number"]] = view["white"]
+    place = nodes.add("ShaderNodeTexCoord").outputs["Generated"]
+    # The picture runs clockwise from north; Blender reads the other way around.
+    flipped = nodes.add("ShaderNodeMapping", {"Vector": place, "Scale": (1.0, -1.0, 1.0)}).outputs[0]
+    color = nodes.add("ShaderNodeTexEnvironment", {"Vector": flipped}, label="View outside").outputs[0]
     ray = nodes.add("ShaderNodeLightPath")
     seen = nodes.math("SUBTRACT", 1.0, ray.outputs["Is Diffuse Ray"])
-    strength = nodes.math("MULTIPLY", seen, nodes.value("Brightness", brightness))
+    strength = nodes.math("MULTIPLY", seen, nodes.value("Brightness", 0.0))
     outside = nodes.add("ShaderNodeBackground", {"Color": color, "Strength": strength})
     # Looking in from outside, a dark ground shows the room better than a garden.
     dark = nodes.add("ShaderNodeBackground", {"Color": (0.028, 0.029, 0.031, 1.0), "Strength": nodes.value("Ground", 1.0)})
@@ -791,6 +872,26 @@ def add_backdrop(scene, data, folder):
     mix = nodes.add("ShaderNodeMixShader", {0: from_outside, 1: outside.outputs[0], 2: dark.outputs[0]})
     nodes.add("ShaderNodeOutputWorld", {"Surface": mix.outputs[0]})
     for_cycles(world, "sampling_method", "NONE")
+
+
+def set_backdrop(scene, lighting):
+    """Shows the view outside of one lighting scene."""
+    scene["studio_white"] = scene.get("studio_white_%d" % lighting["number"], 0.0)
+    picture = bpy.data.images.get(scene.get("studio_view_%d" % lighting["number"], ""))
+    if scene.world is not None and scene.world.node_tree is not None and picture is not None:
+        node = scene.world.node_tree.nodes.get("View outside")
+        if node is not None:
+            node.image = picture
+
+
+def shown_outside(white, gain):
+    """
+    How bright white outside is in the picture. Outdoors is balanced against the
+    room as in the app: far brighter than the room it would be plain white, and
+    far darker plain black.
+    """
+    real = max(1e-9, white * gain) / 0.45
+    return 1.08 * 0.45 * real ** (0.21 if real > 1 else 0.32)
 
 
 # Cameras ---------------------------------------------------------------------
@@ -843,13 +944,12 @@ def set_view(scene, data, name):
 
 
 def set_lighting(scene, lighting):
-    """Dims and colors every light for one lighting scene."""
+    """Dims and colors every light for one lighting scene, and sets its time of day."""
+    set_daylight(scene, lighting)
+    set_backdrop(scene, lighting)
     for ob in scene.objects:
         state = lighting["lights"].get(ob.get("studio_id", ""))
         if state is None:
-            daylight = ob.get("studio_daylight")
-            if daylight:
-                ob.data.color = lighting[daylight]["color"]
             continue
         if ob.type == "LIGHT":
             ob.data.energy = ob.get("watts_at_full", 0.0) * state["level"]
@@ -879,18 +979,18 @@ def picture_gain(scene, data, lighting):
             # Averaging square roots keeps a few bright spots from darkening the picture.
             typical = (sum(math.sqrt(value) for value in lit) / len(lit)) ** 2 * LUMENS_PER_WATT
             # The app's own rule: a darker scene is only partly brightened, so it still looks darker.
-            gain = 0.18 / (max(0.02, typical) ** 0.7 * 9**0.3)
+            gain = 0.18 / (max(0.004, typical) ** 0.7 * 9**0.3)
     except Exception as error:
         print("The test picture failed: %s" % error)
     return gain * 2 ** exposure["stops"]
 
 
-def is_lit(scene, data):
-    """Whether any light is on. Moonlight in the windows doesn't count: it is too faint for a picture."""
+def is_lit(scene):
+    """Whether any light is on. Moonlight doesn't count: it is too faint for a picture."""
     return any(
-        ob.data.energy > 0
+        ob["lux"] > MOONLIGHT if ob.get("studio_daylight") else ob.data.energy > 0
         for ob in scene.objects
-        if ob.type == "LIGHT" and not (data["exterior"] == "night" and ob.get("studio_daylight"))
+        if ob.type == "LIGHT"
     )
 
 
@@ -907,7 +1007,7 @@ def expose(scene, gain):
     """Exposure, and what depends on it: the view outside and how clean is clean enough."""
     factor = max(gain, 1e-6) * LUMENS_PER_WATT
     scene.view_settings.exposure = max(-32.0, min(32.0, math.log2(factor)))
-    set_world(scene, {"Brightness": scene.get("studio_backdrop", 1.0) / factor, "Ground": 1.0 / factor})
+    set_world(scene, {"Brightness": shown_outside(scene.get("studio_white", 0.0), gain) / factor, "Ground": 1.0 / factor})
     # Blender's own numbers are meant for pictures where white is 1.
     for_cycles(scene, "adaptive_threshold", max(0.0005, 0.01 / math.sqrt(factor)))
     for_cycles(scene, "sample_clamp_indirect", 10.0 / factor)
@@ -1080,7 +1180,7 @@ def main(folder="", lighting="", view=""):
     set_lighting(scene, chosen)
     set_view(scene, data, view)
     expose(scene, picture_gain(scene, data, chosen))
-    if not is_lit(scene, data):
+    if not is_lit(scene):
         note("Nothing is lit in this lighting scene, so the picture stays dark.")
     if not bpy.app.background:
         show_in_viewports(scene, card)

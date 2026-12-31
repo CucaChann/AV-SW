@@ -14,6 +14,7 @@ import {
   type Texture,
 } from "three";
 import type { LightPlan, PlacedFixture, PlacedRun } from "../light/assemble";
+import type { Light } from "../light/lights";
 import type { LayerMix } from "../light/solver";
 import type { SolverMesh } from "../light/surfaces";
 import type { Vec3, WallId } from "../model/types";
@@ -197,6 +198,7 @@ export class TraceModel {
   private readonly lit: TraceMesh[];
   private readonly litCorners: number;
   private readonly corners: number;
+  /** Lamps and windows. Suns come after them, as they move with the time. */
   private readonly lamps: Array<Omit<TraceLamp, "level" | "color">>;
 
   constructor(
@@ -251,7 +253,8 @@ export class TraceModel {
       );
     }
 
-    const lampAt = new Map(plan.lights.map((light, index) => [light.id, index]));
+    const lights = plan.lights.filter(({ kind }) => kind !== "sun");
+    const lampAt = new Map(lights.map((light, index) => [light.id, index]));
     const visuals = [
       ...fixtures.map(({ placed, visual }) => ({ id: `fixture/${placed.fixture.id}`, group: visual.group, lens: visual.lens as Mesh | null, behind: standsBehind(placed.fixture.normal) })),
       ...runs.map(({ placed, visual }) => ({ id: `run/${placed.run.id}`, group: visual.group, lens: visual.lens as Mesh | null, behind: 0 })),
@@ -279,8 +282,7 @@ export class TraceModel {
     }
     this.corners = shapes.corners;
 
-    this.lamps = plan.lights.map((light) => {
-      if (light.kind === "sun") return { light, radius: SUN_RADIUS, lensArea: 0, diffuse: false };
+    this.lamps = lights.map((light) => {
       if (light.kind === "area") return { light, radius: 0, lensArea: 0, diffuse: false };
       const run = runs.find(({ placed: { run: { id } } }) => light.id === `run/${id}`);
       if (run) return { light, radius: run.visual.lensWidth / 2, lensArea: run.visual.lensWidth, diffuse: false };
@@ -320,7 +322,7 @@ export class TraceModel {
   }
 
   /** The light as it is on screen now. Fixtures aren't part of the solution, so they get the room's average. */
-  light(mix: ReadonlyMap<number, LayerMix>, average: number, outside: TraceOutside | null, plain: boolean): TraceLight {
+  light(lights: readonly Light[], mix: ReadonlyMap<number, LayerMix>, average: number, outside: TraceOutside | null, plain: boolean): TraceLight {
     const lux = new Float32Array(this.corners * 3);
     let at = 0;
     for (const { light } of this.lit) {
@@ -328,9 +330,10 @@ export class TraceModel {
       at += light.array.length;
     }
     lux.fill(average, this.litCorners * 3);
+    const suns = lights.filter(({ kind }) => kind === "sun").map((light) => ({ light, radius: SUN_RADIUS, lensArea: 0, diffuse: false }));
     return {
       lux,
-      lamps: this.lamps.map((lamp) => {
+      lamps: [...this.lamps, ...suns].map((lamp) => {
         const { level, color } = mix.get(lamp.light.layer) ?? { level: 0, color: [1, 1, 1] as Rgb };
         return { ...lamp, level, color };
       }),
@@ -393,15 +396,4 @@ export function frameOf(camera: PerspectiveCamera | OrthographicCamera, width: n
   const x = (-1 + p[8]) / p[0];
   const y = (1 + p[9]) / p[5];
   return { width, height, eye, corner: back.map((value, k) => across[k] * x + up[k] * y - value) as Vec3, right, down, flat: null, near: camera.near };
-}
-
-/** The painted world outside, from a canvas whose first row is straight up. */
-export function outsideOf(canvas: HTMLCanvasElement, radius: number, height: number): TraceOutside | null {
-  const context = canvas.getContext("2d");
-  if (!context) return null;
-  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-  const rows = new Uint8ClampedArray(data.length);
-  const row = canvas.width * 4;
-  for (let y = 0; y < canvas.height; y += 1) rows.set(data.subarray(y * row, (y + 1) * row), (canvas.height - 1 - y) * row);
-  return { picture: traceTexture(rows, canvas.width, canvas.height), radius, height };
 }

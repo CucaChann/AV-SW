@@ -5,7 +5,7 @@
  * contribution. All workers trace rays and direct light. A change shows up in
  * two steps: a quick solution while the user drags, then a refined one.
  */
-import type { Light } from "./lights";
+import { openingKey, type Light } from "./lights";
 import { LightField, RAY_BATCH } from "./solver";
 import type { SolverMesh, Surfaces } from "./surfaces";
 import { SolverCore, type SolverRequest, type SolverResponses } from "./workerCore";
@@ -101,7 +101,7 @@ function shapeOf(light: Light) {
     case "area":
       return `a${table}|${round(light.center)}|${round(light.halfU)}|${round(light.halfV)}`;
     case "sun":
-      return `s|${round(light.axis)}`;
+      return `s|${round(light.axis)}|${round(light.glass)}`;
   }
 }
 
@@ -123,8 +123,8 @@ export class SolverClient {
 
   /** A new field was created (the scene's geometry changed). `tag` is the one given to `setScene`. */
   onScene: (surfaces: Surfaces, field: LightField, tag: unknown) => void = () => {};
-  /** The field holds new light. */
-  onUpdate: (field: LightField) => void = () => {};
+  /** The field holds new light; `shown` is false when it is only for a scene that isn't on. */
+  onUpdate: (field: LightField, shown: boolean) => void = () => {};
   onStatus: (status: SolverStatus) => void = () => {};
 
   constructor(options: SolverOptions = {}) {
@@ -167,8 +167,10 @@ export class SolverClient {
 
   private async run() {
     this.running = true;
+    let told = false;
     try {
       while (!this.closed) {
+        if (this.dirty) told = false;
         this.dirty = false;
         if (this.wantedMeshes) {
           await this.rebuild(this.wantedMeshes);
@@ -176,7 +178,7 @@ export class SolverClient {
         }
         if (!this.surfaces) break;
         if (this.rays === 0) await this.trace(1);
-        await this.updateLights();
+        await this.updateLights(false);
         if (this.dirty) continue;
         if (this.rays < this.targetRays) {
           this.status(true);
@@ -189,9 +191,13 @@ export class SolverClient {
           await this.solveStale(false);
           continue;
         }
+        // The picture is finished. Now what other scenes will need.
+        if (!told) this.status(false);
+        told = true;
+        if (await this.updateLights(true)) continue;
         break;
       }
-      if (!this.closed) this.status(false);
+      if (!this.closed && !told) this.status(false);
     } catch (error) {
       if (!this.closed) {
         this.onStatus({ progress: 0, busy: false, error: error instanceof Error ? error.message : String(error) });
@@ -247,7 +253,8 @@ export class SolverClient {
     }
   }
 
-  private async updateLights() {
+  /** Brings the solution in line with the lights that are wanted, or with those for `later` too. Returns whether there was anything to do. */
+  private async updateLights(later: boolean) {
     const lights = this.wanted;
     const interactive = this.interactive;
     const present = new Set(lights.map((light) => light.id));
@@ -262,6 +269,7 @@ export class SolverClient {
     for (const light of lights) {
       const shape = shapeOf(light);
       const entry = this.have.get(light.id);
+      if (light.later && !later && entry?.shape !== shape) continue;
       if (entry && entry.shape === shape) {
         if (entry.output !== light.output || entry.layer !== light.layer) {
           this.staleLayers.add(entry.layer);
@@ -275,7 +283,7 @@ export class SolverClient {
       changed.push(light);
     }
 
-    await this.solveDirect(changed);
+    await this.solveDirect(changed, later);
     const used = new Set(lights.map((light) => light.layer));
     for (const layer of [...this.solvedLayers]) {
       if (used.has(layer)) continue;
@@ -291,32 +299,47 @@ export class SolverClient {
       // Quick results are shown now and redone properly once the dragging stops.
       if (interactive) for (const layer of layers) this.staleLayers.add(layer);
       if (interactive && !this.dirty) this.interactive = false;
+      return true;
     }
+    return false;
   }
 
-  private async solveDirect(lights: Light[]) {
+  /** With `patient` it stops as soon as something more urgent comes up. */
+  private async solveDirect(lights: Light[], patient: boolean) {
     if (lights.length === 0) return;
     const { sampleCount } = this.surfaces!;
+    const openings = new Map<string, Light[]>();
+    for (const light of lights) {
+      const key = openingKey(light);
+      const group = openings.get(key);
+      if (group) group.push(light);
+      else openings.set(key, [light]);
+    }
     // A few lights are split across workers; many lights go one per worker.
-    const parts = lights.length >= this.ports.length ? 1 : this.ports.length;
+    const parts = openings.size >= this.ports.length ? 1 : this.ports.length;
     const chunk = Math.ceil(sampleCount / parts);
-    const jobs = lights.map((light) => ({ light, dense: new Float32Array(sampleCount), left: parts }));
+    const jobs = [...openings.values()].map((group) => ({ group, dense: group.map(() => new Float32Array(sampleCount)), left: parts }));
     const queue = jobs.flatMap((job) =>
       Array.from({ length: parts }, (_, k) => ({ job, from: Math.min(sampleCount, k * chunk), to: Math.min(sampleCount, (k + 1) * chunk) })),
     );
     let next = 0;
     await Promise.all(
       this.ports.map(async (port) => {
-        while (next < queue.length && !this.wantedMeshes) {
+        while (next < queue.length && !this.wantedMeshes && !(patient && this.dirty)) {
           const { job, from, to } = queue[next];
           next += 1;
-          const values = from < to ? ((await port.send({ type: "direct", light: job.light, from, to })) as Float32Array) : new Float32Array(0);
-          job.dense.set(values, from);
+          if (from < to) {
+            const values = (await port.send({ type: "direct", lights: job.group, from, to })) as Float32Array;
+            job.dense.forEach((dense, k) => dense.set(values.subarray(k * (to - from), (k + 1) * (to - from)), from));
+          }
           job.left -= 1;
           if (job.left > 0) continue;
-          await this.ask(0, { type: "set-light", light: job.light, dense: job.dense }, [job.dense.buffer]);
-          this.have.set(job.light.id, { shape: shapeOf(job.light), output: job.light.output, layer: job.light.layer });
-          this.staleLayers.add(job.light.layer);
+          for (const [k, light] of job.group.entries()) {
+            const dense = job.dense[k];
+            await this.ask(0, { type: "set-light", light, dense }, [dense.buffer]);
+            this.have.set(light.id, { shape: shapeOf(light), output: light.output, layer: light.layer });
+            this.staleLayers.add(light.layer);
+          }
         }
       }),
     );
@@ -335,7 +358,7 @@ export class SolverClient {
       this.field.setLayer(layer, solution);
       this.solvedLayers.add(layer);
     }
-    if (this.field && layers.length > 0) this.onUpdate(this.field);
+    if (this.field && layers.length > 0) this.onUpdate(this.field, this.wanted.some((light) => !light.later && layers.includes(light.layer)));
   }
 }
 

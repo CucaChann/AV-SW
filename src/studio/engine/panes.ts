@@ -35,6 +35,7 @@ uniform float uSilver;
 uniform float uDark;
 uniform samplerCube tRoom;
 uniform float uHasRoom;
+uniform float uRoomLevel;
 uniform vec3 uNormal;
 uniform vec3 uBoxMin;
 uniform vec3 uBoxMax;
@@ -56,7 +57,7 @@ void main() {
     vec3 inverse = 1.0 / (ray + vec3(equal(ray, vec3(0.0))) * 1e-5);
     vec3 reach = max((uBoxMin - inside) * inverse, (uBoxMax - inside) * inverse);
     float hit = min(min(reach.x, reach.y), reach.z);
-    seen = textureLod(tRoom, inside + ray * hit - uProbe, 0.0).rgb;
+    seen = textureLod(tRoom, inside + ray * hit - uProbe, 0.0).rgb * uRoomLevel;
   }
   gl_FragColor = vec4(seen * strength * (1.0 - uDark), strength);
 }`;
@@ -130,6 +131,7 @@ export class PaneSet {
         uDark: { value: 0 },
         tRoom: { value: null },
         uHasRoom: { value: 0 },
+        uRoomLevel: this.shared.uRoomLevel,
         uNormal: { value: normal },
         uBoxMin: this.shared.uBoxMin,
         uBoxMax: this.shared.uBoxMax,

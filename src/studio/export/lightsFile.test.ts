@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createCatalog, type LightFamily } from "../catalog/types";
 import STUDIO_ENGINE from "../engine/studioEngine.ts?raw";
-import { automaticWhiteBalance } from "../light/assemble";
+import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
+import { BANDS } from "../daylight/sky";
+import { automaticWhiteBalance, GLASS_TRANSMITTANCE } from "../light/assemble";
 import { cross } from "../light/lights";
 import { activeScene, addFixtures, addIes, addRun, updateFixture, updateRun } from "../model/operations";
-import type { StudioDocument, Vec3 } from "../model/types";
+import type { Moment, StudioDocument, Vec3 } from "../model/types";
 import type { Rgb } from "../photometry/color";
 import { buildLightsFile, exposureFor, guessLuminance, type LightsFile } from "./lightsFile";
 import OPEN_IN_BLENDER from "./open_in_blender.py?raw";
@@ -149,35 +151,75 @@ describe("lights.json details", () => {
     expect(globe.spreadDeg).toBe(360);
   });
 
-  it("puts sky and sun behind the windows", () => {
+  it("puts sky and sun behind the windows, for each lighting scene at its own time", () => {
     const room = template("great-room");
-    const at = (exterior: StudioDocument["view"]["exterior"]) => lightsOf({ ...room, view: { ...room.view, exterior } });
-    const [night, day, sun] = [at("night"), at("day"), at("sun")];
-    expect(night.sun).toBeNull();
-    expect(sun.sun?.lux).toBeGreaterThan(1000);
-    expect(sun.sun?.axis[1]).toBeLessThan(0);
-    expect(day.windows.length).toBeGreaterThan(0);
-    expect(day.windows).toHaveLength(kitInput(room).plan.lights.filter(({ kind }) => kind === "area").length);
-    expect(day.windows[0].lux).toBeGreaterThan(night.windows[0].lux * 50);
-    const [{ axis, center, width, height }] = day.windows;
+    const lights = lightsOf(room);
+    expect(lights.version).toBe(2);
+    expect(lights.site).toEqual(room.site);
+    expect(lights.windows).toHaveLength(room.elements.filter(({ kind }) => kind === "window").length);
+    const [{ id, axis, center, width, height }] = lights.windows;
     // Into the room.
     expect(axis[0] * center[0] + axis[2] * center[2]).toBeLessThan(0);
     expect(width * height).toBeGreaterThan(1);
+
+    const named = (name: string) => lights.scenes.find((scene) => scene.name === name)!;
+    const total = (name: string) => BANDS.reduce((sum, band) => sum + named(name).windows[id][band].lux, 0);
+    // Afternoon sun through windows that face southwest, and only the moon at half past two.
+    expect(named("Afternoon").outdoors.time).toBe(17 * 60);
+    expect(named("Afternoon").sun?.lux).toBeGreaterThan(5000);
+    expect(named("Afternoon").sun?.axis[1]).toBeLessThan(0);
+    expect(named("Evening").sun).toBeNull();
+    expect(total("Afternoon")).toBeGreaterThan(total("Evening") * 100);
+    expect(total("Evening")).toBeGreaterThan(total("Late night") * 10);
+
+    // What the window gives is what reaches it from outside, less what the glass holds back.
+    const { walls } = daylightOf(room, room.scenes.find(({ name }) => name === "Afternoon"));
+    for (const band of BANDS) {
+      const { lux, color } = named("Afternoon").windows[id][band];
+      expect(lux / (walls.east[band].lux * GLASS_TRANSMITTANCE)).toBeCloseTo(1, 3);
+      expect(luminance(color)).toBeCloseTo(1, 3);
+    }
+  });
+
+  it("gives the sun through the glass it strikes most squarely", () => {
+    const room = template("great-room");
+    const outdoors: Moment = { ...DEFAULT_OUTDOORS, time: 15 * 60 };
+    const { sun } = lightsOf({ ...room, view: { ...room.view, outdoors } }).scenes[0];
+    const { beam } = daylightAt(room.site, outdoors).sky;
+    if (!sun || !beam) throw new Error("The sun should shine in");
+    sun.axis.forEach((value, k) => expect(value).toBeCloseTo(-beam.toward[k], 4));
+    // Clear glass lets almost all through up to about 45 degrees.
+    expect(sun.lux / (beam.lux * GLASS_TRANSMITTANCE)).toBeGreaterThan(0.75);
+    expect(sun.lux / (beam.lux * GLASS_TRANSMITTANCE)).toBeLessThanOrEqual(1.001);
+    expect(luminance(sun.color)).toBeCloseTo(1, 3);
   });
 
   it("passes on the camera, the saved views and the exposure", () => {
     const document = template("gallery");
     const input = kitInput(document);
-    const given = buildLightsFile({ ...input, exposure: 0.0123456789, backdrop: { file: "exterior.jpg", brightness: 0.36 } });
+    const given = buildLightsFile({ ...input, exposure: 0.0123456789 });
     expect(given.camera).toEqual({ position: [0, 1.5, 1.8], target: [0, 1.2, -2], fov: 55, aspect: 1.6 });
     expect(given.views.map(({ name }) => name)).toEqual(document.views?.map(({ name }) => name));
     expect(given.exposure.fromApp).toBe(0.012346);
-    expect(given.backdrop).toEqual({ file: "exterior.jpg", brightness: 0.36 });
     const bare = buildLightsFile({ ...input, camera: { position: [0, 1, 2], target: [0, 1, 0], fov: 50 } });
     expect(bare.camera.aspect).toBeCloseTo(16 / 9, 3);
     for (const aspect of [0, NaN, Infinity]) expect(buildLightsFile({ ...input, camera: { ...input.camera, aspect } }).camera.aspect).toBeCloseTo(16 / 9, 3);
     expect(bare.exposure.fromApp).toBeNull();
-    expect(bare.backdrop).toBeNull();
+  });
+
+  it("asks for the view outside at each scene's time, and not at all in a room without windows", () => {
+    const asked: number[] = [];
+    const backdrop = ({ time }: Moment) => {
+      asked.push(time);
+      return { file: `${time}.jpg`, white: 5, color: [0.1, 0.2, 0.3] as Rgb };
+    };
+    const room = template("great-room");
+    const { scenes } = buildLightsFile({ ...kitInput(room), backdrop });
+    expect(scenes.map((scene) => scene.backdrop?.file)).toEqual(scenes.map(({ outdoors }) => `${outdoors.time}.jpg`));
+    expect(new Set(asked).size).toBe(3);
+    asked.length = 0;
+    expect(buildLightsFile({ ...kitInput(bareRoom()), backdrop }).scenes[0].backdrop).toBeNull();
+    expect(asked).toEqual([]);
   });
 
   it("says what is missing in plain words", () => {
@@ -226,10 +268,10 @@ describe("lights.json details", () => {
   it("exposes by the same rule as the app, here and in the script", () => {
     const rule = /target = \(([\d.]+) \/ \(this\.brightness \*\* ([\d.]+) \* TYPICAL_LUMINANCE \*\* ([\d.]+)\)\)/.exec(STUDIO_ENGINE);
     const level = /TYPICAL_LUMINANCE = ([\d.]+);/.exec(STUDIO_ENGINE);
-    const limit = /this\.brightness = Math\.max\(([\d.]+), /.exec(STUDIO_ENGINE);
+    const limit = /const DARKEST = ([\d.]+);/.exec(STUDIO_ENGINE);
     if (!rule || !level || !limit) throw new Error("The engine sets its exposure in another way now. exposureFor and picture_gain have to follow it.");
     const [gray, power, rest, typical, darkest] = [rule[1], rule[2], rule[3], level[1], limit[1]];
-    for (const luminance of [0.001, 0.02, 1, 9, 300]) {
+    for (const luminance of [0.001, 0.01, 1, 9, 300]) {
       const brightness = Math.max(Number(darkest), luminance);
       expect(exposureFor(luminance) / (Number(gray) / (brightness ** Number(power) * Number(typical) ** Number(rest)))).toBeCloseTo(1, 9);
     }
@@ -256,9 +298,10 @@ describe("lights.json details", () => {
     const lights = buildLightsFile({ ...input, averages });
     expect(lights.scenes.length).toBeGreaterThan(2);
     lights.scenes.forEach((entry, i) => {
-      const wanted = automaticWhiteBalance(input.plan.layers, document.scenes[i], document.view.exterior, averages);
+      const daylight = daylightOf(document, document.scenes[i]);
+      const wanted = automaticWhiteBalance(input.plan.layers, document.scenes[i], daylight, averages);
       expect(entry.whiteBalanceK).toBe(wanted);
-      expect(wanted).toBeLessThan(automaticWhiteBalance(input.plan.layers, document.scenes[i], document.view.exterior));
+      expect(wanted).toBeLessThan(automaticWhiteBalance(input.plan.layers, document.scenes[i], daylight));
     });
     // A white balance someone set by hand wins.
     const fixed = buildLightsFile({ ...input, averages, document: { ...document, view: { ...document.view, whiteBalanceK: 4000 } } });

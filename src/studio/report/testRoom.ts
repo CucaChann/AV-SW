@@ -1,6 +1,7 @@
 /** A plain room and a few products for the report tests. */
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog, type LightFamily } from "../catalog/types";
+import { DEFAULT_OUTDOORS, DEFAULT_SITE } from "../daylight/daylight";
 import { addFixtures, addRun, addZone, defaultChoice, updateFixture, updateRun, type NewFixture } from "../model/operations";
 import type { ControlType, Fixture, LinearRun, ProductChoice, StudioDocument } from "../model/types";
 import { inches } from "../model/units";
@@ -158,7 +159,8 @@ export const emptyRoom = (): StudioDocument => ({
   zones: [],
   scenes: [],
   activeSceneId: "",
-  view: { exterior: "night", exposure: 0, whiteBalanceK: null, units: "imperial", workPlane: 0.76 },
+  site: DEFAULT_SITE,
+  view: { outdoors: { ...DEFAULT_OUTDOORS, time: 22 * 60 }, exposure: 0, whiteBalanceK: null, units: "imperial", workPlane: 0.76 },
   ies: [],
 });
 

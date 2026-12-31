@@ -2,8 +2,10 @@
  * Materials for everything the light solver lights.
  *
  * Diffuse light comes from the solver, stored per vertex: `aLight` is lux (RGB),
- * `aToward` is the direction-weighted direct light. Reflections come from a
- * picture of the room itself, corrected for where in the room the surface is.
+ * `aToward` is the direction-weighted direct light, `aSun` the part of it that is
+ * straight from the sun, which is replaced by sunlight with sharp edges.
+ * Reflections come from a picture of the room itself, corrected for where in the
+ * room the surface is.
  */
 import {
   CanvasTexture,
@@ -23,8 +25,10 @@ import {
   type Texture,
   type WebGLProgramParametersWithUniforms,
 } from "three";
+import { TRANSLUCENCY } from "../light/lights";
 import { getFinish, TEXTURE_DATA, type Finish } from "../scene/finishes";
 import { isArtwork, paintArtwork } from "./artwork";
+import { createSunUniforms, SUN_GLSL, type SunUniforms } from "./sunlight";
 
 export const MAX_HOLES = 96;
 
@@ -35,6 +39,8 @@ export type SharedUniforms = {
   uProbe: { value: Vector3 };
   /** Average lux in the room, to dim reflections in dark corners. */
   uMeanLux: { value: number };
+  /** Brightness of the room now against when the picture for its reflections was made. */
+  uRoomLevel: { value: number };
   /** 0 = normal picture, 1 = false-color lux. */
   uHeat: { value: number };
   /** Lux at the top of the false-color scale. */
@@ -49,7 +55,7 @@ export type SharedUniforms = {
   uMirrorMatrix: { value: Matrix4 };
   uMirrorOn: { value: number };
   uMirrorLevels: { value: number };
-};
+} & SunUniforms;
 
 export function createSharedUniforms(): SharedUniforms {
   return {
@@ -57,6 +63,7 @@ export function createSharedUniforms(): SharedUniforms {
     uBoxMax: { value: new Vector3(3, 2.7, 3) },
     uProbe: { value: new Vector3(0, 1.4, 0) },
     uMeanLux: { value: 100 },
+    uRoomLevel: { value: 1 },
     uHeat: { value: 0 },
     uHeatMax: { value: 500 },
     uHeatGain: { value: 1 },
@@ -67,6 +74,7 @@ export function createSharedUniforms(): SharedUniforms {
     uMirrorMatrix: { value: new Matrix4() },
     uMirrorOn: { value: 0 },
     uMirrorLevels: { value: 1 },
+    ...createSunUniforms(),
   };
 }
 
@@ -104,10 +112,13 @@ export type PatchOptions = {
   holes?: boolean;
   /** Use the live floor reflection. */
   mirror?: boolean;
+  /** Thin enough for light to come through from behind. */
+  thin?: boolean;
 };
 
 /** Teaches a standard material to use the solver's light and the room's reflections. */
 export function patchMaterial(material: MeshStandardMaterial, shared: SharedUniforms, options: PatchOptions = {}) {
+  if (options.thin) material.defines = { ...material.defines, STUDIO_THIN: TRANSLUCENCY.toFixed(3) };
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     Object.assign(shader.uniforms, shared);
     shader.vertexShader = shader.vertexShader
@@ -116,8 +127,10 @@ export function patchMaterial(material: MeshStandardMaterial, shared: SharedUnif
         `#include <common>
 attribute vec3 aLight;
 attribute vec3 aToward;
+attribute float aSun;
 varying vec3 vLux;
 varying vec3 vToward;
+varying float vSun;
 varying vec3 vRoom;
 ${options.mirror ? "uniform mat4 uMirrorMatrix;\nvarying vec4 vMirror;" : ""}`,
       )
@@ -126,6 +139,7 @@ ${options.mirror ? "uniform mat4 uMirrorMatrix;\nvarying vec4 vMirror;" : ""}`,
         `#include <project_vertex>
 vLux = aLight;
 vToward = aToward;
+vSun = aSun;
 vRoom = (modelMatrix * vec4(transformed, 1.0)).xyz;
 ${options.mirror ? "vMirror = uMirrorMatrix * vec4(vRoom, 1.0);" : ""}`,
       );
@@ -136,16 +150,19 @@ ${options.mirror ? "vMirror = uMirrorMatrix * vec4(vRoom, 1.0);" : ""}`,
         `#include <common>
 varying vec3 vLux;
 varying vec3 vToward;
+varying float vSun;
 varying vec3 vRoom;
 uniform vec3 uBoxMin;
 uniform vec3 uBoxMax;
 uniform vec3 uProbe;
 uniform float uMeanLux;
+uniform float uRoomLevel;
 uniform float uHeat;
 uniform float uHeatMax;
 uniform float uHeatGain;
 ${options.holes ? `uniform vec4 uHoles[${MAX_HOLES}];\nuniform float uHoleTurn[${MAX_HOLES}];\nuniform int uHoleCount;` : ""}
 ${options.mirror ? "uniform sampler2D uMirror;\nuniform float uMirrorOn;\nuniform float uMirrorLevels;\nvarying vec4 vMirror;" : ""}
+${SUN_GLSL}
 ${heatGlsl}
 const vec3 STUDIO_LUMA = vec3(0.2126, 0.7152, 0.0722);`,
       )
@@ -181,18 +198,37 @@ vec3 studioRoomRadiance(const in vec3 viewDir, const in vec3 normal, const in fl
   vec3 reach = max((uBoxMin - inside) * inverse, (uBoxMax - inside) * inverse);
   float hit = min(min(reach.x, reach.y), reach.z);
   vec3 fixedRay = inside + ray * hit - uProbe;
-  return textureLod(envMap, envMapRotation * fixedRay, roughnessToMip(roughness)).rgb * envMapIntensity;
+  return textureLod(envMap, envMapRotation * fixedRay, roughnessToMip(roughness)).rgb * envMapIntensity * uRoomLevel;
 }
 #endif`,
       )
       .replace(
         "#include <lights_fragment_maps>",
         `
-vec3 studioLux = max(vLux, vec3(0.0));
+vec3 studioLux = vLux;
+vec3 studioToward = vToward;
+if (uSunOn > 0.5) {
+  vec3 straight = transformDirectionByInverseViewMatrix(nonPerturbedNormal, viewMatrix);
+  float facing = dot(straight, uSunToward);
+  float sun = 0.0;
+#ifdef STUDIO_THIN
+  // Leaves and drapery glow when the sun is behind them.
+  if (facing < 0.0) {
+    straight = -straight;
+    facing *= -STUDIO_THIN;
+  }
+#endif
+  if (facing > 0.0) sun = facing * studioSunSeen(straight, facing) * studioSunGlass(uBoxMin, uBoxMax);
+  // The solver's own idea of the sun goes, and this one takes its place.
+  float white = dot(uSunLux, STUDIO_LUMA);
+  studioLux += uSunLux * (sun - vSun);
+  studioToward += uSunToward * (white * (sun - vSun));
+}
+studioLux = max(studioLux, vec3(0.0));
 float studioTotal = dot(studioLux, STUDIO_LUMA);
-float studioDirect = length(vToward);
+float studioDirect = length(studioToward);
 float studioShare = clamp(studioDirect / max(studioTotal, 1e-4), 0.0, 1.0);
-vec3 studioLight = vToward / max(studioDirect, 1e-5);
+vec3 studioLight = studioToward / max(studioDirect, 1e-5);
 vec3 studioView = normalize((viewMatrix * vec4(studioLight, 0.0)).xyz);
 float studioFlat = max(dot(nonPerturbedNormal, studioView), 0.06);
 float studioBump = max(dot(geometryNormal, studioView), 0.0);
@@ -240,7 +276,7 @@ ${
 #include <opaque_fragment>`,
       );
   };
-  material.customProgramCacheKey = () => `studio-${options.holes ? "h" : ""}${options.mirror ? "m" : ""}`;
+  material.customProgramCacheKey = () => `studio-${options.holes ? "h" : ""}${options.mirror ? "m" : ""}${options.thin ? "t" : ""}`;
   return material;
 }
 
@@ -294,7 +330,7 @@ export class MaterialLibrary {
         material.sheenColor.setRGB(...finish.reflectance).lerp(new Color(1, 1, 1), 0.3);
       }
     }
-    patchMaterial(material, this.shared, { holes: use === "ceiling", mirror: use === "floor" });
+    patchMaterial(material, this.shared, { holes: use === "ceiling", mirror: use === "floor", thin: twoSided });
 
     if (isArtwork(finish.id)) {
       const texture = new CanvasTexture(paintArtwork(finish.id));

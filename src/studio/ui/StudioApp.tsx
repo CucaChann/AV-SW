@@ -314,7 +314,7 @@ function useAccent(store: StudioStore, engine: StudioEngine | null) {
       const { document } = store;
       const layers = engine?.plan?.layers;
       const root = window.document.querySelector<HTMLElement>(".studio");
-      if (root && layers) root.style.setProperty("--lamp", cctToCss(automaticWhiteBalance(layers, activeScene(document), "night"), 5600));
+      if (root && layers) root.style.setProperty("--lamp", cctToCss(automaticWhiteBalance(layers, activeScene(document), null), 5600));
     };
     apply();
     return store.subscribe(apply);

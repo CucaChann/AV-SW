@@ -2,13 +2,14 @@
 import { inColor } from "../catalog/colors";
 import { brandProduct, commonControl, type BrandChoice, type LayoutRole } from "../catalog/roles";
 import type { Catalog, LightFamily } from "../catalog/types";
+import { DEFAULT_OUTDOORS, DEFAULT_SITE } from "../daylight/daylight";
 import { aimAt } from "../light/aiming";
 import { buildScene } from "../scene/build";
 import { getElementDefinition } from "../scene/elements";
 import { ceilingHeightAt, wallNormal } from "../scene/frames";
 import type { LightSlot, SlotKind } from "../scene/types";
 import { addFixtures, addRun, defaultChoice, mountFor, newId } from "./operations";
-import type { ControlType, Element, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
+import type { ControlType, Element, Moment, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
 import { inches, toBuildable, toInches } from "./units";
 
 /** What a light is for; each role maps to a product. */
@@ -129,7 +130,8 @@ export class Draft {
       zones: [],
       scenes: [],
       activeSceneId: "",
-      view: { exterior: "dusk", exposure: 0, whiteBalanceK: null, units: "imperial", workPlane: inches(30) },
+      site: DEFAULT_SITE,
+      view: { outdoors: DEFAULT_OUTDOORS, exposure: 0, whiteBalanceK: null, units: "imperial", workPlane: inches(30) },
       ies: [],
       views: [],
     };
@@ -282,14 +284,15 @@ export class Draft {
     return this;
   }
 
-  /** Levels by zone name, 0 to 1; zones left out are off. `white` sets tunable lights. */
-  scene(name: string, levels: Record<string, number>, white: number | null = null) {
+  /** Levels by zone name, 0 to 1; zones left out are off. `white` sets tunable lights. With `outdoors` the scene has its own time of day. */
+  scene(name: string, levels: Record<string, number>, white: number | null = null, outdoors?: Partial<Moment>) {
     const id = newId("s");
     for (const zone of Object.keys(levels)) this.zoneId(zone);
     this.document.scenes.push({
       id,
       name,
       zones: Object.fromEntries([...this.zoneIds].map(([zone, zoneId]) => [zoneId, { level: levels[zone] ?? 0, cctK: white, color: null }])),
+      ...(outdoors ? { outdoors: { ...DEFAULT_OUTDOORS, ...outdoors } } : {}),
     });
     if (!this.document.activeSceneId) this.document.activeSceneId = id;
     return this;
@@ -300,8 +303,9 @@ export class Draft {
     return this;
   }
 
-  settings(change: Partial<StudioDocument["view"]>) {
-    this.document.view = { ...this.document.view, ...change };
+  /** Compass direction that the room's right-hand wall faces, where the windows of the starting rooms are. */
+  rightFaces(heading: number) {
+    this.document.site = { ...this.document.site, turn: (heading - 90 + 360) % 360 };
     return this;
   }
 
