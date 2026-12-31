@@ -6,6 +6,9 @@
 import { EDGE, kernelBytes, ROUNDING } from "./kernel";
 import { LEAF_BYTES, NODE_BYTES, NODES_AT, type RayTree } from "./tree";
 
+const NODE = NODE_BYTES / 4;
+const LEAF = LEAF_BYTES / 4;
+
 export type RayHit = {
   /** Index of the triangle in the mesh the tree was built from. */
   triangle: number;
@@ -27,7 +30,16 @@ export type Rays = {
   closest(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, from: number, to: number, skip: number): boolean;
   /** True when a triangle lies between two distances along a ray. */
   blocked(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, from: number, to: number, skip: number): boolean;
+  /** Gives the triangles other kinds than the tree was built with. */
+  setKinds(kinds: Uint16Array): void;
 };
+
+/** Writes kinds into a tree's leaves. `ints` starts where the leaves do. */
+function mark(ints: Int32Array, triangleAt: Int32Array, kinds: Uint16Array) {
+  for (let place = 0; place < triangleAt.length; place += 1) {
+    if (triangleAt[place] >= 0) ints[(place >> 2) * LEAF + 36 + (place & 3)] = kinds[triangleAt[place]];
+  }
+}
 
 export function createRays(tree: RayTree, kind: "best" | "javascript" = "best"): Rays {
   return (kind === "best" ? wasmRays(tree) : null) ?? plainRays(tree);
@@ -38,6 +50,7 @@ type Cast = (leaves: number, ox: number, oy: number, oz: number, dx: number, dy:
 function wasmRays({ data, leavesAt, triangleAt }: RayTree): Rays | null {
   const memory = new Float32Array(3);
   let floats = memory;
+  let ints: Int32Array;
   let closest: Cast;
   let blocked: Cast;
   try {
@@ -45,6 +58,7 @@ function wasmRays({ data, leavesAt, triangleAt }: RayTree): Rays | null {
     const { exports } = new WebAssembly.Instance(new WebAssembly.Module(kernelBytes()), { env: { memory: room } });
     new Uint8Array(room.buffer, NODES_AT).set(new Uint8Array(data));
     floats = new Float32Array(room.buffer, 0, 3);
+    ints = new Int32Array(room.buffer, leavesAt);
     closest = exports.closest as Cast;
     blocked = exports.blocked as Cast;
   } catch {
@@ -64,11 +78,9 @@ function wasmRays({ data, leavesAt, triangleAt }: RayTree): Rays | null {
       return true;
     },
     blocked: (ox, oy, oz, dx, dy, dz, from, to, skip) => blocked(leavesAt, ox, oy, oz, dx, dy, dz, from, to, skip) !== 0,
+    setKinds: (kinds) => mark(ints, triangleAt, kinds),
   };
 }
-
-const NODE = NODE_BYTES / 4;
-const LEAF = LEAF_BYTES / 4;
 
 function plainRays({ data, leavesAt, triangleAt }: RayTree): Rays {
   const floats = new Float32Array(data);
@@ -186,5 +198,6 @@ function plainRays({ data, leavesAt, triangleAt }: RayTree): Rays {
     hit,
     closest: (ox, oy, oz, dx, dy, dz, from, to, skip) => cast(ox, oy, oz, dx, dy, dz, from, to, skip, false) >= 0,
     blocked: (ox, oy, oz, dx, dy, dz, from, to, skip) => cast(ox, oy, oz, dx, dy, dz, from, to, skip, true) >= 0,
+    setKinds: (kinds) => mark(ints.subarray(leaves), triangleAt, kinds),
   };
 }

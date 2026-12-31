@@ -16,7 +16,7 @@ const noTextures = { color: () => null, detail: () => null } as unknown as Trace
 function modelOf(id: string, meshes: TraceMesh[] = []) {
   const document = TEMPLATES.find((template) => template.id === id)!.build(catalog);
   const plan = assembleLights(document, buildScene(document), catalog, new LayerTable());
-  const fixtures = plan.fixtures.map((placed) => ({ placed, visual: buildFixture(placed) }));
+  const fixtures = plan.fixtures.map((placed) => ({ placed, visual: buildFixture(placed), wall: null }));
   const runs = plan.runs.map((placed) => ({ placed, visual: buildRun(placed) }));
   return { plan, model: new TraceModel({ meshes, panes: [], fixtures, runs, plan }, noTextures, new Map()) };
 }

@@ -1,5 +1,5 @@
 /** Keeps the list of rooms in step with the spaces between the walls. */
-import { newId } from "../model/operations";
+import { newId } from "../model/ids";
 import { depthInside, roomiestPoint } from "./geometry";
 import { outlineOf, type Area, type PlanOutline, type Side } from "./outline";
 import type { FloorPlan, PlanRoom, Point } from "./types";

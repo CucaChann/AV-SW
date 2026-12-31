@@ -321,7 +321,7 @@ describe("checks on aim and position", () => {
     expect(brief(checks(room.document, { ...scene, meshes }, catalog))).toEqual(hidden);
   });
 
-  it("accepts lights on the ceiling as it is built in a room too small for its border", () => {
+  it("goes by the ceiling as it is built in a room too small for its border", () => {
     const { room, zone } = spots();
     // 2 m deep with a 0.8 m border: the raised middle is kept 0.8 m deep, so 0.35 m off centre is still under it.
     room.document = {
@@ -329,8 +329,10 @@ describe("checks on aim and position", () => {
       room: { ...room.document.room, depth: 2, ceiling: { type: "tray", border: 0.8, rise: 0.3, trough: 0.15, lip: 0.1 } },
     };
     room.fixture(zone, spot, 0, 0.35, { position: [0, 3, 0.35] });
-    room.fixture(zone, spot, 1, 0.35);
+    room.fixture(zone, spot, 1, 0.45);
     expect(find(room.document)).toEqual([]);
+    room.fixture(zone, spot, 1, 0.35);
+    expect(brief(find(room.document))).toEqual([["check", 'D3: 11 13/16" below the ceiling. Move it back onto the ceiling.']]);
   });
 
   it("finds wall lights that are off their wall", () => {

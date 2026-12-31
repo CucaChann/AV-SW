@@ -83,7 +83,7 @@ export function RoomPanel() {
       </Section>
       <Section title="Walls and floor">
         <FinishPicker label="Floor" value={room.finishes.floor} uses={["floor"]} onChange={(finish) => paint(["floor"], finish)} />
-        <FinishPicker label={oneWallFinish ? "All walls" : "All walls, now mixed"} value={room.finishes.north} uses={["wall"]} onChange={(finish) => paint(WALLS, finish)} />
+        <FinishPicker label={oneWallFinish ? "All walls" : "All walls, now mixed"} value={room.finishes.north} uses={["wall"]} onChange={(finish) => paint([...WALLS], finish)} />
         <Section title="One wall at a time" open={!oneWallFinish}>
           {WALLS.map((wall) => (
             <FinishPicker key={wall} label={WALL_LABELS[wall]} value={room.finishes[wall]} uses={["wall"]} onChange={(finish) => paint([wall], finish)} />

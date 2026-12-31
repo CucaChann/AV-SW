@@ -25,7 +25,7 @@ import {
   withSun,
 } from "./assemble";
 import { buildBvh } from "./bvh";
-import { directLight, directLights, sunThroughGlass, type AreaLight, type SunLight } from "./lights";
+import { directLight, directLights, sunThroughGlass, type AreaLight, type SunLight, type SunPane } from "./lights";
 import { buildSurfaces } from "./surfaces";
 
 const tunable: LightFamily = {
@@ -356,10 +356,10 @@ describe("daylight in the plan", () => {
     expect(later.lights.filter(({ kind }) => kind === "area")).toEqual(panes);
     // Time and weather come in as the strength of the layers.
     const [noon, night] = [at({ time: 12 * 60 }), at({ time: 22 * 60 })].map((document) => layerMix(plan.layers, document.scenes[0], daylightOf(document), 5500));
-    const { walls } = daylightOf(at({ time: 12 * 60 }));
+    const { onGlass } = daylightOf(at({ time: 12 * 60 }));
     for (const { index, window } of plan.layers) {
       if (!window) continue;
-      expect(noon.get(index)!.level).toBeCloseTo(walls.east[window.band].lux / DAYLIGHT_LUX, 9);
+      expect(noon.get(index)!.level).toBeCloseTo(onGlass(90)[window.band].lux / DAYLIGHT_LUX, 9);
       expect(night.get(index)!.level).toBeLessThan(noon.get(index)!.level / 1000);
     }
   });
@@ -476,15 +476,22 @@ describe("daylight in the plan", () => {
 
   it("takes the glass that the sun came through", () => {
     // A room of 6 x 4 m with the sun in the southwest, a third of the way up.
-    const sun: SunLight = { kind: "sun", id: "sun", layer: 0, output: 1, axis: [0.8, -0.36, -0.48], half: [3, 2], glass: [0.9, 0.6] };
+    const west: SunPane = { center: [-3, 1.5, 0], right: [0, -1], half: [2, 9], glass: 0.9 };
+    const south: SunPane = { center: [0, 1.5, 2], right: [-1, 0], half: [3, 9], glass: 0.6 };
+    const sun: SunLight = { kind: "sun", id: "sun", layer: 0, output: 1, axis: [0.8, -0.36, -0.48], panes: [west, south] };
     for (let x = -2.9; x < 3; x += 0.37) {
       for (let z = -1.9; z < 2; z += 0.31) {
         const toWest = (x + 3) / 0.8;
         const toSouth = (2 - z) / 0.48;
-        expect(sunThroughGlass(sun, x, z)).toBe(toWest < toSouth ? 0.9 : 0.6);
+        expect(sunThroughGlass(sun, x, 0, z)).toBe(toWest < toSouth ? 0.9 : 0.6);
       }
     }
     // Straight from the south there is only one way in.
-    expect(sunThroughGlass({ ...sun, axis: [0, -0.6, -0.8] }, 2.9, -1.9)).toBe(0.6);
+    const straight: SunLight = { ...sun, axis: [0, -0.6, -0.8], panes: [south] };
+    expect(sunThroughGlass(straight, 2.9, 0, -1.9)).toBe(0.6);
+    // Things on a window sill are behind the plane of the wall, and get it too.
+    expect(sunThroughGlass(straight, 1, 1, 2.2)).toBe(0.6);
+    // A point at the edge of a patch of sunlight looks past its window, but the light around it came through there.
+    expect(sunThroughGlass({ ...straight, panes: [{ ...south, half: [0.5, 0.8] }, { ...south, center: [2, 1.5, 2], half: [0.5, 0.8], glass: 0.4 }] }, 0.6, 0, 0)).toBe(0.6);
   });
 });

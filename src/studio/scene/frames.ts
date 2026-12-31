@@ -1,20 +1,27 @@
 /** Coordinate frames for walls and placed elements. */
 import type { Element, Room, Vec3, WallId } from "../model/types";
+import { distanceToSegment, dot2, minus } from "../plan/geometry";
 import type { Frame } from "./meshBuilder";
+import { ceilingOver, shellOf, spaceNear, topOf, type Face } from "./shell";
+
+/** The wall with this name. A piece whose wall is gone gets the first one, until it is hung somewhere else. */
+export function faceOf(room: Room, wall: WallId): Face {
+  const { faces } = shellOf(room);
+  return faces.get(wall) ?? [...faces.values()][0];
+}
 
 export function wallLength(room: Room, wall: WallId) {
-  return wall === "north" || wall === "south" ? room.width : room.depth;
+  return faceOf(room, wall).length;
 }
 
-/** Highest point of the walls: up to the slab when the ceiling panel floats. */
-export function wallHeight(room: Room) {
-  return room.ceiling.type === "floating" ? room.height + room.ceiling.drop : room.height;
+/** Highest point of a wall: up to the slab when the ceiling panel floats. */
+export function wallHeight(room: Room, wall?: WallId | null) {
+  return wall ? faceOf(room, wall).height : topOf(room);
 }
 
-/** Highest ceiling plane anywhere in the room. */
+/** Highest ceiling plane anywhere. */
 export function roomTop(room: Room) {
-  if (room.ceiling.type === "tray") return room.height + room.ceiling.rise;
-  return wallHeight(room);
+  return Math.max(...shellOf(room).spaces.map((space) => (space.ceiling.type === "tray" ? space.height + space.ceiling.rise : topOf(space))));
 }
 
 /**
@@ -22,31 +29,28 @@ export function roomTop(room: Room) {
  * origin is on the floor at `along` from the wall's centre.
  */
 export function wallFrame(room: Room, wall: WallId, along = 0): Frame {
-  const y: Vec3 = [0, 1, 0];
-  switch (wall) {
-    case "north":
-      return { origin: [along, 0, -room.depth / 2], x: [1, 0, 0], y, z: [0, 0, 1] };
-    case "south":
-      return { origin: [-along, 0, room.depth / 2], x: [-1, 0, 0], y, z: [0, 0, -1] };
-    case "east":
-      return { origin: [room.width / 2, 0, along], x: [0, 0, 1], y, z: [-1, 0, 0] };
-    case "west":
-      return { origin: [-room.width / 2, 0, -along], x: [0, 0, -1], y, z: [1, 0, 0] };
-  }
+  return faceFrame(faceOf(room, wall), along);
+}
+
+export function faceFrame({ a, b, right, normal }: Face, along = 0): Frame {
+  return {
+    origin: [(a[0] + b[0]) / 2 + right[0] * along, 0, (a[1] + b[1]) / 2 + right[1] * along],
+    x: [right[0], 0, right[1]],
+    y: [0, 1, 0],
+    z: [normal[0], 0, normal[1]],
+  };
 }
 
 /** Unit vector from a wall into the room. */
-export function wallNormal(wall: WallId): Vec3 {
-  switch (wall) {
-    case "north":
-      return [0, 0, 1];
-    case "south":
-      return [0, 0, -1];
-    case "east":
-      return [-1, 0, 0];
-    case "west":
-      return [1, 0, 0];
-  }
+export function wallNormal(room: Room, wall: WallId): Vec3 {
+  const [x, z] = faceOf(room, wall).normal;
+  return [x, 0, z];
+}
+
+/** Which way the windows of a wall look, in whole degrees clockwise from the top of the plan. */
+export function glassHeading(room: Room, wall: WallId) {
+  const [x, , z] = wallNormal(room, wall);
+  return Math.round(headingOf([-x, 0, -z])) % 360;
 }
 
 export function floorFrame(x: number, y: number, z: number, rotationDeg: number): Frame {
@@ -71,27 +75,36 @@ export function headingOf(direction: Vec3) {
   return ((Math.atan2(direction[0], -direction[2]) * 180) / Math.PI + 360) % 360;
 }
 
+const COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+
+/** 225 -> "southwest". */
+export const compassName = (heading: number) => COMPASS[Math.round((((heading % 360) + 360) % 360) / 45) % 8];
+
 export function headingToVector(headingDeg: number): Vec3 {
   const angle = (headingDeg * Math.PI) / 180;
   return [Math.sin(angle), 0, -Math.cos(angle)];
 }
 
-/** Closest wall to a point, with the distance to it and the position along it. */
+/** Closest wall to a point in its room, with the distance to it and the position along it. */
 export function nearestWall(room: Room, x: number, z: number): { wall: WallId; distance: number; along: number } {
-  const candidates: Array<{ wall: WallId; distance: number; along: number }> = [
-    { wall: "north", distance: z + room.depth / 2, along: x },
-    { wall: "south", distance: room.depth / 2 - z, along: -x },
-    { wall: "east", distance: room.width / 2 - x, along: z },
-    { wall: "west", distance: x + room.width / 2, along: -z },
-  ];
-  return candidates.reduce((best, item) => (item.distance < best.distance ? item : best));
+  const candidates = spaceNear(room, x, z).faces.map(({ id, a, b, right, normal, length }) => {
+    const from = minus([x, z], a);
+    return { wall: id, distance: dot2(from, normal), along: dot2(from, right) - length / 2, gap: distanceToSegment(a, b, [x, z]) };
+  });
+  // Beyond a corner two walls are equally near: the one that the point is farther behind.
+  const { wall, distance, along } = candidates.reduce((best, item) => (item.gap < best.gap - 1e-9 || (item.gap < best.gap + 1e-9 && item.distance < best.distance) ? item : best));
+  return { wall, distance, along };
+}
+
+/** The wall something hangs on, by where it is and the way it faces. Null for what faces up or down. */
+export function wallBehind(room: Room, [x, , z]: Vec3, normal: Vec3): WallId | null {
+  if (Math.hypot(normal[0], normal[2]) < 0.4) return null;
+  const facing = spaceNear(room, x, z).faces.filter((face) => face.normal[0] * normal[0] + face.normal[1] * normal[2] > 0.7);
+  const gaps = facing.map(({ id, a, b }) => ({ id, gap: distanceToSegment(a, b, [x, z]) }));
+  return gaps.sort((one, two) => one.gap - two.gap)[0]?.id ?? null;
 }
 
 /** Height of the ceiling plane above a floor position. */
 export function ceilingHeightAt(room: Room, x: number, z: number) {
-  const { ceiling } = room;
-  const inset = Math.min(room.width / 2 - Math.abs(x), room.depth / 2 - Math.abs(z));
-  if (ceiling.type === "tray") return inset >= ceiling.border ? room.height + ceiling.rise : room.height;
-  if (ceiling.type === "floating") return inset >= ceiling.gap ? room.height : room.height + ceiling.drop;
-  return room.height;
+  return ceilingOver(spaceNear(room, x, z), x, z);
 }

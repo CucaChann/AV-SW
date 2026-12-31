@@ -20,7 +20,6 @@ import {
   Scene,
   ShaderMaterial,
   UnsignedIntType,
-  Vector2,
   Vector3,
   Vector4,
   WebGLRenderTarget,
@@ -29,8 +28,8 @@ import {
   type Texture,
   type WebGLRenderer,
 } from "three";
-import type { Vec3, WallId } from "../model/types";
-import type { Opening } from "../scene/types";
+import { REVEAL, type SunPane } from "../light/lights";
+import type { Vec3 } from "../model/types";
 
 export type SunUniforms = {
   /** 1 while the sun or the moon shines into the room. */
@@ -39,15 +38,12 @@ export type SunUniforms = {
   uSunLux: { value: Vector3 };
   /** Direction to it. */
   uSunToward: { value: Vector3 };
-  /** Share that the glass lets in, by the wall it comes through (see `SunLight`). */
-  uSunGlass: { value: Vector2 };
-  /**
-   * The windows on the sunny side: along the wall from and to, up from and to.
-   * First those in the east or west wall, as many as the first number says, then
-   * those in the north or south wall. None at all means that anything goes.
-   */
+  /** The windows on the sunny side: the middle of each, x and z, and the direction along its wall. */
   uSunWindows: { value: Vector4[] };
-  uSunWindowCount: { value: Vector2 };
+  /** Bottom and top of each, half its width, and the share of light its glass lets in. */
+  uSunGlass: { value: Vector4[] };
+  /** How many there are. None means that anything goes, with the share that comes first. */
+  uSunWindowCount: { value: number };
   /** From a place in the room to the sun's picture: across, up, and metres from its camera. */
   uSunMatrix: { value: Matrix4 };
   /** Size of a metre in the picture, and of the picture's depth in metres. */
@@ -58,15 +54,16 @@ export type SunUniforms = {
   uSunShade: { value: Texture | null };
 };
 
-const MAX_WINDOWS = 16;
+/** More than this many on one side of a home are rare, and are all treated alike. */
+const MAX_WINDOWS = 40;
 
 export const createSunUniforms = (): SunUniforms => ({
   uSunOn: { value: 0 },
   uSunLux: { value: new Vector3() },
   uSunToward: { value: new Vector3(0, 1, 0) },
-  uSunGlass: { value: new Vector2(1, 1) },
   uSunWindows: { value: Array.from({ length: MAX_WINDOWS }, () => new Vector4()) },
-  uSunWindowCount: { value: new Vector2() },
+  uSunGlass: { value: Array.from({ length: MAX_WINDOWS }, () => new Vector4()) },
+  uSunWindowCount: { value: 0 },
   uSunMatrix: { value: new Matrix4() },
   uSunScale: { value: new Vector3(1, 1, 1) },
   uSunNear: { value: null },
@@ -81,9 +78,9 @@ export const SUN_GLSL = /* glsl */ `
 uniform float uSunOn;
 uniform vec3 uSunLux;
 uniform vec3 uSunToward;
-uniform vec2 uSunGlass;
 uniform vec4 uSunWindows[${MAX_WINDOWS}];
-uniform vec2 uSunWindowCount;
+uniform vec4 uSunGlass[${MAX_WINDOWS}];
+uniform float uSunWindowCount;
 uniform mat4 uSunMatrix;
 uniform vec3 uSunScale;
 uniform highp sampler2D uSunNear;
@@ -123,22 +120,17 @@ float studioSunSeen(vec3 normal, float facing) {
  * leads through a wall. The picture alone would let light in at the seams between
  * walls and ceiling, which are finer than its dots.
  */
-float studioSunGlass(vec3 from, vec3 to) {
-  vec2 middle = (from.xz + to.xz) * 0.5;
-  vec2 half2 = (to.xz - from.xz) * 0.5;
-  vec2 across = (half2 - (vRoom.xz - middle) * sign(uSunToward.xz)) / max(abs(uSunToward.xz), vec2(1e-6));
-  bool side = across.x < across.y;
-  float glass = side ? uSunGlass.x : uSunGlass.y;
-  if (uSunWindowCount.x + uSunWindowCount.y < 0.5) return glass;
-  vec3 wall = vRoom + uSunToward * min(across.x, across.y);
-  vec2 at = vec2(side ? wall.z : wall.x, wall.y);
-  float first = side ? 0.0 : uSunWindowCount.x;
-  float last = side ? uSunWindowCount.x : uSunWindowCount.x + uSunWindowCount.y;
+float studioSunGlass() {
+  if (uSunWindowCount < 0.5) return uSunGlass[0].w;
   for (int i = 0; i < ${MAX_WINDOWS}; i++) {
-    if (float(i) < first) continue;
-    if (float(i) >= last) break;
-    vec4 opening = uSunWindows[i];
-    if (at.x > opening.x && at.x < opening.y && at.y > opening.z && at.y < opening.w) return glass;
+    if (float(i) >= uSunWindowCount) break;
+    vec4 window = uSunWindows[i];
+    vec4 glass = uSunGlass[i];
+    vec2 outward = vec2(window.w, -window.z);
+    float away = dot(window.xy - vRoom.xz, outward);
+    if (away < -${REVEAL.toFixed(2)}) continue;
+    vec3 at = vRoom + uSunToward * max(0.0, away) / dot(uSunToward.xz, outward);
+    if (abs(dot(at.xz - window.xy, window.zw)) < glass.z && at.y > glass.x && at.y < glass.y) return glass.w;
   }
   return 0.0;
 }
@@ -175,6 +167,21 @@ void main() {
   gl_FragColor = vec4(vAway, 0.0, 0.0, 1.0);
 }`;
 
+/** Tells the shaders where sunlight comes in. */
+export function placeSunWindows({ uSunWindows, uSunGlass, uSunWindowCount }: SunUniforms, panes: SunPane[]) {
+  const spare = 0.02;
+  if (panes.length > MAX_WINDOWS) {
+    uSunWindowCount.value = 0;
+    uSunGlass.value[0].w = panes.reduce((sum, { glass }) => sum + glass, 0) / panes.length;
+    return;
+  }
+  uSunWindowCount.value = panes.length;
+  panes.forEach(({ center: [x, y, z], right, half: [across, up], glass }, i) => {
+    uSunWindows.value[i].set(x, z, right[0], right[1]);
+    uSunGlass.value[i].set(y - up - spare, y + up + spare, across + spare, glass);
+  });
+}
+
 export type SunBlocker = { geometry: BufferGeometry; material: MeshStandardMaterial };
 
 export class SunPicture {
@@ -185,7 +192,6 @@ export class SunPicture {
   /** Leaves and lace: pictures with holes. */
   private readonly cutouts = new Map<string, ShaderMaterial>();
   private readonly corners: [Vec3, Vec3] = [[0, 0, 0], [0, 0, 0]];
-  private windows: Array<{ wall: WallId; rect: Vector4 }> = [];
   private due = true;
 
   constructor(private readonly size: number) {
@@ -197,8 +203,8 @@ export class SunPicture {
     this.scene.matrixWorldAutoUpdate = false;
   }
 
-  /** What can be in the way, the box around it, and where light comes in. */
-  setRoom(blockers: SunBlocker[], from: Vec3, to: Vec3, openings: Opening[]) {
+  /** What can be in the way, and the box around it. */
+  setRoom(blockers: SunBlocker[], from: Vec3, to: Vec3) {
     this.scene.clear();
     for (const { geometry, material } of blockers) {
       const mesh = new Mesh(geometry, this.materialFor(material));
@@ -208,25 +214,7 @@ export class SunPicture {
     }
     this.corners[0] = from;
     this.corners[1] = to;
-    this.windows = openings
-      .filter(({ window }) => window)
-      .map(({ wall, u0, u1, v0, v1 }) => {
-        // Openings are measured to the right as seen from inside; two of the walls run against the room's axes.
-        const [a, b] = wall === "south" || wall === "west" ? [-u1, -u0] : [u0, u1];
-        const spare = 0.02;
-        return { wall, rect: new Vector4(a - spare, b + spare, v0 - spare, v1 + spare) };
-      });
     this.due = true;
-  }
-
-  private placeWindows({ uSunWindows, uSunWindowCount, uSunToward }: SunUniforms) {
-    const { x, z } = uSunToward.value;
-    const side = this.windows.filter(({ wall }) => wall === (x > 0 ? "east" : "west"));
-    const front = this.windows.filter(({ wall }) => wall === (z > 0 ? "south" : "north"));
-    const all = [...side, ...front];
-    const fits = all.length <= MAX_WINDOWS;
-    if (fits) all.forEach(({ rect }, i) => uSunWindows.value[i].copy(rect));
-    uSunWindowCount.value.set(fits ? side.length : 0, fits ? front.length : 0);
   }
 
   private materialFor(material: MeshStandardMaterial) {
@@ -253,7 +241,6 @@ export class SunPicture {
     const direction = new Vector3(...toward).normalize();
     if (!this.due && uniforms.uSunToward.value.distanceToSquared(direction) < 1e-12) return;
     uniforms.uSunToward.value.copy(direction);
-    this.placeWindows(uniforms);
     const middle = new Vector3(...from).add(new Vector3(...to)).multiplyScalar(0.5);
     camera.up.set(0, Math.abs(direction.y) > 0.99 ? 0 : 1, Math.abs(direction.y) > 0.99 ? 1 : 0);
     camera.position.copy(middle).add(direction);

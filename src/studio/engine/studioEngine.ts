@@ -43,13 +43,16 @@ import { activeScene } from "../model/operations";
 import type { SavedView, StudioDocument, Vec3, WallId } from "../model/types";
 import { luminanceOf, type Rgb } from "../photometry/color";
 import { sampleTable } from "../photometry/distribution";
+import { boundsOf } from "../plan/geometry";
 import { SceneBuilder } from "../scene/build";
 import { averageRoughness, getFinish } from "../scene/finishes";
-import { roomTop, wallNormal } from "../scene/frames";
+import { roomTop, wallBehind } from "../scene/frames";
+import { finishOf, kindOfSurface, shellOf, spaceAt, topOf, type Space } from "../scene/shell";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import type { TraceOptions } from "../trace/client";
-import { BEHIND, UNLIT, type TraceView } from "../trace/room";
+import { UNLIT, type TraceView } from "../trace/room";
 import { CameraRig, viewKey, type CameraMode, type CameraPose } from "./cameraRig";
+import { cutawayFrom, type HideGroup } from "./cutaway";
 import { coarseTextures, DetailPictures, FineLayers } from "./detail";
 import { ExteriorView } from "./exterior";
 import { buildFixture, buildRun, disposeVisual, fixtureMaterials, type FixtureVisual, type RunVisual } from "./fixtureMeshes";
@@ -58,14 +61,14 @@ import { pictureSize } from "./glowLine";
 import { createSharedUniforms, MaterialLibrary, MAX_HOLES } from "./materials";
 import { averageOf, closestSamples } from "./nearby";
 import { Overlay, type OverlayItem } from "./overlay";
-import { exposureFor, focusOn, SunlitAreas, sunRelief, TYPICAL_LUMINANCE } from "./exposure";
+import { DARKEST_ROOM, exposureFor, focusOn, SunlitAreas, sunRelief, TYPICAL_LUMINANCE } from "./exposure";
 import { frameShot, PhotoFilm, shotAt } from "./photo";
 import { PaneSet } from "./panes";
 import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
 import { Pipeline } from "./pipeline";
 import { PlanarReflection } from "./reflection";
 import { overlapEdges } from "./seams";
-import { SunPicture } from "./sunlight";
+import { placeSunWindows, SunPicture } from "./sunlight";
 import { TracedRoom } from "./traced";
 import { frameOf } from "./traceRoom";
 
@@ -135,15 +138,16 @@ type Drawn = Pickable & {
   /** The part of the light that comes straight from the sun. */
   sun: BufferAttribute;
   solver: SolverMesh;
-  hideBehind?: WallId | "ceiling";
+  hideBehind?: HideGroup;
   /** Attributes that belong to a shared furniture model. */
   shared: string[];
 };
 
 type Placed<T, V> = { placed: T; key: string; visual: V };
 
-/** The eye never gets used to less than this, cd/m2: a room lit by the moon is made visible, one lit by nothing stays black. */
-const DARKEST = 0.004;
+/** `wall` is the one it hangs on. */
+type PlacedOnWall = Placed<PlacedFixture, FixtureVisual> & { wall: WallId | null };
+
 const FADE_SECONDS = 0.8;
 /** Plain light to see a room by before it has lamps, lux. */
 const WORK_LUX = 95;
@@ -213,7 +217,7 @@ export class StudioEngine {
   private meshes: Drawn[] = [];
   private drawnScene = new Map<SceneMesh, Drawn>();
   private drawnModels = new Map<string, Drawn>();
-  private fixtures = new Map<string, Placed<PlacedFixture, FixtureVisual>>();
+  private fixtures = new Map<string, PlacedOnWall>();
   private runs = new Map<string, Placed<PlacedRun, RunVisual>>();
   private loading = 0;
   private modelTimer = 0;
@@ -244,6 +248,8 @@ export class StudioEngine {
   private roomPicture: WebGLRenderTarget | null = null;
   private roomDue = 0;
   private roomPasses = 0;
+  /** The room the camera is in, or was in last. */
+  private space: Space | null = null;
   private roomTimer = 0;
 
   private raf = 0;
@@ -384,11 +390,8 @@ export class StudioEngine {
         this.panes.set(geometry.panes);
         this.panes.setRoom(this.roomPicture?.texture ?? null);
       }
-      const { width, depth } = document.room;
-      const top = roomTop(document.room);
-      this.shared.uBoxMin.value.set(-width / 2, 0, -depth / 2);
-      this.shared.uBoxMax.value.set(width / 2, top, depth / 2);
-      this.shared.uProbe.value.set(0, Math.min(1.5, top * 0.55), 0);
+      this.rig.setOpenings(geometry.openings);
+      this.enterSpace(true);
       this.syncMeshes();
     }
     const newSun = !before || !sameTimes(before, document);
@@ -530,14 +533,13 @@ export class StudioEngine {
     this.drawnModels = keepModels;
     this.materials.setEnvironment(this.roomPicture?.texture ?? null);
     this.setEnvironment(this.roomPicture?.texture ?? null);
-    const { width, depth } = this.document!.room;
+    const { left, right, top, bottom } = shellOf(this.document!.room).bounds;
     // Windows sit a hand deep in the walls.
     const reach = 0.25;
     this.sunPicture.setRoom(
       next.filter(({ solver }) => solver.occludes).map(({ mesh }) => mesh),
-      [-width / 2 - reach, -0.05, -depth / 2 - reach],
-      [width / 2 + reach, roomTop(this.document!.room) + 0.05, depth / 2 + reach],
-      geometry.openings,
+      [left - reach, -0.05, top - reach],
+      [right + reach, roomTop(this.document!.room) + 0.05, bottom + reach],
     );
 
     if (this.unlit) this.lightDirty = true;
@@ -564,7 +566,8 @@ export class StudioEngine {
     geometry.setAttribute("normal", new BufferAttribute(source.normals, 3));
     geometry.setAttribute("uv", new BufferAttribute(source.uvs, 2));
     geometry.setIndex(new BufferAttribute(source.indices, 1));
-    const use = owner.kind === "surface" && (owner.id === "ceiling" || owner.id === "floor") ? owner.id : "plain";
+    const surface = owner.kind === "surface" ? kindOfSurface(owner.id) : "wall";
+    const use = surface === "wall" ? "plain" : surface;
     const drawn = this.createDrawn(source.id, owner, source.finish, geometry, this.materials.get(source.finish, use, source.twoSided === true), {
       positions: source.positions,
       normals: source.normals,
@@ -634,7 +637,8 @@ export class StudioEngine {
   }
 
   private syncFixtures(plan: LightPlan) {
-    const fixtures = new Map<string, Placed<PlacedFixture, FixtureVisual>>();
+    const { room } = this.document!;
+    const fixtures = new Map<string, PlacedOnWall>();
     for (const placed of plan.fixtures) {
       const { fixture, product } = placed;
       const key = JSON.stringify([fixture.position, fixture.normal, fixture.tilt, fixture.heading, fixture.drop, fixture.product.finish, product.family.id, product.option.id]);
@@ -645,7 +649,8 @@ export class StudioEngine {
         visual = buildFixture(placed);
         this.fixtureGroup.add(visual.group);
       }
-      fixtures.set(fixture.id, { placed, key, visual: visual! });
+      const wall = fixture.mount === "wall" ? wallBehind(room, fixture.position, fixture.normal) : null;
+      fixtures.set(fixture.id, { placed, key, visual: visual!, wall });
     }
     for (const [id, { visual }] of this.fixtures) if (!fixtures.has(id)) this.removeVisual(visual.group);
     this.fixtures = fixtures;
@@ -764,7 +769,7 @@ export class StudioEngine {
       if (near?.at !== key) this.near.set(id, (near = { at: key, points: closestSamples(surfaces.samples, at) }));
       return averageOf(lux, near.points);
     });
-    const brightness = Math.max(DARKEST, soft ** 2 / Math.PI);
+    const brightness = Math.max(DARKEST_ROOM, soft ** 2 / Math.PI);
     this.setBrightness(brightness, sunRelief(sunlit, brightness, area));
     this.onLight();
   }
@@ -800,7 +805,7 @@ export class StudioEngine {
     if (!current) return;
     const { sun, mix } = current;
     shared.uSunLux.value.fromArray(mix.color).multiplyScalar(sun.output * mix.level);
-    shared.uSunGlass.value.fromArray(sun.glass);
+    placeSunWindows(shared, sun.panes);
     this.sunPicture.aim(shared, [-sun.axis[0], -sun.axis[1], -sun.axis[2]]);
     this.sunPicture.render(this.renderer);
   }
@@ -923,6 +928,25 @@ export class StudioEngine {
 
   // ---------------------------------------------------------------- reflections
 
+  /** Reflections show the room the camera is in. From outside, that is the one it was in last, or the largest. */
+  private enterSpace(again = false) {
+    const { room } = this.document!;
+    const { spaces } = shellOf(room);
+    const { x, y, z } = this.rig.camera.position;
+    const inside = spaces.length > 1 && y < roomTop(room) ? spaceAt(room, x, z) : null;
+    const space = inside ?? spaces.find(({ id }) => id === this.space?.id) ?? spaces.reduce((most, one) => (one.size > most.size ? one : most));
+    if (space.id === this.space?.id && !again) return;
+    const other = this.space !== null && space.id !== this.space.id;
+    this.space = space;
+    const { left, right, top, bottom } = boundsOf(space.outline);
+    const height = space.ceiling.type === "tray" ? space.height + space.ceiling.rise : topOf(space);
+    const { uBoxMin, uBoxMax, uProbe } = this.shared;
+    uBoxMin.value.set(left, 0, top);
+    uBoxMax.value.set(right, height, bottom);
+    uProbe.value.set(space.middle[0], Math.min(1.5, height * 0.55), space.middle[1]);
+    if (other) this.refreshRoomPicture();
+  }
+
   private refreshRoomPicture() {
     // The second pass picks up reflections of reflections.
     this.roomPasses = 2;
@@ -983,6 +1007,7 @@ export class StudioEngine {
     if (this.moving) this.adaptResolution((now - this.last) / 1000);
     this.last = now;
     const travelling = this.rig.update(seconds);
+    this.enterSpace();
     const fading = this.advanceFade(seconds);
     if (this.lightDirty) this.composeLight();
     const adapting = this.updateExposure(seconds);
@@ -1077,7 +1102,7 @@ export class StudioEngine {
     const scale = Math.min(ratio, Math.sqrt(this.settings.tracedPixels / (this.width * this.height)));
     const traced = this.prepareTracer();
     traced.start(
-      this.traceView(Math.max(2, Math.round(this.width * scale)), Math.max(2, Math.round(this.height * scale))),
+      this.traceView(traced, Math.max(2, Math.round(this.width * scale)), Math.max(2, Math.round(this.height * scale))),
       TRACED_RAYS,
       () => {
         this.onTrace(traced.progress);
@@ -1108,7 +1133,7 @@ export class StudioEngine {
       this.tracedLight = -1;
       traced.setRoom(
         {
-          meshes: this.meshes.map((drawn) => ({ ...drawn, open: drawn.owner.kind === "surface" && drawn.owner.id === "ceiling" })),
+          meshes: this.meshes.map((drawn) => ({ ...drawn, open: drawn.owner.kind === "surface" && kindOfSurface(drawn.owner.id) === "ceiling" })),
           panes: this.geometry!.panes,
           fixtures: [...this.fixtures.values()],
           runs: [...this.runs.values()],
@@ -1128,12 +1153,10 @@ export class StudioEngine {
   }
 
   /** What the camera sees now, for the ray tracer. `lens` is the radius of its opening, `focus` how far ahead it is sharp. */
-  private traceView(width: number, height: number, lens = 0, focus = 3): TraceView {
+  private traceView(traced: TracedRoom, width: number, height: number, lens = 0, focus = 3): TraceView {
     const { exposure, rig } = this;
     const eye = new Vector3().setFromMatrixPosition(rig.camera.matrixWorld);
-    const beyond = this.beyond(eye);
-    let hidden = 0;
-    for (const [id, away] of Object.entries(beyond)) if (away) hidden |= BEHIND[id as WallId | "ceiling"];
+    const hidden = traced.hiddenBy(cutawayFrom(this.document!.room, [eye.x, eye.y, eye.z]));
     const dark = 0.028 / exposure;
     return {
       ...frameOf(rig.camera, width, height),
@@ -1171,7 +1194,7 @@ export class StudioEngine {
       const { perspective } = rig;
       if (this.settings.floorReflection && this.floorIsPolished()) {
         this.floorMirror.setSize(width * 0.5, height * 0.5);
-        const floor = this.meshes.filter((drawn) => drawn.owner.kind === "surface" && drawn.owner.id === "floor");
+        const floor = this.meshes.filter((drawn) => drawn.owner.kind === "surface" && kindOfSurface(drawn.owner.id) === "floor");
         for (const { mesh } of floor) mesh.visible = false;
         this.setLenses(new Vector3(eye.x, -eye.y, eye.z), 30 / this.exposure);
         pictureSize.value.set(width * 0.5, height * 0.5);
@@ -1270,6 +1293,7 @@ export class StudioEngine {
       await this.fine.whenReady();
       if (this.disposed) throw new DOMException("The view was closed", "AbortError");
       signal?.throwIfAborted();
+      this.enterSpace();
       this.settleLight();
       const radius = rig.mode === "plan" ? 0 : lens;
       look();
@@ -1277,9 +1301,10 @@ export class StudioEngine {
       lookAway();
       if (rays > 0 && display !== "lux" && this.geometry && this.plan) {
         look();
-        const view = this.traceView(width, height, radius, focus);
+        const traced = this.prepareTracer();
+        const view = this.traceView(traced, width, height, radius, focus);
         lookAway();
-        const picture = await this.prepareTracer().photograph({ view, samples: rays, signal, onProgress });
+        const picture = await traced.photograph({ view, samples: rays, signal, onProgress });
         if (this.disposed) throw new DOMException("The view was closed", "AbortError");
         pipeline.settings.exposure = this.exposure;
         pipeline.renderTraced(picture.texture, width, height, 1, film.frame);
@@ -1338,41 +1363,23 @@ export class StudioEngine {
   }
 
   private floorIsPolished() {
-    const finish = this.document ? getFinish(this.document.room.finishes.floor) : null;
-    return finish !== null && averageRoughness(finish) < 0.45;
+    if (!this.document || !this.space) return false;
+    const { id } = this.space;
+    return averageRoughness(getFinish(finishOf(this.document.room, id ? `floor/${id}` : "floor"))) < 0.45;
   }
 
-  /** Walls and ceiling that stand between a viewpoint and the room. */
-  private beyond(eye: Vector3): Record<WallId | "ceiling", boolean> {
-    const { room } = this.document!;
-    return {
-      north: eye.z < -room.depth / 2,
-      south: eye.z > room.depth / 2,
-      east: eye.x > room.width / 2,
-      west: eye.x < -room.width / 2,
-      ceiling: eye.y > room.height,
-    };
-  }
-
-  /** Hides whatever stands between an outside viewpoint and the room. */
+  /** Hides whatever stands between an outside viewpoint and the rooms. */
   private showFrom(eye: Vector3) {
-    const beyond = this.beyond(eye);
-    this.outside = Object.values(beyond).some(Boolean);
+    const { outside, hides } = cutawayFrom(this.document!.room, [eye.x, eye.y, eye.z]);
+    this.outside = outside;
     const lux = (this.photoDisplay ?? this.mode) === "lux";
     for (const drawn of this.meshes) {
-      drawn.visible = !(drawn.hideBehind && beyond[drawn.hideBehind]);
+      drawn.visible = !hides(drawn.hideBehind);
       drawn.mesh.visible = drawn.visible;
     }
-    this.exterior.mesh.visible = !this.outside && !lux;
-    this.panes.setVisible((group) => !lux && !(group.hideBehind && beyond[group.hideBehind]));
-    for (const { placed, visual } of this.fixtures.values()) {
-      const n = placed.fixture.normal;
-      const wall = (["north", "east", "south", "west"] as const).find((id) => {
-        const w = wallNormal(id);
-        return w[0] * n[0] + w[2] * n[2] > 0.9;
-      });
-      visual.group.visible = !(wall && beyond[wall]);
-    }
+    this.exterior.mesh.visible = !outside && !lux;
+    this.panes.setVisible(({ hideBehind }) => !lux && !hides(hideBehind));
+    for (const { wall, visual } of this.fixtures.values()) visual.group.visible = !hides(wall ?? undefined);
   }
 
   get isOutside() {

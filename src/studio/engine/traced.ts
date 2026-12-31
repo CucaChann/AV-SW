@@ -7,6 +7,7 @@ import { TraceClient, type TraceOptions } from "../trace/client";
 import { TraceFilm, type TileAverages } from "../trace/film";
 import type { TraceLight, TraceView } from "../trace/room";
 import type { Tile } from "../trace/tracer";
+import type { Cutaway } from "./cutaway";
 import { Denoiser, pictureTarget, type FilmLayers } from "./denoise";
 import { TraceModel, TraceTextures, type Sharper, type TraceSource } from "./traceRoom";
 
@@ -99,6 +100,11 @@ export class TracedRoom {
     this.stop();
     this.model = new TraceModel(source, this.textures, sharper);
     this.client.setRoom(this.model.room);
+  }
+
+  /** What a view from outside looks past. */
+  hiddenBy(cutaway: Cutaway) {
+    return this.model?.hiddenBy(cutaway) ?? null;
   }
 
   /** Other sharper pictures for the same room. */

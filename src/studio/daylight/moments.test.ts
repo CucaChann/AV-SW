@@ -3,7 +3,8 @@ import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
 import { TEMPLATES } from "../model/templates";
 import { DEFAULT_OUTDOORS, DEFAULT_SITE } from "./daylight";
-import { compassName, lookOf, namedTimes, windowsFace } from "./moments";
+import { compassName } from "../scene/frames";
+import { lookOf, namedTimes, windowsFace } from "./moments";
 import { PLACES, placeLabel } from "./places";
 import { clockOffset, DAYS, sunAt, sunTimes } from "./sun";
 
@@ -60,7 +61,7 @@ describe("directions", () => {
     expect(windowsFace({ ...room, elements: [] })).toEqual([]);
     const window = room.elements.find(({ kind }) => kind === "window")!;
     const small = { ...window, id: "small", wall: "north" as const, params: { ...window.params, width: 0.4, height: 0.4 } };
-    expect(windowsFace({ site: DEFAULT_SITE, elements: [small, window] })).toEqual(["east", "north"]);
+    expect(windowsFace({ ...room, site: DEFAULT_SITE, elements: [small, window] })).toEqual(["east", "north"]);
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createCatalog, type LightFamily } from "../catalog/types";
-import STUDIO_ENGINE from "../engine/studioEngine.ts?raw";
+import { exposureFor } from "../engine/exposure";
 import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
 import { BANDS } from "../daylight/sky";
 import { automaticWhiteBalance, GLASS_TRANSMITTANCE } from "../light/assemble";
@@ -8,7 +8,7 @@ import { cross } from "../light/lights";
 import { activeScene, addFixtures, addIes, addRun, updateFixture, updateRun } from "../model/operations";
 import type { Moment, StudioDocument, Vec3 } from "../model/types";
 import type { Rgb } from "../photometry/color";
-import { buildLightsFile, exposureFor, guessLuminance, type LightsFile } from "./lightsFile";
+import { buildLightsFile, guessLuminance, type LightsFile } from "./lightsFile";
 import OPEN_IN_BLENDER from "./open_in_blender.py?raw";
 import { exportIesFiles } from "./sceneFiles";
 import { bareRoom, catalog, choice, kitInput, template, withFixture } from "./testRoom";
@@ -173,10 +173,10 @@ describe("lights.json details", () => {
     expect(total("Evening")).toBeGreaterThan(total("Late night") * 10);
 
     // What the window gives is what reaches it from outside, less what the glass holds back.
-    const { walls } = daylightOf(room, room.scenes.find(({ name }) => name === "Afternoon"));
+    const { onGlass } = daylightOf(room, room.scenes.find(({ name }) => name === "Afternoon"));
     for (const band of BANDS) {
       const { lux, color } = named("Afternoon").windows[id][band];
-      expect(lux / (walls.east[band].lux * GLASS_TRANSMITTANCE)).toBeCloseTo(1, 3);
+      expect(lux / (onGlass(90)[band].lux * GLASS_TRANSMITTANCE)).toBeCloseTo(1, 3);
       expect(luminance(color)).toBeCloseTo(1, 3);
     }
   });
@@ -265,17 +265,13 @@ describe("lights.json details", () => {
     expect(fixtures[1].radius).toBeCloseTo(0.009, 6);
   });
 
-  it("exposes by the same rule as the app, here and in the script", () => {
-    const rule = /target = \(([\d.]+) \/ \(this\.brightness \*\* ([\d.]+) \* TYPICAL_LUMINANCE \*\* ([\d.]+)\)\)/.exec(STUDIO_ENGINE);
-    const level = /TYPICAL_LUMINANCE = ([\d.]+);/.exec(STUDIO_ENGINE);
-    const limit = /const DARKEST = ([\d.]+);/.exec(STUDIO_ENGINE);
-    if (!rule || !level || !limit) throw new Error("The engine sets its exposure in another way now. exposureFor and picture_gain have to follow it.");
-    const [gray, power, rest, typical, darkest] = [rule[1], rule[2], rule[3], level[1], limit[1]];
+  it("exposes by the same rule as the app in the script", () => {
+    const rule = /gain = ([\d.]+) \/ \(max\(([\d.]+), typical\) \*\* ([\d.]+) \* ([\d.]+)\*\*([\d.]+)\)/.exec(OPEN_IN_BLENDER);
+    if (!rule) throw new Error("The script sets its exposure in another way now. It has to follow exposureFor.");
+    const [gray, darkest, power, typical, rest] = rule.slice(1).map(Number);
     for (const luminance of [0.001, 0.01, 1, 9, 300]) {
-      const brightness = Math.max(Number(darkest), luminance);
-      expect(exposureFor(luminance) / (Number(gray) / (brightness ** Number(power) * Number(typical) ** Number(rest)))).toBeCloseTo(1, 9);
+      expect(exposureFor(luminance) / (gray / (Math.max(darkest, luminance) ** power * typical ** rest))).toBeCloseTo(1, 9);
     }
-    expect(OPEN_IN_BLENDER).toContain(`gain = ${gray} / (max(${darkest}, typical) ** ${power} * ${typical}**${rest})`);
   });
 
   it("guesses a brighter picture for a darker room", () => {

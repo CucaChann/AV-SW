@@ -1,6 +1,6 @@
 /** Times of day people name, worked out from the sun of that day and place, and words for directions. */
-import type { Moment, Site, SkyType, StudioDocument, WallId } from "../model/types";
-import { headingOf, wallNormal } from "../scene/frames";
+import type { Moment, Site, SkyType, StudioDocument } from "../model/types";
+import { compassName, glassHeading } from "../scene/frames";
 import { formatClock, formatDay, sunAt, sunTimes } from "./sun";
 
 export type NamedTime = { id: "morning" | "midday" | "afternoon" | "golden" | "blue" | "night"; label: string; /** Minutes after midnight. */ time: number };
@@ -47,25 +47,15 @@ export const momentText = ({ time, sky }: Moment, metric: boolean) => `${formatC
 /** "New York, Sep 22" */
 export const occasionText = ({ name }: Site, { day }: Moment) => `${name}, ${formatDay(day)}`;
 
-const COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
-
-/** 225 -> "southwest". */
-export const compassName = (heading: number) => COMPASS[Math.round((((heading % 360) + 360) % 360) / 45) % 8];
-
-/** Which way the windows look, the wall with the most glass first. */
-export function windowsFace({ elements, site }: Pick<StudioDocument, "elements" | "site">): string[] {
-  const glass = new Map<WallId, number>();
+/** Which way the windows look, the side with the most glass first. */
+export function windowsFace({ elements, room, site }: Pick<StudioDocument, "elements" | "room" | "site">): string[] {
+  const glass = new Map<string, number>();
   for (const element of elements) {
     if (element.kind !== "window" || !element.wall) continue;
-    glass.set(element.wall, (glass.get(element.wall) ?? 0) + (Number(element.params.width) || 1) * (Number(element.params.height) || 1));
+    const side = compassName(glassHeading(room, element.wall) + site.turn);
+    glass.set(side, (glass.get(side) ?? 0) + (Number(element.params.width) || 1) * (Number(element.params.height) || 1));
   }
-  const names = [...glass]
-    .sort((a, b) => b[1] - a[1])
-    .map(([wall]) => {
-      const [x, , z] = wallNormal(wall);
-      return compassName(headingOf([-x, 0, -z]) + site.turn);
-    });
-  return [...new Set(names)];
+  return [...glass].sort((a, b) => b[1] - a[1]).map(([side]) => side);
 }
 
 /** What a time and sky look like, for its symbol. */

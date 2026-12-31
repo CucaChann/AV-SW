@@ -488,7 +488,7 @@ function SurfaceInspector({ id }: { id: SurfaceId }) {
           <Button icon="downlight" onClick={() => wash(id as WallId)}>
             Wash this wall
           </Button>
-          <Button onClick={() => paint(WALLS, room.finishes[id])}>Use on all walls</Button>
+          <Button onClick={() => paint([...WALLS], room.finishes[id])}>Use on all walls</Button>
         </div>
       ) : null}
       <Button icon="room" onClick={() => openPanel("room")}>

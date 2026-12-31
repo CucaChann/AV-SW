@@ -53,7 +53,7 @@ export function wallWashRow(room: Room, wall: WallId, options: WallWashOptions =
   const length = Math.max(0.1, to - from);
   const count = Math.max(1, Math.ceil(length / widest - 1e-6));
   const spacing = length / count;
-  const toward = wallNormal(wall);
+  const toward = wallNormal(room, wall);
   const heading = headingOf([-toward[0], 0, -toward[2]]);
   const spots = Array.from({ length: count }, (_, i): Spot => {
     const { origin, z } = wallFrame(room, wall, from + spacing * (i + 0.5));

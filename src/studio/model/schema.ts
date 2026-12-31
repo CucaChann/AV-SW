@@ -1,7 +1,8 @@
 /** Checks a studio document read from a file or from browser storage. */
 import { z } from "zod";
 import { upgraded } from "./upgrade";
-import { WALLS, type StudioDocument } from "./types";
+import { shellOf } from "../scene/shell";
+import type { StudioDocument } from "./types";
 
 /** Longest name or note, in characters. Text fields stop there. */
 export const TEXT_LENGTH = 4000;
@@ -197,6 +198,6 @@ function repair(document: StudioDocument): StudioDocument {
     fixtures: document.fixtures.map(inZone),
     runs: document.runs.map(inZone),
     activeSceneId: document.scenes.some((scene) => scene.id === document.activeSceneId) ? document.activeSceneId : document.scenes[0].id,
-    elements: document.elements.map((item) => (item.wall && !WALLS.includes(item.wall) ? { ...item, wall: null } : item)),
+    elements: document.elements.map((item) => (item.wall && !shellOf(document.room).faces.has(item.wall) ? { ...item, wall: null } : item)),
   };
 }

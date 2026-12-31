@@ -2,13 +2,15 @@
 
 /** Average luminance of a comfortably lit room in the evening, cd/m². */
 export const TYPICAL_LUMINANCE = 9;
+/** The eye never gets used to less than this, cd/m²: a room lit by the moon is made visible, one lit by nothing stays black. */
+export const DARKEST_ROOM = 0.004;
 /** Brightness that a surface of average light gets in the picture. */
 const MIDDLE_GRAY = 0.18;
 
 /** Exposure for a room of this average luminance, cd/m²; `stops` makes the picture brighter. */
 export function exposureFor(brightness: number, stops = 0): number {
   // Partly adapts: a goodnight scene should still feel darker than a cleaning scene.
-  return (MIDDLE_GRAY / (brightness ** 0.7 * TYPICAL_LUMINANCE ** 0.3)) * 2 ** stops;
+  return (MIDDLE_GRAY / (Math.max(DARKEST_ROOM, brightness) ** 0.7 * TYPICAL_LUMINANCE ** 0.3)) * 2 ** stops;
 }
 
 /** Light that surfaces give back in the sun. */

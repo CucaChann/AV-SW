@@ -5,6 +5,7 @@ import { needsFlip } from "../light/aiming";
 import { cross, normalize } from "../light/lights";
 import { ceilingHeightAt, elementFrame, roomTop } from "../scene/frames";
 import type { LightSlot } from "../scene/types";
+import { newId } from "./ids";
 import { holdPiece, mountAccepts, mountFor, onCeiling, pieceRange, slideRun, slideTo, TOUCHING } from "./placement";
 import { follow, groundUnder, holderFinder, loadOf, OFF_FLOOR, type Load } from "./standing";
 import type {
@@ -27,14 +28,7 @@ import type {
 } from "./types";
 
 export { mountFor } from "./placement";
-
-let counter = 0;
-
-/** Short unique id; the counter keeps ids made in the same millisecond apart. */
-export function newId(prefix: string) {
-  counter += 1;
-  return `${prefix}-${Date.now().toString(36)}${counter.toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
-}
+export { newId };
 
 /** Next free mark: D1, D2... for fixtures, L1, L2... for linear runs. */
 export function nextTag(document: StudioDocument, prefix: "D" | "L") {

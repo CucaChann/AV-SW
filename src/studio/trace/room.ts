@@ -3,7 +3,6 @@
  * can be given a copy. The engine fills these from what it has on screen.
  */
 import type { Light, Vec3 } from "../light/lights";
-import type { WallId } from "../model/types";
 import type { Rgb } from "../photometry/color";
 import type { Clouds, Micro } from "../scene/micro";
 import type { TraceTexture } from "./textures";
@@ -18,10 +17,9 @@ export const KIND = {
   glass: 4,
   /** Parts of lamps. Their lumens are for the whole lamp, so these never block its light. */
   fitting: 8,
+  /** Added to the others: what the camera looks past from where it is now (see `TraceView`). Light doesn't. */
+  hidden: 16,
 } as const;
-
-/** Added to the kind: walls and ceiling are left out when the camera looks in from behind them. */
-export const BEHIND: Record<WallId | "ceiling", number> = { north: 16, east: 32, south: 64, west: 128, ceiling: 256 };
 
 export type TraceGeometry = {
   /** Three numbers for each corner, metres. */
@@ -31,7 +29,7 @@ export type TraceGeometry = {
   uvs: Float32Array;
   /** Three corners for each triangle. */
   indices: Uint32Array;
-  /** Kind and hiding wall of each triangle. */
+  /** Kind of each triangle. */
   kinds: Uint16Array;
   /** Object each triangle belongs to. */
   objects: Uint16Array;
@@ -143,8 +141,8 @@ export type TraceView = {
   focus: number;
   /** Nothing nearer than this is seen. */
   near: number;
-  /** Walls and ceiling to look through, bits of `BEHIND`. */
-  hidden: number;
+  /** Walls and other things to look past from outside, one flag for each object. Null when there are none. */
+  hidden: Uint8Array | null;
   /** Seen where there is nothing, when the camera is outside. Null shows the outdoors. */
   backdrop: Rgb | null;
   /** Brightness of the outdoors, cd/m2 for white. */

@@ -47,17 +47,43 @@ export type SunLight = LightBase & {
   kind: "sun";
   /** Unit direction the light travels. */
   axis: Vec3;
-  /** Half of the room's width and depth: they tell which wall the light came in through. */
-  half: [number, number];
-  /** Share of it that the glass lets in there: in the walls that face east or west, and north or south. */
-  glass: [number, number];
+  /** The windows on its side of the building. */
+  panes: SunPane[];
 };
 
-/** Share of the sun's light that the glass on its way to a place lets in. */
-export function sunThroughGlass({ axis, half, glass }: SunLight, x: number, z: number) {
-  const acrossX = (half[0] - x * Math.sign(-axis[0])) / Math.max(1e-6, Math.abs(axis[0]));
-  const acrossZ = (half[1] - z * Math.sign(-axis[2])) / Math.max(1e-6, Math.abs(axis[2]));
-  return acrossX < acrossZ ? glass[0] : glass[1];
+/** A window as sunlight meets it. */
+export type SunPane = {
+  /** Its middle, in the plane of the wall. */
+  center: Vec3;
+  /** Along the wall, to the right as seen from inside: x and z. */
+  right: [number, number];
+  /** Half its width and half its height. */
+  half: [number, number];
+  /** Share of the light that the glass lets in at the angle it comes from. */
+  glass: number;
+};
+
+/** How far behind the plane of a wall its windows can be, metres: things on the sill get sun, too. */
+export const REVEAL = 0.35;
+
+/**
+ * Share of the sun's light that the glass on its way to a place lets in. When the
+ * way meets the wall beside a window, that window counts: whether anything is in
+ * the way is for shadow rays to say.
+ */
+export function sunThroughGlass({ axis, panes }: SunLight, x: number, y: number, z: number) {
+  let glass = 0;
+  let least = Infinity;
+  for (const { center, right, half, glass: share } of panes) {
+    const away = (center[0] - x) * right[1] - (center[2] - z) * right[0];
+    if (away < -REVEAL) continue;
+    const t = Math.max(0, away) / Math.max(1e-6, axis[2] * right[0] - axis[0] * right[1]);
+    const beside = Math.abs((x - axis[0] * t - center[0]) * right[0] + (z - axis[2] * t - center[2]) * right[1]) - half[0];
+    const missed = Math.max(beside, Math.abs(y - axis[1] * t - center[1]) - half[1]);
+    if (missed < least) [glass, least] = [share, missed];
+    if (missed <= 0) break;
+  }
+  return glass;
 }
 
 export type Light = PointLight | LineLight | AreaLight | SunLight;
@@ -414,6 +440,6 @@ function sunDirect(
         else open += 1;
       }
     }
-    if (open > 0) out[i - from] = (facing * open * sunThroughGlass(light, samples[o], samples[o + 2])) / (rays * rays - outside);
+    if (open > 0) out[i - from] = (facing * open * sunThroughGlass(light, samples[o], samples[o + 1], samples[o + 2])) / (rays * rays - outside);
   }
 }

@@ -1,14 +1,14 @@
 /** Time of day, date, sky, place and compass direction of the room. */
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { daylightAt, outdoorsOf } from "../daylight/daylight";
-import { compassName, lookOf, namedTimes, SKY_NAMES, windowsFace } from "../daylight/moments";
+import { lookOf, namedTimes, SKY_NAMES, windowsFace } from "../daylight/moments";
 import { placeLabel, PLACES } from "../daylight/places";
 import { DAYS, formatClock, formatDay, sunAt, SUNSET, sunTimes } from "../daylight/sun";
 import { activeScene, atMoment, setSceneOutdoors } from "../model/operations";
 import type { Moment, Site, StudioDocument } from "../model/types";
 import { formatRoughIlluminance } from "../model/units";
 import { luminanceOf } from "../photometry/color";
-import { wallFrame } from "../scene/frames";
+import { compassName, wallFrame } from "../scene/frames";
 import { useStudio, useStudioState } from "./context";
 import { IconButton, Menu, NumberInput, Section, Segmented, Select, Slider, Toggle } from "./controls";
 import { Icon, type IconName } from "./icons";

@@ -228,7 +228,7 @@ if (uSunOn > 0.5) {
     facing *= -STUDIO_THIN;
   }
 #endif
-  if (facing > 0.0) sun = facing * studioSunSeen(straight, facing) * studioSunGlass(uBoxMin, uBoxMax);
+  if (facing > 0.0) sun = facing * studioSunSeen(straight, facing) * studioSunGlass();
   // The solver's own idea of the sun goes, and this one takes its place.
   float white = dot(uSunLux, STUDIO_LUMA);
   studioLux += uSunLux * (sun - vSun);

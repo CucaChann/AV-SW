@@ -55,6 +55,8 @@ export type Opening = {
   v1: number;
   /** Daylight comes through. */
   window: boolean;
+  /** Thickness of the wall, where the opening leads into another room. */
+  depth?: number;
 };
 
 export type ModelPlacement = {

@@ -122,7 +122,7 @@ function shapeOf(light: Light) {
     case "area":
       return `a${table}|${round(light.center)}|${round(light.halfU)}|${round(light.halfV)}`;
     case "sun":
-      return `s|${round(light.axis)}|${round(light.glass)}`;
+      return `s|${round(light.axis)}|${light.panes.map(({ center, right, half }) => round([...center, ...right, ...half])).join(";")}`;
   }
 }
 

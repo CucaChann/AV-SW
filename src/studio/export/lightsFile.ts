@@ -6,6 +6,7 @@
  * y up, z to the south.
  */
 import { openingOf, type FixtureForm } from "../catalog/types";
+import { exposureFor } from "../engine/exposure";
 import { buildFixture, buildRun, disposeVisual } from "../engine/fixtureMeshes";
 import { outdoorsOf } from "../daylight/daylight";
 import { BANDS, type Band } from "../daylight/sky";
@@ -367,18 +368,11 @@ function sunEntry(plan: LightPlan, scene: LightingScene, lighting: SceneLighting
   const sun = plan.lights.find((light): light is SunLight => light.kind === "sun" && light.id === sunOf(scene));
   if (!sun) return null;
   const { level, color } = lighting.layer(sun.layer);
-  // One number has to do for all windows: that of the wall the sun strikes most squarely.
-  const glass = sun.glass[Math.abs(sun.axis[0]) > Math.abs(sun.axis[2]) ? 0 : 1];
+  // One number has to do for all windows: that of the ones the sun strikes most squarely.
+  const glass = Math.max(...sun.panes.map((pane) => pane.glass));
   const lux = sun.output * level * glass;
   return lux > 0 ? { axis: vector(sun.axis), lux: number(lux, lux < 10 ? 5 : 1), color: vector(color) } : null;
 }
-
-/**
- * Picture brightness per cd/m2 the app picks for a room this bright, in cd/m2.
- * The engine has the same rule: 18% gray, but a dark scene is only partly
- * brightened, so it still looks darker than a bright one.
- */
-export const exposureFor = (luminance: number) => 0.18 / (Math.max(0.004, luminance) ** 0.7 * 9 ** 0.3);
 
 /**
  * How bright a room is from its lumens alone, cd/m2. Light bounces around until

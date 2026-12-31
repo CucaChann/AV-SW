@@ -1,7 +1,7 @@
 /** What a ray tracing worker does. Also runs on the page's own thread where workers aren't available. */
 import { createRays, type Rays } from "../rays/rays";
 import { buildRayTree, type RayTree } from "../rays/tree";
-import type { TraceLight, TraceMaterial, TraceRoom, TraceView } from "./room";
+import { KIND, type TraceLight, type TraceMaterial, type TraceRoom, type TraceView } from "./room";
 import type { TraceTexture } from "./textures";
 import { createTracer, type Tile, type Tracer } from "./tracer";
 
@@ -27,6 +27,8 @@ export class TraceCore {
   private room: TraceRoom | null = null;
   private rays: Rays | null = null;
   private light: TraceLight | null = null;
+  /** What the camera looked past last time. */
+  private hidden: Uint8Array | null = null;
   private textures = new Map<number, TraceTexture>();
 
   /** Lets go of the textures that aren't among these any more, and takes the new ones. */
@@ -34,6 +36,15 @@ export class TraceCore {
     for (const number of [...this.textures.keys()]) if (!numbers.includes(number)) this.textures.delete(number);
     for (const [number, texture] of added) this.textures.set(number, texture);
     return numbers.map((number) => this.textures.get(number)!);
+  }
+
+  /** Marks what the camera looks past. The same list comes with every tile of a picture. */
+  private hide(hidden: Uint8Array | null) {
+    const same = hidden === null || this.hidden === null ? hidden === this.hidden : hidden.length === this.hidden.length && hidden.every((flag, i) => flag === this.hidden![i]);
+    if (same || !this.room || !this.rays) return;
+    this.hidden = hidden;
+    const { kinds, objects } = this.room.geometry;
+    this.rays.setKinds(hidden ? kinds.map((kind, t) => (hidden[objects[t]] ? kind | KIND.hidden : kind)) : kinds);
   }
 
   handle(request: TraceRequest): { result: TraceResult; transfer: Transferable[] } {
@@ -45,6 +56,7 @@ export class TraceCore {
         this.room = null;
         this.rays = null;
         this.light = null;
+        this.hidden = null;
         const textures = this.keep(room.textures, added);
         const { positions, indices, kinds } = room.geometry;
         const tree = given ?? buildRayTree(positions, indices, kinds);
@@ -70,6 +82,7 @@ export class TraceCore {
         return { result: null, transfer: [] };
       case "trace": {
         if (!this.tracer || !this.light) throw new Error("The ray tracer has no light yet.");
+        this.hide(request.view.hidden);
         const film = this.tracer.trace(request.view, request.tile, request.from, request.to);
         return { result: film, transfer: [film.buffer as ArrayBuffer] };
       }

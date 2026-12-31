@@ -868,7 +868,7 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     let gone = 0;
     let turned = 0;
     for (let i = 0; i < DEEPEST; i += 1) {
-      if (!meet(ox, oy, oz, dx, dy, dz, from, turned > 0 ? 0 : v.hidden, true, true)) {
+      if (!meet(ox, oy, oz, dx, dy, dz, from, turned > 0 ? 0 : KIND.hidden, true, true)) {
         if (v.backdrop && turned === 0) found.set(v.backdrop);
         else outdoors(ox, oy, oz, dx, dy, dz, v.flat ? 0 : spread);
         for (let k = 0; k < 3; k += 1) other[k] += found[k] * through;

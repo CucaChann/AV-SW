@@ -115,7 +115,7 @@ export function lookAt(eye: Vec3, target: Vec3, more: Partial<TraceView> = {}): 
     lens: 0,
     focus: 1,
     near: 0,
-    hidden: 0,
+    hidden: null,
     backdrop: null,
     outside: 0,
     glowLimit: 1e12,

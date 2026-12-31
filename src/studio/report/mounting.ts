@@ -3,9 +3,12 @@
  * changing the ceiling can leave them behind, and a saved file can hold anything.
  */
 import { dot } from "../light/lights";
-import { WALLS, type Room, type Vec3 } from "../model/types";
+import type { Room, Vec3 } from "../model/types";
 import { formatLength } from "../model/units";
-import { ceilingHeightAt, roomTop, wallFrame, wallHeight, wallNormal } from "../scene/frames";
+import { depthInside } from "../plan/geometry";
+import { ceilingHeightAt, roomTop, wallBehind, wallFrame, wallHeight } from "../scene/frames";
+import { kindOfSurface, openSpace, spaceNear } from "../scene/shell";
+import { theSurface } from "../scene/surfaceNames";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import { findingFor, lightNames, them, type Finding, type LightFacts } from "./findings";
 import { groupBy } from "./format";
@@ -57,7 +60,7 @@ function surfaces(scene: SceneGeometry) {
     /** The ceiling as seen from below: a floating panel hides the slab above it. */
     ceilingOver: (x: number, z: number) =>
       Math.min(
-        ...scene.meshes.filter(({ owner }) => owner.kind === "surface" && owner.id === "ceiling").map((mesh) => lowestFace(mesh, x, z)),
+        ...scene.meshes.filter(({ owner }) => owner.kind === "surface" && kindOfSurface(owner.id) === "ceiling").map((mesh) => lowestFace(mesh, x, z)),
       ),
   };
 }
@@ -73,11 +76,11 @@ function anchors(light: LightFacts, room: Room): { points: Vec3[]; top: number }
   const { mount, position } = light.fixture;
   // For ceiling lights the distance to the ceiling says more than "outside", see offSurface.
   if (mount === "ceiling" || mount === "pendant") return { points: [position], top: Infinity };
-  return { points: [position], top: mount === "wall" ? wallHeight(room) : roomTop(room) };
+  return { points: [position], top: mount === "wall" ? wallHeight(room, wallBehind(room, position, light.fixture.normal)) : roomTop(room) };
 }
 
 function outsideRoom(room: Room, [x, y, z]: Vec3, top: number) {
-  return Math.abs(x) > room.width / 2 + SLACK || Math.abs(z) > room.depth / 2 + SLACK || y < -SLACK || y > top + SLACK;
+  return depthInside(spaceNear(room, x, z).outline, [], [x, z]) < -SLACK || y < -SLACK || y > top + SLACK;
 }
 
 type OffSurface = { surface: "ceiling" | "wall"; hidden: boolean; where: string };
@@ -87,7 +90,6 @@ function offSurface({ document: { room, view } }: ReportInput, { fixture }: Fixt
   const { position, normal, mount } = fixture;
   if (mount === "ceiling" || mount === "pendant") {
     const [x, y, z] = position;
-    // Placing tools use the planned height. In a small room the ceiling is built a little differently, so either counts.
     const planned = ceilingHeightAt(room, x, z);
     if (Math.abs(planned - y) <= SLACK || found.onElement(position)) return null;
     const built = found.ceilingOver(x, z);
@@ -97,12 +99,12 @@ function offSurface({ document: { room, view } }: ReportInput, { fixture }: Fixt
     return { surface: "ceiling", hidden: gap < 0, where: `${formatLength(Math.abs(gap), view.units)} ${gap < 0 ? "above" : "below"} the ceiling` };
   }
   if (mount === "wall") {
-    const wall = WALLS.find((item) => dot(wallNormal(item), normal) > 0.9);
+    const wall = wallBehind(room, position, normal);
     if (!wall) return null;
     const { origin, z: inward } = wallFrame(room, wall);
     const gap = dot([position[0] - origin[0], position[1] - origin[1], position[2] - origin[2]], inward);
     if (Math.abs(gap) <= SLACK || found.onElement(position)) return null;
-    return { surface: "wall", hidden: false, where: `${formatLength(Math.abs(gap), view.units)} in front of the ${wall} wall` };
+    return { surface: "wall", hidden: false, where: `${formatLength(Math.abs(gap), view.units)} in front of ${theSurface(room, wall)}` };
   }
   // Lamps stand on furniture whose size isn't known here.
   return null;

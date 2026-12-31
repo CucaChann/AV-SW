@@ -7,9 +7,13 @@ import { elementSize } from "../model/placement";
 import { holderFinder } from "../model/standing";
 import type { Element, Room } from "../model/types";
 import { formatLength, inches } from "../model/units";
+import { depthInside, dot2, minus } from "../plan/geometry";
+import type { Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
-import { ceilingHeightAt, wallHeight, wallLength } from "../scene/frames";
+import { ceilingHeightAt, floorFrame, wallHeight, wallLength } from "../scene/frames";
 import { getFurniture } from "../scene/furniture";
+import { openSpace, spaceNear } from "../scene/shell";
+import { theSurface } from "../scene/surfaceNames";
 import { findingFor, lightNames, them, type Finding, type LightFacts } from "./findings";
 import { groupBy, oneLine, tagList } from "./format";
 import type { ReportInput } from "./input";
@@ -24,21 +28,28 @@ function overshoots(room: Room, { wall, along, x, z, rotation }: Element, { widt
   if (wall) {
     const half = (width - wallLength(room, wall)) / 2;
     return [
-      { past: `the left corner of the ${wall} wall`, by: half - along },
-      { past: `the right corner of the ${wall} wall`, by: half + along },
+      { past: `the left corner of ${theSurface(room, wall)}`, by: half - along },
+      { past: `the right corner of ${theSurface(room, wall)}`, by: half + along },
     ].filter(({ by }) => by > SLACK);
   }
-  // A turned piece may be round, so its corners prove nothing: this is half the oval that fits its footprint.
-  const angle = (rotation * Math.PI) / 180;
-  const [c, s] = [Math.cos(angle), Math.sin(angle)];
-  const eastWest = (Math.hypot(width * c, depth * s) - room.width) / 2;
-  const northSouth = (Math.hypot(width * s, depth * c) - room.depth) / 2;
-  return [
-    { past: "the west wall", by: eastWest - x },
-    { past: "the east wall", by: eastWest + x },
-    { past: "the north wall", by: northSouth - z },
-    { past: "the south wall", by: northSouth + z },
-  ].filter(({ by }) => by > SLACK);
+  // A turned piece may be round, so its corners prove nothing: this goes by the oval that fits its footprint.
+  const { x: right, z: front } = floorFrame(x, 0, z, rotation);
+  const spaces = openSpace(room, spaceNear(room, x, z));
+  return spaces
+    .flatMap(({ faces }) => faces)
+    .flatMap(({ id, a, normal }) => {
+      const across = (right[0] * normal[0] + right[2] * normal[1]) * (width / 2);
+      const deep = (front[0] * normal[0] + front[2] * normal[1]) * (depth / 2);
+      const reach = Math.hypot(across, deep);
+      if (reach === 0) return [];
+      /** The point of the oval that is farthest toward this wall, or past it. */
+      const [w, d] = [(across / reach) * (width / 2), (deep / reach) * (depth / 2)];
+      const farthest: Point = [x - right[0] * w - front[0] * d, z - right[2] * w - front[2] * d];
+      const by = -dot2(minus(farthest, a), normal);
+      // Behind the plane of a wall can still be in the room when that has more than four corners.
+      const isOut = by > SLACK && spaces.every((space) => depthInside(space.outline, [], farthest) < -SLACK / 2);
+      return isOut ? [{ past: theSurface(room, id), by }] : [];
+    });
 }
 
 function misfits({ document: { room, elements, runs, view } }: ReportInput): Finding[] {
@@ -77,7 +88,7 @@ function misfits({ document: { room, elements, runs, view } }: ReportInput): Fin
     }
 
     const top = elevation + size.height;
-    const ceiling = wall ? wallHeight(room) : ceilingHeightAt(room, element.x, element.z);
+    const ceiling = wall ? wallHeight(room, wall) : ceilingHeightAt(room, element.x, element.z);
     // A stair is meant to go on through the ceiling.
     if (element.kind !== "stair" && top > ceiling + SLACK) {
       found.push(problem("too-tall", "Higher than the ceiling", `its top is at ${length(top)}, and the ceiling at ${length(ceiling)}. Make it lower.`));

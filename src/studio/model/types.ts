@@ -10,9 +10,12 @@ import type { FloorPlan } from "../plan/types";
 
 export type Vec3 = [number, number, number];
 
-export type WallId = "north" | "east" | "south" | "west";
-export type SurfaceId = "floor" | "ceiling" | WallId;
-export const WALLS: WallId[] = ["north", "east", "south", "west"];
+/** A wall of a box-shaped room: "north", "east", "south" or "west". In a floor plan, "<room>/<wall>": the side of a wall that faces a room. */
+export type WallId = string;
+/** A wall, "floor" or "ceiling"; in a floor plan "floor/<room>" and "ceiling/<room>". */
+export type SurfaceId = string;
+/** The walls of a box-shaped room. */
+export const WALLS = ["north", "east", "south", "west"] as const;
 
 export type CeilingSpec =
   | { type: "flat" }

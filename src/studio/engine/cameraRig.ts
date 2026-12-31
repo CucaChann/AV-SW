@@ -2,7 +2,10 @@
 import { MOUSE, OrthographicCamera, PerspectiveCamera, TOUCH, Vector3, type Camera } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Room, Vec3 } from "../model/types";
-import { roomTop } from "../scene/frames";
+import type { Point } from "../plan/types";
+import { ceilingHeightAt } from "../scene/frames";
+import type { Opening } from "../scene/types";
+import { Paths } from "./walking";
 
 export type CameraMode = "orbit" | "walk" | "plan";
 export type CameraPose = { position: Vec3; target: Vec3; fov: number };
@@ -31,6 +34,7 @@ export class CameraRig {
   private pitch = 0;
   private look: { id: number; x: number; y: number } | null = null;
   private room: Room | null = null;
+  private paths: Paths | null = null;
   private aspect = 1;
   private enabled = true;
 
@@ -78,9 +82,15 @@ export class CameraRig {
 
   setRoom(room: Room) {
     this.room = room;
+    this.paths = new Paths(room, []);
     this.orthographic.near = 0.1;
     this.orthographic.far = 40;
     this.fitPlan(false);
+  }
+
+  /** Doorways, for walking from room to room. */
+  setOpenings(openings: readonly Opening[]) {
+    if (this.room) this.paths = new Paths(this.room, openings);
   }
 
   setAspect(aspect: number) {
@@ -116,12 +126,9 @@ export class CameraRig {
     this.mode = mode;
     this.flight = null;
     if (mode === "plan") this.fitPlan(true);
-    if (mode === "walk" && this.room) {
+    if (mode === "walk" && this.paths) {
       // Step inside at eye height, looking the same way.
-      const { width, depth } = this.room;
-      const inside = (value: number, half: number) => Math.min(half - 0.35, Math.max(0.35 - half, value));
-      const x = inside(pose.position[0], width / 2);
-      const z = inside(pose.position[2], depth / 2);
+      const [x, z] = this.paths.nearest([pose.position[0], pose.position[2]]);
       const dx = pose.target[0] - x;
       const dz = pose.target[2] - z;
       const l = Math.hypot(dx, dz) || 1;
@@ -213,12 +220,12 @@ export class CameraRig {
 
   private step(forward: number, side: number) {
     const p = this.perspective.position;
+    const from: Point = [p.x, p.z];
     p.x += -Math.sin(this.yaw) * forward + Math.cos(this.yaw) * side;
     p.z += -Math.cos(this.yaw) * forward - Math.sin(this.yaw) * side;
-    if (this.room) {
-      p.x = Math.min(this.room.width / 2 - 0.25, Math.max(0.25 - this.room.width / 2, p.x));
-      p.z = Math.min(this.room.depth / 2 - 0.25, Math.max(0.25 - this.room.depth / 2, p.z));
-      p.y = Math.min(roomTop(this.room) - 0.1, p.y);
+    if (this.room && this.paths) {
+      [p.x, p.z] = this.paths.step(from, [p.x, p.z]);
+      p.y = Math.min(ceilingHeightAt(this.room, p.x, p.z) - 0.1, p.y);
     }
     this.perspective.updateMatrixWorld();
   }

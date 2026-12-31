@@ -34,7 +34,16 @@ const pane: Light = {
   table: buildTable((g) => Math.max(0, Math.cos(g)), 1, 180),
 };
 /** In a room this narrow it comes in through both walls, and one lets less through. */
-const sun: Light = { ...base, kind: "sun", output: 40000, axis: [0.36, -0.48, 0.8], half: [1.5, 2], glass: [0.5, 0.9] };
+const sun: Light = {
+  ...base,
+  kind: "sun",
+  output: 40000,
+  axis: [0.36, -0.48, 0.8],
+  panes: [
+    { center: [-1.5, 0, 0], right: [0, -1], half: [2, 9], glass: 0.5 },
+    { center: [0, 0, -2], right: [1, 0], half: [1.5, 9], glass: 0.9 },
+  ],
+};
 
 /** A shelf over part of the floor, so that some lamps are hidden from some places. */
 const shelf: Piece = { corners: [[-1.5, 1, 0.5], [0, 1, 0.5], [0, 1, -0.5], [-1.5, 1, -0.5]], twoSided: true };

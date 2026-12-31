@@ -3,8 +3,8 @@
  * document holds one box-shaped room or a whole floor plan; everything that
  * needs to know where walls are asks here and doesn't have to tell the two apart.
  */
-import type { CeilingSpec, Room } from "../model/types";
-import { boundsOf, depthInside, distance, insetOutline, inward, isInside, toward, type Bounds } from "../plan/geometry";
+import type { CeilingSpec, Room, SurfaceId } from "../model/types";
+import { along, boundsOf, cross2, depthInside, distance, dot2, insetOutline, inward, isInside, minus, toward, type Bounds } from "../plan/geometry";
 import type { Bar, Side } from "../plan/outline";
 import { placeRooms, pointsOf } from "../plan/rooms";
 import type { FloorPlan, Point } from "../plan/types";
@@ -26,6 +26,8 @@ export type Face = {
   height: number;
   /** Walls of the floor plan behind it. */
   walls: string[];
+  /** How far the next wall turns at the left and the right end, degrees: 90 in the corner of a square room, below zero around an outer corner. Null where the room is open. */
+  turns: [number | null, number | null];
 };
 
 /** A side where a room is open to the next one. */
@@ -39,6 +41,8 @@ export type Space = {
   holes: Point[][];
   faces: Face[];
   open: OpenSide[];
+  /** Rooms that it is open to. */
+  openTo: string[];
   /** Floor to the lowest main ceiling plane. */
   height: number;
   /** The ceiling that fits here: flat where a room is too small or crooked for the one it should have. */
@@ -55,28 +59,49 @@ export type Shell = {
   faces: ReadonlyMap<string, Face>;
   /** The walls as solid bodies, for a view from above. None in a box room. */
   bars: Bar[];
+  /** Around the building, outside its walls. */
+  around: Point[][];
   bounds: Bounds;
 };
 
 /** Up to the slab where a ceiling panel floats. */
-export const topOf = ({ height, ceiling }: Pick<Space, "height" | "ceiling">) => (ceiling.type === "floating" ? height + ceiling.drop : height);
+export const topOf = ({ height, ceiling }: Pick<Room, "height" | "ceiling">) => (ceiling.type === "floating" ? height + ceiling.drop : height);
 
 const known = new WeakMap<Room, Shell>();
 
 /** The same room object always gives the same shell. */
 export function shellOf(room: Room): Shell {
   let shell = known.get(room);
-  if (!shell) known.set(room, (shell = room.plan ? planShell(room, room.plan) : boxShell(room)));
+  if (!shell) {
+    shell = room.plan ? planShell(room, room.plan) : boxShell(room);
+    // A plan without a single room can't be furnished or lit. A plain room can.
+    if (shell.spaces.length === 0) shell = boxShell(room);
+    known.set(room, shell);
+  }
   return shell;
 }
 
-function faceOf(id: string, spaceId: string, a: Point, b: Point, height: number, walls: string[] = []): Face {
-  const right = toward(a, b);
-  return { id, spaceId, a, b, length: distance(a, b), right, normal: inward(right), height, walls };
+const plain = ([x, z]: Point): Point => [x + 0, z + 0];
+
+/** The walls along one closed line around a room or around something in it. Sides without a name are open. */
+function facesOf(sides: Array<{ a: Point; b: Point; id: string | null; walls: string[] }>, spaceId: string, height: number): Face[] {
+  const turn = (i: number, j: number) => {
+    const [one, two] = [i, j].map((k) => sides[(k + sides.length) % sides.length]);
+    if (one.id === null || two.id === null) return null;
+    const [d, e] = [toward(one.a, one.b), toward(two.a, two.b)];
+    return (Math.atan2(cross2(d, e), dot2(d, e)) * 180) / Math.PI;
+  };
+  return sides.flatMap(({ a, b, id, walls }, i): Face[] => {
+    if (id === null) return [];
+    // Plus zero: "minus zero" would show up in saved files.
+    const right = plain(toward(a, b));
+    return [{ id, spaceId, a, b, length: distance(a, b), right, normal: plain(inward(right)), height, walls, turns: [turn(i - 1, i), turn(i, i + 1)] }];
+  });
 }
 
-const shellFrom = (spaces: Space[], bars: Bar[]): Shell => ({
+const shellFrom = (spaces: Space[], bars: Bar[], around: Point[][]): Shell => ({
   spaces,
+  around,
   faces: new Map(spaces.flatMap(({ faces }) => faces.map((face) => [face.id, face]))),
   bars,
   bounds: boundsOf(spaces.flatMap(({ outline }) => outline)),
@@ -86,9 +111,9 @@ function boxShell({ width, depth, height, ceiling }: Room): Shell {
   const [x, z] = [width / 2, depth / 2];
   const outline: Point[] = [[-x, -z], [x, -z], [x, z], [-x, z]];
   const top = topOf({ height, ceiling });
-  const faces = ["north", "east", "south", "west"].map((id, i) => faceOf(id, "", outline[i], outline[(i + 1) % 4], top));
+  const faces = facesOf(["north", "east", "south", "west"].map((id, i) => ({ id, a: outline[i], b: outline[(i + 1) % 4], walls: [] })), "", top);
   const inner = middleOf(outline, ceiling);
-  return shellFrom([{ id: "", name: "", outline, holes: [], faces, open: [], height, ceiling, inner, middle: [0, 0], size: width * depth }], []);
+  return shellFrom([{ id: "", name: "", outline, holes: [], faces, open: [], openTo: [], height, ceiling, inner, middle: [0, 0], size: width * depth }], [], [outline]);
 }
 
 /** What keeps a ceiling's middle part off the walls. The rest of the room must still show some of it. */
@@ -105,27 +130,47 @@ function planShell(room: Room, plan: FloorPlan): Shell {
     const { id, name } = own;
     const height = own.height ?? room.height;
     const wanted = own.ceiling ?? room.ceiling;
-    const [sides, holes] = [area.sides, area.holes].map((part) => part as Side[] | Side[][]) as [Side[], Side[][]];
+    const { sides, holes } = area;
     const outer = pointsOf(sides);
     const inner = holes.length > 0 ? null : middleOf(outer, wanted);
     const ceiling: CeilingSpec = inner ? wanted : { type: "flat" };
     const top = topOf({ height, ceiling });
     const count = new Map<string, number>();
-    const all = [sides, ...holes].flat();
-    const faces = all.filter(({ walls }) => walls.length > 0).map(({ a, b, walls }) => {
+    const named = ({ a, b, walls }: Side) => {
+      if (walls.length === 0) return { a, b, walls, id: null };
       // One wall can have several stretches in a room, when others end on it.
       const nth = (count.get(walls[0]) ?? 0) + 1;
       count.set(walls[0], nth);
-      return faceOf(`${id}/${walls[0]}${nth > 1 ? `/${nth}` : ""}`, id, a, b, top, walls);
-    });
-    return { id, name, outline: outer, holes: holes.map(pointsOf), faces, open: all.filter(({ walls }) => walls.length === 0).map(({ a, b }) => ({ a, b })), height, ceiling, inner, middle: [own.x, own.z], size: area.size };
+      return { a, b, walls, id: `${id}/${walls[0]}${nth > 1 ? `/${nth}` : ""}` };
+    };
+    const faces = [sides, ...holes].flatMap((loop) => facesOf(loop.map(named), id, top));
+    const open = sides.filter(({ walls }) => walls.length === 0).map(({ a, b }) => ({ a, b }));
+    return { id, name, outline: outer, holes: holes.map(pointsOf), faces, open, openTo: [], height, ceiling, inner, middle: [own.x, own.z], size: area.size };
   });
-  return shellFrom(spaces, outline.bars);
+  for (const space of spaces) {
+    // A long open side can lead into more than one room.
+    const beyond = space.open.flatMap(({ a, b }) => {
+      const out = inward(toward(b, a));
+      return [0.05, 0.25, 0.5, 0.75, 0.95].map((share) => along(along(a, minus(b, a), share), out, 0.02));
+    });
+    space.openTo = spaces.filter((other) => other !== space && beyond.some((at) => isIn(other, at))).map((other) => other.id);
+  }
+  return shellFrom(spaces, outline.bars, outline.outside.map((loop) => pointsOf(loop).reverse()));
 }
+
+export const isIn = ({ outline, holes }: Pick<Space, "outline" | "holes">, at: Point) => isInside(outline, at) && !holes.some((hole) => isInside(hole, at));
 
 /** The room a place on the floor is in. */
 export function spaceAt(room: Room, x: number, z: number): Space | null {
-  return shellOf(room).spaces.find(({ outline, holes }) => isInside(outline, [x, z]) && !holes.some((hole) => isInside(hole, [x, z]))) ?? null;
+  return shellOf(room).spaces.find((space) => isIn(space, [x, z])) ?? null;
+}
+
+/** A room with all it is open to, directly or through others: to a person in it, that is one room. */
+export function openSpace(room: Room, space: Space): Space[] {
+  const { spaces } = shellOf(room);
+  const found = [space];
+  for (const { openTo } of found) found.push(...spaces.filter((other) => openTo.includes(other.id) && !found.includes(other)));
+  return found;
 }
 
 /** The room a place is in, or the nearest one: for things in a doorway or a little inside a wall. */
@@ -142,4 +187,23 @@ export function ceilingOver({ height, ceiling, inner }: Space, x: number, z: num
   if (ceiling.type === "tray") return inMiddle ? height + ceiling.rise : height;
   if (ceiling.type === "floating") return inMiddle ? height : height + ceiling.drop;
   return height;
+}
+
+export type SurfaceKind = "floor" | "ceiling" | "wall";
+
+/** What a surface is, by its name. */
+export const kindOfSurface = (id: SurfaceId) => (/^(floor|ceiling)(?=\/|$)/.exec(id)?.[0] ?? "wall") as SurfaceKind;
+
+/**
+ * Finish of a floor, a wall or a ceiling. In a floor plan each can have its own;
+ * else it is that of its room ("floor/<room>", "walls/<room>"), else that of the
+ * whole floor.
+ */
+export function finishOf({ finishes, plan }: Pick<Room, "finishes" | "plan">, surface: SurfaceId): string {
+  const all = finishes as Record<string, string | undefined>;
+  const own = all[surface];
+  if (own !== undefined || !plan) return own ?? finishes.north;
+  const [part, spaceId] = surface.split("/");
+  if (part === "floor" || part === "ceiling") return finishes[part];
+  return all[`walls/${spaceId === undefined ? "" : part}`] ?? all.walls ?? finishes.north;
 }

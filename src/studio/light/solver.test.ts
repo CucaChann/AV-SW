@@ -178,7 +178,7 @@ describe("direct light", () => {
   });
 
   it("averages sunlight over the surface around a point, but not through a wall", () => {
-    const sun: Light = { id: "sun", layer: 0, kind: "sun", axis: [0, -1, 0], output: 1, half: [9, 9], glass: [1, 1] };
+    const sun: Light = { id: "sun", layer: 0, kind: "sun", axis: [0, -1, 0], output: 1, panes: [{ center: [0, 0, 0], right: [1, 0], half: [9, 9], glass: 1 }] };
     // A roof from x = 0 to a wall at x = 1. The sun shines on both sides of it.
     const roof = patch([0, 2, 3], [1, 0, 0], [0, 0, -6], 1);
     const wall = patch([1, 0, -3], [0, 0, 6], [0, 3, 0], 1);

@@ -107,7 +107,7 @@ export function placeFixtureAt(
     const snapped = onCeiling ? snapCeiling(document, x, z) : { x: toGrid(x), z: toGrid(z), guides: [] };
     const y = onCeiling ? ceilingHeightAt(room, snapped.x, snapped.z) : hit.point[1];
     const wall = nearestWall(room, snapped.x, snapped.z);
-    const toWall = wallNormal(wall.wall);
+    const toWall = wallNormal(room, wall.wall);
     const start = option.form === "surface" ? 0 : Math.min(30, tiltLimit({ family, option }).degrees);
     return {
       product,
@@ -251,7 +251,7 @@ export function dragElement(room: Room, start: Element, delta: Vec3, size: { wid
     return Math.abs(Math.abs(held) - limit) < SNAP ? Math.sign(held) * limit : toGrid(held);
   };
   if (start.wall) {
-    const inward = wallNormal(start.wall);
+    const inward = wallNormal(room, start.wall);
     // Right-hand direction of the wall as seen from the room.
     const right = cross([0, 1, 0], inward);
     const along = settle(start.along + delta[0] * right[0] + delta[2] * right[2], range.along);
@@ -288,7 +288,7 @@ export function wallDistances(room: Room, point: Vec3): Array<{ wall: WallId; di
 /** Turns new furniture away from the closest wall, and stands it against that wall when it is dropped right by it. */
 export function settleFurniture(room: Room, x: number, z: number, depth: number): { x: number; z: number; rotation: number } {
   const { wall, distance } = nearestWall(room, x, z);
-  const [nx, , nz] = wallNormal(wall);
+  const [nx, , nz] = wallNormal(room, wall);
   const rotation = (Math.round((Math.atan2(nx, nz) * 180) / Math.PI) + 360) % 360;
   if (distance > depth / 2 + 0.3) return { x, z, rotation };
   const shift = depth / 2 + 0.02 - distance;

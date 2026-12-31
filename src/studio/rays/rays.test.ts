@@ -111,6 +111,24 @@ describe("casting rays", () => {
     expect(rays.closest(0, 0, 0, 1, 0, 0, 0, Infinity, 0xffff)).toBe(false);
   });
 
+  it.each(["best", "javascript"] as const)("can be told later what each triangle is (%s)", (kind) => {
+    const all = new Uint16Array(3000).fill(1);
+    const rays = createRays(buildRayTree(scene.positions, scene.indices, all), kind);
+    const marked = Uint16Array.from({ length: 3000 }, (_, i) => (i % 2 === 0 ? 1 : 1 | 16));
+    const expected = createRays(buildRayTree(scene.positions, scene.indices, marked), kind);
+    const seen = (one: Rays, ray: [number, number, number, number, number, number]) => (one.closest(...ray, 1e-6, Infinity, 16) ? one.hit.triangle : -1);
+    rays.setKinds(marked);
+    let passed = 0;
+    for (const ray of directions(800, 31)) {
+      expect(seen(rays, ray)).toBe(seen(expected, ray));
+      if (rays.closest(...ray, 1e-6, Infinity, 0) && rays.hit.triangle % 2 === 1) passed += 1;
+    }
+    expect(passed).toBeGreaterThan(100);
+    // And back again.
+    rays.setKinds(all);
+    for (const ray of directions(200, 32)) expect(rays.closest(...ray, 1e-6, Infinity, 16)).toBe(rays.closest(...ray, 1e-6, Infinity, 0));
+  });
+
   it.each(["best", "javascript"] as const)("lets nothing through a wall made of many triangles (%s)", (kind) => {
     // A wavy sheet of 40 x 40 squares; every ray from above has to land on it.
     const side = 41;

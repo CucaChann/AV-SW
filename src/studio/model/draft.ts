@@ -264,7 +264,7 @@ export class Draft {
   wall(role: Role, zone: string, wall: WallId, along: number, height: number, change: Partial<RoleSpec> & { offset?: number } = {}) {
     const { offset = 0, ...spec } = change;
     const { room } = this.document;
-    const normal = wallNormal(wall);
+    const normal = wallNormal(room, wall);
     const right: Vec3 = wall === "north" ? [1, 0, 0] : wall === "south" ? [-1, 0, 0] : wall === "east" ? [0, 0, 1] : [0, 0, -1];
     const side = toBuildable(along);
     const position: Vec3 = [

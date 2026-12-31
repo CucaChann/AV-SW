@@ -20,11 +20,11 @@ import type { SolverMesh } from "../light/surfaces";
 import type { Vec3, WallId } from "../model/types";
 import type { Rgb } from "../photometry/color";
 import { TEXTURE_DATA } from "../scene/finishes";
-import { wallNormal } from "../scene/frames";
 import { CLOUD_TILE, MICRO_TILE } from "../scene/micro";
 import type { Pane } from "../scene/types";
-import { BEHIND, KIND, type TraceLamp, type TraceLight, type TraceMaterial, type TraceObject, type TraceOutside, type TraceRoom, type TraceView } from "../trace/room";
+import { KIND, type TraceLamp, type TraceLight, type TraceMaterial, type TraceObject, type TraceOutside, type TraceRoom, type TraceView } from "../trace/room";
 import { powerOfTwo, traceTexture, type TraceTexture } from "../trace/textures";
+import type { Cutaway, HideGroup } from "./cutaway";
 import { detailsOf, type FineLayer } from "./detail";
 import type { FixtureVisual, RunVisual } from "./fixtureMeshes";
 
@@ -34,7 +34,7 @@ export type TraceMesh = {
   solver: SolverMesh;
   /** Lux on every corner, as drawn. */
   light: BufferAttribute;
-  hideBehind?: WallId | "ceiling";
+  hideBehind?: HideGroup;
   /** The ceiling that lamps are recessed in. */
   open: boolean;
 };
@@ -45,7 +45,7 @@ export type Sharper = ReadonlyMap<string, FineLayer>;
 export type TraceSource = {
   meshes: TraceMesh[];
   panes: readonly Pane[];
-  fixtures: Array<{ placed: PlacedFixture; visual: FixtureVisual }>;
+  fixtures: Array<{ placed: PlacedFixture; visual: FixtureVisual; wall: WallId | null }>;
   runs: Array<{ placed: PlacedRun; visual: RunVisual }>;
   plan: LightPlan;
 };
@@ -153,11 +153,13 @@ class Shapes {
   readonly indices: Uint32Array[] = [];
   readonly kinds: number[] = [];
   readonly objects: TraceObject[] = [];
+  /** What each object is hidden with. */
+  readonly groups: Array<HideGroup | undefined> = [];
   /** First corner of every object. */
   readonly starts: number[] = [];
   corners = 0;
 
-  add(object: TraceObject, kind: number, positions: Float32Array, normals: Float32Array, uvs: Float32Array, indices: Uint32Array) {
+  add(object: TraceObject, kind: number, group: HideGroup | undefined, positions: Float32Array, normals: Float32Array, uvs: Float32Array, indices: Uint32Array) {
     this.starts.push(this.corners);
     this.positions.push(positions);
     this.normals.push(normals);
@@ -165,6 +167,7 @@ class Shapes {
     this.indices.push(indices);
     this.kinds.push(kind);
     this.objects.push(object);
+    this.groups.push(group);
     this.corners += positions.length / 3;
   }
 
@@ -215,6 +218,7 @@ export class TraceModel {
   /** Corners whose light comes from a drawn mesh, in the same order. */
   private readonly lit: TraceMesh[];
   private readonly corners: number;
+  private readonly groups: ReadonlyArray<HideGroup | undefined>;
   /** Lamps and windows. Suns come after them, as they move with the time. */
   private readonly lamps: Array<Omit<TraceLamp, "level" | "color">>;
   /** Corners of each fixture, by the id of its light. */
@@ -244,7 +248,8 @@ export class TraceModel {
       const cutout = material.alphaTest > 0 && material.map !== null;
       shapes.add(
         { material: materialOf(material), twoSided: material.side !== 0, thin: solver.twoSided === true, open, reflectance: solver.reflectance },
-        (cutout ? KIND.leaves : KIND.solid) | (hideBehind ? BEHIND[hideBehind] : 0),
+        cutout ? KIND.leaves : KIND.solid,
+        hideBehind,
         solver.positions,
         solver.normals,
         uv ? numbers(uv, 2) : new Float32Array((solver.positions.length / 3) * 2),
@@ -257,7 +262,8 @@ export class TraceModel {
       const normal = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).cross(new Vector3(d[0] - a[0], d[1] - a[1], d[2] - a[2])).normalize();
       shapes.add(
         { material: -1, glass: kind === "glass" ? "screen" : kind, reflectance: [0, 0, 0] },
-        (kind === "mirror" ? KIND.solid : KIND.glass) | (hideBehind ? BEHIND[hideBehind] : 0),
+        kind === "mirror" ? KIND.solid : KIND.glass,
+        hideBehind,
         Float32Array.from(corners.flat()),
         Float32Array.from([normal, normal, normal, normal].flatMap((n) => n.toArray())),
         new Float32Array(8),
@@ -268,8 +274,8 @@ export class TraceModel {
     const lights = plan.lights.filter(({ kind }) => kind !== "sun");
     const lampAt = new Map(lights.map((light, index) => [light.id, index]));
     const visuals = [
-      ...fixtures.map(({ placed, visual }) => ({ id: `fixture/${placed.fixture.id}`, group: visual.group, lens: visual.lens as Mesh | null, behind: standsBehind(placed.fixture.normal) })),
-      ...runs.map(({ placed, visual }) => ({ id: `run/${placed.run.id}`, group: visual.group, lens: visual.lens as Mesh | null, behind: 0 })),
+      ...fixtures.map(({ placed, visual, wall }) => ({ id: `fixture/${placed.fixture.id}`, group: visual.group, lens: visual.lens as Mesh | null, behind: wall ?? undefined })),
+      ...runs.map(({ placed, visual }) => ({ id: `run/${placed.run.id}`, group: visual.group, lens: visual.lens as Mesh | null, behind: undefined })),
     ];
     for (const { id, group, lens, behind } of visuals) {
       const from = shapes.corners;
@@ -286,17 +292,18 @@ export class TraceModel {
         if (part === lens) {
           const { color } = geometry.attributes;
           for (let i = 0; i < count; i += 1) uvs[i * 2] = color ? color.getX(i) : 1;
-          shapes.add({ material: -1, lamp: lampAt.get(id) ?? -2, twoSided: true, reflectance: [0, 0, 0] }, KIND.fitting | behind, positions, normals, uvs, indices);
+          shapes.add({ material: -1, lamp: lampAt.get(id) ?? -2, twoSided: true, reflectance: [0, 0, 0] }, KIND.fitting, behind, positions, normals, uvs, indices);
           return;
         }
         const material = part.material as MeshStandardMaterial;
         const { r, g, b } = material.color;
         const dull = 1 - material.metalness * 0.65;
-        shapes.add({ material: materialOf(material), twoSided: true, reflectance: [r * dull, g * dull, b * dull] }, KIND.fitting | behind, positions, normals, uvs, indices);
+        shapes.add({ material: materialOf(material), twoSided: true, reflectance: [r * dull, g * dull, b * dull] }, KIND.fitting, behind, positions, normals, uvs, indices);
       });
       this.fittings.push({ id, from, to: shapes.corners });
     }
     this.corners = shapes.corners;
+    this.groups = shapes.groups;
 
     this.lamps = lights.map((light) => {
       if (light.kind === "area") return { light, radius: 0, lensArea: 0, diffuse: false };
@@ -313,6 +320,11 @@ export class TraceModel {
 
     const holes = fixtures.flatMap(({ visual: { hole } }) => (hole ? [hole.x, hole.y, hole.z, hole.square ? -hole.radius : hole.radius, hole.turn] : []));
     this.room = { geometry: shapes.finish(), objects: shapes.objects, holes: Float32Array.from(holes), ...this.look(sharper) };
+  }
+
+  /** What the camera looks past, as the ray tracer wants to know it. */
+  hiddenBy({ outside, hides }: Cutaway): Uint8Array | null {
+    return outside ? Uint8Array.from(this.groups, (group) => (hides(group) ? 1 : 0)) : null;
   }
 
   /** The room's materials with these sharper pictures. */
@@ -378,15 +390,6 @@ export class TraceModel {
       plain,
     };
   }
-}
-
-/** Wall a fixture hangs on, so that it goes when the wall does. */
-function standsBehind(normal: Vec3) {
-  const wall = (["north", "east", "south", "west"] as const).find((id) => {
-    const w = wallNormal(id);
-    return w[0] * normal[0] + w[2] * normal[2] > 0.9;
-  });
-  return wall ? BEHIND[wall] : 0;
 }
 
 /** Corners of a geometry where it stands in the room. */

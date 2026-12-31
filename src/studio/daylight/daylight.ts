@@ -1,6 +1,5 @@
-/** The daylight of a room: its sky, and what of it falls on the windows of each wall. */
-import type { LightingScene, Moment, Site, StudioDocument, WallId } from "../model/types";
-import { headingOf, wallNormal } from "../scene/frames";
+/** The daylight of a room: its sky, and what of it falls on windows that look one way or another. */
+import type { LightingScene, Moment, Site, StudioDocument } from "../model/types";
 import { luminanceOf, unitLuminance, type Rgb } from "../photometry/color";
 import { BANDS, skyAt, windowLight, type Band, type Sky } from "./sky";
 
@@ -9,7 +8,8 @@ export type BandLight = { lux: number; color: Rgb };
 
 export type Daylight = {
   sky: Sky;
-  walls: Record<WallId, Record<Band, BandLight>>;
+  /** What falls on glass that looks this way, in degrees clockwise from the top of the plan. */
+  onGlass: (heading: number) => Record<Band, BandLight>;
 };
 
 /** The time and sky a scene shows: its own, or else the room's. */
@@ -25,17 +25,21 @@ export function daylightAt(site: Site, moment: Moment): Daylight {
   const found = known.get(key);
   if (found) return found;
   const sky = skyAt(site, moment);
-  const onWall = (wall: WallId) => {
-    const [x, , z] = wallNormal(wall);
-    const light = windowLight(sky, headingOf([-x, 0, -z]));
-    return Object.fromEntries(
+  const walls = new Map<number, Record<Band, BandLight>>();
+  const onGlass = (heading: number) => {
+    const seen = walls.get(heading);
+    if (seen) return seen;
+    const light = windowLight(sky, heading);
+    const bands = Object.fromEntries(
       BANDS.map((band) => {
         const lux = luminanceOf(light[band]);
         return [band, { lux, color: lux > 0 ? unitLuminance(light[band].map((value) => value / lux) as Rgb) : [1, 1, 1] }];
       }),
     ) as Record<Band, BandLight>;
+    walls.set(heading, bands);
+    return bands;
   };
-  const daylight: Daylight = { sky, walls: { north: onWall("north"), east: onWall("east"), south: onWall("south"), west: onWall("west") } };
+  const daylight: Daylight = { sky, onGlass };
   if (known.size > 24) known.delete(known.keys().next().value!);
   known.set(key, daylight);
   return daylight;
