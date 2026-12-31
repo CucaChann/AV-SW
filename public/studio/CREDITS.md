@@ -19,7 +19,8 @@ Most were also recolored, and stains and marks that would show how often they re
 Five are more than a scan. The layers and pores of `travertine` and `travertine-tile`, the strokes of
 the trowel in `plaster-venetian` and the loops of yarn in `boucle-ivory` were drawn by this project
 over the scan named here. The boards of `oak-herringbone` were cut from the three scans named here,
-at their real size, and laid by this project.
+at their real size, and laid by this project. The veins of `marble-white` were made crisper and fine
+crystals added.
 
 | File | Source | Authors |
 | --- | --- | --- |

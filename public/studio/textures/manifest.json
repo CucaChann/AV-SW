@@ -69,9 +69,9 @@
       "url": "https://polyhaven.com/a/marble_rock_02",
       "tileMeters": 2.0021,
       "meanAlbedo": [
-        0.7378,
-        0.7325,
-        0.7077
+        0.735,
+        0.7331,
+        0.715
       ],
       "fine": {
         "size": 2048,
@@ -619,12 +619,12 @@
       "tileMeters": 0.2701,
       "meanAlbedo": [
         0.2614,
-        0.2471,
-        0.2237
+        0.2469,
+        0.2243
       ],
       "fine": {
         "size": 1024,
-        "tone": 0.7559,
+        "tone": 0.8581,
         "height": 0.3762
       }
     },
@@ -696,9 +696,9 @@
       "url": "https://polyhaven.com/a/gravel_concrete_03",
       "tileMeters": 2.1,
       "meanAlbedo": [
-        0.1613,
-        0.14,
-        0.111
+        0.1612,
+        0.1402,
+        0.1114
       ],
       "fine": {
         "size": 2048,
