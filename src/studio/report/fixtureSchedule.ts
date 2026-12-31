@@ -4,7 +4,7 @@ import type { ControlType, StudioDocument } from "../model/types";
 import type { SceneGeometry } from "../scene/types";
 import { groupBy, lightList, oneLine, sortTags, typeMark, unique, zoneLabel } from "./format";
 import { controlNotes, reportInput, type FixtureFacts, type ReportInput, type ReportOptions } from "./input";
-import type { NumbersFrom } from "./product";
+import type { NumbersFrom, OrderingFacts } from "./product";
 
 export type FixtureScheduleRow = {
   /** Type mark: A, B, C ... */
@@ -30,6 +30,7 @@ export type FixtureScheduleRow = {
   /** Control types of those zones: one for a real product, none without a zone. */
   controls: ControlType[];
   notes: string[];
+  ordering: OrderingFacts;
   assumptions: string[];
   citations: Citation[];
   /** Stands in for a product still to be picked, also when an IES file gives it real numbers. */
@@ -83,6 +84,7 @@ export function scheduleFixtures(input: ReportInput): FixtureSchedule {
       zones: unique(zones.map(zoneLabel)),
       controls: unique(zones.flatMap((zone) => zone?.control ?? [])),
       notes: [...controlNotes(group[0]), ...product.notes, ...typedNotes(group)],
+      ordering: product.ordering,
       assumptions: product.assumptions,
       citations: product.citations,
       placeholder: product.placeholder,

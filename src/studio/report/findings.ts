@@ -70,8 +70,8 @@ export const them = (lights: readonly unknown[]) => (lights.length === 1 ? "it" 
 /** Zones whose control type isn't one the product comes with. */
 export function controlFindings(input: ReportInput): Finding[] {
   const lights = allLights(input).filter(controlDiffers);
-  // Versions of one product can take different control types.
-  return groupBy(lights, ({ zone, product: { family } }) => JSON.stringify([zone?.id, family.id, family.controls])).flatMap((group) => {
+  // Versions of one product can take different control types; its light sources mostly take the same.
+  return groupBy(lights, ({ zone, product: { family } }) => JSON.stringify([zone?.id, family.libraryId ?? family.id, family.controls])).flatMap((group) => {
     const { zone, product } = group[0];
     if (!zone) return [];
     const listed = wordList(product.family.controls.map(controlText));

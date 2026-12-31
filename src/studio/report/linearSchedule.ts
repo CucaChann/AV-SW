@@ -8,7 +8,7 @@ import { groupBy, lengthText, oneLine, preciseLengthText, sortTags, tagList, uni
 import { controlNotes, reportInput, type ReportInput, type ReportOptions, type RunFacts } from "./input";
 import { uniqueCitations } from "./library";
 import { isFixedLength, type LengthMode, type OrderableLength } from "./ordering";
-import { describeProduct, type NumbersFrom } from "./product";
+import { describeProduct, type NumbersFrom, type OrderingFacts } from "./product";
 
 /** Lengths, feet and watts are for one run; `totalFeet` is for the whole row. */
 export type LinearScheduleRow = {
@@ -43,6 +43,7 @@ export type LinearScheduleRow = {
   totalFeet: number | null;
   powerSupply: string;
   notes: string[];
+  ordering: OrderingFacts;
   tags: string[];
   runIds: string[];
   zoneName: string;
@@ -182,6 +183,7 @@ export function scheduleRuns(input: ReportInput, plan: DriverPlan = planDrivers(
         totalFeet: roundedFeet === null ? null : roundedFeet * same.length,
         powerSupply,
         notes: [...(tagList(tags) ? [tagList(tags)] : []), facts.zone ? `Zone: ${zoneName}` : zoneName, ...notes],
+        ordering: product.ordering,
         tags,
         runIds: same.map((line) => line.facts.run.id),
         zoneName,

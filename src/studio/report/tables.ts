@@ -27,6 +27,7 @@ import {
 import { citationText, uniqueCitations } from "./library";
 import type { LinearSchedule, LinearScheduleRow } from "./linearSchedule";
 import type { LoadSummary, ZoneLoad } from "./loadSummary";
+import type { CodeStatus } from "./product";
 
 export type TableColumn = { key: string; label: string; align: "left" | "right" };
 
@@ -105,10 +106,14 @@ export function toCsv(table: ReportTable, { footnotes = true }: { footnotes?: bo
 const UNCHECKED = "nobody has compared these numbers with the manufacturer's documents yet";
 /** For a table whose numbers can't be told apart by row. */
 const DATA_UNCHECKED = `Product data: ${UNCHECKED}.`;
-/** The catalog has one code per option, so it can't follow every choice. */
-const CODE_FIXED = "the order code is the one listed for the option. Check it against the color temperature and finish chosen here";
-/** A linear part # also names the clip or channel it was tested with, which nobody chooses here. */
-const PART_FIXED = "the part # is the one listed for the option. Check its color temperature, finish, mounting and length before ordering";
+/** The catalog has one code per option, so it can't follow every choice. Many makers number the parts of a downlight one by one. */
+const CODE_FIXED =
+  "the order code is the one listed for the option, sometimes only for the LED module. Beam, trim, housing and driver can need codes of their own. " +
+  "Check the color temperature, finish, location rating (dry, damp or wet) and driver or dimming type before ordering";
+/** A linear part # also names the clip or channel and the rating it was tested with, which nobody chooses here. */
+const PART_FIXED =
+  "the part # is the one listed for the option. " +
+  "Check its color temperature, finish, mounting, length, location rating (dry, damp or wet) and wire feed before ordering";
 const LENGTH_OPEN = "no length from the product library, so the actual run length is left open";
 const PIECES_OPEN = "the length of each piece isn't known, so the feet can't be rounded up yet";
 const TYPE_OPEN = "the product library names no length type. If the maker sells both Optimal and Exact lengths, choose one on the order";
@@ -123,14 +128,36 @@ function namesFor<Row>(rows: readonly Row[], name: (row: Row) => string): Names<
 /** Which rows a caveat is about, "A, B: ..."; nothing when it is about none. */
 function caveat<Row>(rows: readonly Row[], names: Names<Row>, applies: (row: Row) => boolean, note: string) {
   const about = rows.filter(applies);
-  return about.length > 0 ? [`${names(about)}: ${note}.`] : [];
+  return about.length > 0 ? [sentences([`${names(about)}: ${note}`])] : [];
 }
 
-/** What the numbers assume, each with the rows it is about. */
-const assumptionCaveats = <Row extends Pick<FixtureScheduleRow, "assumptions">>(rows: readonly Row[], names: Names<Row>) =>
-  unique(rows.flatMap((row) => row.assumptions)).flatMap((assumption) =>
-    caveat(rows, names, (row) => row.assumptions.includes(assumption), assumption),
-  );
+/** Remarks that rows can share, each with the rows it is about. */
+const remarkCaveats = <Row,>(rows: readonly Row[], names: Names<Row>, remarks: (row: Row) => readonly string[]) =>
+  unique(rows.flatMap(remarks)).flatMap((remark) => caveat(rows, names, (row) => remarks(row).includes(remark), remark));
+
+/** Nobody says here how wet a place gets, so the ratings are listed to choose from. */
+function ratingCaveat<Row extends Pick<FixtureScheduleRow, "ordering">>(rows: readonly Row[], names: Names<Row>) {
+  const rated = groupBy(
+    rows.filter(({ ordering }) => ordering.ratings.length > 0),
+    ({ ordering }) => wordList(ordering.ratings),
+  ).map((same) => `${names(same)}: ${wordList(same[0].ordering.ratings)}`);
+  if (rated.length === 0) return [];
+  return [`Location ratings the makers list (${rated.join("; ")}). Check what the place needs: a rating can take its own version, lens or trim.`];
+}
+
+/** What the maker needs besides the row itself. `code` is what the table calls a code, `check` what its codes leave open. */
+function orderingCaveats<Row extends Pick<FixtureScheduleRow, "ordering">>(rows: readonly Row[], names: Names<Row>, code: string, check: string) {
+  const first: Names<Row> = (some) => capitalize(names(some));
+  const about = (statuses: CodeStatus[], note: string) => caveat(rows, first, ({ ordering }) => statuses.includes(ordering.code), note);
+  return [
+    ...about(["missing"], `the product library has no ${code}. Get it from the maker`),
+    ...about(["package"], `the package only names the output. Get the full ${code} from the maker`),
+    ...about(["shared"], `other versions have the same ${code}, so it doesn't say which one to send. Write the version on the order as well`),
+    ...about(["listed", "shared"], check),
+    ...remarkCaveats(rows, first, ({ ordering }) => ordering.remarks),
+    ...ratingCaveat(rows, names),
+  ];
+}
 
 /** An IES file gives a placeholder real numbers, but still no product to order. */
 const placeholderCaveats = <Row extends Pick<FixtureScheduleRow, "placeholder" | "numbersFrom">>(rows: readonly Row[], names: Names<Row>) =>
@@ -143,18 +170,19 @@ const placeholderCaveats = <Row extends Pick<FixtureScheduleRow, "placeholder" |
     ),
   );
 
-/** One line for every document; when rows use different places in it, each place says whose it is. */
+/** One line for every document; when rows don't all use the same places in it, each place says whose it is. */
 function sourcesFor<Row>(rows: readonly Row[], names: Names<Row>, citations: (row: Row) => Citation[]) {
   const uses = rows.flatMap((row) => citations(row).map((citation) => ({ row, citation })));
   const rowsOf = (some: typeof uses) => unique(some.map(({ row }) => row));
   return groupBy(uses, ({ citation }) => JSON.stringify([citation.title, citation.url])).map((document) => {
     const { citation } = document[0];
-    const places = groupBy(document, (use) => use.citation.locator);
-    const about = `Source for ${names(rowsOf(document))}`;
-    if (places.length === 1) return `${about}: ${citationText(citation)}`;
-    const where = places
-      .filter(([use]) => use.citation.locator !== "")
-      .map((some) => `${names(rowsOf(some))}: ${some[0].citation.locator}`);
+    const all = rowsOf(document);
+    const places = groupBy(document, (use) => use.citation.locator).filter(([use]) => use.citation.locator !== "");
+    const about = `Source for ${names(all)}`;
+    if (places.every((some) => rowsOf(some).length === all.length)) {
+      return `${about}: ${citationText({ ...citation, locator: places.map(([use]) => use.citation.locator).join("; ") })}`;
+    }
+    const where = places.map((some) => `${names(rowsOf(some))}: ${some[0].citation.locator}`);
     return `${about}: ${citationText({ ...citation, locator: "" })} (${where.join("; ")})`;
   });
 }
@@ -209,8 +237,8 @@ export function fixtureScheduleTable({ rows, quantity, totalWatts }: FixtureSche
     footnotes: [
       ...placeholderCaveats(rows, marks),
       ...caveat(rows, marks, (row) => row.watts === null, "no watts are listed, so the total leaves them out"),
-      ...caveat(rows, marks, (row) => row.orderCode !== "", CODE_FIXED),
-      ...assumptionCaveats(rows, marks),
+      ...orderingCaveats(rows, marks, "order code", CODE_FIXED),
+      ...remarkCaveats(rows, marks, (row) => row.assumptions),
       ...caveat(rows, marks, (row) => row.unverified, UNCHECKED),
       ...sourcesFor(rows, marks, (row) => row.citations),
     ],
@@ -250,10 +278,10 @@ export function linearScheduleTable({ rows, units }: LinearSchedule): ReportTabl
       ...caveat(rows, itemsFirst, (row) => row.actualIn === null, LENGTH_OPEN),
       ...caveat(rows, itemsFirst, (row) => row.roundedFeet === null, PIECES_OPEN),
       ...caveat(rows, itemsFirst, (row) => row.actualIn !== null && row.lengthMode === null, TYPE_OPEN),
-      ...caveat(rows, itemsFirst, (row) => row.partNumber !== "", PART_FIXED),
+      ...orderingCaveats(rows, items, "part #", PART_FIXED),
       ...caveat(rows, itemsFirst, (row) => row.watts === null, "no watts are listed"),
       ...placeholderCaveats(rows, itemsFirst),
-      ...assumptionCaveats(rows, itemsFirst),
+      ...remarkCaveats(rows, itemsFirst, (row) => row.assumptions),
       ...caveat(rows, itemsFirst, (row) => row.unverified, UNCHECKED),
       ...sourcesFor(rows, items, (row) => row.citations),
     ],

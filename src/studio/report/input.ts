@@ -161,12 +161,12 @@ export function reportInput(document: StudioDocument, scene: SceneGeometry, cata
     driverReservePct: options.driverReservePct ?? document.driverReservePct ?? 0,
     fixtures: plan.fixtures.map(({ fixture, product }) => ({
       fixture,
-      product: productFacts({ catalog, files: document.ies, choice: fixture.product, product, perFoot: false }),
+      product: productFacts({ library, catalog, files: document.ies, choice: fixture.product, product, perFoot: false }),
       zone: zones.get(fixture.zoneId) ?? null,
     })),
     runs: plan.runs.map((placed) =>
       runFacts(placed, {
-        product: productFacts({ catalog, files: document.ies, choice: placed.run.product, product: placed.product, perFoot: true }),
+        product: productFacts({ library, catalog, files: document.ies, choice: placed.run.product, product: placed.product, perFoot: true }),
         zone: zones.get(placed.run.zoneId) ?? null,
         elements,
         library,

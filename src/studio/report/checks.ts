@@ -16,7 +16,7 @@ import {
   type LightFacts,
   type Severity,
 } from "./findings";
-import { decimal, groupBy, lengthText, sentences } from "./format";
+import { decimal, groupBy, lengthText, sentences, unique } from "./format";
 import { reportInput, type ReportInput, type ReportOptions } from "./input";
 import { uniqueCitations } from "./library";
 import { mountingFindings } from "./mounting";
@@ -41,6 +41,24 @@ function each<T extends LightFacts>(lights: T[], key: (light: T) => unknown, tel
 }
 
 const choiceOf = (light: LightFacts) => (light.kind === "fixture" ? light.fixture.product : light.run.product);
+
+/** What the library says nobody should miss: once for each product, with the lights it is about. */
+const warningFindings = (lights: LightFacts[]) =>
+  unique(lights.flatMap(({ product }) => product.warnings.map(({ text }) => text))).flatMap((text) => {
+    const said = (light: LightFacts) => light.product.warnings.filter((warning) => warning.text === text);
+    return each(
+      lights.filter((light) => said(light).length > 0),
+      ({ product: { family } }) => family.libraryId ?? family.id,
+      (light, names) => ({
+        topic: `order ${text}`,
+        severity: "check",
+        title: "Read before ordering",
+        detail: sentences([`${names}, ${productName(light.product)}: ${text}`]),
+        citations: said(light).map(({ citation }) => citation),
+        unverified: light.product.unverified,
+      }),
+    );
+  });
 
 function productFindings(lights: LightFacts[]): Finding[] {
   const listed = lights.filter(({ product }) => !product.missing);
@@ -67,6 +85,21 @@ function productFindings(lights: LightFacts[]): Finding[] {
         detail: `${names}: the chosen ${productName(product)} option is gone, so ${product.option.label} is used. Pick one again.`,
       }),
     ),
+    ...each(
+      // The start of warm dimming comes with the product, and tunable light has no fixed color.
+      listed.filter((light) => light.product.family.colorMode === "static" && light.product.option.unavailableCctK?.includes(choiceOf(light).cctK)),
+      (light) => [byFamily(light), choiceOf(light).cctK],
+      (light, names) => ({
+        topic: "color",
+        severity: "problem",
+        title: "Color temperature not sold",
+        detail:
+          `${names}: the sheet doesn't offer ${productName(light.product)} in ${choiceOf(light).cctK} K in this version. ` +
+          "Pick another color temperature or version.",
+        unverified: light.product.unverified,
+      }),
+    ),
+    ...warningFindings(listed),
     ...each(
       listed.filter(({ product }) => product.iesUnreadable),
       (light) => [choiceOf(light).iesId, light.product.placeholder],

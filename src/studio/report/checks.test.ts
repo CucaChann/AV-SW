@@ -102,6 +102,58 @@ describe("checks on the data behind a light", () => {
     ]);
   });
 
+  it("repeats what the library says nobody should miss before ordering", () => {
+    const sheet = { title: "Test sheet", url: "https://example.com/sheet.pdf", locator: "p.6" };
+    const abroad = { text: "220-240 V article, not for 120 V", warning: true, citation: sheet };
+    const dark = { text: "Not dimmable", warning: true, citation: { ...sheet, locator: "p.7" } };
+    const parts = { text: "Order the trim too", citation: sheet };
+    const [narrow] = TEST_SPOT.options;
+    const own = createCatalog([
+      {
+        ...TEST_SPOT,
+        options: [
+          { ...narrow, id: "a", orderingNotes: [parts, abroad] },
+          { ...narrow, id: "b", orderingNotes: [abroad, dark] },
+          { ...narrow, id: "c", orderingNotes: [parts] },
+        ],
+      },
+      { ...KURV, options: [{ ...KURV.options[0], orderingNotes: [abroad] }] },
+    ]);
+    const { room, zone } = spots();
+    ["a", "b", "a", "c"].forEach((optionId, x) => room.fixture(zone, choose("test-spot", { optionId }), x, 0));
+    room.run(zone, kurv, 48);
+    const findings = titled(room.document, "Read before ordering", own);
+    // Once for each product, however many versions and lights it is about.
+    expect(brief(findings)).toEqual([
+      ["check", "D1 to D3, Test brand Test spot: 220-240 V article, not for 120 V."],
+      ["check", "L1, QTL Q-CAP KURV: 220-240 V article, not for 120 V."],
+      ["check", "D2, Test brand Test spot: Not dimmable."],
+    ]);
+    expect(findings.map(({ citations, unverified }) => [citations.map(({ locator }) => locator), unverified])).toEqual([
+      [["p.6"], false],
+      [["p.6"], true],
+      [["p.7"], false],
+    ]);
+    expect(new Set(findings.map(({ id }) => id)).size).toBe(3);
+  });
+
+  it("finds a color temperature that the version isn't sold in", () => {
+    const [narrow] = TEST_SPOT.options;
+    const own = createCatalog([
+      { ...TEST_SPOT, options: [{ ...narrow, id: "low", unavailableCctK: [2700] }, narrow] },
+      { ...TEST_SPOT, id: "warm", colorMode: "warm-dim", cctRange: [1800, 3000], options: [{ ...narrow, unavailableCctK: [2700] }] },
+    ]);
+    const { room, zone } = spots();
+    for (const [optionId, cctK] of [["low", 2700], ["low", 3000], ["narrow", 2700], ["low", 2700]] as const) {
+      room.fixture(zone, choose("test-spot", { optionId, cctK }), room.document.fixtures.length, 0);
+    }
+    // Where it starts to dim comes with the product; the color picked here only tints the preview.
+    room.fixture(zone, { ...choose("test-spot", { cctK: 2700 }), familyId: "warm" }, 4, 0);
+    expect(brief(titled(room.document, "Color temperature not sold", own))).toEqual([
+      ["problem", "D1, D4: the sheet doesn't offer Test brand Test spot in 2700 K in this version. Pick another color temperature or version."],
+    ]);
+  });
+
   it("compares the control type with what the product lists", () => {
     const { room, zone } = runs();
     room.fixture(zone, spot, 0, 0);
@@ -122,14 +174,19 @@ describe("checks on the data behind a light", () => {
 
   it("tells versions apart that take different control types", () => {
     const [narrow] = TEST_SPOT.options;
-    const own = createCatalog([{ ...TEST_SPOT, options: [narrow, { ...narrow, id: "article", controls: ["dali"] }] }]);
+    const own = createCatalog([
+      { ...TEST_SPOT, options: [narrow, { ...narrow, id: "article", controls: ["dali"] }] },
+      { ...TEST_SPOT, id: "test-spot:warm-dim", libraryId: "test-spot", colorMode: "warm-dim" },
+    ]);
     const { room } = spots();
     const hall = room.zone("Hall", "phase");
     room.fixture(hall, spot, 0, 0);
     room.fixture(hall, choose("test-spot", { optionId: "article" }), 1, 0);
+    // Another light source of the same product with the same dimming doesn't need a line of its own.
+    room.fixture(hall, { ...spot, familyId: "test-spot:warm-dim" }, 2, 0);
     const findings = find(room.document, own);
     expect(brief(findings)).toEqual([
-      ["problem", "Hall is set to phase dimming. Test brand Test spot (D1) lists 0-10V. Change the zone's control or the product."],
+      ["problem", "Hall is set to phase dimming. Test brand Test spot (D1, D3) lists 0-10V. Change the zone's control or the product."],
       ["problem", "Hall is set to phase dimming. Test brand Test spot (D2) lists DALI. Change the zone's control or the product."],
     ]);
     expect(new Set(findings.map(({ id }) => id)).size).toBe(2);

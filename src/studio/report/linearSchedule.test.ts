@@ -51,7 +51,11 @@ describe("linear schedule with QTL's own length rules", () => {
       unverified: true,
     });
     expect(row.notes).toEqual(["L1", "Zone: Cove", 'Shortened from 72.98" to a length QTL makes']);
-    expect(row.citations.map((citation) => citation.title)).toEqual(["KURV-SW photometric reports", "Q-CAP KURV"]);
+    expect(row.citations.map(({ title, locator }) => [title, locator])).toEqual([
+      ["KURV-SW photometric reports", "p.172"],
+      ["Q-CAP KURV", "Technical Information > Rated"],
+      ["Q-CAP KURV", "Technical Information > Length"],
+    ]);
   });
 
   it("rounds each piece of a long run up on its own", () => {
@@ -323,6 +327,16 @@ describe("linear schedule without a length rule", () => {
     expect(row.watts).toBeCloseTo(24, 1);
     expect(row).toMatchObject({ placeholder: true, numbersFrom: "ies" });
     expect(single(kurv, 48).placeholder).toBe(false);
+  });
+
+  it("keeps what the catalog's lumens assume when an IES file only lends its beam", () => {
+    const room = new TestRoom();
+    const zone = room.zone("Cove");
+    // This sample has no length, so nobody can tell its lumens per foot.
+    const added = addIes(room.document, { name: "strip.ies", text: writeIes(lambertTable(), { lumens: 1200, watts: 12, name: "Sample" }) });
+    room.document = added.document;
+    room.run(zone, { ...kurv, cctK: 2700, iesId: added.id }, 48);
+    expect(schedule(room.document)[0]).toMatchObject({ numbersFrom: "sheet", assumptions: ["Lumens were measured at 3000 K"] });
   });
 
   it("writes metric notes in a metric room", () => {
