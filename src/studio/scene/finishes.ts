@@ -96,8 +96,8 @@ const BRUSHED = { micro: micro("brushed", 0.05, 0.12, 0.03), clouds: clouds(0.01
 const CLOTH = { micro: micro("weave", 0.12, 0.03, 0.04), clouds: clouds(0.03, 0.02) };
 const GLAZE = { micro: micro("polish", 0.012, 0.15, 0), clouds: clouds(0.03, 0.1, 0.004) };
 const WOOL = { clouds: clouds(0.045, 0.03) };
-/** No regular weave: on clothes across a room it would show as wavy lines. */
-const GARMENT = { micro: micro("grit", 0.045, 0.03, 0.04), clouds: clouds(0.035, 0.02) };
+/** A fainter weave than upholstery has: from across a room a strong one shows as wavy lines. */
+const GARMENT = { micro: micro("weave", 0.045, 0.03, 0.015), clouds: clouds(0.035, 0.02) };
 
 export type TextureData = {
   tileMeters: number;
