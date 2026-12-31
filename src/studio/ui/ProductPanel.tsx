@@ -4,12 +4,16 @@ import { sameVersion } from "../catalog/colors";
 import type { LightFamily } from "../catalog/types";
 import { canLightArt, fillCeiling, fitSlots, lightArt, washWall, type Applied } from "../layout/apply";
 import { ART_AIMING_DEG, SPACING_CRITERION } from "../layout/rules";
-import { canReplace, defaultChoice, replaceProduct, WALL_LABELS } from "../model/operations";
-import { WALLS, type ProductChoice, type StudioDocument } from "../model/types";
+import { canReplace, defaultChoice, replaceProduct } from "../model/operations";
+import type { ProductChoice, StudioDocument } from "../model/types";
 import { formatAbout, formatLength } from "../model/units";
+import { inSentence } from "../model/zones";
 import { tagList } from "../report/format";
 import type { Citation } from "../catalog/types";
-import { useGeometry, useStudio, useStudioState } from "./context";
+import { roomOf } from "../scene/roomOf";
+import { hasPlan } from "../scene/shell";
+import { surfacePart } from "../scene/surfaceNames";
+import { useGeometry, useRoom, useStudio, useStudioState } from "./context";
 import { Button, Field, IconButton, Menu, MenuItem, Section, Select } from "./controls";
 import { Icon } from "./icons";
 import { BeamMark } from "./marks";
@@ -114,7 +118,7 @@ function InThisRoom({ linear }: { linear: boolean }) {
   if (items.length === 0) return null;
   const kind = linear ? ("run" as const) : ("fixture" as const);
   return (
-    <Section title={`In this room (${items.length})`} open={false}>
+    <Section title={`${hasPlan(document.room) ? "In the home" : "In this room"} (${items.length})`} open={false}>
       <ul className="st-inroom">
         {groups.map((group) => (
           <li key={group.key}>
@@ -177,7 +181,7 @@ function ProductDetail({ line, choice, onChoice, onBack, linear }: { line: Produ
       <ProductFields choice={choice} onChange={update} />
       <div className="st-actions">
         <Button primary wide icon="plus" onClick={() => setTool({ kind: linear ? "run" : "fixture", product: choice })}>
-          {linear ? "Place in the room" : "Place one by one"}
+          {linear ? "Place it" : "Place one by one"}
         </Button>
         {linear ? <FitMenu choice={choice} /> : <LayoutMenu choice={choice} />}
         {selected && !fits ? <p className="st-note">This can't be mounted where {selected.tag} is.</p> : null}
@@ -205,6 +209,9 @@ function ProductDetail({ line, choice, onChoice, onBack, linear }: { line: Produ
   );
 }
 
+/** Walls shorter than this have no room for a row of lights, metres. */
+const SHORT_WALL = 0.9;
+
 /** Runs a layout step and says what it did. */
 function useApply() {
   const { store, notify } = useStudio();
@@ -222,11 +229,15 @@ function useApply() {
 function LayoutMenu({ choice }: { choice: ProductChoice }) {
   const { catalog, setTool } = useStudio();
   const { document } = useStudioState();
+  const here = useRoom();
   const apply = useApply();
   const { units } = document.view;
   const option = catalog.get(choice.familyId)?.options.find((item) => item.id === choice.optionId);
   if (!option || ["sconce", "picture", "step", "table-lamp", "floor-lamp", "pendant-cone", "pendant-globe"].includes(option.form)) return null;
-  const art = document.elements.filter((element) => element.kind === "art" && element.wall);
+  const { room } = document;
+  const home = hasPlan(room);
+  const art = document.elements.filter((element) => element.kind === "art" && element.wall && roomOf(room, element).id === here.id);
+  const walls = here.faces.filter(({ length }) => !home || length > SHORT_WALL);
   const run = (close: () => void, action: () => void) => () => {
     action();
     setTool({ kind: "select" });
@@ -246,23 +257,27 @@ function LayoutMenu({ choice }: { choice: ProductChoice }) {
     >
       {(close) => (
         <>
-          {WALLS.map((wall) => (
-            <MenuItem
-              key={wall}
-              icon="linear"
-              label={`Wash the ${WALL_LABELS[wall].toLowerCase()}`}
-              onClick={run(close, () =>
-                apply(
-                  (doc) => washWall(doc, catalog, choice, wall),
-                  ({ ids, spacing, setback }) => `${ids.length} lights, ${formatAbout(spacing, units)} apart and ${formatAbout(setback, units)} off the ${WALL_LABELS[wall].toLowerCase()}`,
-                  "There is no room for a row there",
-                ),
-              )}
-            />
-          ))}
+          {home ? <p className="st-menu-note">In {here.name}</p> : null}
+          {walls.map(({ id }) => {
+            const wall = inSentence(surfacePart(room, id));
+            return (
+              <MenuItem
+                key={id}
+                icon="linear"
+                label={`Wash the ${wall}`}
+                onClick={run(close, () =>
+                  apply(
+                    (doc) => washWall(doc, catalog, choice, id),
+                    ({ ids, spacing, setback }) => `${ids.length} lights, ${formatAbout(spacing, units)} apart and ${formatAbout(setback, units)} off the ${wall}`,
+                    "There is no room for a row there",
+                  ),
+                )}
+              />
+            );
+          })}
           <MenuItem
             icon="target"
-            label={art.length === 1 ? "Light the art" : `Light all ${art.length} pieces of art`}
+            label={art.length < 2 ? "Light the art" : `Light all ${art.length} pieces of art`}
             detail={canLightArt(catalog, choice) ? undefined : "This light can't tilt"}
             disabled={art.length === 0 || !canLightArt(catalog, choice)}
             onClick={run(close, () =>
@@ -274,7 +289,7 @@ function LayoutMenu({ choice }: { choice: ProductChoice }) {
             label="Fill the ceiling evenly"
             onClick={run(close, () =>
               apply(
-                (doc) => fillCeiling(doc, catalog, choice),
+                (doc) => fillCeiling(doc, catalog, choice, home ? here : undefined),
                 ({ columns, rows, widest }) => `${columns} by ${rows} grid. With this beam, up to ${formatAbout(widest, units, true)} apart stays even`,
                 "The ceiling already has lights at every grid point",
                 SPACING_CRITERION.citation,
@@ -294,9 +309,14 @@ function FitMenu({ choice }: { choice: ProductChoice }) {
   const { slots } = useGeometry();
   const apply = useApply();
   const { units } = document.view;
+  const here = useRoom();
+  const home = hasPlan(document.room);
   const used = new Set(document.runs.map((run) => run.slotId));
   const groups = new Map<string, typeof slots>();
-  for (const slot of slots) if (!used.has(slot.id)) groups.set(slot.ownerId, [...(groups.get(slot.ownerId) ?? []), slot]);
+  for (const slot of slots) {
+    if (used.has(slot.id) || (home && roomOf(document.room, document.elements.find(({ id }) => id === slot.ownerId) ?? slot).id !== here.id)) continue;
+    groups.set(slot.ownerId, [...(groups.get(slot.ownerId) ?? []), slot]);
+  }
   const nameOf = (ownerId: string) => document.elements.find((element) => element.id === ownerId)?.name ?? "Ceiling cove";
   const length = (slot: (typeof slots)[number]) => Math.hypot(slot.end[0] - slot.start[0], slot.end[1] - slot.start[1], slot.end[2] - slot.start[2]);
   return (
@@ -311,24 +331,24 @@ function FitMenu({ choice }: { choice: ProductChoice }) {
         </>
       }
     >
-      {(close) =>
-        groups.size === 0 ? (
-          <p className="st-menu-note">Every edge has a light. Add a cove, shelves or cabinets for more.</p>
-        ) : (
-          [...groups].map(([ownerId, free]) => (
+      {(close) => (
+        <>
+          {home ? <p className="st-menu-note">In {here.name}</p> : null}
+          {groups.size === 0 ? <p className="st-menu-note">Every edge has a light. Add a cove, shelves or cabinets for more.</p> : null}
+          {[...groups].map(([ownerId, free]) => (
             <MenuItem
               key={ownerId}
               label={nameOf(ownerId)}
               detail={`${free.length} ${free.length === 1 ? "edge" : "edges"}, ${formatLength(free.reduce((sum, slot) => sum + length(slot), 0), units)}`}
               onClick={() => {
-                apply((doc) => fitSlots(doc, catalog, choice, free), ({ ids }) => `${ids.length} ${ids.length === 1 ? "run" : "runs"} fitted to ${nameOf(ownerId).toLowerCase()}`, "Those edges already have lights");
+                apply((doc) => fitSlots(doc, catalog, choice, free), ({ ids }) => `${ids.length} ${ids.length === 1 ? "run" : "runs"} fitted to ${inSentence(nameOf(ownerId))}`, "Those edges already have lights");
                 setTool({ kind: "select" });
                 close();
               }}
             />
-          ))
-        )
-      }
+          ))}
+        </>
+      )}
     </Menu>
   );
 }

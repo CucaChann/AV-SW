@@ -1,7 +1,7 @@
 /** What becomes of everything in a home when its walls or ceilings change. */
 import { along as walk, distanceToSegment, dot2, minus } from "../plan/geometry";
 import { placeRooms } from "../plan/rooms";
-import type { PlanDraft, Point } from "../plan/types";
+import type { PlanDraft, PlanRoom, Point } from "../plan/types";
 import { ceilingHeightAt, elementFrame, faceOf, nearestWall, roomTop, wallBehind, wallHeight } from "../scene/frames";
 import { ceilingSlots } from "../scene/planRoom";
 import { hasPlan, shellOf, type Face } from "../scene/shell";
@@ -19,9 +19,25 @@ const PAST = 0.3;
 /** Changes the size, the ceiling or the looks of the room. */
 export function updateRoom(document: StudioDocument, patch: Partial<Room>): StudioDocument {
   const room = { ...document.room, ...patch };
-  const shape = ({ width, depth, height, ceiling, plan }: Room) => JSON.stringify([width, depth, height, ceiling, plan]);
-  // Paint and baseboards are no reason to touch anything.
+  const shape = ({ width, depth, height, ceiling, plan }: Room) =>
+    JSON.stringify([width, depth, height, ceiling, plan && [plan.corners, plan.walls, plan.rooms.map(({ name: _, ...rest }) => rest)]]);
+  // Paint, baseboards and names are no reason to touch anything.
   return shape(room) === shape(document.room) ? { ...document, room } : refit(document, room);
+}
+
+/** Changes the name, the height or the ceiling of one room of a floor plan. */
+export function updatePlanRoom(document: StudioDocument, id: string, patch: Partial<Pick<PlanRoom, "name" | "height" | "ceiling">>): StudioDocument {
+  const { plan } = document.room;
+  if (!plan) return document;
+  return updateRoom(document, { plan: { ...plan, rooms: plan.rooms.map((room) => (room.id === id ? { ...room, ...patch } : room)) } });
+}
+
+/** One height or ceiling for every room of a home, whatever they had. */
+export function updateEveryRoom(document: StudioDocument, patch: Partial<Pick<Room, "height" | "ceiling">>): StudioDocument {
+  const { plan } = document.room;
+  const own = new Set(Object.keys(patch));
+  const rooms = plan?.rooms.map((room) => Object.fromEntries(Object.entries(room).filter(([key]) => !own.has(key))) as PlanRoom);
+  return updateRoom(document, { ...patch, ...(plan && rooms ? { plan: { ...plan, rooms } } : {}) });
 }
 
 /** Changes the walls, rooms, doors and windows of a floor plan. Doors and windows that stay keep their looks. */

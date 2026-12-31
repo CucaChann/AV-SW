@@ -1,6 +1,6 @@
 /** Beside the plan: what is picked, or the whole floor. */
 import { useId, type ReactNode } from "react";
-import { formatAbout, formatLength, inches, type UnitSystem } from "../../model/units";
+import { formatAbout, formatArea, formatLength, inches, type UnitSystem } from "../../model/units";
 import { canRemoveCorner, moveOpening, removeCorner, setLength, setOpening, setRoom, setWall, THICKNESS } from "../../plan/edit";
 import { distance, dot2, minus, toward } from "../../plan/geometry";
 import { OPENINGS } from "../../plan/openings";
@@ -288,7 +288,7 @@ export type FloorPartProps = {
 
 export function FloorPart({ rooms, units, onUnits, ceiling, onCeiling, checks, onCheck, notes, onNote, onDismiss, onPick, strength, onStrength, onTurn, onMeasure }: FloorPartProps) {
   const total = rooms.filter(({ room }) => !room.shaft).reduce((sum, { area }) => sum + area.size, 0);
-  const floor = units === "imperial" ? `${Math.round(total / 0.09290304).toLocaleString("en-US")} sq ft` : `${total.toFixed(0)} m²`;
+  const floor = formatArea(total, units);
   return (
     <>
       <Head title="The floor" detail={rooms.length === 0 ? "No rooms yet" : `${rooms.length === 1 ? "1 room" : `${rooms.length} rooms`}, ${floor}`} />

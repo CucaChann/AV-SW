@@ -8,7 +8,7 @@ import { isIn, shellOf } from "../scene/shell";
 import { openingsOf, startFromPlan } from "./fromPlan";
 import { addElement, addFixtures, addRun } from "./operations";
 import { elementSize } from "./placement";
-import { updatePlan, updateRoom } from "./roomChange";
+import { updateEveryRoom, updatePlan, updatePlanRoom, updateRoom } from "./roomChange";
 import { TEMPLATES } from "./templates";
 import type { CeilingSpec, Room, StudioDocument, Vec3 } from "./types";
 
@@ -132,5 +132,25 @@ describe("a floor plan that changes", () => {
     const [{ position }] = next.fixtures;
     expect(position[1]).toBeCloseTo(3.4, 6);
     expect(ceilingHeightAt(next.room, position[0], position[2])).toBeCloseTo(3.4, 6);
+  });
+
+  it("changes one room, or all of them", () => {
+    const { home } = furnished();
+    const { id } = spaceOf(home.room, "Bedroom 1");
+    const named = updatePlanRoom(home, id, { name: "Guest room" });
+    expect(spaceOf(named.room, "Guest room").id).toBe(id);
+    // A name moves nothing.
+    expect(named.elements).toBe(home.elements);
+    expect(named.fixtures).toBe(home.fixtures);
+    const high = updatePlanRoom(home, id, { height: 3.3 });
+    expect(shellOf(high.room).spaces.filter(({ height }) => height === 3.3)).toHaveLength(1);
+    expect(high.fixtures.map(({ position }) => position[1])).toEqual([3.3, home.fixtures[1].position[1]]);
+    const even = updateEveryRoom(updatePlanRoom(high, id, { ceiling: { type: "flat" } }), { height: 2.6 });
+    expect(new Set(shellOf(even.room).spaces.map(({ height }) => height))).toEqual(new Set([2.6]));
+    expect(even.fixtures[0].position[1]).toBe(2.6);
+    // What wasn't asked for stays as it was in each room.
+    expect(even.room.plan!.rooms.find((room) => room.id === id)!.ceiling).toEqual({ type: "flat" });
+    expect(updatePlanRoom(great, "", { height: 3 })).toBe(great);
+    expect(updateEveryRoom(great, { height: 3 }).room.height).toBe(3);
   });
 });

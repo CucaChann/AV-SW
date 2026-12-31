@@ -4,11 +4,13 @@ import type { ColorMode } from "../catalog/types";
 import { outdoorsOf } from "../daylight/daylight";
 import { momentText } from "../daylight/moments";
 import { warmDimCct } from "../light/assemble";
-import { activeScene, addScene, addZone, removeScene, removeZone, setSceneOutdoors, setZoneInScene, updateZone } from "../model/operations";
+import { activeScene, addScene, addZone, removeScene, removeZone, setSceneOutdoors, setZoneInScene, updateZone, zoneInstead } from "../model/operations";
 import type { ControlType, LightingScene, StudioDocument, Zone, ZoneSetting } from "../model/types";
+import { zonesByRoom, zoneTitle } from "../model/zones";
 import { capitalize, controlText, decimal } from "../report/format";
-import { useGeometry, useStudio, useStudioState } from "./context";
-import { Button, CommitInput, Field, IconButton, Select, Slider, Toggle } from "./controls";
+import { hasPlan } from "../scene/shell";
+import { useGeometry, useRoom, useStudio, useStudioState } from "./context";
+import { Button, CommitInput, Field, IconButton, Section, Select, Slider, Toggle } from "./controls";
 import { Icon } from "./icons";
 import { cctRamp } from "./marks";
 import { zoneFacts, type ZoneFacts } from "./zoneFacts";
@@ -32,8 +34,17 @@ export function ControlsPanel() {
   const { document } = useStudioState();
   const facts = useZoneFacts(document);
   const scene = activeScene(document);
-  const setAll = (level: number) =>
-    store.change((doc) => doc.zones.reduce((next, zone) => setZoneInScene(next, scene.id, zone.id, { level }), doc));
+  const here = useRoom();
+  const home = hasPlan(document.room);
+  const setAll = (level: number, zones: readonly Zone[] = document.zones) =>
+    store.change((doc) => zones.reduce((next, zone) => setZoneInScene(next, scene.id, zone.id, { level }), doc));
+  const list = (zones: readonly Zone[]) => (
+    <ul className="st-zones">
+      {zones.map((zone) => (
+        <ZoneRow key={zone.id} zone={zone} scene={scene} facts={facts.get(zone.id)!} only={document.zones.length === 1} />
+      ))}
+    </ul>
+  );
   return (
     <div className="st-panel-body">
       <SceneList document={document} scene={scene} />
@@ -48,16 +59,29 @@ export function ControlsPanel() {
           </button>
         </span>
       </div>
-      <ul className="st-zones">
-        {document.zones.map((zone) => (
-          <ZoneRow key={zone.id} zone={zone} scene={scene} facts={facts.get(zone.id)!} only={document.zones.length === 1} />
-        ))}
-      </ul>
-      <Button wide icon="plus" onClick={() => store.change((doc) => addZone(doc, `Zone ${doc.zones.length + 1}`).document)}>
-        Add a zone
+      {home
+        ? zonesByRoom(document).map(({ id, name, zones }) => (
+            // The room the camera goes into opens by itself.
+            <Section key={`${id}/${id === here.id}`} title={name || "Whole home"} open={id === here.id || !id} actions={<RoomLevel zones={zones} scene={scene} onSet={(level) => setAll(level, zones)} />}>
+              {list(zones)}
+            </Section>
+          ))
+        : list(document.zones)}
+      <Button wide icon="plus" onClick={() => store.change((doc) => addZone(doc, `Zone ${doc.zones.length + 1}`, "phase", here.id || undefined).document)}>
+        {home ? `Add a zone in ${here.name}` : "Add a zone"}
       </Button>
       <p className="st-note">A zone is everything on one dimmer. To move a light to another zone, select it and pick the zone in its settings.</p>
     </div>
+  );
+}
+
+/** One switch for a room, next to its name. */
+function RoomLevel({ zones, scene, onSet }: { zones: readonly Zone[]; scene: LightingScene; onSet(level: number): void }) {
+  const on = zones.some(({ id }) => (scene.zones[id]?.level ?? 0) > 0);
+  return (
+    <button type="button" className="st-link" onClick={() => onSet(on ? 0 : 1)}>
+      {on ? "Turn off" : "Turn on"}
+    </button>
   );
 }
 
@@ -216,9 +240,9 @@ function ZoneRow({ zone, scene, facts, only }: { zone: Zone; scene: LightingScen
               label={`Delete ${zone.name}`}
               disabled={only}
               onClick={() => {
-                const fallback = store.document.zones.find((item) => item.id !== zone.id);
+                const instead = zoneInstead(store.document, zone.id);
                 store.change((doc) => removeZone(doc, zone.id));
-                if (facts.lights > 0 && fallback) notify(`Its lights moved to ${fallback.name}`);
+                if (facts.lights > 0 && instead) notify(`Its lights moved to ${zoneTitle(store.document.room, instead)}`);
               }}
             />
           </div>

@@ -4,6 +4,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Room, Vec3 } from "../model/types";
 import type { Point } from "../plan/types";
 import { ceilingHeightAt } from "../scene/frames";
+import { shellOf } from "../scene/shell";
 import type { Opening } from "../scene/types";
 import { Paths } from "./walking";
 
@@ -72,6 +73,11 @@ export class CameraRig {
     return this.mode === "plan" ? this.orthographic : this.perspective;
   }
 
+  /** On its way to another view. */
+  get isFlying() {
+    return this.flight !== null;
+  }
+
   /** Turned off while a tool drags something. */
   setEnabled(enabled: boolean) {
     this.enabled = enabled;
@@ -103,7 +109,9 @@ export class CameraRig {
   /** Frames the whole room from above. `reset` also recentres it. */
   fitPlan(reset: boolean) {
     if (!this.room) return;
-    const half = Math.max((this.room.depth / 2) * 1.16, ((this.room.width / 2) * 1.12) / this.aspect);
+    const { left, right, top, bottom } = shellOf(this.room).bounds;
+    const [x, z] = [(left + right) / 2, (top + bottom) / 2];
+    const half = Math.max(((bottom - top) / 2) * 1.16, (((right - left) / 2) * 1.12) / this.aspect);
     const camera = this.orthographic;
     camera.left = -half * this.aspect;
     camera.right = half * this.aspect;
@@ -111,11 +119,11 @@ export class CameraRig {
     camera.bottom = -half;
     if (reset) {
       camera.zoom = 1;
-      this.plan.target.set(0, 0, 0);
-      camera.position.set(0, 20, 0);
+      this.plan.target.set(x, 0, z);
+      camera.position.set(x, 20, z);
       // North stays up: a camera looking straight down needs its up vector told.
       camera.up.set(0, 0, -1);
-      camera.lookAt(0, 0, 0);
+      camera.lookAt(x, 0, z);
     }
     camera.updateProjectionMatrix();
   }

@@ -1,9 +1,11 @@
-/** "Light this room": which makers to use, then a first layout by published rules, with its reasons. */
+/** "Light this room", or the rooms of a home: which makers to use, then a first layout by published rules, with its reasons. */
 import { useMemo, useState } from "react";
 import { brandsFor, type BrandChoice } from "../../catalog/roles";
 import type { ColorMode } from "../../catalog/types";
 import { autoLight, type AutoLightNote } from "../../layout/autoLight";
-import { useGeometry, useStudio, useStudioState } from "../context";
+import { roomOf } from "../../scene/roomOf";
+import { hasPlan, shellOf } from "../../scene/shell";
+import { useGeometry, useRoom, useStudio, useStudioState } from "../context";
 import { Button, Dialog, Field, Select, Toggle } from "../controls";
 import { CitationNote } from "../ProductFields";
 
@@ -16,9 +18,14 @@ const COLORS: ReadonlyArray<{ value: ColorMode | ""; label: string }> = [
 ];
 
 export function AutoLightDialog({ onClose }: { onClose(): void }) {
-  const { store, catalog, setTool } = useStudio();
+  const { store, catalog, setTool, outside } = useStudio();
   const { document } = useStudioState();
   const geometry = useGeometry();
+  const here = useRoom();
+  const home = hasPlan(document.room);
+  const all = [...document.fixtures, ...document.runs];
+  /** Which room of a home; empty for every one. */
+  const [only, setOnly] = useState(() => (outside || all.length === 0 ? "" : here.id));
   const [brands, setBrands] = useState<BrandChoice>({});
   const [downlights, setDownlights] = useState(true);
   const [notes, setNotes] = useState<AutoLightNote[] | null>(null);
@@ -26,7 +33,7 @@ export function AutoLightDialog({ onClose }: { onClose(): void }) {
     () => ({ recessed: brandsFor(catalog, "recessed"), linear: brandsFor(catalog, "linear"), grazer: brandsFor(catalog, "grazer") }),
     [catalog],
   );
-  const lights = document.fixtures.length + document.runs.length;
+  const lights = only ? all.filter((item) => roomOf(document.room, item).id === only).length : all.length;
   const pick = (key: "recessed" | "linear" | "grazer", label: string, hint?: string) => (
     <Field label={label} hint={hint}>
       <Select value={brands[key] ?? ""} onChange={(brand) => setBrands({ ...brands, [key]: brand })}>
@@ -38,7 +45,7 @@ export function AutoLightDialog({ onClose }: { onClose(): void }) {
     </Field>
   );
   const run = () => {
-    const result = autoLight(store.document, geometry, catalog, { brands, downlights });
+    const result = autoLight(store.document, geometry, catalog, { brands, downlights, rooms: only ? [only] : undefined });
     setTool({ kind: "select" });
     store.change(() => result.document, { selection: null });
     setNotes(result.notes);
@@ -63,7 +70,7 @@ export function AutoLightDialog({ onClose }: { onClose(): void }) {
               Undo it
             </Button>
             <Button key="done" primary autoFocus onClick={onClose}>
-              See the room
+              {home ? "See the home" : "See the room"}
             </Button>
           </>
         }
@@ -82,7 +89,7 @@ export function AutoLightDialog({ onClose }: { onClose(): void }) {
   }
   return (
     <Dialog
-      title="Light this room"
+      title={home ? "Light the rooms" : "Light this room"}
       onClose={onClose}
       footer={
         <Button key="place" primary icon="wand" onClick={run}>
@@ -90,7 +97,23 @@ export function AutoLightDialog({ onClose }: { onClose(): void }) {
         </Button>
       }
     >
-      <p>Lights the art, shelves, coves and drapery in this room, adds downlights, and sets up four scenes.</p>
+      <p>
+        {home
+          ? "Lights art, shelves, coves and drapery, adds downlights, puts each room on its own dimmers and sets up four scenes for the home."
+          : "Lights the art, shelves, coves and drapery in this room, adds downlights, and sets up four scenes."}
+      </p>
+      {home ? (
+        <Field label="Where">
+          <Select value={only} onChange={setOnly}>
+            <option value="">Every room</option>
+            {shellOf(document.room).spaces.map(({ id, name }) => (
+              <option key={id} value={id}>
+                Only {name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : null}
       <div className="st-row">
         {pick("recessed", "Recessed lights")}
         {pick("linear", "Linear light")}
@@ -108,7 +131,9 @@ export function AutoLightDialog({ onClose }: { onClose(): void }) {
       <Toggle checked={downlights} onChange={setDownlights} label="Downlights across the ceiling" />
       {lights > 0 ? (
         <p className="st-note is-warning">
-          The {lights} {lights === 1 ? "light" : "lights"}, zones and scenes in the room now will be replaced. You can undo it.
+          {only
+            ? `The ${lights} ${lights === 1 ? "light" : "lights"} in this room now will be replaced. Other rooms and your scenes stay. You can undo it.`
+            : `The ${lights} ${lights === 1 ? "light" : "lights"}, zones and scenes in the ${home ? "home" : "room"} now will be replaced. You can undo it.`}
         </p>
       ) : null}
     </Dialog>

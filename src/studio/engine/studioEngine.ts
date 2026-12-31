@@ -47,7 +47,7 @@ import { boundsOf } from "../plan/geometry";
 import { SceneBuilder } from "../scene/build";
 import { averageRoughness, getFinish } from "../scene/finishes";
 import { roomTop, wallBehind } from "../scene/frames";
-import { finishOf, kindOfSurface, shellOf, spaceAt, topOf, type Space } from "../scene/shell";
+import { finishOf, isIn, kindOfSurface, shellOf, spaceAt, topOf, type Space } from "../scene/shell";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import type { TraceOptions } from "../trace/client";
 import { UNLIT, type TraceView } from "../trace/room";
@@ -185,6 +185,8 @@ export class StudioEngine {
   /** The light on the surfaces changed. */
   onLight: () => void = () => {};
   onContextLost: () => void = () => {};
+  /** The camera went into another room; null when it is above or outside the walls. */
+  onRoom: (id: string | null) => void = () => {};
   /** How much of the ray-traced picture is done, from 0 to 1; null while there is none. */
   onTrace: (share: number | null) => void = () => {};
   /** Ray tracing doesn't work here. */
@@ -250,6 +252,8 @@ export class StudioEngine {
   private roomPasses = 0;
   /** The room the camera is in, or was in last. */
   private space: Space | null = null;
+  /** Id of the room the camera is in now. */
+  private within: string | null | undefined;
   private roomTimer = 0;
 
   private raf = 0;
@@ -671,17 +675,24 @@ export class StudioEngine {
     for (const [id, { visual }] of this.runs) if (!runs.has(id)) this.removeVisual(visual.group);
     this.runs = runs;
 
-    // Recessed openings nearest the middle of the list win if there are ever too many.
-    let count = 0;
-    for (const { visual } of fixtures.values()) {
-      const { hole } = visual;
-      if (!hole || count >= MAX_HOLES) continue;
-      this.shared.uHoles.value[count].set(hole.x, hole.y, hole.z, hole.square ? -hole.radius : hole.radius);
-      this.shared.uHoleTurn.value[count] = hole.turn;
-      count += 1;
-    }
-    this.shared.uHoleCount.value = count;
+    this.openCeilings();
     this.setEnvironment(this.roomPicture?.texture ?? null);
+  }
+
+  /** Openings for recessed lights. A home can have more than fit; then those farthest from the camera's room stay closed. */
+  private openCeilings() {
+    let holes = [...this.fixtures.values()].flatMap(({ visual: { hole } }) => (hole ? [hole] : []));
+    const { space } = this;
+    if (holes.length > MAX_HOLES && space) {
+      const far = holes.map((hole) => ({ hole, distance: isIn(space, [hole.x, hole.z]) ? 0 : Math.hypot(hole.x - space.middle[0], hole.z - space.middle[1]) }));
+      holes = far.sort((a, b) => a.distance - b.distance).slice(0, MAX_HOLES).map(({ hole }) => hole);
+    }
+    const { uHoles, uHoleTurn, uHoleCount } = this.shared;
+    holes.forEach((hole, i) => {
+      uHoles.value[i].set(hole.x, hole.y, hole.z, hole.square ? -hole.radius : hole.radius);
+      uHoleTurn.value[i] = hole.turn;
+    });
+    uHoleCount.value = holes.length;
   }
 
   private removeVisual(group: Group) {
@@ -940,7 +951,12 @@ export class StudioEngine {
     const { room } = this.document!;
     const { spaces } = shellOf(room);
     const { x, y, z } = this.rig.camera.position;
-    const inside = spaces.length > 1 && y < roomTop(room) ? spaceAt(room, x, z) : null;
+    const inside = y < roomTop(room) ? spaceAt(room, x, z) : null;
+    const within = inside?.id ?? null;
+    if (within !== this.within) {
+      this.within = within;
+      this.onRoom(within);
+    }
     const space = inside ?? spaces.find(({ id }) => id === this.space?.id) ?? spaces.reduce((most, one) => (one.size > most.size ? one : most));
     if (space.id === this.space?.id && !again) return;
     const other = this.space !== null && space.id !== this.space.id;
@@ -951,7 +967,9 @@ export class StudioEngine {
     uBoxMin.value.set(left, 0, top);
     uBoxMax.value.set(right, height, bottom);
     uProbe.value.set(space.middle[0], Math.min(1.5, height * 0.55), space.middle[1]);
-    if (other) this.refreshRoomPicture();
+    if (!other) return;
+    this.openCeilings();
+    this.refreshRoomPicture();
   }
 
   private refreshRoomPicture() {
@@ -1014,7 +1032,8 @@ export class StudioEngine {
     if (this.moving) this.adaptResolution((now - this.last) / 1000);
     this.last = now;
     const travelling = this.rig.update(seconds);
-    this.enterSpace();
+    // The rooms on the way of a flight don't matter.
+    if (!this.rig.isFlying) this.enterSpace();
     const fading = this.advanceFade(seconds);
     if (this.lightDirty) this.composeLight();
     const adapting = this.updateExposure(seconds);

@@ -5,10 +5,11 @@ import type { StudioEngine } from "../engine/studioEngine";
 import type { StudioTools, Tool } from "../engine/tools";
 import type { StudioStore } from "../model/store";
 import { buildScene } from "../scene/build";
+import { shellOf, type Space } from "../scene/shell";
 import type { ProductLine } from "./productView";
 
 export type PanelId = "lights" | "linear" | "furnish" | "room" | "controls";
-export type DialogId = "start" | "auto" | "schedule" | "export" | "photo" | "about";
+export type DialogId = "start" | "auto" | "schedule" | "export" | "photo" | "about" | "plan";
 
 export type Studio = {
   store: StudioStore;
@@ -24,6 +25,14 @@ export type Studio = {
   panel: PanelId | null;
   openPanel(panel: PanelId | null): void;
   openDialog(dialog: DialogId | null): void;
+  /** The room of a home the panels work on: the one the camera is in, or was in last. */
+  roomId: string;
+  /** The camera looks at the home from above or from outside. */
+  outside: boolean;
+  /** Takes the camera to a room, or with null above the whole floor. */
+  goTo(roomId: string | null): void;
+  /** Lets the panels work on a room. From inside another one the camera goes there too. */
+  workOn(roomId: string): void;
   /** Short message at the bottom of the view, with a source when it quotes one. */
   notify(text: string, citation?: Citation): void;
 };
@@ -39,6 +48,13 @@ export function useStudio(): Studio {
 export function useStudioState() {
   const { store } = useStudio();
   return useSyncExternalStore(store.subscribe, store.getState);
+}
+
+/** The room the panels work on; in a file with a single room, that one. */
+export function useRoom(): Space {
+  const { roomId } = useStudio();
+  const { spaces } = shellOf(useStudioState().document.room);
+  return spaces.find(({ id }) => id === roomId) ?? spaces.reduce((most, space) => (space.size > most.size ? space : most));
 }
 
 /** Room geometry for panels that list light slots; rebuilt only when the room or its millwork changes. */

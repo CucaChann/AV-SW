@@ -15,7 +15,7 @@ import { CHANNEL_LIFT, elementSize, placeFixtureAt, settleFurniture } from "./pl
 import { StudioStore } from "./store";
 import { TEMPLATES } from "./templates";
 import type { StudioDocument, Vec3 } from "./types";
-import { feet, formatAbout, formatFeetInches, formatInches, formatLength, inches, parseLength } from "./units";
+import { feet, formatAbout, formatArea, formatFeetInches, formatInches, formatLength, inches, parseLength } from "./units";
 
 const catalog = createCatalog(GENERIC_FAMILIES);
 const template = (id: string) => TEMPLATES.find((item) => item.id === id)!.build(catalog);
@@ -563,6 +563,7 @@ describe("lengths", () => {
     expect(formatAbout(inches(50.7), "imperial")).toBe(`4'-3"`);
     expect(formatAbout(inches(50.7), "imperial", true)).toBe(`4'-2"`);
     expect(formatAbout(inches(50), "imperial", true)).toBe(`4'-2"`);
+    expect([formatArea(120, "imperial"), formatArea(120, "metric")]).toEqual(["1,292 sq ft", "120.0 m²"]);
     expect(formatAbout(1.287, "metric")).toBe("1.29 m");
     expect(formatAbout(0.918, "metric", true)).toBe("910 mm");
   });

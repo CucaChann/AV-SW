@@ -16,11 +16,16 @@ function partsOf(room: Room, id: SurfaceId): { part: string; place: string } {
   return { part: `${side} wall${same.length > 1 ? ` ${same.findIndex((face) => face.id === id) + 1}` : ""}`, place };
 }
 
+const asTitle = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** As a title: "North wall", or "Bedroom 1, north wall" in a floor plan. */
 export function surfaceName(room: Room, id: SurfaceId): string {
   const { part, place } = partsOf(room, id);
-  return place ? `${place}, ${part}` : part.charAt(0).toUpperCase() + part.slice(1);
+  return place ? `${place}, ${part}` : asTitle(part);
 }
+
+/** Where the room is clear: "North wall" in a floor plan too. */
+export const surfacePart = (room: Room, id: SurfaceId) => asTitle(partsOf(room, id).part);
 
 /** Within a sentence: "the north wall", or "the north wall of Bedroom 1". */
 export function theSurface(room: Room, id: SurfaceId): string {

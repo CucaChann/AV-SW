@@ -7,7 +7,10 @@ import { StudioTools, type Tool } from "../engine/tools";
 import { newId } from "../model/operations";
 import type { SavedView, StudioDocument } from "../model/types";
 import { formatIlluminance, formatLength, LUX_PER_FOOTCANDLE } from "../model/units";
-import { useStudio, useStudioState } from "./context";
+import { inSentence } from "../model/zones";
+import { lookOver } from "../scene/roomView";
+import { hasPlan, shellOf } from "../scene/shell";
+import { useRoom, useStudio, useStudioState } from "./context";
 import { Button, CommitInput, Field, IconButton, Menu, MenuItem, Segmented, Select, Slider, Toggle } from "./controls";
 import { DaylightMenu } from "./DaylightMenu";
 import { Icon, type IconName } from "./icons";
@@ -28,10 +31,11 @@ const DISPLAYS: ReadonlyArray<{ value: DisplayMode; label: string; icon: IconNam
 
 const IDLE: EngineStatus = { progress: 0, busy: true, error: null, loading: 0, missing: [], ready: false, light: 0 };
 
-/** First saved view, or a corner of the room for files without one. */
-export function openingView(document: StudioDocument): SavedView {
-  const { width, depth, height } = document.room;
-  return document.views?.[0] ?? { id: "corner", name: "Corner", position: [width * 0.36, 1.55, depth * 0.38], target: [-width * 0.12, height * 0.42, -depth * 0.3], fov: 58 };
+/** First saved view; without one a corner of the room, or a whole home from above. */
+export function openingView({ room, views }: Pick<StudioDocument, "room" | "views">): SavedView {
+  const { width, depth, height } = room;
+  if (!views?.[0] && hasPlan(room)) return { id: "home", name: "Whole floor", ...lookOver(room) };
+  return views?.[0] ?? { id: "corner", name: "Corner", position: [width * 0.36, 1.55, depth * 0.38], target: [-width * 0.12, height * 0.42, -depth * 0.3], fov: 58 };
 }
 
 export type ViewportProps = {
@@ -112,6 +116,7 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
       {poster && !status.ready && !failure ? <div className="st-poster" style={{ backgroundImage: `url("${poster}")` }} /> : null}
 
       <div className="st-hud is-top-left">
+        {hasPlan(document.room) ? <Rooms /> : null}
         <Views onShow={showView} />
         <Segmented value={cameraMode} options={CAMERA_MODES} onChange={onCameraMode} label="Camera" />
       </div>
@@ -162,6 +167,42 @@ function Progress({ status, traced }: { status: EngineStatus; traced: number | n
       <i style={{ width: `${status.loading > 0 ? 4 : Math.max(4, percent)}%` }} />
       {text}
     </p>
+  );
+}
+
+/** Where in the home the camera is, and the way to its other rooms. */
+function Rooms() {
+  const { goTo, outside } = useStudio();
+  const { room } = useStudioState().document;
+  const here = useRoom();
+  return (
+    <Menu
+      label="Rooms"
+      align="left"
+      button={
+        <>
+          <Icon name="room" />
+          <span>{outside ? "Whole floor" : here.name}</span>
+          <Icon name="down" size={12} />
+        </>
+      }
+    >
+      {(close) => {
+        const to = (id: string | null) => () => {
+          goTo(id);
+          close();
+        };
+        return (
+          <>
+            <MenuItem label="Whole floor" checked={outside} onClick={to(null)} />
+            <hr />
+            {shellOf(room).spaces.map(({ id, name }) => (
+              <MenuItem key={id} label={name} checked={!outside && id === here.id} onClick={to(id)} />
+            ))}
+          </>
+        );
+      }}
+    </Menu>
   );
 }
 
@@ -252,8 +293,6 @@ function Look({ labels, onLabels }: { labels: boolean; onLabels(on: boolean): vo
 }
 
 const PLACES: Record<Extract<Tool, { kind: "element" }>["mount"], string> = { wall: "a wall", floor: "the floor", ceiling: "the ceiling", surface: "a table, a shelf or the floor" };
-/** For the middle of a sentence, where "USB" stays as it is. */
-const inSentence = (name: string) => name.replace(/^[A-Z](?=[a-z])/, (first) => first.toLowerCase());
 
 /** What a click does while a placing or measuring tool is active. */
 function Hint() {
@@ -266,7 +305,7 @@ function Hint() {
       <div className="st-hint" role="status">
         <span>No lights yet. Pick one to place, or start from a full layout.</span>
         <Button icon="wand" onClick={() => openDialog("auto")}>
-          Light this room
+          {hasPlan(document.room) ? "Light every room" : "Light this room"}
         </Button>
       </div>
     );
@@ -310,6 +349,7 @@ function scaleMarks(top: number, perUnit: number) {
 function Levels({ status }: { status: EngineStatus }) {
   const { engine } = useStudio();
   const { document } = useStudioState();
+  const space = useRoom();
   const { units, workPlane } = document.view;
   const [step, setStep] = useState(3);
   /** Undefined while measuring, null when there is no light to speak of. */
@@ -325,13 +365,13 @@ function Levels({ status }: { status: EngineStatus }) {
     if (!engine || !settled) return;
     let current = true;
     // After the fade between scenes, which measuring would catch halfway.
-    const timer = window.setTimeout(() => void readPlane(engine, document).then((reading) => current && setPlane(reading)), 700);
+    const timer = window.setTimeout(() => void readPlane(engine, document, space).then((reading) => current && setPlane(reading)), 700);
     return () => {
       current = false;
       window.clearTimeout(timer);
     };
     // Only what changes the light at the table counts.
-  }, [engine, settled, status.light, activeSceneId, scenes, site, view.outdoors, workPlane]);
+  }, [engine, settled, status.light, activeSceneId, scenes, site, view.outdoors, workPlane, space.id]);
 
   return (
     <div className="st-levels">
@@ -353,7 +393,7 @@ function Levels({ status }: { status: EngineStatus }) {
         </Select>
       </div>
       <p>
-        At table height ({formatLength(workPlane, units)}):{" "}
+        {space.name ? `${space.name}, at` : "At"} table height ({formatLength(workPlane, units)}):{" "}
         {plane ? (
           <>
             <b>{formatIlluminance(plane.average, units)}</b> average, {formatIlluminance(plane.low, units)} to {formatIlluminance(plane.high, units)}

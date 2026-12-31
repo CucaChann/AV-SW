@@ -5,12 +5,18 @@ import type { Citation } from "../catalog/types";
 import type { CameraMode } from "../engine/cameraRig";
 import type { Quality, StudioEngine } from "../engine/studioEngine";
 import type { StudioTools, Tool } from "../engine/tools";
+import { openingsOf, startFromPlan } from "../model/fromPlan";
 import { activeScene, applyIes } from "../model/operations";
+import { updatePlan, updateRoom } from "../model/roomChange";
 import { StudioFileError } from "../model/schema";
 import type { StudioStore } from "../model/store";
 import type { StudioDocument } from "../model/types";
+import type { UnitSystem } from "../model/units";
 import { automaticWhiteBalance } from "../light/assemble";
 import { cctToCss } from "../photometry/color";
+import { roomOf } from "../scene/roomOf";
+import { lookInto, lookOver } from "../scene/roomView";
+import { shellOf } from "../scene/shell";
 import { StudioContext, type DialogId, type PanelId, type Studio } from "./context";
 import { ControlsPanel } from "./ControlsPanel";
 import { Button, IconButton } from "./controls";
@@ -25,7 +31,7 @@ import { FurnishPanel } from "./FurnishPanel";
 import { Inspector } from "./Inspector";
 import { RoomKeeper } from "./keeper";
 import { PlanImport } from "./plan/PlanImport";
-import type { FinishedPlan } from "./plan/PlanEditor";
+import { PlanEditor, type FinishedPlan } from "./plan/PlanEditor";
 import { ProductPanel } from "./ProductPanel";
 import { brandsOf, productLines, type ProductLine } from "./productView";
 import { RoomPanel } from "./RoomPanel";
@@ -65,6 +71,11 @@ export function StudioApp({ base, initial, onChange, onHome }: StudioAppProps) {
   const [waiting, setWaiting] = useState<Opening | null>(null);
   /** A floor plan is being made, from a drawing or on an empty sheet. */
   const [planning, setPlanning] = useState<{ file: File | null } | null>(null);
+  const [units, setUnits] = useState<UnitSystem>("imperial");
+  const plan = (file: File | null) => {
+    setUnits(keeper?.store.document.view.units ?? "imperial");
+    setPlanning({ file });
+  };
   const makers = useMemo(() => {
     const real = lines.filter((line) => line.families[0].review !== "generic");
     return { products: real.length, brands: brandsOf(real).length };
@@ -87,19 +98,26 @@ export function StudioApp({ base, initial, onChange, onHome }: StudioAppProps) {
       return `${file.name}: ${error instanceof StudioFileError ? error.message : "this file can't be opened"}`;
     }
   };
-  /** The corrected plan arrives here; what is built from it comes next. */
-  const build = (_floor: FinishedPlan) => setPlanning(null);
+  /** In daylight at first: a home without lamps is dark at night. */
+  const build = ({ draft, name, height }: FinishedPlan) => {
+    const room = startFromPlan(draft, { name, height });
+    setPlanning(null);
+    open({ room: { ...room, view: { ...room.view, units, outdoors: { ...room.view.outdoors, time: FIRST_LOOK } } } });
+  };
   return (
     <div className="studio">
       {keeper ? <Workspace base={base} keeper={keeper} catalog={catalog} lines={lines} poster={poster} hidden={choosing} onRooms={() => setChoosing(true)} onOpenFile={openFile} onChange={onChange} /> : null}
       {choosing && !planning ? (
-        <StartScreen base={base} catalog={catalog} {...makers} onOpen={(room, picture) => open({ room, picture })} onOpenFile={openFile} onPlan={(file) => setPlanning({ file })} onCancel={keeper ? () => setChoosing(false) : undefined} onHome={onHome} />
+        <StartScreen base={base} catalog={catalog} {...makers} onOpen={(room, picture) => open({ room, picture })} onOpenFile={openFile} onPlan={plan} onCancel={keeper ? () => setChoosing(false) : undefined} onHome={onHome} />
       ) : null}
-      {planning ? <PlanImport file={planning.file} units={keeper?.store.document.view.units} onDone={build} onCancel={() => setPlanning(null)} /> : null}
+      {planning ? <PlanImport file={planning.file} units={units} onUnits={setUnits} onDone={build} onCancel={() => setPlanning(null)} /> : null}
       {keeper && waiting ? <UnsavedDialog keeper={keeper} onOpen={() => show(waiting)} onClose={() => setWaiting(null)} /> : null}
     </div>
   );
 }
+
+/** Three in the afternoon, minutes after midnight. */
+const FIRST_LOOK = 15 * 60;
 
 const QUALITY_KEY = "avsw-studio-quality";
 
@@ -155,6 +173,9 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
   const [message, setMessage] = useState<Message | null>(null);
   const [quality, setQuality] = useState<Quality>(savedQuality);
   const [cameraMode, setCameraMode] = useState<CameraMode>("orbit");
+  /** The room of a home the camera is in; null above or outside of it. */
+  const [within, setWithin] = useState<string | null>("");
+  const [roomId, setRoomId] = useState("");
 
   const notify = useCallback((text: string, citation?: Citation) => setMessage({ id: Date.now(), text, citation }), []);
   useEffect(() => {
@@ -172,7 +193,36 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
     // The tools change themselves too: a finished run or Esc goes back to selecting.
     if (nextTools) nextTools.onTool = showTool;
     else showTool({ kind: "select" });
+    if (nextEngine)
+      nextEngine.onRoom = (id) => {
+        setWithin(id);
+        if (id !== null) setRoomId(id);
+      };
   }, []);
+  const goTo = useCallback(
+    (id: string | null) => {
+      const { room } = store.document;
+      const space = shellOf(room).spaces.find((one) => one.id === id);
+      setCameraMode("orbit");
+      engine?.showView(space ? lookInto(space) : lookOver(room));
+      if (space) setRoomId(space.id);
+    },
+    [engine, store],
+  );
+  const outside = within === null;
+  const workOn = useCallback((id: string) => (outside ? setRoomId(id) : goTo(id)), [outside, goTo]);
+  // From above, whatever is picked says which room is meant.
+  useEffect(() => {
+    if (!outside) return;
+    let picked = store.getState().selection;
+    return store.subscribe(() => {
+      const { document, selection } = store.getState();
+      if (selection === picked) return;
+      picked = selection;
+      const item = [...document.fixtures, ...document.runs, ...document.elements].find(({ id }) => id === selection?.id);
+      if (item) setRoomId(roomOf(document.room, item).id);
+    });
+  }, [outside, store]);
   const setTool = useCallback(
     (next: Tool) => {
       if (!tools) return;
@@ -189,8 +239,8 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
   const openDialog = useCallback((next: DialogId | null) => (next === "start" ? onRooms() : setDialog(next)), [onRooms]);
 
   const studio = useMemo<Studio>(
-    () => ({ store, catalog, lines, engine, tools, base, tool, setTool, panel, openPanel, openDialog, notify }),
-    [store, catalog, lines, engine, tools, base, tool, setTool, panel, openPanel, openDialog, notify],
+    () => ({ store, catalog, lines, engine, tools, base, tool, setTool, panel, openPanel, openDialog, roomId, outside, goTo, workOn, notify }),
+    [store, catalog, lines, engine, tools, base, tool, setTool, panel, openPanel, openDialog, roomId, outside, goTo, workOn, notify],
   );
 
   const saveRoom = useCallback(async () => {
@@ -236,7 +286,7 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
     <StudioContext.Provider value={studio}>
       <div
         className="st-workspace"
-        inert={hidden}
+        inert={hidden || dialog === "plan"}
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
@@ -298,7 +348,29 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
       {dialog === "export" ? <ExportDialog onClose={close} /> : null}
       {dialog === "photo" ? <PhotoDialog onClose={close} /> : null}
       {dialog === "about" ? <AboutDialog onClose={close} /> : null}
+      {dialog === "plan" ? <ChangePlan store={store} onClose={close} /> : null}
     </StudioContext.Provider>
+  );
+}
+
+/** The floor plan of the home that is open, to move walls, doors and windows. Lights and furniture follow. */
+function ChangePlan({ store, onClose }: { store: StudioStore; onClose(): void }) {
+  const [{ name, room, view, elements }] = useState(() => store.document);
+  const [draft] = useState(() => ({ plan: room.plan ?? { corners: [], walls: [], rooms: [] }, openings: openingsOf({ room, elements }) }));
+  return (
+    <PlanEditor
+      draft={draft}
+      name={name}
+      height={room.height}
+      units={view.units}
+      onUnits={(units) => store.adjust((doc) => ({ ...doc, view: { ...doc.view, units } }))}
+      doneLabel="Update the home"
+      onDone={(plan) => {
+        store.change((doc) => ({ ...updatePlan(updateRoom(doc, { height: plan.height }), plan.draft), name: plan.name }), { selection: null });
+        onClose();
+      }}
+      onCancel={onClose}
+    />
   );
 }
 

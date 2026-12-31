@@ -9,6 +9,7 @@ import type { Moment, Site, StudioDocument } from "../model/types";
 import { formatRoughIlluminance } from "../model/units";
 import { luminanceOf } from "../photometry/color";
 import { compassName, wallFrame } from "../scene/frames";
+import { hasPlan, shellOf } from "../scene/shell";
 import { useStudio, useStudioState } from "./context";
 import { IconButton, Menu, NumberInput, Section, Segmented, Select, Slider, Toggle } from "./controls";
 import { Icon, type IconName } from "./icons";
@@ -273,6 +274,9 @@ function Place({ site, onChange }: { site: Site; onChange(patch: Partial<Site>):
   );
 }
 
+/** "north, east and south". */
+const listOf = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join(""));
+
 const RADIUS = 62;
 const CENTER = 78;
 
@@ -312,9 +316,12 @@ function Direction({ document, moment }: { document: StudioDocument; moment: Mom
   const sun = sunAt(site, moment);
   const [sunX, sunY] = place(sun.azimuth, sun.altitude);
 
-  const size = 46 / Math.max(room.width, room.depth);
-  const w = room.width * size;
-  const d = room.depth * size;
+  const { spaces, bounds } = shellOf(room);
+  const size = 46 / Math.max(bounds.right - bounds.left, bounds.bottom - bounds.top);
+  const [midX, midZ] = [(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2];
+  const onPicture = (x: number, z: number) => `${CENTER + (x - midX) * size} ${CENTER + (z - midZ) * size}`;
+  const outline = spaces.map((space) => `M${space.outline.map(([x, z]) => onPicture(x, z)).join("L")}Z`).join("");
+  const home = hasPlan(room);
   const facing = windowsFace(document);
   return (
     <div className="st-direction">
@@ -322,7 +329,7 @@ function Direction({ document, moment }: { document: StudioDocument; moment: Mom
         viewBox={`0 0 ${CENTER * 2} ${CENTER * 2}`}
         role="slider"
         tabIndex={0}
-        aria-label="Direction the north wall faces"
+        aria-label={home ? "Direction the top of the plan faces" : "Direction the north wall faces"}
         aria-valuemin={0}
         aria-valuemax={359}
         aria-valuenow={site.turn}
@@ -352,22 +359,22 @@ function Direction({ document, moment }: { document: StudioDocument; moment: Mom
           );
         })}
         <path className="is-way" d={way.join("")} />
-        <rect className="is-room" x={CENTER - w / 2} y={CENTER - d / 2} width={w} height={d} />
+        <path className="is-room" d={outline} />
         {document.elements.map((element) => {
           if (element.kind !== "window" || !element.wall) return null;
           const { origin, x } = wallFrame(room, element.wall, element.along);
           const half = (element.params.width || 1) / 2;
-          const end = (side: number) => `${CENTER + (origin[0] + x[0] * half * side) * size} ${CENTER + (origin[2] + x[2] * half * side) * size}`;
+          const end = (side: number) => onPicture(origin[0] + x[0] * half * side, origin[2] + x[2] * half * side);
           return <path key={element.id} className="is-glass" d={`M${end(-1)}L${end(1)}`} />;
         })}
         <circle className={sun.altitude > SUNSET ? "is-sun" : "is-sun is-down"} cx={sunX} cy={sunY} r="5" />
       </svg>
       <div>
         <label className="st-field">
-          <span>North wall faces</span>
-          <NumberInput value={site.turn} min={0} max={359} suffix="°" label="Direction the north wall faces, degrees" onCommit={(turn) => turnTo(turn)} />
+          <span>{home ? "Top of the plan faces" : "North wall faces"}</span>
+          <NumberInput value={site.turn} min={0} max={359} suffix="°" label="Direction in degrees" onCommit={(turn) => turnTo(turn)} />
         </label>
-        <p className="st-note">{facing.length > 0 ? `Windows face ${facing.join(" and ")}.` : "The room has no windows."} Drag the letters to turn the room.</p>
+        <p className="st-note">{facing.length > 0 ? `Windows face ${listOf(facing)}.` : "There are no windows."} Drag the letters to turn the {home ? "home" : "room"}.</p>
       </div>
     </div>
   );

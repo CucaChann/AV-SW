@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { startFromPlan } from "../model/fromPlan";
 import type { CeilingSpec, Room, Vec3, WallId } from "../model/types";
 import { BAY, FLAT, VILLA } from "../plan/testing/houses";
 import { planOf } from "../plan/testing/planOf";
 import type { FloorPlan } from "../plan/types";
 import { ceilingHeightAt, glassHeading, nearestWall, roomTop, wallBehind, wallFrame, wallHeight, wallLength, wallNormal } from "./frames";
-import { ceilingOver, finishOf, kindOfSurface, shellOf, spaceAt, spaceNear } from "./shell";
+import { ceilingOver, finishOf, kindOfSurface, leadsTo, painted, shellOf, spaceAt, spaceNear, surfacesOf } from "./shell";
 
 const finishes = { floor: "a", ceiling: "b", north: "c", east: "c", south: "c", west: "c" };
 const box = (width: number, depth: number, ceiling: CeilingSpec = { type: "flat" }): Room => ({ width, depth, height: 2.7, ceiling, finishes, baseboard: true });
@@ -122,6 +123,35 @@ describe("a floor plan", () => {
     expect(spaces.map(({ height }) => height)).toEqual([3.4, 2.7, 2.7, 2.7, 2.7]);
     expect(spaceAt(floor(plan), 7, 7)).toBeNull();
     expect(spaceNear(floor(plan), 6.02, 7).name).toBe("Hall");
+  });
+
+  it("keeps the paint of a room when its walls change", () => {
+    const home = floor(FLAT.plan);
+    const [living, kitchen] = shellOf(home).spaces;
+    const room = { ...home, finishes: painted(home, living.faces.map(({ id }) => id), "blue") };
+    expect(living.faces.map(({ id }) => finishOf(room, id))).toEqual(living.faces.map(() => "blue"));
+    expect(kitchen.faces.map(({ id }) => finishOf(room, id))).not.toContain("blue");
+    // A wall that is drawn later is blue too; one that gets its own paint is not.
+    expect(finishOf(room, `${living.id}/new`)).toBe("blue");
+    const accent = { ...room, finishes: painted(room, [living.faces[0].id], "red") };
+    expect(living.faces.slice(0, 2).map(({ id }) => finishOf(accent, id))).toEqual(["red", "blue"]);
+    // All walls of the room again, then all of the home: nothing of what was before stays.
+    const again = { ...accent, finishes: painted(accent, living.faces.map(({ id }) => id), "green") };
+    expect(finishOf(again, living.faces[0].id)).toBe("green");
+    const all = { ...again, finishes: painted(again, surfacesOf(again, "wall"), "white") };
+    expect(Object.keys(all.finishes).filter((key) => key.includes("/") && kindOfSurface(key) === "wall")).toEqual([]);
+    expect([living.faces[0].id, kitchen.faces[0].id, "new/w1"].map((id) => finishOf(all, id))).toEqual(["white", "white", "white"]);
+  });
+
+  it("knows what a door leads to", () => {
+    const { room, elements } = startFromPlan(FLAT, { name: "Flat", height: 2.7 });
+    const doors = elements.filter(({ kind }) => /door/.test(kind));
+    const names = doors.map((door) => leadsTo(room, door)?.name ?? "outdoors");
+    expect(names.filter((name) => name === "outdoors")).toHaveLength(1);
+    // Never into the room it hangs in.
+    doors.forEach((door, i) => expect(names[i]).not.toBe(shellOf(room).spaces.find(({ faces }) => faces.some(({ id }) => id === door.wall))!.name));
+    for (const window of elements.filter(({ kind }) => kind === "window")) expect(leadsTo(room, window)).toBeNull();
+    expect(leadsTo(box(6, 4), { wall: "north", along: 0, params: {} })).toBeNull();
   });
 
   it("goes around what stands free in a room", () => {

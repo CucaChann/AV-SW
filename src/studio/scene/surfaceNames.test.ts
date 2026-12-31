@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Room } from "../model/types";
 import { FLAT } from "../plan/testing/houses";
 import { shellOf } from "./shell";
-import { surfaceName, theSurface } from "./surfaceNames";
+import { surfaceName, surfacePart, theSurface } from "./surfaceNames";
 
 const finishes = { floor: "a", ceiling: "b", north: "c", east: "c", south: "c", west: "c" };
 const box: Room = { width: 6, depth: 4, height: 2.7, ceiling: { type: "flat" }, finishes, baseboard: true };
@@ -15,7 +15,7 @@ describe("names of surfaces", () => {
   });
 
   it("say which room of a home they are in", () => {
-    expect([surfaceName(flat, "floor/r3"), theSurface(flat, "ceiling/r4")]).toEqual(["Bedroom 1, floor", "the ceiling of Bath"]);
+    expect([surfaceName(flat, "floor/r3"), theSurface(flat, "ceiling/r4"), surfacePart(flat, "floor/r3")]).toEqual(["Bedroom 1, floor", "the ceiling of Bath", "Floor"]);
     const bedroom = shellOf(flat).spaces.find(({ name }) => name === "Bedroom 1")!;
     expect(bedroom.faces.map(({ id }) => theSurface(flat, id))).toEqual(["north", "east", "south", "west"].map((side) => `the ${side} wall of Bedroom 1`));
   });

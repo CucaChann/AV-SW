@@ -1,9 +1,11 @@
 /** Windows, millwork, furniture, art and devices to put in the room. */
 import { useMemo, useState } from "react";
 import type { NewElement, Tool } from "../engine/tools";
-import { ELEMENTS } from "../scene/elements";
+import { ELEMENTS, getElementDefinition } from "../scene/elements";
 import { FURNITURE } from "../scene/furniture";
-import { useStudio, useStudioState } from "./context";
+import { roomOf } from "../scene/roomOf";
+import { hasPlan } from "../scene/shell";
+import { useRoom, useStudio, useStudioState } from "./context";
 import { Section, Select } from "./controls";
 import { Icon } from "./icons";
 
@@ -51,10 +53,12 @@ const GROUPS = [...new Set(OFFERS.map((offer) => offer.group))];
 
 export function FurnishPanel() {
   const { base, tool, setTool } = useStudio();
+  const home = hasPlan(useStudioState().document.room);
   const [text, setText] = useState("");
   const [group, setGroup] = useState("");
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = OFFERS.filter((offer) => (!group || offer.group === group) && words.every((word) => `${offer.name} ${offer.group} ${offer.alsoCalled ?? ""}`.toLowerCase().includes(word)));
+  const offers = OFFERS.filter(({ id }) => home || !getElementDefinition(id)?.betweenRooms);
+  const found = offers.filter((offer) => (!group || offer.group === group) && words.every((word) => `${offer.name} ${offer.group} ${offer.alsoCalled ?? ""}`.toLowerCase().includes(word)));
   const placing = tool.kind === "element" ? (tool.element.modelId ?? tool.element.kind) : null;
   return (
     <div className="st-panel-body">
@@ -96,11 +100,15 @@ export function FurnishPanel() {
 function PiecesInRoom() {
   const { store } = useStudio();
   const { document, selection } = useStudioState();
-  const { elements } = document;
-  const sorted = useMemo(() => [...elements].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })), [elements]);
-  if (elements.length === 0) return null;
+  const { elements, room } = document;
+  const here = useRoom();
+  const sorted = useMemo(
+    () => elements.filter((element) => roomOf(room, element).id === here.id).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
+    [elements, room, here],
+  );
+  if (sorted.length === 0) return null;
   return (
-    <Section title={`In this room (${elements.length})`} open={false}>
+    <Section title={`In ${here.name || "this room"} (${sorted.length})`} open={false}>
       <ul className="st-inroom">
         {sorted.map((element) => (
           <li key={element.id}>

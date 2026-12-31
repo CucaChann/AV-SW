@@ -5,11 +5,14 @@ import { buildBvh, closestHit } from "../light/bvh";
 import type { PointLight } from "../light/lights";
 import { LightSolver } from "../light/solver";
 import { buildSurfaces } from "../light/surfaces";
+import { startFromPlan } from "../model/fromPlan";
 import { addElement } from "../model/operations";
 import { elementSize } from "../model/placement";
 import { TEMPLATES } from "../model/templates";
 import { omniTable } from "../photometry/distribution";
+import { HOUSES } from "../plan/testing/houses";
 import { buildScene } from "../scene/build";
+import { isIn, shellOf } from "../scene/shell";
 import { planePoints, readPlane, summarize } from "./workPlane";
 
 describe("light at table height", () => {
@@ -22,6 +25,17 @@ describe("light at table height", () => {
     expect(xs[0] + room.room.width / 2).toBeCloseTo(gap / 2, 4);
     expect(xs[xs.length - 1]).toBeCloseTo(-xs[0], 4);
     expect(points[1]).toBeCloseTo(room.view.workPlane, 5);
+  });
+
+  it("covers one room of a home, whatever its shape", () => {
+    const home = startFromPlan(HOUSES.bay, { name: "Bay", height: 2.7 });
+    for (const space of shellOf(home.room).spaces) {
+      const points = planePoints(home, space);
+      expect(points.length).toBeGreaterThan(9);
+      for (let i = 0; i < points.length; i += 3) expect(isIn(space, [points[i], points[i + 2]])).toBe(true);
+      // About one per quarter of a square metre.
+      expect(space.size / (points.length / 3)).toBeLessThan(0.3);
+    }
   });
 
   it("leaves out points inside furniture", () => {

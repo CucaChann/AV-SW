@@ -30,6 +30,7 @@ import { formatIlluminance, formatLength } from "../model/units";
 import { getElementDefinition } from "../scene/elements";
 import type { ElementSize } from "../scene/elements/builder";
 import { ceilingHeightAt, elementFrame, nearestWall, roomTop, wallFrame } from "../scene/frames";
+import { isIn, shellOf } from "../scene/shell";
 import type { LightSlot } from "../scene/types";
 import type { OverlayItem } from "./overlay";
 import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
@@ -515,9 +516,15 @@ export class StudioTools {
   private ceilingFromOutside(x: number, y: number): Vec3 | null {
     if (!this.engine.isOutside) return null;
     const { room } = this.store.document;
-    const point = planeHit(this.engine.ray(x, y), [0, room.height, 0], [0, -1, 0]);
-    if (!point || Math.abs(point[0]) > room.width / 2 || Math.abs(point[2]) > room.depth / 2) return null;
-    return [point[0], ceilingHeightAt(room, point[0], point[2]), point[2]];
+    const ray = this.engine.ray(x, y);
+    // Rooms of a home can have ceilings of different heights; the highest one under the pointer is the one in sight.
+    const under = shellOf(room).spaces.flatMap((space) => {
+      const point = planeHit(ray, [0, space.height, 0], [0, -1, 0]);
+      return point && isIn(space, [point[0], point[2]]) ? [point] : [];
+    });
+    if (under.length === 0) return null;
+    const [px, , pz] = under.reduce((a, b) => (b[1] > a[1] ? b : a));
+    return [px, ceilingHeightAt(room, px, pz), pz];
   }
 
   private elementAt({ element, mount }: Extract<Tool, { kind: "element" }>, x: number, y: number): { element: NewElement; guides: Guide[] } | null {

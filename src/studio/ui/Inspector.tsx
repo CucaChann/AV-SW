@@ -13,13 +13,14 @@ import { updateRoom } from "../model/roomChange";
 import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, Room, SurfaceId, Vec3, WallId } from "../model/types";
 import { formatAbout, formatIlluminance, formatLength, type UnitSystem } from "../model/units";
 import { wallsAround } from "../model/within";
+import { zonesByRoom, zoneTitle } from "../model/zones";
 import type { Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ParamSpec } from "../scene/elements/builder";
 import { getFinish } from "../scene/finishes";
 import { ceilingHeightAt, faceOf, roomTop, wallBehind, wallLength } from "../scene/frames";
 import { getFurniture } from "../scene/furniture";
-import { finishOf, kindOfSurface, openSpace, painted, shellOf, surfacesOf, type Face } from "../scene/shell";
+import { finishOf, kindOfSurface, leadsTo, openSpace, painted, shellOf, surfacesOf, type Face } from "../scene/shell";
 import { surfaceName } from "../scene/surfaceNames";
 import { useGeometry, useStudio, useStudioState } from "./context";
 import { Button, CommitInput, Field, IconButton, LengthInput, NumberInput, Section, Segmented, Select, Slider, Toggle } from "./controls";
@@ -119,14 +120,25 @@ function ProductSection({ item }: { item: Fixture | LinearRun }) {
 
 function ZoneField({ value, onChange }: { value: string; onChange(zoneId: string): void }) {
   const { document } = useStudioState();
+  const groups = zonesByRoom(document).map(({ id, name, zones }) => {
+    const options = zones.map((zone) => (
+      <option key={zone.id} value={zone.id}>
+        {/* Closed, the list shows nothing but this. */}
+        {zoneTitle(document.room, zone)}
+      </option>
+    ));
+    return name ? (
+      <optgroup key={id} label={name}>
+        {options}
+      </optgroup>
+    ) : (
+      options
+    );
+  });
   return (
     <Field label="Zone">
       <Select value={value} onChange={onChange}>
-        {document.zones.map((zone) => (
-          <option key={zone.id} value={zone.id}>
-            {zone.name}
-          </option>
-        ))}
+        {groups}
       </Select>
     </Field>
   );
@@ -367,8 +379,10 @@ function ElementInspector({ element }: { element: Element }) {
   // Positions are shown from a wall or a corner, and kept from the middle.
   const middle = element.wall ? wallLength(room, element.wall) / 2 : 0;
   const [fromWest, fromNorth] = [element.x - range.around.west.distance, element.z - range.around.north.distance];
-  const lengths = definition?.params.filter((spec) => spec.kind !== "toggle") ?? [];
-  const toggles = definition?.params.filter((spec) => spec.kind === "toggle") ?? [];
+  const between = leadsTo(room, element) !== null;
+  const params = definition?.params.filter(({ betweenRooms }) => betweenRooms === undefined || betweenRooms === between) ?? [];
+  const lengths = params.filter((spec) => spec.kind !== "toggle");
+  const toggles = params.filter((spec) => spec.kind === "toggle");
   const free = slots.filter((slot) => slot.ownerId === element.id && !runs.some((run) => run.slotId === slot.id));
   const raises = definition ? definition.hangs : model?.mount !== "floor";
   /** Whether its height is given to its middle, which then stays where it is when the size changes. */

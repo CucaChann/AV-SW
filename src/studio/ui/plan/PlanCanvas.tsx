@@ -1,6 +1,6 @@
 /** A plan as it is drawn on the screen: rooms, walls, doors and windows over the faded drawing. */
 import { memo, useMemo, type CSSProperties, type ReactNode } from "react";
-import { formatAbout, METERS_PER_FOOT, type UnitSystem } from "../../model/units";
+import { formatAbout, formatArea, type UnitSystem } from "../../model/units";
 import { boundsOf } from "../../plan/geometry";
 import { wallBars } from "../../plan/outline";
 import { pointsOf, type PlacedRoom } from "../../plan/rooms";
@@ -32,7 +32,7 @@ const roomPath = ({ area }: PlacedRoom) => [area.sides, ...area.holes].map((side
 /** Clear size between the walls; the area alone where a room isn't close to a rectangle. */
 export function roomSize({ area }: PlacedRoom, units: UnitSystem): { sides: string | null; area: string } {
   const { left, right, top, bottom } = boundsOf(pointsOf(area.sides));
-  const floor = units === "imperial" ? `${Math.round(area.size / METERS_PER_FOOT ** 2).toLocaleString("en-US")} sq ft` : `${area.size.toFixed(1)} m²`;
+  const floor = formatArea(area.size, units);
   const plain = area.size / ((right - left) * (bottom - top)) > 0.93;
   return { sides: plain ? `${formatAbout(right - left, units)} × ${formatAbout(bottom - top, units)}` : null, area: floor };
 }

@@ -1,10 +1,13 @@
-/** Size, ceiling and finishes of the room itself. */
+/** Size, ceiling and finishes of the room itself, or of each room of a home. */
 import { WALL_LABELS } from "../model/operations";
-import { updateRoom } from "../model/roomChange";
+import { updateEveryRoom, updatePlanRoom, updateRoom } from "../model/roomChange";
 import { WALLS, type CeilingSpec, type Room, type SurfaceId } from "../model/types";
-import { inches } from "../model/units";
-import { useStudio, useStudioState } from "./context";
-import { Field, LengthInput, Section, Segmented, Toggle } from "./controls";
+import { formatArea, inches, type UnitSystem } from "../model/units";
+import { boundsOf } from "../plan/geometry";
+import { finishOf, hasPlan, painted, shellOf, surfacesOf } from "../scene/shell";
+import { surfacePart } from "../scene/surfaceNames";
+import { useRoom, useStudio, useStudioState } from "./context";
+import { Button, CommitInput, Field, LengthInput, Section, Segmented, Select, Toggle } from "./controls";
 import { FinishPicker } from "./FinishPicker";
 
 const CEILINGS: Record<CeilingSpec["type"], CeilingSpec> = {
@@ -28,7 +31,120 @@ const CEILING_FIELDS: Record<CeilingSpec["type"], CeilingField[]> = {
   ],
 };
 
+/** Which ceiling, and its measures. `narrow` is the shorter side of the room. */
+function CeilingFields({ ceiling, narrow, units, onChange }: { ceiling: CeilingSpec; narrow: number; units: UnitSystem; onChange(ceiling: CeilingSpec): void }) {
+  return (
+    <>
+      <Segmented
+        wide
+        label="Ceiling type"
+        value={ceiling.type}
+        options={[
+          { value: "flat", label: "Flat" },
+          { value: "tray", label: "Cove" },
+          { value: "floating", label: "Floating" },
+        ]}
+        onChange={(type) => type !== ceiling.type && onChange(CEILINGS[type])}
+      />
+      {CEILING_FIELDS[ceiling.type].length > 0 ? (
+        <div className="st-row">
+          {CEILING_FIELDS[ceiling.type].map(({ key, label, min, max }) => (
+            <Field key={key} label={label}>
+              <LengthInput
+                value={(ceiling as unknown as Record<string, number>)[key]}
+                units={units}
+                min={min}
+                // The two borders can't meet in the middle.
+                max={key === "border" ? Math.max(min, Math.min(max, narrow / 2 - 0.4)) : max}
+                onCommit={(value) => onChange({ ...ceiling, [key]: value } as CeilingSpec)}
+              />
+            </Field>
+          ))}
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 export function RoomPanel() {
+  const { room } = useStudioState().document;
+  return hasPlan(room) ? <HomePanel /> : <OneRoomPanel />;
+}
+
+/** The room of a home the camera is in or that was picked, then what all rooms share. */
+function HomePanel() {
+  const { store, openDialog, workOn } = useStudio();
+  const { document } = useStudioState();
+  const here = useRoom();
+  const { room, view } = document;
+  const { units } = view;
+  const { spaces } = shellOf(room);
+  const own = room.plan?.rooms.find(({ id }) => id === here.id);
+  const paint = (surfaces: SurfaceId[], finish: string) => store.change((doc) => updateRoom(doc, { finishes: painted(doc.room, surfaces, finish) }));
+  const change = (patch: Parameters<typeof updatePlanRoom>[2]) => store.change((doc) => updatePlanRoom(doc, here.id, patch));
+  const all = (patch: Parameters<typeof updateEveryRoom>[1]) => store.change((doc) => updateEveryRoom(doc, patch));
+  const walls = here.faces.map(({ id }) => id);
+  const mixed = (surfaces: SurfaceId[]) => new Set(surfaces.map((id) => finishOf(room, id))).size > 1;
+  const { left, right, top, bottom } = boundsOf(here.outline);
+  const wanted = own?.ceiling ?? room.ceiling;
+  /** One picker for a kind of surface in all rooms. */
+  const everywhere = (kind: "floor" | "wall" | "ceiling", label: string) => {
+    const surfaces = surfacesOf(room, kind);
+    return surfaces.length > 0 ? (
+      <FinishPicker label={mixed(surfaces) ? `${label}, now mixed` : label} value={finishOf(room, surfaces[0])} uses={[kind]} onChange={(finish) => paint(surfaces, finish)} />
+    ) : null;
+  };
+  return (
+    <div className="st-panel-body">
+      <Button wide icon="plan" onClick={() => openDialog("plan")}>
+        Change walls, doors and windows
+      </Button>
+      <Field label="Room" hint={`${formatArea(here.size, units)} of floor`}>
+        <Select value={here.id} onChange={workOn}>
+          {spaces.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Section key={here.id} title={here.name}>
+        <div className="st-row">
+          <Field label="Name">
+            <CommitInput value={own?.name ?? here.name} onCommit={(name) => (name.trim() ? change({ name: name.trim() }) : false)} />
+          </Field>
+          <Field label="Height">
+            <LengthInput value={here.height} units={units} min={2} max={7} onCommit={(height) => change({ height })} />
+          </Field>
+        </div>
+        <CeilingFields ceiling={wanted} narrow={Math.min(right - left, bottom - top)} units={units} onChange={(ceiling) => change({ ceiling })} />
+        {wanted.type !== here.ceiling.type ? <p className="st-note">This room is too narrow or has too many corners for that ceiling, so it stays flat.</p> : null}
+        <FinishPicker label="Ceiling" value={finishOf(room, `ceiling/${here.id}`)} uses={["ceiling"]} onChange={(finish) => paint([`ceiling/${here.id}`], finish)} />
+        <FinishPicker label="Floor" value={finishOf(room, `floor/${here.id}`)} uses={["floor"]} onChange={(finish) => paint([`floor/${here.id}`], finish)} />
+        {walls.length > 0 ? (
+          <FinishPicker label={mixed(walls) ? "All walls, now mixed" : "All walls"} value={finishOf(room, walls[0])} uses={["wall"]} onChange={(finish) => paint(walls, finish)} />
+        ) : null}
+        <Section title="One wall at a time" open={false}>
+          {walls.map((id) => (
+            <FinishPicker key={id} label={surfacePart(room, id)} value={finishOf(room, id)} uses={["wall"]} onChange={(finish) => paint([id], finish)} />
+          ))}
+        </Section>
+      </Section>
+      <Section title="Every room" open={false}>
+        <Field label="Height">
+          <LengthInput value={room.height} units={units} min={2} max={7} onCommit={(height) => all({ height })} />
+        </Field>
+        <CeilingFields ceiling={room.ceiling} narrow={Infinity} units={units} onChange={(ceiling) => all({ ceiling })} />
+        {everywhere("ceiling", "All ceilings")}
+        {everywhere("floor", "All floors")}
+        {everywhere("wall", "All walls")}
+        <Toggle checked={room.baseboard} onChange={(baseboard) => store.change((doc) => updateRoom(doc, { baseboard }))} label="Baseboards" />
+      </Section>
+    </div>
+  );
+}
+
+function OneRoomPanel() {
   const { store } = useStudio();
   const { document } = useStudioState();
   const { room, view } = document;
@@ -53,33 +169,7 @@ export function RoomPanel() {
         </div>
       </Section>
       <Section title="Ceiling">
-        <Segmented
-          wide
-          label="Ceiling type"
-          value={ceiling.type}
-          options={[
-            { value: "flat", label: "Flat" },
-            { value: "tray", label: "Cove" },
-            { value: "floating", label: "Floating" },
-          ]}
-          onChange={(type) => type !== ceiling.type && change({ ceiling: CEILINGS[type] })}
-        />
-        {CEILING_FIELDS[ceiling.type].length > 0 ? (
-          <div className="st-row">
-            {CEILING_FIELDS[ceiling.type].map(({ key, label, min, max }) => (
-              <Field key={key} label={label}>
-                <LengthInput
-                  value={(ceiling as unknown as Record<string, number>)[key]}
-                  units={units}
-                  min={min}
-                  // The two borders can't meet in the middle.
-                  max={key === "border" ? Math.min(max, Math.min(room.width, room.depth) / 2 - 0.4) : max}
-                  onCommit={(value) => change({ ceiling: { ...ceiling, [key]: value } as CeilingSpec })}
-                />
-              </Field>
-            ))}
-          </div>
-        ) : null}
+        <CeilingFields ceiling={ceiling} narrow={Math.min(room.width, room.depth)} units={units} onChange={(next) => change({ ceiling: next })} />
         <FinishPicker label="Ceiling" value={room.finishes.ceiling} uses={["ceiling"]} onChange={(finish) => paint(["ceiling"], finish)} />
       </Section>
       <Section title="Walls and floor">

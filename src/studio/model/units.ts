@@ -55,6 +55,11 @@ export function formatAbout(meters: number, units: UnitSystem, limit = false) {
   return formatLength((limit ? Math.floor(steps + 1e-6) : Math.round(steps)) * step, units);
 }
 
+/** Floor area, for telling. */
+export function formatArea(squareMeters: number, units: UnitSystem) {
+  return units === "imperial" ? `${grouped(squareMeters / METERS_PER_FOOT ** 2, 0)} sq ft` : `${grouped(squareMeters, 1)} m²`;
+}
+
 export function formatIlluminance(lux: number, units: UnitSystem) {
   const value = units === "imperial" ? lux / LUX_PER_FOOTCANDLE : lux;
   return `${grouped(value, value >= 100 ? 0 : value >= 10 ? 1 : 2)} ${units === "imperial" ? "fc" : "lx"}`;

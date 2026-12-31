@@ -3,7 +3,7 @@
  * document holds one box-shaped room or a whole floor plan; everything that
  * needs to know where walls are asks here and doesn't have to tell the two apart.
  */
-import { WALLS, type CeilingSpec, type Room, type SurfaceId } from "../model/types";
+import { WALLS, type CeilingSpec, type Element, type Room, type SurfaceId } from "../model/types";
 import { along, boundsOf, cross2, depthInside, distance, dot2, insetOutline, inward, isInside, minus, toward, type Bounds } from "../plan/geometry";
 import type { Bar, Side } from "../plan/outline";
 import { placeRooms, pointsOf } from "../plan/rooms";
@@ -236,6 +236,15 @@ export function beyond(room: Room, face: Face, u0: number, u1: number): Beyond |
   return walls.length > 0 ? { depth, walls } : null;
 }
 
+/** The room an opening leads into; null outdoors, and for all else. */
+export function leadsTo(room: Room, { wall, along: at, params }: Pick<Element, "wall" | "along" | "params">): Space | null {
+  const face = wall ? shellOf(room).faces.get(wall) : undefined;
+  if (!face) return null;
+  const half = (params.width || 0.9) / 2;
+  const next = beyond(room, face, at - half, at + half)?.walls[0].face.spaceId;
+  return shellOf(room).spaces.find(({ id }) => id === next) ?? null;
+}
+
 export type SurfaceKind = "floor" | "ceiling" | "wall";
 
 /** What a surface is, by its name. */
@@ -263,17 +272,22 @@ export function surfacesOf(room: Room, kind: SurfaceKind): SurfaceId[] {
 }
 
 /**
- * The finishes of a home after painting some of its surfaces. With all of a kind
- * painted, what is built later gets the same finish.
+ * The finishes of a home after painting some of its surfaces. With all walls of a
+ * room, or all of a kind, painted, what is built there later gets the same finish.
  */
 export function painted(room: Room, surfaces: readonly SurfaceId[], finish: string): Room["finishes"] {
   const next: Room["finishes"] = { ...room.finishes, ...Object.fromEntries(surfaces.map((surface) => [surface, finish])) };
   if (!room.plan) return next;
+  for (const { id: own, faces } of shellOf(room).spaces) {
+    if (faces.length === 0 || !faces.every(({ id }) => surfaces.includes(id))) continue;
+    for (const id of Object.keys(next)) if (id.startsWith(`${own}/`)) delete next[id];
+    next[`walls/${own}`] = finish;
+  }
   for (const kind of ["floor", "ceiling", "wall"] as const) {
     const all = surfacesOf(room, kind);
     if (all.length === 0 || !all.every((id) => surfaces.includes(id))) continue;
     // One value for the whole floor says the same as one for each surface.
-    for (const id of Object.keys(next)) if (id.includes("/") && kindOfSurface(id) === kind) delete next[id];
+    for (const id of Object.keys(next)) if ((id.includes("/") || id === "walls") && kindOfSurface(id) === kind) delete next[id];
     if (kind === "wall") for (const wall of WALLS) next[wall] = finish;
     else next[kind] = finish;
   }
