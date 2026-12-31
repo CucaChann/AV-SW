@@ -89,9 +89,8 @@ function framed(builder: MeshBuilder, { x0, x1, y0, y1 }: Front, z: number) {
   for (const x of [x0, x1 - wide]) builder.box([x, y0, z], [x + wide, y1, face], { ...piece, grain: "y", skip: ["-z"] });
   // A hair behind the stiles, so the joint shows and the two never share a plane.
   for (const y of [y0, y1 - wide]) builder.box([x0 + wide, y, z], [x1 - wide, y + wide, face - 0.0002], { ...piece, grain: "x", skip: ["-z", "-x", "+x"] });
-  // Let into the frame all around.
-  const edge = wide - 0.001;
-  builder.quad([x0 + edge, y0 + edge, face - 0.007], [x1 - x0 - edge * 2, 0, 0], [0, y1 - y0 - edge * 2, 0], { step: 0.07, uv: [x0, y0] });
+  // Just up to the frame: corners inside the wood would get no light, and darken the panel around them.
+  builder.quad([x0 + wide, y0 + wide, face - 0.007], [x1 - x0 - wide * 2, 0, 0], [0, y1 - y0 - wide * 2, 0], { step: 0.07, uv: [x0, y0] });
 }
 
 /** Half-round ribs side by side on a board. */
