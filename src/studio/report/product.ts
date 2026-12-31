@@ -38,6 +38,8 @@ export type OrderingFacts = {
   code: CodeStatus;
   /** Without the warnings, which are in the notes of the light itself. */
   remarks: string[];
+  /** What to buy with a fixture that doesn't run from the line; null when the library names nothing. */
+  supply: string | null;
   /** Location ratings of the product line, to choose from. */
   ratings: string[];
 };
@@ -154,6 +156,7 @@ export function productFacts(input: {
     option.measured && !file ? option.measuredCitation : undefined,
     otherColor && !measured ? option.outputByCct?.citation : undefined,
     ...told.map(({ citation }) => citation),
+    option.supply?.citation,
     rated?.citation,
   ];
 
@@ -194,6 +197,7 @@ export function productFacts(input: {
     ordering: {
       code: codeStatus({ option, missing, placeholder }, family.options),
       remarks: told.filter(({ warning }) => !warning).map(({ text }) => text),
+      supply: option.supply?.text ?? null,
       ratings: rated?.ratings ?? [],
     },
     warnings,

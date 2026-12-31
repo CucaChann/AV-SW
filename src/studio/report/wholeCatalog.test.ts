@@ -3,7 +3,7 @@ import { studioCatalog } from "../catalog";
 import { isLinear, type LightOption } from "../catalog/types";
 import { defaultChoice } from "../model/operations";
 import type { ControlType } from "../model/types";
-import { findingsTable, fixtureScheduleTable, linearScheduleTable, studioReport, toCsv } from "./index";
+import { driverPlanTable, findingsTable, fixtureScheduleTable, linearScheduleTable, studioReport, toCsv } from "./index";
 import { sceneOf, TestRoom } from "./testRoom";
 
 /**
@@ -32,7 +32,7 @@ function everyVersion() {
     ...report.fixtures.rows.map((row) => ({ ...row, ids: row.fixtureIds, version: row.option, code: row.orderCode })),
     ...report.linear.rows.map((row) => ({ ...row, ids: row.runIds, version: row.description, code: row.partNumber })),
   ];
-  const lights = rows.flatMap((row) => row.ids.flatMap((id) => ({ row, option: versions.get(id) as LightOption })));
+  const lights = rows.flatMap((row) => row.ids.map((id) => ({ id, row, option: versions.get(id) as LightOption })));
   return { report, lights, count: versions.size };
 }
 
@@ -64,8 +64,17 @@ describe("a schedule with every version in the product library", () => {
     }
   });
 
+  it("has the power supply to buy for every fixture sold without it", () => {
+    const listed = report.drivers.groups.flatMap(({ fixtureIds, needs }) => fixtureIds.map((id) => ({ id, needs })));
+    const sold = lights.flatMap(({ id, option: { supply } }) => (supply ? [{ id, needs: supply.text }] : []));
+    expect(sold.length).toBeGreaterThan(0);
+    expect(listed).toHaveLength(sold.length);
+    expect(listed).toEqual(expect.arrayContaining(sold));
+  });
+
   it("prints without leftovers", () => {
-    for (const table of [fixtureScheduleTable(report.fixtures), linearScheduleTable(report.linear), findingsTable(report.checks)]) {
+    const { fixtures, linear, drivers, checks } = report;
+    for (const table of [fixtureScheduleTable(fixtures), linearScheduleTable(linear), driverPlanTable(drivers), findingsTable(checks)]) {
       expect(toCsv(table)).not.toMatch(/undefined|null|NaN|Infinity|\[object|\.\./);
     }
   });

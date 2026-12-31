@@ -1,7 +1,8 @@
 /**
- * Which power supply feeds which run of linear light.
+ * Which power supply feeds which run of linear light, and which fixtures are
+ * sold without the supply they need.
  *
- * Runs on different zones never share a supply. Whether a set of runs fits a
+ * Lights on different zones never share a supply. Whether a set of runs fits a
  * supply is decided by the library's capacity rules, never here; without a rule
  * for the product the plan says how many watts there are and who to ask.
  */
@@ -13,12 +14,12 @@ import {
 import { evaluateVoltageDropGuidance } from "../../library/rules/voltageDropGuidance";
 import type { Compatibility, Family, Library, PowerSupplyOutputGroupingRule, VoltageDropGuidanceRule } from "../../library/schema";
 import type { DIMMING_METHODS } from "../../library/specs";
-import type { Catalog, Citation, ColorMode } from "../catalog/types";
+import type { Catalog, Citation, CitedText, ColorMode } from "../catalog/types";
 import type { ControlType, StudioDocument, Zone } from "../model/types";
 import type { UnitSystem } from "../model/units";
 import type { SceneGeometry } from "../scene/types";
 import { controlText, groupBy, lightList, unique, zoneLabel } from "./format";
-import { reportInput, type ReportInput, type ReportOptions, type RunFacts } from "./input";
+import { reportInput, type FixtureFacts, type ReportInput, type ReportOptions, type RunFacts } from "./input";
 import { citationOf, libraryFamily, pairingsOf, rulesFor, uniqueCitations } from "./library";
 import { fullName, productName } from "./product";
 
@@ -66,19 +67,24 @@ export type DriverStatus =
   /** Draws no power, like the stand-in for a gas fire. */
   | "no-load";
 
-/** The linear light of one product family on one zone. */
+/** The lights of one zone that can share a supply: linear light of one product family, or fixtures sold without the same one. */
 export type DriverGroup = {
   zone: Zone | null;
   zoneName: string;
   product: string;
   /** Who to ask about it. */
   maker: string;
+  /** What to buy for the fixtures, in the library's words; empty for linear light. */
+  needs: string;
+  /** Linear light or fixtures, never both. */
   runIds: string[];
+  fixtureIds: string[];
   tags: string[];
-  ledIn: number;
-  /** Without the runs in `unknown`. */
+  /** null for fixtures. */
+  ledIn: number | null;
+  /** Without the lights in `unknown`. */
   watts: number;
-  /** Marks of runs whose watts aren't known. */
+  /** Marks of lights whose watts aren't known. */
   unknown: string[];
   status: DriverStatus;
   supplies: DriverSupply[];
@@ -366,7 +372,9 @@ function planGroup(input: ReportInput, runs: RunFacts[], nextMark: () => string)
     zoneName: zoneLabel(zone),
     product: fullName(product),
     maker: product.maker,
+    needs: "",
     runIds: runs.map((facts) => facts.run.id),
+    fixtureIds: [],
     tags: runs.map((facts) => facts.run.tag),
     ledIn: total(runs.map((facts) => facts.ledIn)),
     watts,
@@ -395,25 +403,69 @@ function planGroup(input: ReportInput, runs: RunFacts[], nextMark: () => string)
   };
 }
 
+type Unpowered = FixtureFacts & { supply: CitedText };
+
+/** The library says what such fixtures need, but not how many one supply carries, so a person sizes it. */
+function askGroup(fixtures: Unpowered[], reservePct: number): DriverGroup {
+  const { zone, product, supply } = fixtures[0];
+  const unknown = fixtures.filter((facts) => facts.product.watts === null).map((facts) => facts.fixture.tag);
+  const basis = {
+    citations: uniqueCitations(fixtures.map((facts) => facts.supply.citation)),
+    unverified: fixtures.some((facts) => facts.product.unverified),
+  };
+  return {
+    zone,
+    zoneName: zoneLabel(zone),
+    product: unique(fixtures.map((facts) => fullName(facts.product))).join(", "),
+    maker: product.maker,
+    needs: supply.text,
+    runIds: [],
+    fixtureIds: fixtures.map((facts) => facts.fixture.id),
+    tags: fixtures.map((facts) => facts.fixture.tag),
+    ledIn: null,
+    watts: total(fixtures.map((facts) => facts.product.watts ?? 0)),
+    unknown,
+    status: unknown.length > 0 ? "watts-missing" : "choose",
+    supplies: [],
+    voltageDrop: null,
+    notes: [
+      ...(unknown.length > 0 ? [`No watts are listed for ${lightList(unknown)}, so the supply can't be sized`] : []),
+      ...(zone ? [] : ["Not on a zone, so the control type isn't known"]),
+      `Ask ${product.maker} which model ${zone ? `works with ${controlText(zone.control)}` : "fits"} and how many are needed`,
+      ...(reservePct > 0 ? [`Keep ${reservePct}% of its capacity free, as set for this project`] : []),
+    ],
+    basis,
+    citations: basis.citations,
+    unverified: basis.unverified,
+  };
+}
+
 export function planDrivers(input: ReportInput): DriverPlan {
   const { zones, view } = input.document;
   const order = new Map(zones.map((zone, index) => [zone.id, index]));
-  // Outputs and whites of one family can share a supply; another product may need another supply.
-  const groups = groupBy(input.runs, ({ zone, run }) => JSON.stringify([zone?.id ?? null, run.product.familyId]));
-  const place = (runs: RunFacts[]) => (runs[0].zone ? order.get(runs[0].zone.id) ?? zones.length : zones.length);
+  const place = ({ zone }: { zone: Zone | null }) => (zone ? order.get(zone.id) ?? zones.length : zones.length);
   let count = 0;
   const nextMark = () => {
     count += 1;
     return `PS${count}`;
   };
+  // Outputs and whites of one family can share a supply; another product may need another supply.
+  const linear = groupBy(input.runs, ({ zone, run }) => JSON.stringify([zone?.id ?? null, run.product.familyId]))
+    .sort(([a], [b]) => place(a) - place(b))
+    .map((runs) => planGroup(input, runs, nextMark));
+  // Heads of several kinds can hang on one track, so fixtures go by what has to be bought.
+  const unpowered = input.fixtures.flatMap((facts) => (facts.product.option.supply ? [{ ...facts, supply: facts.product.option.supply }] : []));
+  const asks = groupBy(unpowered, ({ zone, product, supply }) => JSON.stringify([zone?.id ?? null, product.maker, supply.text])).map((fixtures) =>
+    askGroup(fixtures, input.driverReservePct),
+  );
   return {
-    groups: groups.sort((a, b) => place(a) - place(b)).map((runs) => planGroup(input, runs, nextMark)),
+    groups: [...linear, ...asks].sort((a, b) => place(a) - place(b)),
     reservePct: input.driverReservePct,
     units: view.units,
   };
 }
 
-/** Power supplies for the linear light, zone by zone. */
+/** Power supplies to buy, zone by zone. */
 export function driverPlan(document: StudioDocument, scene: SceneGeometry, catalog: Catalog, options?: ReportOptions): DriverPlan {
   return planDrivers(reportInput(document, scene, catalog, options));
 }

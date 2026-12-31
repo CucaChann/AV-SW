@@ -444,15 +444,16 @@ describe("power supply table", () => {
     expect(row(drivers, 1)).not.toHaveProperty("notes");
     const feeds = [row(drivers, 0).runs, row(drivers, 1).runs].join(", ");
     for (const part of ["L1", "L2", "L3 piece 1", "L3 piece 2"]) expect(feeds).toContain(part);
-    expect(drivers.footnotes.slice(0, 5)).toEqual([
+    expect(drivers.footnotes.slice(0, 6)).toEqual([
       "Loads are the watts listed for the light. A separate power supply uses some more.",
+      "A fixture is only on this list when the product library says that it needs a separate power supply. Check the data sheets of the others.",
       "No spare capacity is set for this project, so a power supply can be loaded up to its full size.",
       "The max voltage drop is a design target (3% of 24 V). Choose the cable so that no more than that is lost on the way to the light.",
       // 24 V x 0.917 = 22.008 V.
       "Current is at full output. On dimmed zones it is worked out at 22 V, as in the voltage drop guidance.",
       "Product data: nobody has compared these numbers with the manufacturer's documents yet.",
     ]);
-    const documents = drivers.footnotes.slice(5).map((note) => note.split(", ")[0]);
+    const documents = drivers.footnotes.slice(6).map((note) => note.split(", ")[0]);
     expect(documents.length).toBeGreaterThan(1);
     expect(new Set(documents).size).toBe(documents.length);
     expect(drivers.footnotes.some((note) => note.includes("Page 1 > Secondary Voltage; Page 2 > PH/010 Dimming, https://"))).toBe(true);
@@ -466,6 +467,35 @@ describe("power supply table", () => {
     const waiting = new TestRoom();
     waiting.run(waiting.zone("Cove"), choose("generic-linear"), 48);
     expect(spare(waiting.document)).toEqual([]);
+  });
+
+  it("lists the supply that a fixture is sold without as something to buy", () => {
+    const supply = { text: "48 V DC power supply for the track", voltageV: 48, citation: { title: "Test sheet", url: "https://example.com/sheet.pdf", locator: "p.8" } };
+    const own = createCatalog([{ ...TEST_SPOT, options: TEST_SPOT.options.map((option) => ({ ...option, supply })) }]);
+    const room = new TestRoom();
+    const zone = room.zone("Art", "0-10v");
+    for (let x = 0; x < 6; x += 1) room.fixture(zone, choose("test-spot"), x / 2, 0);
+    const { drivers, fixtures } = tables(room.document, own);
+    expect(row(drivers, 0)).toEqual({
+      mark: "To choose",
+      model: "48 V DC power supply for the track",
+      zone: "Art",
+      control: "0-10V",
+      product: "Test brand Test spot",
+      runs: "D1 to D6",
+      watts: "74.4",
+      notes: "Ask Test brand which model works with 0-10V and how many are needed.",
+    });
+    expect(labels(drivers).slice(7, 9)).toEqual(["Product", "Lights"]);
+    expect(drivers.footnotes).toEqual([
+      "Loads are the watts listed for the light. A separate power supply uses some more.",
+      "A fixture is only on this list when the product library says that it needs a separate power supply. Check the data sheets of the others.",
+      "Source: Test sheet, p.8, https://example.com/sheet.pdf",
+    ]);
+    expect(toCsv(drivers)).toContain("To choose,48 V DC power supply for the track,,,,Art,0-10V,Test brand Test spot,D1 to D6,,74.4,,,Ask Test brand");
+    // Whoever orders from the fixture schedule alone reads it there as well.
+    expect(fixtures.footnotes).toContain("A: order the power supply too (48 V DC power supply for the track).");
+    expect(fixtures.footnotes).toContain("Source for A: Test sheet, p.1; p.8, https://example.com/sheet.pdf");
   });
 
   it("has one row for a group that still needs a supply", () => {
@@ -574,6 +604,19 @@ describe("checks table", () => {
       "Product data: nobody has compared these numbers with the manufacturer's documents yet.",
       "Source: Q-CAP KURV, Technical Information > Length, https://www.qtl.lighting/products/kurv/",
     ]);
+  });
+});
+
+describe("tables without rows", () => {
+  it("say why, because an empty list of power supplies can look like nobody checked", () => {
+    const room = new TestRoom();
+    room.fixture(room.zone("Hall"), choose("generic-downlight"), 0, 0);
+    const { fixtures, linear, drivers } = tables(room.document);
+    expect(fixtures.rows).toHaveLength(1);
+    expect(linear.empty).toBe("There is no linear light in this room yet.");
+    expect(drivers.empty).toBe(
+      "As far as the product library knows, no light here needs a separate power supply. Check the data sheets for fixtures sold without a driver.",
+    );
   });
 });
 

@@ -146,7 +146,7 @@ function Findings({ findings, onShow }: { findings: Finding[]; onShow(finding: F
 const cellWidth = (text: string) => (text.length > 90 ? " is-notes" : text.length > 32 ? " is-long" : "");
 
 function Table({ table }: { table: ReportTable }) {
-  if (table.rows.length === 0) return <p className="st-empty">Nothing to list yet. Place some lights first.</p>;
+  if (table.rows.length === 0) return <p className="st-empty">{table.empty}</p>;
   // Columns nothing fills only push the others off the screen. The CSV has them all.
   const shown = table.columns.map((column, index) => ({ ...column, index })).filter(({ index }) => table.rows.some((row) => row[index] !== ""));
   const line = (cells: string[]) =>

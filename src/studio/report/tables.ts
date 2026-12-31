@@ -36,6 +36,8 @@ export type ReportTable = {
   columns: TableColumn[];
   /** Text ready to show, one entry per column; empty where nothing is known. */
   rows: string[][];
+  /** What to say instead of a table without rows. */
+  empty: string;
   /** Closing row with sums; null for tables that don't add up. */
   total: string[] | null;
   /** Where the numbers come from and what they leave out. */
@@ -77,9 +79,10 @@ function buildTable<Row>(input: {
   rows: Row[];
   /** By column key; the first column says "Total". */
   sums?: Record<string, number>;
+  empty: string;
   footnotes: string[];
 }): ReportTable {
-  const { title, columns, rows, sums, footnotes } = input;
+  const { title, columns, rows, sums, empty, footnotes } = input;
   const cells = rows.map((row) => columns.map((column) => column.read(row)));
   const total = sums && rows.length > 0 ? columns.map(({ key }, index) => (index === 0 ? "Total" : sums[key] ?? null)) : null;
   const shown = (row: CsvCell[]) => row.map((cell, index) => (typeof cell === "number" ? columns[index].show(cell) : cell ?? ""));
@@ -88,6 +91,7 @@ function buildTable<Row>(input: {
     title,
     columns: columns.map(({ key, label, align }) => ({ key, label, align })),
     rows: cells.map(shown),
+    empty,
     total: total && shown(total),
     footnotes: rows.length > 0 ? footnotes : [],
     csv: [columns.map(({ label }) => label), ...cells.map(stored), ...(total ? [stored(total)] : [])],
@@ -154,6 +158,7 @@ function orderingCaveats<Row extends Pick<FixtureScheduleRow, "ordering">>(rows:
     ...about(["package"], `the package only names the output. Get the full ${code} from the maker`),
     ...about(["shared"], `other versions have the same ${code}, so it doesn't say which one to send. Write the version on the order as well`),
     ...about(["listed", "shared"], check),
+    ...remarkCaveats(rows, first, ({ ordering: { supply } }) => (supply === null ? [] : [`order the power supply too (${supply})`])),
     ...remarkCaveats(rows, first, ({ ordering }) => ordering.remarks),
     ...ratingCaveat(rows, names),
   ];
@@ -234,6 +239,7 @@ export function fixtureScheduleTable({ rows, quantity, totalWatts }: FixtureSche
     ],
     rows,
     sums: { quantity, totalWatts },
+    empty: "There are no fixtures in this room yet.",
     footnotes: [
       ...placeholderCaveats(rows, marks),
       ...caveat(rows, marks, (row) => row.watts === null, "no watts are listed, so the total leaves them out"),
@@ -273,6 +279,7 @@ export function linearScheduleTable({ rows, units }: LinearSchedule): ReportTabl
       text("notes", "Notes", (row) => sentences(row.notes)),
     ],
     rows,
+    empty: "There is no linear light in this room yet.",
     footnotes: [
       "Ft is the length of the LED, not of the channel. Every cut is rounded up to the next whole foot.",
       ...caveat(rows, itemsFirst, (row) => row.actualIn === null, LENGTH_OPEN),
@@ -316,14 +323,14 @@ export function driverPlanTable({ groups, reservePct, units }: DriverPlan): Repo
     title: "Power supplies",
     columns: [
       text("mark", "Power supply", ({ group, supply }) => supply?.mark ?? (group.status === "no-load" ? "None needed" : "To choose")),
-      text("model", "Model", ({ supply }) => (supply ? `${supply.brand} ${supply.model}` : "")),
+      text("model", "Model", ({ group, supply }) => (supply ? `${supply.brand} ${supply.model}` : group.needs)),
       number("capacity", "Size (W)", ({ supply }) => supply && supply.capacityW),
       number("output", "Output", ({ output }) => output && output.number),
       number("limit", "Most per output (W)", ({ supply }) => supply && supply.maxPerOutputW),
       text("zone", "Zone", ({ group }) => group.zoneName),
       text("control", "Control", ({ group }) => zoneControl(group.zone)),
-      text("product", "Linear light", ({ group }) => group.product),
-      text("runs", "Runs", ({ group, output }) => (output ? loadText(output.loads) : lightList(group.tags))),
+      text("product", "Product", ({ group }) => group.product),
+      text("runs", "Lights", ({ group, output }) => (output ? loadText(output.loads) : lightList(group.tags))),
       length("led", "LED length", ({ group, output }) =>
         output ? output.loads.reduce((sum, load) => sum + load.ledIn, 0) : group.ledIn,
       ),
@@ -333,8 +340,11 @@ export function driverPlanTable({ groups, reservePct, units }: DriverPlan): Repo
       text("notes", "Notes", ({ group, first }) => (first ? sentences(group.notes) : "")),
     ],
     rows,
+    // An empty list can look like somebody checked every light, and the library doesn't know them all.
+    empty: "As far as the product library knows, no light here needs a separate power supply. Check the data sheets for fixtures sold without a driver.",
     footnotes: [
       "Loads are the watts listed for the light. A separate power supply uses some more.",
+      "A fixture is only on this list when the product library says that it needs a separate power supply. Check the data sheets of the others.",
       ...(reservePct === 0 && groups.some(({ supplies }) => supplies.length > 0)
         ? ["No spare capacity is set for this project, so a power supply can be loaded up to its full size."]
         : []),
@@ -379,6 +389,7 @@ export function loadSummaryTable(summary: LoadSummary): ReportTable {
       runWatts: total.runWatts,
       watts: total.watts,
     },
+    empty: "There are no zones or lights in this room yet.",
     footnotes: [
       `Floor: ${both(area)}. Connected load: ${both(density)}.`,
       ...(total.watts > 0 ? ["Watts are the ones listed for each light. A separate driver or power supply can use some more."] : []),
@@ -403,6 +414,7 @@ export function findingsTable(findings: Finding[]): ReportTable {
       text("tags", "Lights", (row) => tagList(row.tags)),
     ],
     rows: findings,
+    empty: "Nothing to report.",
     footnotes: [
       ...(findings.some((finding) => finding.unverified) ? [DATA_UNCHECKED] : []),
       ...sources(findings.flatMap((finding) => finding.citations)),

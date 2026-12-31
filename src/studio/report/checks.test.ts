@@ -154,6 +154,28 @@ describe("checks on the data behind a light", () => {
     ]);
   });
 
+  it("reminds of the power supply that a fixture is sold without", () => {
+    const sheet = { title: "Test sheet", url: "https://example.com/sheet.pdf", locator: "p.8" };
+    const own = createCatalog([{ ...TEST_SPOT, options: TEST_SPOT.options.map((option) => ({ ...option, supply: { text: "48 V DC power supply for the track", citation: sheet } })) }]);
+    const { room, zone } = spots();
+    for (let x = 0; x < 6; x += 1) room.fixture(zone, spot, x / 2, 0);
+    const [finding, ...rest] = find(room.document, own);
+    expect(rest).toEqual([]);
+    // 6 x 12.4 W.
+    expect(finding).toMatchObject({
+      severity: "check",
+      title: "Power supply still to choose",
+      detail:
+        "Art: Test brand Test spot (D1 to D6), 74.4 W. 48 V DC power supply for the track. " +
+        "Ask Test brand which model works with 0-10V and how many are needed.",
+      target: { kind: "fixture", id: room.document.fixtures[0].id },
+      tags: ["D1", "D2", "D3", "D4", "D5", "D6"],
+      citations: [sheet],
+    });
+    room.fixture(zone, choose("test-spot", { optionId: "bare" }), 4, 0);
+    expect(titled(room.document, "Power supply still to choose", own)[0].detail).toContain("Art: Test brand Test spot (D1 to D7), watts not known. 48 V DC");
+  });
+
   it("compares the control type with what the product lists", () => {
     const { room, zone } = runs();
     room.fixture(zone, spot, 0, 0);

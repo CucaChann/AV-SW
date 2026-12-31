@@ -278,19 +278,22 @@ function runFindings(input: ReportInput, runs: RunLight[]): Finding[] {
   ];
 }
 
-/** Runs still waiting for a power supply. Placeholders are left to their own finding: the product comes first. */
-function driverFindings(runs: RunLight[], { groups }: DriverPlan): Finding[] {
-  const byId = new Map(runs.map((light) => [light.run.id, light]));
-  return groups.flatMap(({ status, runIds, zoneName, product, watts, notes, basis }) => {
+/** Lights still waiting for a power supply. Placeholders are left to their own finding: the product comes first. */
+function driverFindings(lights: LightFacts[], { groups }: DriverPlan): Finding[] {
+  return groups.flatMap(({ status, runIds, fixtureIds, needs, zoneName, product, watts, notes, basis }) => {
     if (status !== "choose" && status !== "watts-missing") return [];
-    const members = runIds.flatMap((id) => byId.get(id) ?? []).filter((light) => light.watts !== 0);
+    const members = lights.filter((light) =>
+      light.kind === "run" ? runIds.includes(light.run.id) && light.watts !== 0 : fixtureIds.includes(light.fixture.id),
+    );
     if (members.length === 0 || members[0].product.placeholder || members[0].product.missing) return [];
     return [
       findingFor(members, {
         topic: "driver",
         severity: "check",
         title: "Power supply still to choose",
-        detail: `${zoneName}: ${product} (${lightNames(members)}), ${status === "choose" ? `${decimal(watts, 1)} W` : "watts not known"}. ${sentences(notes)}`,
+        detail:
+          `${zoneName}: ${product} (${lightNames(members)}), ${status === "choose" ? `${decimal(watts, 1)} W` : "watts not known"}. ` +
+          sentences(needs ? [needs, ...notes] : notes),
         ...basis,
       }),
     ];
@@ -322,7 +325,7 @@ export function findChecks(input: ReportInput, plan: DriverPlan = planDrivers(in
     ...controlFindings(input),
     ...tiltFindings(fixtures),
     ...runFindings(input, runs),
-    ...driverFindings(runs, plan),
+    ...driverFindings(lights, plan),
     ...each(
       lights.filter(({ zone }) => zone === null),
       () => null,
