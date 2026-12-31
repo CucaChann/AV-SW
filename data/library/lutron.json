@@ -15540,7 +15540,7 @@
         "locator": "p. 12, Photometric Data",
         "excerpt": "UN-PE1OTT1FWW54 1.83 W 60 29"
       },
-      "notes": "No beam angle is printed. The plot shows light straight out and a second lobe toward one side.",
+      "notes": "No beam angle is printed. The plot shows the most light close to straight out and a second lobe toward one side.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -15554,7 +15554,6 @@
       "inputPowerW": 1.83,
       "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "centerBeamCd": 19,
       "orderCode": "UN-PE1OTT1XXW20",
       "orderingNotes": [
         {
@@ -15571,7 +15570,7 @@
         "locator": "p. 12, Photometric Data",
         "excerpt": "UN-PE1OTT1XXW20 1.83 W 35 19"
       },
-      "notes": "No beam angle is printed. The plot shows light straight out and a second lobe toward one side.",
+      "notes": "No beam angle is printed. The sheet prints 19 under CBCP, but its plot shows 19 cd as the peak of a lobe toward one side, so center candela is left out.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
