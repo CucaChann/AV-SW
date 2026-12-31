@@ -1000,7 +1000,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheet repeats the High Output beam tests of the adjustable ELEMENT 2 number for number, so the beam shapes come from the IES files of that light. Low Output static white follows the rule used there: the sheet prints one value, 1163 lm, and the maker's tests give 902 to 1100 lm, so the rows keep the tests. No warm dim test was found. The one tunable test (5000-2700K, 40°) gives 933 lm against the printed 919. Both tunable columns are headed by one color temperature, 5000K or 4000K; the sheet doesn't say if the lumens belong to it, so these rows have none. Not entered: static white in 90 CRI (p.1: 1250 lm at 17 W, 930 lm at 12 W)."
+        "notes": "The sheet repeats the High Output beam tests of the adjustable ELEMENT 2 number for number, so the beam shapes come from the IES files of that light. Low Output static white follows the rule used there: the sheet prints one value, 1163 lm, and the maker's tests give 902 to 1100 lm, so the rows keep the tests. No warm dim test was found. The one tunable test (5000-2700K, 40°) gives 933 lm against the printed 919. Both tunable columns are headed by one color temperature, 5000K or 4000K; the sheet doesn't say if the lumens belong to it, so these rows have none. Not entered: static white in 90 CRI (p.1: 1250 lm at 17 W, 930 lm at 12 W). The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row."
       }
     },
     {
@@ -2819,7 +2819,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2022 revision; expect small differences from the current sheet. The maker's IES files are for the current 16 W light, so rows use their beam shape only and keep the lumens and watts printed here. For the 25° beam (square, 80 CRI, 3000K) the file has 1676 lm, and 2702 cd at 15° where p.6 prints 2040, so the printed lumens look right and the candela table too low. There is no 80 CRI file at 60°. The zip has warm dim files at 25° and 40° and tunable ones at 40° only; the other rows use the beam of the same optic in static white. Both tunable columns are headed by one color temperature, 5000K or 4000K; the sheet doesn't say if the lumens belong to it, so these rows have none. p.1 prints one candela value for warm dim and tunable white together (40°, 1,622 cd) and doesn't say for which, so no row has it. Not entered: static white in 90 CRI (1450 lm at 17 W, 1124 lm at 12 W) and the Xicato modules (1129 and 945 lm at 15 W). The live page adds an 80° optic, 2200K, 2400K and 1-step binning. The sheet lists the Lutron LTEA and PEQ eco drivers as on hold; the live page offers the Lutron Hi-Lume 0.1% EcoSystem driver (-HLECO)."
+        "notes": "2022 revision; expect small differences from the current sheet. The maker's IES files are for the current 16 W light, so rows use their beam shape only and keep the lumens and watts printed here. For the 25° beam (square, 80 CRI, 3000K) the file has 1676 lm, and 2702 cd at 15° where p.6 prints 2040, so the printed lumens look right and the candela table too low. There is no 80 CRI file at 60°. The zip has warm dim files at 25° and 40° and tunable ones at 40° only; the other rows use the beam of the same optic in static white. Both tunable columns are headed by one color temperature, 5000K or 4000K; the sheet doesn't say if the lumens belong to it, so these rows have none. p.1 prints one candela value for warm dim and tunable white together (40°, 1,622 cd) and doesn't say for which, so no row has it. Not entered: static white in 90 CRI (1450 lm at 17 W, 1124 lm at 12 W) and the Xicato modules (1129 and 945 lm at 15 W). The live page adds an 80° optic, 2200K, 2400K and 1-step binning. The sheet lists the Lutron LTEA and PEQ eco drivers as on hold; the live page offers the Lutron Hi-Lume 0.1% EcoSystem driver (-HLECO). The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row."
       }
     },
     {
@@ -3384,7 +3384,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The beam tests are those of the adjustable ELEMENT 4, number for number, so the beam shapes come from the IES files of that light. For the 10° optic, which comes in Low Output only, p.1 prints 19,414 cd and no lumens of its own; its row has the maker's test filed under this code, though the file names an ELEMENT 3 remodel light inside. For Max Output the maker's only test is 40° at 3500K (3284 lm at 31.8 W, against the printed 4000 lm at 35 W in 3000K), so confirm that output before final calculations. Both tunable columns are headed by one color temperature, 5000K or 4000K; the sheet doesn't say if the lumens belong to it, so these rows have none. p.1 prints one candela value for warm dim and tunable white together (40°, 2,381 cd), so no row has it. Not entered: static white in 80 CRI at 29 W (2900 lm) and 17 W (1800 lm), in 90 CRI at 35 W (3400 lm), warm dim in 18° and 60° Low Output, and the Xicato modules."
+        "notes": "The beam tests are those of the adjustable ELEMENT 4, number for number, so the beam shapes come from the IES files of that light. For the 10° optic, which comes in Low Output only, p.1 prints 19,414 cd and no lumens of its own; its row has the maker's test filed under this code, though the file names an ELEMENT 3 remodel light inside. For Max Output the maker's only test is 40° at 3500K (3284 lm at 31.8 W, against the printed 4000 lm at 35 W in 3000K), so confirm that output before final calculations. Both tunable columns are headed by one color temperature, 5000K or 4000K; the sheet doesn't say if the lumens belong to it, so these rows have none. p.1 prints one candela value for warm dim and tunable white together (40°, 2,381 cd), so no row has it. Not entered: static white in 80 CRI at 29 W (2900 lm) and 17 W (1800 lm), in 90 CRI at 35 W (3400 lm), warm dim in 18° and 60° Low Output, and the Xicato modules. The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row."
       }
     },
     {
@@ -3572,7 +3572,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2022 revision. No IES file of this light was found, so the studio draws a typical wall wash. The sheet's one report (p.6, 90 CRI, 32.7 W, 2039 lm) repeats the candela of the 18° downlight, 8192 cd straight down, so it is not used. Both tunable columns are headed by one color temperature, 5000K or 4000K; the sheet doesn't say if the lumens belong to it, so these rows have none. p.5 charts 2.5, 3 and 3.5 ft from the wall and apart and recommends none, so no distance is entered. The sheet lists the Lutron LTEA and PEQ eco drivers as on hold."
+        "notes": "2022 revision. No IES file of this light was found, so the studio draws a typical wall wash. The sheet's one report (p.6, 90 CRI, 32.7 W, 2039 lm) repeats the candela of the 18° downlight, 8192 cd straight down, so it is not used. Both tunable columns are headed by one color temperature, 5000K or 4000K; the sheet doesn't say if the lumens belong to it, so these rows have none. p.5 charts 2.5, 3 and 3.5 ft from the wall and apart and recommends none, so no distance is entered. The sheet lists the Lutron LTEA and PEQ eco drivers as on hold. The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row."
       }
     },
     {
@@ -3759,7 +3759,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2022 revision. p.1 prints one lumen value for each output, not one per beam, and the sheet has no beam tests; no IES file was found, so rows have no candela and no measured beam. Both tunable ranges share one printed value; the sheet doesn't say at which color temperature it was measured. The table has no factor for 4000K. Not entered: 8 W (675 lm; warm dim 551, tunable 464) and 36 W (2880 lm, non-IC and Chicago Plenum housings only, static white only), and warm dim and tunable white in every beam and output."
+        "notes": "2022 revision. p.1 prints one lumen value for each output, not one per beam, and the sheet has no beam tests; no IES file was found, so rows have no candela and no measured beam. Both tunable ranges share one printed value; the sheet doesn't say at which color temperature it was measured. The table has no factor for 4000K. Not entered: 8 W (675 lm; warm dim 551, tunable 464) and 36 W (2880 lm, non-IC and Chicago Plenum housings only, static white only), and warm dim and tunable white in every beam and output. The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row."
       }
     },
     {
@@ -3954,7 +3954,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2022 revision. The sheet has no beam test and no IES file was found, so the studio draws a typical wall wash. The table has no factor for 4000K. The sheet doesn't say at which color temperature the tunable lumens were measured. It recommends no distance or spacing in its text."
+        "notes": "2022 revision. The sheet has no beam test and no IES file was found, so the studio draws a typical wall wash. The table has no factor for 4000K. The sheet doesn't say at which color temperature the tunable lumens were measured. It recommends no distance or spacing in its text. The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row."
       }
     },
     {
@@ -12936,6 +12936,332 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "visual-comfort-element-3-fixed-18deg-square",
+      "familyId": "visual-comfort-element-3-fixed",
+      "label": "18° beam, 80 CRI, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 18,
+      "lumens": 1598,
+      "inputPowerW": 18.1,
+      "cctK": 3000,
+      "centerBeamCd": 5848,
+      "cri": 80,
+      "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E3S",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E3S ELEMENT 3\" SQUARE"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "visual-comfort-el3-fixed-sheet",
+        "locator": "p.6 Photometrics, 2nd report",
+        "excerpt": "18° Beam - 0° Tilt, … 80 CRI, 3000K … Input Power (Watts): 18.1 … Flux (Lumens): 1598 … 0° 5848 5848 5848"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-3-fixed-25deg-square",
+      "familyId": "visual-comfort-element-3-fixed",
+      "label": "25° beam, 80 CRI, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 1754,
+      "inputPowerW": 18.3,
+      "cctK": 3000,
+      "centerBeamCd": 5422,
+      "cri": 80,
+      "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E3S",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E3S ELEMENT 3\" SQUARE"
+          }
+        },
+        {
+          "text": "The sheet's lumens and candela for this beam don't agree; use the maker's IES file for final calculations",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.6 Photometrics, 3rd report",
+            "excerpt": "Flux (Lumens): 1754 … 0° 5422 5416 5427 … 5° 4916 4872 4888"
+          }
+        }
+      ],
+      "notes": "0° plane value; p.1 prints 5,416 cd. The printed candela table adds up to about 1,340 lm (calculated), not the printed 1,754 lm, so one of the two is wrong. Use the IES file before final calculations.",
+      "source": {
+        "sourceId": "visual-comfort-el3-fixed-sheet",
+        "locator": "p.6 Photometrics, 3rd report",
+        "excerpt": "25° Beam - 0° Tilt, … 80 CRI, 3000K … Input Power (Watts): 18.3 … Flux (Lumens): 1754 … 0° 5422 5416 5427"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-3-fixed-40deg-square",
+      "familyId": "visual-comfort-element-3-fixed",
+      "label": "40° beam, 80 CRI, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 1774,
+      "inputPowerW": 16.9,
+      "cctK": 3000,
+      "centerBeamCd": 3230,
+      "cri": 80,
+      "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E3S",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E3S ELEMENT 3\" SQUARE"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "visual-comfort-el3-fixed-sheet",
+        "locator": "p.7 Photometrics, 1st report",
+        "excerpt": "40° Beam - 0° Tilt, … 80 CRI, 3000K … Input Power (Watts): 16.9 … Flux (Lumens): 1774 … 0° 3230 3230 3230"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-3-fixed-60deg-square",
+      "familyId": "visual-comfort-element-3-fixed",
+      "label": "60° beam, 80 CRI, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 1536,
+      "inputPowerW": 18.4,
+      "cctK": 3000,
+      "centerBeamCd": 2305,
+      "cri": 80,
+      "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E3S",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E3S ELEMENT 3\" SQUARE"
+          }
+        },
+        {
+          "text": "The sheet's lumens and candela for this beam don't agree; use the maker's IES file for final calculations",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.7 Photometrics, 2nd report",
+            "excerpt": "Flux (Lumens): 1536 … 0° 2305 2305 2305 … 5° 2313 2298 2268"
+          }
+        }
+      ],
+      "notes": "The printed candela table adds up to about 2,240 lm (calculated), not the printed 1,536 lm, so one of the two is wrong. Use the IES file before final calculations.",
+      "source": {
+        "sourceId": "visual-comfort-el3-fixed-sheet",
+        "locator": "p.7 Photometrics, 2nd report",
+        "excerpt": "60° Beam - 0° Tilt, … 80 CRI, 3000K … Input Power (Watts): 18.4 … Flux (Lumens): 1536 … 0° 2305 2305 2305"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-3-fixed-18deg-warm-dim-high-square",
+      "familyId": "visual-comfort-element-3-fixed",
+      "label": "18° beam, 17 W, warm dim 3000K-1800K, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 18,
+      "lumens": 1300,
+      "inputPowerW": 17,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LHWD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E3S",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E3S ELEMENT 3\" SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el3-fixed-sheet",
+        "locator": "p.1 Specifications, 5th lumen value (Warm Dim, High Output)",
+        "excerpt": "DELIVERED LUMENS 1800/1450 1319/1124 1129 945 1300 900 1272 1150 … WATTS 17 12 15 15 17 12 18 18 … CRI 80+/90+ 80+ 95+ 90+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 1278,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.338,
+        "half": [11.2, 11.2],
+        "tenth": [22.9, 22.9],
+        "sideHalf": 11.2,
+        "sideTenth": 22.9,
+        "source": {
+          "sourceId": "visual-comfort-element-3-fixed-ies",
+          "locator": "E3 Fixed Downlight - IES/Square/16W/90CRI/3000K/Element 3 Square LED 16W, 90 CRI, 3000K, 18°, Bevel Trim, No Lens, 0° Tilt.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 1278 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-3-fixed-25deg-warm-dim-high-square",
+      "familyId": "visual-comfort-element-3-fixed",
+      "label": "25° beam, 17 W, warm dim 3000K-1800K, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 1300,
+      "inputPowerW": 17,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LHWD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E3S",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E3S ELEMENT 3\" SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el3-fixed-sheet",
+        "locator": "p.1 Specifications, 5th lumen value (Warm Dim, High Output)",
+        "excerpt": "DELIVERED LUMENS 1800/1450 1319/1124 1129 945 1300 900 1272 1150 … WATTS 17 12 15 15 17 12 18 18 … CRI 80+/90+ 80+ 95+ 90+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 1210,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.497,
+        "half": [14, 14],
+        "tenth": [24.3, 24.3],
+        "sideHalf": 14,
+        "sideTenth": 24.3,
+        "source": {
+          "sourceId": "visual-comfort-element-3-fixed-ies",
+          "locator": "E3 Fixed Downlight - IES/Square/16W/90CRI/Warm Dim/Element 3 Square LED 16W, 90 CRI, WD 3000K-1800K, 25°, Bevel Trim, No Lens, 0° Tilt.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1210 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-3-fixed-40deg-warm-dim-high-square",
+      "familyId": "visual-comfort-element-3-fixed",
+      "label": "40° beam, 17 W, warm dim 3000K-1800K, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 1300,
+      "inputPowerW": 17,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LHWD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E3S",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E3S ELEMENT 3\" SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el3-fixed-sheet",
+        "locator": "p.1 Specifications, 5th lumen value (Warm Dim, High Output)",
+        "excerpt": "DELIVERED LUMENS 1800/1450 1319/1124 1129 945 1300 900 1272 1150 … WATTS 17 12 15 15 17 12 18 18 … CRI 80+/90+ 80+ 95+ 90+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 1226,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.895,
+        "half": [21.4, 21.4],
+        "tenth": [32.6, 32.6],
+        "sideHalf": 21.4,
+        "sideTenth": 32.6,
+        "source": {
+          "sourceId": "visual-comfort-element-3-fixed-ies",
+          "locator": "E3 Fixed Downlight - IES/Square/16W/90CRI/Warm Dim/Element 3 Square LED 16W, 90 CRI, WD 3000K-1800K, 40°, Bevel Trim, No Lens, 0° Tilt.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1226 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-3-fixed-60deg-warm-dim-high-square",
+      "familyId": "visual-comfort-element-3-fixed",
+      "label": "60° beam, 17 W, warm dim 3000K-1800K, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 60,
+      "lumens": 1300,
+      "inputPowerW": 17,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LHWD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E3S",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E3S ELEMENT 3\" SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el3-fixed-sheet",
+        "locator": "p.1 Specifications, 5th lumen value (Warm Dim, High Output)",
+        "excerpt": "DELIVERED LUMENS 1800/1450 1319/1124 1129 945 1300 900 1272 1150 … WATTS 17 12 15 15 17 12 18 18 … CRI 80+/90+ 80+ 95+ 90+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 1349,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.259,
+        "half": [25.1, 25.1],
+        "tenth": [42.3, 42.3],
+        "sideHalf": 25.1,
+        "sideTenth": 42.3,
+        "source": {
+          "sourceId": "visual-comfort-element-3-fixed-ies",
+          "locator": "E3 Fixed Downlight - IES/Square/16W/90CRI/3000K/Element 3 Square LED 16W, 90 CRI, 3000K, 60°, Bevel Trim, No Lens, 0° Tilt.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 1349 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
       "id": "visual-comfort-element-3-wall-wash-high-80cri",
       "familyId": "visual-comfort-element-3-wall-wash",
       "label": "Wall wash, High Output, 80 CRI",
@@ -21589,6 +21915,398 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "visual-comfort-element-2-shallow-20deg-high-square",
+      "familyId": "visual-comfort-element-2-shallow",
+      "label": "20° beam, High Output, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 1206,
+      "inputPowerW": 18.7,
+      "cctK": 3000,
+      "centerBeamCd": 5136,
+      "cri": 80,
+      "packageCode": "LH",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "visual-comfort-el2-shallow-sheet",
+          "locator": "p.2 Housing, note 5",
+          "excerpt": "9WD - Warm dim 90 CRI only. Only available LO low output."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E2S",
+          "source": {
+            "sourceId": "visual-comfort-el2-shallow-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E2S ELEMENT 2\" SQUARE"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "visual-comfort-el2-shallow-sheet",
+        "locator": "p.6 Photometrics, 1st report",
+        "excerpt": "20° Beam, 0° Tilt … 80 CRI, 3000K … High Output … Input Power (Watts): 18.7 … Flux (Lumens): 1206 … 0° 5136 5136 5136"
+      },
+      "measured": {
+        "lumens": 1207,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.256,
+        "half": [12.4, 12.4],
+        "tenth": [23.5, 23.5],
+        "sideHalf": 12.4,
+        "sideTenth": 23.5,
+        "source": {
+          "sourceId": "visual-comfort-element-2-adjustable-ies",
+          "locator": "E2SL-LH83020AI.zip > E2SL-LH83020AI/102171228CHI-087 GB E2SL-LH83020AI-.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-2-shallow-30deg-high-square",
+      "familyId": "visual-comfort-element-2-shallow",
+      "label": "30° beam, High Output, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 1414,
+      "inputPowerW": 18.7,
+      "cctK": 3000,
+      "centerBeamCd": 4644,
+      "cri": 80,
+      "packageCode": "LH",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "visual-comfort-el2-shallow-sheet",
+          "locator": "p.2 Housing, note 5",
+          "excerpt": "9WD - Warm dim 90 CRI only. Only available LO low output."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E2S",
+          "source": {
+            "sourceId": "visual-comfort-el2-shallow-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E2S ELEMENT 2\" SQUARE"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "visual-comfort-el2-shallow-sheet",
+        "locator": "p.6 Photometrics, 2nd report",
+        "excerpt": "30° Beam, 0° Tilt … 80 CRI, 3000K … High Output … Input Power (Watts): 18.7 … Flux (Lumens): 1414 … 0° 4644 4644 4644"
+      },
+      "measured": {
+        "lumens": 1414,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.283,
+        "half": [15.5, 15.5],
+        "tenth": [25.7, 25.7],
+        "sideHalf": 15.5,
+        "sideTenth": 25.7,
+        "source": {
+          "sourceId": "visual-comfort-element-2-adjustable-ies",
+          "locator": "E2SL-LH83030AI.zip > E2SL-LH83030AI/102171228CHI-088 GB E2SL-LH83030AI-.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-2-shallow-40deg-high-square",
+      "familyId": "visual-comfort-element-2-shallow",
+      "label": "40° beam, High Output, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 1565,
+      "inputPowerW": 18.7,
+      "cctK": 3000,
+      "centerBeamCd": 3050,
+      "cri": 80,
+      "packageCode": "LH",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "visual-comfort-el2-shallow-sheet",
+          "locator": "p.2 Housing, note 5",
+          "excerpt": "9WD - Warm dim 90 CRI only. Only available LO low output."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E2S",
+          "source": {
+            "sourceId": "visual-comfort-el2-shallow-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E2S ELEMENT 2\" SQUARE"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "visual-comfort-el2-shallow-sheet",
+        "locator": "p.6 Photometrics, 3rd report",
+        "excerpt": "40° Beam, 0° Tilt … 80 CRI, 3000K … High Output … Input Power (Watts): 18.7 … Flux (Lumens): 1565 … 0° 3050 3050 3050"
+      },
+      "measured": {
+        "lumens": 1494,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.041,
+        "half": [17.4, 23],
+        "tenth": [28.3, 33.8],
+        "sideHalf": 20.5,
+        "sideTenth": 31.6,
+        "source": {
+          "sourceId": "visual-comfort-element-2-adjustable-ies",
+          "locator": "E2SL-LH83040AI.zip > E2SL-LH83040AI/102171228CHI-090 GB E2SL-LH83040AI-.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-2-shallow-60deg-high-square",
+      "familyId": "visual-comfort-element-2-shallow",
+      "label": "60° beam, High Output, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 1382,
+      "inputPowerW": 18.7,
+      "cctK": 3000,
+      "centerBeamCd": 1764,
+      "cri": 80,
+      "packageCode": "LH",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "visual-comfort-el2-shallow-sheet",
+          "locator": "p.2 Housing, note 5",
+          "excerpt": "9WD - Warm dim 90 CRI only. Only available LO low output."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E2S",
+          "source": {
+            "sourceId": "visual-comfort-el2-shallow-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E2S ELEMENT 2\" SQUARE"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "visual-comfort-el2-shallow-sheet",
+        "locator": "p.7 Photometrics",
+        "excerpt": "60° Beam, 0° Tilt … 80 CRI, 3000K … High Output … Input Power (Watts): 18.7 … Flux (Lumens): 1382 … 0° 1764 1764 1764"
+      },
+      "measured": {
+        "lumens": 1382,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.276,
+        "half": [25.5, 25.5],
+        "tenth": [43.3, 43.3],
+        "sideHalf": 25.5,
+        "sideTenth": 43.3,
+        "source": {
+          "sourceId": "visual-comfort-element-2-adjustable-ies",
+          "locator": "E2SL-LH83060AI.zip > E2SL-LH83060AI/102171228CHI-089 GB E2SL-LH83060AI-.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-2-shallow-20deg-low-warm-dim-square",
+      "familyId": "visual-comfort-element-2-shallow",
+      "label": "20° beam, Low Output, warm dim, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 20,
+      "lumens": 850,
+      "inputPowerW": 12,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LO9WD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E2S",
+          "source": {
+            "sourceId": "visual-comfort-el2-shallow-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E2S ELEMENT 2\" SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 23% less than the 40° beam.",
+      "source": {
+        "sourceId": "visual-comfort-el2-shallow-sheet",
+        "locator": "p.1 Specifications, 5th lumen value (Warm Dim, Low Output)",
+        "excerpt": "DELIVERED LUMENS 1500 1250 1163 930 850 919 830 … WATTS 17 17 12 12 12 16 16 … CRI 80+ 90+ 80+ 90+ 90+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 901.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.138,
+        "half": [12.5, 12.5],
+        "tenth": [23.7, 23.7],
+        "sideHalf": 12.5,
+        "sideTenth": 23.7,
+        "source": {
+          "sourceId": "visual-comfort-element-2-adjustable-ies",
+          "locator": "E2SL-LO83020AI.zip > E2SL-LO83020AI/102171228CHI-083 GB E2SL-LO83020AI-.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 901.5 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-2-shallow-30deg-low-warm-dim-square",
+      "familyId": "visual-comfort-element-2-shallow",
+      "label": "30° beam, Low Output, warm dim, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 850,
+      "inputPowerW": 12,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LO9WD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E2S",
+          "source": {
+            "sourceId": "visual-comfort-el2-shallow-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E2S ELEMENT 2\" SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
+      "source": {
+        "sourceId": "visual-comfort-el2-shallow-sheet",
+        "locator": "p.1 Specifications, 5th lumen value (Warm Dim, Low Output)",
+        "excerpt": "DELIVERED LUMENS 1500 1250 1163 930 850 919 830 … WATTS 17 17 12 12 12 16 16 … CRI 80+ 90+ 80+ 90+ 90+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 1045,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.221,
+        "half": [15.6, 15.6],
+        "tenth": [25.9, 25.9],
+        "sideHalf": 15.6,
+        "sideTenth": 25.9,
+        "source": {
+          "sourceId": "visual-comfort-element-2-adjustable-ies",
+          "locator": "E2SL-LO83030AI.zip > E2SL-LO83030AI/102171228CHI-084 GB E2SL-LO83030AI-.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 1045 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-2-shallow-40deg-low-warm-dim-square",
+      "familyId": "visual-comfort-element-2-shallow",
+      "label": "40° beam, Low Output, warm dim, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 850,
+      "inputPowerW": 12,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LO9WD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E2S",
+          "source": {
+            "sourceId": "visual-comfort-el2-shallow-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E2S ELEMENT 2\" SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el2-shallow-sheet",
+        "locator": "p.1 Specifications, 5th lumen value (Warm Dim, Low Output)",
+        "excerpt": "DELIVERED LUMENS 1500 1250 1163 930 850 919 830 … WATTS 17 17 12 12 12 16 16 … CRI 80+ 90+ 80+ 90+ 90+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 1100,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.042,
+        "half": [17.5, 23],
+        "tenth": [28.5, 33.8],
+        "sideHalf": 20.5,
+        "sideTenth": 31.3,
+        "source": {
+          "sourceId": "visual-comfort-element-2-adjustable-ies",
+          "locator": "E2SL-LO83040AI.zip > E2SL-LO83040AI/102171228CHI-086 GB E2SL-LO83040AI-.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 1100 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-2-shallow-60deg-low-warm-dim-square",
+      "familyId": "visual-comfort-element-2-shallow",
+      "label": "60° beam, Low Output, warm dim, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 60,
+      "lumens": 850,
+      "inputPowerW": 12,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LO9WD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E2S",
+          "source": {
+            "sourceId": "visual-comfort-el2-shallow-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E2S ELEMENT 2\" SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 12% less than the 40° beam.",
+      "source": {
+        "sourceId": "visual-comfort-el2-shallow-sheet",
+        "locator": "p.1 Specifications, 5th lumen value (Warm Dim, Low Output)",
+        "excerpt": "DELIVERED LUMENS 1500 1250 1163 930 850 919 830 … WATTS 17 17 12 12 12 16 16 … CRI 80+ 90+ 80+ 90+ 90+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 1025,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.266,
+        "half": [25.6, 25.6],
+        "tenth": [43.5, 43.5],
+        "sideHalf": 25.6,
+        "sideTenth": 43.5,
+        "source": {
+          "sourceId": "visual-comfort-element-2-adjustable-ies",
+          "locator": "E2SL-LO83060AI.zip > E2SL-LO83060AI/102171228CHI-085 GB E2SL-LO83060AI-.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 1025 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
       "id": "visual-comfort-element-2-remodel-20deg-high",
       "familyId": "visual-comfort-element-2-remodel",
       "label": "20° beam, High Output",
@@ -26467,6 +27185,426 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "visual-comfort-element-4-fixed-18deg-high-square",
+      "familyId": "visual-comfort-element-4-fixed",
+      "label": "18° beam, High Output, 90 CRI, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 18,
+      "lumens": 2494,
+      "inputPowerW": 32.9,
+      "cctK": 3000,
+      "centerBeamCd": 8192,
+      "cri": 90,
+      "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4S",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4S ELEMENT 4\" SQUARE"
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in High Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Housing, note 3",
+            "excerpt": "3LH - Standard phase dimming down to 5% min."
+          }
+        }
+      ],
+      "notes": "The report doesn't name the output. The maker's IES file of this beam does: LH, High Output.",
+      "source": {
+        "sourceId": "visual-comfort-el4-fixed-sheet",
+        "locator": "p.6 Photometrics, 1st report",
+        "excerpt": "18° Beam - 0° Tilt, … 90 CRI, 3000K … Input Power (Watts): 32.9 … Flux (Lumens): 2494 … 0° 8192 8192 8192"
+      },
+      "measured": {
+        "lumens": 2432,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.368,
+        "half": [12.6, 12.6],
+        "tenth": [27.4, 27.4],
+        "sideHalf": 12.6,
+        "sideTenth": 27.4,
+        "source": {
+          "sourceId": "visual-comfort-element-4-adjustable-ies",
+          "locator": "E4SF-LH93018AN.zip > E4SF-LH93018AN/103017649CHI-015 GB E4SF-LH93018AN.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-fixed-25deg-high-square",
+      "familyId": "visual-comfort-element-4-fixed",
+      "label": "25° beam, High Output, 90 CRI, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 2456,
+      "inputPowerW": 32.7,
+      "cctK": 3000,
+      "centerBeamCd": 6907,
+      "cri": 90,
+      "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4S",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4S ELEMENT 4\" SQUARE"
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in High Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Housing, note 3",
+            "excerpt": "3LH - Standard phase dimming down to 5% min."
+          }
+        }
+      ],
+      "notes": "The report doesn't name the output. The maker's IES file of this beam does: LH, High Output.",
+      "source": {
+        "sourceId": "visual-comfort-el4-fixed-sheet",
+        "locator": "p.6 Photometrics, 2nd report",
+        "excerpt": "25° Beam - 0° Tilt, … 90 CRI, 3000K … Input Power (Watts): 32.7 … Flux (Lumens): 2456 … 0° 6907 6907 6907"
+      },
+      "measured": {
+        "lumens": 2455,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.814,
+        "half": [15.4, 15.4],
+        "tenth": [29.3, 29.3],
+        "sideHalf": 15.4,
+        "sideTenth": 29.3,
+        "source": {
+          "sourceId": "visual-comfort-element-4-adjustable-ies",
+          "locator": "E4SF-LH93025AN.zip > E4SF-LH93025AN/103017649CHI-016 GB E4SF-LH93025AN.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-fixed-40deg-high-square",
+      "familyId": "visual-comfort-element-4-fixed",
+      "label": "40° beam, High Output, 90 CRI, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 2584,
+      "inputPowerW": 32.8,
+      "cctK": 3000,
+      "centerBeamCd": 4517,
+      "cri": 90,
+      "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4S",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4S ELEMENT 4\" SQUARE"
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in High Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Housing, note 3",
+            "excerpt": "3LH - Standard phase dimming down to 5% min."
+          }
+        }
+      ],
+      "notes": "The report doesn't name the output. The maker's IES file of this beam does: LH, High Output.",
+      "source": {
+        "sourceId": "visual-comfort-el4-fixed-sheet",
+        "locator": "p.6 Photometrics, 3rd report",
+        "excerpt": "40° Beam - 0° Tilt, … 90 CRI, 3000K … Input Power (Watts): 32.8 … Flux (Lumens): 2584 … 0° 4517 4517 4517"
+      },
+      "measured": {
+        "lumens": 2529,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.786,
+        "half": [21.9, 21.9],
+        "tenth": [34.2, 34.2],
+        "sideHalf": 21.9,
+        "sideTenth": 34.2,
+        "source": {
+          "sourceId": "visual-comfort-element-4-adjustable-ies",
+          "locator": "E4SF-LH93040AN.zip > E4SF-LH93040AN/103017649CHI-017 GB E4SF-LH93040AN.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-fixed-60deg-high-square",
+      "familyId": "visual-comfort-element-4-fixed",
+      "label": "60° beam, High Output, 80 CRI, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 3178,
+      "inputPowerW": 30.7,
+      "cctK": 3000,
+      "centerBeamCd": 3209,
+      "cri": 80,
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4S",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4S ELEMENT 4\" SQUARE"
+          }
+        }
+      ],
+      "notes": "The report doesn't name the output; its watts are closest to High Output (29 W). 80 CRI, unlike the other beams.",
+      "source": {
+        "sourceId": "visual-comfort-el4-fixed-sheet",
+        "locator": "p.7 Photometrics",
+        "excerpt": "60° Beam - 0° Tilt, … 80 CRI, 3000K … Input Power (Watts): 30.7 … Flux (Lumens): 3178 … 0° 3209 3209 3209"
+      },
+      "measured": {
+        "lumens": 3060,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.074,
+        "half": [27.9, 27.9],
+        "tenth": [46.6, 46.6],
+        "sideHalf": 27.9,
+        "sideTenth": 46.6,
+        "source": {
+          "sourceId": "visual-comfort-element-4-adjustable-ies",
+          "locator": "E4_60deg.zip > 103643585CHI-001 Generation Brands Element E4 60 Degree-.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 3060 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-fixed-18deg-warm-dim-high-square",
+      "familyId": "visual-comfort-element-4-fixed",
+      "label": "18° beam, High Output, warm dim, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 18,
+      "lumens": 2374,
+      "inputPowerW": 31,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LHWD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4S",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4S ELEMENT 4\" SQUARE"
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in High Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Housing, note 3",
+            "excerpt": "3LH - Standard phase dimming down to 5% min."
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el4-fixed-sheet",
+        "locator": "p.1 Specifications, 6th lumen value (Warm Dim, High Output)",
+        "excerpt": "DELIVERED LUMENS 4000/3400 2900/2465 1800/1450 1575 1856 2374 1300 2157 1900 … WATTS 35 29 17 19 26 31 17 28 28 … CRI 80+/90+ 80+ 95+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 2432,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.368,
+        "half": [12.6, 12.6],
+        "tenth": [27.4, 27.4],
+        "sideHalf": 12.6,
+        "sideTenth": 27.4,
+        "source": {
+          "sourceId": "visual-comfort-element-4-adjustable-ies",
+          "locator": "E4SF-LH93018AN.zip > E4SF-LH93018AN/103017649CHI-015 GB E4SF-LH93018AN.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 2432 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-fixed-25deg-warm-dim-high-square",
+      "familyId": "visual-comfort-element-4-fixed",
+      "label": "25° beam, High Output, warm dim, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 2374,
+      "inputPowerW": 31,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LHWD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4S",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4S ELEMENT 4\" SQUARE"
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in High Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Housing, note 3",
+            "excerpt": "3LH - Standard phase dimming down to 5% min."
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el4-fixed-sheet",
+        "locator": "p.1 Specifications, 6th lumen value (Warm Dim, High Output)",
+        "excerpt": "DELIVERED LUMENS 4000/3400 2900/2465 1800/1450 1575 1856 2374 1300 2157 1900 … WATTS 35 29 17 19 26 31 17 28 28 … CRI 80+/90+ 80+ 95+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 2455,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.814,
+        "half": [15.4, 15.4],
+        "tenth": [29.3, 29.3],
+        "sideHalf": 15.4,
+        "sideTenth": 29.3,
+        "source": {
+          "sourceId": "visual-comfort-element-4-adjustable-ies",
+          "locator": "E4SF-LH93025AN.zip > E4SF-LH93025AN/103017649CHI-016 GB E4SF-LH93025AN.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 2455 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-fixed-40deg-warm-dim-high-square",
+      "familyId": "visual-comfort-element-4-fixed",
+      "label": "40° beam, High Output, warm dim, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 2374,
+      "inputPowerW": 31,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LHWD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4S",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4S ELEMENT 4\" SQUARE"
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in High Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Housing, note 3",
+            "excerpt": "3LH - Standard phase dimming down to 5% min."
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el4-fixed-sheet",
+        "locator": "p.1 Specifications, 6th lumen value (Warm Dim, High Output)",
+        "excerpt": "DELIVERED LUMENS 4000/3400 2900/2465 1800/1450 1575 1856 2374 1300 2157 1900 … WATTS 35 29 17 19 26 31 17 28 28 … CRI 80+/90+ 80+ 95+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 2300,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.397,
+        "half": [25.2, 25.2],
+        "tenth": [38.7, 38.7],
+        "sideHalf": 25.2,
+        "sideTenth": 38.7,
+        "source": {
+          "sourceId": "visual-comfort-element-4-adjustable-ies",
+          "locator": "E4SF-LHWD40AN.zip > E4SF-LHWD40AN/102171228CHI-095 GB E4SF-LHWD40AN.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 2300 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-fixed-60deg-warm-dim-high-square",
+      "familyId": "visual-comfort-element-4-fixed",
+      "label": "60° beam, High Output, warm dim, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 60,
+      "lumens": 2374,
+      "inputPowerW": 31,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "LHWD",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4S",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4S ELEMENT 4\" SQUARE"
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in High Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Housing, note 3",
+            "excerpt": "3LH - Standard phase dimming down to 5% min."
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el4-fixed-sheet",
+        "locator": "p.1 Specifications, 6th lumen value (Warm Dim, High Output)",
+        "excerpt": "DELIVERED LUMENS 4000/3400 2900/2465 1800/1450 1575 1856 2374 1300 2157 1900 … WATTS 35 29 17 19 26 31 17 28 28 … CRI 80+/90+ 80+ 95+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "measured": {
+        "lumens": 3060,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.074,
+        "half": [27.9, 27.9],
+        "tenth": [46.6, 46.6],
+        "sideHalf": 27.9,
+        "sideTenth": 46.6,
+        "source": {
+          "sourceId": "visual-comfort-element-4-adjustable-ies",
+          "locator": "E4_60deg.zip > 103643585CHI-001 Generation Brands Element E4 60 Degree-.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 3060 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
       "id": "visual-comfort-element-4-wall-wash-high-80cri",
       "familyId": "visual-comfort-element-4-wall-wash",
       "label": "Wall wash, High Output, 80 CRI",
@@ -26676,6 +27814,83 @@
       "source": {
         "sourceId": "visual-comfort-el4-ww-sheet",
         "locator": "p.1 Specifications, 8th lumen value (Tunable White, High Output, 4000K)",
+        "excerpt": "DELIVERED LUMENS 2343 2000 1600 1319 1875 1000 1742 1550 … WATTS 29 29 17 17 29 17 28 28 … CRI 80+ 90+ 80+ 90+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-wall-wash-high-90cri-square",
+      "familyId": "visual-comfort-element-4-wall-wash",
+      "label": "Wall wash, High Output, 90 CRI, square",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "lumens": 2000,
+      "inputPowerW": 29,
+      "apertureIn": 3.5,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Luminit turning film",
+      "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4S",
+          "source": {
+            "sourceId": "visual-comfort-el4-ww-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4S ELEMENT 4\" SQUARE"
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in High Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-ww-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "LH - High output and standard phase dimming down to 5% min."
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "visual-comfort-el4-ww-sheet",
+        "locator": "p.1 Specifications, 2nd lumen value (Static White, High Output)",
+        "excerpt": "DELIVERED LUMENS 2343 2000 1600 1319 1875 1000 1742 1550 … WATTS 29 29 17 17 29 17 28 28 … CRI 80+ 90+ 80+ 90+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-wall-wash-warm-dim-high-square",
+      "familyId": "visual-comfort-element-4-wall-wash",
+      "label": "Wall wash, High Output, warm dim, square",
+      "distribution": "wall-wash",
+      "colorMode": "warm-dim",
+      "lumens": 1875,
+      "inputPowerW": 29,
+      "apertureIn": 3.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "Luminit turning film",
+      "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4S",
+          "source": {
+            "sourceId": "visual-comfort-el4-ww-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4S ELEMENT 4\" SQUARE"
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in High Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-ww-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "LH - High output and standard phase dimming down to 5% min."
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "visual-comfort-el4-ww-sheet",
+        "locator": "p.1 Specifications, 5th lumen value (Warm Dim, High Output)",
         "excerpt": "DELIVERED LUMENS 2343 2000 1600 1319 1875 1000 1742 1550 … WATTS 29 29 17 17 29 17 28 28 … CRI 80+ 90+ 80+ 90+ 90+ … Data in chart reflect 3000K/80 CRI values unless noted."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
@@ -27231,6 +28446,194 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "visual-comfort-element-4-pro-adjustable-25deg-12w-square",
+      "familyId": "visual-comfort-element-4-pro-adjustable",
+      "label": "25° beam, 12 W, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 990,
+      "inputPowerW": 12,
+      "cctK": 3000,
+      "cri": 80,
+      "packageCode": "L12",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4PS",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-adj-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4PS … SERIES SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el4-pro-adj-sheet",
+        "locator": "p.1 Specifications, 12W row, Static White",
+        "excerpt": "STATIC WHITE WARM DIM TUNABLE WHITE … Lumens Efficacy Lumens Efficacy Lumens Efficacy … 12W 990 83 826 70 697 58 … Data in chart reflects 3000K/80CRI values unless noted."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-pro-adjustable-40deg-12w-square",
+      "familyId": "visual-comfort-element-4-pro-adjustable",
+      "label": "40° beam, 12 W, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 990,
+      "inputPowerW": 12,
+      "cctK": 3000,
+      "cri": 80,
+      "packageCode": "L12",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4PS",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-adj-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4PS … SERIES SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el4-pro-adj-sheet",
+        "locator": "p.1 Specifications, 12W row, Static White",
+        "excerpt": "STATIC WHITE WARM DIM TUNABLE WHITE … Lumens Efficacy Lumens Efficacy Lumens Efficacy … 12W 990 83 826 70 697 58 … Data in chart reflects 3000K/80CRI values unless noted."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-pro-adjustable-25deg-24w-square",
+      "familyId": "visual-comfort-element-4-pro-adjustable",
+      "label": "25° beam, 24 W, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 1800,
+      "inputPowerW": 24,
+      "cctK": 3000,
+      "cri": 80,
+      "packageCode": "L24",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4PS",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-adj-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4PS … SERIES SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el4-pro-adj-sheet",
+        "locator": "p.1 Specifications, 24W row, Static White",
+        "excerpt": "STATIC WHITE WARM DIM TUNABLE WHITE … Lumens Efficacy Lumens Efficacy Lumens Efficacy … 24W 1800 75 1569 65 1393 58 … Data in chart reflects 3000K/80CRI values unless noted."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-pro-adjustable-40deg-24w-square",
+      "familyId": "visual-comfort-element-4-pro-adjustable",
+      "label": "40° beam, 24 W, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 1800,
+      "inputPowerW": 24,
+      "cctK": 3000,
+      "cri": 80,
+      "packageCode": "L24",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4PS",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-adj-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4PS … SERIES SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el4-pro-adj-sheet",
+        "locator": "p.1 Specifications, 24W row, Static White",
+        "excerpt": "STATIC WHITE WARM DIM TUNABLE WHITE … Lumens Efficacy Lumens Efficacy Lumens Efficacy … 24W 1800 75 1569 65 1393 58 … Data in chart reflects 3000K/80CRI values unless noted."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-pro-adjustable-25deg-12w-warm-dim-square",
+      "familyId": "visual-comfort-element-4-pro-adjustable",
+      "label": "25° beam, 12 W, warm dim, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 826,
+      "inputPowerW": 12,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "L12WD31",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4PS",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-adj-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4PS … SERIES SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el4-pro-adj-sheet",
+        "locator": "p.1 Specifications, 12W row, Warm Dim",
+        "excerpt": "STATIC WHITE WARM DIM TUNABLE WHITE … Lumens Efficacy Lumens Efficacy Lumens Efficacy … 12W 990 83 826 70 697 58 … CRI 80+, 90+ 90+ 90+ … Data in chart reflects 3000K/80CRI values unless noted."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-pro-adjustable-40deg-12w-warm-dim-square",
+      "familyId": "visual-comfort-element-4-pro-adjustable",
+      "label": "40° beam, 12 W, warm dim, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 826,
+      "inputPowerW": 12,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "L12WD31",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4PS",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-adj-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4PS … SERIES SQUARE"
+          }
+        }
+      ],
+      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "source": {
+        "sourceId": "visual-comfort-el4-pro-adj-sheet",
+        "locator": "p.1 Specifications, 12W row, Warm Dim",
+        "excerpt": "STATIC WHITE WARM DIM TUNABLE WHITE … Lumens Efficacy Lumens Efficacy Lumens Efficacy … 12W 990 83 826 70 697 58 … CRI 80+, 90+ 90+ 90+ … Data in chart reflects 3000K/80CRI values unless noted."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
       "id": "visual-comfort-element-4-pro-wall-wash-8w",
       "familyId": "visual-comfort-element-4-pro-wall-wash",
       "label": "Wall wash, 8 W",
@@ -27567,6 +28970,97 @@
         "sourceId": "visual-comfort-el4-pro-ww-sheet",
         "locator": "p.1 Specifications, 29W row, Tunable White",
         "excerpt": "STATIC WHITE WARM DIM TUNABLE WHITE … Lumens Efficacy Lumens Efficacy Lumens Efficacy … 29W 2343 76 1875 60 1594 55 … CRI 80+, 90+ 90+ 90+ … Data in chart reflects 3000K/80CRI values unless noted."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-pro-wall-wash-12w-square",
+      "familyId": "visual-comfort-element-4-pro-wall-wash",
+      "label": "Wall wash, 12 W, square",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "lumens": 1129,
+      "inputPowerW": 12,
+      "apertureIn": 3.5,
+      "cctK": 3000,
+      "cri": 80,
+      "lens": "Luminit turning film",
+      "packageCode": "L12",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4PS",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-ww-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4PS ELEMENT 4\" PRO SERIES SQUARE"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "visual-comfort-el4-pro-ww-sheet",
+        "locator": "p.1 Specifications, 12W row, Static White",
+        "excerpt": "STATIC WHITE WARM DIM TUNABLE WHITE … Lumens Efficacy Lumens Efficacy Lumens Efficacy … 12W 1129 88 706 60 600 50 … Data in chart reflects 3000K/80CRI values unless noted."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-pro-wall-wash-24w-square",
+      "familyId": "visual-comfort-element-4-pro-wall-wash",
+      "label": "Wall wash, 24 W, square",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "lumens": 2033,
+      "inputPowerW": 24,
+      "apertureIn": 3.5,
+      "cctK": 3000,
+      "cri": 80,
+      "lens": "Luminit turning film",
+      "packageCode": "L24",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4PS",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-ww-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4PS ELEMENT 4\" PRO SERIES SQUARE"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "visual-comfort-el4-pro-ww-sheet",
+        "locator": "p.1 Specifications, 24W row, Static White",
+        "excerpt": "STATIC WHITE WARM DIM TUNABLE WHITE … Lumens Efficacy Lumens Efficacy Lumens Efficacy … 24W 2033 80 1271 59 1080 45 … Data in chart reflects 3000K/80CRI values unless noted."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "visual-comfort-element-4-pro-wall-wash-12w-warm-dim-square",
+      "familyId": "visual-comfort-element-4-pro-wall-wash",
+      "label": "Wall wash, 12 W, warm dim, square",
+      "distribution": "wall-wash",
+      "colorMode": "warm-dim",
+      "lumens": 706,
+      "inputPowerW": 12,
+      "apertureIn": 3.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "Luminit turning film",
+      "packageCode": "L12",
+      "orderingNotes": [
+        {
+          "text": "The square version has its own housing and trim codes, starting with E4PS",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-ww-sheet",
+            "locator": "p.2 Ordering Grids, Trim",
+            "excerpt": "E4PS ELEMENT 4\" PRO SERIES SQUARE"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "visual-comfort-el4-pro-ww-sheet",
+        "locator": "p.1 Specifications, 12W row, Warm Dim",
+        "excerpt": "STATIC WHITE WARM DIM TUNABLE WHITE … Lumens Efficacy Lumens Efficacy Lumens Efficacy … 12W 1129 88 706 60 600 50 … CRI 80+, 90+ 90+ 90+ … Data in chart reflects 3000K/80CRI values unless noted."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
