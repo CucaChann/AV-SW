@@ -297,7 +297,10 @@ describe("the bundled catalog", () => {
   const each = (check: (light: LightFamily) => void) => products.forEach(check);
 
   it("offers every lighting family that publishes its output", () => {
-    const withOutput = new Set(bundledLibrary().photometry.map((item) => item.familyId));
+    const { families, photometry } = bundledLibrary();
+    // Pendants, wall, step and in-ground lights and lamps wait until the studio can place them.
+    const waiting = new Set(families.filter(({ mounting }) => mounting && ["pendant", "wall", "step", "in-ground", "lamp"].includes(mounting)).map(({ id }) => id));
+    const withOutput = new Set(photometry.map((item) => item.familyId).filter((id) => !waiting.has(id)));
     expect(new Set(products.map((item) => item.libraryId))).toEqual(withOutput);
     expect(new Set(catalog.families.map((item) => item.id)).size).toBe(catalog.families.length);
     expect([...new Set(products.map((item) => item.brand))]).toEqual(
