@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { depthInside, meetingPoint, roomiestPoint } from "./geometry";
+import { depthInside, insetOutline, meetingPoint, roomiestPoint, signedArea } from "./geometry";
 import type { Point } from "./types";
 
 const box = (x: number, z: number, w: number, d: number): Point[] => [[x, z], [x + w, z], [x + w, z + d], [x, z + d]];
@@ -45,5 +45,32 @@ describe("meetingPoint", () => {
   it("finds where lines cross, and nothing for parallel ones", () => {
     expect(meetingPoint([0, 0], [1, 1], [4, 0], [0, 2])).toEqual([4, 4]);
     expect(meetingPoint([0, 0], [1, 1], [4, 0], [-2, -2])).toBeNull();
+  });
+});
+
+describe("insetOutline", () => {
+  const near = (points: Point[] | null) => points?.map(([x, z]) => [Number(x.toFixed(6)), Number(z.toFixed(6))]);
+
+  it("moves every side by the same distance, in or out", () => {
+    expect(near(insetOutline(box(0, 0, 6, 4), 1))).toEqual([[1, 1], [5, 1], [5, 3], [1, 3]]);
+    expect(near(insetOutline(box(0, 0, 6, 4), -0.5))).toEqual([[-0.5, -0.5], [6.5, -0.5], [6.5, 4.5], [-0.5, 4.5]]);
+    expect(near(insetOutline(EL, 0.5))).toEqual([[0.5, 0.5], [5.5, 0.5], [5.5, 1.5], [1.5, 1.5], [1.5, 6.5], [0.5, 6.5]]);
+    // A slanted side stays parallel to where it was.
+    const slanted = insetOutline([[0, 0], [6, 0], [6, 3], [3, 6], [0, 6]], 1)!;
+    expect(slanted[2][0] - slanted[3][0]).toBeCloseTo(slanted[3][1] - slanted[2][1], 9);
+    expect(depthInside([[0, 0], [6, 0], [6, 3], [3, 6], [0, 6]], [], slanted[2])).toBeCloseTo(1, 9);
+  });
+
+  it("lets a small recess disappear and keeps a chimney", () => {
+    // A bay of 1.4 m, too narrow for a border of 1 m.
+    expect(near(insetOutline([[0, 0], [2, 0], [2, -0.6], [3.4, -0.6], [3.4, 0], [6, 0], [6, 5], [0, 5]], 1))).toEqual([[1, 1], [5, 1], [5, 4], [1, 4]]);
+    const chimney = insetOutline([[0, 0], [2, 0], [2, 0.5], [3.4, 0.5], [3.4, 0], [6, 0], [6, 5], [0, 5]], 0.8)!;
+    expect(chimney).toHaveLength(8);
+    expect(signedArea(chimney)).toBeCloseTo((6 - 1.6) * (5 - 1.6) - (1.4 + 1.6) * 0.5, 9);
+  });
+
+  it("gives up when nothing sensible is left", () => {
+    expect(insetOutline(box(0, 0, 6, 1.5), 1)).toBeNull();
+    expect(insetOutline(EL, 1.2)).toBeNull();
   });
 });

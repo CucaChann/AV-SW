@@ -105,3 +105,54 @@ export function roomiestPoint(outline: readonly Point[], holes: ReadonlyArray<re
   const { point, depth } = best.depth > middle.depth + precision ? best : middle;
   return { point, radius: Math.max(0, depth) };
 }
+
+/**
+ * The outline moved inward on all sides, or outward with a negative distance.
+ * Sides too short for that disappear and their neighbors meet. Null when nothing
+ * sensible is left.
+ */
+export function insetOutline(outline: readonly Point[], by: number): Point[] | null {
+  let sides = outline.map((a, i) => {
+    const d = toward(a, outline[(i + 1) % outline.length]);
+    return { p: along(a, inward(d), by), d };
+  });
+  const before = (i: number) => sides[(i + sides.length - 1) % sides.length];
+  while (sides.length > 2) {
+    const starts = sides.map((side, i) => meetingPoint(before(i).p, before(i).d, side.p, side.d));
+    // Two sides that ran toward each other around a recess that closed.
+    const closed = starts.findIndex((start, i) => !start && dot2(before(i).d, sides[i].d) < 0);
+    if (closed >= 0) {
+      const other = (closed + sides.length - 1) % sides.length;
+      sides = sides.filter((_, i) => i !== closed && i !== other);
+      continue;
+    }
+    // What was left and right of such a recess is one side now.
+    const straight = starts.findIndex((start, i) => !start && Math.abs(cross2(minus(sides[i].p, before(i).p), sides[i].d)) < 1e-6);
+    if (straight >= 0) {
+      sides = sides.filter((_, i) => i !== straight);
+      continue;
+    }
+    const corners = starts.map((start, i) => start ?? sides[i].p);
+    const lengths = sides.map(({ d }, i) => dot2(minus(corners[(i + 1) % corners.length], corners[i]), d));
+    const shortest = lengths.indexOf(Math.min(...lengths));
+    if (lengths[shortest] < 1e-6) {
+      sides = sides.filter((_, i) => i !== shortest);
+      continue;
+    }
+    return signedArea(corners) > 0 && !crossesItself(corners) ? corners : null;
+  }
+  return null;
+}
+
+function crossesItself(outline: readonly Point[]) {
+  const n = outline.length;
+  const sideOf = (a: Point, b: Point, p: Point) => Math.sign(cross2(minus(b, a), minus(p, a)));
+  for (let i = 0; i < n; i += 1) {
+    for (let j = i + 2; j < n; j += 1) {
+      if (i === 0 && j === n - 1) continue;
+      const [a, b, c, d] = [outline[i], outline[(i + 1) % n], outline[j], outline[(j + 1) % n]];
+      if (sideOf(a, b, c) !== sideOf(a, b, d) && sideOf(c, d, a) !== sideOf(c, d, b)) return true;
+    }
+  }
+  return false;
+}

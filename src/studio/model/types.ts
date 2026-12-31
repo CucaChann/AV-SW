@@ -6,6 +6,8 @@
  * and inches; see units.ts.
  */
 
+import type { FloorPlan } from "../plan/types";
+
 export type Vec3 = [number, number, number];
 
 export type WallId = "north" | "east" | "south" | "west";
@@ -26,6 +28,7 @@ export type CeilingSpec =
   | { type: "floating"; gap: number; drop: number };
 
 export type Room = {
+  /** Size of a box-shaped room; with a floor plan, of what fits all of it around x = z = 0. */
   width: number;
   depth: number;
   /** Floor to the lowest main ceiling plane. */
@@ -33,6 +36,8 @@ export type Room = {
   ceiling: CeilingSpec;
   finishes: Record<SurfaceId, string>;
   baseboard: boolean;
+  /** A whole floor instead of one room. Height and ceiling are then those of rooms that don't have their own. */
+  plan?: FloorPlan;
 };
 
 /** Anything that isn't a light: openings, millwork, art, furniture. */
