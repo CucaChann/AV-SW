@@ -9,6 +9,7 @@ import {
   dragFixture,
   elementSize,
   nudgeElement,
+  nudgeFixture,
   placeFixtureAt,
   planeHit,
   settleFurniture,
@@ -692,21 +693,17 @@ export class StudioTools {
     const forward: Vec3 = plan ? [0, 0, -1] : Math.abs(dx) > Math.abs(dz) ? [Math.sign(dx), 0, 0] : [0, 0, Math.sign(dz) || -1];
     const side: Vec3 = [-forward[2], 0, forward[0]];
     const delta: Vec3 = [(side[0] * right + forward[0] * up) * step, 0, (side[2] * right + forward[2] * up) * step];
+    // On a wall the up arrow means up.
+    const onWall: Vec3 = [side[0] * right * step, up * step, side[2] * right * step];
     if (selection.kind === "element") {
       const element = document.elements.find((item) => item.id === selection.id);
       if (!element) return;
-      const wallDelta: Vec3 = element.wall ? [side[0] * right * step, up * step, side[2] * right * step] : delta;
-      this.store.change((doc) => moveElement(doc, element.id, nudgeElement(doc.room, element, wallDelta, this.sizeOf(element))));
+      this.store.change((doc) => moveElement(doc, element.id, nudgeElement(doc.room, element, element.wall ? onWall : delta, this.sizeOf(element))));
     } else if (selection.kind === "fixture") {
       const fixture = document.fixtures.find((item) => item.id === selection.id);
       if (!fixture) return;
-      const vertical = Math.abs(fixture.normal[1]) < 0.7;
-      const move: Vec3 = vertical ? [side[0] * right * step, up * step, side[2] * right * step] : delta;
-      const n = fixture.normal;
-      const off = move[0] * n[0] + move[1] * n[1] + move[2] * n[2];
-      const next = fixture.position.map((value, i) => value + move[i] - n[i] * off) as Vec3;
-      if (!vertical) next[1] = fixture.normal[1] < 0 ? ceilingHeightAt(document.room, next[0], next[2]) : fixture.position[1];
-      this.store.change((doc) => updateFixture(doc, fixture.id, { position: next }));
+      const move = Math.abs(fixture.normal[1]) < 0.7 ? onWall : delta;
+      this.store.change((doc) => updateFixture(doc, fixture.id, { position: nudgeFixture(doc.room, fixture, move) }));
     }
   }
 

@@ -3,9 +3,9 @@ import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
 import { buildScene } from "../scene/build";
 import { ELEMENTS } from "../scene/elements";
-import { elementFrame } from "../scene/frames";
+import { ceilingHeightAt, elementFrame } from "../scene/frames";
 import { addElement, defaultChoice } from "./operations";
-import { dragElement, dragFixture, elementSize, holdPiece, mountAccepts, nudgeElement, pieceRange, placeFixtureAt, planeHit, snapCeiling, wallDistances } from "./placement";
+import { dragElement, dragFixture, elementSize, holdPiece, mountAccepts, nudgeElement, nudgeFixture, pieceRange, placeFixtureAt, planeHit, slideTo, snapCeiling, wallDistances } from "./placement";
 import { TEMPLATES } from "./templates";
 import type { Element, StudioDocument } from "./types";
 
@@ -105,6 +105,36 @@ describe("dragging elements", () => {
     // Turned a quarter, its depth points along x.
     expect(move.x).toBeCloseTo(room.width / 2 - 0.25, 6);
     expect(move.z).toBeCloseTo(room.depth / 2 - 0.5, 6);
+  });
+});
+
+describe("moving a light by numbers and arrow keys", () => {
+  const { room: flat } = empty();
+  const room = { ...flat, ceiling: { type: "tray" as const, border: 0.6, rise: 0.3, trough: 0.15, lip: 0.07 } };
+  const light = (position: [number, number, number], normal: [number, number, number]) =>
+    ({ id: "a", tag: "D1", product: defaultChoice(family("generic-downlight")), mount: "ceiling", position, normal, tilt: 0, heading: 0, drop: 0, zoneId: "", notes: "" }) as const;
+  const edge = room.width / 2 - 0.6;
+
+  it("follows the ceiling only when the light is on it", () => {
+    const up = light([edge - 0.01, room.height + 0.3, 0], [0, -1, 0]);
+    expect(slideTo(room, up, edge + 0.2, 0)).toEqual([edge + 0.2, room.height, 0]);
+    expect(nudgeFixture(room, up, [0.0254, 0, 0])[1]).toBeCloseTo(ceilingHeightAt(room, edge + 0.0154, 0));
+    const under = light([edge - 0.01, 1.44, 0], [0, -1, 0]);
+    expect(slideTo(room, under, edge + 0.2, 0.1)).toEqual([edge + 0.2, 1.44, 0.1]);
+    expect(nudgeFixture(room, under, [0.0254, 0, 0])).toEqual([edge - 0.01 + 0.0254, 1.44, 0]);
+  });
+
+  it("stays on its wall, and stops before the next wall and the ceiling", () => {
+    const sconce = light([0.3, 1.6, -room.depth / 2], [0, 0, 1]);
+    expect(nudgeFixture(room, sconce, [0.0254, 0, 0.5])).toEqual([0.3 + 0.0254, 1.6, -room.depth / 2]);
+    const [x, y, z] = nudgeFixture(room, sconce, [99, 99, 99]);
+    expect(x).toBeLessThan(room.width / 2);
+    expect(y).toBeLessThan(room.height);
+    expect(z).toBe(-room.depth / 2);
+    expect(nudgeFixture(room, light([0, room.height + 0.3, 0], [0, -1, 0]), [-99, 0, 0])[0]).toBeGreaterThan(-room.width / 2);
+    // One that was put closer to the wall by hand doesn't jump away from it.
+    const close = light([0.03 - room.width / 2, room.height, 0], [0, -1, 0]);
+    expect(nudgeFixture(room, close, [0, 0, 0.0254])).toEqual([0.03 - room.width / 2, room.height, 0.0254]);
   });
 });
 

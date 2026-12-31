@@ -6,15 +6,15 @@ import { lightArt, lightEdges, productForJob, washWall } from "../layout/apply";
 import { landing } from "../layout/landing";
 import { ART_AIMING_DEG, WALL_WASH_SETBACK_IN } from "../layout/rules";
 import { placeFixture } from "../light/assemble";
-import { anchorRuns, duplicateSelection, moveElement, moveToWall, removeSelection, replaceProduct, updateElement, updateFixture, updateRoom, updateRun, WALL_LABELS } from "../model/operations";
-import { elementSize, pieceRange } from "../model/placement";
+import { anchorRuns, canReplace, duplicateSelection, moveElement, moveToWall, removeSelection, replaceProduct, updateElement, updateFixture, updateRoom, updateRun, WALL_LABELS } from "../model/operations";
+import { elementSize, pieceRange, slideTo } from "../model/placement";
 import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, SurfaceId, Vec3, WallId } from "../model/types";
 import { WALLS } from "../model/types";
 import { formatAbout, formatIlluminance, formatLength } from "../model/units";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ParamSpec } from "../scene/elements/builder";
 import { getFinish } from "../scene/finishes";
-import { ceilingHeightAt, roomTop, wallLength } from "../scene/frames";
+import { roomTop, wallLength } from "../scene/frames";
 import { getFurniture } from "../scene/furniture";
 import { useGeometry, useStudio, useStudioState } from "./context";
 import { Button, CommitInput, Field, IconButton, LengthInput, NumberInput, Section, Segmented, Select, Slider, Toggle } from "./controls";
@@ -78,14 +78,17 @@ const productTitle = (catalog: Catalog, product: ProductChoice) => {
 
 /** Product settings for one light, or for every light that is the same. */
 function ProductSection({ item }: { item: Fixture | LinearRun }) {
-  const { store, catalog, openPanel, setTool } = useStudio();
+  const { store, catalog, openPanel, setTool, notify } = useStudio();
   const { document } = useStudioState();
   const [together, setTogether] = useState(false);
   const linear = "slotId" in item;
   const alike = [...document.fixtures, ...document.runs]
     .filter(({ product }) => product.familyId === item.product.familyId && product.optionId === item.product.optionId)
     .map(({ id }) => id);
-  const change = (product: ProductChoice) => store.change((doc) => replaceProduct(doc, together ? alike : [item.id], product, catalog));
+  const change = (product: ProductChoice) => {
+    if (!canReplace(item, product, catalog)) return notify(`That can't be mounted where ${item.tag} is`);
+    store.change((doc) => replaceProduct(doc, together ? alike : [item.id], product, catalog));
+  };
   return (
     <>
       {alike.length > 1 ? <Toggle checked={together} onChange={setTogether} label={`Change all ${alike.length} like this together`} /> : null}
@@ -143,10 +146,7 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
   // On an east or west wall only z is free, on the others only x.
   const freeX = !vertical || Math.abs(fixture.normal[0]) < 0.7;
   const freeZ = !vertical || Math.abs(fixture.normal[2]) < 0.7;
-  const move = (nx: number, nz: number) => {
-    const position: Vec3 = [nx, fixture.mount === "ceiling" || fixture.mount === "pendant" ? ceilingHeightAt(room, nx, nz) : y, nz];
-    set({ position });
-  };
+  const move = (nx: number, nz: number) => set({ position: slideTo(room, fixture, nx, nz) });
   return (
     <Shell kicker={fixture.tag} title={productTitle(catalog, fixture.product)} copies>
       <ProductSection item={fixture} />

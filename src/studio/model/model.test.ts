@@ -10,10 +10,10 @@ import { getFinish } from "../scene/finishes";
 import { getElementDefinition } from "../scene/elements";
 import * as edit from "./operations";
 import { parseStudioDocument, StudioFileError } from "./schema";
-import { elementSize, settleFurniture } from "./placement";
+import { elementSize, placeFixtureAt, settleFurniture } from "./placement";
 import { StudioStore } from "./store";
 import { TEMPLATES } from "./templates";
-import type { StudioDocument } from "./types";
+import type { StudioDocument, Vec3 } from "./types";
 import { feet, formatAbout, formatFeetInches, formatInches, formatLength, inches, parseLength } from "./units";
 
 const catalog = createCatalog(GENERIC_FAMILIES);
@@ -307,6 +307,86 @@ describe("edits", () => {
     expect(next.fixtures[0].product.iesId).toBe(next.ies[0].id);
     expect(next.fixtures[1]).toBe(second);
     expect(edit.pruneIes(next)).toBe(next);
+  });
+});
+
+describe("a light under a cabinet", () => {
+  /** The kitchen with one more downlight, clicked onto the underside of the wall cabinets. */
+  function underCabinet() {
+    const document = template("kitchen");
+    const family = catalog.get("generic-downlight")!;
+    const point: Vec3 = [0.889, 1.438, -document.room.depth / 2 + 0.2];
+    const { guides: _guides, ...placed } = placeFixtureAt(document, family, family.options[0], edit.defaultChoice(family), { point, normal: [0, -1, 0] })!;
+    const added = edit.addFixtures(document, [placed]);
+    return { document: added.document, id: added.ids[0], height: placed.position[1] };
+  }
+  const heightOf = (document: StudioDocument, id: string) => document.fixtures.find((item) => item.id === id)!.position[1];
+
+  it("stays there when the room is painted, gets higher or gets smaller", () => {
+    const { document, id, height } = underCabinet();
+    const { room } = document;
+    expect(height).toBe(1.438);
+    for (const patch of [{ finishes: { ...room.finishes, south: "paint-greige" } }, { baseboard: !room.baseboard }, { height: feet(10) }, { depth: feet(16) }]) {
+      expect(heightOf(edit.updateRoom(document, patch), id), Object.keys(patch).join()).toBeCloseTo(height, 9);
+    }
+    // The other lights are on the ceiling and follow it.
+    const higher = edit.updateRoom(document, { height: feet(10) });
+    for (const item of higher.fixtures) if (item.id !== id) expect(item.position[1], item.tag).toBeCloseTo(feet(10));
+    // It never ends up above the ceiling.
+    expect(heightOf(edit.updateRoom(document, { height: 1.4 }), id)).toBeCloseTo(1.4);
+  });
+
+  it("is copied at the same height", () => {
+    const { document, id, height } = underCabinet();
+    const copied = edit.duplicateSelection(document, { kind: "fixture", id });
+    expect(heightOf(copied.document, copied.selection!.id)).toBe(height);
+  });
+});
+
+describe("swapping a product", () => {
+  const kitchen = template("kitchen");
+  const [ceilingLight] = kitchen.fixtures.filter((item) => item.mount === "ceiling");
+  const choice = (id: string) => edit.defaultChoice(catalog.get(id)!);
+  const swap = (document: StudioDocument, id: string, familyId: string) => edit.replaceProduct(document, [id], choice(familyId), catalog);
+  const light = (document: StudioDocument, id = ceilingLight.id) => document.fixtures.find((item) => item.id === id)!;
+
+  it("hangs a pendant where a downlight was, and puts a downlight back flush", () => {
+    const placed = edit.addFixtures(kitchen, [{ product: choice("generic-pendant-cone"), mount: "pendant", position: ceilingLight.position, normal: ceilingLight.normal }]);
+    const swapped = swap(kitchen, ceilingLight.id, "generic-pendant-cone");
+    // Just like one that was placed there.
+    const { mount, drop } = light(placed.document, placed.ids[0]);
+    expect(light(swapped)).toMatchObject({ mount, drop, position: ceilingLight.position });
+    expect(light(swap(swapped, ceilingLight.id, "generic-downlight"))).toMatchObject({ mount: "ceiling", drop: 0 });
+  });
+
+  it("keeps the height of a pendant that becomes another pendant", () => {
+    const pendant = kitchen.fixtures.find((item) => item.mount === "pendant")!;
+    const lower = edit.updateFixture(kitchen, pendant.id, { drop: 1.35 });
+    expect(light(swap(lower, pendant.id, "generic-pendant-globe"), pendant.id)).toMatchObject({ mount: "pendant", drop: 1.35 });
+  });
+
+  it("leaves a light alone when the new product can't be mounted there", () => {
+    const lamp = template("great-room").fixtures.find((item) => item.mount === "floor")!;
+    for (const familyId of ["generic-table-lamp", "generic-floor-lamp", "generic-sconce", "generic-step"]) {
+      expect(edit.canReplace(ceilingLight, choice(familyId), catalog), familyId).toBe(false);
+      // Nothing changed, so there is nothing to undo either.
+      expect(swap(kitchen, ceilingLight.id, familyId), familyId).toBe(kitchen);
+    }
+    expect(edit.canReplace(ceilingLight, choice("generic-pendant-globe"), catalog)).toBe(true);
+    expect(edit.canReplace(lamp, choice("generic-downlight"), catalog)).toBe(false);
+    expect(edit.canReplace(lamp, choice("generic-table-lamp"), catalog)).toBe(true);
+    // Of several lights, those it does fit are swapped.
+    const both = { ...kitchen, fixtures: [...kitchen.fixtures, lamp] };
+    const next = edit.replaceProduct(both, [ceilingLight.id, lamp.id], choice("generic-pendant-cone"), catalog);
+    expect(light(next).product.familyId).toBe("generic-pendant-cone");
+    expect(light(next, lamp.id)).toBe(lamp);
+  });
+
+  it("still changes the finish of a light that an older version let into the ceiling", () => {
+    const product = choice("generic-table-lamp");
+    const odd = edit.updateFixture(kitchen, ceilingLight.id, { product });
+    const next = edit.replaceProduct(odd, [ceilingLight.id], { ...product, finish: "Black" }, catalog);
+    expect(light(next)).toMatchObject({ mount: "ceiling", product: { finish: "Black" } });
   });
 });
 

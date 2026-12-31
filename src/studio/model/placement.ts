@@ -4,7 +4,7 @@ import { ceilingHeightAt, elementFrame, headingOf, nearestWall, roomTop, wallHei
 import { getElementDefinition } from "../scene/elements";
 import { paramValue } from "../scene/elements/builder";
 import { getFurniture } from "../scene/furniture";
-import { cross, normalize } from "../light/lights";
+import { cross, dot, normalize } from "../light/lights";
 import type { NewFixture } from "./operations";
 import type { Element, Fixture, FixtureMount, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
 
@@ -138,23 +138,36 @@ function onWall(room: Room, point: Vec3, normal: Vec3): Vec3 {
     : [clamp(toGrid(point[0]), EDGE - room.width / 2, room.width / 2 - EDGE), y, point[2]];
 }
 
+/** Another spot for a light. One on the ceiling follows the ceiling, one under a cabinet or a shelf keeps its height. */
+export function slideTo(room: Room, { position, normal }: Pick<Fixture, "position" | "normal">, x: number, z: number): Vec3 {
+  const attached = normal[1] < -0.7 && onCeiling(room, position);
+  return [x, attached ? ceilingHeightAt(room, x, z) : position[1], z];
+}
+
 /** Moves a fixture along the surface it is mounted on. */
 export function dragFixture(document: StudioDocument, fixture: Fixture, point: Vec3): { patch: Partial<Fixture>; guides: Guide[] } {
   const { room } = document;
   if (fixture.normal[1] < -0.7) {
-    const attached = onCeiling(room, fixture.position);
     const [x, z] = insideRoom(room, point[0], point[2]);
     const snapped = snapCeiling(document, x, z, fixture.id);
-    return {
-      patch: { position: [snapped.x, attached ? ceilingHeightAt(room, snapped.x, snapped.z) : fixture.position[1], snapped.z] },
-      guides: snapped.guides,
-    };
+    return { patch: { position: slideTo(room, fixture, snapped.x, snapped.z) }, guides: snapped.guides };
   }
   if (fixture.normal[1] > 0.7) {
     const [x, z] = insideRoom(room, toGrid(point[0]), toGrid(point[2]));
     return { patch: { position: [x, fixture.position[1], z] }, guides: [] };
   }
   return { patch: { position: onWall(room, point, fixture.normal) }, guides: [] };
+}
+
+/** Moves a light by exactly `delta` along its surface, without snapping, for the arrow keys. It stops where a drag does. */
+export function nudgeFixture(room: Room, { position, normal }: Pick<Fixture, "position" | "normal">, delta: Vec3): Vec3 {
+  const off = dot(delta, normal);
+  // One that was typed closer to a wall than that stays there.
+  const hold = (axis: 0 | 1 | 2, low: number, high: number) =>
+    clamp(position[axis] + delta[axis] - normal[axis] * off, Math.min(low, position[axis]), Math.max(high, position[axis]));
+  const x = hold(0, EDGE - room.width / 2, room.width / 2 - EDGE);
+  const z = hold(2, EDGE - room.depth / 2, room.depth / 2 - EDGE);
+  return Math.abs(normal[1]) < 0.7 ? [x, hold(1, 0.05, wallHeight(room) - 0.05), z] : slideTo(room, { position, normal }, x, z);
 }
 
 /** Footprint and height of an element, from its kind or its furniture model. */

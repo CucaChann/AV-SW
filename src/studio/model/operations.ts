@@ -4,7 +4,7 @@ import { tiltLimit, type Catalog, type LightFamily, type LightOption } from "../
 import { needsFlip } from "../light/aiming";
 import { ceilingHeightAt, elementFrame, roomTop } from "../scene/frames";
 import type { LightSlot } from "../scene/types";
-import { holdPiece, onCeiling, pieceRange, TOUCHING } from "./placement";
+import { holdPiece, mountAccepts, mountFor, onCeiling, pieceRange, slideTo, TOUCHING } from "./placement";
 import { follow, holderFinder, loadOf, type Load } from "./standing";
 import type {
   ControlType,
@@ -82,6 +82,9 @@ export type NewFixture = {
   zoneId?: string;
 };
 
+/** Metres between the ceiling and a light, until someone says otherwise. */
+const usualDrop = (mount: FixtureMount) => (mount === "pendant" ? 0.9 : 0);
+
 export function addFixtures(document: StudioDocument, items: NewFixture[]): { document: StudioDocument; ids: string[] } {
   let next = document;
   const ids: string[] = [];
@@ -95,7 +98,7 @@ export function addFixtures(document: StudioDocument, items: NewFixture[]): { do
       normal: item.normal,
       tilt: item.tilt ?? 0,
       heading: item.heading ?? 0,
-      drop: item.drop ?? (item.mount === "pendant" ? 0.9 : 0),
+      drop: item.drop ?? usualDrop(item.mount),
       zoneId: item.zoneId ?? next.zones[0].id,
       notes: "",
     };
@@ -213,13 +216,7 @@ export function duplicateSelection(document: StudioDocument, selection: Selectio
     const alongX = Math.abs(source.normal[0]) < 0.7;
     const x = alongX ? beside(source.position[0], COPY_STEP, room.width / 2 - 0.05) : source.position[0];
     const z = alongX ? source.position[2] : beside(source.position[2], COPY_STEP, room.depth / 2 - 0.05);
-    const hangs = source.mount === "ceiling" || source.mount === "pendant";
-    const copy: Fixture = {
-      ...source,
-      id: newId("f"),
-      tag: nextTag(document, "D"),
-      position: [x, hangs ? ceilingHeightAt(room, x, z) : source.position[1], z],
-    };
+    const copy: Fixture = { ...source, id: newId("f"), tag: nextTag(document, "D"), position: slideTo(room, source, x, z) };
     return { document: { ...document, fixtures: [...document.fixtures, copy] }, selection: { kind: "fixture", id: copy.id } };
   }
   if (selection?.kind === "element") {
@@ -429,19 +426,39 @@ export function pruneIes(document: StudioDocument): StudioDocument {
   return ies.length === document.ies.length ? document : { ...document, ies };
 }
 
-/** Swaps the product everywhere it is used, keeping positions, aim and zones. */
+function versionOf(catalog: Catalog, { familyId, optionId }: ProductChoice) {
+  const family = catalog.get(familyId);
+  const option = family?.options.find((item) => item.id === optionId) ?? family?.options[0];
+  return family && option ? { family, option } : null;
+}
+
+/** How a light would be mounted as this product, or null when that can't go where the light is: a table lamp on the ceiling. */
+function mountAs(item: Fixture, product: ProductChoice, catalog: Catalog): FixtureMount | null {
+  const next = versionOf(catalog, product);
+  const mount = next ? mountFor(next.option) : item.mount;
+  if (mountAccepts(mount, item.normal)) return mount;
+  // Older rooms can have a lamp on the ceiling. It still takes another finish.
+  const now = versionOf(catalog, item.product);
+  return now && mountFor(now.option) === mount ? item.mount : null;
+}
+
+/** Whether a light can become this product in the place where it is. */
+export const canReplace = (item: Fixture | LinearRun, product: ProductChoice, catalog: Catalog) =>
+  "slotId" in item || mountAs(item, product, catalog) !== null;
+
+/** Swaps the product everywhere it is used, keeping positions, aim and zones. A light whose place doesn't suit the new product stays as it is. */
 export function replaceProduct(document: StudioDocument, ids: string[], product: ProductChoice, catalog: Catalog): StudioDocument {
-  const wanted = new Set(ids);
-  const family = catalog.get(product.familyId);
-  const option = family?.options.find((item) => item.id === product.optionId) ?? family?.options[0];
-  const limit = family && option ? tiltLimit({ family, option }).degrees : 90;
+  const wanted = new Set([...document.fixtures, ...document.runs].filter((item) => ids.includes(item.id) && canReplace(item, product, catalog)).map(({ id }) => id));
+  if (wanted.size === 0) return document;
+  const version = versionOf(catalog, product);
+  const limit = version ? tiltLimit(version).degrees : 90;
   return {
     ...document,
-    fixtures: document.fixtures.map((item) =>
-      wanted.has(item.id)
-        ? { ...item, product, tilt: Math.min(item.tilt, limit) }
-        : item,
-    ),
+    fixtures: document.fixtures.map((item) => {
+      if (!wanted.has(item.id)) return item;
+      const mount = mountAs(item, product, catalog) ?? item.mount;
+      return { ...item, product, mount, drop: mount === item.mount ? item.drop : usualDrop(mount), tilt: Math.min(item.tilt, limit) };
+    }),
     runs: document.runs.map((item) => (wanted.has(item.id) ? { ...item, product } : item)),
   };
 }

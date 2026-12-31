@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
+import { addFixtures } from "../model/operations";
 import { elementSize } from "../model/placement";
 import { StudioStore } from "../model/store";
 import { TEMPLATES } from "../model/templates";
@@ -101,6 +102,47 @@ describe("arrow keys", () => {
     expect(position[0]).toBeCloseTo(lamp.position[0] + feet(1), 9);
     expect(position[1]).toBe(lamp.position[1]);
     expect(position[2]).toBeCloseTo(lamp.position[2] - inches(1), 9);
+  });
+});
+
+describe("arrow keys on a light", () => {
+  /** Selects a light, sends the arrow keys and says where it ends up. */
+  const nudged = (document: StudioDocument, id: string, ...steps: Array<[number, number, number?]>) => {
+    const { store, tools } = studio(document);
+    store.select({ kind: "fixture", id });
+    for (const [right, up, step] of steps) tools.nudge(right, up, step);
+    return store.document.fixtures.find((item) => item.id === id)!.position;
+  };
+
+  it("keep one under a cabinet at its height", () => {
+    const kitchen = template("kitchen");
+    const product = kitchen.fixtures[0].product;
+    const at: Vec3 = [0.889, 1.438, -2.7];
+    const { document, ids } = addFixtures(kitchen, [{ product, mount: "ceiling", position: at, normal: [0, -1, 0] }]);
+    const [x, y, z] = nudged(document, ids[0], [1, 0], [0, 1]);
+    expect(x).toBeCloseTo(at[0] + inches(1), 9);
+    expect(y).toBe(at[1]);
+    expect(z).toBeCloseTo(at[2] - inches(1), 9);
+  });
+
+  it("keep one on the ceiling up there, and inside the room", () => {
+    const kitchen = template("kitchen");
+    const light = kitchen.fixtures.find((item) => item.mount === "ceiling")!;
+    const steps = Array.from({ length: 60 }, (): [number, number, number] => [1, 1, feet(1)]);
+    const [x, y, z] = nudged(kitchen, light.id, ...steps);
+    const { room } = kitchen;
+    expect(y).toBe(light.position[1]);
+    expect(x).toBeLessThan(room.width / 2);
+    expect(z).toBeGreaterThan(-room.depth / 2);
+  });
+
+  it("move one on a wall up and along it", () => {
+    const document = template("bath");
+    const sconce = document.fixtures.find((item) => item.mount === "wall")!;
+    const [x, y, z] = nudged(document, sconce.id, [1, 0], [0, 1]);
+    expect(x).toBeCloseTo(sconce.position[0] + inches(1), 9);
+    expect(y).toBeCloseTo(sconce.position[1] + inches(1), 9);
+    expect(z).toBe(sconce.position[2]);
   });
 });
 
