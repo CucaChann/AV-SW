@@ -1,0 +1,111 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { studioCatalog } from "../catalog";
+import type { StudioTools } from "../engine/tools";
+import { StudioStore } from "../model/store";
+import { TEMPLATES } from "../model/templates";
+import { press, type ShortcutTargets } from "./shortcuts";
+
+const room = TEMPLATES[0].build(studioCatalog());
+let store: StudioStore;
+let targets: ShortcutTargets;
+const nudge = vi.fn();
+const setKey = vi.fn();
+
+const key = (name: string, more: Partial<Record<"ctrlKey" | "metaKey" | "shiftKey" | "altKey", boolean>> & { code?: string } = {}) =>
+  press({ key: name, code: "", ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...more }, targets);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  store = new StudioStore(room);
+  targets = {
+    store,
+    engine: { rig: { setKey } } as unknown as ShortcutTargets["engine"],
+    tools: { nudge } as unknown as StudioTools,
+    tool: { kind: "select" },
+    setTool: vi.fn(),
+    panel: null,
+    openPanel: vi.fn(),
+    openDialog: vi.fn(),
+    cameraMode: "orbit",
+    setCameraMode: vi.fn(),
+    saveRoom: vi.fn(),
+  };
+});
+
+describe("keyboard", () => {
+  it("deletes what is selected, and undoes and redoes it", () => {
+    const count = room.fixtures.length;
+    store.select({ kind: "fixture", id: room.fixtures[0].id });
+    expect(key("Delete")).toBe(true);
+    expect(store.document.fixtures).toHaveLength(count - 1);
+    key("z", { ctrlKey: true });
+    expect(store.document.fixtures).toHaveLength(count);
+    key("Z", { ctrlKey: true, shiftKey: true });
+    expect(store.document.fixtures).toHaveLength(count - 1);
+  });
+
+  it("leaves walls alone", () => {
+    store.select({ kind: "surface", id: "north" });
+    expect(key("Delete")).toBe(false);
+    expect(store.document).toBe(room);
+  });
+
+  it("duplicates only when something is selected, without an empty undo step", () => {
+    expect(key("d", { ctrlKey: true })).toBe(true);
+    expect(store.getState().canUndo).toBe(false);
+    store.select({ kind: "fixture", id: room.fixtures[0].id });
+    key("d", { metaKey: true });
+    expect(store.document.fixtures).toHaveLength(room.fixtures.length + 1);
+  });
+
+  it("nudges by an inch, or a foot with Shift", () => {
+    expect(key("ArrowLeft")).toBe(false);
+    store.select({ kind: "fixture", id: room.fixtures[0].id });
+    key("ArrowLeft");
+    key("ArrowUp", { shiftKey: true });
+    expect(nudge.mock.calls).toEqual([
+      [-1, 0, 0.0254],
+      [0, 1, 0.3048],
+    ]);
+  });
+
+  it("moves the walker instead of the selection while walking", () => {
+    targets.cameraMode = "walk";
+    store.select({ kind: "fixture", id: room.fixtures[0].id });
+    expect(key("ArrowUp", { code: "ArrowUp" })).toBe(true);
+    expect(key("d", { code: "KeyD" })).toBe(true);
+    expect(setKey).toHaveBeenCalledTimes(2);
+    expect(nudge).not.toHaveBeenCalled();
+  });
+
+  it("switches scenes by number", () => {
+    expect(key("2")).toBe(true);
+    expect(store.document.activeSceneId).toBe(room.scenes[1].id);
+    expect(key("9")).toBe(false);
+  });
+
+  it("steps back with Escape: tool, then selection, then panel", () => {
+    store.select({ kind: "fixture", id: room.fixtures[0].id });
+    targets.tool = { kind: "meter" };
+    key("Escape");
+    expect(targets.setTool).toHaveBeenCalledWith({ kind: "select" });
+    targets.tool = { kind: "select" };
+    key("Escape");
+    expect(store.getState().selection).toBeNull();
+    key("Escape");
+    expect(targets.openPanel).toHaveBeenCalledWith(null);
+  });
+
+  it("opens a panel and closes it with the same key", () => {
+    key("l");
+    expect(targets.openPanel).toHaveBeenLastCalledWith("lights");
+    targets.panel = "lights";
+    key("l");
+    expect(targets.openPanel).toHaveBeenLastCalledWith(null);
+  });
+
+  it("leaves browser shortcuts to the browser", () => {
+    expect(key("r", { ctrlKey: true })).toBe(false);
+    expect(key("ArrowLeft", { altKey: true })).toBe(false);
+  });
+});

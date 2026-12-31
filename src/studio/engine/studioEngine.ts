@@ -128,6 +128,8 @@ export class StudioEngine {
   onStatus: (status: EngineStatus) => void = () => {};
   /** Runs before every picture; overlays that follow the camera hook in here. */
   onFrame: () => void = () => {};
+  /** The light on the surfaces changed. */
+  onLight: () => void = () => {};
   onContextLost: () => void = () => {};
 
   private readonly scene = new Scene();
@@ -583,6 +585,7 @@ export class StudioEngine {
     this.meanLux = mean / Math.max(area, 1e-6);
     this.shared.uMeanLux.value = this.meanLux;
     this.brightness = Math.max(0.02, soft ** 2 / Math.PI);
+    this.onLight();
   }
 
   private updateExposure(seconds: number): boolean {

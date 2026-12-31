@@ -145,7 +145,11 @@ export function buildRoom(room: Room, openings: Opening[]) {
 
 const SIDE_NAMES: Record<WallId, string> = { north: "north side", east: "east side", south: "south side", west: "west side" };
 
-/** Four slots around a rectangle, each running left to right as seen from the middle of the room. */
+/**
+ * Four slots around a rectangle, each running left to right as seen from the
+ * middle of the room. A cove and a floating ceiling use the same names, so
+ * light stays in when one is changed for the other.
+ */
 function ring(
   kind: "cove" | "perimeter",
   label: string,
@@ -161,7 +165,7 @@ function ring(
     west: [[-x, y, z], [-x, y, -z]],
   };
   return WALLS.map((wall) => ({
-    id: `room/${kind}-${wall}`,
+    id: `room/ceiling-${wall}`,
     ownerId: "room",
     kind,
     label: `${label}, ${SIDE_NAMES[wall]}`,

@@ -6,7 +6,7 @@ import { lightArt, lightEdges, productForJob, washWall } from "../layout/apply";
 import { landing } from "../layout/landing";
 import { ART_AIMING_DEG, WALL_WASH_SETBACK_IN } from "../layout/rules";
 import { placeFixture } from "../light/assemble";
-import { duplicateSelection, removeSelection, replaceProduct, updateElement, updateFixture, updateRoom, updateRun, WALL_LABELS } from "../model/operations";
+import { anchorRuns, duplicateSelection, removeSelection, replaceProduct, updateElement, updateFixture, updateRoom, updateRun, WALL_LABELS } from "../model/operations";
 import { elementSize } from "../model/placement";
 import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, SurfaceId, Vec3, WallId } from "../model/types";
 import { WALLS } from "../model/types";
@@ -340,7 +340,8 @@ function ElementInspector({ element }: { element: Element }) {
   const raises = definition ? definition.hangs : model?.mount !== "floor";
   const isArt = element.kind === "art" || model?.group === "Art";
   const scale = element.params.scale > 0 ? element.params.scale : 1;
-  const setParam = (key: string) => (value: number) => set({ params: { ...element.params, [key]: value } });
+  const setParam = (key: string) => (value: number) =>
+    store.change((doc) => updateElement(anchorRuns(doc, slots), element.id, { params: { ...element.params, [key]: value } }));
   const turn = (degrees: number) => set({ rotation: (Math.round(degrees) + 360) % 360 });
 
   const light = () => {
@@ -461,7 +462,7 @@ function SurfaceInspector({ id }: { id: SurfaceId }) {
   // Weighted the way the eye sees brightness.
   const reflects = Math.round((0.2126 * reflectance[0] + 0.7152 * reflectance[1] + 0.0722 * reflectance[2]) * 100);
   const paint = (surfaces: SurfaceId[], finish: string) =>
-    store.change((doc) => updateRoom(doc, { finishes: { ...doc.room.finishes, ...Object.fromEntries(surfaces.map((surface) => [surface, finish])) } }, ceilingHeightAt));
+    store.change((doc) => updateRoom(doc, { finishes: { ...doc.room.finishes, ...Object.fromEntries(surfaces.map((surface) => [surface, finish])) } }));
   const wash = (wall: WallId) => {
     const { document: next, ids, spacing, setback } = washWall(store.document, catalog, productForJob(store.document, catalog, "wash"), wall);
     store.change(() => next);

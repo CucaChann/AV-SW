@@ -11,7 +11,7 @@ export type OverlayItem =
   /** Outline of a beam: `angle` is the full beam angle in degrees. */
   | { kind: "beam"; apex: Vec3; axis: Vec3; angle: number; length: number; color: string }
   | { kind: "handle"; id: string; position: Vec3; label: string; tone?: "accent" | "aim" }
-  | { kind: "label"; id: string; position: Vec3; text: string; tone?: "accent" | "quiet" | "warning" };
+  | { kind: "label"; id: string; position: Vec3; text: string; tone?: "accent" | "quiet" | "warning"; /** Clear of the spot it belongs to. */ above?: boolean };
 
 const a = new Vector3();
 const b = new Vector3();
@@ -124,7 +124,7 @@ export class Overlay {
       this.markers.set(key, marker);
     }
     marker.position.fromArray(item.position);
-    const className = `studio-marker studio-${item.kind}${item.tone ? ` is-${item.tone}` : ""}`;
+    const className = `studio-marker studio-${item.kind}${item.tone ? ` is-${item.tone}` : ""}${item.kind === "label" && item.above ? " is-above" : ""}`;
     if (marker.element.className !== className) marker.element.className = className;
     const text = item.kind === "label" ? item.text : "";
     if (marker.element.textContent !== text) marker.element.textContent = text;

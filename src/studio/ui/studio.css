@@ -1366,6 +1366,11 @@
   white-space: nowrap;
 }
 
+/* Clear of the ring that marks the spot. */
+.studio-label.is-above {
+  margin-top: -22px;
+}
+
 .studio-label.is-quiet {
   color: #d5d5d2;
 }

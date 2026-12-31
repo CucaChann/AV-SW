@@ -245,7 +245,7 @@ function gallery(catalog: Catalog) {
   for (const [z, w] of [[-1.9, 1.2], [1.5, 1.6]]) for (const side of [-1, 1]) d.ceiling("track", "Art accents", 0.85, z + side * 0.28, { at: [2, 1.6, z + side * w * 0.16], beamDeg: 28 });
   for (const x of [-0.35, 0.35]) d.ceiling("track", "Art accents", x, -2.35, { at: [0, 1.25, -3.45], beamDeg: 15, lumens: 650 });
   d.linear("grazer", "Stone graze", { owner: "stone", keys: ["graze"] });
-  d.linear("cove", "Perimeter", { owner: "room", keys: ["perimeter-east", "perimeter-west"] }, { lumens: 180, watts: 2.4 });
+  d.linear("cove", "Perimeter", { owner: "room", keys: ["ceiling-east", "ceiling-west"] }, { lumens: 180, watts: 2.4 });
 
   d.scene("Gallery", { "Wall wash": 0.75, "Art accents": 0.9, "Stone graze": 0.9, Perimeter: 0.25 });
   d.scene("Dramatic", { "Wall wash": 0, "Art accents": 0.8, "Stone graze": 0.35, Perimeter: 0.05 });

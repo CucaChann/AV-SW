@@ -2,6 +2,7 @@
 import { inColor } from "../catalog/colors";
 import { tiltLimit, type Catalog, type LightFamily, type LightOption } from "../catalog/types";
 import { needsFlip } from "../light/aiming";
+import { ceilingHeightAt, roomTop, wallLength } from "../scene/frames";
 import type { LightSlot } from "../scene/types";
 import type {
   ControlType,
@@ -178,34 +179,54 @@ export function removeSelection(document: StudioDocument, selection: Selection):
   }
 }
 
+/** Two feet. */
+const COPY_STEP = 0.6096;
+
+/** One step to the side, or to the other side where the room ends. */
+const beside = (value: number, step: number, limit: number) => (value + step <= limit ? value + step : value - step);
+
 /** Copies a fixture or element beside the original; linear runs on it are not copied. */
 export function duplicateSelection(document: StudioDocument, selection: Selection): { document: StudioDocument; selection: Selection } {
   if (selection?.kind === "fixture") {
     const source = document.fixtures.find((item) => item.id === selection.id);
     if (!source) return { document, selection };
+    const { room } = document;
     const alongX = Math.abs(source.normal[0]) < 0.7;
+    const x = alongX ? beside(source.position[0], COPY_STEP, room.width / 2 - 0.05) : source.position[0];
+    const z = alongX ? source.position[2] : beside(source.position[2], COPY_STEP, room.depth / 2 - 0.05);
+    const hangs = source.mount === "ceiling" || source.mount === "pendant";
     const copy: Fixture = {
       ...source,
       id: newId("f"),
       tag: nextTag(document, "D"),
-      position: [source.position[0] + (alongX ? 0.6 : 0), source.position[1], source.position[2] + (alongX ? 0 : 0.6)],
+      position: [x, hangs ? ceilingHeightAt(room, x, z) : source.position[1], z],
     };
     return { document: { ...document, fixtures: [...document.fixtures, copy] }, selection: { kind: "fixture", id: copy.id } };
   }
   if (selection?.kind === "element") {
     const source = document.elements.find((item) => item.id === selection.id);
     if (!source) return { document, selection };
-    const added = addElement(document, { ...source, along: source.along + 0.5, x: source.x + 0.5, z: source.z + 0.3 });
+    const { room } = document;
+    const place = source.wall
+      ? { along: beside(source.along, COPY_STEP, wallLength(room, source.wall) / 2 - 0.1) }
+      : { x: beside(source.x, COPY_STEP, room.width / 2 - 0.1) };
+    const added = addElement(document, { ...source, ...place });
     return { document: added.document, selection: { kind: "element", id: added.id } };
   }
   return { document, selection };
 }
 
-/** Changes the room and keeps ceiling fixtures on the ceiling and everything inside the walls. */
-export function updateRoom(document: StudioDocument, patch: Partial<Room>, ceilingAt: (room: Room, x: number, z: number) => number): StudioDocument {
-  const room = { ...document.room, ...patch };
+/** Closer to a wall or ceiling than this counts as mounted on it. */
+const TOUCHING = 0.05;
+
+/** Changes the room. What hangs on a wall or the ceiling moves with it, and everything stays inside. */
+export function updateRoom(document: StudioDocument, patch: Partial<Room>): StudioDocument {
+  const before = document.room;
+  const room = { ...before, ...patch };
   const hw = room.width / 2;
   const hd = room.depth / 2;
+  const wider = hw - before.width / 2;
+  const deeper = hd - before.depth / 2;
   const hold = (value: number, limit: number) => Math.min(limit, Math.max(-limit, value));
   return {
     ...document,
@@ -215,29 +236,68 @@ export function updateRoom(document: StudioDocument, patch: Partial<Room>, ceili
       if (fixture.mount === "ceiling" || fixture.mount === "pendant") {
         const nx = hold(x, hw - 0.05);
         const nz = hold(z, hd - 0.05);
-        return { ...fixture, position: [nx, ceilingAt(room, nx, nz), nz] };
+        return { ...fixture, position: [nx, ceilingHeightAt(room, nx, nz), nz] };
       }
       if (fixture.mount === "wall") {
         const [a, , c] = fixture.normal;
         return {
           ...fixture,
+          // Lights on a mirror or a chimney breast keep their distance from the wall behind it.
           position: [
-            Math.abs(a) > 0.7 ? -Math.sign(a) * hw : hold(x, hw - 0.05),
+            Math.abs(a) > 0.7 ? x - Math.sign(a) * wider : hold(x, hw - 0.05),
             Math.min(y, room.height - 0.1),
-            Math.abs(c) > 0.7 ? -Math.sign(c) * hd : hold(z, hd - 0.05),
+            Math.abs(c) > 0.7 ? z - Math.sign(c) * deeper : hold(z, hd - 0.05),
           ],
         };
       }
       return { ...fixture, position: [hold(x, hw - 0.1), y, hold(z, hd - 0.1)] };
     }),
     elements: document.elements.map((element) => {
-      if (element.wall) {
-        const half = (element.wall === "north" || element.wall === "south" ? room.width : room.depth) / 2;
-        return { ...element, along: hold(element.along, half) };
-      }
+      if (element.wall) return { ...element, along: hold(element.along, wallLength(room, element.wall) / 2) };
       return { ...element, x: hold(element.x, hw), z: hold(element.z, hd) };
     }),
+    // Runs in millwork follow it by themselves. A flat ceiling has nowhere to hide them.
+    runs: document.runs
+      .filter((run) => room.ceiling.type !== "flat" || !run.slotId?.startsWith("room/"))
+      .map((run) => (run.slotId ? run : { ...run, ...moveLooseRun(run, before, room) })),
   };
+}
+
+/**
+ * Writes down where each mounted run is now. Call before changing the millwork
+ * under it: when its edge goes, the run stays in that place.
+ */
+export function anchorRuns(document: StudioDocument, slots: readonly LightSlot[]): StudioDocument {
+  let moved = false;
+  const runs = document.runs.map((run) => {
+    const slot = run.slotId ? slots.find((item) => item.id === run.slotId) : undefined;
+    if (!slot || (same(slot.start, run.start) && same(slot.end, run.end) && same(slot.normal, run.normal))) return run;
+    moved = true;
+    return { ...run, start: slot.start, end: slot.end, normal: slot.normal };
+  });
+  return moved ? { ...document, runs } : document;
+}
+
+const same = (a: Vec3, b: Vec3) => a.every((value, i) => Math.abs(value - b[i]) < 1e-6);
+
+/** Slides a run along with the wall or ceiling it is on, then in from the walls; shortens it when it no longer fits. */
+function moveLooseRun({ start, end, normal }: LinearRun, before: Room, room: Room): { start: Vec3; end: Vec3 } {
+  const ends = [start, end];
+  const half = (of: Room, axis: 0 | 2) => (axis === 0 ? of.width : of.depth) / 2;
+  const moved = ends.map((point): Vec3 => [...point]);
+  for (const axis of [0, 2] as const) {
+    const limit = half(room, axis);
+    const onWall = Math.abs(normal[axis]) > 0.7 && ends.every((point) => half(before, axis) - Math.abs(point[axis]) < TOUCHING);
+    const values = ends.map((point) => point[axis] + (onWall ? Math.sign(point[axis]) * (limit - half(before, axis)) : 0));
+    const least = Math.min(...values);
+    const most = Math.max(...values);
+    const shift = most > limit ? limit - most : least < -limit ? -limit - least : 0;
+    values.forEach((value, i) => (moved[i][axis] = Math.min(limit, Math.max(-limit, value + shift))));
+  }
+  const onCeiling = normal[1] < -0.7 && ends.every((point) => Math.abs(ceilingHeightAt(before, point[0], point[2]) - point[1]) < TOUCHING);
+  const top = roomTop(room);
+  moved.forEach((point) => (point[1] = onCeiling ? ceilingHeightAt(room, point[0], point[2]) : Math.min(top, point[1])));
+  return { start: moved[0], end: moved[1] };
 }
 
 /** New zone. It joins each scene at the brightest level already used there, so a late-night scene stays dim. */

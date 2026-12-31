@@ -1,15 +1,15 @@
 /** Size, ceiling and finishes of the room itself. */
 import { updateRoom, WALL_LABELS } from "../model/operations";
 import { WALLS, type CeilingSpec, type Room, type SurfaceId } from "../model/types";
-import { ceilingHeightAt } from "../scene/frames";
+import { inches } from "../model/units";
 import { useStudio, useStudioState } from "./context";
 import { Field, LengthInput, Section, Segmented, Toggle } from "./controls";
 import { FinishPicker } from "./FinishPicker";
 
 const CEILINGS: Record<CeilingSpec["type"], CeilingSpec> = {
   flat: { type: "flat" },
-  tray: { type: "tray", border: 0.9, rise: 0.28, trough: 0.15, lip: 0.075 },
-  floating: { type: "floating", gap: 0.15, drop: 0.15 },
+  tray: { type: "tray", border: inches(36), rise: inches(11), trough: inches(6), lip: inches(3) },
+  floating: { type: "floating", gap: inches(6), drop: inches(6) },
 };
 
 type CeilingField = { key: string; label: string; min: number; max: number };
@@ -32,7 +32,7 @@ export function RoomPanel() {
   const { document } = useStudioState();
   const { room, view } = document;
   const { units } = view;
-  const change = (patch: Partial<Room>) => store.change((doc) => updateRoom(doc, patch, ceilingHeightAt));
+  const change = (patch: Partial<Room>) => store.change((doc) => updateRoom(doc, patch));
   const paint = (surfaces: SurfaceId[], finish: string) => change({ finishes: { ...room.finishes, ...Object.fromEntries(surfaces.map((id) => [id, finish])) } });
   const { ceiling } = room;
   const oneWallFinish = WALLS.every((wall) => room.finishes[wall] === room.finishes.north);

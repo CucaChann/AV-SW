@@ -47,7 +47,10 @@ type Drag =
   | { kind: "run"; run: LinearRun; grab: Vec3; normal: Vec3 }
   | { kind: "handle"; handle: string };
 
-export type Reading = { id: string; point: Vec3; normal: Vec3; lux: number };
+export type Reading = { id: string; hit: SurfaceHit; geometry: StudioEngine["geometry"]; lux: number };
+
+/** A surface this close to where it was read before is still the same one. */
+const SAME_SURFACE = 0.02;
 
 export class StudioTools {
   tool: Tool = { kind: "select" };
@@ -82,6 +85,7 @@ export class StudioTools {
     this.root.addEventListener("pointerup", this.up);
     this.root.addEventListener("pointercancel", this.cancelPress);
     this.root.addEventListener("pointerleave", this.leave);
+    engine.onLight = this.readAgain;
   }
 
   setTool(tool: Tool) {
@@ -103,6 +107,23 @@ export class StudioTools {
   clearReadings() {
     this.readings = [];
     this.refresh();
+  }
+
+  /** Readings follow the light, and go when the surface they were on has moved. */
+  private readAgain = () => {
+    const { engine } = this;
+    if (this.readings.length === 0) return;
+    this.readings = this.readings.flatMap((reading) => {
+      const hit = reading.geometry === engine.geometry ? reading.hit : this.findAgain(reading.hit);
+      return hit ? [{ ...reading, hit, geometry: engine.geometry, lux: engine.luxAt(hit) }] : [];
+    });
+    this.refresh();
+  };
+
+  private findAgain({ point, normal }: SurfaceHit) {
+    const from = point.map((value, i) => value + normal[i] * SAME_SURFACE) as Vec3;
+    const hit = pickSurface(this.engine.pickables, from, [-normal[0], -normal[1], -normal[2]]);
+    return hit && hit.distance < SAME_SURFACE * 2 ? hit : null;
   }
 
   // ---------------------------------------------------------------- pointer
@@ -299,7 +320,7 @@ export class StudioTools {
         return;
       case "meter": {
         const hit = engine.pick(x, y);
-        if (hit) this.readings = [...this.readings.slice(-11), { id: newId("m"), point: hit.point, normal: hit.normal, lux: engine.luxAt(hit) }];
+        if (hit) this.readings = [...this.readings.slice(-11), { id: newId("m"), hit, geometry: engine.geometry, lux: engine.luxAt(hit) }];
         this.refresh();
         return;
       }
@@ -497,7 +518,7 @@ export class StudioTools {
       const hit = engine.pick(x, y);
       if (hit) {
         this.preview.push({ kind: "ring", center: this.lifted(hit), normal: hit.normal, radius: 0.05, color: ACCENT });
-        this.preview.push({ kind: "label", id: "lux", position: this.lifted(hit), text: formatIlluminance(engine.luxAt(hit), document.view.units), tone: "accent" });
+        this.preview.push({ kind: "label", id: "lux", position: this.lifted(hit), text: formatIlluminance(engine.luxAt(hit), document.view.units), tone: "accent", above: true });
       }
     }
     this.refresh();
@@ -533,9 +554,9 @@ export class StudioTools {
     if (this.hover && !this.isSelected(this.hover)) items.push(...this.outline(this.hover, QUIET, false));
     if (selection) items.push(...this.outline(selection, ACCENT, true));
     items.push(...this.guides.map((points) => ({ kind: "line" as const, points, color: AIM, width: 1.5, dashed: true })));
-    for (const reading of this.readings) {
-      items.push({ kind: "ring", center: reading.point, normal: reading.normal, radius: 0.04, color: QUIET });
-      items.push({ kind: "label", id: reading.id, position: reading.point, text: formatIlluminance(reading.lux, document.view.units) });
+    for (const { id, hit, lux } of this.readings) {
+      items.push({ kind: "ring", center: hit.point, normal: hit.normal, radius: 0.03, color: QUIET });
+      items.push({ kind: "label", id, position: hit.point, text: formatIlluminance(lux, document.view.units), above: true });
     }
     items.push(...this.preview);
     engine.setOverlay(items);

@@ -3,7 +3,6 @@ import { createCatalog, type LightFamily } from "../catalog/types";
 import { addElement, addIes, addRun, updateRoom } from "../model/operations";
 import type { Element, StudioDocument, Vec3 } from "../model/types";
 import { inches } from "../model/units";
-import { ceilingHeightAt } from "../scene/frames";
 import { checks } from "./checks";
 import type { Finding } from "./findings";
 import { catalog, choose, emptyRoom, KURV, sceneOf, TEST_BAR, TEST_SPOT, TestRoom } from "./testRoom";
@@ -198,7 +197,7 @@ describe("checks on aim and position", () => {
     const metric = { ...raised, view: { ...raised.view, units: "metric" as const } };
     expect(find(metric)[0].detail).toContain("300 mm below the ceiling");
     // The studio's own way of changing the room takes them along.
-    expect(find(updateRoom(room.document, { height: 3 }, ceilingHeightAt))).toEqual([]);
+    expect(find(updateRoom(room.document, { height: 3 }))).toEqual([]);
   });
 
   it("accepts every level of a cove or floating ceiling", () => {

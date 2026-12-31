@@ -110,11 +110,83 @@ describe("edits", () => {
 
   it("keeps fixtures on the ceiling when the room changes", () => {
     const document = template("gallery");
-    const next = edit.updateRoom(document, { height: 2.6, width: 3, ceiling: { type: "flat" } }, ceilingHeightAt);
+    const next = edit.updateRoom(document, { height: 2.6, width: 3, ceiling: { type: "flat" } });
     for (const fixture of next.fixtures) {
       expect(fixture.position[1]).toBeCloseTo(2.6);
       expect(Math.abs(fixture.position[0])).toBeLessThanOrEqual(1.5);
     }
+  });
+
+  it("keeps a wall light at its distance from the wall when the room grows", () => {
+    const document = template("empty");
+    const { product } = template("bath").fixtures[0];
+    const hd = document.room.depth / 2;
+    const { document: lit } = edit.addFixtures(document, [{ product, mount: "wall", position: [0.5, 1.7, -hd + 0.4], normal: [0, 0, 1] }]);
+    const next = edit.updateRoom(lit, { depth: document.room.depth + 1 });
+    expect(next.fixtures[0].position[2]).toBeCloseTo(-hd - 0.5 + 0.4);
+  });
+
+  it("moves loose linear light with the ceiling and walls it is on", () => {
+    const document = template("empty");
+    const { product } = template("great-room").runs[0];
+    const { width, height } = document.room;
+    let lit = edit.addRun(document, { product, start: [-1, height, 0], end: [2, height, 0], normal: [0, -1, 0] }).document;
+    lit = edit.addRun(lit, { product, start: [width / 2, 1, -1], end: [width / 2, 1, 1], normal: [-1, 0, 0] }).document;
+    const [above, beside] = edit.updateRoom(lit, { width: width + 1, height: height + 0.3 }).runs;
+    expect(above.start).toEqual([-1, height + 0.3, 0]);
+    expect(beside.start[0]).toBeCloseTo(width / 2 + 0.5);
+    // Too long for a small room: it ends at both walls.
+    const [short] = edit.updateRoom(lit, { width: 2 }).runs;
+    expect([short.start[0], short.end[0]]).toEqual([-1, 1]);
+    // Slides in when it still fits.
+    const [slid] = edit.updateRoom(lit, { width: 3.6 }).runs;
+    expect(slid.start[0]).toBeCloseTo(-1.2);
+    expect(slid.end[0]).toBeCloseTo(1.8);
+  });
+
+  it("moves light from a cove to a floating ceiling, and takes it out with the cove", () => {
+    const document = template("bedroom");
+    const inCeiling = (doc: StudioDocument) => doc.runs.filter((run) => run.slotId?.startsWith("room/"));
+    expect(inCeiling(document).length).toBeGreaterThan(0);
+    const floating = edit.updateRoom(document, { ceiling: { type: "floating", gap: 0.15, drop: 0.15 } });
+    const { slots } = buildScene(floating);
+    expect(inCeiling(floating)).toHaveLength(inCeiling(document).length);
+    for (const run of inCeiling(floating)) expect(slots.some((slot) => slot.id === run.slotId)).toBe(true);
+    const flat = edit.updateRoom(document, { ceiling: { type: "flat" } });
+    expect(flat.runs).toHaveLength(document.runs.length - inCeiling(document).length);
+  });
+
+  it("leaves a light where its shelf was, not where it was first placed", () => {
+    const document = template("great-room");
+    const moved = edit.updateElement(document, "shelves-left", { along: -2.5 });
+    const { slots } = buildScene(moved);
+    const run = moved.runs.find((item) => item.slotId?.startsWith("shelves-left/"))!;
+    const slot = slots.find((item) => item.id === run.slotId)!;
+    expect(run.start).not.toEqual(slot.start);
+    const anchored = edit.anchorRuns(moved, slots);
+    expect(anchored.runs.find((item) => item.id === run.id)).toMatchObject({ start: slot.start, end: slot.end, slotId: run.slotId });
+    expect(edit.anchorRuns(anchored, slots)).toBe(anchored);
+  });
+
+  it("puts a copy beside the original, inside the room and on its ceiling", () => {
+    const document = template("great-room");
+    const { room } = document;
+    const source = document.fixtures.find((fixture) => fixture.mount === "ceiling")!;
+    const at = (x: number, z: number) => edit.updateFixture(document, source.id, { position: [x, ceilingHeightAt(room, x, z), z] });
+    // Under the dropped border, one step from the raised middle.
+    const edge = room.width / 2 - 0.4;
+    for (const x of [-edge, edge]) {
+      const result = edit.duplicateSelection(at(x, 0), { kind: "fixture", id: source.id });
+      const copy = result.document.fixtures[result.document.fixtures.length - 1];
+      expect(Math.abs(copy.position[0])).toBeLessThan(room.width / 2);
+      expect(copy.position[0]).not.toBeCloseTo(x);
+      expect(copy.position[1]).toBeCloseTo(ceilingHeightAt(room, copy.position[0], copy.position[2]));
+      expect(result.selection).toEqual({ kind: "fixture", id: copy.id });
+    }
+    const sideboard = document.elements.find((element) => element.wall === "west")!;
+    const pushed = edit.updateElement(document, sideboard.id, { along: room.depth / 2 - 0.3 });
+    const { document: next } = edit.duplicateSelection(pushed, { kind: "element", id: sideboard.id });
+    expect(Math.abs(next.elements[next.elements.length - 1].along)).toBeLessThan(room.depth / 2);
   });
 
   it("moves fixtures to another zone when theirs is removed, and keeps the last zone", () => {
