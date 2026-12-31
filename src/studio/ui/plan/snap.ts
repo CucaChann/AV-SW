@@ -146,6 +146,21 @@ export function snapAcross(across: number, wanted: readonly number[], reach: num
   return best !== null && Math.abs(best - across) <= reach ? best : across;
 }
 
+/** A door swing in the drawing: where its hinges are, and the middle of its arc. */
+export type Swing = { center: Point; middle: Point };
+
+/** Where the hinges of the door between two places in a wall are drawn, and to which side it opens. */
+export function swingAt(swings: readonly Swing[], [a, b]: Segment, at: number, width: number): { hinge: "from" | "to"; opens: "left" | "right" } | null {
+  const d = toward(a, b);
+  const jambs = [along(a, d, at - width / 2), along(a, d, at + width / 2)];
+  const near = swings
+    .filter(({ center, middle }) => Math.abs(distance(center, middle) / width - 1) < 0.2)
+    .flatMap(({ center, middle }) => jambs.map((jamb, i) => ({ i, middle, away: distance(jamb, center) })))
+    .filter(({ away }) => away < width * 0.3)
+    .sort((one, two) => one.away - two.away)[0];
+  return near ? { hinge: near.i === 0 ? "from" : "to", opens: dot2(minus(near.middle, a), inward(d)) > 0 ? "right" : "left" } : null;
+}
+
 /** The opening that is drawn at a place in a wall: from the nearest line across the wall on one side to the one on the other. */
 export function jambsAt(lines: LineIndex, [a, b]: Segment, at: number, thickness: number): { at: number; width: number } | null {
   const d = toward(a, b);

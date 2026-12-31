@@ -37,7 +37,10 @@ export function pickDrawing(): Promise<File | null> {
   });
 }
 
-export const isDrawing = (file: File) => DRAWING_FILES.split(",").some((ending) => file.name.toLowerCase().endsWith(ending));
+/** Files that plans come in too: the readers say what to do with those they can't open. */
+const TRIED = ".dwg,.dgn,.skp,.rvt,.ifc,.tif,.tiff,.heic,.heif,.gif,.bmp,.avif,.svg,.zip";
+
+export const isDrawing = ({ name }: Pick<File, "name">) => `${DRAWING_FILES},${TRIED}`.split(",").some((ending) => name.toLowerCase().endsWith(ending));
 
 type Editing = { draft: PlanDraft; name: string; notes: readonly string[]; picture?: string; lines?: DrawnLines };
 type Step =
@@ -124,7 +127,7 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
           name: title.current,
           notes: [...none, ...notes],
           picture: sheet.picture?.image,
-          lines: { segments: sheet.lines.map(({ a, b }) => [a, b] as const), bounds: sheet.bounds, laid },
+          lines: { segments: sheet.lines.map(({ a, b }) => [a, b] as const), arcs: sheet.arcs, bounds: sheet.bounds, laid },
         },
       };
     });

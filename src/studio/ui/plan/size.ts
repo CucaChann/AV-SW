@@ -1,10 +1,12 @@
 /** What the size of a drawing means, so that a wrong one is easy to see. */
+import { roomsOf } from "../../plan/edit";
 import { along, boundsOf, distance, distanceToSegment, meetingPoint, minus, shareAlong, toward, type Bounds } from "../../plan/geometry";
 import { toSheet } from "../../plan/lay";
 import { wallEnds } from "../../plan/tidy";
 import type { Found } from "../../plan/detect";
 import type { Sheet } from "../../plan/read";
 import type { Point } from "../../plan/types";
+import { sortWalls } from "./checks";
 import type { LineIndex } from "./snap";
 
 export type Door = { /** Both sides of the doorway, in units of the sheet. */ a: Point; b: Point };
@@ -46,12 +48,13 @@ export function doorOf(sheet: Pick<Sheet, "arcs" | "bounds">, area: Bounds = she
   return { a: center, b: Math.abs(ends[0][1] - center[1]) <= Math.abs(ends[1][1] - center[1]) ? ends[0] : ends[1] };
 }
 
-/** Around all walls that were found, in units of the sheet. */
+/** Around the walls of the house, in units of the sheet. */
 export function buildingOn({ draft, laid }: Found): Bounds | null {
-  const { corners, walls } = draft.plan;
-  if (walls.length === 0) return null;
+  const { house } = sortWalls(draft.plan, roomsOf(draft.plan).rooms);
+  if (house.length === 0) return null;
+  const used = new Set(house.flatMap(({ from, to }) => [from, to]));
   const put = toSheet(laid);
-  return boundsOf(corners.map(({ x, z }) => put([x, z])));
+  return boundsOf(draft.plan.corners.filter(({ id }) => used.has(id)).map(({ x, z }) => put([x, z])));
 }
 
 /** The end or crossing of lines next to a place, or the nearest place on one. Level or upright from `from`, when it nearly is. */

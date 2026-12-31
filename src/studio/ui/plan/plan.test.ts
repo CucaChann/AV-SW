@@ -9,7 +9,7 @@ import { checksOf, isChecked, looseEnds } from "./checks";
 import { begin, record, redo, rest, undo } from "./history";
 import { nearestWall, pickAt } from "./pick";
 import { buildingOn, doorIn, doorOf, onLines, type Door } from "./size";
-import { betweenLines, jambsAt, LineIndex, snap, snapAcross, thicknessAlong, type Segment } from "./snap";
+import { betweenLines, jambsAt, LineIndex, snap, snapAcross, swingAt, thicknessAlong, type Segment, type Swing } from "./snap";
 import { symbolOf } from "./symbols";
 import { fitView, fromScreen, onScreen, pinched, zoomAt } from "./view";
 
@@ -106,6 +106,15 @@ describe("exact places", () => {
     expect(thicknessAlong(lines, [0, 1], [6, 1])).toBeNull();
     expect(jambsAt(lines, [[0, 0], [6, 0]], 2.3, 0.2)).toEqual({ at: near(2.45), width: near(0.9) });
     expect(jambsAt(lines, [[0, 0], [6, 0]], 4.5, 0.2)).toBeNull();
+  });
+
+  it("reads the swing of a door from the drawing", () => {
+    const wall: Segment = [[0, 0], [6, 0]];
+    const middle = (x: number, y: number): Swing => ({ center: [x, y > 0 ? 0.1 : -0.1], middle: [x + (x < 2.5 ? 0.636 : -0.636), y] });
+    expect(swingAt([middle(2, 0.736)], wall, 2.45, 0.9)).toEqual({ hinge: "from", opens: "right" });
+    expect(swingAt([middle(2.9, -0.736)], wall, 2.45, 0.9)).toEqual({ hinge: "to", opens: "left" });
+    // Another door along the wall, and a round table in the doorway.
+    expect(swingAt([middle(4.5, 0.736), { center: [2, 0.1], middle: [2.2, 0.3] }], wall, 2.45, 0.9)).toBeNull();
   });
 
   it("looks only at lines nearby", () => {
@@ -207,8 +216,33 @@ describe("things to check", () => {
     expect(looseEnds(open)).toHaveLength(2);
     // Hall, bath and bedroom have become one, called after the hall.
     expect(checks(open).filter((text) => /open near/.test(text))).toEqual(["2 walls end in the open near Hall"]);
-    expect(checks({ plan: planOf([[0, 0, 3, 0]]), openings: [] })).toEqual(["2 walls end in the open", "The walls don't close around a room yet"]);
+    expect(checks({ plan: planOf([[0, 0, 3, 0]]), openings: [] })).toEqual(["A wall ends in the open", "The walls don't close around a room yet"]);
     expect(checks({ plan: planOf([]), openings: [] })).toEqual([]);
+  });
+
+  /** The flat with letters and a line of dimensions that were taken for walls. */
+  const withPieces = (...pieces: Array<[x0: number, z0: number, x1: number, z1: number, thickness?: number]>): PlanDraft => {
+    const more = planOf(pieces);
+    const own = (id: string) => `more-${id}`;
+    const corners = [...FLAT.plan.corners, ...more.corners.map((corner) => ({ ...corner, id: own(corner.id) }))];
+    return { ...FLAT, plan: { ...FLAT.plan, corners, walls: [...FLAT.plan.walls, ...more.walls.map((wall) => ({ ...wall, id: own(wall.id), from: own(wall.from), to: own(wall.to) }))] } };
+  };
+
+  it("points at pieces that stand alone, so that they can be deleted one after the other", () => {
+    const [x, z] = [FLAT.plan.rooms[0].x, FLAT.plan.rooms[0].z];
+    const one = withPieces([x, z, x + 0.3, z]);
+    const [check, ...others] = checksOf(one, roomsOf(one.plan).rooms);
+    expect([check.text, check.picked, others]).toEqual([`A piece of wall stands alone near ${FLAT.plan.rooms[0].name}`, { kind: "wall", id: "more-w0" }, []]);
+    // A letter of two strokes is one piece; a column isn't one.
+    const text = checks(withPieces([x, z, x + 0.3, z], [x, z, x, z + 0.3], [x + 0.6, z, x + 0.9, z], [x + 1.2, z, x + 1.8, z, 0.4]));
+    expect(text).toEqual([`2 pieces of wall stand alone near ${FLAT.plan.rooms[0].name}`]);
+  });
+
+  it("leaves such pieces out of the size of the building", () => {
+    const laid = { meters: 0.01, origin: [0, 0] as Point, turn: 0 };
+    const [left, top] = [Math.min(...FLAT.plan.corners.map((corner) => corner.x)), Math.min(...FLAT.plan.corners.map((corner) => corner.z))];
+    const line = withPieces([left - 2, top - 1.5, left + 4, top - 1.5]);
+    expect(buildingOn({ draft: line, laid, notes: [] })).toEqual(buildingOn({ draft: FLAT, laid, notes: [] }));
   });
 });
 

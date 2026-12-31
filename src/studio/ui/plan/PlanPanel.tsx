@@ -312,6 +312,7 @@ export function FloorPart({ rooms, units, onUnits, ceiling, onCeiling, checks, o
                   <button type="button" onClick={() => onCheck(check)}>
                     {check.text}
                   </button>
+                  <IconButton icon="check" label="Checked" onClick={() => onDismiss(check.text)} />
                 </li>
               ))}
               {notes.map((note) => (

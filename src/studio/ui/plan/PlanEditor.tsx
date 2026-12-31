@@ -5,7 +5,8 @@ import { formatAbout, formatLength, METERS_PER_FOOT, METERS_PER_INCH, parseLengt
 import { addOpening, addWall, joinPieces, loose, moveCorner, moveOpening, moveWall, removeCorner, removeOpening, removeWall, resizeOpening, roomsOf, scalePlan, settle, SHORTEST_WALL, splitWall, THICKNESS, turnPlan } from "../../plan/edit";
 import { along, boundsOf, distance, dot2, inward, minus, toward, type Bounds } from "../../plan/geometry";
 import { toPlan, type Laid } from "../../plan/lay";
-import { placeRooms } from "../../plan/rooms";
+import { wallBars } from "../../plan/outline";
+import { placeRooms, pointsOf } from "../../plan/rooms";
 import { wallEnds } from "../../plan/tidy";
 import type { OpeningKind, PlanDraft, Point } from "../../plan/types";
 import { Button, CommitInput, Dialog, IconButton } from "../controls";
@@ -17,14 +18,14 @@ import { PlanIcon, type PlanIconName } from "./icons";
 import { Drawing, Fixed, PlanCanvas } from "./PlanCanvas";
 import { CEILINGS, CornerPart, FloorPart, MeasurePart, OpeningPart, RoomPart, WallPart, WallToolPart, type Change } from "./PlanPanel";
 import { nearestWall, pickAt, samePick, type Picked } from "./pick";
-import { jambsAt, LineIndex, snap, snapAcross, thicknessAlong, type Segment, type Snapped } from "./snap";
+import { jambsAt, LineIndex, snap, snapAcross, swingAt, thicknessAlong, type Segment, type Snapped, type Swing } from "./snap";
 import { lineOf } from "./symbols";
 import { useSurface, type Drag, type Press } from "./useSurface";
 import type { View } from "./view";
 import "./plan.css";
 
 /** The lines of the drawing in its own units, to help the pointer to exact places. */
-export type DrawnLines = { segments: Segment[]; bounds: Bounds; laid: Laid };
+export type DrawnLines = { segments: Segment[]; /** Door swings among others: angles in degrees. */ arcs?: ReadonlyArray<{ center: Point; radius: number; from: number; to: number }>; bounds: Bounds; laid: Laid };
 export type FinishedPlan = { draft: PlanDraft; name: string; /** Ceiling height of the floor, metres. */ height: number };
 
 export type PlanEditorProps = {
@@ -121,7 +122,9 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
   const [ceiling, setCeiling] = useState(givenHeight);
   const [units, showUnits] = useState(givenUnits);
   const [strength, setStrength] = useState(0.45);
-  const [notes, setNotes] = useState(() => givenNotes.filter((note) => !isChecked(note)));
+  const [read] = useState(() => givenNotes.filter((note) => !isChecked(note)));
+  /** What the user has looked at and found right. */
+  const [seen, setSeen] = useState<readonly string[]>([]);
   const [scale, setScale] = useState(60);
   const [message, setMessage] = useState("");
   const [leaving, setLeaving] = useState(false);
@@ -181,8 +184,18 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
 
   /* ---------------------------------------------------------------- changes */
 
-  const commit = (next: PlanDraft, mark: string | null = null) => setHistory((was) => record(was, next, mark));
-  const change: Change = (make) => setHistory((was) => record(was, make(was.now)));
+  const commit = (next: PlanDraft, mark: string | null = null) => {
+    setMessage("");
+    setHistory((was) => record(was, next, mark));
+  };
+  const change: Change = (make) => {
+    setMessage("");
+    setHistory((was) => record(was, make(was.now)));
+  };
+  const goBack = (way: typeof undo) => {
+    setHistory(way);
+    setMessage("");
+  };
   const pick = (next: Picked | null) => {
     setPicked(next);
     setSheet(next !== null);
@@ -208,8 +221,8 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
   /* ---------------------------------------------------------------- exact places */
 
   const step = units === "imperial" ? METERS_PER_INCH : 0.01;
-  const index = useMemo(() => {
-    if (!lines) return null;
+  const { index, swings } = useMemo((): { index: LineIndex | null; swings: Swing[] } => {
+    if (!lines) return { index: null, swings: [] };
     const { bounds, laid } = lines;
     const middle: Point = [(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2];
     const put = underlay ? toPlan({ meters: underlay.width / (bounds.right - bounds.left), origin: middle, turn: underlay.turn }) : toPlan(laid);
@@ -218,14 +231,26 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
       const [px, pz] = put(p);
       return [px + x, pz + z];
     };
-    return new LineIndex(lines.segments.map(([a, b]) => [place(a), place(b)] as const));
+    const middleOf = ({ center: [cx, cy], radius, from, to }: NonNullable<DrawnLines["arcs"]>[number]): Point => {
+      const angle = ((from + to) * Math.PI) / 360;
+      return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+    };
+    const quarters = (lines.arcs ?? []).filter(({ from, to }) => Math.abs(Math.abs(to - from) - 90) < 20);
+    return { index: new LineIndex(lines.segments.map(([a, b]) => [place(a), place(b)] as const)), swings: quarters.map((arc) => ({ center: place(arc.center), middle: place(middleOf(arc)) })) };
   }, [lines, underlay?.x, underlay?.z, underlay?.width, underlay?.turn]);
   const targets = useMemo(() => ({ corners: now.plan.corners.map(({ id, x, z }) => ({ id, at: [x, z] as Point })), walls: now.plan.walls.flatMap((wall) => {
     const ends = wallEnds(now, wall);
     return ends ? [{ wall, ends }] : [];
   }) }), [now]);
+  /** What is measured starts and ends at the faces of walls, as with a tape. */
+  const faces = useMemo(() => {
+    if (tool !== "measure") return null;
+    const outlines = [...rooms.flatMap(({ area }) => [area.sides, ...area.holes].map(pointsOf)), ...wallBars(now.plan).map(({ corners }) => corners)];
+    return { corners: outlines.flat(), walls: outlines.flatMap((points) => points.map((p, i) => [p, points[(i + 1) % points.length]] as const)) };
+  }, [tool, rooms, now.plan]);
   const exact = (press: Press, from: Point[] = [], but?: string): Snapped => {
     if (press.free) return { at: press.place, on: "free", guides: [] };
+    if (faces) return snap(press.place, { ...faces, lines: null, from, reach: press.reach });
     return snap(press.place, {
       corners: targets.corners.filter(({ id }) => id !== but).map(({ at }) => at),
       walls: targets.walls.filter(({ wall }) => wall.from !== but && wall.to !== but).map(({ ends }) => ends),
@@ -395,8 +420,8 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     }
     const wide = thicknessOf(from, to.at);
     const next = addWall(now, from, to.at, { open: tool === "divider", thickness: wide });
-    if (next === now) setMessage("There is a wall here already");
     commit(next);
+    if (next === now) setMessage("There is a wall here already");
     if (tool === "wall") setThickness(wide);
     // At another wall the run is complete, and the next one starts somewhere else.
     setPen(to.on === "corner" || to.on === "wall" ? NO_PEN : { from: to.at, to });
@@ -427,7 +452,9 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     const long = distance(a, b);
     const right = dot2(minus(press.place, a), inward(toward(a, b))) > 0;
     const drawn = index && !press.free ? jambsAt(index, near.ends, near.at, near.wall.thickness) : null;
-    const next = addOpening(now, near.wall.id, kind, drawn?.at ?? near.at, { id, ...(drawn ? { width: drawn.width } : {}), ...(kind === "door" ? { hinge: near.at < long / 2 ? ("from" as const) : ("to" as const), opens: right ? ("right" as const) : ("left" as const) } : {}) });
+    // As it is drawn, or hinged at the nearer end of the wall and opening to where the pointer is.
+    const swing = (drawn && swingAt(swings, near.ends, drawn.at, drawn.width)) ?? { hinge: near.at < long / 2 ? "from" : "to", opens: right ? "right" : "left" };
+    const next = addOpening(now, near.wall.id, kind, drawn?.at ?? near.at, { id, ...(drawn ? { width: drawn.width } : {}), ...(kind === "door" ? swing : {}) });
     return next === now ? null : next;
   };
   const showOpening = (press: Press) => {
@@ -475,7 +502,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     if (event.ctrlKey || event.metaKey) {
       if (live) return;
       if (key === "z" || key === "y") {
-        setHistory(key === "y" || event.shiftKey ? redo : undo);
+        goBack(key === "y" || event.shiftKey ? redo : undo);
         done();
       }
       return;
@@ -544,7 +571,8 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
 
   /* ---------------------------------------------------------------- what is on the screen */
 
-  const checks = useMemo(() => checksOf(now, roomsOf(now.plan).rooms), [now]);
+  const checks = useMemo(() => checksOf(now, roomsOf(now.plan).rooms).filter(({ text }) => !seen.includes(text)), [now, seen]);
+  const notes = useMemo(() => read.filter((note) => !seen.includes(note)), [read, seen]);
   const ends = useMemo(() => looseEnds(now), [now]);
   const touch = useMemo(() => window.matchMedia("(pointer: coarse)").matches, []);
   const say = (text: string) => (touch ? text.replace(/^Click/, "Tap") : text);
@@ -579,7 +607,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
           if (room) reveal(boundsOf(room.area.sides.map(({ a }) => a)), true);
           else surface.fit();
         }}
-        onDismiss={(note) => setNotes(notes.filter((item) => item !== note))}
+        onDismiss={(text) => setSeen([...seen, text])}
         onPick={(item) => {
           pick(item);
           const room = rooms.find(({ room }) => room.id === item.id);
@@ -594,7 +622,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
         onMeasure={() => setTool("measure")}
       />
     ),
-    [rooms, units, ceiling, checks, notes, strength, image, now],
+    [rooms, units, ceiling, checks, notes, seen, strength, image, now],
   );
   const wallLine = wall && wallEnds(shown, wall);
   const spoken = !picked ? "" : wall && wallLine ? `Wall, ${formatAbout(distance(...wallLine), units)}, ${besides(shown, rooms, wall, distance(...wallLine) / 2).join(" and ")}` : placed ? placed.room.name : picked.kind === "corner" ? "Corner" : "Opening";
@@ -608,8 +636,8 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
         <div className="st-roomname">
           <CommitInput value={name} label="Name of the floor" onCommit={(text) => (text.trim() ? setName(text.trim()) : false)} />
         </div>
-        <IconButton icon="undo" label="Undo (Ctrl+Z)" disabled={history.past.length === 0} onClick={() => setHistory(undo)} />
-        <IconButton icon="redo" label="Redo (Ctrl+Shift+Z)" disabled={history.future.length === 0} onClick={() => setHistory(redo)} />
+        <IconButton icon="undo" label="Undo (Ctrl+Z)" disabled={history.past.length === 0} onClick={() => goBack(undo)} />
+        <IconButton icon="redo" label="Redo (Ctrl+Shift+Z)" disabled={history.future.length === 0} onClick={() => goBack(redo)} />
         <span className="st-spacer" />
         <Button primary icon="room" onClick={finish}>
           {doneLabel}
@@ -702,8 +730,8 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
             onStays={setStays}
             onSplit={() => {
               const next = wallLine ? splitWall(now, wall.id, distance(...wallLine) / 2) : now;
-              if (next === now) setMessage("There is no room for a cut between its doors and windows");
               commit(next);
+              if (next === now) setMessage("There is no room for a cut between its doors and windows");
             }}
           />
         ) : picked?.kind === "opening" ? (
