@@ -146,13 +146,13 @@
           }
         },
         "dimming.methods": {
-          "value": ["phase", "0-10v", "dali"],
+          "value": ["phase", "0-10v", "dali", "lutron-ecosystem", "dmx"],
           "source": {
             "sourceId": "lucifer-atomos2-2026",
             "locator": "p.15 driver table; p.1 Driver column footnotes (X, Y and C are the Slim integral-driver types)",
             "excerpt": "PHASE ECO 0-10V DALI DMX ATHENA … MX2 0.1% DMX, LOG* *(Not available for X, Y and C install types, consult factory) LP1 Lutron, Premier Ecosystem 0.1% … REMOTE ONLY AS1 Athena Control"
           },
-          "notes": "EcoSystem, DMX, Athena: remote driver only"
+          "notes": "EcoSystem and DMX only with the remote-driver install types (V, W, D). Athena is remote only too; the library has no word for it yet."
         },
         "dimming.minLevelsPct": {
           "value": [0.1],
@@ -212,14 +212,56 @@
             "locator": "Ordering, CCT",
             "excerpt": "TR 4000K- 1800K TH 5000K- 2700K"
           }
+        },
+        "dimming.tunableMethods": {
+          "value": ["0-10v", "dali-2", "dmx"],
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver, Tunable white",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V) … DD2 eldoLED, DUALdrive, … 0.1%, DALI-2 DT8, LOG … DG1 eldoLED, DUALdrive … 0.1% 0-10V, ACLOG … MX2 0.1% DMX, LOG … AD1 Athena Control,"
+          },
+          "notes": "Remote drivers only. Lutron Athena (AD1) is also offered; the library has no word for it yet."
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.76 },
+          { "cctK": 2700, "value": 0.95 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.06 }
+        ],
+        "source": {
+          "sourceId": "lucifer-atomos2-2026",
+          "locator": "p.5 Output multiplier, CCT scale",
+          "excerpt": "CCT CCT SCALE … 2400K 0.76 … 2700K 0.95 … 3000K 1.00 … 3500K 1.05 … 4000K 1.06"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "EcoSystem and DMX need a remote driver with the slim housing",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver (X, Y and C are the Slim integral-driver types)",
+            "excerpt": "MX2 0.1% DMX, LOG* … *(Not available for X, Y and C … install types, consult factory) … LP1 Lutron, Premier … Ecosystem 0.1% … *(Not available for X, Y and C … install types, consult factory)"
+          }
+        },
+        {
+          "text": "Fits ceilings from 1/2 in to 1 in thick",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Fixture type",
+            "excerpt": "SF: 1/2” - 1” MAX CEILING THICKNESS"
+          }
+        }
+      ],
       "source": { "sourceId": "lucifer-atomos2-2026" },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "CCT scale from 3000K: 2400K 0.76, 2700K 0.95, 3500K 1.05, 4000K 1.06. Film factor: none 1.11, soft focus 1, clear 1, honeycomb 0.77, linear spread 0.76. Baffle factor: white 1.00, cashmere gold 0.96, satin silver 0.95, burnt bronze 0.93, black 0.92. UGR (p.5): 10° <16; 15/25/35° <19; 50/80° >19. Tunable 4000-1800K factor from 3000K: 4000K 1.14, 2700K 0.92, 2400K 0.84, 1800K 0.69. Also sold in 6 W, 80+ and 95+ CRI, warm dim from 2700K, and tunable 5000-2700K. The zip has 75 files; the round 3000K set is listed. Its four 1400LM files carry the lumens of the 15 W 9014D package (tested at 16 W), not the 12 W 9010D."
+        "notes": "Film factor: none 1.11, soft focus 1, clear 1, honeycomb 0.77, linear spread 0.76. Baffle factor: white 1.00, cashmere gold 0.96, satin silver 0.95, burnt bronze 0.93, black 0.92. UGR (p.5): 10° <16; 15/25/35° <19; 50/80° >19. Tunable white also changes with color temperature (p.5, from 3000K): 4000-1800K prints 4000K 1.14, 3500K 1.07, 2700K 0.92, 2400K 0.84, 1800K 0.69; 5000-2700K prints 5000K 1.16, 4000K 1.08, 3500K 1.04, 2700K 0.96. The library has no field for that yet. Warm dim lumens are at full output: 2700K for WL, 3000K for WD (p.6). p.1 says its lumens are for the 15° optic, but its slim warm dim ones are those of the 25° column on p.5. Not entered: static white in 6 W and in 80+ and 95+ CRI. The zip has 75 files. Its four 1400LM files carry the lumens of the 15 W 9014D package (tested at 16 W), not the 12 W 9010D. It has no files for the 6 W and 15 W warm dim packages, so those rows use the beam of the 12 W one."
       }
     },
     {
@@ -286,21 +328,72 @@
           }
         },
         "dimming.methods": {
-          "value": ["phase", "0-10v", "dali"],
+          "value": ["phase", "0-10v", "dali", "lutron-ecosystem", "dmx"],
           "source": {
             "sourceId": "lucifer-atomos2-2026",
             "locator": "p.15 driver table; p.1 Driver column footnotes",
             "excerpt": "PHASE ECO 0-10V DALI DMX ATHENA … MX2 0.1% DMX, LOG* *(Not available for X, Y and C install types, consult factory) LP1 Lutron, Premier Ecosystem 0.1% … REMOTE ONLY AS1 Athena Control"
           },
-          "notes": "EcoSystem, DMX and Athena need a remote driver."
+          "notes": "EcoSystem and DMX only with the remote-driver install types (V, W, D). Athena is remote only too; the library has no word for it yet."
+        },
+        "dimming.tunableMethods": {
+          "value": ["0-10v", "dali-2", "dmx"],
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver, Tunable white",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V) … DD2 eldoLED, DUALdrive, … 0.1%, DALI-2 DT8, LOG … DG1 eldoLED, DUALdrive … 0.1% 0-10V, ACLOG … MX2 0.1% DMX, LOG … AD1 Athena Control,"
+          },
+          "notes": "Remote drivers only. Lutron Athena (AD1) is also offered; the library has no word for it yet."
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.76 },
+          { "cctK": 2700, "value": 0.95 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.06 }
+        ],
+        "source": {
+          "sourceId": "lucifer-atomos2-2026",
+          "locator": "p.5 Output multiplier, CCT scale",
+          "excerpt": "CCT CCT SCALE … 2400K 0.76 … 2700K 0.95 … 3000K 1.00 … 3500K 1.05 … 4000K 1.06"
+        }
+      },
+      "wallWash": {
+        "setbackIn": 36,
+        "spacingIn": 36,
+        "source": {
+          "sourceId": "lucifer-atomos2-2026",
+          "locator": "p.15 Wallwash spacing",
+          "excerpt": "Recommended fixture spacing is 36” on center with 36” setback from wall plane."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "EcoSystem and DMX need a remote driver with the slim housing",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver (X, Y and C are the Slim integral-driver types)",
+            "excerpt": "MX2 0.1% DMX, LOG* … *(Not available for X, Y and C … install types, consult factory) … LP1 Lutron, Premier … Ecosystem 0.1% … *(Not available for X, Y and C … install types, consult factory)"
+          }
+        },
+        {
+          "text": "Fits ceilings from 1/2 in to 5/8 in thick",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Fixture type",
+            "excerpt": "SW: 1/2” - 5/8” MAX CEILING THICKNESS"
+          }
+        }
+      ],
       "source": { "sourceId": "lucifer-atomos2-2026" },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "CCT scale from 3000K: 2400K 0.76, 2700K 0.95, 3500K 1.05, 4000K 1.06. UGR >19. Not offered for trimless millwork or in the 15 W packages. The universal-housing wallwash trim (WW, 5.52 in deep) prints the same static-white lumens on p.4. Cutout, drivers and ratings match Slim Fixed. The zip has no static-white file for the round slim trim."
+        "notes": "UGR >19. Not offered for trimless millwork or in the 15 W packages. The universal-housing wallwash trim (WW, 5.52 in deep) prints the same static-white lumens on p.4. Cutout and ratings match Slim Fixed. p.7 shows 36 in from the wall and 36 in apart as the recommended layout, with 30 in and 42 in as other choices, for ceilings of 8 to 12 ft. The sheet prints no tilt. Not entered: static white in 6 W and in 80+ CRI, and 95+ CRI with the square trim. The zip has no static-white file for the round slim trim and none for the 6 W warm dim package. Its tunable white wallwash files test a beam that is even on all sides and peaks straight down, unlike the static white and warm dim ones, which peak 14 to 15° to the side. Ask the maker which is right."
       }
     },
     {
@@ -331,7 +424,8 @@
             "sourceId": "lucifer-atomos2-2026",
             "locator": "p.8 Universal trims",
             "excerpt": "Hot-aim tilt up to 30° and 362° rotation."
-          }
+          },
+          "notes": "In thick ceilings it tilts less. The tilt chart on p.8 prints 24° up to 1-5/8 in, 18° up to 1-3/4 in, 15° up to 1-7/8 in and 13° up to 2 in."
         },
         "optics.rotationDeg": {
           "value": 362,
@@ -400,14 +494,56 @@
             "locator": "p.15 driver table; p.1 Driver column footnotes",
             "excerpt": "PHASE ECO 0-10V DALI DMX ATHENA … MX2 0.1% DMX, LOG* *(Not available for X, Y and C install types, consult factory) LP1 Lutron, Premier Ecosystem 0.1%"
           }
+        },
+        "dimming.tunableMethods": {
+          "value": ["0-10v", "dali-2", "dmx"],
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver, Tunable white",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V) … DD2 eldoLED, DUALdrive, … 0.1%, DALI-2 DT8, LOG … DG1 eldoLED, DUALdrive … 0.1% 0-10V, ACLOG … MX2 0.1% DMX, LOG … AD1 Athena Control,"
+          },
+          "notes": "Remote drivers only. Lutron Athena (AD1) is also offered; the library has no word for it yet."
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.76 },
+          { "cctK": 2700, "value": 0.95 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.06 }
+        ],
+        "source": {
+          "sourceId": "lucifer-atomos2-2026",
+          "locator": "p.4 Output multiplier, CCT scale",
+          "excerpt": "CCT CCT SCALE … 2400K 0.76 … 2700K 0.95 … 3000K 1.00 … 3500K 1.05 … 4000K 1.06"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the trim and the housing; each has its own code",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Fixture type and Part number notes",
+            "excerpt": "5.52” UNIVERSAL HOUSING … (SEPARATE TRIM AND HOUSING) … Universal trims ship as e.g: A2RSFAD1AGAG- … 8012D27-15I-PH*0 … Universal housings ship as e.g: IFR-A2I-280A- … PH*"
+          }
+        },
+        {
+          "text": "Fits ceilings from 1/2 in to 2 in thick",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Trim type",
+            "excerpt": "1/2” - 2” MAX CEILING THICKNESS"
+          }
+        }
+      ],
       "source": { "sourceId": "lucifer-atomos2-2026" },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "CCT, film and baffle factors and ratings match Slim Fixed. For static white and warm dim, Lutron EcoSystem (LP1) and DMX (MX2) drivers are also offered in the integral-driver housings, which Slim does not allow. Athena and all tunable white drivers are remote only (p.1). UGR (p.4): 10° <13; 15/25° <16; 35/50° <19; 80° >19. The zoom optic is static white only and also prints 686 lm at 30° and 619 lm at 42°. The same table covers the universal fixed trim (FD). The zip has 156 files; part of the round 3000K set is listed."
+        "notes": "Film and baffle factors, tunable white factors and ratings match Slim Fixed. Lutron EcoSystem (LP1) and DMX (MX2) drivers are also offered in the integral-driver housings, which Slim does not allow. Athena and all tunable white drivers are remote only (p.1). UGR (p.4): 10° <13; 15/25° <16; 35/50° <19; 80° >19. The zoom optic also prints 686 lm at 30° and 619 lm at 42°. The same table covers the universal fixed trim (FD). p.8 prints 1-3/8 in as the thickest ceiling for 30° of tilt in its text and 1-1/2 in in its tilt chart. Not entered: static white in 6 W and 15 W and in 80+ and 95+ CRI. The zip has 156 files. It has no warm dim file for the 15° optic or from 2700K, and none for tunable white, so those rows use the beam of the same optic in static white or in warm dim from 3000K."
       }
     },
     {
@@ -541,12 +677,54 @@
           }
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.85 },
+          { "cctK": 2700, "value": 0.97 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.03 },
+          { "cctK": 4000, "value": 1.08 }
+        ],
+        "source": {
+          "sourceId": "lucifer-ctm1-adj-2025",
+          "locator": "p.2 Output multiplier, CCT scale",
+          "excerpt": "2400K 0.85 … 2700K 0.97 … 3000K 1.000 … 3500K 1.03 … 4000K 1.08"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Fits Lucifer track only",
+          "warning": true,
+          "source": {
+            "sourceId": "lucifer-ctm1-adj-2025",
+            "locator": "p.3 Track adapter",
+            "excerpt": "Proprietary asymmetric track adapter; … compatible with Lucifer Lighting track only."
+          }
+        },
+        {
+          "text": "The track is ordered separately",
+          "source": {
+            "sourceId": "lucifer-ctm1-adj-2025",
+            "locator": "p.4 Mounting",
+            "excerpt": "Cylinder track head mounts to Lucifer Lighting Company recessed, … surface or pendant mount track assemblies, specified separately."
+          }
+        },
+        {
+          "text": "The stem can't be cut on site; order the length you need",
+          "source": {
+            "sourceId": "lucifer-ctm1-adj-2025",
+            "locator": "p.1 Ordering, Stem length",
+            "excerpt": "STEMS ARE … NOT FIELD … CUTTABLE"
+          }
+        }
+      ],
       "source": { "sourceId": "lucifer-ctm1-adj-2025" },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "CCT scale from 3000K: 2400K 0.85, 2700K 0.97, 3500K 1.03, 4000K 1.08. Lens factor: none 1.05, clear 0.96, frosted 0.90, honeycomb 0.71. UGR (p.2): 10° >19; 15° <16; 20/25/40° <10; 60° <16 (p.1 prints >19 for 60°). The 10° lumens are printed without the soft focus lens, although p.1 requires that lens with the 10° optic. The zip has 29 files, shared with the CM1 monopoint."
+        "notes": "Lens factor: none 1.05, clear 0.96, frosted 0.90, honeycomb 0.71. UGR (p.2): 10° >19; 15° <16; 20/25/40° <10; 60° <16 (p.1 prints >19 for 60°). The 10° lumens are printed without the soft focus lens, although p.1 requires that lens with the 10° optic. p.4 prints warm dim as 2900K or 2600K at full brightness; p.1 and p.2 print 3000K and 2700K, which are used here. Not entered: 80+ and 97+ CRI. The zip has 29 files, shared with the CM1 monopoint. Its warm dim files are for 17 W and from 3000K, so the warm dim rows use their beam only."
       }
     },
     {
@@ -622,6 +800,21 @@
           }
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.85 },
+          { "cctK": 2700, "value": 0.97 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.03 },
+          { "cctK": 4000, "value": 1.08 }
+        ],
+        "source": {
+          "sourceId": "lucifer-ctm1-ww-2025",
+          "locator": "p.3 Output multiplier, CCT scale",
+          "excerpt": "2400K 0.85 … 2700K 0.97 … 3000K 1.00 … 3500K 1.03 … 4000K 1.08"
+        }
+      },
       "wallWash": {
         "setbackIn": 36,
         "spacingIn": 36,
@@ -632,12 +825,39 @@
           "excerpt": "Trackhead must be tilted to achieve wallwashing effect. Recommended fixture spacing is 36” on center with 36” setback from wall plane with 15° tilt."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "Fits Lucifer track only",
+          "warning": true,
+          "source": {
+            "sourceId": "lucifer-ctm1-ww-2025",
+            "locator": "p.4 Track adapter",
+            "excerpt": "Proprietary asymmetric track adapter; … compatible with Lucifer Lighting track only."
+          }
+        },
+        {
+          "text": "The track is ordered separately",
+          "source": {
+            "sourceId": "lucifer-ctm1-ww-2025",
+            "locator": "p.5 Mounting",
+            "excerpt": "Cylinder track head mounts to Lucifer Lighting Company recessed, … surface or pendant mount track assemblies, specified separately."
+          }
+        },
+        {
+          "text": "The stem can't be cut on site; order the length you need",
+          "source": {
+            "sourceId": "lucifer-ctm1-ww-2025",
+            "locator": "p.1 Ordering, Stem length",
+            "excerpt": "STEMS ARE … NOT FIELD … CUTTABLE"
+          }
+        }
+      ],
       "source": { "sourceId": "lucifer-ctm1-ww-2025" },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "CCT scale from 3000K: 2400K 0.85, 2700K 0.97, 3500K 1.03, 4000K 1.08. UGR >19 on p.3, but p.1 prints <19. Same driver, finishes and dry rating as CTM1 Adjustable. The 80+ CRI version prints 775 lm. The zip also holds 17 W wallwash files, although the sheet lists 11 W only."
+        "notes": "UGR >19 on p.3, but p.1 prints <19. Same driver, finishes and dry rating as CTM1 Adjustable. The 80+ CRI version prints 775 lm. The lumen table on p.3 and the text on p.5 give warm dim as 2900K or 2600K at full brightness; p.1 and the dimming tables on p.3 print 3000K and 2700K, which are used here. The zip also holds 17 W wallwash files, although the sheet lists 11 W only. Its warm dim file is one of them and starts at 3000K, so the warm dim rows use its beam only."
       }
     },
     {
@@ -730,12 +950,54 @@
           }
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.85 },
+          { "cctK": 2700, "value": 0.97 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.03 },
+          { "cctK": 4000, "value": 1.08 }
+        ],
+        "source": {
+          "sourceId": "lucifer-ctm2-adj-2025",
+          "locator": "p.2 Output multiplier, CCT scale",
+          "excerpt": "2400K 0.85 … 2700K 0.97 … 3000K 1.000 … 3500K 1.03 … 4000K 1.08"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Fits Lucifer track only",
+          "warning": true,
+          "source": {
+            "sourceId": "lucifer-ctm2-adj-2025",
+            "locator": "p.3 Track adapter",
+            "excerpt": "Proprietary asymmetric track adapter; … compatible with Lucifer Lighting track only."
+          }
+        },
+        {
+          "text": "The track is ordered separately",
+          "source": {
+            "sourceId": "lucifer-ctm2-adj-2025",
+            "locator": "p.4 Mounting",
+            "excerpt": "Cylinder track head mounts to recessed, surface or pendant mount … track assemblies, specified separately."
+          }
+        },
+        {
+          "text": "The stem can't be cut on site; order the length you need",
+          "source": {
+            "sourceId": "lucifer-ctm2-adj-2025",
+            "locator": "p.1 Ordering, Stem length",
+            "excerpt": "STEMS ARE … NOT FIELD … CUTTABLE"
+          }
+        }
+      ],
       "source": { "sourceId": "lucifer-ctm2-adj-2025" },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "CCT scale from 3000K: 2400K 0.85, 2700K 0.97, 3500K 1.03, 4000K 1.08. Lens factor: none 1.05, clear 0.97, frosted 0.85, honeycomb 0.75. UGR (p.2): 10° >19; 15° <13; 20/25/40° <10; 60° <16. The 20° beam prints 1583 lm and 60° 1237 lm. The zip has 43 files, shared with the CM2 monopoint."
+        "notes": "Lens factor: none 1.05, clear 0.97, frosted 0.85, honeycomb 0.75. UGR (p.2): 10° >19; 15° <13; 20/25/40° <10; 60° <16. Not entered: the 11 W packages, and 80+ and 97+ CRI. The zip has 43 files, shared with the CM2 monopoint. Its warm dim files are from 3000K, so the rows from 2700K use their beam only."
       }
     },
     {
@@ -811,6 +1073,21 @@
           }
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.85 },
+          { "cctK": 2700, "value": 0.97 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.03 },
+          { "cctK": 4000, "value": 1.08 }
+        ],
+        "source": {
+          "sourceId": "lucifer-ctm2-ww-2025",
+          "locator": "p.3 Output multiplier, CCT scale",
+          "excerpt": "2400K 0.85 … 2700K 0.97 … 3000K 1.00 … 3500K 1.03 … 4000K 1.08"
+        }
+      },
       "wallWash": {
         "setbackIn": 36,
         "spacingIn": 36,
@@ -821,12 +1098,39 @@
           "excerpt": "Trackhead must be tilted to achieve wallwashing effect. Recommended fixture spacing is 36” on center with 36” setback from wall plane with 15° tilt."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "Fits Lucifer track only",
+          "warning": true,
+          "source": {
+            "sourceId": "lucifer-ctm2-ww-2025",
+            "locator": "p.4 Track adapter",
+            "excerpt": "Proprietary asymmetric track adapter; … compatible with Lucifer Lighting track only."
+          }
+        },
+        {
+          "text": "The track is ordered separately",
+          "source": {
+            "sourceId": "lucifer-ctm2-ww-2025",
+            "locator": "p.5 Mounting",
+            "excerpt": "Cylinder track head mounts to recessed, surface or pendant … mount track assemblies, specified separately."
+          }
+        },
+        {
+          "text": "The stem can't be cut on site; order the length you need",
+          "source": {
+            "sourceId": "lucifer-ctm2-ww-2025",
+            "locator": "p.1 Ordering, Stem length",
+            "excerpt": "STEMS ARE … NOT FIELD … CUTTABLE"
+          }
+        }
+      ],
       "source": { "sourceId": "lucifer-ctm2-ww-2025" },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "CCT scale from 3000K: 2400K 0.85, 2700K 0.97, 3500K 1.03, 4000K 1.08. UGR >19 on p.3, but p.1 prints <19. Same driver, finishes and dry rating as CTM2 Adjustable. The 80+ CRI version prints 1240 lm at 17 W. The CT2 wallwash sheet (same head, standard stem) prints the same lumens and design guide."
+        "notes": "UGR >19 on p.3, but p.1 prints <19. Same driver, finishes and dry rating as CTM2 Adjustable. The 80+ CRI version prints 1240 lm at 17 W. The CT2 wallwash sheet (same head, standard stem) prints the same lumens and design guide. Not entered: 80+ and 97+ CRI. The zip's warm dim file starts at 3000K, so the row from 2700K uses its beam only."
       }
     }
   ],
@@ -844,7 +1148,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, 15° column",
@@ -879,7 +1183,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, 25° column",
@@ -914,7 +1218,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, 35° column",
@@ -949,7 +1253,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, 50° column",
@@ -984,7 +1288,17 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "wide distribution film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, 80° column",
@@ -1019,7 +1333,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9014D",
+      "packageCode": "9014D",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, 25° column",
@@ -1053,7 +1367,25 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "10° field reducer kit",
-      "orderCode": "9009H",
+      "packageCode": "9009H",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim", "tunable-white"],
+        "source": {
+          "sourceId": "lucifer-atomos2-2026",
+          "locator": "p.1 Ordering, Optic; the 09H packages are static white",
+          "excerpt": "10 10°* (<13) … * (For use with 09H … lumen package only)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the soft focus film, media 4, with the 10° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Media",
+            "excerpt": "*4 Soft Focus Film* … (Required for 10°optic)"
+          }
+        }
+      ],
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 10° optic table",
@@ -1088,7 +1420,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9011DWD",
+      "packageCode": "9011DWD",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, 9011D (30K-18K), 25° column",
@@ -1123,7 +1455,17 @@
       "cctRangeK": "1800-4000",
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9010DTR",
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, 9010DTR row, 25° column",
@@ -1152,15 +1494,16 @@
       "aiming": "fixed",
       "colorMode": "static-white",
       "beamAngleDeg": 15,
+      "lumens": 1042,
       "inputPowerW": 15,
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9014D",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "packageCode": "9014D",
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RS_SLIM_90CRI_1400LM_3000K_15DEG_SFL.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 15° column",
+        "excerpt": "9014D 15 1042 66 1028 66 960 62 1007 53 816 54 - - - -"
       },
       "measured": {
         "lumens": 1051,
@@ -1185,15 +1528,16 @@
       "aiming": "fixed",
       "colorMode": "static-white",
       "beamAngleDeg": 35,
+      "lumens": 960,
       "inputPowerW": 15,
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9014D",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "packageCode": "9014D",
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RS_SLIM_90CRI_1400LM_3000K_35DEG_SFL.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 35° column",
+        "excerpt": "9014D 15 1042 66 1028 66 960 62 1007 53 816 54 - - - -"
       },
       "measured": {
         "lumens": 963.8,
@@ -1218,15 +1562,16 @@
       "aiming": "fixed",
       "colorMode": "static-white",
       "beamAngleDeg": 50,
+      "lumens": 1007,
       "inputPowerW": 15,
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9014D",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "packageCode": "9014D",
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RS_SLIM_90CRI_1400LM_3000K_50DEG_SFL.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 50° column",
+        "excerpt": "9014D 15 1042 66 1028 66 960 62 1007 53 816 54 - - - -"
       },
       "measured": {
         "lumens": 1009,
@@ -1251,13 +1596,27 @@
       "aiming": "fixed",
       "colorMode": "warm-dim",
       "beamAngleDeg": 15,
+      "lumens": 834,
       "inputPowerW": 12,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "9011DWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWD",
+      "orderingNotes": [
+        {
+          "text": "With warm dim, the 15° optic isn't sold with media 0, 2, 3 or C (no film, honeycomb louver, clear film, or honeycomb with clear film)",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "15 15° (<16)* … * (Not available for … Warm Dim when … paired with 0, 2, 3, or … C media)"
+          }
+        }
+      ],
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_15DEG_SFL.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (30K-18K), 15° column",
+        "excerpt": "9011D (30K-18K) 12 834 70 837 70 780 65 809 67 724 60 757 63 760 63"
       },
       "measured": {
         "lumens": 840,
@@ -1282,13 +1641,27 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 15,
+      "lumens": 764,
       "inputPowerW": 10,
+      "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "orderCode": "9010DTR",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RS_SLIM_90CRI_10W_4000K-1800K_TUNABLEWHITE_15DEG_SFL.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTR row, 15° column",
+        "excerpt": "9010DTR (18K-4K) 10 764 76 762 76 708 71 782 78 632 63 703 70 723 72"
       },
       "measured": {
         "lumens": 770.1,
@@ -1313,13 +1686,17 @@
       "aiming": "fixed",
       "colorMode": "warm-dim",
       "beamAngleDeg": 35,
+      "lumens": 780,
       "inputPowerW": 12,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "9011DWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWD",
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_35DEG_SFL.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (30K-18K), 35° column",
+        "excerpt": "9011D (30K-18K) 12 834 70 837 70 780 65 809 67 724 60 757 63 760 63"
       },
       "measured": {
         "lumens": 782.9,
@@ -1344,13 +1721,27 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 35,
+      "lumens": 708,
       "inputPowerW": 10,
+      "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "orderCode": "9010DTR",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RS_SLIM_90CRI_10W_4000K-1800K_TUNABLEWHITE_35DEG_SFL.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTR row, 35° column",
+        "excerpt": "9010DTR (18K-4K) 10 764 76 762 76 708 71 782 78 632 63 703 70 723 72"
       },
       "measured": {
         "lumens": 710.7,
@@ -1375,13 +1766,17 @@
       "aiming": "fixed",
       "colorMode": "warm-dim",
       "beamAngleDeg": 50,
+      "lumens": 809,
       "inputPowerW": 12,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "9011DWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWD",
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_50DEG_SFL.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (30K-18K), 50° column",
+        "excerpt": "9011D (30K-18K) 12 834 70 837 70 780 65 809 67 724 60 757 63 760 63"
       },
       "measured": {
         "lumens": 810.7,
@@ -1406,13 +1801,27 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 50,
+      "lumens": 782,
       "inputPowerW": 10,
+      "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "orderCode": "9010DTR",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RS_SLIM_90CRI_10W_4000K-1800K_TUNABLEWHITE_50DEG_SFL.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTR row, 50° column",
+        "excerpt": "9010DTR (18K-4K) 10 764 76 762 76 708 71 782 78 632 63 703 70 723 72"
       },
       "measured": {
         "lumens": 784,
@@ -1437,13 +1846,27 @@
       "aiming": "fixed",
       "colorMode": "warm-dim",
       "beamAngleDeg": 80,
+      "lumens": 724,
       "inputPowerW": 12,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "9011DWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9011DWD",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_80DEG_WDL.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (30K-18K), 80° column",
+        "excerpt": "9011D (30K-18K) 12 834 70 837 70 780 65 809 67 724 60 757 63 760 63"
       },
       "measured": {
         "lumens": 724.6,
@@ -1468,13 +1891,35 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 80,
+      "lumens": 632,
       "inputPowerW": 10,
+      "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "orderCode": "9010DTR",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RS_SLIM_90CRI_10W_4000K-1800K_TUNABLEWHITE_80DEG_WDL.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTR row, 80° column",
+        "excerpt": "9010DTR (18K-4K) 10 764 76 762 76 708 71 782 78 632 63 703 70 723 72"
       },
       "measured": {
         "lumens": 632.6,
@@ -1492,6 +1937,1279 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "lucifer-atomos2-slim-9014d-80",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "80° beam, 15 W, 90+ CRI",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 816,
+      "inputPowerW": 15,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9014D",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 80° column",
+        "excerpt": "9014D 15 1042 66 1028 66 960 62 1007 53 816 54 - - - -"
+      },
+      "measured": {
+        "lumens": 724.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6022,
+        "half": [40.1, 40.1],
+        "tenth": [58.8, 58.8],
+        "sideHalf": 40.1,
+        "sideTenth": 58.8,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_80DEG_WDL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 724.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9011dwl-15",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "15° beam, 12 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 821,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWL",
+      "orderingNotes": [
+        {
+          "text": "With warm dim, the 15° optic isn't sold with media 0, 2, 3 or C (no film, honeycomb louver, clear film, or honeycomb with clear film)",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "15 15° (<16)* … * (Not available for … Warm Dim when … paired with 0, 2, 3, or … C media)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (27K-18K), 15° column",
+        "excerpt": "9011D (27K-18K) 12 821 68 824 69 761 63 781 65 696 58 741 62 734 61"
+      },
+      "measured": {
+        "lumens": 827.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.942,
+        "half": [12.2, 12.2],
+        "tenth": [24.8, 24.8],
+        "sideHalf": 12.2,
+        "sideTenth": 24.8,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_15DEG_SFL.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9011dwl-25",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "25° beam, 12 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 824,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (27K-18K), 25° column",
+        "excerpt": "9011D (27K-18K) 12 821 68 824 69 761 63 781 65 696 58 741 62 734 61"
+      },
+      "measured": {
+        "lumens": 828.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.089,
+        "half": [14.3, 14.3],
+        "tenth": [28.1, 28.1],
+        "sideHalf": 14.3,
+        "sideTenth": 28.1,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_25DEG_SFL.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9011dwl-35",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "35° beam, 12 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 35,
+      "lumens": 761,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (27K-18K), 35° column",
+        "excerpt": "9011D (27K-18K) 12 821 68 824 69 761 63 781 65 696 58 741 62 734 61"
+      },
+      "measured": {
+        "lumens": 763.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.052,
+        "half": [18.8, 18.8],
+        "tenth": [33.3, 33.3],
+        "sideHalf": 18.8,
+        "sideTenth": 33.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_35DEG_SFL.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9011dwl-50",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "50° beam, 12 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 781,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (27K-18K), 50° column",
+        "excerpt": "9011D (27K-18K) 12 821 68 824 69 761 63 781 65 696 58 741 62 734 61"
+      },
+      "measured": {
+        "lumens": 782.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.184,
+        "half": [27.4, 27.4],
+        "tenth": [40.5, 40.5],
+        "sideHalf": 27.4,
+        "sideTenth": 40.5,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_50DEG_SFL.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9011dwl-80",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "80° beam, 12 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 696,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9011DWL",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (27K-18K), 80° column",
+        "excerpt": "9011D (27K-18K) 12 821 68 824 69 761 63 781 65 696 58 741 62 734 61"
+      },
+      "measured": {
+        "lumens": 696.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6005,
+        "half": [40.1, 40.1],
+        "tenth": [59, 59],
+        "sideHalf": 40.1,
+        "sideTenth": 59,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_80DEG_WDL.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9015dwl-15",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "15° beam, 15 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 987,
+      "inputPowerW": 15,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9015DWL",
+      "orderingNotes": [
+        {
+          "text": "With warm dim, the 15° optic isn't sold with media 0, 2, 3 or C (no film, honeycomb louver, clear film, or honeycomb with clear film)",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "15 15° (<16)* … * (Not available for … Warm Dim when … paired with 0, 2, 3, or … C media)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9015D (27K-18K), 15° column",
+        "excerpt": "9015D (27K-18K) 15 987 66 991 66 915 61 939 63 837 56 - - - -"
+      },
+      "measured": {
+        "lumens": 827.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.942,
+        "half": [12.2, 12.2],
+        "tenth": [24.8, 24.8],
+        "sideHalf": 12.2,
+        "sideTenth": 24.8,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_15DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 827.3 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9015dwl-25",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "25° beam, 15 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 991,
+      "inputPowerW": 15,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9015DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9015D (27K-18K), 25° column",
+        "excerpt": "9015D (27K-18K) 15 987 66 991 66 915 61 939 63 837 56 - - - -"
+      },
+      "measured": {
+        "lumens": 828.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.089,
+        "half": [14.3, 14.3],
+        "tenth": [28.1, 28.1],
+        "sideHalf": 14.3,
+        "sideTenth": 28.1,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_25DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 828.9 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9015dwl-35",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "35° beam, 15 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 35,
+      "lumens": 915,
+      "inputPowerW": 15,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9015DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9015D (27K-18K), 35° column",
+        "excerpt": "9015D (27K-18K) 15 987 66 991 66 915 61 939 63 837 56 - - - -"
+      },
+      "measured": {
+        "lumens": 763.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.052,
+        "half": [18.8, 18.8],
+        "tenth": [33.3, 33.3],
+        "sideHalf": 18.8,
+        "sideTenth": 33.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_35DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 763.9 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9015dwl-50",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "50° beam, 15 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 939,
+      "inputPowerW": 15,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9015DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9015D (27K-18K), 50° column",
+        "excerpt": "9015D (27K-18K) 15 987 66 991 66 915 61 939 63 837 56 - - - -"
+      },
+      "measured": {
+        "lumens": 782.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.184,
+        "half": [27.4, 27.4],
+        "tenth": [40.5, 40.5],
+        "sideHalf": 27.4,
+        "sideTenth": 40.5,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_50DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 782.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9015dwl-80",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "80° beam, 15 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 837,
+      "inputPowerW": 15,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9015DWL",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9015D (27K-18K), 80° column",
+        "excerpt": "9015D (27K-18K) 15 987 66 991 66 915 61 939 63 837 56 - - - -"
+      },
+      "measured": {
+        "lumens": 696.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6005,
+        "half": [40.1, 40.1],
+        "tenth": [59, 59],
+        "sideHalf": 40.1,
+        "sideTenth": 59,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_80DEG_WDL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 696.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9006dwl-15",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "15° beam, 6 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 470,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWL",
+      "orderingNotes": [
+        {
+          "text": "With warm dim, the 15° optic isn't sold with media 0, 2, 3 or C (no film, honeycomb louver, clear film, or honeycomb with clear film)",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "15 15° (<16)* … * (Not available for … Warm Dim when … paired with 0, 2, 3, or … C media)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (27K-18K), 15° column",
+        "excerpt": "9006D (27K-18K) 6 470 78 472 79 436 73 448 75 399 66 425 71 421 70"
+      },
+      "measured": {
+        "lumens": 827.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.942,
+        "half": [12.2, 12.2],
+        "tenth": [24.8, 24.8],
+        "sideHalf": 12.2,
+        "sideTenth": 24.8,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_15DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 827.3 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9006dwl-25",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "25° beam, 6 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 472,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (27K-18K), 25° column",
+        "excerpt": "9006D (27K-18K) 6 470 78 472 79 436 73 448 75 399 66 425 71 421 70"
+      },
+      "measured": {
+        "lumens": 828.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.089,
+        "half": [14.3, 14.3],
+        "tenth": [28.1, 28.1],
+        "sideHalf": 14.3,
+        "sideTenth": 28.1,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_25DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 828.9 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9006dwl-35",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "35° beam, 6 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 35,
+      "lumens": 436,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (27K-18K), 35° column",
+        "excerpt": "9006D (27K-18K) 6 470 78 472 79 436 73 448 75 399 66 425 71 421 70"
+      },
+      "measured": {
+        "lumens": 763.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.052,
+        "half": [18.8, 18.8],
+        "tenth": [33.3, 33.3],
+        "sideHalf": 18.8,
+        "sideTenth": 33.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_35DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 763.9 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9006dwl-50",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "50° beam, 6 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 448,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (27K-18K), 50° column",
+        "excerpt": "9006D (27K-18K) 6 470 78 472 79 436 73 448 75 399 66 425 71 421 70"
+      },
+      "measured": {
+        "lumens": 782.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.184,
+        "half": [27.4, 27.4],
+        "tenth": [40.5, 40.5],
+        "sideHalf": 27.4,
+        "sideTenth": 40.5,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_50DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 782.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9006dwl-80",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "80° beam, 6 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 399,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9006DWL",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (27K-18K), 80° column",
+        "excerpt": "9006D (27K-18K) 6 470 78 472 79 436 73 448 75 399 66 425 71 421 70"
+      },
+      "measured": {
+        "lumens": 696.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6005,
+        "half": [40.1, 40.1],
+        "tenth": [59, 59],
+        "sideHalf": 40.1,
+        "sideTenth": 59,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_80DEG_WDL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 696.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9015dwd-15",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "15° beam, 15 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 1005,
+      "inputPowerW": 15,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9015DWD",
+      "orderingNotes": [
+        {
+          "text": "With warm dim, the 15° optic isn't sold with media 0, 2, 3 or C (no film, honeycomb louver, clear film, or honeycomb with clear film)",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "15 15° (<16)* … * (Not available for … Warm Dim when … paired with 0, 2, 3, or … C media)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9015D (30K-18K), 15° column",
+        "excerpt": "9015D (30K-18K) 15 1005 67 1009 67 940 63 975 65 872 58 - - - -"
+      },
+      "measured": {
+        "lumens": 840,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.724,
+        "half": [12.7, 12.7],
+        "tenth": [25.3, 25.3],
+        "sideHalf": 12.7,
+        "sideTenth": 25.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_15DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 840 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9015dwd-25",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "25° beam, 15 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 1009,
+      "inputPowerW": 15,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9015DWD",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9015D (30K-18K), 25° column",
+        "excerpt": "9015D (30K-18K) 15 1005 67 1009 67 940 63 975 65 872 58 - - - -"
+      },
+      "measured": {
+        "lumens": 842.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.154,
+        "half": [14.1, 14.1],
+        "tenth": [27.9, 27.9],
+        "sideHalf": 14.1,
+        "sideTenth": 27.9,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_25DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 842.1 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9015dwd-35",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "35° beam, 15 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 35,
+      "lumens": 940,
+      "inputPowerW": 15,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9015DWD",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9015D (30K-18K), 35° column",
+        "excerpt": "9015D (30K-18K) 15 1005 67 1009 67 940 63 975 65 872 58 - - - -"
+      },
+      "measured": {
+        "lumens": 782.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.028,
+        "half": [19, 19],
+        "tenth": [33.3, 33.3],
+        "sideHalf": 19,
+        "sideTenth": 33.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_35DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 782.9 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9015dwd-50",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "50° beam, 15 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 975,
+      "inputPowerW": 15,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9015DWD",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9015D (30K-18K), 50° column",
+        "excerpt": "9015D (30K-18K) 15 1005 67 1009 67 940 63 975 65 872 58 - - - -"
+      },
+      "measured": {
+        "lumens": 810.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.191,
+        "half": [27.4, 27.4],
+        "tenth": [40.1, 40.1],
+        "sideHalf": 27.4,
+        "sideTenth": 40.1,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_50DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 810.7 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9015dwd-80",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "80° beam, 15 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 872,
+      "inputPowerW": 15,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9015DWD",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9015D (30K-18K), 80° column",
+        "excerpt": "9015D (30K-18K) 15 1005 67 1009 67 940 63 975 65 872 58 - - - -"
+      },
+      "measured": {
+        "lumens": 724.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6022,
+        "half": [40.1, 40.1],
+        "tenth": [58.8, 58.8],
+        "sideHalf": 40.1,
+        "sideTenth": 58.8,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_80DEG_WDL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 724.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9006dwd-15",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "15° beam, 6 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 477,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWD",
+      "orderingNotes": [
+        {
+          "text": "With warm dim, the 15° optic isn't sold with media 0, 2, 3 or C (no film, honeycomb louver, clear film, or honeycomb with clear film)",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "15 15° (<16)* … * (Not available for … Warm Dim when … paired with 0, 2, 3, or … C media)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (30K-18K), 15° column",
+        "excerpt": "9006D (30K-18K) 6 477 79 479 80 446 74 463 77 414 69 433 72 435 72"
+      },
+      "measured": {
+        "lumens": 840,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.724,
+        "half": [12.7, 12.7],
+        "tenth": [25.3, 25.3],
+        "sideHalf": 12.7,
+        "sideTenth": 25.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_15DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 840 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9006dwd-25",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "25° beam, 6 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 479,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWD",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (30K-18K), 25° column",
+        "excerpt": "9006D (30K-18K) 6 477 79 479 80 446 74 463 77 414 69 433 72 435 72"
+      },
+      "measured": {
+        "lumens": 842.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.154,
+        "half": [14.1, 14.1],
+        "tenth": [27.9, 27.9],
+        "sideHalf": 14.1,
+        "sideTenth": 27.9,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_25DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 842.1 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9006dwd-35",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "35° beam, 6 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 35,
+      "lumens": 446,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWD",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (30K-18K), 35° column",
+        "excerpt": "9006D (30K-18K) 6 477 79 479 80 446 74 463 77 414 69 433 72 435 72"
+      },
+      "measured": {
+        "lumens": 782.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.028,
+        "half": [19, 19],
+        "tenth": [33.3, 33.3],
+        "sideHalf": 19,
+        "sideTenth": 33.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_35DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 782.9 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9006dwd-50",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "50° beam, 6 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 463,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWD",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (30K-18K), 50° column",
+        "excerpt": "9006D (30K-18K) 6 477 79 479 80 446 74 463 77 414 69 433 72 435 72"
+      },
+      "measured": {
+        "lumens": 810.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.191,
+        "half": [27.4, 27.4],
+        "tenth": [40.1, 40.1],
+        "sideHalf": 27.4,
+        "sideTenth": 40.1,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_50DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 810.7 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9006dwd-80",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "80° beam, 6 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 414,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9006DWD",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (30K-18K), 80° column",
+        "excerpt": "9006D (30K-18K) 6 477 79 479 80 446 74 463 77 414 69 433 72 435 72"
+      },
+      "measured": {
+        "lumens": 724.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6022,
+        "half": [40.1, 40.1],
+        "tenth": [58.8, 58.8],
+        "sideHalf": 40.1,
+        "sideTenth": 58.8,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_80DEG_WDL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 724.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9010dth-15",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "15° beam, 10 W, tunable 5000-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 672,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTH row, 15° column",
+        "excerpt": "9010DTH (27K-5K) 10 672 67 671 67 623 62 688 69 556 56 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 677.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.114,
+        "half": [12.1, 12.1],
+        "tenth": [23.6, 23.6],
+        "sideHalf": 12.1,
+        "sideTenth": 23.6,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90CRI_10W_5000K-2700K_TUNABLEWHITE_15DEG_SFL.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9010dth-25",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "25° beam, 10 W, tunable 5000-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 671,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTH row, 25° column",
+        "excerpt": "9010DTH (27K-5K) 10 672 67 671 67 623 62 688 69 556 56 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 675.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.202,
+        "half": [13.8, 13.8],
+        "tenth": [26.9, 26.9],
+        "sideHalf": 13.8,
+        "sideTenth": 26.9,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90CRI_10W_5000K-2700K_TUNABLEWHITE_25DEG_SFL.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9010dth-35",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "35° beam, 10 W, tunable 5000-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 35,
+      "lumens": 623,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTH row, 35° column",
+        "excerpt": "9010DTH (27K-5K) 10 672 67 671 67 623 62 688 69 556 56 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 625.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.061,
+        "half": [18.1, 18.1],
+        "tenth": [33.2, 33.2],
+        "sideHalf": 18.1,
+        "sideTenth": 33.2,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90CRI_10W_5000K-2700K_TUNABLEWHITE_35DEG_SFL.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9010dth-50",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "50° beam, 10 W, tunable 5000-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 50,
+      "lumens": 688,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTH row, 50° column",
+        "excerpt": "9010DTH (27K-5K) 10 672 67 671 67 623 62 688 69 556 56 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 689.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.445,
+        "half": [23.4, 23.4],
+        "tenth": [38.4, 38.4],
+        "sideHalf": 23.4,
+        "sideTenth": 38.4,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90CRI_10W_5000K-2700K_TUNABLEWHITE_50DEG_SFL.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-9010dth-80",
+      "familyId": "lucifer-atomos2-slim-fixed",
+      "label": "80° beam, 10 W, tunable 5000-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 80,
+      "lumens": 556,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTH row, 80° column",
+        "excerpt": "9010DTH (27K-5K) 10 672 67 671 67 623 62 688 69 556 56 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 556.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6107,
+        "half": [39.7, 39.7],
+        "tenth": [58.5, 58.5],
+        "sideHalf": 39.7,
+        "sideTenth": 58.5,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RS_SLIM_90CRI_10W_5000K-2700K_TUNABLEWHITE_80DEG_WDL.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
       "id": "lucifer-atomos2-slim-ww-9010d-round",
       "familyId": "lucifer-atomos2-slim-wallwash",
       "label": "Wallwash, round trim, 12 W, 90+ CRI",
@@ -1501,7 +3219,7 @@
       "inputPowerW": 12,
       "cctK": 3000,
       "cri": 90,
-      "orderCode": "9010D",
+      "packageCode": "9010D",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, Round wallwash column",
@@ -1532,7 +3250,7 @@
       "inputPowerW": 12,
       "cctK": 3000,
       "cri": 90,
-      "orderCode": "9010D",
+      "packageCode": "9010D",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, Square wallwash column",
@@ -1564,7 +3282,15 @@
       "inputPowerW": 12,
       "cctK": 3000,
       "cri": 95,
-      "orderCode": "9510D",
+      "packageCode": "9510D",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "lucifer-atomos2-2026",
+          "locator": "p.15 Static White LED",
+          "excerpt": "3-step MacAdam ellipse LED module available in 90+ CRI configuration in color … temperature of 2400K."
+        }
+      },
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, Round wallwash column",
@@ -1597,7 +3323,7 @@
       "cctK": 3000,
       "cctRangeK": "1800-3000",
       "cri": 90,
-      "orderCode": "9011DWD",
+      "packageCode": "9011DWD",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.5 Slim table, 9011D (30K-18K), Round wallwash column",
@@ -1624,13 +3350,16 @@
       "label": "Wallwash, square trim, 12 W, warm dim 3000-1800K",
       "distribution": "wall-wash",
       "colorMode": "warm-dim",
+      "lumens": 760,
       "inputPowerW": 12,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "9011DWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "packageCode": "9011DWD",
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "SQUARE/A2SW_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_WALLWASH.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (30K-18K), Square wallwash column",
+        "excerpt": "9011D (30K-18K) 12 834 70 837 70 780 65 809 67 724 60 757 63 760 63"
       },
       "measured": {
         "lumens": 760.5,
@@ -1653,13 +3382,26 @@
       "label": "Wallwash, round trim, 10 W, tunable 4000-1800K",
       "distribution": "wall-wash",
       "colorMode": "tunable-white",
+      "lumens": 703,
       "inputPowerW": 10,
+      "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "orderCode": "9010DTR",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
       "source": {
-        "sourceId": "lucifer-atomos2-slim-ies",
-        "locator": "ROUND/A2RW_SLIM_90CRI_10W_4000K-1800K_TUNABLEWHITE_WW.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTR row, Round wallwash column",
+        "excerpt": "9010DTR (18K-4K) 10 764 76 762 76 708 71 782 78 632 63 703 70 723 72"
       },
       "measured": {
         "lumens": 703.5,
@@ -1677,6 +3419,328 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "lucifer-atomos2-slim-ww-9011dwl-round",
+      "familyId": "lucifer-atomos2-slim-wallwash",
+      "label": "Wallwash, round trim, 12 W, warm dim 2700-1800K",
+      "distribution": "wall-wash",
+      "colorMode": "warm-dim",
+      "lumens": 741,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "packageCode": "9011DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (27K-18K), Round wallwash column",
+        "excerpt": "9011D (27K-18K) 12 821 68 824 69 761 63 781 65 696 58 741 62 734 61"
+      },
+      "measured": {
+        "lumens": 741.6,
+        "peakDeg": 15,
+        "peakCdPerLumen": 0.6126,
+        "half": [38.4, 26.2],
+        "tenth": [78.2, 51.8],
+        "sideHalf": 43.4,
+        "sideTenth": 68.4,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RW_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_WALLWASH.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-ww-9011dwl-square",
+      "familyId": "lucifer-atomos2-slim-wallwash",
+      "label": "Wallwash, square trim, 12 W, warm dim 2700-1800K",
+      "distribution": "wall-wash",
+      "colorMode": "warm-dim",
+      "lumens": 734,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "packageCode": "9011DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9011D (27K-18K), Square wallwash column",
+        "excerpt": "9011D (27K-18K) 12 821 68 824 69 761 63 781 65 696 58 741 62 734 61"
+      },
+      "measured": {
+        "lumens": 734.5,
+        "peakDeg": 15,
+        "peakCdPerLumen": 0.6079,
+        "half": [35.4, 26.8],
+        "tenth": [74.4, 55.1],
+        "sideHalf": 44.2,
+        "sideTenth": 69.8,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "SQUARE/A2SW_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_WALLWASH.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-ww-9006dwl-round",
+      "familyId": "lucifer-atomos2-slim-wallwash",
+      "label": "Wallwash, round trim, 6 W, warm dim 2700-1800K",
+      "distribution": "wall-wash",
+      "colorMode": "warm-dim",
+      "lumens": 425,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "packageCode": "9006DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (27K-18K), Round wallwash column",
+        "excerpt": "9006D (27K-18K) 6 470 78 472 79 436 73 448 75 399 66 425 71 421 70"
+      },
+      "measured": {
+        "lumens": 741.6,
+        "peakDeg": 15,
+        "peakCdPerLumen": 0.6126,
+        "half": [38.4, 26.2],
+        "tenth": [78.2, 51.8],
+        "sideHalf": 43.4,
+        "sideTenth": 68.4,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RW_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_WALLWASH.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 741.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-ww-9006dwl-square",
+      "familyId": "lucifer-atomos2-slim-wallwash",
+      "label": "Wallwash, square trim, 6 W, warm dim 2700-1800K",
+      "distribution": "wall-wash",
+      "colorMode": "warm-dim",
+      "lumens": 421,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "packageCode": "9006DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (27K-18K), Square wallwash column",
+        "excerpt": "9006D (27K-18K) 6 470 78 472 79 436 73 448 75 399 66 425 71 421 70"
+      },
+      "measured": {
+        "lumens": 734.5,
+        "peakDeg": 15,
+        "peakCdPerLumen": 0.6079,
+        "half": [35.4, 26.8],
+        "tenth": [74.4, 55.1],
+        "sideHalf": 44.2,
+        "sideTenth": 69.8,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "SQUARE/A2SW_SLIM_90LCRI_1200LM_2700K-1800K_WARMDIM_WALLWASH.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 734.5 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-ww-9006dwd-round",
+      "familyId": "lucifer-atomos2-slim-wallwash",
+      "label": "Wallwash, round trim, 6 W, warm dim 3000-1800K",
+      "distribution": "wall-wash",
+      "colorMode": "warm-dim",
+      "lumens": 433,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "9006DWD",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (30K-18K), Round wallwash column",
+        "excerpt": "9006D (30K-18K) 6 477 79 479 80 446 74 463 77 414 69 433 72 435 72"
+      },
+      "measured": {
+        "lumens": 757.5,
+        "peakDeg": 13.5,
+        "peakCdPerLumen": 0.6119,
+        "half": [35.9, 28],
+        "tenth": [76.3, 53],
+        "sideHalf": 44.4,
+        "sideTenth": 68.6,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RW_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_WALLWASH.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 757.5 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-ww-9006dwd-square",
+      "familyId": "lucifer-atomos2-slim-wallwash",
+      "label": "Wallwash, square trim, 6 W, warm dim 3000-1800K",
+      "distribution": "wall-wash",
+      "colorMode": "warm-dim",
+      "lumens": 435,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "packageCode": "9006DWD",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9006D (30K-18K), Square wallwash column",
+        "excerpt": "9006D (30K-18K) 6 477 79 479 80 446 74 463 77 414 69 433 72 435 72"
+      },
+      "measured": {
+        "lumens": 760.5,
+        "peakDeg": 15,
+        "peakCdPerLumen": 0.6048,
+        "half": [35.9, 27.2],
+        "tenth": [76.5, 54.2],
+        "sideHalf": 43.8,
+        "sideTenth": 69.8,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "SQUARE/A2SW_SLIM_90LCRI_1200LM_3000K-1800K_WARMDIM_WALLWASH.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 760.5 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-ww-9010dtr-square",
+      "familyId": "lucifer-atomos2-slim-wallwash",
+      "label": "Wallwash, square trim, 10 W, tunable 4000-1800K",
+      "distribution": "wall-wash",
+      "colorMode": "tunable-white",
+      "lumens": 723,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "cri": 90,
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTR row, Square wallwash column",
+        "excerpt": "9010DTR (18K-4K) 10 764 76 762 76 708 71 782 78 632 63 703 70 723 72"
+      },
+      "measured": {
+        "lumens": 723.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4982,
+        "half": [43, 43],
+        "tenth": [69.5, 69.5],
+        "sideHalf": 43,
+        "sideTenth": 69.5,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "SQUARE/A2SS_SLIM_90CRI_10W_4000K-1800K_TUNABLEWHITE_WW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-ww-9010dth-round",
+      "familyId": "lucifer-atomos2-slim-wallwash",
+      "label": "Wallwash, round trim, 10 W, tunable 5000-2700K",
+      "distribution": "wall-wash",
+      "colorMode": "tunable-white",
+      "lumens": 619,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTH row, Round wallwash column",
+        "excerpt": "9010DTH (27K-5K) 10 672 67 671 67 623 62 688 69 556 56 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 619.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4958,
+        "half": [43.5, 43.5],
+        "tenth": [69.1, 69.1],
+        "sideHalf": 43.5,
+        "sideTenth": 69.1,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "ROUND/A2RW_SLIM_90CRI_10W_5000K-2700K_TUNABLEWHITE_WW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-slim-ww-9010dth-square",
+      "familyId": "lucifer-atomos2-slim-wallwash",
+      "label": "Wallwash, square trim, 10 W, tunable 5000-2700K",
+      "distribution": "wall-wash",
+      "colorMode": "tunable-white",
+      "lumens": 636,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.5 Slim table, 9010DTH row, Square wallwash column",
+        "excerpt": "9010DTH (27K-5K) 10 672 67 671 67 623 62 688 69 556 56 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 636.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4982,
+        "half": [43, 43],
+        "tenth": [69.5, 69.5],
+        "sideHalf": 43,
+        "sideTenth": 69.5,
+        "source": {
+          "sourceId": "lucifer-atomos2-slim-ies",
+          "locator": "SQUARE/A2SP_SLIM_90CRI_10W_5000K-2700K_TUNABLEWHITE_WW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
       "id": "lucifer-atomos2-adj-9010d-15",
       "familyId": "lucifer-atomos2-adjustable",
       "label": "15° beam, 12 W, 90+ CRI",
@@ -1689,7 +3753,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.4 Universal table, 15° column",
@@ -1723,7 +3787,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.4 Universal table, 25° column",
@@ -1757,7 +3821,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.4 Universal table, 35° column",
@@ -1791,7 +3855,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.4 Universal table, 50° column",
@@ -1825,7 +3889,17 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "wide distribution film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.4 Universal table, 80° column",
@@ -1860,7 +3934,15 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "zoom optic, soft focus film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim", "tunable-white"],
+        "source": {
+          "sourceId": "lucifer-atomos2-2026",
+          "locator": "p.3 Replacement optics",
+          "excerpt": "Adjustable zoom optic* … Not available for Warm Dim or … Tunable White."
+        }
+      },
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.4 Zoom table, 24° Zoom-Position 1",
@@ -1894,7 +3976,15 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "zoom optic, soft focus film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim", "tunable-white"],
+        "source": {
+          "sourceId": "lucifer-atomos2-2026",
+          "locator": "p.3 Replacement optics",
+          "excerpt": "Adjustable zoom optic* … Not available for Warm Dim or … Tunable White."
+        }
+      },
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.4 Zoom table, 36° Zoom-Position 3",
@@ -1928,7 +4018,15 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "zoom optic, soft focus film",
-      "orderCode": "9010D",
+      "packageCode": "9010D",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim", "tunable-white"],
+        "source": {
+          "sourceId": "lucifer-atomos2-2026",
+          "locator": "p.3 Replacement optics",
+          "excerpt": "Adjustable zoom optic* … Not available for Warm Dim or … Tunable White."
+        }
+      },
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.4 Zoom table, 48° Zoom-Position 5",
@@ -1962,7 +4060,25 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "10° field reducer kit",
-      "orderCode": "9009H",
+      "packageCode": "9009H",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim", "tunable-white"],
+        "source": {
+          "sourceId": "lucifer-atomos2-2026",
+          "locator": "p.1 Ordering, Optic; the 09H packages are static white",
+          "excerpt": "10 10°* (<13) … * (For use with 09H … lumen package only)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the soft focus film, media 4, with the 10° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Media",
+            "excerpt": "*4 Soft Focus Film* … (Required for 10°optic)"
+          }
+        }
+      ],
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.4 10° optic table (90S09H; p.1 code is 9009H)",
@@ -1998,7 +4114,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "lens": "soft focus film",
-      "orderCode": "9011DWD",
+      "packageCode": "9011DWD",
       "source": {
         "sourceId": "lucifer-atomos2-2026",
         "locator": "p.4 Universal table, 9011D (30K-18K), 25° column",
@@ -2027,13 +4143,17 @@
       "aiming": "adjustable",
       "colorMode": "warm-dim",
       "beamAngleDeg": 35,
+      "lumens": 633,
       "inputPowerW": 12,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "9011DWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWD",
       "source": {
-        "sourceId": "lucifer-atomos2-universal-ies",
-        "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_35DEG.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9011D (30K-18K), 35° column",
+        "excerpt": "9011D (30K-18K) 12 717 60 715 60 633 53 657 55 605 50 794 66 813 68"
       },
       "measured": {
         "lumens": 635.9,
@@ -2058,13 +4178,17 @@
       "aiming": "adjustable",
       "colorMode": "warm-dim",
       "beamAngleDeg": 50,
+      "lumens": 657,
       "inputPowerW": 12,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "9011DWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWD",
       "source": {
-        "sourceId": "lucifer-atomos2-universal-ies",
-        "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_50DEG.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9011D (30K-18K), 50° column",
+        "excerpt": "9011D (30K-18K) 12 717 60 715 60 633 53 657 55 605 50 794 66 813 68"
       },
       "measured": {
         "lumens": 658.6,
@@ -2089,13 +4213,27 @@
       "aiming": "adjustable",
       "colorMode": "warm-dim",
       "beamAngleDeg": 80,
+      "lumens": 605,
       "inputPowerW": 12,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "9011DWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9011DWD",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
       "source": {
-        "sourceId": "lucifer-atomos2-universal-ies",
-        "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_80DEG.ies"
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9011D (30K-18K), 80° column",
+        "excerpt": "9011D (30K-18K) 12 717 60 715 60 633 53 657 55 605 50 794 66 813 68"
       },
       "measured": {
         "lumens": 605.6,
@@ -2113,6 +4251,1209 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "lucifer-atomos2-adj-9011dwd-15",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "15° beam, 12 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 717,
+      "inputPowerW": 12,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWD",
+      "orderingNotes": [
+        {
+          "text": "With warm dim, the 15° optic isn't sold with media 0, 2, 3 or C (no film, honeycomb louver, clear film, or honeycomb with clear film)",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "15 15° (<16)* … * (Not available for … Warm Dim when … paired with 0, 2, 3, or … C media)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9011D (30K-18K), 15° column",
+        "excerpt": "9011D (30K-18K) 12 717 60 715 60 633 53 657 55 605 50 794 66 813 68"
+      },
+      "measured": {
+        "lumens": 786.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.962,
+        "half": [11.1, 11.1],
+        "tenth": [22.3, 22.3],
+        "sideHalf": 11.1,
+        "sideTenth": 22.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_15DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 786.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9011dwl-15",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "15° beam, 12 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 668,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWL",
+      "orderingNotes": [
+        {
+          "text": "With warm dim, the 15° optic isn't sold with media 0, 2, 3 or C (no film, honeycomb louver, clear film, or honeycomb with clear film)",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "15 15° (<16)* … * (Not available for … Warm Dim when … paired with 0, 2, 3, or … C media)"
+          }
+        }
+      ],
+      "notes": "p.1 and p.6 print 690 lm for this version.",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9011D (27K-18K), 15° column",
+        "excerpt": "9011D (27K-18K) 12 668 56 663 55 587 49 623 52 535 45 677 56 712 59"
+      },
+      "measured": {
+        "lumens": 786.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.962,
+        "half": [11.1, 11.1],
+        "tenth": [22.3, 22.3],
+        "sideHalf": 11.1,
+        "sideTenth": 22.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_15DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 786.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9011dwl-25",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "25° beam, 12 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 663,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9011D (27K-18K), 25° column",
+        "excerpt": "9011D (27K-18K) 12 668 56 663 55 587 49 623 52 535 45 677 56 712 59"
+      },
+      "measured": {
+        "lumens": 719.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.253,
+        "half": [14.5, 14.5],
+        "tenth": [26.7, 26.7],
+        "sideHalf": 14.5,
+        "sideTenth": 26.7,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_25DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 719.5 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9011dwl-35",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "35° beam, 12 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 35,
+      "lumens": 587,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9011D (27K-18K), 35° column",
+        "excerpt": "9011D (27K-18K) 12 668 56 663 55 587 49 623 52 535 45 677 56 712 59"
+      },
+      "measured": {
+        "lumens": 635.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.407,
+        "half": [17.8, 17.8],
+        "tenth": [29.6, 29.6],
+        "sideHalf": 17.8,
+        "sideTenth": 29.6,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_35DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 635.9 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9011dwl-50",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "50° beam, 12 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 623,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9011DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9011D (27K-18K), 50° column",
+        "excerpt": "9011D (27K-18K) 12 668 56 663 55 587 49 623 52 535 45 677 56 712 59"
+      },
+      "measured": {
+        "lumens": 658.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.356,
+        "half": [25.6, 25.6],
+        "tenth": [38, 38],
+        "sideHalf": 25.6,
+        "sideTenth": 38,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_50DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 658.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9011dwl-80",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "80° beam, 12 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 535,
+      "inputPowerW": 12,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9011DWL",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9011D (27K-18K), 80° column",
+        "excerpt": "9011D (27K-18K) 12 668 56 663 55 587 49 623 52 535 45 677 56 712 59"
+      },
+      "measured": {
+        "lumens": 605.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6734,
+        "half": [36.8, 36.8],
+        "tenth": [55, 55],
+        "sideHalf": 36.8,
+        "sideTenth": 55,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_80DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 605.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9006dwl-15",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "15° beam, 6 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 395,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWL",
+      "orderingNotes": [
+        {
+          "text": "With warm dim, the 15° optic isn't sold with media 0, 2, 3 or C (no film, honeycomb louver, clear film, or honeycomb with clear film)",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "15 15° (<16)* … * (Not available for … Warm Dim when … paired with 0, 2, 3, or … C media)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9006D (27K-18K), 15° column",
+        "excerpt": "9006D (27K-18K) 6 395 66 395 66 350 58 367 61 330 55 420 70 444 74"
+      },
+      "measured": {
+        "lumens": 786.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.962,
+        "half": [11.1, 11.1],
+        "tenth": [22.3, 22.3],
+        "sideHalf": 11.1,
+        "sideTenth": 22.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_15DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 786.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9006dwl-25",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "25° beam, 6 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 395,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9006D (27K-18K), 25° column",
+        "excerpt": "9006D (27K-18K) 6 395 66 395 66 350 58 367 61 330 55 420 70 444 74"
+      },
+      "measured": {
+        "lumens": 719.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.253,
+        "half": [14.5, 14.5],
+        "tenth": [26.7, 26.7],
+        "sideHalf": 14.5,
+        "sideTenth": 26.7,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_25DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 719.5 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9006dwl-35",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "35° beam, 6 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 35,
+      "lumens": 350,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9006D (27K-18K), 35° column",
+        "excerpt": "9006D (27K-18K) 6 395 66 395 66 350 58 367 61 330 55 420 70 444 74"
+      },
+      "measured": {
+        "lumens": 635.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.407,
+        "half": [17.8, 17.8],
+        "tenth": [29.6, 29.6],
+        "sideHalf": 17.8,
+        "sideTenth": 29.6,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_35DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 635.9 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9006dwl-50",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "50° beam, 6 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 367,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWL",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9006D (27K-18K), 50° column",
+        "excerpt": "9006D (27K-18K) 6 395 66 395 66 350 58 367 61 330 55 420 70 444 74"
+      },
+      "measured": {
+        "lumens": 658.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.356,
+        "half": [25.6, 25.6],
+        "tenth": [38, 38],
+        "sideHalf": 25.6,
+        "sideTenth": 38,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_50DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 658.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9006dwl-80",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "80° beam, 6 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 330,
+      "inputPowerW": 6,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9006DWL",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9006D (27K-18K), 80° column",
+        "excerpt": "9006D (27K-18K) 6 395 66 395 66 350 58 367 61 330 55 420 70 444 74"
+      },
+      "measured": {
+        "lumens": 605.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6734,
+        "half": [36.8, 36.8],
+        "tenth": [55, 55],
+        "sideHalf": 36.8,
+        "sideTenth": 55,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_80DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 605.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9006dwd-15",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "15° beam, 6 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 410,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWD",
+      "orderingNotes": [
+        {
+          "text": "With warm dim, the 15° optic isn't sold with media 0, 2, 3 or C (no film, honeycomb louver, clear film, or honeycomb with clear film)",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "15 15° (<16)* … * (Not available for … Warm Dim when … paired with 0, 2, 3, or … C media)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9006D (30K-18K), 15° column",
+        "excerpt": "9006D (30K-18K) 6 410 60 409 68 362 60 376 63 346 58 454 76 465 77"
+      },
+      "measured": {
+        "lumens": 786.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.962,
+        "half": [11.1, 11.1],
+        "tenth": [22.3, 22.3],
+        "sideHalf": 11.1,
+        "sideTenth": 22.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_15DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 786.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9006dwd-25",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "25° beam, 6 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 409,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWD",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9006D (30K-18K), 25° column",
+        "excerpt": "9006D (30K-18K) 6 410 60 409 68 362 60 376 63 346 58 454 76 465 77"
+      },
+      "measured": {
+        "lumens": 719.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.253,
+        "half": [14.5, 14.5],
+        "tenth": [26.7, 26.7],
+        "sideHalf": 14.5,
+        "sideTenth": 26.7,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_25DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 719.5 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9006dwd-35",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "35° beam, 6 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 35,
+      "lumens": 362,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWD",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9006D (30K-18K), 35° column",
+        "excerpt": "9006D (30K-18K) 6 410 60 409 68 362 60 376 63 346 58 454 76 465 77"
+      },
+      "measured": {
+        "lumens": 635.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.407,
+        "half": [17.8, 17.8],
+        "tenth": [29.6, 29.6],
+        "sideHalf": 17.8,
+        "sideTenth": 29.6,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_35DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 635.9 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9006dwd-50",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "50° beam, 6 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 376,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9006DWD",
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9006D (30K-18K), 50° column",
+        "excerpt": "9006D (30K-18K) 6 410 60 409 68 362 60 376 63 346 58 454 76 465 77"
+      },
+      "measured": {
+        "lumens": 658.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.356,
+        "half": [25.6, 25.6],
+        "tenth": [38, 38],
+        "sideHalf": 25.6,
+        "sideTenth": 38,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_50DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 658.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9006dwd-80",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "80° beam, 6 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 346,
+      "inputPowerW": 6,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9006DWD",
+      "orderingNotes": [
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9006D (30K-18K), 80° column",
+        "excerpt": "9006D (30K-18K) 6 410 60 409 68 362 60 376 63 346 58 454 76 465 77"
+      },
+      "measured": {
+        "lumens": 605.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6734,
+        "half": [36.8, 36.8],
+        "tenth": [55, 55],
+        "sideHalf": 36.8,
+        "sideTenth": 55,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90LCRI_1200LM_3000K-1800K_WARMDIM_80DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 605.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9010dtr-15",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "15° beam, 10 W, tunable 4000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 694,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Tunable white isn't sold in the remodel housing, install type R",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Install type",
+            "excerpt": "R Remodel* … *(Not available for 8016D, … 9014D, 9513D, or Tunable … White)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9010DTR row, 15° column",
+        "excerpt": "9010DTR (18K-4K) 10 694 69 696 70 612 61 685 68 582 58 709 70 723 72"
+      },
+      "measured": {
+        "lumens": 786.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.962,
+        "half": [11.1, 11.1],
+        "tenth": [22.3, 22.3],
+        "sideHalf": 11.1,
+        "sideTenth": 22.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_15DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 786.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9010dtr-25",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "25° beam, 10 W, tunable 4000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 696,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Tunable white isn't sold in the remodel housing, install type R",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Install type",
+            "excerpt": "R Remodel* … *(Not available for 8016D, … 9014D, 9513D, or Tunable … White)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9010DTR row, 25° column",
+        "excerpt": "9010DTR (18K-4K) 10 694 69 696 70 612 61 685 68 582 58 709 70 723 72"
+      },
+      "measured": {
+        "lumens": 778.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.754,
+        "half": [13.6, 13.6],
+        "tenth": [24.9, 24.9],
+        "sideHalf": 13.6,
+        "sideTenth": 24.9,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_25DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 778.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9010dtr-35",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "35° beam, 10 W, tunable 4000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 35,
+      "lumens": 612,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Tunable white isn't sold in the remodel housing, install type R",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Install type",
+            "excerpt": "R Remodel* … *(Not available for 8016D, … 9014D, 9513D, or Tunable … White)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9010DTR row, 35° column",
+        "excerpt": "9010DTR (18K-4K) 10 694 69 696 70 612 61 685 68 582 58 709 70 723 72"
+      },
+      "measured": {
+        "lumens": 687,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.343,
+        "half": [18, 18],
+        "tenth": [30.1, 30.1],
+        "sideHalf": 18,
+        "sideTenth": 30.1,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_35DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 687 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9010dtr-50",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "50° beam, 10 W, tunable 4000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 50,
+      "lumens": 685,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Tunable white isn't sold in the remodel housing, install type R",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Install type",
+            "excerpt": "R Remodel* … *(Not available for 8016D, … 9014D, 9513D, or Tunable … White)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9010DTR row, 50° column",
+        "excerpt": "9010DTR (18K-4K) 10 694 69 696 70 612 61 685 68 582 58 709 70 723 72"
+      },
+      "measured": {
+        "lumens": 727.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.409,
+        "half": [25.2, 25.2],
+        "tenth": [37.2, 37.2],
+        "sideHalf": 25.2,
+        "sideTenth": 37.2,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_50DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 727.8 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9010dtr-80",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "80° beam, 10 W, tunable 4000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 80,
+      "lumens": 582,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9010DTR",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Tunable white isn't sold in the remodel housing, install type R",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Install type",
+            "excerpt": "R Remodel* … *(Not available for 8016D, … 9014D, 9513D, or Tunable … White)"
+          }
+        },
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9010DTR row, 80° column",
+        "excerpt": "9010DTR (18K-4K) 10 694 69 696 70 612 61 685 68 582 58 709 70 723 72"
+      },
+      "measured": {
+        "lumens": 659.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6872,
+        "half": [36.1, 36.1],
+        "tenth": [53.5, 53.5],
+        "sideHalf": 36.1,
+        "sideTenth": 53.5,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_80DEG_WDL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 659.7 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9010dth-15",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "15° beam, 10 W, tunable 5000-2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 611,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Tunable white isn't sold in the remodel housing, install type R",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Install type",
+            "excerpt": "R Remodel* … *(Not available for 8016D, … 9014D, 9513D, or Tunable … White)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9010DTH row, 15° column",
+        "excerpt": "9010DTH (27K-5K) 10 611 61 613 61 539 54 603 60 512 51 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 786.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.962,
+        "half": [11.1, 11.1],
+        "tenth": [22.3, 22.3],
+        "sideHalf": 11.1,
+        "sideTenth": 22.3,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_15DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 786.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9010dth-25",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "25° beam, 10 W, tunable 5000-2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 613,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Tunable white isn't sold in the remodel housing, install type R",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Install type",
+            "excerpt": "R Remodel* … *(Not available for 8016D, … 9014D, 9513D, or Tunable … White)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9010DTH row, 25° column",
+        "excerpt": "9010DTH (27K-5K) 10 611 61 613 61 539 54 603 60 512 51 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 778.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.754,
+        "half": [13.6, 13.6],
+        "tenth": [24.9, 24.9],
+        "sideHalf": 13.6,
+        "sideTenth": 24.9,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_25DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 778.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9010dth-35",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "35° beam, 10 W, tunable 5000-2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 35,
+      "lumens": 539,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Tunable white isn't sold in the remodel housing, install type R",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Install type",
+            "excerpt": "R Remodel* … *(Not available for 8016D, … 9014D, 9513D, or Tunable … White)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9010DTH row, 35° column",
+        "excerpt": "9010DTH (27K-5K) 10 611 61 613 61 539 54 603 60 512 51 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 687,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.343,
+        "half": [18, 18],
+        "tenth": [30.1, 30.1],
+        "sideHalf": 18,
+        "sideTenth": 30.1,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_35DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 687 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9010dth-50",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "50° beam, 10 W, tunable 5000-2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 50,
+      "lumens": 603,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "lens": "soft focus film",
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Tunable white isn't sold in the remodel housing, install type R",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Install type",
+            "excerpt": "R Remodel* … *(Not available for 8016D, … 9014D, 9513D, or Tunable … White)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9010DTH row, 50° column",
+        "excerpt": "9010DTH (27K-5K) 10 611 61 613 61 539 54 603 60 512 51 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 727.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.409,
+        "half": [25.2, 25.2],
+        "tenth": [37.2, 37.2],
+        "sideHalf": 25.2,
+        "sideTenth": 37.2,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_50DEG_SFL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 727.8 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-atomos2-adj-9010dth-80",
+      "familyId": "lucifer-atomos2-adjustable",
+      "label": "80° beam, 10 W, tunable 5000-2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 80,
+      "lumens": 512,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cctRangeK": "2700-5000",
+      "cri": 90,
+      "lens": "wide distribution film",
+      "packageCode": "9010DTH",
+      "orderingNotes": [
+        {
+          "text": "Tunable white needs a remote driver; choose a remote install type and plan a place for it",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Driver",
+            "excerpt": "TUNABLE WHITE … REMOTE ONLY … (120V-277V)"
+          }
+        },
+        {
+          "text": "Tunable white isn't sold in the remodel housing, install type R",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Install type",
+            "excerpt": "R Remodel* … *(Not available for 8016D, … 9014D, 9513D, or Tunable … White)"
+          }
+        },
+        {
+          "text": "Order the wide distribution film, media 6, with the 80° optic",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, Optic",
+            "excerpt": "80 80° * … * (Requires -6 wide … distribution film)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lucifer-atomos2-2026",
+        "locator": "p.4 Universal table, 9010DTH row, 80° column",
+        "excerpt": "9010DTH (27K-5K) 10 611 61 613 61 539 54 603 60 512 51 619 62 636 64"
+      },
+      "measured": {
+        "lumens": 659.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.6872,
+        "half": [36.1, 36.1],
+        "tenth": [53.5, 53.5],
+        "sideHalf": 36.1,
+        "sideTenth": 53.5,
+        "source": {
+          "sourceId": "lucifer-atomos2-universal-ies",
+          "locator": "ROUND/A2RS_90CRI_1000LM_3000K_80DEG_WDL.ies"
+        },
+        "notes": "Use the beam shape only: this file tests static white, 659.7 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
       "id": "lucifer-ctm1-adj-90s11a-10",
       "familyId": "lucifer-ctm1-adjustable",
       "label": "10° beam, 11 W, 90+ CRI",
@@ -2125,7 +5466,25 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "no soft focus lens",
-      "orderCode": "90S11A",
+      "packageCode": "90S11A",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "lucifer-ctm1-adj-2025",
+          "locator": "p.2 table, 90L11AD row, no value in the 10° column",
+          "excerpt": "11 - - 872 79 993 90 967 88 895 81 964 88 (3000K-1800K)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the soft focus lens, media 4, with the 10° optic",
+          "source": {
+            "sourceId": "lucifer-ctm1-adj-2025",
+            "locator": "p.1 Ordering, Media",
+            "excerpt": "4 Soft Focus … Lens* … *(Required for 10"
+          }
+        }
+      ],
       "source": {
         "sourceId": "lucifer-ctm1-adj-2025",
         "locator": "p.2 table, 10° column",
@@ -2146,7 +5505,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus lens",
-      "orderCode": "90S11A",
+      "packageCode": "90S11A",
       "source": {
         "sourceId": "lucifer-ctm1-adj-2025",
         "locator": "p.2 table, 15° column",
@@ -2180,7 +5539,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus lens",
-      "orderCode": "90S11A",
+      "packageCode": "90S11A",
       "source": {
         "sourceId": "lucifer-ctm1-adj-2025",
         "locator": "p.2 table, 20° column",
@@ -2214,7 +5573,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus lens",
-      "orderCode": "90S11A",
+      "packageCode": "90S11A",
       "source": {
         "sourceId": "lucifer-ctm1-adj-2025",
         "locator": "p.2 table, 25° column",
@@ -2248,7 +5607,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus lens",
-      "orderCode": "90S11A",
+      "packageCode": "90S11A",
       "source": {
         "sourceId": "lucifer-ctm1-adj-2025",
         "locator": "p.2 table, 40° column",
@@ -2282,7 +5641,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus lens",
-      "orderCode": "90S11A",
+      "packageCode": "90S11A",
       "source": {
         "sourceId": "lucifer-ctm1-adj-2025",
         "locator": "p.2 table, 60° column",
@@ -2317,7 +5676,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "lens": "soft focus lens",
-      "orderCode": "90L11AWD",
+      "packageCode": "90L11AWD",
       "source": {
         "sourceId": "lucifer-ctm1-adj-2025",
         "locator": "p.2 table, 90L11AD row, 25° column",
@@ -2340,6 +5699,330 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "lucifer-ctm1-adj-90l11awd-15",
+      "familyId": "lucifer-ctm1-adjustable",
+      "label": "15° beam, 11 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 872,
+      "inputPowerW": 11,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L11AWD",
+      "source": {
+        "sourceId": "lucifer-ctm1-adj-2025",
+        "locator": "p.2 table, 90L11AD row, 15° column",
+        "excerpt": "11 - - 872 79 993 90 967 88 895 81 964 88 (3000K-1800K)"
+      },
+      "measured": {
+        "lumens": 1177,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.592,
+        "half": [9.5, 9.5],
+        "tenth": [19.2, 19.2],
+        "sideHalf": 9.5,
+        "sideTenth": 19.2,
+        "source": {
+          "sourceId": "lucifer-ctm1-ies",
+          "locator": "CM1_CTM1_90LCRI_17W_3000K-1800K_WARMDIM_15DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1177 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm1-adj-90l11awd-20",
+      "familyId": "lucifer-ctm1-adjustable",
+      "label": "20° beam, 11 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 20,
+      "lumens": 993,
+      "inputPowerW": 11,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L11AWD",
+      "source": {
+        "sourceId": "lucifer-ctm1-adj-2025",
+        "locator": "p.2 table, 90L11AD row, 20° column",
+        "excerpt": "11 - - 872 79 993 90 967 88 895 81 964 88 (3000K-1800K)"
+      },
+      "measured": {
+        "lumens": 1339,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.031,
+        "half": [11.2, 11.2],
+        "tenth": [21.2, 21.2],
+        "sideHalf": 11.2,
+        "sideTenth": 21.2,
+        "source": {
+          "sourceId": "lucifer-ctm1-ies",
+          "locator": "CM1_CTM1_90LCRI_17W_3000K-1800K_WARMDIM_20DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1339 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm1-adj-90l11awd-40",
+      "familyId": "lucifer-ctm1-adjustable",
+      "label": "40° beam, 11 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 895,
+      "inputPowerW": 11,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L11AWD",
+      "source": {
+        "sourceId": "lucifer-ctm1-adj-2025",
+        "locator": "p.2 table, 90L11AD row, 40° column",
+        "excerpt": "11 - - 872 79 993 90 967 88 895 81 964 88 (3000K-1800K)"
+      },
+      "measured": {
+        "lumens": 1199,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.378,
+        "half": [17.9, 17.9],
+        "tenth": [31, 31],
+        "sideHalf": 17.9,
+        "sideTenth": 31,
+        "source": {
+          "sourceId": "lucifer-ctm1-ies",
+          "locator": "CM1_CTM1_90LCRI_17W_3000K-1800K_WARMDIM_40DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1199 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm1-adj-90l11awd-60",
+      "familyId": "lucifer-ctm1-adjustable",
+      "label": "60° beam, 11 W, warm dim 3000-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 60,
+      "lumens": 964,
+      "inputPowerW": 11,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L11AWD",
+      "source": {
+        "sourceId": "lucifer-ctm1-adj-2025",
+        "locator": "p.2 table, 90L11AD row, 60° column",
+        "excerpt": "11 - - 872 79 993 90 967 88 895 81 964 88 (3000K-1800K)"
+      },
+      "measured": {
+        "lumens": 1291,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.631,
+        "half": [24.3, 24.3],
+        "tenth": [34.1, 34.1],
+        "sideHalf": 24.3,
+        "sideTenth": 34.1,
+        "source": {
+          "sourceId": "lucifer-ctm1-ies",
+          "locator": "CM1_CTM1_90LCRI_17W_3000K-1800K_WARMDIM_60DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1291 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm1-adj-90l11awl-15",
+      "familyId": "lucifer-ctm1-adjustable",
+      "label": "15° beam, 11 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 830,
+      "inputPowerW": 11,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L11AWL",
+      "source": {
+        "sourceId": "lucifer-ctm1-adj-2025",
+        "locator": "p.2 table, 90L11AL row, 15° column",
+        "excerpt": "11 - - 830 75 945 86 920 84 851 77 918 83 (2700K-1800K)"
+      },
+      "measured": {
+        "lumens": 1177,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.592,
+        "half": [9.5, 9.5],
+        "tenth": [19.2, 19.2],
+        "sideHalf": 9.5,
+        "sideTenth": 19.2,
+        "source": {
+          "sourceId": "lucifer-ctm1-ies",
+          "locator": "CM1_CTM1_90LCRI_17W_3000K-1800K_WARMDIM_15DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 1177 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm1-adj-90l11awl-20",
+      "familyId": "lucifer-ctm1-adjustable",
+      "label": "20° beam, 11 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 20,
+      "lumens": 945,
+      "inputPowerW": 11,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L11AWL",
+      "source": {
+        "sourceId": "lucifer-ctm1-adj-2025",
+        "locator": "p.2 table, 90L11AL row, 20° column",
+        "excerpt": "11 - - 830 75 945 86 920 84 851 77 918 83 (2700K-1800K)"
+      },
+      "measured": {
+        "lumens": 1339,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.031,
+        "half": [11.2, 11.2],
+        "tenth": [21.2, 21.2],
+        "sideHalf": 11.2,
+        "sideTenth": 21.2,
+        "source": {
+          "sourceId": "lucifer-ctm1-ies",
+          "locator": "CM1_CTM1_90LCRI_17W_3000K-1800K_WARMDIM_20DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 1339 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm1-adj-90l11awl-25",
+      "familyId": "lucifer-ctm1-adjustable",
+      "label": "25° beam, 11 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 920,
+      "inputPowerW": 11,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L11AWL",
+      "source": {
+        "sourceId": "lucifer-ctm1-adj-2025",
+        "locator": "p.2 table, 90L11AL row, 25° column",
+        "excerpt": "11 - - 830 75 945 86 920 84 851 77 918 83 (2700K-1800K)"
+      },
+      "measured": {
+        "lumens": 1298,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.423,
+        "half": [14.2, 14.2],
+        "tenth": [26, 26],
+        "sideHalf": 14.2,
+        "sideTenth": 26,
+        "source": {
+          "sourceId": "lucifer-ctm1-ies",
+          "locator": "CM1_CTM1_90LCRI_17W_3000K-1800K_WARMDIM_25DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 1298 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm1-adj-90l11awl-40",
+      "familyId": "lucifer-ctm1-adjustable",
+      "label": "40° beam, 11 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 851,
+      "inputPowerW": 11,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L11AWL",
+      "source": {
+        "sourceId": "lucifer-ctm1-adj-2025",
+        "locator": "p.2 table, 90L11AL row, 40° column",
+        "excerpt": "11 - - 830 75 945 86 920 84 851 77 918 83 (2700K-1800K)"
+      },
+      "measured": {
+        "lumens": 1199,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.378,
+        "half": [17.9, 17.9],
+        "tenth": [31, 31],
+        "sideHalf": 17.9,
+        "sideTenth": 31,
+        "source": {
+          "sourceId": "lucifer-ctm1-ies",
+          "locator": "CM1_CTM1_90LCRI_17W_3000K-1800K_WARMDIM_40DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 1199 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm1-adj-90l11awl-60",
+      "familyId": "lucifer-ctm1-adjustable",
+      "label": "60° beam, 11 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 60,
+      "lumens": 918,
+      "inputPowerW": 11,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L11AWL",
+      "source": {
+        "sourceId": "lucifer-ctm1-adj-2025",
+        "locator": "p.2 table, 90L11AL row, 60° column",
+        "excerpt": "11 - - 830 75 945 86 920 84 851 77 918 83 (2700K-1800K)"
+      },
+      "measured": {
+        "lumens": 1291,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.631,
+        "half": [24.3, 24.3],
+        "tenth": [34.1, 34.1],
+        "sideHalf": 24.3,
+        "sideTenth": 34.1,
+        "source": {
+          "sourceId": "lucifer-ctm1-ies",
+          "locator": "CM1_CTM1_90LCRI_17W_3000K-1800K_WARMDIM_60DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 1291 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
       "id": "lucifer-ctm1-ww-90s11a",
       "familyId": "lucifer-ctm1-wallwash",
       "label": "Wallwash, 11 W, 90+ CRI",
@@ -2350,7 +6033,7 @@
       "inputPowerW": 11,
       "cctK": 3000,
       "cri": 90,
-      "orderCode": "90S11A",
+      "packageCode": "90S11A",
       "source": {
         "sourceId": "lucifer-ctm1-ww-2025",
         "locator": "p.3 table",
@@ -2382,7 +6065,15 @@
       "inputPowerW": 11,
       "cctK": 3000,
       "cri": 97,
-      "orderCode": "97S11A",
+      "packageCode": "97S11A",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "lucifer-ctm1-ww-2025",
+          "locator": "p.5 Static White LED",
+          "excerpt": "3-step MacAdam ellipse LED module available in 90+ CRI … configuration in color temperature of 2400K."
+        }
+      },
       "source": {
         "sourceId": "lucifer-ctm1-ww-2025",
         "locator": "p.3 table",
@@ -2416,7 +6107,7 @@
       "cctK": 3000,
       "cctRangeK": "1800-3000",
       "cri": 90,
-      "orderCode": "90L11AWD",
+      "packageCode": "90L11AWD",
       "source": {
         "sourceId": "lucifer-ctm1-ww-2025",
         "locator": "p.3 Warm dim performance, Halogen profile, Full on 100% column (the lumen table above labels the same row 2900K-1800K)",
@@ -2439,6 +6130,40 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "lucifer-ctm1-ww-90l11awl",
+      "familyId": "lucifer-ctm1-wallwash",
+      "label": "Wallwash, 11 W, warm dim 2700-1800K",
+      "distribution": "wall-wash",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "lumens": 647,
+      "inputPowerW": 11,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "packageCode": "90L11AWL",
+      "source": {
+        "sourceId": "lucifer-ctm1-ww-2025",
+        "locator": "p.3 Warm dim performance, Incandescent profile, Full on 100% column (the lumen table above labels the same row 2600K-1800K)",
+        "excerpt": "90L11AWL Full on … 2700K - 1800K 100% … CCT (K) 2700 2700 2700 2600 2200 1900 1800 … Light Output (Lm) 647 518 453 324 129 65 13 … Power (W) 11 8.8 7.7 5.5 2.2 1.1 0.2"
+      },
+      "measured": {
+        "lumens": 908.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.014,
+        "half": [16.8, 24.9],
+        "tenth": [28.2, 60.8],
+        "sideHalf": 31.8,
+        "sideTenth": 53.1,
+        "source": {
+          "sourceId": "lucifer-ctm1-ies",
+          "locator": "CTM1_90LCRI_17W_3000K-1800K_WARMDIM_WALLWASH.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 908.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
       "id": "lucifer-ctm2-adj-90s17a-10",
       "familyId": "lucifer-ctm2-adjustable",
       "label": "10° beam, 17 W, 90+ CRI",
@@ -2451,7 +6176,25 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus lens",
-      "orderCode": "90S17A",
+      "packageCode": "90S17A",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "lucifer-ctm2-adj-2025",
+          "locator": "p.2 table, 90L17AD row, no value in the 10° column",
+          "excerpt": "90L17AD (3000K-1800K) 17 - - 1314 77 1309 77 1293 76 1238 73 1100 65"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the soft focus lens, media 4, with the 10° optic",
+          "source": {
+            "sourceId": "lucifer-ctm2-adj-2025",
+            "locator": "p.1 Ordering, Media",
+            "excerpt": "4 Soft Focus … Lens* … *(Required for 10"
+          }
+        }
+      ],
       "source": {
         "sourceId": "lucifer-ctm2-adj-2025",
         "locator": "p.2 table, 10° column",
@@ -2472,7 +6215,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus lens",
-      "orderCode": "90S17A",
+      "packageCode": "90S17A",
       "source": {
         "sourceId": "lucifer-ctm2-adj-2025",
         "locator": "p.2 table, 15° column",
@@ -2506,7 +6249,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus lens",
-      "orderCode": "90S17A",
+      "packageCode": "90S17A",
       "source": {
         "sourceId": "lucifer-ctm2-adj-2025",
         "locator": "p.2 table, 25° column",
@@ -2540,7 +6283,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "soft focus lens",
-      "orderCode": "90S17A",
+      "packageCode": "90S17A",
       "source": {
         "sourceId": "lucifer-ctm2-adj-2025",
         "locator": "p.2 table, 40° column",
@@ -2569,12 +6312,17 @@
       "aiming": "adjustable",
       "colorMode": "static-white",
       "beamAngleDeg": 20,
+      "lumens": 1583,
       "inputPowerW": 17,
       "cctK": 3000,
       "cri": 90,
-      "orderCode": "90S17A",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
-      "source": { "sourceId": "lucifer-ctm2-ies", "locator": "CM2_CTM2_90CRI_17W_3000K_20DEG.ies" },
+      "lens": "soft focus lens",
+      "packageCode": "90S17A",
+      "source": {
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 20° column",
+        "excerpt": "90S17A 17 714 42 1503 88 1583 91 1566 92 1452 85 1237 73"
+      },
       "measured": {
         "lumens": 1601,
         "peakDeg": 0,
@@ -2598,12 +6346,17 @@
       "aiming": "adjustable",
       "colorMode": "static-white",
       "beamAngleDeg": 60,
+      "lumens": 1237,
       "inputPowerW": 17,
       "cctK": 3000,
       "cri": 90,
-      "orderCode": "90S17A",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
-      "source": { "sourceId": "lucifer-ctm2-ies", "locator": "CM2_CTM2_90CRI_17W_3000K_60DEG.ies" },
+      "lens": "soft focus lens",
+      "packageCode": "90S17A",
+      "source": {
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 60° column",
+        "excerpt": "90S17A 17 714 42 1503 88 1583 91 1566 92 1452 85 1237 73"
+      },
       "measured": {
         "lumens": 1240,
         "peakDeg": 0,
@@ -2627,13 +6380,17 @@
       "aiming": "adjustable",
       "colorMode": "warm-dim",
       "beamAngleDeg": 15,
+      "lumens": 1314,
       "inputPowerW": 17,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "90L17AWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L17AWD",
       "source": {
-        "sourceId": "lucifer-ctm2-ies",
-        "locator": "CM2_CTM2_90LCRI_17W_3000K-1800K_WARMDIM_15DEG.ies"
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 90L17AD row, 15° column",
+        "excerpt": "90L17AD (3000K-1800K) 17 - - 1314 77 1309 77 1293 76 1238 73 1100 65"
       },
       "measured": {
         "lumens": 1291,
@@ -2658,13 +6415,17 @@
       "aiming": "adjustable",
       "colorMode": "warm-dim",
       "beamAngleDeg": 20,
+      "lumens": 1309,
       "inputPowerW": 17,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "90L17AWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L17AWD",
       "source": {
-        "sourceId": "lucifer-ctm2-ies",
-        "locator": "CM2_CTM2_90LCRI_17W_3000K-1800K_WARMDIM_20DEG.ies"
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 90L17AD row, 20° column",
+        "excerpt": "90L17AD (3000K-1800K) 17 - - 1314 77 1309 77 1293 76 1238 73 1100 65"
       },
       "measured": {
         "lumens": 1323,
@@ -2689,13 +6450,17 @@
       "aiming": "adjustable",
       "colorMode": "warm-dim",
       "beamAngleDeg": 25,
+      "lumens": 1293,
       "inputPowerW": 17,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "90L17AWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L17AWD",
       "source": {
-        "sourceId": "lucifer-ctm2-ies",
-        "locator": "CM2_CTM2_90LCRI_17W_3000K-1800K_WARMDIM_25DEG.ies"
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 90L17AD row, 25° column",
+        "excerpt": "90L17AD (3000K-1800K) 17 - - 1314 77 1309 77 1293 76 1238 73 1100 65"
       },
       "measured": {
         "lumens": 1303,
@@ -2720,13 +6485,17 @@
       "aiming": "adjustable",
       "colorMode": "warm-dim",
       "beamAngleDeg": 40,
+      "lumens": 1238,
       "inputPowerW": 17,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "90L17AWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L17AWD",
       "source": {
-        "sourceId": "lucifer-ctm2-ies",
-        "locator": "CM2_CTM2_90LCRI_17W_3000K-1800K_WARMDIM_40DEG.ies"
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 90L17AD row, 40° column",
+        "excerpt": "90L17AD (3000K-1800K) 17 - - 1314 77 1309 77 1293 76 1238 73 1100 65"
       },
       "measured": {
         "lumens": 1244,
@@ -2751,13 +6520,17 @@
       "aiming": "adjustable",
       "colorMode": "warm-dim",
       "beamAngleDeg": 60,
+      "lumens": 1100,
       "inputPowerW": 17,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "orderCode": "90L17AWD",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L17AWD",
       "source": {
-        "sourceId": "lucifer-ctm2-ies",
-        "locator": "CM2_CTM2_90LCRI_17W_3000K-1800K_WARMDIM_60DEG.ies"
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 90L17AD row, 60° column",
+        "excerpt": "90L17AD (3000K-1800K) 17 - - 1314 77 1309 77 1293 76 1238 73 1100 65"
       },
       "measured": {
         "lumens": 1103,
@@ -2775,6 +6548,186 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "lucifer-ctm2-adj-90l17awl-15",
+      "familyId": "lucifer-ctm2-adjustable",
+      "label": "15° beam, 17 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 15,
+      "lumens": 1249,
+      "inputPowerW": 17,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L17AWL",
+      "source": {
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 90L17AL row, 15° column",
+        "excerpt": "90L17AL (2700K-1800K) 17 - - 1249 73 1244 73 1229 72 1177 69 1046 62"
+      },
+      "measured": {
+        "lumens": 1291,
+        "peakDeg": 0,
+        "peakCdPerLumen": 6.875,
+        "half": [8.7, 8.7],
+        "tenth": [17.3, 17.3],
+        "sideHalf": 8.7,
+        "sideTenth": 17.3,
+        "source": {
+          "sourceId": "lucifer-ctm2-ies",
+          "locator": "CM2_CTM2_90LCRI_17W_3000K-1800K_WARMDIM_15DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 1291 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm2-adj-90l17awl-20",
+      "familyId": "lucifer-ctm2-adjustable",
+      "label": "20° beam, 17 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 20,
+      "lumens": 1244,
+      "inputPowerW": 17,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L17AWL",
+      "source": {
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 90L17AL row, 20° column",
+        "excerpt": "90L17AL (2700K-1800K) 17 - - 1249 73 1244 73 1229 72 1177 69 1046 62"
+      },
+      "measured": {
+        "lumens": 1323,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.623,
+        "half": [9.6, 9.6],
+        "tenth": [20.8, 20.8],
+        "sideHalf": 9.6,
+        "sideTenth": 20.8,
+        "source": {
+          "sourceId": "lucifer-ctm2-ies",
+          "locator": "CM2_CTM2_90LCRI_17W_3000K-1800K_WARMDIM_20DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 1323 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm2-adj-90l17awl-25",
+      "familyId": "lucifer-ctm2-adjustable",
+      "label": "25° beam, 17 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 1229,
+      "inputPowerW": 17,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L17AWL",
+      "source": {
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 90L17AL row, 25° column",
+        "excerpt": "90L17AL (2700K-1800K) 17 - - 1249 73 1244 73 1229 72 1177 69 1046 62"
+      },
+      "measured": {
+        "lumens": 1303,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.086,
+        "half": [12.6, 12.6],
+        "tenth": [23.8, 23.8],
+        "sideHalf": 12.6,
+        "sideTenth": 23.8,
+        "source": {
+          "sourceId": "lucifer-ctm2-ies",
+          "locator": "CM2_CTM2_90LCRI_17W_3000K-1800K_WARMDIM_25DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 1303 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm2-adj-90l17awl-40",
+      "familyId": "lucifer-ctm2-adjustable",
+      "label": "40° beam, 17 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 1177,
+      "inputPowerW": 17,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L17AWL",
+      "source": {
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 90L17AL row, 40° column",
+        "excerpt": "90L17AL (2700K-1800K) 17 - - 1249 73 1244 73 1229 72 1177 69 1046 62"
+      },
+      "measured": {
+        "lumens": 1244,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.378,
+        "half": [17.9, 17.9],
+        "tenth": [30.2, 30.2],
+        "sideHalf": 17.9,
+        "sideTenth": 30.2,
+        "source": {
+          "sourceId": "lucifer-ctm2-ies",
+          "locator": "CM2_CTM2_90LCRI_17W_3000K-1800K_WARMDIM_40DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 1244 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm2-adj-90l17awl-60",
+      "familyId": "lucifer-ctm2-adjustable",
+      "label": "60° beam, 17 W, warm dim 2700-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 60,
+      "lumens": 1046,
+      "inputPowerW": 17,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "lens": "soft focus lens",
+      "packageCode": "90L17AWL",
+      "source": {
+        "sourceId": "lucifer-ctm2-adj-2025",
+        "locator": "p.2 table, 90L17AL row, 60° column",
+        "excerpt": "90L17AL (2700K-1800K) 17 - - 1249 73 1244 73 1229 72 1177 69 1046 62"
+      },
+      "measured": {
+        "lumens": 1103,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.552,
+        "half": [24.4, 24.4],
+        "tenth": [34.2, 34.2],
+        "sideHalf": 24.4,
+        "sideTenth": 34.2,
+        "source": {
+          "sourceId": "lucifer-ctm2-ies",
+          "locator": "CM2_CTM2_90LCRI_17W_3000K-1800K_WARMDIM_60DEG.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 1103 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
       "id": "lucifer-ctm2-ww-90s11a",
       "familyId": "lucifer-ctm2-wallwash",
       "label": "Wallwash, 11 W, 90+ CRI",
@@ -2785,7 +6738,7 @@
       "inputPowerW": 11,
       "cctK": 3000,
       "cri": 90,
-      "orderCode": "90S11A",
+      "packageCode": "90S11A",
       "source": {
         "sourceId": "lucifer-ctm2-ww-2025",
         "locator": "p.3 table",
@@ -2817,7 +6770,7 @@
       "inputPowerW": 17,
       "cctK": 3000,
       "cri": 90,
-      "orderCode": "90S17A",
+      "packageCode": "90S17A",
       "source": {
         "sourceId": "lucifer-ctm2-ww-2025",
         "locator": "p.3 table",
@@ -2850,7 +6803,7 @@
       "cctK": 3000,
       "cctRangeK": "1800-3000",
       "cri": 90,
-      "orderCode": "90L17AWD",
+      "packageCode": "90L17AWD",
       "source": {
         "sourceId": "lucifer-ctm2-ww-2025",
         "locator": "p.3 table, 90L17AD row",
@@ -2868,6 +6821,40 @@
           "sourceId": "lucifer-ctm2-ies",
           "locator": "CTM2_90LCRI_17W_3000K-1800K_WARMDIM_WALLWASH.ies"
         }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lucifer-ctm2-ww-90l17awl",
+      "familyId": "lucifer-ctm2-wallwash",
+      "label": "Wallwash, 17 W, warm dim 2700-1800K",
+      "distribution": "wall-wash",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "lumens": 910,
+      "inputPowerW": 17,
+      "cctK": 2700,
+      "cctRangeK": "1800-2700",
+      "cri": 90,
+      "packageCode": "90L17AWL",
+      "source": {
+        "sourceId": "lucifer-ctm2-ww-2025",
+        "locator": "p.3 table, 90L17AL row",
+        "excerpt": "90L17AL 2700K-1800K 17 910 54"
+      },
+      "measured": {
+        "lumens": 958.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.9457,
+        "half": [17.8, 21.9],
+        "tenth": [30, 56.4],
+        "sideHalf": 37.4,
+        "sideTenth": 57.3,
+        "source": {
+          "sourceId": "lucifer-ctm2-ies",
+          "locator": "CTM2_90LCRI_17W_3000K-1800K_WARMDIM_WALLWASH.ies"
+        },
+        "notes": "Use the beam shape only: this file tests warm dim 3000-1800K, 958.5 lm."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     }

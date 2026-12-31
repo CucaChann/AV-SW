@@ -349,7 +349,7 @@ describe("the bundled catalog", () => {
       expect(option.supply?.voltageV, option.id).toBe(48);
     }
     // The 10° optic of Element's fixed 3 in comes in static white only.
-    expect(catalog.get("visual-comfort-element-3-fixed:warm-dim-1800-3000")!.options.map(({ beamDeg }) => beamDeg)).toEqual([18, 25, 40, 60]);
+    expect([...new Set(catalog.get("visual-comfort-element-3-fixed:warm-dim-1800-3000")!.options.map(({ beamDeg }) => beamDeg))]).toEqual([18, 25, 40, 60]);
   });
 
   it("finds a product for each job in the brands that make one", () => {
