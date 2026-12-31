@@ -528,6 +528,7 @@
       },
       "supply": {
         "text": "Lutron power supply D2R-PS-120 for 120 V, one for each light",
+        "perLight": true,
         "source": {
           "sourceId": "lutron-3663281",
           "locator": "p. 6, 9, LED Module ordering guide and Power Supply",
@@ -2609,6 +2610,7 @@
       },
       "supply": {
         "text": "Lutron power supply D2R-PS-120 for 120 V, one for each light",
+        "perLight": true,
         "source": {
           "sourceId": "lutron-d2r-install-guide",
           "locator": "p. 1, model numbers",

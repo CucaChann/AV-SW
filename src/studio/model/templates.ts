@@ -165,7 +165,8 @@ function primaryBath(catalog: Catalog) {
   for (const along of [-0.72, 1.62]) d.wall("sconce", "Vanity", "north", along, 1.68);
   d.linear("toe", "Mirror halo", { owner: "vanity", kinds: ["mirror"] }, { lumens: 180, watts: 2.4 });
   d.linear("toe", "Low glow", { owner: "vanity", keys: ["under"] });
-  d.linear("toe", "Low glow", { owner: "niche", keys: ["top"] }, { lumens: 130, watts: 1.6 });
+  // Encapsulated, because it gets wet.
+  d.linear("toe", "Low glow", { owner: "niche", keys: ["top"] }, { lumens: 130, watts: 1.6, prefer: "qtl-qcap-kurv" });
   for (const x of [-0.05, 0.95]) d.ceiling("narrow", "Vanity", x, -1.55);
   d.ceiling("narrow", "Downlights", 1.72, 0.62);
   d.ceiling("downlight", "Downlights", 0.2, 1.3);

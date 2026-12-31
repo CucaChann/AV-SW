@@ -117,7 +117,51 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
           </Select>
         </Field>
       ) : null}
+      <Ordering option={option} />
       <DataSource choice={choice} onChange={onChange} />
+    </>
+  );
+}
+
+/** Code, power supply and notes for the order. What nobody should miss stands in the open. */
+function Ordering({ option: { orderCode, packageCode, supply, orderingNotes = [] } }: { option: LightOption }) {
+  if (!orderCode && !packageCode && !supply && orderingNotes.length === 0) return null;
+  const remarks = orderingNotes.filter(({ warning }) => !warning);
+  return (
+    <>
+      {orderingNotes.map(({ text, warning }) =>
+        warning ? (
+          <p key={text} className="st-note is-warning">
+            {text}
+          </p>
+        ) : null,
+      )}
+      <details className="st-source">
+        <summary>
+          <Icon name="chevron" size={14} />
+          {supply ? "Ordering and power supply" : "Ordering"}
+        </summary>
+        {orderCode ? (
+          <p>
+            Order code on the sheet: <code>{orderCode}</code>
+          </p>
+        ) : packageCode ? (
+          <p>
+            Package on the sheet: <code>{packageCode}</code>, one part of the full code
+          </p>
+        ) : null}
+        {supply ? <p>Order the power supply too: {supply.text}</p> : null}
+        {remarks.length > 0 ? (
+          <ul className="st-assumptions">
+            {remarks.map(({ text }) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        ) : null}
+        {uniqueCitations([...(supply ? [supply.citation] : []), ...orderingNotes.map(({ citation }) => citation)]).map((citation, i) => (
+          <CitationNote key={i} citation={citation} />
+        ))}
+      </details>
     </>
   );
 }
@@ -166,11 +210,6 @@ function DataSource({ choice, onChange }: { choice: ProductChoice; onChange(choi
       {sourcesOf(option).map((citation, i) => (
         <CitationNote key={i} citation={citation} />
       ))}
-      {option.orderCode ? (
-        <p>
-          Order code on the sheet: <code>{option.orderCode}</code>
-        </p>
-      ) : null}
       {option.notes ? <p>About this version: {option.notes}</p> : null}
       {family.review === "proposed" ? <p>Read from public spec sheets by an AI agent and not yet checked by a person. Confirm before ordering.</p> : null}
       {loaded ? (

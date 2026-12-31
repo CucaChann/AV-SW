@@ -8,7 +8,9 @@ import { StudioStore } from "../model/store";
 import { TEMPLATES } from "../model/templates";
 import type { ControlType, StudioDocument } from "../model/types";
 import { driverPlan } from "./driverPlan";
-import type { ReportOptions } from "./input";
+import { driverPlanTable } from "./tables";
+import { findChecks } from "./checks";
+import { reportInput, type ReportOptions } from "./input";
 import { catalog, choose, emptyRoom, KURV, sceneOf, TEST_SPOT, TestRoom, VERS } from "./testRoom";
 
 const plan = (document: StudioDocument, options?: ReportOptions, own = catalog) =>
@@ -403,6 +405,24 @@ describe("fixtures that don't run from the line", () => {
     const [together, other] = plan(room.document, undefined, own);
     expect(together).toMatchObject({ product: "Test brand Test spot, Test brand Test pendant", tags: ["D1", "D3"], watts: 24.8, citations: [cite("p.8"), cite("p.4")] });
     expect(other).toMatchObject({ product: "Another brand Test spot", maker: "Another brand", tags: ["D2"] });
+  });
+
+  it("are counted when each light takes one", () => {
+    const own = createCatalog([{ ...TEST_SPOT, options: [{ ...bare, supply: { ...driver, perLight: true } }] }]);
+    const room = new TestRoom();
+    const zone = room.zone("Art", "0-10v");
+    for (let x = 0; x < 3; x += 1) room.fixture(zone, choose("test-spot", { optionId: "bare" }), x, 0);
+    const design = { ...room.document, driverReservePct: 20 };
+    const [group] = plan(design, undefined, own);
+    // Nothing to size, so nobody has to know the watts.
+    expect(group).toMatchObject({ status: "one-each", needs: driver.text, tags: ["D1", "D2", "D3"], notes: [], citations: [driver.citation] });
+    const { columns, rows } = driverPlanTable(driverPlan(design, sceneOf(design), own));
+    expect(columns.slice(0, 2).map(({ label }, i) => [label, rows[0][i]])).toEqual([
+      ["Power supply", "3 needed"],
+      ["Model", driver.text],
+    ]);
+    // Bought without a decision, so nobody is asked for one.
+    expect(findChecks(reportInput(design, sceneOf(design), own)).map(({ title }) => title)).not.toContain("Power supply still to choose");
   });
 
   it("say what is still open: watts, the zone and the spare capacity", () => {

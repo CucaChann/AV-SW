@@ -311,6 +311,11 @@ const zoneControl = (zone: Zone | null) => (zone ? capitalize(controlText(zone.c
 
 /** One row for every supply output in use, and one for every group still without a supply. */
 export function driverPlanTable({ groups, reservePct, units }: DriverPlan): ReportTable {
+  const markOf = ({ group, supply }: DriverRow) => {
+    if (supply) return supply.mark;
+    if (group.status === "one-each") return `${group.fixtureIds.length} needed`;
+    return group.status === "no-load" ? "None needed" : "To choose";
+  };
   const rows = groups.flatMap((group): DriverRow[] =>
     group.supplies.length === 0
       ? [{ group, supply: null, output: null, first: true }]
@@ -326,7 +331,7 @@ export function driverPlanTable({ groups, reservePct, units }: DriverPlan): Repo
   return buildTable({
     title: "Power supplies",
     columns: [
-      text("mark", "Power supply", ({ group, supply }) => supply?.mark ?? (group.status === "no-load" ? "None needed" : "To choose")),
+      text("mark", "Power supply", markOf),
       text("model", "Model", ({ group, supply }) => (supply ? `${supply.brand} ${supply.model}` : group.needs)),
       number("capacity", "Size (W)", ({ supply }) => supply && supply.capacityW),
       number("output", "Output", ({ output }) => output && output.number),

@@ -1,4 +1,5 @@
 /** How the catalog is listed, searched and described in the product panels. */
+import { inColor } from "../catalog/colors";
 import type { Catalog, LightFamily, LightOption } from "../catalog/types";
 import type { ProductChoice } from "../model/types";
 
@@ -101,10 +102,7 @@ export function switchFamily(choice: ProductChoice, from: LightFamily, to: Light
     to.cctOptions.length > 0
       ? to.cctOptions.reduce((best, cct) => (Math.abs(cct - choice.cctK) < Math.abs(best - choice.cctK) ? cct : best))
       : choice.cctK;
-  return {
-    familyId: to.id,
-    optionId: closestOption(to, option).id,
-    cctK,
-    finish: to.finishes.includes(choice.finish) ? choice.finish : (to.finishes[0] ?? ""),
-  };
+  const finish = to.finishes.includes(choice.finish) ? choice.finish : (to.finishes[0] ?? "");
+  // The closest version can be one that is named after another color temperature.
+  return inColor(to, { familyId: to.id, optionId: closestOption(to, option).id, cctK, finish }, cctK);
 }

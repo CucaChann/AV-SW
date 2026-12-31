@@ -156,7 +156,7 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
     assumptions.push(`The library has no output for this light source yet, so the numbers are the ones for ${lender}; the order code has to come from the maker`);
   }
   if (version.led === "warm-dim" && !version.range) assumptions.push("The sheet doesn't say how warm it dims, so the preview keeps one color");
-  if (output.basis === "file") assumptions.push("Lumens come from the maker's IES file; the library has no printed value yet");
+  if (output.basis === "file") assumptions.push("Lumens come from the maker's IES file");
   if (output.basis === "light-loss" && row.lightLoss) {
     assumptions.push(`Lumens are the bare product's less the ${row.lightLoss.pct}% the sheet prints as light loss`);
   }
@@ -195,7 +195,7 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
     packageCode: ownRow?.packageCode,
     controls: methods && controlTypes(methods),
     orderingNotes: orderingNotes.length > 0 ? orderingNotes : undefined,
-    supply: supply && { ...citedText(supply), voltageV: supply.voltageV },
+    supply: supply && { ...citedText(supply), voltageV: supply.voltageV, perLight: supply.perLight },
     wallWash: layout && {
       setback: layout.setbackIn && inches(layout.setbackIn),
       spacing: layout.spacingIn && inches(layout.spacingIn),

@@ -48,6 +48,17 @@ describe("switching a light in place", () => {
     }
   });
 
+  it("doesn't keep the color of the old light in the name of the new one", () => {
+    // Every version of this one is named after its color temperature.
+    const to = line("modular-smart-kup-recessed-adjustable-3-2").families.find((family) => family.colorMode === "static")!;
+    const from = line("dmf-m-series-adjustable").families[0];
+    for (const cctK of to.cctOptions) {
+      const next = switchFamily({ ...defaultChoice(from), cctK }, from, to);
+      expect(next.cctK).toBe(cctK);
+      expect(to.options.find((option) => option.id === next.optionId)!.label).toContain(`${cctK}K`);
+    }
+  });
+
   it("picks the nearest beam in another product", () => {
     const rania = line("lutron-rania-d2").families[0];
     const ketra = line("lutron-ketra-d2").families[0];

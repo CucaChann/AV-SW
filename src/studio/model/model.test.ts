@@ -10,7 +10,7 @@ import { getFinish } from "../scene/finishes";
 import { getElementDefinition } from "../scene/elements";
 import * as edit from "./operations";
 import { parseStudioDocument, StudioFileError } from "./schema";
-import { elementSize, placeFixtureAt, settleFurniture } from "./placement";
+import { CHANNEL_LIFT, elementSize, placeFixtureAt, settleFurniture } from "./placement";
 import { StudioStore } from "./store";
 import { TEMPLATES } from "./templates";
 import type { StudioDocument, Vec3 } from "./types";
@@ -231,6 +231,18 @@ describe("edits", () => {
     expect(slid.end[0]).toBeCloseTo(1.8);
   });
 
+  it("keeps the channel of a drawn run just under the ceiling, not in it", () => {
+    const document = template("empty");
+    const { product } = template("great-room").runs[0];
+    const y = document.room.height - CHANNEL_LIFT;
+    const lit = edit.addRun(document, { product, start: [-1, y, 0], end: [2, y, 0], normal: [0, -1, 0] }).document;
+    for (const height of [2.4, 3.6]) {
+      const next = edit.updateRoom(lit, { height });
+      const [run] = next.runs;
+      expect([run.start[1], run.end[1]].map((at) => next.room.height - at)).toEqual([expect.closeTo(CHANNEL_LIFT, 9), expect.closeTo(CHANNEL_LIFT, 9)]);
+    }
+  });
+
   it("moves light from a cove to a floating ceiling, and takes it out with the cove", () => {
     const document = template("bedroom");
     const inCeiling = (doc: StudioDocument) => doc.runs.filter((run) => run.slotId?.startsWith("room/"));
@@ -372,6 +384,17 @@ describe("a light under a cabinet", () => {
   });
 });
 
+describe("the starting bathroom", () => {
+  it("only has lights in the shower whose sheet lists wet places", () => {
+    const catalog = studioCatalog();
+    const bath = TEMPLATES.find((item) => item.id === "bath")!.build(catalog);
+    const shower = bath.zones.find((zone) => zone.name === "Shower")!;
+    const lights = [...bath.fixtures.filter((item) => item.zoneId === shower.id), ...bath.runs.filter((run) => run.slotId?.startsWith("niche/"))];
+    expect(lights).toHaveLength(3);
+    for (const { tag, product } of lights) expect(catalog.get(product.familyId)?.ratings, `${tag} ${product.familyId}`).toContain("wet");
+  });
+});
+
 describe("swapping a product", () => {
   const kitchen = template("kitchen");
   const [ceilingLight] = kitchen.fixtures.filter((item) => item.mount === "ceiling");
@@ -409,6 +432,23 @@ describe("swapping a product", () => {
     const next = edit.replaceProduct(both, [ceilingLight.id, lamp.id], choice("generic-pendant-cone"), catalog);
     expect(light(next).product.familyId).toBe("generic-pendant-cone");
     expect(light(next, lamp.id)).toBe(lamp);
+  });
+
+  it("points a wall washer the way its lens expects, whatever stood there before", () => {
+    const tilted = edit.updateFixture(kitchen, ceilingLight.id, { product: choice("generic-adjustable"), tilt: 28 });
+    const washer = swap(tilted, ceilingLight.id, "generic-wall-washer");
+    expect(light(washer).tilt).toBe(0);
+    // A spot keeps its aim, as far as the new one tilts.
+    expect(light(swap(tilted, ceilingLight.id, "generic-track")).tilt).toBe(28);
+    const head = catalog.families.find((family) => family.options.some((option) => option.distribution === "wall-wash" && option.wallWash?.tiltDeg && option.form === "track"));
+    if (head) {
+      const option = head.options.find((item) => item.wallWash?.tiltDeg)!;
+      const aimed = edit.replaceProduct(tilted, [ceilingLight.id], edit.defaultChoice(head, option), catalog);
+      expect(light(aimed).tilt).toBe(option.wallWash!.tiltDeg);
+      // Aimed by hand after that, it stays so in another finish.
+      const byHand = edit.updateFixture(aimed, ceilingLight.id, { tilt: 12 });
+      expect(light(edit.replaceProduct(byHand, [ceilingLight.id], (own) => ({ ...own, finish: "Black" }), catalog)).tilt).toBe(12);
+    }
   });
 
   it("can give every light something of its own", () => {

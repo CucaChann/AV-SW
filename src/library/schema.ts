@@ -173,6 +173,8 @@ export const wallWashSchema = z
 /** The power supply to order with a light that doesn't run from the line. */
 export const supplySchema = z.strictObject({
   text,
+  /** The maker asks for one supply for every light, so their number is known. */
+  perLight: z.boolean().optional(),
   voltageV: positive.optional(),
   source: sourceRefSchema,
 });

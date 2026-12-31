@@ -62,7 +62,7 @@ export type LightOption = {
   /** What to know before ordering; a warning belongs among the checks, not only in a footnote. */
   orderingNotes?: Array<CitedText & { warning?: boolean }>;
   /** Power supply to order with a light that doesn't run from the line. */
-  supply?: CitedText & { voltageV?: number };
+  supply?: CitedText & { voltageV?: number; perLight?: boolean };
   /** Where the maker puts this wall washer: metres from the wall and apart, degrees toward it. */
   wallWash?: { setback?: number; spacing?: number; tiltDeg?: number; citation: Citation };
   /** Trim opening in metres, where it differs within the family. */

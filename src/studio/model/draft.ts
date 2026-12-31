@@ -2,7 +2,7 @@
 import { inColor } from "../catalog/colors";
 import { chosenFamily } from "../catalog/resolve";
 import { brandProduct, commonControl, type BrandChoice, type LayoutRole } from "../catalog/roles";
-import type { Catalog, LightFamily } from "../catalog/types";
+import type { Catalog, LightFamily, LightOption } from "../catalog/types";
 import { DEFAULT_OUTDOORS, DEFAULT_SITE } from "../daylight/daylight";
 import { aimAt } from "../light/aiming";
 import { buildScene } from "../scene/build";
@@ -35,7 +35,16 @@ export type Role =
   | "table-lamp"
   | "floor-lamp";
 
-type RoleSpec = { familyId: string; beamDeg?: number; lumens?: number; watts?: number; finish?: string; cctK?: number };
+type RoleSpec = {
+  familyId: string;
+  /** A product for this place alone, where the brand's usual one won't do. Used if the catalog has it. */
+  prefer?: string;
+  beamDeg?: number;
+  lumens?: number;
+  watts?: number;
+  finish?: string;
+  cctK?: number;
+};
 
 const GENERIC: Record<Role, RoleSpec> = {
   downlight: { familyId: "generic-downlight", beamDeg: 40, lumens: 750, watts: 9 },
@@ -186,6 +195,12 @@ export class Draft {
 
   private product(role: Role, change: Partial<RoleSpec> = {}): ProductChoice {
     const spec = { ...GENERIC[role], ...change };
+    const special = spec.prefer && this.catalog.get(spec.prefer);
+    if (special) {
+      const apart = ({ lumens, lumensPerFt }: LightOption) => Math.abs((lumensPerFt ?? lumens ?? Infinity) - (spec.lumens ?? 0));
+      const option = special.options.reduce((best, item) => (apart(item) < apart(best) ? item : best));
+      return inColor(special, defaultChoice(special, option), closestWhite(special, spec.cctK ?? this.cctK));
+    }
     const job = JOBS[role];
     const branded = job && brandProduct(job, this.catalog, this.brands, { beamDeg: spec.beamDeg, output: spec.lumens, used: this.used });
     if (branded) {

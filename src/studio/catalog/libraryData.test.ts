@@ -26,6 +26,12 @@ const versionsOf = (libraryId: string) => catalog.families.filter((light) => lig
 
 const borrows = ({ assumptions = [] }: LightOption) => assumptions.some((note) => note.startsWith("The library has no output for this light source yet"));
 
+it("names the supply of every fixture that runs from low voltage", () => {
+  const low = library.families.filter((family) => /^(?:24|48) V/.test(String(family.specs["electrical.inputVoltage"]?.value)) && family.category !== "lighting.linear");
+  expect(low.length).toBeGreaterThan(1);
+  for (const family of low) for (const option of versionsOf(family.id)) expect(option.supply, option.id).toBeDefined();
+});
+
 describe("DMF", () => {
   const recessed = ["dmf-x-series-downlight", "dmf-x-series-adjustable", "dmf-m-series-downlight", "dmf-m-series-adjustable"];
 

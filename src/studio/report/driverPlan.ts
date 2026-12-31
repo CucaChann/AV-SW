@@ -62,6 +62,8 @@ export type DriverStatus =
   | "sized"
   /** No rule covers it: a person chooses with the maker. */
   | "choose"
+  /** The maker names the supply and asks for one for each light. */
+  | "one-each"
   /** The watts of a run aren't known, so nothing can be sized. */
   | "watts-missing"
   /** Draws no power, like the stand-in for a gas fire. */
@@ -403,12 +405,18 @@ function planGroup(input: ReportInput, runs: RunFacts[], nextMark: () => string)
   };
 }
 
-type Unpowered = FixtureFacts & { supply: CitedText };
+type Unpowered = FixtureFacts & { supply: CitedText & { perLight?: boolean } };
 
-/** The library says what such fixtures need, but not how many one supply carries, so a person sizes it. */
+/** The library says what such fixtures need, but mostly not how many of them one supply carries, so a person sizes it. */
 function askGroup(fixtures: Unpowered[], reservePct: number): DriverGroup {
   const { zone, product, supply } = fixtures[0];
   const unknown = fixtures.filter((facts) => facts.product.watts === null).map((facts) => facts.fixture.tag);
+  const ask = [
+    ...(unknown.length > 0 ? [`No watts are listed for ${lightList(unknown)}, so the supply can't be sized`] : []),
+    ...(zone ? [] : ["Not on a zone, so the control type isn't known"]),
+    `Ask ${product.maker} which model ${zone ? `works with ${controlText(zone.control)}` : "fits"} and how many are needed`,
+    ...(reservePct > 0 ? [`Keep ${reservePct}% of its capacity free, as set for this project`] : []),
+  ];
   const basis = {
     citations: uniqueCitations(fixtures.map((facts) => facts.supply.citation)),
     unverified: fixtures.some((facts) => facts.product.unverified),
@@ -425,15 +433,10 @@ function askGroup(fixtures: Unpowered[], reservePct: number): DriverGroup {
     ledIn: null,
     watts: total(fixtures.map((facts) => facts.product.watts ?? 0)),
     unknown,
-    status: unknown.length > 0 ? "watts-missing" : "choose",
+    status: supply.perLight ? "one-each" : unknown.length > 0 ? "watts-missing" : "choose",
     supplies: [],
     voltageDrop: null,
-    notes: [
-      ...(unknown.length > 0 ? [`No watts are listed for ${lightList(unknown)}, so the supply can't be sized`] : []),
-      ...(zone ? [] : ["Not on a zone, so the control type isn't known"]),
-      `Ask ${product.maker} which model ${zone ? `works with ${controlText(zone.control)}` : "fits"} and how many are needed`,
-      ...(reservePct > 0 ? [`Keep ${reservePct}% of its capacity free, as set for this project`] : []),
-    ],
+    notes: supply.perLight ? [] : ask,
     basis,
     citations: basis.citations,
     unverified: basis.unverified,

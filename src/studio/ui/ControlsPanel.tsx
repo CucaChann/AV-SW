@@ -117,7 +117,10 @@ function ZoneRow({ zone, scene, facts, only }: { zone: Zone; scene: LightingScen
   const [family] = [...facts.families].sort((a, b) => colorRank.indexOf(b.colorMode) - colorRank.indexOf(a.colorMode));
   const mode = family?.colorMode ?? "static";
   const range = family?.cctRange ?? [1800, 6500];
-  const unlisted = facts.families.filter((item) => item.controls.length > 0 && !item.controls.includes(zone.control));
+  // The light sources of one product share its name.
+  const unlisted = [
+    ...new Set(facts.families.filter(({ controls }) => controls.length > 0 && !controls.includes(zone.control)).map((item) => `${item.brand} ${item.name}`)),
+  ];
 
   return (
     <li className={`st-zone${open ? " is-open" : ""}`}>
@@ -201,7 +204,7 @@ function ZoneRow({ zone, scene, facts, only }: { zone: Zone; scene: LightingScen
           </Field>
           {unlisted.length > 0 ? (
             <p className="st-note is-warning">
-              {unlisted.map((item) => `${item.brand} ${item.name}`).join(" and ")} {unlisted.length === 1 ? "isn't" : "aren't"} listed for {controlText(zone.control)}.
+              {unlisted.join(" and ")} {unlisted.length === 1 ? "isn't" : "aren't"} listed for {controlText(zone.control)}.
             </p>
           ) : null}
           <div className="st-inline">

@@ -11,6 +11,7 @@ import { controlFindings } from "../report/findings";
 import { reportInput } from "../report/input";
 import { buildScene } from "../scene/build";
 import { placeFixture } from "../light/assemble";
+import { buildTable } from "../photometry/distribution";
 import { resolveProduct } from "../catalog/resolve";
 import { canLightArt, fillCeiling, fitSlots, lightArt, lightEdges, productForJob, washWall } from "./apply";
 import { landing } from "./landing";
@@ -222,6 +223,12 @@ describe("where a beam lands", () => {
     expect(result.distance).toBeCloseTo(0.8 / Math.sin((35 * Math.PI) / 180), 3);
     const square = result.lux / Math.sin((35 * Math.PI) / 180);
     expect(square).toBeGreaterThan(result.lux);
+  });
+
+  it("has nothing to say about light that leaves on the other side", () => {
+    const resolved = resolveProduct(catalog, product);
+    const up = buildTable((gamma) => Math.max(0, -Math.cos(gamma)));
+    expect(landing(room.room, { product: { ...resolved, table: up }, position: [0, 1, 0], axis: [0, -1, 0] })).toBeNull();
   });
 
   it("has nothing to say about a diffuse globe", () => {

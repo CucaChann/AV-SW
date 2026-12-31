@@ -1,6 +1,6 @@
 /** Edits to a studio document. Every function returns a new document and leaves the old one alone. */
 import { inColor } from "../catalog/colors";
-import { tiltLimit, type Catalog, type LightFamily, type LightOption } from "../catalog/types";
+import { tiltLimit, washTilt, type Catalog, type LightFamily, type LightOption } from "../catalog/types";
 import { needsFlip } from "../light/aiming";
 import { cross, normalize } from "../light/lights";
 import { ceilingHeightAt, elementFrame, roomTop } from "../scene/frames";
@@ -345,9 +345,11 @@ function moveLooseRun({ start, end, normal }: LinearRun, before: Room, room: Roo
     const shift = most > limit ? limit - most : least < -limit ? -limit - least : 0;
     values.forEach((value, i) => (moved[i][axis] = Math.min(limit, Math.max(-limit, value + shift))));
   }
-  const onCeiling = normal[1] < -0.7 && ends.every((point) => Math.abs(ceilingHeightAt(before, point[0], point[2]) - point[1]) < TOUCHING);
+  // The channel hangs from the ceiling by its own height.
+  const gaps = ends.map((point) => ceilingHeightAt(before, point[0], point[2]) - point[1]);
+  const onCeiling = normal[1] < -0.7 && gaps.every((gap) => Math.abs(gap) < TOUCHING);
   const top = roomTop(room);
-  moved.forEach((point) => (point[1] = onCeiling ? ceilingHeightAt(room, point[0], point[2]) : Math.min(top, point[1])));
+  moved.forEach((point, i) => (point[1] = onCeiling ? ceilingHeightAt(room, point[0], point[2]) - gaps[i] : Math.min(top, point[1])));
   return { start: moved[0], end: moved[1] };
 }
 
@@ -475,6 +477,14 @@ function mountAs(item: Fixture, product: ProductChoice, catalog: Catalog): Fixtu
   return now && mountFor(now.option) === mount ? item.mount : null;
 }
 
+/** How far a light tilts as this product. A wall-wash lens throws to the side by itself, so it doesn't keep the tilt of a spot. */
+function tiltAs(item: Fixture, product: ProductChoice, catalog: Catalog) {
+  const next = versionOf(catalog, product);
+  if (!next) return item.tilt;
+  const washes = (version: typeof next | null) => version?.option.distribution === "wall-wash";
+  return washes(next) && !washes(versionOf(catalog, item.product)) ? washTilt(next) : Math.min(item.tilt, tiltLimit(next).degrees);
+}
+
 /** Whether a light can become this product in the place where it is. */
 export const canReplace = (item: Fixture | LinearRun, product: ProductChoice, catalog: Catalog) =>
   "slotId" in item || mountAs(item, product, catalog) !== null;
@@ -498,9 +508,7 @@ export function replaceProduct(document: StudioDocument, ids: string[], product:
       const next = wanted.get(item.id);
       if (!next) return item;
       const mount = mountAs(item, next, catalog) ?? item.mount;
-      const version = versionOf(catalog, next);
-      const limit = version ? tiltLimit(version).degrees : 90;
-      return { ...item, product: next, mount, drop: mount === item.mount ? item.drop : usualDrop(mount), tilt: Math.min(item.tilt, limit) };
+      return { ...item, product: next, mount, drop: mount === item.mount ? item.drop : usualDrop(mount), tilt: tiltAs(item, next, catalog) };
     }),
     runs: document.runs.map((item) => {
       const next = wanted.get(item.id);
