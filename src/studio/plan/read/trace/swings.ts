@@ -8,7 +8,7 @@ import type { Point } from "../../types";
 import { adjusted, type Circle } from "./fit";
 import type { InkMap } from "./ink";
 import { grown } from "./mask";
-import { across, type Arc, type Line } from "./strokes";
+import { across, type Arc, type Line, type Rough } from "./strokes";
 
 /** Smallest swing: pixels, and as a share of the picture's long side. Anything smaller is found in letters all the time. */
 const SMALLEST = [20, 0.008];
@@ -22,21 +22,21 @@ const EXTRA = [0, 2, 4, 6];
 const MOST = 6000;
 const DEGREES = 180 / Math.PI;
 
-/** How much of a quarter circle has ink. The last bit at the wall doesn't count; stops as soon as it is too little. */
+/** How much of a quarter circle has ink, 0 when it is too little. The last bit at the wall doesn't count. */
 function inkAlong(inky: Uint8Array, { width, height }: InkMap, [cx, cy]: Point, radius: number, begin: number, way: number) {
-  const count = Math.max(12, Math.round(radius * 1.2));
-  let misses = 0;
-  // Every fifth place first: most tries end there.
-  for (let start = 0; start < 5; start += 1) {
-    for (let k = start; k < count; k += 5) {
+  // A few places first: most tries end there.
+  for (const [count, most] of [[12, 2], [Math.max(12, Math.round(radius * 1.2)), radius * 0.12]]) {
+    let misses = 0;
+    for (let k = 0; k < count; k += 1) {
       const angle = begin + (way * (3 + (83 * (k + 0.5)) / count)) / DEGREES;
       const [x, y] = [Math.floor(cx + Math.cos(angle) * radius), Math.floor(cy + Math.sin(angle) * radius)];
       if (x >= 0 && y >= 0 && x < width && y < height && inky[y * width + x]) continue;
       misses += 1;
-      if (misses > Math.max(2, count * (start === 0 ? 0.05 : 0.1))) return 0;
+      if (misses > most) return 0;
     }
+    if (count > 12) return 1 - misses / count;
   }
-  return 1 - misses / count;
+  return 1;
 }
 
 /** Lays a quarter circle exactly on its stroke; null when most of it is no stroke of its own, only bits of other things. */
@@ -99,6 +99,19 @@ export function swingsAt(map: InkMap, strokes: Uint8Array, lines: readonly Line[
     }
   }
   return found;
+}
+
+/** The straight pieces beyond the ends of an arc that was cut: the end of a wall goes on in the direction of the swing. */
+export function runsOn({ from, to }: Arc, cut: Arc): Rough[] {
+  const { x, y, radius, first } = cut;
+  return [{ at: cut.from, way: -1, over: cut.from - from }, { at: cut.to, way: 1, over: to - cut.to }].flatMap(({ at, way, over }) => {
+    // The cut arc may count from another turn.
+    const length = ((((over + 180) % 360) + 360) % 360 - 180) * (radius / DEGREES);
+    if (length < 4) return [];
+    const [c, s] = [Math.cos(at / DEGREES), Math.sin(at / DEGREES)];
+    const a: Point = [x + c * radius, y + s * radius];
+    return [{ a, b: [a[0] - s * way * length, a[1] + c * way * length] as Point, weight: length, first }];
+  });
 }
 
 /** Ends an arc where a quarter circle does: at a wall it may run on a little, or stop early. */

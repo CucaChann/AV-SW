@@ -11,7 +11,7 @@ import { inkOf, percentile, type InkMap, type Pixels } from "./ink";
 import { darkerThan, grown, opened, piecesOf, strokesIn, withCorners, type Piece, type Size } from "./mask";
 import { cornersOf, loopsOf, openRings, type Edge, type Loop } from "./solids";
 import { joinedLines, liesOn, onArc, overlaps, partsIn, settledArcs, settledLine, type Arc, type Line } from "./strokes";
-import { quartered, swingsAt } from "./swings";
+import { quartered, runsOn, swingsAt } from "./swings";
 import { trailsOf } from "./thin";
 
 export const SMALL_MARKS = "Small marks";
@@ -29,6 +29,10 @@ export type Traced = {
 
 /** Letters and symbols are smaller than this share of the picture's long side. */
 const LETTER = 0.02;
+/** More separate marks than this are a texture and no letters; the small ones are left out then. */
+const MARKS = 8000;
+/** Arcs looked at; the longest come first. */
+const ARCS = 1500;
 /** Gray areas lighter than this are colors and shadows, 0 to 255. */
 const GRAY = 64;
 const DEGREES = 180 / Math.PI;
@@ -167,6 +171,7 @@ export function trace(pixels: Pixels): Traced {
     const mark = marks.pieces[marks.labels[i] - 1];
     return mark !== undefined && extent(mark) <= letter;
   };
+  const isTexture = marks.pieces.length > MARKS;
 
   // Areas darker than half, then the gray ones between them.
   const solids: Solid[] = [];
@@ -206,14 +211,25 @@ export function trace(pixels: Pixels): Traced {
 
   // What is left is drawn with a thin pen.
   const covered = grown(colored, map, 1);
-  for (let i = 0; i < strokes.length; i += 1) if (covered[i] || beside[i] || isGrain(marks.labels[i])) strokes[i] = 0;
+  for (let i = 0; i < strokes.length; i += 1) if (covered[i] || beside[i] || isGrain(marks.labels[i]) || (isTexture && isSmall(i))) strokes[i] = 0;
   const rough = partsIn(trailsOf(map, strokes, map, Math.max(3, soft)));
   const reach = Math.max(3, soft * 1.2 + 2);
   const near = grown(solid, map, 4);
   const filled = solid.map((value, i) => value | gray[i]);
-  const tracked = settledArcs(map, filled, rough.arcs, reach);
+  /** The direction of the drawing, from its long sides and lines. */
+  const directionOf = (some: ReadonlyArray<{ a: Point; b: Point }>) => {
+    const straight = some.map(({ a, b }) => {
+      const [dx, dy] = toward(a, b);
+      return { dx, dy, length: distance(a, b) };
+    });
+    return tiltOf([...solids.flatMap(({ loops }) => loops.flatMap(({ edges }) => edges)), ...straight].filter(({ length }) => length > long * 0.012));
+  };
+  const direction = directionOf(rough.lines);
+  const whole = settledArcs(map, filled, rough.arcs.sort((one, two) => two.x.length - one.x.length).slice(0, ARCS), reach);
+  const tracked = whole.map((arc) => quartered(arc, direction));
+  const ends = whole.flatMap((arc, i) => runsOn(arc, tracked[i]));
   // Tracks end half a pen early, so a gap is that much wider for them.
-  const drawn = joinedLines(rough.lines.filter((line) => !onArc(line, tracked)), Math.max(5, long * 0.002) + Math.min(3, pen)).flatMap((line) => {
+  const drawn = joinedLines([...rough.lines.filter((line) => !onArc(line, tracked)), ...ends], Math.max(5, long * 0.002) + Math.min(3, pen)).flatMap((line) => {
     const settled = settledLine(map, filled, line, reach);
     if (!settled || distance(settled.a, settled.b) < Math.max(4, settled.pen * 1.5) || alongside(settled, near, map)) return [];
     return [settled];
@@ -226,11 +242,7 @@ export function trace(pixels: Pixels): Traced {
   const arcs = [...swings, ...tracked.filter((arc) => !swings.some((swing) => liesOn(arc, swing)))];
   const lines = drawn.filter((line) => !onArc(line, swings));
 
-  const lengths = [
-    ...solids.flatMap(({ loops }) => loops.flatMap(({ edges }) => edges)),
-    ...lines.map((line) => ({ ...line, length: distance(line.a, line.b) })),
-  ].filter(({ length }) => length > long * 0.012);
-  const tilt = tiltOf(lengths);
+  const tilt = directionOf(lines);
   return {
     lines: lines.map((line): SheetLine => ({ ...straightened(line, tilt), pen: line.pen, layer: isSmall(line.first) ? 1 : 0, ...(line.dashed ? { dashed: true } : {}) })),
     arcs: arcs.map((arc) => quartered(arc, tilt)).map(({ x, y, radius, from, to, pen: thickness, first }): SheetArc => ({ center: [x, y], radius, from, to, pen: thickness, layer: isSmall(first) ? 1 : 0 })),

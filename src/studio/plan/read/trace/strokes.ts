@@ -22,7 +22,8 @@ const LEAST_SWEEP = 18;
 const DEGREES = 180 / Math.PI;
 
 type Part = { from: number; to: number; circle: Circle | null; line: Straight };
-type Rough = { a: Point; b: Point; weight: number; first: number };
+/** A line as its track gives it. */
+export type Rough = { a: Point; b: Point; weight: number; first: number };
 
 /** Places where a track turns a corner. */
 function turns({ x, y }: Trail): number[] {
@@ -277,8 +278,9 @@ function coverage(circle: Circle, x: ArrayLike<number>, y: ArrayLike<number>): {
 
 /** Whether a short line is only a piece of an arc. */
 export function onArc({ a, b }: { a: Point; b: Point }, arcs: readonly Arc[]) {
+  const middle = (a[0] + b[0]) / 2;
   return arcs.some(({ x, y, radius, from, to }) => {
-    if (distance(a, b) > radius * 0.7) return false;
+    if (Math.abs(middle - x) > radius + 2 || distance(a, b) > radius * 0.7) return false;
     return [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as Point, b].every((p) => {
       const angle = angleOf(p[0] - x, p[1] - y);
       const slack = (3 / radius) * DEGREES;
@@ -350,10 +352,10 @@ function followed(map: InkMap, solid: Uint8Array, start: Circle, begin: number, 
   return to - from >= LEAST_SWEEP ? { ...circle, from, to, pen, first } : null;
 }
 
-/** Joins arcs of the same circle, lays them exactly on their strokes, and lets them end where the ink does. */
+/** Joins arcs of the same circle, lays them exactly on their strokes, and lets them end where the ink does. The longest come first. */
 export function settledArcs(map: InkMap, solid: Uint8Array, rough: ReturnType<typeof partsIn>["arcs"], reach: number): Arc[] {
   const groups: typeof rough = [];
-  for (const arc of [...rough].sort((one, two) => two.x.length - one.x.length)) {
+  for (const arc of rough) {
     const same = groups.find(({ circle }) => Math.abs(circle.radius - arc.circle.radius) < Math.max(1.5, circle.radius * 0.05) && Math.hypot(circle.x - arc.circle.x, circle.y - arc.circle.y) < Math.max(2, circle.radius * 0.05));
     const [x, y] = same ? [[...same.x, ...arc.x], [...same.y, ...arc.y]] : [arc.x, arc.y];
     const circle = same && circleThrough({ x, y }, 0, x.length);
