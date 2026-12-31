@@ -2152,7 +2152,7 @@
   .st-rail {
     z-index: 21;
     flex-direction: row;
-    padding: 4px 4px max(4px, env(safe-area-inset-bottom));
+    padding: 4px;
     border-top: 1px solid var(--line);
     border-right: 0;
   }
@@ -2181,7 +2181,7 @@
   }
 
   .st-panel {
-    bottom: calc(55px + max(0px, env(safe-area-inset-bottom) - 4px));
+    bottom: 55px;
     height: 56%;
   }
 
