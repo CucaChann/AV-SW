@@ -204,3 +204,66 @@ describe("Delta Light", () => {
     expect(colors("delta-light-boxy-r-33-9-9w-3000k")).toEqual([2700, 3000, 3500]);
   });
 });
+
+describe("QTL", () => {
+  const rows = library.photometry.filter((row) => row.familyId.startsWith("qtl-"));
+  const families = [...new Set(rows.map((row) => row.familyId))];
+  const notesOf = (familyId: string, optionId: string) => chosen(familyId, optionId).option.orderingNotes?.map((note) => note.text) ?? [];
+
+  it("says so when the test report measured other watts than the sheet sells", () => {
+    // "All data has +/- 5% tolerance" on every sheet.
+    const off = rows.filter((row) => {
+      const measured = /Power: ([\d.]+) W\/ft/.exec(row.source.excerpt ?? "")?.[1];
+      return measured !== undefined && Math.abs(Number(measured) / row.wattsPerFt! - 1) > 0.0501;
+    });
+    expect(off).toHaveLength(7);
+    for (const row of off) {
+      expect(row.wattsPerFt, row.id).toBe(1.5);
+      const note = row.orderingNotes?.find((item) => item.text.startsWith("Sold as 1.5 W/ft, but the test report measured 1.7 W/ft"));
+      // The row cites the report, so the note cites the sheet that sells it as 1.5.
+      expect(note?.source, row.id).toMatchObject({ sourceId: expect.stringMatching(/-spec$/), excerpt: expect.stringMatching(/1\.5 ?W/) });
+    }
+  });
+
+  it("follows the tested lumens from color to color", () => {
+    const at = (familyId: string, optionId: string, cctK: number) => {
+      const { option } = chosen(familyId, optionId, cctK);
+      return [option.lumensPerFt, option.cri];
+    };
+    expect(at("qtl-qcap-kurv", "qtl-qcap-kurv-1-5w-etl", 2700)).toEqual([expect.closeTo(103, 6), 97]);
+    expect(at("qtl-qcap-kurv", "qtl-qcap-kurv-6he-etl", 4000)).toEqual([expect.closeTo(445, 6), 97.1]);
+    expect(at("qtl-qcap-wala", "qtl-qcap-wala-4w-ecl", 2400)).toEqual([expect.closeTo(259, 6), 92.8]);
+    expect(at("qtl-pop-flat-01", "qtl-pop-flat-01-4w-df", 2700)).toEqual([expect.closeTo(171, 6), 97.6]);
+    // The strips have a row for 3000 K and one for 2700 K; both know the other colors.
+    expect(at("qtl-sw24", "qtl-sw24-1-5w-30k", 2700)).toEqual([163, 96.8]);
+    expect(at("qtl-sw24", "qtl-sw24-5w-27k", 2200)).toEqual([expect.closeTo(380, 6), 95.6]);
+    // QUOVA prints one multiplier per color for all of its outputs.
+    expect(at("qtl-quova-standalone", "qtl-quova-standalone-6he-24deg", 2700)).toEqual([expect.closeTo(571 * 0.99, 6), 95]);
+  });
+
+  it("has the codes of the order tables, not the names of the tested samples", () => {
+    for (const row of rows) expect(row.orderCode, row.id).toMatch(/^(?!.*(-ST$|-ST-|°))\S+$/);
+    const code = (id: string) => rows.find((row) => row.id === id)!.orderCode;
+    expect(code("qtl-vers-flush-02-1-5w-df")).toBe("VERS-02-SW-1.5-30-DRY-DF-N/A");
+    expect(code("qtl-alta-flat-01-4w-fr")).toBe("ALTA-01-SW-4.0-30-DRY-FR");
+    expect(code("qtl-arka-flat-01-1-5w-df")).toBe("AK1SW-1.5-30-DRY-STD-DF");
+    expect(code("qtl-quova-standalone-9he-24deg")).toBe("QV-P-STAND-SW-9.0HE-30-DRY-ASYM-N/A");
+    for (const id of families) {
+      const [fullCode] = library.families.find((family) => family.id === id)!.orderingNotes!;
+      expect(fullCode.text, id).toMatch(/^The full code adds .*, for example \S+$/);
+      expect(fullCode.source.excerpt, id).toBe(`Sample Part Number: ${fullCode.text.split(" ").pop()}`);
+    }
+  });
+
+  it("names the places a version isn't sold or allowed for", () => {
+    for (const row of rows) {
+      const notes = notesOf(row.familyId, row.id);
+      if (/-9\.0HE-/.test(row.orderCode!) && row.familyId.includes("-vers-")) expect(notes, row.id).toContain("Only sold for dry places (DRY)");
+      const closet = notes.find((note) => note.includes("clothes closet"));
+      if (closet) expect(row.wattsPerFt, row.id).toBeGreaterThan(Number(/up to ([\d.]+) W\/ft/.exec(closet)![1]));
+    }
+    expect(notesOf("qtl-alta-flat-01", "qtl-alta-flat-01-4w-df")).toContain("Not for the storage area of a clothes closet. QTL allows up to 2.0 W/ft there");
+    expect(notesOf("qtl-vers-flush-02", "qtl-vers-flush-02-5w-df")).toContain("Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there");
+    expect(notesOf("qtl-qcap-kurv", "qtl-qcap-kurv-3w-etl").join()).toMatch(/\(WSC\), which is only for indirect coves/);
+  });
+});
