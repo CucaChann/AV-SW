@@ -28,6 +28,7 @@ describe("names", () => {
 
   it("sorts pieces into folders", () => {
     expect(elementGroup({ kind: "window" })).toBe("Room");
+    expect(elementGroup({ kind: "keypad" })).toBe("Room");
     expect(elementGroup({ kind: "bookcase" })).toBe("Millwork");
     expect(elementGroup({ kind: "art" })).toBe("Furniture");
     expect(elementGroup({ kind: "from-a-newer-version" })).toBe("Furniture");

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { Element, Room } from "../model/types";
+import type { Element, Room, WallId } from "../model/types";
 import { buildBvh, closestHit, HIT } from "../light/bvh";
 import { buildSurfaces } from "../light/surfaces";
 import { buildScene } from "./build";
 import { ELEMENTS, getElementDefinition } from "./elements";
-import { paramValue } from "./elements/builder";
+import { paramValue, type ElementDefinition } from "./elements/builder";
 import { getFinish } from "./finishes";
 import { ceilingHeightAt, headingOf, headingToVector, nearestWall, wallFrame } from "./frames";
 import { gridLines, MeshBuilder, type MeshData } from "./meshBuilder";
@@ -40,6 +40,10 @@ const element = (kind: string, extra: Partial<Element> = {}): Element => ({
   finishes: {},
   ...extra,
 });
+
+/** Where a kind goes: on a wall, on the ceiling or on the floor. */
+const mounted = ({ mount }: ElementDefinition, wall: WallId = "north"): Partial<Element> =>
+  mount === "wall" ? { wall } : { wall: null, ...(mount === "ceiling" ? { ceiling: true } : {}) };
 
 /** Every triangle must be real and face the same way as its vertex normals. */
 function checkMesh(mesh: MeshData) {
@@ -161,7 +165,7 @@ describe("scene", () => {
   it.each(ELEMENTS.map((definition) => [definition.kind, definition] as const))("builds %s on every wall", (kind, definition) => {
     for (const wall of ["north", "east", "south", "west"] as const) {
       const placed = element(kind, {
-        wall: definition.mount === "wall" ? wall : null,
+        ...mounted(definition, wall),
         elevation: definition.defaultElevation ?? 0,
         rotation: 30,
       });
@@ -191,7 +195,7 @@ describe("scene", () => {
       const params = Object.fromEntries(definition.params.map((param) => [param.key, param[end]]));
       const scene = buildScene({
         room: room({ width: 9.5, depth: 9.5 }),
-        elements: [element(kind, { params, wall: definition.mount === "wall" ? "north" : null })],
+        elements: [element(kind, { params, ...mounted(definition) })],
       });
       for (const mesh of scene.meshes) {
         expect(checkMesh(mesh).flipped, `${mesh.id} at ${end}`).toBe(0);
@@ -201,7 +205,7 @@ describe("scene", () => {
   });
 
   it.each(ELEMENTS.map((definition) => [definition.kind, definition] as const))("never shows the inside of %s", (kind, definition) => {
-    const placed = element(kind, { wall: definition.mount === "wall" ? "north" : null, elevation: definition.defaultElevation ?? 0 });
+    const placed = element(kind, { ...mounted(definition), elevation: definition.defaultElevation ?? 0 });
     const { meshes } = buildScene({ room: room(), elements: [placed] });
     // Walls are in the way too: nobody sees a window frame through them.
     const positions = new Float32Array(meshes.reduce((sum, mesh) => sum + mesh.positions.length, 0));

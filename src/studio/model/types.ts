@@ -43,9 +43,11 @@ export type Element = {
   name: string;
   /** Set for elements that hang on or stand against a wall. */
   wall: WallId | null;
+  /** Set for elements on the ceiling. They follow its height, so `elevation` means nothing for them. */
+  ceiling?: boolean;
   /** Position along the wall, from its centre toward the right when facing it. */
   along: number;
-  /** Position on the floor for free-standing elements. */
+  /** Position on the floor or the ceiling for elements that aren't on a wall. */
   x: number;
   z: number;
   /** Turn around the vertical axis, degrees; 0 faces south (+z). */

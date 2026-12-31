@@ -6,7 +6,7 @@ import { elementFrame, wallHeight } from "../frames";
 import { directionToWorld, MeshBuilder, seededNumbers, toWorld, type Frame } from "../meshBuilder";
 import type { LightSlot, Opening, Pane, SceneMesh, SlotKind } from "../types";
 
-export type ElementGroup = "Openings" | "Millwork" | "Kitchen and bath" | "Features" | "Soft goods" | "Furniture";
+export type ElementGroup = "Openings" | "Millwork" | "Kitchen and bath" | "Features" | "Soft goods" | "Furniture" | "Devices";
 
 export type ParamSpec = {
   key: string;
@@ -26,13 +26,15 @@ export type ElementDefinition = {
   kind: string;
   label: string;
   group: ElementGroup;
-  mount: "wall" | "floor";
+  mount: "wall" | "floor" | "ceiling";
   params: ParamSpec[];
   finishes: FinishSpec[];
   /** Bottom of a newly placed element above the floor. */
   defaultElevation?: number;
   /** Lets the user raise and lower it. */
   hangs?: boolean;
+  /** Its height is given to its middle and stays there when its size changes, as for switches and outlets. */
+  heightToMiddle?: boolean;
   size(params: Record<string, number>, room: Room): ElementSize;
   build(builder: ElementBuilder): void;
 };
@@ -174,7 +176,7 @@ export class ElementBuilder {
         occludes: true,
         receives: true,
         cellSize: 0.12,
-        ...(this.element.wall ? { hideBehind: this.element.wall } : {}),
+        ...(this.element.wall ? { hideBehind: this.element.wall } : this.element.ceiling ? { hideBehind: "ceiling" as const } : {}),
         ...options,
       });
     }

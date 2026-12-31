@@ -1,7 +1,8 @@
 /** Checks a studio document read from a file or from browser storage. */
 import { z } from "zod";
+import { getElementDefinition } from "../scene/elements";
+import type { Element, StudioDocument } from "./types";
 import { upgraded } from "./upgrade";
-import { WALLS, type StudioDocument } from "./types";
 
 /** Longest name or note, in characters. Text fields stop there. */
 export const TEXT_LENGTH = 4000;
@@ -47,6 +48,7 @@ const element = z.object({
   kind: id,
   name: label,
   wall: wall.nullable(),
+  ceiling: z.boolean().optional(),
   along: place,
   x: place,
   z: place,
@@ -197,6 +199,14 @@ function repair(document: StudioDocument): StudioDocument {
     fixtures: document.fixtures.map(inZone),
     runs: document.runs.map(inZone),
     activeSceneId: document.scenes.some((scene) => scene.id === document.activeSceneId) ? document.activeSceneId : document.scenes[0].id,
-    elements: document.elements.map((item) => (item.wall && !WALLS.includes(item.wall) ? { ...item, wall: null } : item)),
+    elements: document.elements.map(mounted),
   };
+}
+
+/** One place for each piece: on a wall, on the ceiling or on the floor. */
+function mounted({ ceiling, ...element }: Element): Element {
+  if (element.wall) return element;
+  // Versions of the app that don't know the ceiling leave the mark out when they save.
+  const above = ceiling ?? getElementDefinition(element.kind)?.mount === "ceiling";
+  return above ? { ...element, ceiling: true } : element;
 }

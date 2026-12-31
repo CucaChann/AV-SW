@@ -1,4 +1,4 @@
-/** Windows, millwork, furniture and art to put in the room. */
+/** Windows, millwork, furniture, art and devices to put in the room. */
 import { useMemo, useState } from "react";
 import type { NewElement, Tool } from "../engine/tools";
 import { ELEMENTS } from "../scene/elements";
@@ -19,7 +19,13 @@ const OFFERS: Offer[] = [
     tool: {
       kind: "element",
       mount: definition.mount,
-      element: { ...blank, kind: definition.kind, name: definition.label, elevation: definition.defaultElevation ?? 0 },
+      element: {
+        ...blank,
+        kind: definition.kind,
+        name: definition.label,
+        elevation: definition.defaultElevation ?? 0,
+        ...(definition.mount === "ceiling" ? { ceiling: true } : {}),
+      },
     },
   })),
   ...FURNITURE.map((model): Offer => ({

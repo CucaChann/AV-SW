@@ -4,10 +4,12 @@ import { createCatalog, type LightOption } from "../catalog/types";
 import { buildScene } from "../scene/build";
 import { ELEMENTS } from "../scene/elements";
 import { ceilingHeightAt, elementFrame } from "../scene/frames";
+import { Draft } from "./draft";
 import { addElement, defaultChoice } from "./operations";
-import { dragElement, dragFixture, elementSize, holdPiece, mountAccepts, nudgeElement, nudgeFixture, pieceRange, placeFixtureAt, planeHit, slideRun, slideTo, snapCeiling, wallDistances } from "./placement";
+import { dragElement, dragFixture, dragOnCeiling, elementSize, holdPiece, mountAccepts, nudgeElement, nudgeFixture, pieceRange, placeFixtureAt, planeHit, slideRun, slideTo, snapCeiling, wallDistances } from "./placement";
 import { TEMPLATES } from "./templates";
-import type { Element, StudioDocument } from "./types";
+import type { CeilingSpec, Element, StudioDocument } from "./types";
+import { inches } from "./units";
 
 const catalog = createCatalog(GENERIC_FAMILIES);
 const empty = (): StudioDocument => TEMPLATES.find((item) => item.id === "empty")!.build(catalog);
@@ -246,7 +248,8 @@ describe("new pieces", () => {
   // What the Furnish panel hands over: a kind and nothing else.
   it.each(ELEMENTS.map((definition) => [definition.label, definition] as const))("places a %s with its default sizes", (_label, definition) => {
     const wall = definition.mount === "wall" ? ("north" as const) : null;
-    const blank = { kind: definition.kind, name: definition.label, along: 0, x: 0, z: 0, rotation: 0, elevation: definition.defaultElevation ?? 0, params: {}, finishes: {}, wall };
+    const ceiling = definition.mount === "ceiling" ? { ceiling: true } : {};
+    const blank = { kind: definition.kind, name: definition.label, along: 0, x: 0, z: 0, rotation: 0, elevation: definition.defaultElevation ?? 0, params: {}, finishes: {}, wall, ...ceiling };
     const size = elementSize({ ...blank, id: "new" }, room.room);
     for (const value of Object.values(size)) expect(value).toBeGreaterThan(0);
     expect(Object.keys(size).sort()).toEqual(["depth", "height", "width"]);
@@ -255,5 +258,77 @@ describe("new pieces", () => {
     const own = meshes.filter((mesh) => mesh.owner.kind === "element");
     expect(own.length).toBeGreaterThan(0);
     for (const { id, positions } of own) expect(positions.every(Number.isFinite), id).toBe(true);
+  });
+});
+
+describe("things on the ceiling", () => {
+  const speaker = (place: Partial<Element> = {}): Element => ({ id: "s", kind: "speaker-ceiling", name: "Speaker", wall: null, ceiling: true, along: 0, x: 0, z: 0, rotation: 0, elevation: 0, params: {}, finishes: {}, ...place });
+  const size = elementSize(speaker(), empty().room);
+  const under = (ceiling: CeilingSpec) => ({ ...empty().room, ceiling });
+  const tray = under({ type: "tray", border: 0.8, rise: 0.25, trough: 0.15, lip: 0.06 });
+
+  it("hang from it at every height it has", () => {
+    for (const [x, z] of [[0, 0], [tray.width / 2 - 0.3, 0.5]]) expect(elementFrame(tray, speaker({ x, z, elevation: 1.2 })).origin).toEqual([x, ceilingHeightAt(tray, x, z), z]);
+  });
+
+  it("line up with lights, each other and the middle of the room, and lights with them", () => {
+    const document: StudioDocument = { ...empty(), elements: [speaker({ id: "other", x: 1.2, z: -1.1 })] };
+    const near = dragOnCeiling(document, speaker(), [1.23, 0, 0.9], size);
+    expect(near.move.x).toBe(1.2);
+    expect(near.guides).toHaveLength(1);
+    expect(snapCeiling(document, 1.17, 0.6).x).toBe(1.2);
+    // It isn't in its own way.
+    expect(snapCeiling(document, 1.17, 0.6, "other").x).not.toBe(1.2);
+  });
+
+  it("stay in the room and off the step of a tray or a floating ceiling", () => {
+    const [w, d] = [tray.width / 2, tray.depth / 2];
+    const half = size.width / 2;
+    expect(holdPiece(tray, speaker({ x: 9, z: -9 }))).toMatchObject({ x: w - half, z: half - d });
+    const step = w - 0.8;
+    expect(holdPiece(tray, speaker({ x: step - 0.02 })).x).toBeCloseTo(step - half, 9);
+    expect(holdPiece(tray, speaker({ x: 0.02 - step })).x).toBeCloseTo(half - step, 9);
+    expect(holdPiece(tray, speaker({ x: step + 0.02, z: 0.3 }))).toMatchObject({ x: step + half, z: 0.3 });
+    // There is no room beside a floating ceiling.
+    const floating = under({ type: "floating", gap: 0.16, drop: 0.2 });
+    expect(holdPiece(floating, speaker({ x: w - 0.1 })).x).toBeCloseTo(w - 0.16 - half, 9);
+    // Longer than the middle part: as close to it as that goes.
+    const long = speaker({ kind: "air-diffuser", params: { length: 6 } });
+    expect(holdPiece(tray, { ...long, x: 0.4 }).x).toBeCloseTo(0, 9);
+    for (let i = 0; i < 400; i += 1) {
+      const held = holdPiece(tray, speaker({ x: (((i * 0.7549) % 1) - 0.5) * tray.width, z: (((i * 0.5698) % 1) - 0.5) * tray.depth }));
+      const heights = [-1, 1].flatMap((a) => [-1, 1].map((b) => ceilingHeightAt(tray, held.x + a * (half - 0.001), held.z + b * (half - 0.001))));
+      expect(new Set(heights).size, `${held.x}, ${held.z}`).toBe(1);
+    }
+  });
+
+  it("move by exactly one step with the arrow keys", () => {
+    const { room } = empty();
+    expect(nudgeElement(room, speaker({ x: 0.5, z: 0.5 }), [0.0254, 0, -0.0254], size)).toEqual({ x: 0.5254, z: 0.4746 });
+  });
+});
+
+describe("switches and outlets", () => {
+  it("keep the height of their middle in whole inches", () => {
+    const { room } = empty();
+    const outlet: Element = { id: "o", kind: "outlet", name: "Outlet", wall: "north", along: 0, x: 0, z: 0, rotation: 0, elevation: inches(16) - inches(2.25), params: {}, finishes: {} };
+    const size = elementSize(outlet, room);
+    const { elevation } = dragElement(room, outlet, [0, 0.671, 0], size);
+    expect((elevation! + size.height / 2) / inches(1)).toBeCloseTo(42, 9);
+  });
+
+  it("are put into a starter room by the height of their middle and what they are on", () => {
+    const { room, elements } = new Draft("Test", empty().room, catalog)
+      .device("keypad", "Keypad", "north", 0.5)
+      .device("outlet", "Outlet", "north", -0.5, { middle: inches(44), offset: 0.01, params: { gangs: 2 } })
+      .device("touch-screen", "Touch screen", "south", 0, { params: { diagonal: 10, upright: 1 } })
+      .onCeiling("smoke-detector", "Smoke detector", 0.4, 0.2)
+      .scene("On", {})
+      .build();
+    const middles = elements.filter(({ wall }) => wall).map((element) => (element.elevation + elementSize(element, room).height / 2) / inches(1));
+    [48, 44, 54].forEach((height, i) => expect(middles[i]).toBeCloseTo(height, 9));
+    expect(elements.map(({ params }) => params.offset)).toEqual([0, 0.01, 0, undefined]);
+    expect(elements[1].params.gangs).toBe(2);
+    expect(elements[3]).toMatchObject({ wall: null, ceiling: true, elevation: 0 });
   });
 });

@@ -49,6 +49,7 @@ export function wallNormal(wall: WallId): Vec3 {
   }
 }
 
+/** Upright, with z to the front. For what is on the ceiling, everything is below its origin. */
 export function floorFrame(x: number, y: number, z: number, rotationDeg: number): Frame {
   const angle = (rotationDeg * Math.PI) / 180;
   const c = Math.cos(angle);
@@ -63,7 +64,8 @@ export function elementFrame(room: Room, element: Element): Frame {
     const off = element.params.offset > 0 ? element.params.offset : 0;
     return { ...frame, origin: [frame.origin[0] + frame.z[0] * off, element.elevation, frame.origin[2] + frame.z[2] * off] };
   }
-  return floorFrame(element.x, element.elevation, element.z, element.rotation);
+  const y = element.ceiling ? ceilingHeightAt(room, element.x, element.z) : element.elevation;
+  return floorFrame(element.x, y, element.z, element.rotation);
 }
 
 /** Compass heading (degrees, 0 = north, 90 = east) of a horizontal direction. */

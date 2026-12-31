@@ -78,6 +78,7 @@ export function elementGroup(element: Pick<Element, "kind">): ExportGroup {
   if (LOOSE_KINDS.has(element.kind)) return "Furniture";
   switch (getElementDefinition(element.kind)?.group) {
     case "Openings":
+    case "Devices":
       return "Room";
     case "Millwork":
     case "Kitchen and bath":

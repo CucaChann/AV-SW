@@ -36,7 +36,7 @@ function contactOf(room: Room, item: Fixture | LinearRun | Element): Contact | n
     const middle = start.map((value, i) => (value + end[i]) / 2) as Vec3;
     return slotId !== null || (normal[1] < -0.7 && onCeiling(room, middle)) ? null : { point: middle, normal };
   }
-  return item.wall || item.elevation <= OFF_FLOOR ? null : { point: [item.x, item.elevation, item.z], normal: [0, 1, 0] };
+  return item.wall || item.ceiling || item.elevation <= OFF_FLOOR ? null : { point: [item.x, item.elevation, item.z], normal: [0, 1, 0] };
 }
 
 const toLocal = ({ origin, x, y, z }: Frame, p: Vec3): Vec3 => {
@@ -112,6 +112,8 @@ export function holderFinder({ room, elements }: Pick<StudioDocument, "room" | "
     for (const piece of elements) {
       // Only loose pieces can stand on another one, and then on a lower one, so nothing ends up holding itself.
       if ("kind" in item && !piece.wall && piece.elevation >= item.elevation) continue;
+      // Nothing hangs on a speaker or a smoke detector.
+      if (piece.ceiling) continue;
       const gap = gapTo(piece, contact);
       if (gap < least) [holder, least] = [piece, gap];
     }
