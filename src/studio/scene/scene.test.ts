@@ -249,6 +249,33 @@ describe("scene", () => {
     expect(insideOut, [...wrong].map(([id, times]) => `${id}: ${times}`).join(", ")).toBeLessThanOrEqual(seen * 0.005);
   });
 
+  it.each([
+    ["feature-panel", "graze", "face", { height: 4.5 }],
+    // A little lower than the room, so the light would sit above the ceiling.
+    ["feature-panel", "graze", "face", { height: 2.72 }],
+    ["drapery", "pocket", "fabric", {}],
+  ])("puts the light above a %s where it reaches it, also under a floating ceiling", (kind, slotKey, part, params) => {
+    const reached = (ceiling: Room["ceiling"]) => {
+      const place = room({ ceiling });
+      const { meshes, slots } = buildScene({ room: place, elements: [element(kind, { params })] });
+      const slot = slots.find(({ id }) => id === `e1/${slotKey}`)!;
+      const [x, y, z] = slot.start.map((value, k) => (value + slot.end[k]) / 2);
+      expect(y).toBeLessThan(ceilingHeightAt(place, x, z));
+      const bvhs = meshes.map((mesh) => buildBvh(mesh.positions, mesh.indices));
+      const { positions } = meshes.find(({ id }) => id === `e1/${part}`)!;
+      let seen = 0;
+      for (let i = 0; i < positions.length; i += 3) {
+        const d = [positions[i] - x, positions[i + 1] - y, positions[i + 2] - z];
+        const distance = Math.hypot(...d);
+        if (!bvhs.some((bvh) => closestHit(bvh, x, y, z, d[0] / distance, d[1] / distance, d[2] / distance, distance - 0.03))) seen += 1;
+      }
+      return seen / (positions.length / 3);
+    };
+    const flat = reached({ type: "flat" });
+    expect(flat).toBeGreaterThan(0.4);
+    for (const gap of [0.1, 0.15, 0.18, 0.21, 0.3]) expect(reached({ type: "floating", gap, drop: 0.2 }), `gap of ${gap} m`).toBeGreaterThan(flat * 0.9);
+  });
+
   it("keeps fractional choices such as bed widths", () => {
     const bed = getElementDefinition("bed")!;
     const width = (size: number) => paramValue(bed, element("bed", { params: { size } }), "size");
