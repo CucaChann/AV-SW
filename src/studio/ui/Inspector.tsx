@@ -1,5 +1,6 @@
 /** Settings of whatever is selected, floating over the picture so the view doesn't move. */
 import { useState, type ReactNode } from "react";
+import { sameChange, sameVersion } from "../catalog/colors";
 import { resolveProduct } from "../catalog/resolve";
 import { tiltLimit, type Catalog } from "../catalog/types";
 import { lightArt, lightEdges, productForJob, washWall } from "../layout/apply";
@@ -82,12 +83,13 @@ function ProductSection({ item }: { item: Fixture | LinearRun }) {
   const { document } = useStudioState();
   const [together, setTogether] = useState(false);
   const linear = "slotId" in item;
-  const alike = [...document.fixtures, ...document.runs]
-    .filter(({ product }) => product.familyId === item.product.familyId && product.optionId === item.product.optionId)
-    .map(({ id }) => id);
-  const change = (product: ProductChoice) => {
-    if (!canReplace(item, product, catalog)) return notify(`That can't be mounted where ${item.tag} is`);
-    store.change((doc) => replaceProduct(doc, together ? alike : [item.id], product, catalog));
+  const alike = [...document.fixtures, ...document.runs].filter(({ product }) => sameVersion(product, item.product));
+  const change = (after: ProductChoice) => {
+    const before = item.product;
+    if (!canReplace(item, after, catalog)) return notify(`That can't be mounted where ${item.tag} is`);
+    const lights = together ? alike : [item];
+    store.change((doc) => replaceProduct(doc, lights.map(({ id }) => id), (own) => sameChange(catalog, own, before, after), catalog));
+    if (!sameVersion(before, after) && lights.some(({ product }) => product.iesId)) notify("The IES file was for the other version, so this one uses catalog numbers");
   };
   return (
     <>

@@ -382,6 +382,14 @@ describe("swapping a product", () => {
     expect(light(next, lamp.id)).toBe(lamp);
   });
 
+  it("can give every light something of its own", () => {
+    const [first, second] = kitchen.fixtures.filter((item) => item.product.optionId === ceilingLight.product.optionId);
+    const mixed = edit.updateFixture(kitchen, second.id, { product: { ...second.product, cctK: 4000 } });
+    const next = edit.replaceProduct(mixed, [first.id, second.id], (own) => ({ ...own, finish: "Black" }), catalog);
+    expect(light(next, first.id).product).toEqual({ ...first.product, finish: "Black" });
+    expect(light(next, second.id).product).toEqual({ ...second.product, cctK: 4000, finish: "Black" });
+  });
+
   it("still changes the finish of a light that an older version let into the ceiling", () => {
     const product = choice("generic-table-lamp");
     const odd = edit.updateFixture(kitchen, ceilingLight.id, { product });

@@ -446,20 +446,33 @@ function mountAs(item: Fixture, product: ProductChoice, catalog: Catalog): Fixtu
 export const canReplace = (item: Fixture | LinearRun, product: ProductChoice, catalog: Catalog) =>
   "slotId" in item || mountAs(item, product, catalog) !== null;
 
-/** Swaps the product everywhere it is used, keeping positions, aim and zones. A light whose place doesn't suit the new product stays as it is. */
-export function replaceProduct(document: StudioDocument, ids: string[], product: ProductChoice, catalog: Catalog): StudioDocument {
-  const wanted = new Set([...document.fixtures, ...document.runs].filter((item) => ids.includes(item.id) && canReplace(item, product, catalog)).map(({ id }) => id));
+/**
+ * Swaps the product of the chosen lights, keeping positions, aim and zones. A
+ * light whose place doesn't suit the new product stays as it is. A function
+ * gives each light a product of its own, made from the one it has.
+ */
+export function replaceProduct(document: StudioDocument, ids: string[], product: ProductChoice | ((own: ProductChoice) => ProductChoice), catalog: Catalog): StudioDocument {
+  const wanted = new Map<string, ProductChoice>();
+  for (const item of [...document.fixtures, ...document.runs]) {
+    if (!ids.includes(item.id)) continue;
+    const next = typeof product === "function" ? product(item.product) : product;
+    if (canReplace(item, next, catalog)) wanted.set(item.id, next);
+  }
   if (wanted.size === 0) return document;
-  const version = versionOf(catalog, product);
-  const limit = version ? tiltLimit(version).degrees : 90;
   return {
     ...document,
     fixtures: document.fixtures.map((item) => {
-      if (!wanted.has(item.id)) return item;
-      const mount = mountAs(item, product, catalog) ?? item.mount;
-      return { ...item, product, mount, drop: mount === item.mount ? item.drop : usualDrop(mount), tilt: Math.min(item.tilt, limit) };
+      const next = wanted.get(item.id);
+      if (!next) return item;
+      const mount = mountAs(item, next, catalog) ?? item.mount;
+      const version = versionOf(catalog, next);
+      const limit = version ? tiltLimit(version).degrees : 90;
+      return { ...item, product: next, mount, drop: mount === item.mount ? item.drop : usualDrop(mount), tilt: Math.min(item.tilt, limit) };
     }),
-    runs: document.runs.map((item) => (wanted.has(item.id) ? { ...item, product } : item)),
+    runs: document.runs.map((item) => {
+      const next = wanted.get(item.id);
+      return next ? { ...item, product: next } : item;
+    }),
   };
 }
 
