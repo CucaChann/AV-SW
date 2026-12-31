@@ -473,6 +473,24 @@
       "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_MSeries_Classic-RetrofitKit_SpecSheet.pdf",
       "documentRevision": "V082426",
       "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "dmf-x-coastal-cylinder-v072825",
+      "kind": "spec-sheet",
+      "title": "3\" Cylinder Coastal IP65/Marine Grade, surface, pendant and wall mount, spec sheet",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_3inCylinder_Coastal_Marine-Grade.pdf",
+      "documentRevision": "V072825",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "dmf-m-coastal-cylinder-v090226",
+      "kind": "spec-sheet",
+      "title": "4\" Cylinder Coastal IP65/Marine Grade, surface and wall mount, spec sheet",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_4inCylinder_Coastal_MarineGrade_SpecSheet.pdf",
+      "documentRevision": "V090226",
+      "notes": "Read by Claude in December 2026."
     }
   ],
   "families": [
@@ -6998,6 +7016,359 @@
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
         "notes": "The photometry pages show 1000 lm for the fixed module and 750 lm for the aimable one, at 3000K; other outputs are sold but not printed. They don't say which trim was tested. The pages for the aimable module in Wide Flood and Soft Focus (pp. 13-14) repeat the fixed module's numbers, and Wide Flood isn't offered for it (p. 2); they have no rows. Linear Spread prints one angle, 20°, for a beam of 60° x 30° (p. 14), so it has no row either. M Series also comes in kits that turn 8 or 6 in cans into 4 in ones; they use the outputs of the M Series Round Downlight."
+      }
+    },
+    {
+      "id": "dmf-x-series-coastal-cylinder-surface",
+      "manufacturerId": "dmf",
+      "name": "X Series Coastal Cylinder 3 in, surface mount",
+      "category": "lighting.fixture",
+      "description": "Round LED cylinder for terraces and houses by the sea, on the ceiling: sealed to IP65, with marine grade paint.",
+      "mounting": "surface-ceiling",
+      "productPage": "https://www.dmflighting.com/product/3-coastal-ip65-marine-grade-cylinder/",
+      "photometricFiles": [
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/ies_XC-Pendant-mount.zip",
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/ies_XC-Surface-mount.zip"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 3, Summary, CCT row, Static CCT column",
+            "excerpt": "CCT 2700K, 3000K, 3500K, 4000K"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white"],
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 3, Summary, column heads",
+            "excerpt": "STATIC CCT WARM DIM"
+          },
+          "notes": "Warm dim (3000K-1800K, 1000 lm) is made too, but the sheet prints no output for it."
+        },
+        "led.cri": {
+          "value": 93,
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 3, Summary, Color Quality row",
+            "excerpt": "COLOR QUALITY 93 CRI"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["9.5 W", "12.5 W", "14.3 W"],
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 1, Lumens (Power)",
+            "excerpt": "750 lm (9.5W), 1000 lm (12.5W), … 1250 lm (14.3W), 1500 lm (14.3W)"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "forward-phase", "reverse-phase"],
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 1, Dimming (TRIAC/ELV at 120V only)",
+            "excerpt": "0-10V (120/277V): 1% … TRIAC/ELV (120V): 1%"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1],
+          "unit": "%",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 1, Dimming",
+            "excerpt": "0-10V (120/277V): 1% … TRIAC/ELV (120V): 1%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["20°", "30°", "40°", "50°"],
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 3, Summary, Beam Spread row, Static CCT column",
+            "excerpt": "Narrow Spot (20°), Spot (30°), … Flood (40°), Wide Flood (50°)"
+          }
+        },
+        "physical.widthIn": {
+          "value": 3.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 1, Cylinder, Size",
+            "excerpt": "Diameter: 3.5\""
+          }
+        },
+        "physical.heightIn": {
+          "value": 6.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 1, Cylinder, Size",
+            "excerpt": "Height: 6.5\", 9\""
+          },
+          "notes": "Also made 9 in high."
+        },
+        "environment.ratings": {
+          "value": ["wet"],
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 1, Ratings & Certifications",
+            "excerpt": "Wet Location / IP65 Rated"
+          }
+        },
+        "environment.ipRatings": {
+          "value": ["IP65"],
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 1, Ratings & Certifications",
+            "excerpt": "Wet Location / IP65 Rated"
+          }
+        },
+        "certification.listings": {
+          "value": ["Energy Star", "Title 24 JA8", "UL", "Declare", "DarkSky"],
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 3, Summary, Listings row",
+            "excerpt": "ENERGY STAR® qualified 2, California Title 24 2019 JA8 compliant, UL Listed for Wet Location, UL Certified … Declare, RoHS compliant, Dark Sky Approved 3"
+          },
+          "notes": "DarkSky only with whites up to 3000K (p. 3, footnote 3)."
+        },
+        "finish.options": {
+          "value": ["Marine Grade White", "Marine Grade Black"],
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 2, Product Builder, Finish",
+            "excerpt": "FINISH MW Marine Grade White MB Marine Grade Black"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 3, Additional, Input Voltage",
+            "excerpt": "INPUT VOLTAGE: 120/277V, 50/60Hz"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "It is made to order and takes about 10 weeks",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 2, DMF LightSpeed",
+            "excerpt": "Standard Lead Time for this prodcut is 10 weeks"
+          }
+        },
+        {
+          "text": "The full code starts with 3CCSR, the height (6 or 9) and the canopy (S or F, flangeless). Then come this package, the finish (MW or MB), O00 for 0-10V or T00 for TRIAC/ELV, and S for the trim",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 2, Product Builder",
+            "excerpt": "EXAMPLE: 3CCSR6SD07NS000027MWO00S"
+          }
+        },
+        {
+          "text": "The package ends with the color, for example 30 for 3000 K",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 2, Product Builder, CCT row",
+            "excerpt": "27 2700K 30 3000K 35 3500K"
+          }
+        },
+        {
+          "text": "The flangeless canopy needs a 3 in round junction box extension",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 2, footnote 4 (Flangeless)",
+            "excerpt": "3\" Round junction box extension required for installation"
+          }
+        }
+      ],
+      "source": { "sourceId": "dmf-x-coastal-cylinder-v072825", "locator": "pp. 1-9, spec sheet" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Lumens, candela and beam: photometry pages, 750 lm, 3000K (pp. 7-8); the watts are from p. 3. The headings say 750 lm, while the code printed under them has a 10 for 1000 lm; DMF's 750 lm beam files give the same candela for the Spot and the Flood, so 750 is right. The sheet prints no output for 1000, 1250 and 1500 lm, nor for warm dim (1000 lm, not with Narrow Spot) and no factors for other whites, so they aren't entered; the plain X Series Cylinder has the same choices with numbers. There is also a 300 lm amber version for beaches with turtles (325 lm in the Wide Flood, p. 9). It is left out, because amber isn't a white the library can hold. Packages were put together by Claude from the product builder (p. 2): light option, lumens, beam, no uplight, color."
+      }
+    },
+    {
+      "id": "dmf-m-series-coastal-cylinder-surface",
+      "manufacturerId": "dmf",
+      "name": "M Series Coastal Cylinder 4 in, surface mount",
+      "category": "lighting.fixture",
+      "description": "Round LED cylinder for terraces and houses by the sea, on the ceiling: sealed to IP65, with marine grade paint.",
+      "mounting": "surface-ceiling",
+      "productPage": "https://www.dmflighting.com/product/4-coastal-ip65-marine-grade-cylinder/",
+      "photometricFiles": [
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/2023/02/11005141/DMFLighting_DCC-DC4-RoundBeveledR_IESFiles.zip"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 4, Summary, CCT row, Static CCT column",
+            "excerpt": "2400K, 2700K, 3000K, … 3500K, 4000K"
+          },
+          "notes": "2400K only at 750 and 1000 lm (p. 2, footnote 4)."
+        },
+        "led.colorModes": {
+          "value": ["static-white"],
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 4, Summary, column heads",
+            "excerpt": "STATIC CCT WARM DIM TUNABLE WHITE"
+          },
+          "notes": "Warm dim (3000K-1800K) and tunable white (4000K-1800K) are made too, at 1000 lm, but the sheet prints no output for them."
+        },
+        "led.cri": {
+          "value": 93,
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 4, Summary, Color Quality row",
+            "excerpt": "COLOR QUALITY 93 CRI"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["9.5 W", "12.5 W", "14.3 W", "24.5 W"],
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 1, Lumens (Power)",
+            "excerpt": "300 lm (7.7W), 750 lm (9.5W), … 1000 lm (12.5W), 1250 lm (14.3W), … 1500 lm (14.3W), 2000 lm (24.5W)"
+          },
+          "notes": "The 300 lm light is amber. 2000 lm dims by 0-10V only and doesn't fit the 4 in high cylinder (p. 2)."
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "forward-phase", "reverse-phase", "dali-2"],
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 1, Dimming (TRIAC/ELV at 120V only)",
+            "excerpt": "0-10V (120/277V): 1% … TRIAC/ELV (120V): 1% … DALI-2 (120/277V): 0.1%"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1, 0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 1, Dimming (1% for 0-10V and TRIAC/ELV, 0.1% for DALI-2)",
+            "excerpt": "0-10V (120/277V): 1% … TRIAC/ELV (120V): 1% … DALI-2 (120/277V): 0.1%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°", "60°", "90°"],
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 2, Product Builder, Beam Spread Down",
+            "excerpt": "NS Narrow Spot (15°) 3 SP Spot (25°) FL Flood (40°) … WF Wide Flood (60°) GA General Ambient (90°)"
+          },
+          "notes": "The summary on p. 4 calls the Narrow Spot 20°, the Spot 30° and the Wide Flood 50°."
+        },
+        "physical.widthIn": {
+          "value": 4.3,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 5, dimension drawing, diameter",
+            "excerpt": "4.3\" … (109mm)"
+          },
+          "notes": "Page 1 says 4 in."
+        },
+        "physical.heightIn": {
+          "value": 8,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 5, Surface Mount drawing, Cylinder Size table",
+            "excerpt": "Small 4\" [102 mm] … Medium 8\" [203 mm] … Large 12\" [305 mm]"
+          },
+          "notes": "Also made 4 and 12 in high."
+        },
+        "environment.ratings": {
+          "value": ["wet"],
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 1, Ratings",
+            "excerpt": "Wet Location/IP65 Rated"
+          }
+        },
+        "environment.ipRatings": {
+          "value": ["IP65"],
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 1, Ratings",
+            "excerpt": "Wet Location/IP65 Rated"
+          }
+        },
+        "certification.listings": {
+          "value": ["Energy Star", "Title 24 JA8", "UL", "Declare", "DarkSky"],
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 4, Summary, Listings row",
+            "excerpt": "ENERGY STAR® qualified 2, California Title 24 2019 - 2022 JA8-E Compliant, UL Listed for Wet Location, IP65 rated, UL … Certified US∙CA, DarkSky Approved 3, Declare"
+          },
+          "notes": "DarkSky only with whites up to 3000K (p. 4, footnote 3)."
+        },
+        "finish.options": {
+          "value": ["Marine Grade White", "Marine Grade Black"],
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 2, Product Builder, Finish",
+            "excerpt": "FINISH MW Marine Grade White MB Marine Grade Black"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 4, Additional, Input Voltage",
+            "excerpt": "INPUT VOLTAGE: 120/277V, 50/60Hz"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "It is made to order and takes about 10 weeks",
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 2, DMF LightSpeed",
+            "excerpt": "Standard Lead Time for this prodcut is 10 weeks"
+          }
+        },
+        {
+          "text": "The full code starts with 4CSR, the height (04, 08 or 12) and W for wet places. Then come this package, the finish (MW or MB), the dimming letter and the trim",
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 2, Product Builder",
+            "excerpt": "EXAMPLE: 4CSR04WD07NS027MW TS"
+          }
+        },
+        {
+          "text": "The package ends with the color, for example 30 for 3000 K",
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 2, Product Builder, CCT row",
+            "excerpt": "24 2400K … 27 2700K 30 3000K 35 3500K"
+          }
+        },
+        {
+          "text": "The dimming letter is T for TRIAC/ELV, O for 0-10V, D for DALI-2",
+          "source": {
+            "sourceId": "dmf-m-coastal-cylinder-v090226",
+            "locator": "p. 2, Product Builder, Dimming row",
+            "excerpt": "DIMMING T TRIAC/ELV (1%) O 0-10V (1%) D DALI-2 (0.1%)"
+          }
+        }
+      ],
+      "source": { "sourceId": "dmf-m-coastal-cylinder-v090226", "locator": "pp. 1-10, spec sheet" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Lumens, candela and beam: photometry pages, fixed downlight, 1000 lm, 3000K (pp. 7-9); the watts are from p. 4. They are higher than those of the plain 4 in Cylinder's table (896 to 983 lm for the same module). The codes under the Narrow Spot and the Spot are swapped (p. 7); the beams fit the headings. The sheet prints no output for the other packages, for warm dim and tunable white (1000 lm, not with Narrow Spot), nor factors for other whites, so they aren't entered. There is also a 300 lm amber version for beaches with turtles (258 lm in the Wide Flood, p. 10). It is left out, because amber isn't a white the library can hold. Packages were put together by Claude from the product builder: light option, lumens, beam, no lens, color."
       }
     }
   ],
@@ -25420,6 +25791,361 @@
           "locator": "DRD4M-750 lm/DRD4M-07-3000K/DRD4M-07-30-Flood (40)/DRD4M-07-30-FL-Beveled/DRD4M-07-30-FL-S/DRD4M07930FL-M4TRSWH.ies"
         },
         "notes": "The file tests the same module in the round M Series trim M4TRSWH, not in a retrofit trim. Use the beam shape only: this file tests 582.3 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-coastal-surface-750lm-narrow-spot",
+      "familyId": "dmf-x-series-coastal-cylinder-surface",
+      "label": "750 lm Narrow Spot (20°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 21,
+      "lumens": 823,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 3916,
+      "cri": 93,
+      "packageCode": "D07NS000030",
+      "source": {
+        "sourceId": "dmf-x-coastal-cylinder-v072825",
+        "locator": "p. 7, Photometry, 750 lm, 3000K, Narrow Spot",
+        "excerpt": "3\" Coastal Cylinder 750 lm, 3000K, Narrow Spot … 0º 3916 … 0-180 823 100 … Beam Angle: 21°"
+      },
+      "measured": {
+        "lumens": 841.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.7599,
+        "half": [10.7, 10.7],
+        "tenth": [23.7, 23.7],
+        "sideHalf": 10.7,
+        "sideTenth": 23.7,
+        "source": {
+          "sourceId": "dmf-x-cylinder-pendant-ies",
+          "locator": "XC Pendant-mount/Beveled Trim/Down light/-(20 deg) Narrow Spot/DMF_XCP-R(X)-07-NS-(X)-30-WH-(X)-S.ies"
+        },
+        "notes": "This file is the plain X Series Cylinder's, pendant version; DMF links it on the coastal light's page."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-coastal-surface-750lm-spot",
+      "familyId": "dmf-x-series-coastal-cylinder-surface",
+      "label": "750 lm Spot (30°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 28,
+      "lumens": 835,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 2848,
+      "cri": 93,
+      "packageCode": "D07SP000030",
+      "source": {
+        "sourceId": "dmf-x-coastal-cylinder-v072825",
+        "locator": "p. 7, Photometry, 750 lm, 3000K, Spot",
+        "excerpt": "3\" Coastal Cylinder 750 lm, 3000K, Spot … 0º 2848 … 0-180 835 100 … Beam Angle: 28°"
+      },
+      "measured": {
+        "lumens": 834.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4118,
+        "half": [13.8, 13.8],
+        "tenth": [27.2, 27.2],
+        "sideHalf": 13.8,
+        "sideTenth": 27.2,
+        "source": {
+          "sourceId": "dmf-x-cylinder-surface-ies",
+          "locator": "XC Surface-mount/Beveled Trim/-(30 deg) Spot/DMF_XCS-R(X)-07-SP-0-30-WH-(X)-S.ies"
+        },
+        "notes": "This file is the plain X Series Cylinder's, surface version; DMF links it on the coastal light's page."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-coastal-surface-750lm-flood",
+      "familyId": "dmf-x-series-coastal-cylinder-surface",
+      "label": "750 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 39,
+      "lumens": 839,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 1831,
+      "cri": 93,
+      "packageCode": "D07FL000030",
+      "source": {
+        "sourceId": "dmf-x-coastal-cylinder-v072825",
+        "locator": "p. 8, Photometry, 750 lm, 3000K, Flood",
+        "excerpt": "3\" Coastal Cylinder 750 lm, 3000K, Flood … 0º 1831 … 0-180 839 100 … Beam Angle: 39°"
+      },
+      "measured": {
+        "lumens": 841.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.1769,
+        "half": [19.4, 19.4],
+        "tenth": [33.8, 33.8],
+        "sideHalf": 19.4,
+        "sideTenth": 33.8,
+        "source": {
+          "sourceId": "dmf-x-cylinder-surface-ies",
+          "locator": "XC Surface-mount/Beveled Trim/-(40 deg) Flood/DMF_XCS-R(X)-07-FL-0-30-WH-(X)-S.ies"
+        },
+        "notes": "This file is the plain X Series Cylinder's, surface version; DMF links it on the coastal light's page."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-coastal-surface-750lm-wide-flood",
+      "familyId": "dmf-x-series-coastal-cylinder-surface",
+      "label": "750 lm Wide Flood (50°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 54,
+      "lumens": 841,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 1158,
+      "cri": 93,
+      "packageCode": "D07WF000030",
+      "source": {
+        "sourceId": "dmf-x-coastal-cylinder-v072825",
+        "locator": "p. 8, Photometry, 750 lm, 3000K, Wide Flood",
+        "excerpt": "3\" Coastal Cylinder 750 lm, 3000K, Wide Flood … 0º 1158 … 0-180 841 100 … Beam Angle: 54°"
+      },
+      "measured": {
+        "lumens": 805.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.3901,
+        "half": [27.3, 27.3],
+        "tenth": [39.1, 39.1],
+        "sideHalf": 27.3,
+        "sideTenth": 39.1,
+        "source": {
+          "sourceId": "dmf-x-cylinder-pendant-ies",
+          "locator": "XC Pendant-mount/Beveled Trim/Down light/-(50 deg) Wide Flood/DMF_XCP-R(X)-07-WF-(X)-30-WH-(X)-S.ies"
+        },
+        "notes": "This file is the plain X Series Cylinder's, pendant version; DMF links it on the coastal light's page. Use the beam shape only: this file tests 805.8 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-coastal-surface-1000lm-narrow-spot",
+      "familyId": "dmf-m-series-coastal-cylinder-surface",
+      "label": "1000 lm Narrow Spot (15°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 14,
+      "lumens": 1132,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 9823,
+      "cri": 93,
+      "packageCode": "D10NS030",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-coastal-cylinder-v090226",
+          "locator": "p. 2, footnote 7 (DALI-2)",
+          "excerpt": "Only available in 1000 lm (Warm Dim/Tunable White) or 1250 lm (Static) for Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-coastal-cylinder-v090226",
+        "locator": "p. 7, Photometry, Fixed, 1000 lm, 3000K, Narrow Spot",
+        "excerpt": "4\" Coastal Cylinder Fixed, 1000 lm, 3000K, Narrow Spot … 0º 9823 … 0-180 1132 100 … Beam Angle: 14°"
+      },
+      "measured": {
+        "lumens": 1086.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 7.9542,
+        "half": [7.7, 7.7],
+        "tenth": [15, 15],
+        "sideHalf": 7.7,
+        "sideTenth": 15,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-ies",
+          "locator": "DCC DC4 Round Beveled (R)/Narrow Spot (15 deg)/DMF_DCC_DC4-(X)-D10NS-00000-30WH-(X)-R.ies"
+        },
+        "notes": "This file is the plain 4 in Cylinder's; DMF links it on the coastal light's page. Use the beam shape only: this file tests 1086.9 lm. For the same lumens the sheet prints a center 9% brighter than this file."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-coastal-surface-1000lm-spot",
+      "familyId": "dmf-m-series-coastal-cylinder-surface",
+      "label": "1000 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 26,
+      "lumens": 1099,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 3366,
+      "cri": 93,
+      "packageCode": "D10SP030",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-coastal-cylinder-v090226",
+          "locator": "p. 2, footnote 7 (DALI-2)",
+          "excerpt": "Only available in 1000 lm (Warm Dim/Tunable White) or 1250 lm (Static) for Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-coastal-cylinder-v090226",
+        "locator": "p. 7, Photometry, Fixed, 1000 lm, 3000K, Spot",
+        "excerpt": "4\" Coastal Cylinder Fixed, 1000 lm, 3000K, Spot … 0º 3366 … 0-180 1099 100 … Beam Angle: 26°"
+      },
+      "measured": {
+        "lumens": 1043.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.0073,
+        "half": [13.5, 13.5],
+        "tenth": [27.1, 27.1],
+        "sideHalf": 13.5,
+        "sideTenth": 27.1,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-ies",
+          "locator": "DCC DC4 Round Beveled (R)/Spot (25 deg)/DMF_DCC_DC4-(X)-D10SP-00000-30WH-(X)-R.ies"
+        },
+        "notes": "This file is the plain 4 in Cylinder's; DMF links it on the coastal light's page. Use the beam shape only: this file tests 1043.2 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-coastal-surface-1000lm-flood",
+      "familyId": "dmf-m-series-coastal-cylinder-surface",
+      "label": "1000 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 37,
+      "lumens": 1083,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1890,
+      "cri": 93,
+      "packageCode": "D10FL030",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-coastal-cylinder-v090226",
+          "locator": "p. 2, footnote 7 (DALI-2)",
+          "excerpt": "Only available in 1000 lm (Warm Dim/Tunable White) or 1250 lm (Static) for Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-coastal-cylinder-v090226",
+        "locator": "p. 8, Photometry, Fixed, 1000 lm, 3000K, Flood",
+        "excerpt": "4\" Coastal Cylinder Fixed, 1000 lm, 3000K, Flood … 0º 1890 … 0-180 1083 100 … Beam Angle: 37°"
+      },
+      "measured": {
+        "lumens": 1020.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.8079,
+        "half": [17.8, 17.8],
+        "tenth": [37.9, 37.9],
+        "sideHalf": 17.8,
+        "sideTenth": 37.9,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-ies",
+          "locator": "DCC DC4 Round Beveled (R)/Flood (40 deg)/DMF_DCC_DC4-(X)-D10FL-00000-30WH-(X)-R.ies"
+        },
+        "notes": "This file is the plain 4 in Cylinder's; DMF links it on the coastal light's page. Use the beam shape only: this file tests 1020.7 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-coastal-surface-1000lm-wide-flood",
+      "familyId": "dmf-m-series-coastal-cylinder-surface",
+      "label": "1000 lm Wide Flood (60°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 55,
+      "lumens": 1071,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1100,
+      "cri": 93,
+      "packageCode": "D10WF030",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-coastal-cylinder-v090226",
+          "locator": "p. 2, footnote 7 (DALI-2)",
+          "excerpt": "Only available in 1000 lm (Warm Dim/Tunable White) or 1250 lm (Static) for Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-coastal-cylinder-v090226",
+        "locator": "p. 8, Photometry, Fixed, 1000 lm, 3000K, Wide Flood",
+        "excerpt": "4\" Coastal Cylinder Fixed, 1000 lm, 3000K, Wide Flood … 0º 1100 … 0-180 1071 100 … Beam Angle: 55°"
+      },
+      "measured": {
+        "lumens": 1006.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.0768,
+        "half": [26.2, 26.2],
+        "tenth": [48.6, 48.6],
+        "sideHalf": 26.2,
+        "sideTenth": 48.6,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-ies",
+          "locator": "DCC DC4 Round Beveled (R)/Wide Flood (60 deg)/DMF_DCC_DC4-(X)-D10WF-00000-30WH-(X)-R.ies"
+        },
+        "notes": "This file is the plain 4 in Cylinder's; DMF links it on the coastal light's page. Use the beam shape only: this file tests 1006.1 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-coastal-surface-1000lm-general-ambient",
+      "familyId": "dmf-m-series-coastal-cylinder-surface",
+      "label": "1000 lm General Ambient (90°+)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 100,
+      "lumens": 1032,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 416,
+      "cri": 93,
+      "packageCode": "D10GA030",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-coastal-cylinder-v090226",
+          "locator": "p. 2, footnote 7 (DALI-2)",
+          "excerpt": "Only available in 1000 lm (Warm Dim/Tunable White) or 1250 lm (Static) for Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-coastal-cylinder-v090226",
+        "locator": "p. 9, Photometry, Fixed, 1000 lm, 3000K, General Ambient",
+        "excerpt": "4\" Coastal Cylinder Fixed, 1000 lm, 3000K, General Ambient … 0º 416 … 0-180 1032 100 … Beam Angle: 100°"
+      },
+      "measured": {
+        "lumens": 990.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3492,
+        "half": [57.7, 57.7],
+        "tenth": [70.6, 70.6],
+        "sideHalf": 57.7,
+        "sideTenth": 70.6,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-ies",
+          "locator": "DCC DC4 Round Beveled (R)/General Ambient (90+ deg)/DMF_DCC_DC4-(X)-D10GA-00000-30WH-(X)-R.ies"
+        },
+        "notes": "This file is the plain 4 in Cylinder's; DMF links it on the coastal light's page. Use the beam shape only: this file tests 990.6 lm. For the same lumens the sheet prints a center 15% brighter than this file."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     }
