@@ -146,7 +146,8 @@ const draperyElement: ElementDefinition = {
   build(b) {
     const w = b.p("width");
     // In a gap along the wall that is wide enough it goes up to the slab.
-    const high = Math.min(b.p("height"), ceilingOver(b.room, HANG + 0.03));
+    const ceiling = ceilingOver(b.room, HANG + 0.03);
+    const high = Math.min(b.p("height"), ceiling);
     const seed = b.element.id;
     const pleats = pleatsOf(w, b.p("pleat"), seed);
     const metal = b.part("rail", "rail", { cellSize: 0.3, occludes: false });
@@ -156,13 +157,14 @@ const draperyElement: ElementDefinition = {
       drawRod(metal, pleats, w / 2, y);
       drawCurtain(fabric, pleats, w, y - RING_DROP - RING - 0.001, seed);
     } else {
-      const onCeiling = ceilingOver(b.room, HANG + 0.03) - high < 0.01;
+      const onCeiling = ceiling - high < 0.01;
       const top = onCeiling ? high : high - 0.004;
       drawTrack(metal, pleats, w / 2, top, onCeiling);
       drawCurtain(fabric, pleats, w, top - 0.024, seed);
     }
+    // The channel is on the ceiling, also above a curtain that hangs lower: there is nothing else to hold it.
     const off = 0.22;
-    const top = Math.min(high - 0.015, ceilingOver(b.room, off)) - LENS;
+    const top = Math.min(ceiling - 0.015, ceilingOver(b.room, off)) - LENS;
     b.slot("pocket", "drapery", "Drapery pocket, grazer", [-w / 2 + 0.01, top, off], [w / 2 - 0.01, top, off], [0, -1, -0.12]);
   },
 };
@@ -175,6 +177,8 @@ const PILE_HEIGHT = 0.014;
 const RUG_STEP = 0.045;
 const TAPE = 0.022;
 const STRANDS = 0.055;
+/** A tassel of the fringe, from the rug to its end: how far along, half its width, and how thick. Its knot comes first, then the threads fan out. */
+const TASSEL: ReadonlyArray<readonly [along: number, wide: number, thick: number]> = [[0, 0.003, 0.0066], [0.17, 0.0046, 0.0074], [0.34, 0.0032, 0.0048], [1, 0.0062, 0.0022]];
 
 type Edge = ReadonlyArray<readonly [inset: number, y: number]>;
 /** Sections from the floor up over the edge: of the pile where nothing covers it, beside a binding, and of the binding. */
@@ -230,14 +234,14 @@ function drawRug(b: ElementBuilder, x: number, z: number, edge: number) {
     const random = seededNumbers(`${b.element.id} fringe`);
     const width = long ? hz : hx;
     for (const side of [1, -1]) {
-      for (const c of steps(-width + 0.014, width - 0.014, 0.024)) {
-        const [lean, reach] = [(random() - 0.5) * 0.02, STRANDS * (0.78 + random() * 0.18)];
-        // Three lines over a knotted strand that lies on the floor.
-        net(strands, [-0.0045, 0, 0.0045], [0, 0.012, reach], (s, t, i, k) => {
+      for (const c of steps(-width + 0.012, width - 0.012, 0.017)) {
+        const [lean, bend, reach] = [(random() - 0.5) * 0.022, (random() - 0.5) * 0.008, STRANDS * (0.76 + random() * 0.2)];
+        net(strands, [-1, 0, 1], TASSEL.map(([t]) => t * reach), (s, t, i, k) => {
+          const [share, wide, thick] = TASSEL[k];
           const out = (long ? hx : hz) - 0.002 + t;
-          const along = c + s * (k === 0 ? 0.6 : k === 1 ? 1 : 0.8) + (lean * t) / reach;
+          const along = c + s * wide + lean * share + bend * Math.sin(share * Math.PI);
           const p = long ? uneven(side * out, side * along) : uneven(-side * along, side * out);
-          p[1] = i === 1 ? [0.0075, 0.0068, 0.0034][k] : 0.0006;
+          p[1] = i === 1 ? thick : 0.0006;
           return p;
         });
       }

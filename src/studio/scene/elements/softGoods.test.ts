@@ -10,6 +10,14 @@ describe("drapery", () => {
     expect(slots.map(({ id }) => id)).toEqual(["e1/pocket"]);
   });
 
+  it("keeps its light on the ceiling, where something holds it", () => {
+    for (const params of [{}, { height: 2.2 }, { height: 2.2, rail: 1 }] as Array<Record<string, number>>) {
+      const [slot] = build("drapery", params).slots;
+      expect(2.75 - slot.start[1]).toBeLessThan(0.03);
+      expect(slot.start[1]).toBeLessThan(2.75);
+    }
+  });
+
   it("spends no more corners than it may", () => {
     // As in the starter bedroom, where it had 1846.
     expect(corners(build("drapery", { width: 0.85 }).meshes)).toBeLessThan(1846 * 1.6);

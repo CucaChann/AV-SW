@@ -66,7 +66,8 @@ const overBoth = (flat: number, fall: number, step: number, hem: readonly number
 /** Thickness of the duvet, and of the part of it that is folded back. */
 const LOFT = 0.056;
 const FOLD = 0.044;
-/** No fold stands out farther than this. */
+/** It is nowhere thinner, and no fold stands out farther, than this. */
+const LEAST = 0.036;
 const MOST = 0.094;
 /** Its hem, seen in section: where the seam is, the flat border sewn off with a row of stitches, and how soon it is full from there. */
 const SEAM = 0.02;
@@ -110,7 +111,8 @@ function duvetOn(cloth: Drape, seed: string, fall: number) {
       const open = smooth(down / (fall * 0.95));
       for (const { at, wide, out, slant } of folds) loft += open * out * Math.exp(-(((edge - at - slant * down) / wide) ** 2));
     }
-    // Where folds meet they don't add up without end.
+    // Where folds meet they don't add up without end, and there is filling everywhere.
+    if (loft < LEAST + 0.012) return LEAST + 0.012 * Math.exp((loft - LEAST - 0.012) / 0.012);
     return loft > MOST - 0.024 ? MOST - 0.024 * Math.exp((MOST - 0.024 - loft) / 0.024) : loft;
   };
   /** Height of the upper side at a place on the cloth. */
