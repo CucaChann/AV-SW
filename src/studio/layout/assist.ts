@@ -2,30 +2,37 @@
 import { aimAt } from "../light/aiming";
 import { dot } from "../light/lights";
 import { elementSize } from "../model/placement";
+import { roomOf } from "../model/roomOf";
 import type { Element, Room, StudioDocument, Vec3, WallId } from "../model/types";
 import { inches } from "../model/units";
+import { holdInside, ring, wallAhead } from "../model/within";
+import { along, distance, dot2, inward, minus, toward } from "../plan/geometry";
+import { rectanglesIn } from "../plan/parts";
+import type { Point } from "../plan/types";
 import { ceilingHeightAt, elementFrame, headingOf, wallFrame, wallLength, wallNormal } from "../scene/frames";
+import { ceilingOver, shellOf, spaceNear, type Space } from "../scene/shell";
 import { ART_AIMING_DEG, DOWNLIGHT_WALL_OFFSET_IN, WALL_WASH_SETBACK_IN, WALL_WASH_SPACING_RATIO } from "./rules";
 import { beamWidth } from "./spacing";
 
 export type Spot = { position: Vec3; tilt: number; heading: number };
 
 /** Moves a ceiling position out of the cove trough, where nothing can be mounted. */
-function clearOfTrough(room: Room, x: number, z: number): [number, number] {
-  const { ceiling } = room;
-  if (ceiling.type === "flat") return [x, z];
-  // Edge between the two ceiling planes, and how much room it needs on each side.
-  const edge = ceiling.type === "tray" ? ceiling.border : ceiling.gap;
+function clearOfTrough(room: Room, x: number, z: number): Point {
+  const { ceiling, inner } = spaceNear(room, x, z);
+  if (ceiling.type === "flat" || !inner) return [x, z];
+  // How much room the edge between the two ceiling planes needs on each side.
   const outside = ceiling.type === "tray" ? 0.12 : 0;
   const inside = (ceiling.type === "tray" ? ceiling.trough : 0) + 0.12;
-  const settle = (value: number, half: number) => {
-    const inset = half - Math.abs(value);
-    if (inset <= edge - outside || inset >= edge + inside) return value;
+  return inner.reduce<Point>((p, a, i) => {
+    const b = inner[(i + 1) % inner.length];
+    const right = toward(a, b);
+    const off = dot2(minus(p, a), inward(right));
+    const beside = dot2(minus(p, a), right);
+    if (off <= -outside || off >= inside || beside < -outside || beside > distance(a, b) + outside) return p;
     // The nearer side, except beside a floating panel, where the gap has no ceiling at all.
-    const keepOut = ceiling.type === "tray" && inset - (edge - outside) < edge + inside - inset;
-    return Math.sign(value || 1) * (half - (keepOut ? edge - outside : edge + inside));
-  };
-  return [settle(x, room.width / 2), settle(z, room.depth / 2)];
+    const keepOut = ceiling.type === "tray" && off + outside < inside - off;
+    return along(p, inward(right), (keepOut ? -outside : inside) - off);
+  }, [x, z]);
 }
 
 const onCeiling = (room: Room, x: number, z: number): Vec3 => {
@@ -53,11 +60,15 @@ export function wallWashRow(room: Room, wall: WallId, options: WallWashOptions =
   const length = Math.max(0.1, to - from);
   const count = Math.max(1, Math.ceil(length / widest - 1e-6));
   const spacing = length / count;
-  const toward = wallNormal(room, wall);
-  const heading = headingOf([-toward[0], 0, -toward[2]]);
+  const [nx, , nz] = wallNormal(room, wall);
+  const heading = headingOf([-nx, 0, -nz]);
   const spots = Array.from({ length: count }, (_, i): Spot => {
     const { origin, z } = wallFrame(room, wall, from + spacing * (i + 0.5));
-    return { position: onCeiling(room, origin[0] + z[0] * setback, origin[2] + z[2] * setback), tilt: 0, heading };
+    // Not into the wall across, where the room is narrow or turns a corner.
+    const start: Point = [origin[0] + z[0] * 0.01, origin[2] + z[2] * 0.01];
+    const across = wallAhead(room, start, [z[0], z[2]])?.distance ?? Infinity;
+    const off = Math.min(setback, Math.max(across / 2, across - 0.15));
+    return { position: onCeiling(room, origin[0] + z[0] * off, origin[2] + z[2] * off), tilt: 0, heading };
   });
   return { spots, setback, spacing };
 }
@@ -88,11 +99,12 @@ export function artLights(document: StudioDocument, element: Element, maxTilt = 
   // A light that can't tilt at all, such as a wall washer, stands where an aimed one would.
   const slope = Math.tan((Math.min(ART_AIMING_DEG.value, maxTilt || 90) * Math.PI) / 180);
   // In a narrow, tall room the other wall comes first.
-  const across = (Math.abs(out[0]) * room.width + Math.abs(out[2]) * room.depth) / 2 - dot(middle, out);
+  const across = wallAhead(room, [middle[0], middle[2]], [out[0], out[2]])?.distance ?? Infinity;
+  const { height: low } = roomOf(room, element);
   const inRoom = (value: number) => Math.max(0.15, Math.min(across - 0.15, value));
   // The ceiling can step (coves), so the distance and the height settle together.
-  let away = inRoom((room.height - middle[1]) * slope);
-  let height = room.height;
+  let away = inRoom((low - middle[1]) * slope);
+  let height = low;
   for (let i = 0; i < 4; i += 1) {
     const [, y] = onCeiling(room, middle[0] + out[0] * away, middle[2] + out[2] * away);
     height = y;
@@ -138,10 +150,13 @@ export type GridOptions = {
   criterion: number;
   columns?: number;
   rows?: number;
+  /** Which room of a floor; the only one when left out. */
+  space?: Space;
 };
 
 export type Grid = {
   spots: Spot[];
+  /** Of the room's largest part. */
   columns: number;
   rows: number;
   /** Distance between fixtures across and along the room, metres; 0 with a single one. */
@@ -150,10 +165,11 @@ export type Grid = {
   widest: number;
 };
 
-/** Even grid of downlights for the whole room. */
+/** Even grid of downlights for a whole room. One that isn't a rectangle gets a grid for each of its parts. */
 export function downlightGrid(document: StudioDocument, options: GridOptions): Grid {
   const { room, view } = document;
-  const mounting = Math.max(0.5, ceilingHeightAt(room, 0, 0) - view.workPlane);
+  const space = options.space ?? shellOf(room).spaces[0];
+  const mounting = Math.max(0.5, ceilingOver(space, ...space.middle) - view.workPlane);
   const widest = Math.max(0.6, options.criterion * mounting);
   const offset = inches(DOWNLIGHT_WALL_OFFSET_IN.value);
   const axis = (length: number, wanted: number | undefined) => {
@@ -165,8 +181,18 @@ export function downlightGrid(document: StudioDocument, options: GridOptions): G
     const spacing = Math.min(length / count, free / (count - 1), wanted ? Infinity : widest);
     return { count, spacing, at: Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * spacing) };
   };
-  const across = axis(room.width, options.columns);
-  const along = axis(room.depth, options.rows);
-  const spots = along.at.flatMap((z) => across.at.map((x): Spot => ({ position: onCeiling(room, x, z), tilt: 0, heading: 0 })));
-  return { spots, columns: across.count, rows: along.count, spacing: [across.spacing, along.spacing], widest };
+  const grids = rectanglesIn(space.outline, space.holes).map(({ middle, right, width, depth }) => {
+    const [across, down] = [axis(width, options.columns), axis(depth, options.rows)];
+    const spots = down.at.flatMap((z) =>
+      across.at.map((x): Spot => {
+        const at = along(along(middle, right, x), inward(right), z);
+        return { position: onCeiling(room, ...holdInside(room, at, ring(0.1), space.middle)), tilt: 0, heading: 0 };
+      }),
+    );
+    return { spots, columns: across.count, rows: down.count, spacing: [across.spacing, down.spacing] as [number, number] };
+  });
+  // Where two parts meet, their rows can come out side by side.
+  const spots = grids.flatMap((grid) => grid.spots).filter(({ position }, i, all) => !all.slice(0, i).some((other) => Math.hypot(position[0] - other.position[0], position[2] - other.position[2]) < 0.45));
+  const [{ columns, rows, spacing }] = grids;
+  return { spots, columns, rows, spacing, widest };
 }

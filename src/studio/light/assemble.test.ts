@@ -4,7 +4,7 @@ import { resolveProduct } from "../catalog/resolve";
 import { createCatalog, type LightFamily } from "../catalog/types";
 import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
 import { BANDS, bandShare, throughGlass, windowLight, type Sky } from "../daylight/sky";
-import type { Fixture, FixtureMount, LightingScene, LinearRun, Moment, StudioDocument, Vec3 } from "../model/types";
+import type { Fixture, FixtureMount, LightingScene, LinearRun, Moment, Room, StudioDocument, Vec3 } from "../model/types";
 import { TEMPLATES } from "../model/templates";
 import { luminanceOf } from "../photometry/color";
 import { buildScene } from "../scene/build";
@@ -102,7 +102,7 @@ describe("linear runs", () => {
   });
 
   it("throws an asymmetric lens at the wall from above and into the room from a cove", () => {
-    const room = { width: 6, depth: 5 };
+    const room: Room = { width: 6, depth: 5, height: 2.75, ceiling: { type: "flat" }, finishes: { floor: "", ceiling: "", north: "", east: "", south: "", west: "" }, baseboard: true };
     const down: Vec3 = [0, -1, 0];
     const up: Vec3 = [0, 1, 0];
     const ways: Array<{ start: Vec3; end: Vec3; normal: Vec3; toward: Vec3 }> = [

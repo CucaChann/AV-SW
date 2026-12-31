@@ -2,7 +2,7 @@
 import { openingOf, tiltLimit, type Catalog } from "../catalog/types";
 import { resolveProduct } from "../catalog/resolve";
 import { zoneForNew } from "../layout/zoning";
-import { aimAt, aimPoint } from "../light/aiming";
+import { aimAt, aimedAt } from "../light/aiming";
 import { addElement, addFixtures, addRun, moveElement, newId, updateFixture, updateRun } from "../model/operations";
 import {
   CHANNEL_LIFT,
@@ -821,7 +821,7 @@ export class StudioTools {
     const start = position.map((value, i) => value + axis[i] * 0.03) as Vec3;
     const hit = pickSurface(this.engine.pickables, start, axis);
     if (hit) return hit.distance + 0.03;
-    const end = aimPoint(position, axis, { width: room.width, depth: room.depth, top: roomTop(room) });
+    const { point: end } = aimedAt(room, position, axis);
     return Math.max(0.3, Math.hypot(end[0] - position[0], end[1] - position[1], end[2] - position[2]));
   }
 
