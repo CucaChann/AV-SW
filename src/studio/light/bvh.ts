@@ -370,12 +370,13 @@ export function isBlocked(
         const sy = oy - triangles[p + 1];
         const sz = oz - triangles[p + 2];
         const u = (sx * px + sy * py + sz * pz) * inv;
-        if (u < 0 || u > 1) continue;
+        // As generous at the edges as closestHit, so no ray slips between two triangles.
+        if (u < -1e-6 || u > 1.000001) continue;
         const qx = sy * e1z - sz * e1y;
         const qy = sz * e1x - sx * e1z;
         const qz = sx * e1y - sy * e1x;
         const v = (dx * qx + dy * qy + dz * qz) * inv;
-        if (v < 0 || u + v > 1) continue;
+        if (v < -1e-6 || u + v > 1.000001) continue;
         const t = (e2x * qx + e2y * qy + e2z * qz) * inv;
         if (t > 1e-5 && t < limit) return true;
       }

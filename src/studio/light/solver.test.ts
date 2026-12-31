@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { beamTable, lambertTable, omniTable } from "../photometry/distribution";
 import { buildBvh, closestHit, HIT, isBlocked } from "./bvh";
-import { directLight, type Light, type PointLight } from "./lights";
+import { directLight, type Light, type LineLight, type PointLight } from "./lights";
 import { LightField, LightSolver, RAY_BATCH } from "./solver";
 import { buildSurfaces } from "./surfaces";
 import { boxRoom, patch } from "./testScene";
@@ -69,6 +69,28 @@ describe("ray tracing", () => {
     }
     expect(hits).toBeGreaterThan(100);
   });
+
+  it("lets no shadow ray slip between two triangles", () => {
+    let seed = 11;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    // Rounding only shows on walls that don't line up with the axes.
+    const wall = patch([-1.7, 0.03, -0.4], [2.9, 0, 0.23], [0, 2.6, 0.17], 0.19);
+    const bvh = buildBvh(wall.positions, wall.indices);
+    let slipped = 0;
+    for (let ray = 0; ray < 4000; ray += 1) {
+      // A point on the diagonal that the two triangles of a cell share.
+      const cell = Math.floor(random() * (wall.indices.length / 6)) * 6;
+      const [a, b] = [wall.indices[cell] * 3, wall.indices[cell + 2] * 3];
+      const share = 0.02 + 0.96 * random();
+      const [x, y, z] = [0, 1, 2].map((k) => wall.positions[a + k] * (1 - share) + wall.positions[b + k] * share);
+      const [dx, dy, dz] = [random() - 0.5, random() - 0.5, 0.2 + random()];
+      if (!isBlocked(bvh, x - dx, y - dy, z - dz, x + dx * 2, y + dy * 2, z + dz * 2)) slipped += 1;
+    }
+    expect(slipped).toBe(0);
+  });
 });
 
 describe("direct light", () => {
@@ -115,6 +137,58 @@ describe("direct light", () => {
     const near: Light = { ...strip, start: [-1, h, 0], end: [1, h, 0] };
     const nearExact = (1000 / Math.PI) * (1 / (h * h + 1) + Math.atan(1 / h) / h);
     expect(Math.abs(luxAt(near, [0, 0, 0]) / nearExact - 1)).toBeLessThan(0.03);
+  });
+
+  it("agrees with a much finer strip next to a short run and in the edge of a shadow", () => {
+    const run: LineLight = {
+      id: "s", layer: 0, kind: "line", start: [-0.4, 2, 0], end: [0.4, 2, 0], axis: [0, -1, 0], table: lambertTable(), output: 1000,
+    };
+    // A shelf below the run shades part of the floor.
+    const shelf = patch([-0.2, 1.4, 0.3], [2, 0, 0], [0, 0, -0.6], 0.3);
+    const bvh = buildBvh(shelf.positions, shelf.indices);
+    const lux = (light: LineLight, x: number) => {
+      const out = new Float32Array(1);
+      directLight(bvh, { samples: new Float32Array([x, 0, 0.02]), normals: new Float32Array([0, 1, 0]) }, light, 0, 1, out);
+      return out[0] * light.output;
+    };
+    const count = 400;
+    const tiny = Array.from({ length: count }, (_, k): LineLight => {
+      const x = -0.4 + (0.8 * (k + 0.5)) / count;
+      return { ...run, start: [x - 0.001, 2, 0], end: [x + 0.001, 2, 0], output: run.output / count };
+    });
+    let shaded = 0;
+    for (let x = -2; x <= 2; x += 0.1) {
+      const exact = tiny.reduce((sum, light) => sum + lux(light, x), 0);
+      const open = lux({ ...run, start: [-0.4, 2, 0.001], end: [0.4, 2, 0.001] }, x);
+      if (exact > 0 && exact < 60) shaded += 1;
+      // One of the eight pieces at most is on the wrong side of the shadow's edge.
+      expect(Math.abs(open - exact)).toBeLessThan(exact * 0.02 + 6);
+    }
+    expect(shaded).toBeGreaterThan(5);
+    // Past the end of the run, with nothing in the way.
+    const free = (light: LineLight) => luxAt(light, [0.9, 1.2, 0], [0, 1, 0]);
+    expect(Math.abs(free(run) / tiny.reduce((sum, light) => sum + free(light), 0) - 1)).toBeLessThan(0.02);
+  });
+
+  it("averages sunlight over the surface around a point, but not through a wall", () => {
+    const sun: Light = { id: "sun", layer: 0, kind: "sun", axis: [0, -1, 0], output: 1 };
+    // A roof from x = 0 to a wall at x = 1. The sun shines on both sides of it.
+    const roof = patch([0, 2, 3], [1, 0, 0], [0, 0, -6], 1);
+    const wall = patch([1, 0, -3], [0, 0, 6], [0, 3, 0], 1);
+    const { bvh } = buildSurfaces([roof, wall]);
+    const at = (x: number, area?: Float32Array) => {
+      const out = new Float32Array(1);
+      directLight(bvh, { samples: new Float32Array([x, 0.001, 0]), normals: new Float32Array([0, 1, 0]), area }, sun, 0, 1, out);
+      return out[0];
+    };
+    const small = new Float32Array([0.01]);
+    expect(at(-0.5, small)).toBe(1);
+    expect(at(0.5, small)).toBe(0);
+    // On the shadow's edge, half of the square is lit; a single ray can only say yes or no.
+    expect(at(0, small)).toBe(0.5);
+    expect(at(-0.001)).toBe(1);
+    // In the corner the square reaches past the wall into the sun.
+    expect(at(0.97, small)).toBe(0);
   });
 
   it("casts shadows", () => {

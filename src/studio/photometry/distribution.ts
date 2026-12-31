@@ -175,6 +175,12 @@ export type MeasuredBeam = {
   sideTenth: number;
 };
 
+/**
+ * Planes for a run's table, from the narrowest beam across it. A narrow lens throws a blade of light:
+ * far along the run it is only a degree or two of turn wide, and coarse planes would make it too wide.
+ */
+const planesAcross = (beamDeg: number) => (beamDeg < 25 ? 360 : beamDeg < 45 ? 180 : 72);
+
 /** How intensity falls away from the peak, from the angles where it reaches 50% and 10%. */
 function falloff(halfDeg: number, tenthDeg: number): (degrees: number) => number {
   const half = Math.min(89, Math.max(1, halfDeg));
@@ -208,8 +214,8 @@ export function measuredTable(beam: MeasuredBeam, linear = false): DistributionT
     const across = Math.asin(Math.min(1, Math.abs(Math.sin(gamma) * Math.sin(turned)))) / RAD;
     return (lean < 0 ? back(-lean) : front(lean)) * side(across) * horizon;
   };
-  const planes = round ? 1 : 72;
-  const steps = round ? 720 : 360;
+  const planes = round ? 1 : linear ? planesAcross(Math.min(beam.half[0] + beam.half[1], beam.sideHalf * 2)) : 72;
+  const steps = round ? 720 : planes > 72 ? 180 : 360;
 
   // What the 50% and 10% angles leave unexplained is spill: faint light far
   // outside the beam. Without it a narrow beam's center comes out too bright.
@@ -268,7 +274,7 @@ export function linearOpticTable(acrossDeg: number, tiltDeg = 0): DistributionTa
       const along = Math.asin(Math.min(1, Math.abs(Math.sin(gamma) * Math.cos(c))));
       return Math.exp(-LN2 * (across / half) ** 2) * Math.cos(along);
     },
-    72,
+    planesAcross(acrossDeg),
     180,
   );
 }

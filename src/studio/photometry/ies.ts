@@ -192,7 +192,9 @@ export function parseIes(text: string): IesFile {
   );
 
   const shape = { verticalAngles, horizontalAngles, candela };
-  const planes = horizontalCount === 1 ? 1 : 72;
+  // At least as fine as the file, or a narrow blade of light would come out wider than it was measured.
+  const finest = Math.min(5, ...horizontalAngles.slice(1).map((angle, i) => angle - horizontalAngles[i]));
+  const planes = horizontalCount === 1 ? 1 : Math.min(360, Math.round(360 / finest));
   let lumens = 0;
   const gammaSteps = 720;
   for (let c = 0; c < planes; c += 1) {

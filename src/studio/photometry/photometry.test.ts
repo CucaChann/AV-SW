@@ -94,6 +94,23 @@ describe("beam shapes", () => {
     expect(Math.abs(angleAtFraction(table, 0.1)! - 50)).toBeLessThan(1);
   });
 
+  it("keeps a narrow lens narrow along the whole run", () => {
+    const lens = linearOpticTable(10);
+    const measured = measuredTable({ peakDeg: 0, peakCdPerLumen: 5.5, half: [5, 5], tenth: [9.2, 9.2], sideHalf: 30, sideTenth: 50 }, true);
+    for (const table of [lens, measured]) {
+      for (const along of [0, 30, 55]) {
+        /** Share of the light in the middle of the blade, `across` degrees to its side. */
+        const beside = (across: number) => {
+          const [a, x] = [(along * Math.PI) / 180, (across * Math.PI) / 180];
+          return sampleTable(table, Math.acos(Math.cos(x) * Math.cos(a)), Math.atan2(Math.sin(x) * Math.cos(a), Math.sin(a))) / sampleTable(table, a, 0);
+        };
+        expect(Math.abs(beside(5) - 0.5)).toBeLessThan(0.03);
+        // Twice as far out a sixteenth is left. Coarse planes smear this out along the run.
+        expect(Math.abs(beside(10) - 0.0625)).toBeLessThan(0.015);
+      }
+    }
+  });
+
   it("fits center-beam candela to the published lumens", () => {
     const table = beamTable({ beamDeg: 25, centerBeamCd: 3800, lumens: 900 });
     expect(table.cdPerLumen[0] * 900).toBeCloseTo(3800, -1);
@@ -285,6 +302,17 @@ describe("IES files", () => {
     const wash = parseIes(writeIes(wallWashTable(), { lumens: 650, name: "wall wash" }));
     expect(wash.asymmetric).toBe(true);
     expect(Math.abs(wash.lumens / 650 - 1)).toBeLessThan(0.03);
+  });
+
+  it("keeps the detail of a file with fine planes", () => {
+    const lens = linearOpticTable(10);
+    const { table, lumens } = parseIes(writeIes(lens, { lumens: 1000, name: "10 degree lens" }));
+    expect(Math.abs(lumens / 1000 - 1)).toBeLessThan(0.01);
+    let worst = 0;
+    for (let gamma = 0; gamma < 1.5; gamma += 0.05) {
+      for (let c = 0; c < 6.28; c += 0.11) worst = Math.max(worst, Math.abs(sampleTable(table, gamma, c) - sampleTable(lens, gamma, c)));
+    }
+    expect(worst / lens.peak).toBeLessThan(0.03);
   });
 
   it("explains what is wrong with files it can't use", () => {

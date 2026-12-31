@@ -57,6 +57,8 @@ export type Receivers = {
   samples: Float32Array;
   normals: Float32Array;
   twoSided?: Uint8Array;
+  /** Surface around each point, m2. */
+  area?: Float32Array;
 };
 
 export function cross(a: Vec3, b: Vec3): Vec3 {
@@ -141,8 +143,11 @@ function pointDirect(
   }
 }
 
-/** Shadow rays per run and receiver; enough for soft edges without stepping. */
-const LINE_SHADOW_RAYS = 5;
+/** Fewest pieces of a run: the shadow of something in front of it fades in at least this many steps. */
+const MIN_PIECES = 8;
+const MAX_PIECES = 96;
+/** Lux above which a run's light is checked for shadows in four stretches; fainter light gets one. */
+const CLOSE_LOOK_LUX = 8;
 
 function lineDirect(
   bvh: Bvh,
@@ -164,6 +169,8 @@ function lineDirect(
   const [sx, sy, sz] = cross(light.axis, along);
   const { table } = light;
   const symmetric = table.cPlanes === 1;
+  const closeLook = CLOSE_LOOK_LUX / Math.max(1e-6, light.output);
+  const value = new Float64Array(MAX_PIECES);
 
   for (let i = from; i < to; i += 1) {
     const o = i * 3;
@@ -178,62 +185,80 @@ function lineDirect(
     const nearest = Math.max(0.01, Math.hypot(px - x0 - vx * t, py - y0 - vy * t, pz - z0 - vz * t));
     if (table.peak < threshold * nearest * nearest) continue;
     // Pieces short enough, seen from here, to act as points.
-    const pieces = Math.min(96, Math.max(1, Math.ceil(length / (nearest * 0.45))));
-    const groups = Math.min(LINE_SHADOW_RAYS, pieces);
-    let total = 0;
-
-    for (let g = 0; g < groups; g += 1) {
-      const first = Math.floor((g * pieces) / groups);
-      const last = Math.floor(((g + 1) * pieces) / groups);
-      let sum = 0;
-      let bestValue = 0;
-      let best = first;
-      for (let k = first; k < last; k += 1) {
-        const at = (k + 0.5) / pieces;
-        const dx = px - (x0 + vx * at);
-        const dy = py - (y0 + vy * at);
-        const dz = pz - (z0 + vz * at);
-        const distanceSq = Math.max(MIN_DISTANCE_SQ, dx * dx + dy * dy + dz * dz);
-        const inverse = 1 / Math.sqrt(distanceSq);
-        let facing = -(dx * nx + dy * ny + dz * nz) * inverse;
-        if (facing <= 0) {
-          if (!twoSided || twoSided[i] === 0) continue;
-          facing *= -TRANSLUCENCY;
-        }
-        const cosGamma = (dx * ax + dy * ay + dz * az) * inverse;
-        if (cosGamma <= 0 && table.cutoff <= Math.PI / 2 + 0.01) continue;
-        const gamma = Math.acos(Math.min(1, Math.max(-1, cosGamma)));
-        const c = symmetric
-          ? 0
-          : Math.atan2(dx * sx + dy * sy + dz * sz, dx * along[0] + dy * along[1] + dz * along[2]);
-        const value = (sampleTable(table, gamma, c) * facing) / distanceSq;
-        sum += value;
-        if (value > bestValue) {
-          bestValue = value;
-          best = k;
-        }
+    const pieces = Math.min(MAX_PIECES, Math.max(MIN_PIECES, Math.ceil(length / (nearest * 0.45))));
+    let sum = 0;
+    for (let k = 0; k < pieces; k += 1) {
+      value[k] = 0;
+      const at = (k + 0.5) / pieces;
+      const dx = px - (x0 + vx * at);
+      const dy = py - (y0 + vy * at);
+      const dz = pz - (z0 + vz * at);
+      const distanceSq = Math.max(MIN_DISTANCE_SQ, dx * dx + dy * dy + dz * dz);
+      const inverse = 1 / Math.sqrt(distanceSq);
+      let facing = -(dx * nx + dy * ny + dz * nz) * inverse;
+      if (facing <= 0) {
+        if (!twoSided || twoSided[i] === 0) continue;
+        facing *= -TRANSLUCENCY;
       }
-      if (sum <= 0) continue;
-      const at = (best + 0.5) / pieces;
-      // Start the shadow ray just off the lens so the fixture's own channel can't block it.
-      if (
-        isBlocked(
-          bvh,
-          px,
-          py,
-          pz,
-          x0 + vx * at + ax * 0.003,
-          y0 + vy * at + ay * 0.003,
-          z0 + vz * at + az * 0.003,
-        )
-      ) {
-        continue;
-      }
-      total += sum;
+      const cosGamma = (dx * ax + dy * ay + dz * az) * inverse;
+      if (cosGamma <= 0 && table.cutoff <= Math.PI / 2 + 0.01) continue;
+      const gamma = Math.acos(Math.min(1, Math.max(-1, cosGamma)));
+      const c = symmetric
+        ? 0
+        : Math.atan2(dx * sx + dy * sy + dz * sz, dx * along[0] + dy * along[1] + dz * along[2]);
+      value[k] = (sampleTable(table, gamma, c) * facing) / distanceSq;
+      sum += value[k];
     }
-    const lux = total / pieces;
+    if (sum / pieces < threshold) continue;
+
+    const seen = (k: number) => {
+      const at = (k + 0.5) / pieces;
+      // Aim just in front of the lens, so the shelf or channel can't block it.
+      return !isBlocked(bvh, px, py, pz, x0 + vx * at + ax * 0.003, y0 + vy * at + ay * 0.003, z0 + vz * at + az * 0.003);
+    };
+    const lux = visibleSum(value, pieces, sum, sum / pieces < closeLook ? 1 : 4, seen) / pieces;
     if (lux >= threshold) out[i - from] = lux;
   }
+}
+
+/**
+ * Adds up the pieces of a run that can be seen. The run is split into stretches that give equal light, so
+ * shadow rays go where the light comes from. A stretch counts whole when both of its ends are open and not
+ * at all when both are blocked. In between, halving finds the edge of the shadow.
+ */
+function visibleSum(value: Float64Array, pieces: number, sum: number, stretches: number, seen: (piece: number) => boolean) {
+  let from = 0;
+  while (value[from] === 0) from += 1;
+  let end = pieces - 1;
+  while (value[end] === 0) end -= 1;
+
+  let open = seen(from);
+  let total = open ? value[from] : 0;
+  let passed = value[from];
+  let stretch = 0;
+  let goal = sum / stretches;
+  for (let k = from + 1; k <= end; k += 1) {
+    stretch += value[k];
+    passed += value[k];
+    if (k < end && passed < goal) continue;
+    const openHere = seen(k);
+    if (openHere !== open) {
+      let a = from;
+      let b = k;
+      while (b - a > 1) {
+        const middle = (a + b) >> 1;
+        if (seen(middle) === open) a = middle;
+        else b = middle;
+      }
+      if (open) for (let j = from + 1; j <= a; j += 1) total += value[j];
+      else for (let j = b; j <= k; j += 1) total += value[j];
+    } else if (open) total += stretch;
+    from = k;
+    open = openHere;
+    stretch = 0;
+    while (goal <= passed) goal += sum / stretches;
+  }
+  return total;
 }
 
 function areaDirect(
@@ -294,9 +319,14 @@ function areaDirect(
   }
 }
 
+/** Rays along each side of the square around a point that sunlight is averaged over. */
+const SUN_RAYS = 4;
+/** Side of that square, as a multiple of the distance between points. */
+const SUN_BLUR = 2.2;
+
 function sunDirect(
   bvh: Bvh,
-  { samples, normals, twoSided }: Receivers,
+  { samples, normals, twoSided, area }: Receivers,
   light: SunLight,
   from: number,
   to: number,
@@ -310,10 +340,27 @@ function sunDirect(
       if (!twoSided || twoSided[i] === 0) continue;
       facing *= -TRANSLUCENCY;
     }
-    const px = samples[o];
-    const py = samples[o + 1];
-    const pz = samples[o + 2];
-    if (isBlocked(bvh, px, py, pz, px - ax * 60, py - ay * 60, pz - az * 60)) continue;
-    out[i - from] = facing;
+    // Sun patches have sharp edges. With one ray for each point they would come out as saw teeth.
+    const side = area ? Math.sqrt(area[i]) * SUN_BLUR : 0;
+    const rays = side > 0 ? SUN_RAYS : 1;
+    const normal: Vec3 = [normals[o], normals[o + 1], normals[o + 2]];
+    const u = perpendicular(normal, [1, 0, 0]);
+    const v = cross(normal, u);
+    let open = 0;
+    let outside = 0;
+    for (let a = 0; a < rays; a += 1) {
+      for (let b = 0; b < rays; b += 1) {
+        const s = ((a + 0.5) / rays - 0.5) * side;
+        const t = ((b + 0.5) / rays - 0.5) * side;
+        const px = samples[o] + u[0] * s + v[0] * t;
+        const py = samples[o + 1] + u[1] * s + v[1] * t;
+        const pz = samples[o + 2] + u[2] * s + v[2] * t;
+        if (isBlocked(bvh, px, py, pz, px - ax * 60, py - ay * 60, pz - az * 60)) continue;
+        // Next to a corner the square reaches through the wall, where the sun always shines.
+        if (rays > 1 && isBlocked(bvh, samples[o], samples[o + 1], samples[o + 2], px, py, pz)) outside += 1;
+        else open += 1;
+      }
+    }
+    if (open > 0) out[i - from] = (facing * open) / (rays * rays - outside);
   }
 }
