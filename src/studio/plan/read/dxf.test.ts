@@ -99,6 +99,11 @@ describe("blocks", () => {
     expect(new Set(sheet.lines.map(({ layer }) => sheet.layers[layer]))).toEqual(new Set(["A-DOOR"]));
   });
 
+  it("come to an end when they are packed into each other again and again", () => {
+    const levels = Array.from({ length: 12 }, (_, i) => ({ name: `B${i}`, entities: i === 0 ? [] : Array.from({ length: 30 }, (): Written => ["INSERT", 8, "0", 2, `B${i - 1}`, 10, 1, 20, 1]) }));
+    expect(read({ blocks: levels, entities: [LINE, ["INSERT", 8, "0", 2, "B11", 10, 0, 20, 0]] }).lines).toHaveLength(1);
+  });
+
   it("show their attributes, but not the patterns or hidden ones", () => {
     const tag = { name: "TAG", entities: [["ATTDEF", 8, "0", 10, 0, 20, 0, 40, 1, 1, "?", 2, "NO"], ["CIRCLE", 8, "0", 10, 0, 20, 0, 40, 2]] as Written[] };
     const sheet = read({
@@ -243,6 +248,17 @@ describe("dimensions", () => {
     const sheet = read({ styles: [style], entities: [measured, [...measured, 1, "<> CLEAR"], [...measured, 1, " "]] });
     expect(sheet.lines.slice(0, 3).map(({ a, b }) => [a, b])).toEqual([[close([0, -40]), close([150, -40])], [close([0, 0]), close([0, -40])], [close([150, 0]), close([150, -40])]]);
     expect(sheet.texts.map(({ text, height }) => [text, height])).toEqual([["12'-6\"", near(6)], ["12'-6\" CLEAR", near(6)]]);
+  });
+});
+
+describe("the units of a DXF file", () => {
+  it("come from the file, as far as it says something", () => {
+    const unit = (header: DxfParts["header"]) => read({ header, entities: [LINE] }).unit;
+    expect(unit({ $INSUNITS: [70, 4] })).toEqual({ meters: 0.001, because: "Units in the file: millimeters" });
+    expect(unit({ $INSUNITS: [70, 6], $LUNITS: [70, 4] })).toEqual({ meters: 1, because: "Units in the file: meters" });
+    expect(unit({ $INSUNITS: [70, 0], $LUNITS: [70, 4] })).toEqual({ meters: 0.0254, because: "The file writes lengths in feet and inches" });
+    expect(unit({ $INSUNITS: [70, 0], $LUNITS: [70, 2] })).toBeNull();
+    expect(unit({})).toBeNull();
   });
 });
 

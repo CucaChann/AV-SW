@@ -21,6 +21,8 @@ type Place = {
 /** How deep blocks hold blocks, and how often one insert repeats its block. */
 const DEEPEST = 24;
 const REPEATS = 20_000;
+/** Blocks that are drawn in all; blocks full of blocks full of blocks would never end. */
+const MOST_BLOCKS = 250_000;
 const SOLID = 0.15;
 const PATTERN = 0.6;
 
@@ -52,6 +54,7 @@ export function drawDxf(file: DxfFile): { ink: Collector; objects: number; linke
   const ink = new Collector();
   let objects = 0;
   let linked = 0;
+  let inserted = 0;
 
   const layerOf = (entity: Entity, place: Place) => {
     const name = entity.name(8) || "0";
@@ -240,7 +243,8 @@ export function drawDxf(file: DxfFile): { ink: Collector; objects: number; linke
   draw.TRACE = draw.SOLID;
 
   function inBlock(block: Block, m: Matrix, place: Place) {
-    if (place.inside.length >= DEEPEST || place.inside.includes(block)) return;
+    inserted += 1;
+    if (place.inside.length >= DEEPEST || place.inside.includes(block) || inserted > MOST_BLOCKS) return;
     const within = { ...place, m, inside: [...place.inside, block] };
     for (const entity of block.entities) paint(entity, within);
   }

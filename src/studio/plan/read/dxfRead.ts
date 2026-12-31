@@ -27,6 +27,14 @@ const UNITS: Record<number, [meters: number, name: string]> = {
   23: [3600 / 3937, "US survey yards"],
 };
 
+/** What the file says about its size. Lengths in feet and inches are only written for drawings in inches. */
+function unitOf(header: Map<string, string>): Sheet["unit"] {
+  const number = (name: string) => Number.parseInt(header.get(name) ?? "", 10);
+  const unit = UNITS[number("$INSUNITS")];
+  if (unit) return { meters: unit[0], because: `Units in the file: ${unit[1]}` };
+  return [3, 4].includes(number("$LUNITS")) ? { meters: 0.0254, because: "The file writes lengths in feet and inches" } : null;
+}
+
 /** White space around the drawing, so that its outer lines aren't cut in half. */
 const MARGIN = 0.015;
 
@@ -58,7 +66,6 @@ export function readDxf(bytes: Uint8Array, name: string): Sheet {
   ink.arcs.push(...arcs);
   const bounds = keepMain(ink)!;
   const margin = Math.max(bounds.right - bounds.left, bounds.bottom - bounds.top) * MARGIN;
-  const unit = UNITS[Number.parseInt(file.header.get("$INSUNITS") ?? "", 10)];
   return {
     name,
     source: "dxf",
@@ -68,7 +75,7 @@ export function readDxf(bytes: Uint8Array, name: string): Sheet {
     fills: ink.fills,
     texts: ink.texts,
     layers: ink.layers.length > 0 ? ink.layers : [""],
-    unit: unit ? { meters: unit[0], because: `Units in the file: ${unit[1]}` } : null,
+    unit: unitOf(file.header),
     paper: null,
     picture: null,
   };
