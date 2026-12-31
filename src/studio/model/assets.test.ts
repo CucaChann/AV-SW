@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
+import { ELEMENTS } from "../scene/elements";
 import { TEXTURE_DATA } from "../scene/finishes";
 import { FURNITURE } from "../scene/furniture";
 import { TEMPLATES } from "./templates";
@@ -16,6 +17,15 @@ describe("files the starter rooms need", () => {
     const wanted = template.build(catalog).elements.flatMap((item) => (item.modelId ? [item.modelId] : []));
     const missing = [...new Set(wanted)].filter((id) => !existsSync(`${root}/models/${id}.glb`));
     expect(missing).toEqual([]);
+  });
+
+  it("has a picture for every starter room and everything to furnish it with", () => {
+    const wanted = [
+      ...TEMPLATES.map(({ id }) => `rooms/${id}.webp`),
+      ...ELEMENTS.map(({ kind }) => `thumbs/${kind}.webp`),
+      ...FURNITURE.map(({ id }) => `thumbs/${id}.webp`),
+    ];
+    expect(wanted.filter((file) => !existsSync(`${root}/${file}`))).toEqual([]);
   });
 
   it("every texture a finish uses is there, with the size and color it was measured at", () => {
