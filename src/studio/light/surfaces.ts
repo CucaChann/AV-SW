@@ -48,8 +48,8 @@ export type Surfaces = {
   blendWeight: Float32Array;
 
   bvh: Bvh;
-  /** Cell hit by each occluding triangle (original order), or NO_CELL. */
-  triangleCell: Uint16Array;
+  /** Cells at the three corners of each occluding triangle (original order), or NO_CELL. */
+  cornerCell: Uint16Array;
 };
 
 export const NO_CELL = 65535;
@@ -293,7 +293,7 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
 
   const positions = new Float32Array(triangleCount * 9);
   const indices = new Uint32Array(triangleCount * 3);
-  const triangleCell = new Uint16Array(triangleCount);
+  const cornerCell = new Uint16Array(triangleCount * 3);
   let t = 0;
   meshes.forEach((mesh, meshIndex) => {
     if (!mesh.occludes) return;
@@ -305,8 +305,8 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
         positions[t * 9 + k * 3 + 1] = mesh.positions[v + 1];
         positions[t * 9 + k * 3 + 2] = mesh.positions[v + 2];
         indices[t * 3 + k] = t * 3 + k;
+        cornerCell[t * 3 + k] = offset < 0 ? NO_CELL : sampleCell[offset + mesh.indices[i + k]];
       }
-      triangleCell[t] = offset < 0 ? NO_CELL : sampleCell[offset + mesh.indices[i]];
       t += 1;
     }
   });
@@ -327,7 +327,7 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
     blendCell,
     blendWeight,
     bvh: buildBvh(positions, indices),
-    triangleCell,
+    cornerCell,
   };
 }
 

@@ -149,7 +149,8 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
     put(LIMIT + 1, lensArea);
     const table: DistributionTable = light.kind === "sun" ? EVEN : light.table;
     tables.push(table);
-    put(CUTOFF, Math.cos(table.cutoff));
+    // A little to spare: straight behind a lamp that shines all around, rounding would leave a dark point.
+    put(CUTOFF, Math.cos(table.cutoff) - 1e-6);
     if (output > 0) groups[light.kind === "sun" ? 2 : light.kind === "area" ? 1 : 0].push(i);
     if (light.kind === "point") {
       put(0, ...light.position, ...light.axis, ...light.front, ...cross(light.axis, light.front));
@@ -287,7 +288,7 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
       table.cPlanes === 1
         ? 0
         : Math.atan2(dx * data[o + SIDE] + dy * data[o + SIDE + 1] + dz * data[o + SIDE + 2], dx * data[o + FRONT] + dy * data[o + FRONT + 1] + dz * data[o + FRONT + 2]);
-    const lux = (sampleTable(table, Math.acos(Math.min(1, cosGamma)), c) * scale * facing) / d2;
+    const lux = (sampleTable(table, Math.acos(Math.max(-1, Math.min(1, cosGamma))), c) * scale * facing) / d2;
     if (lux * data[o + LUMENS] < FAINT) return;
 
     let gloss = 0;

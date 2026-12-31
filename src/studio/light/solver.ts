@@ -10,7 +10,7 @@
  * and color changes are a weighted sum, done by `LightField.compose`.
  */
 import type { Rgb } from "../photometry/color";
-import { closestHit, HIT } from "./bvh";
+import { closestHit, HIT, isBlocked } from "./bvh";
 import { directLight, type Light, type Receivers, type Vec3 } from "./lights";
 import { NO_CELL, type Surfaces } from "./surfaces";
 
@@ -37,10 +37,15 @@ function jitter(index: number, salt: number) {
 }
 
 const GOLDEN = 0.6180339887498949;
+/** Another number whose multiples spread evenly, apart from those of the golden ratio. */
+const PLASTIC = 0.7548776662466927;
 
 /**
  * Traces cosine-weighted rays from points and records the cell each one hits.
  * `out` holds (to - from) rows of (rayTo - rayFrom) cell ids.
+ *
+ * Light is known at the corners of triangles, so a hit goes to one of the three, the near ones more often.
+ * Always taking the same corner would move all light half a triangle to one side.
  */
 export function traceRays(
   surfaces: Surfaces,
@@ -52,7 +57,7 @@ export function traceRays(
   rayTo: number,
   out: Uint16Array,
 ) {
-  const { bvh, triangleCell } = surfaces;
+  const { bvh, cornerCell } = surfaces;
   const rays = rayTo - rayFrom;
   for (let p = from; p < to; p += 1) {
     const nx = normals[p * 3];
@@ -70,6 +75,7 @@ export function traceRays(
     const bz = -ny;
     const shiftU = jitter(p, 1);
     const shiftV = jitter(p, 2);
+    const shiftCorner = jitter(p, 3);
     const ox = points[p * 3];
     const oy = points[p * 3 + 1];
     const oz = points[p * 3 + 2];
@@ -92,7 +98,14 @@ export function traceRays(
         lx * ty + ly * by + lz * ny,
         lx * tz + ly * bz + lz * nz,
       );
-      out[(p - from) * rays + (r - rayFrom)] = hit ? triangleCell[HIT.triangle] : NO_CELL;
+      if (!hit) {
+        out[(p - from) * rays + (r - rayFrom)] = NO_CELL;
+        continue;
+      }
+      let pick = r * PLASTIC + shiftCorner;
+      pick -= Math.floor(pick);
+      const corner = pick < HIT.u ? 1 : pick < HIT.u + HIT.v ? 2 : 0;
+      out[(p - from) * rays + (r - rayFrom)] = cornerCell[HIT.triangle * 3 + corner];
     }
   }
 }
@@ -104,7 +117,7 @@ const TURNS = 12;
 const MAY_ESCAPE = 9;
 
 /** Whether light that starts at a point ends up on the back of a surface. In the room it only ever meets fronts. */
-function endsBehind({ bvh, triangleCell, cellNormal }: Surfaces, thin: Uint8Array, points: Float32Array, normals: Float32Array, i: number, path: number) {
+function endsBehind({ bvh, cornerCell, cellNormal }: Surfaces, thin: Uint8Array, points: Float32Array, normals: Float32Array, i: number, path: number) {
   let [x, y, z] = [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]];
   let [nx, ny, nz] = [normals[i * 3], normals[i * 3 + 1], normals[i * 3 + 2]];
   for (let turn = 0; turn <= TURNS; turn += 1) {
@@ -120,7 +133,7 @@ function endsBehind({ bvh, triangleCell, cellNormal }: Surfaces, thin: Uint8Arra
     dy /= length;
     dz /= length;
     if (!closestHit(bvh, x, y, z, dx, dy, dz)) return false;
-    const cell = triangleCell[HIT.triangle];
+    const cell = cornerCell[HIT.triangle * 3];
     if (cell === NO_CELL) return false;
     const o = cell * 3;
     const behind = dx * cellNormal[o] + dy * cellNormal[o + 1] + dz * cellNormal[o + 2] > 0;
@@ -152,6 +165,116 @@ function findEnclosed(surfaces: Surfaces, points: Float32Array, normals: Float32
     return escaped <= MAY_ESCAPE ? 1 : 0;
   });
 }
+
+/** Light that falls on less than this share of a room is looked for on purpose. */
+const FOCUSED = 0.05;
+/** Rays sent there from each point, and how many look around at random to compare with. */
+const AIMED = 32;
+const AROUND = 256;
+
+type Bright = {
+  /** Chance that an aimed ray goes to a cell, 0 for most of them. */
+  chance: Float32Array;
+  /** The cells that have one, with the chance of it or one before it. */
+  cells: Uint16Array;
+  upTo: Float32Array;
+  cellDirect: Float32Array;
+};
+type Focus = Bright & {
+  /** Lux per cell from the aimed rays, RGB. */
+  arriving: Float32Array;
+};
+
+/**
+ * Finds the few places that give back most of a layer's light: the floor under a toe kick, a patch of sun.
+ * Rays in random directions seldom hit them, so what they light would look blotchy. Null when the light is spread out.
+ */
+function findBright({ cellCount, cellArea, cellReflectance }: Surfaces, cellDirect: Float32Array): Bright | null {
+  const back = cellDirect.map((lux, c) => lux * (0.2126 * cellReflectance[c * 3] + 0.7152 * cellReflectance[c * 3 + 1] + 0.0722 * cellReflectance[c * 3 + 2]));
+  let room = 0;
+  let sum = 0;
+  let squares = 0;
+  for (let c = 0; c < cellCount; c += 1) {
+    room += cellArea[c];
+    sum += back[c] * cellArea[c];
+    squares += back[c] ** 2 * cellArea[c];
+  }
+  if (sum <= 0 || sum ** 2 / (squares * room) > FOCUSED) return null;
+  const least = (4 * sum) / room;
+  const chance = back.map((lux, c) => (lux > least ? lux * cellArea[c] : 0));
+  const total = chance.reduce((all, value) => all + value, 0);
+  const cells: number[] = [];
+  const upTo: number[] = [];
+  let before = 0;
+  for (let c = 0; c < cellCount; c += 1) {
+    if (chance[c] === 0) continue;
+    chance[c] /= total;
+    before += chance[c];
+    cells.push(c);
+    upTo.push(before);
+  }
+  return { chance, cells: Uint16Array.from(cells), upTo: Float32Array.from(upTo), cellDirect };
+}
+
+/** Share of what a point sees that is taken up by a cell, with nothing in between; 0 from behind. */
+function formFactor({ cellPosition, cellNormal, cellArea }: Surfaces, points: Float32Array, normals: Float32Array, i: number, c: number) {
+  const p = i * 3;
+  const o = c * 3;
+  const dx = cellPosition[o] - points[p];
+  const dy = cellPosition[o + 1] - points[p + 1];
+  const dz = cellPosition[o + 2] - points[p + 2];
+  const facing = dx * normals[p] + dy * normals[p + 1] + dz * normals[p + 2];
+  const turned = -(dx * cellNormal[o] + dy * cellNormal[o + 1] + dz * cellNormal[o + 2]);
+  if (facing <= 0 || turned <= 0) return 0;
+  const d2 = dx * dx + dy * dy + dz * dz;
+  return (facing * turned * cellArea[c]) / (d2 * (Math.PI * d2 + cellArea[c]));
+}
+
+/**
+ * Light can come from a bright cell by a random ray and by an aimed one. This is the part that counts
+ * when it was a random one; `aim` adds the rest. Each has the larger part where it is the more reliable
+ * (the balance heuristic, Veach 1997).
+ */
+function foundByChance(surfaces: Surfaces, { chance }: Bright, points: Float32Array, normals: Float32Array, i: number, c: number) {
+  const seen = AROUND * formFactor(surfaces, points, normals, i, c);
+  return seen === 0 ? 1 : seen / (seen + AIMED * chance[c]);
+}
+
+/** Adds the light that points get straight back from the bright cells, in lux (RGB). */
+function aim(surfaces: Surfaces, { chance, cells, upTo, cellDirect }: Bright, points: Float32Array, normals: Float32Array, from: number, to: number, out: Float32Array) {
+  const { bvh, cellPosition, cellReflectance } = surfaces;
+  for (let i = from; i < to; i += 1) {
+    for (let k = 0; k < AIMED; k += 1) {
+      const u = (k + jitter(i, k + 11)) / AIMED;
+      let low = 0;
+      let high = cells.length - 1;
+      while (low < high) {
+        const middle = (low + high) >> 1;
+        if (upTo[middle] < u) low = middle + 1;
+        else high = middle;
+      }
+      const c = cells[low];
+      const share = formFactor(surfaces, points, normals, i, c);
+      if (share === 0) continue;
+      const o = c * 3;
+      if (isBlocked(bvh, points[i * 3], points[i * 3 + 1], points[i * 3 + 2], cellPosition[o], cellPosition[o + 1], cellPosition[o + 2])) continue;
+      const lux = (cellDirect[c] * share) / (AROUND * share + AIMED * chance[c]);
+      out[i * 3] += cellReflectance[o] * lux;
+      out[i * 3 + 1] += cellReflectance[o + 1] * lux;
+      out[i * 3 + 2] += cellReflectance[o + 2] * lux;
+    }
+  }
+}
+
+/** Bounced light is averaged over this share of how far a place sees, and never further than this many meters. */
+const REACH = 0.3;
+const LONGEST_REACH = 0.9;
+/** Cells that face another way count less: not at all from 25 degrees. */
+const TURN = 3.27;
+/** Side of the boxes that cells are sorted into, in meters. */
+const BOX = 0.3;
+/** Batches of rays that tell how far a cell sees. */
+const LOOKS = 3;
 
 export type LayerSolution = {
   /** Lux per sample with every light in the layer at full output. */
@@ -207,7 +330,8 @@ export class LightSolver {
   private hits: Uint16Array[] = [];
   private contributions = new Map<string, Contribution>();
   private layers = new Map<number, LayerSolution>();
-  private smoothing: { start: Uint32Array; cell: Uint16Array; weight: Float32Array } | null = null;
+  private focus = new Map<number, Focus>();
+  private smoothing: { looks: number; start: Uint32Array; cell: Uint16Array; weight: Float32Array } | null = null;
 
   constructor(surfaces: Surfaces) {
     this.surfaces = surfaces;
@@ -281,6 +405,7 @@ export class LightSolver {
 
   dropLayer(layer: number) {
     this.layers.delete(layer);
+    this.focus.delete(layer);
   }
 
   /**
@@ -319,25 +444,56 @@ export class LightSolver {
     for (let c = 0; c < surfaces.cellCount; c += 1) cellDirect[c] /= surfaces.cellArea[c];
 
     const previous = this.layers.get(layer)?.bounced;
-    const bounced = this.bounce(cellDirect, previous, options.maxRays ?? Infinity, options.maxBounces ?? 12);
+    // While something is being dragged there is no time for this.
+    const focus = this.focusOf(layer, cellDirect, options.maxRays !== undefined);
+    const bounced = this.bounce(cellDirect, focus, previous, options.maxRays ?? Infinity, options.maxBounces ?? 12);
     this.layers.set(layer, { direct, toward, bounced });
     return { direct, toward, bounced: this.smooth(bounced) };
   }
 
-  private bounce(cellDirect: Float32Array, start: Float32Array | undefined, maxRays: number, maxBounces: number) {
-    const { cellCount, cellReflectance } = this.surfaces;
-    const bounced = start && start.length === cellCount * 3 ? start.slice() : new Float32Array(cellCount * 3);
+  /** The bright places of a layer with what every cell gets from them, when its light falls on a small part of the room. */
+  private focusOf(layer: number, cellDirect: Float32Array, hurried: boolean) {
+    const known = this.focus.get(layer);
+    if (known && known.cellDirect.every((lux, c) => lux === cellDirect[c])) return known;
+    this.focus.delete(layer);
+    if (hurried) return null;
+    const bright = findBright(this.surfaces, cellDirect);
+    if (!bright) return null;
+    const { cellCount, cellPosition, cellNormal } = this.surfaces;
+    const focus = { ...bright, cellDirect, arriving: new Float32Array(cellCount * 3) };
+    aim(this.surfaces, bright, cellPosition, cellNormal, 0, cellCount, focus.arriving);
+    this.focus.set(layer, focus);
+    return focus;
+  }
+
+  private bounce(cellDirect: Float32Array, focus: Focus | null, start: Float32Array | undefined, maxRays: number, maxBounces: number) {
+    const { surfaces } = this;
+    const { cellCount, cellReflectance, cellPosition, cellNormal } = surfaces;
     const batches = this.hits.slice(0, Math.max(1, Math.ceil(maxRays / RAY_BATCH)));
-    if (batches.length === 0) return bounced;
+    if (batches.length === 0) return start?.slice() ?? new Float32Array(cellCount * 3);
     const scale = 1 / (batches.length * RAY_BATCH);
 
-    // Light leaving each cell. Updated in place, so every pass already uses this pass's results.
-    const leaving = new Float32Array(cellCount * 3);
+    // Straight light, back from the first surface it falls on.
+    const first = focus?.arriving.slice() ?? new Float32Array(cellCount * 3);
     for (let c = 0; c < cellCount; c += 1) {
-      for (let k = 0; k < 3; k += 1) {
-        leaving[c * 3 + k] = cellReflectance[c * 3 + k] * (cellDirect[c] + bounced[c * 3 + k]);
+      const o = c * 3;
+      for (const batch of batches) {
+        const end = (c + 1) * RAY_BATCH;
+        for (let k = c * RAY_BATCH; k < end; k += 1) {
+          const h = batch[k];
+          if (h === NO_CELL || cellDirect[h] === 0) continue;
+          let lux = cellDirect[h] * scale;
+          if (focus && focus.chance[h] > 0) lux *= foundByChance(surfaces, focus, cellPosition, cellNormal, c, h);
+          first[o] += cellReflectance[h * 3] * lux;
+          first[o + 1] += cellReflectance[h * 3 + 1] * lux;
+          first[o + 2] += cellReflectance[h * 3 + 2] * lux;
+        }
       }
     }
+
+    // Then from everything that lights. Updated in place, so every pass already uses this pass's results.
+    const bounced = start && start.length === cellCount * 3 ? start.slice() : first.slice();
+    const leaving = bounced.map((lux, i) => lux * cellReflectance[i]);
     for (let pass = 0; pass < maxBounces; pass += 1) {
       let change = 0;
       let level = 0;
@@ -356,27 +512,30 @@ export class LightSolver {
             b += leaving[h + 2];
           }
         }
-        r *= scale;
-        g *= scale;
-        b *= scale;
         const o = c * 3;
+        r = first[o] + r * scale;
+        g = first[o + 1] + g * scale;
+        b = first[o + 2] + b * scale;
         change += Math.abs(g - bounced[o + 1]);
         level += g;
         bounced[o] = r;
         bounced[o + 1] = g;
         bounced[o + 2] = b;
-        leaving[o] = cellReflectance[o] * (cellDirect[c] + r);
-        leaving[o + 1] = cellReflectance[o + 1] * (cellDirect[c] + g);
-        leaving[o + 2] = cellReflectance[o + 2] * (cellDirect[c] + b);
+        leaving[o] = cellReflectance[o] * r;
+        leaving[o + 1] = cellReflectance[o + 1] * g;
+        leaving[o + 2] = cellReflectance[o + 2] * b;
       }
       if (change <= level * 0.003) break;
     }
     return bounced;
   }
 
-  /** Averages each cell with its close neighbours to remove sampling grain. */
+  /** Averages each cell with others around it to remove sampling grain. */
   private smooth(bounced: Float32Array) {
-    const { start, cell, weight } = (this.smoothing ??= this.buildSmoothing());
+    // The first few rays give a rough idea of how far each cell sees. It is made better once.
+    const looks = Math.min(LOOKS, this.hits.length);
+    if (this.smoothing?.looks !== looks) this.smoothing = { looks, ...this.buildSmoothing() };
+    const { start, cell, weight } = this.smoothing;
     const { cellCount } = this.surfaces;
     const out = new Float32Array(cellCount * 3);
     for (let c = 0; c < cellCount; c += 1) {
@@ -397,37 +556,98 @@ export class LightSolver {
     return out;
   }
 
-  /** Neighbour lists come from cells that share samples in the blend table. Samples count by area: a rounded edge has many tiny ones. */
+  /** How far each cell sees: the harmonic mean, which one near surface pulls down a lot. */
+  private views() {
+    const { cellCount, cellPosition } = this.surfaces;
+    const batches = this.hits.slice(0, LOOKS);
+    return Float32Array.from({ length: cellCount }, (_, c) => {
+      let sum = 0;
+      for (const batch of batches) {
+        for (let k = c * RAY_BATCH; k < (c + 1) * RAY_BATCH; k += 1) {
+          const h = batch[k];
+          if (h === NO_CELL) continue;
+          const dx = cellPosition[h * 3] - cellPosition[c * 3];
+          const dy = cellPosition[h * 3 + 1] - cellPosition[c * 3 + 1];
+          const dz = cellPosition[h * 3 + 2] - cellPosition[c * 3 + 2];
+          sum += 1 / Math.max(0.02, Math.sqrt(dx * dx + dy * dy + dz * dz));
+        }
+      }
+      return sum > 0 ? (batches.length * RAY_BATCH) / sum : Infinity;
+    });
+  }
+
+  /**
+   * What each cell is averaged with. Bounced light changes slowly on an open ceiling and quickly in a corner or
+   * a shelf, so the reach follows how far a cell sees, the rule irradiance caching goes by. Both cells have to
+   * see that far: the floor under a rug lies right beside the floor around it, but in the dark.
+   */
   private buildSmoothing() {
-    const { sampleCount, sampleCell, blendCell, blendWeight, cellCount, area } = this.surfaces;
-    const lists: Array<Map<number, number>> = Array.from({ length: cellCount }, () => new Map());
-    for (let i = 0; i < sampleCount; i += 1) {
-      const own = lists[sampleCell[i]];
-      for (let k = 0; k < 4; k += 1) {
-        const w = blendWeight[i * 4 + k] * (area[i] + 1e-9);
-        if (w > 0) own.set(blendCell[i * 4 + k], (own.get(blendCell[i * 4 + k]) ?? 0) + w);
-      }
-    }
-    const start = new Uint32Array(cellCount + 1);
-    for (let c = 0; c < cellCount; c += 1) start[c + 1] = start[c] + Math.max(1, lists[c].size);
-    const cell = new Uint16Array(start[cellCount]);
-    const weight = new Float32Array(start[cellCount]);
+    const { cellCount, cellPosition: at, cellNormal: facing, cellArea } = this.surfaces;
+    const reach = this.views().map((view) => Math.min(LONGEST_REACH, view * REACH));
+
+    // Cells sorted into boxes, to find those nearby.
+    const keys = new Int32Array(cellCount * 3).map((_, i) => Math.floor(at[i] / BOX));
+    const slots = 1 << 15;
+    const slotOf = (x: number, y: number, z: number) => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) & (slots - 1);
+    const head = new Int32Array(slots).fill(-1);
+    const next = new Int32Array(cellCount);
     for (let c = 0; c < cellCount; c += 1) {
-      let k = start[c];
-      if (lists[c].size === 0) {
-        cell[k] = c;
-        weight[k] = 1;
-        continue;
-      }
-      let total = 0;
-      for (const w of lists[c].values()) total += w;
-      for (const [n, w] of lists[c]) {
-        cell[k] = n;
-        weight[k] = w / total;
-        k += 1;
-      }
+      const slot = slotOf(keys[c * 3], keys[c * 3 + 1], keys[c * 3 + 2]);
+      next[c] = head[slot];
+      head[slot] = c;
     }
-    return { start, cell, weight };
+
+    const start = new Uint32Array(cellCount + 1);
+    let cell = new Uint16Array(cellCount * 24);
+    let weight = new Float32Array(cellCount * 24);
+    let used = 0;
+    for (let c = 0; c < cellCount; c += 1) {
+      const o = c * 3;
+      const own = reach[c];
+      if (used + cellCount > cell.length) {
+        const [ids, shares] = [new Uint16Array(cell.length * 2 + cellCount), new Float32Array(cell.length * 2 + cellCount)];
+        ids.set(cell);
+        shares.set(weight);
+        [cell, weight] = [ids, shares];
+      }
+      const first = used;
+      let total = 0;
+      const [x0, y0, z0] = [0, 1, 2].map((axis) => Math.floor((at[o + axis] - own) / BOX));
+      const [x1, y1, z1] = [0, 1, 2].map((axis) => Math.floor((at[o + axis] + own) / BOX));
+      for (let x = x0; x <= x1; x += 1) {
+        for (let y = y0; y <= y1; y += 1) {
+          for (let z = z0; z <= z1; z += 1) {
+            for (let n = head[slotOf(x, y, z)]; n >= 0; n = next[n]) {
+              const q = n * 3;
+              if (n === c || keys[q] !== x || keys[q + 1] !== y || keys[q + 2] !== z) continue;
+              const far = Math.min(own, reach[n]);
+              const dx = at[q] - at[o];
+              const dy = at[q + 1] - at[o + 1];
+              const dz = at[q + 2] - at[o + 2];
+              const d2 = dx * dx + dy * dy + dz * dz;
+              if (d2 >= far * far) continue;
+              const alike = facing[o] * facing[q] + facing[o + 1] * facing[q + 1] + facing[o + 2] * facing[q + 2];
+              // One above the other, like two shelves, isn't one surface.
+              const step = (dx * (facing[o] + facing[q]) + dy * (facing[o + 1] + facing[q + 1]) + dz * (facing[o + 2] + facing[q + 2])) / 2;
+              if (Math.abs(step) > 0.02 + far * 0.05) continue;
+              const near = 1 - Math.sqrt(d2) / far - TURN * Math.sqrt(Math.max(0, 1 - alike));
+              if (near <= 0) continue;
+              cell[used] = n;
+              weight[used] = near * near * cellArea[n];
+              total += weight[used];
+              used += 1;
+            }
+          }
+        }
+      }
+      cell[used] = c;
+      weight[used] = Math.max(cellArea[c], 1e-9);
+      total += weight[used];
+      used += 1;
+      for (let k = first; k < used; k += 1) weight[k] /= total;
+      start[c + 1] = used;
+    }
+    return { start, cell: cell.slice(0, used), weight: weight.slice(0, used) };
   }
 
   /**
@@ -465,12 +685,17 @@ export class LightSolver {
       for (let i = 0; i < surfaces.sampleCount; i += 1) {
         cellDirect[surfaces.sampleCell[i]] += solution.direct[i] * (surfaces.area[i] + 1e-9);
       }
+      const focus = this.focus.get(layer);
+      const aimed = new Float32Array(count * 3);
+      if (focus) aim(surfaces, focus, points, normals, 0, count, aimed);
       for (let i = 0; i < count; i += 1) {
         if (enclosed[i]) continue;
+        for (let k = 0; k < 3; k += 1) values[i * 3 + k] += aimed[i * 3 + k];
         for (let r = 0; r < rays; r += 1) {
           const h = hits[i * rays + r];
           if (h === NO_CELL) continue;
-          const lux = cellDirect[h] / surfaces.cellArea[h];
+          let lux = cellDirect[h] / surfaces.cellArea[h];
+          if (focus && focus.chance[h] > 0) lux *= foundByChance(surfaces, focus, points, normals, i, h);
           for (let k = 0; k < 3; k += 1) {
             values[i * 3 + k] +=
               (surfaces.cellReflectance[h * 3 + k] * (lux + solution.bounced[h * 3 + k])) / rays;

@@ -18,7 +18,7 @@ import type { Rays } from "../rays/rays";
 import { createBoxes } from "./boxes";
 import { createGuide } from "./guide";
 import { ALPHA, AT, COAT, COAT_ALPHA, createLampSet, DIFFUSE, G, GLOSS, highlight, LIT, N, P, THIN, V, type LampSet } from "./lamps";
-import { KIND, type TraceLight, type TraceRoom, type TraceView } from "./room";
+import { KIND, UNLIT, type TraceLight, type TraceRoom, type TraceView } from "./room";
 import { cosineDirection, facetNormal, hash, OUT, pair } from "./sampling";
 import { LINEAR, PLAIN, readTexture, TEXEL } from "./textures";
 
@@ -110,7 +110,6 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
   let lamps: LampSet = createLampSet([], boxes, () => false);
   let guide = createGuide(boxes);
   let view: TraceView | null = null;
-  let glowLeast = 0;
   let clamp = Infinity;
 
   /** The thing a ray met last; where on it, `hit` tells. */
@@ -432,20 +431,17 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
   /** Brightness of the lens or shade just met by a ray. With `alpha`, only when gloss that fine shows it. */
   const glowing = (dx: number, dy: number, dz: number, alpha: number) => {
     const lamp = lampOf[object];
-    if (lamp < 0) {
-      found[0] = glowLeast;
-      found[1] = glowLeast;
-      found[2] = glowLeast;
-      return;
-    }
-    if (alpha > 0 && !lamps.mirrored(lamp, alpha)) return nothing();
+    if (lamp >= 0 && alpha > 0 && !lamps.mirrored(lamp, alpha)) return nothing();
+    // The lens itself in the light around it.
+    solved();
+    const white = lamp >= 0 && light.lamps[lamp].diffuse ? UNLIT.shade : UNLIT.lens;
+    for (let k = 0; k < 3; k += 1) found[k] *= white;
+    if (lamp < 0) return;
     const t = triangle * 3;
     const share = uvs[indices[t] * 2] * (1 - hit.u - hit.v) + uvs[indices[t + 1] * 2] * hit.u + uvs[indices[t + 2] * 2] * hit.v;
     const value = lamps.glow(lamp, -dx, -dy, -dz);
     const tint = light.lamps[lamp].color;
-    found[0] = (tint[0] * value + glowLeast) * share;
-    found[1] = (tint[1] * value + glowLeast) * share;
-    found[2] = (tint[2] * value + glowLeast) * share;
+    for (let k = 0; k < 3; k += 1) found[k] = (tint[k] * value + found[k]) * share;
   };
 
   /**
@@ -858,7 +854,6 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
 
     trace(next, tile, from, to) {
       view = next;
-      glowLeast = next.glowLeast;
       clamp = next.clamp;
       lamps.limitGlow(next.glowLimit);
       pixelWidth = Math.hypot(...next.right) * 0.5;

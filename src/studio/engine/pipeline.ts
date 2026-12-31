@@ -22,6 +22,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
+import { FILM_GLSL } from "./film";
 
 const VERTEX = `varying vec2 vUv;
 void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
@@ -139,26 +140,9 @@ uniform float shade;
 uniform float flatColor;
 uniform float vignette;
 uniform float aspect;
-uniform float contrast;
-uniform float saturation;
 #include <common>
 
-// AgX (Troy Sobotka) with the "medium high contrast" look; matrices for linear sRGB input.
-vec3 agxCurve(vec3 x) {
-  vec3 x2 = x * x, x4 = x2 * x2;
-  return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
-}
-vec3 agx(vec3 color) {
-  const mat3 inset = mat3(0.842479062253094, 0.0423282422610123, 0.0423756549057051, 0.0784335999999992, 0.878468636469772, 0.0784336, 0.0792237451477643, 0.0791661274605434, 0.879142973793104);
-  const mat3 outset = mat3(1.19687900512017, -0.0528968517574562, -0.0529716355144438, -0.0980208811401368, 1.15190312990417, -0.0980434501171241, -0.0990297440797205, -0.0989611768448433, 1.15107367264116);
-  color = inset * max(color, vec3(1e-10));
-  color = clamp((log2(max(color, vec3(1e-10))) + 12.47393) / 16.5, 0.0, 1.0);
-  color = agxCurve(color);
-  color = pow(max(color, vec3(0.0)), vec3(contrast));
-  float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-  color = luma + (color - luma) * saturation;
-  return clamp(outset * color, 0.0, 1.0);
-}
+${FILM_GLSL}
 void main() {
   vec3 color = texture2D(tScene, vUv).rgb;
   if (flatColor > 0.5) {
@@ -171,7 +155,7 @@ void main() {
   color = mix(color, texture2D(tGlare, vUv).rgb, glare);
   vec2 q = (vUv - 0.5) * vec2(min(aspect, 1.6), 1.0);
   color *= 1.0 - vignette * smoothstep(0.2, 1.1, dot(q, q) * 1.8);
-  vec3 display = agx(color * exposure);
+  vec3 display = developFilm(color * exposure);
   // A little noise hides banding in smooth ceilings.
   display += (rand(vUv * 431.7) - 0.5) / 255.0;
   gl_FragColor = vec4(display, 1.0);
@@ -187,7 +171,7 @@ export type PipelineSettings = {
 };
 
 export class Pipeline {
-  readonly settings: PipelineSettings = { exposure: 1, glare: 0.02, contactShadows: true, flat: false };
+  readonly settings: PipelineSettings = { exposure: 1, glare: 0.012, contactShadows: true, flat: false };
   private main: WebGLRenderTarget;
   private levels: WebGLRenderTarget[] = [];
   private shadeA: WebGLRenderTarget;
@@ -215,8 +199,6 @@ export class Pipeline {
     flatColor: { value: 0 },
     vignette: { value: 0.18 },
     aspect: { value: 1 },
-    contrast: { value: 1.32 },
-    saturation: { value: 1.2 },
   });
   private width = 1;
   private height = 1;

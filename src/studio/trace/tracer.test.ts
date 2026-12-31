@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { directLight, type Light, type Vec3 } from "../light/lights";
 import { beamTable, buildTable } from "../photometry/distribution";
-import { KIND, type TraceLamp } from "./room";
+import { KIND, UNLIT, type TraceLamp } from "./room";
 import { box, bvhOf, darkness, floor, lookAt, makeRoom, matt, seen, type Piece } from "./testRoom";
 import { LINEAR, traceTexture } from "./textures";
 import { averageGloss, GLOSS_SHARE } from "./tracer";
@@ -283,12 +283,24 @@ describe("what the camera sees", () => {
   it("sees a lens no brighter than allowed", () => {
     const { room, lux } = makeRoom([{ corners: [[-0.1, 2, -0.1], [0.1, 2, -0.1], [0.1, 2, 0.1], [-0.1, 2, 0.1]], lamp: 0, kind: KIND.fitting }]);
     room.geometry.uvs.fill(1);
+    const above = lookAt([0, 0, 0], [0, 2, 0]);
     const light = { ...darkness, lux, lamps: [lamp({ ...spot, position: [0, 2, 0] }, { lensArea: 0.04 })] };
-    const real = seen(room, light, lookAt([0, 0, 0], [0, 2, 0]), 1).shine[1];
+    const real = seen(room, light, above, 1).shine[1];
     if (spot.kind !== "point") throw new Error("spot");
     expect(real).toBeCloseTo((spot.table.cdPerLumen[0] * 900) / 0.04, 0);
-    const soft = seen(room, light, lookAt([0, 0, 0], [0, 2, 0], { glowLimit: 500, glowLeast: 3 }), 1).shine[1];
-    expect(soft).toBeCloseTo(500 * (1 - Math.exp(-real / 500)) + 3, 3);
+    const soft = seen(room, light, { ...above, glowLimit: 500 }, 1).shine[1];
+    expect(soft).toBeCloseTo(500 * (1 - Math.exp(-real / 500)), 3);
+  });
+
+  it("shows a lamp that is off in the light around it", () => {
+    const { room, lux } = makeRoom([{ corners: [[-0.1, 2, -0.1], [0.1, 2, -0.1], [0.1, 2, 0.1], [-0.1, 2, 0.1]], lamp: 0, kind: KIND.fitting }]);
+    room.geometry.uvs.fill(1);
+    lux.forEach((_, i) => (lux[i] = [200, 100, 50][i % 3]));
+    for (const [diffuse, white] of [[false, UNLIT.lens], [true, UNLIT.shade]] as const) {
+      const light = { ...darkness, lux, lamps: [lamp({ ...spot, position: [0, 2, 0] }, { lensArea: 0.04, level: 0, diffuse })] };
+      const { shine } = seen(room, light, lookAt([0, 0, 0], [0, 2, 0]), 1);
+      expect(shine).toEqual([200, 100, 50].map((value) => expect.closeTo((value / Math.PI) * white, 3)));
+    }
   });
 
   it("looks up through the opening of a recessed lamp", () => {

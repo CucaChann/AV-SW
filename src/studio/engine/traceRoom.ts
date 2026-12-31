@@ -18,7 +18,7 @@ import type { Light } from "../light/lights";
 import type { LayerMix } from "../light/solver";
 import type { SolverMesh } from "../light/surfaces";
 import type { Vec3, WallId } from "../model/types";
-import { luminanceOf, unitLuminance, type Rgb } from "../photometry/color";
+import type { Rgb } from "../photometry/color";
 import { wallNormal } from "../scene/frames";
 import type { Pane } from "../scene/types";
 import { BEHIND, KIND, type TraceLamp, type TraceLight, type TraceMaterial, type TraceObject, type TraceOutside, type TraceRoom, type TraceView } from "../trace/room";
@@ -196,10 +196,11 @@ export class TraceModel {
   readonly room: TraceRoom;
   /** Corners whose light comes from a drawn mesh, in the same order. */
   private readonly lit: TraceMesh[];
-  private readonly litCorners: number;
   private readonly corners: number;
   /** Lamps and windows. Suns come after them, as they move with the time. */
   private readonly lamps: Array<Omit<TraceLamp, "level" | "color">>;
+  /** Corners of each fixture, by the id of its light. */
+  private readonly fittings: Array<{ id: string; from: number; to: number }> = [];
 
   constructor(
     { meshes, panes, fixtures, runs, plan }: TraceSource,
@@ -238,7 +239,6 @@ export class TraceModel {
         solver.indices,
       );
     }
-    this.litCorners = shapes.corners;
 
     for (const { corners, kind, hideBehind } of panes) {
       const [a, b, , d] = corners;
@@ -260,6 +260,7 @@ export class TraceModel {
       ...runs.map(({ placed, visual }) => ({ id: `run/${placed.run.id}`, group: visual.group, lens: visual.lens as Mesh | null, behind: 0 })),
     ];
     for (const { id, group, lens, behind } of visuals) {
+      const from = shapes.corners;
       group.updateWorldMatrix(true, true);
       group.traverse((part) => {
         if (!(part instanceof Mesh)) return;
@@ -281,6 +282,7 @@ export class TraceModel {
         const dull = 1 - material.metalness * 0.65;
         shapes.add({ material: materialOf(material), twoSided: true, reflectance: [r * dull, g * dull, b * dull] }, KIND.fitting | behind, positions, normals, uvs, indices);
       });
+      this.fittings.push({ id, from, to: shapes.corners });
     }
     this.corners = shapes.corners;
 
@@ -323,16 +325,18 @@ export class TraceModel {
     };
   }
 
-  /** The light as it is on screen now. Fixtures aren't part of the solution, so they get the room's average, in its color. */
-  light(lights: readonly Light[], mix: ReadonlyMap<number, LayerMix>, average: number, outside: TraceOutside | null, plain: boolean): TraceLight {
+  /** The light as it is on screen now. Fixtures aren't part of the solution: `around` has the light for each of them, by the id of its lamp. */
+  light(lights: readonly Light[], mix: ReadonlyMap<number, LayerMix>, around: ReadonlyMap<string, Rgb>, outside: TraceOutside | null, plain: boolean): TraceLight {
     const lux = new Float32Array(this.corners * 3);
     let at = 0;
     for (const { light } of this.lit) {
       lux.set(light.array as Float32Array, at);
       at += light.array.length;
     }
-    const tint = averageColor(lux.subarray(0, this.litCorners * 3));
-    for (let i = this.litCorners * 3; i < lux.length; i += 1) lux[i] = average * tint[i % 3];
+    for (const { id, from, to } of this.fittings) {
+      const own = around.get(id) ?? [0, 0, 0];
+      for (let i = from * 3; i < to * 3; i += 1) lux[i] = own[i % 3];
+    }
     const suns = lights.filter(({ kind }) => kind === "sun").map((light) => ({ light, radius: SUN_RADIUS, lensArea: 0, diffuse: false }));
     return {
       lux,
@@ -344,13 +348,6 @@ export class TraceModel {
       plain,
     };
   }
-}
-
-/** Color of all the light in the room together, with luminance 1. */
-function averageColor(lux: Float32Array): Rgb {
-  const sum: Rgb = [0, 0, 0];
-  for (let i = 0; i < lux.length; i += 1) sum[i % 3] += lux[i];
-  return luminanceOf(sum) > 0 ? unitLuminance(sum) : [1, 1, 1];
 }
 
 /** Wall a fixture hangs on, so that it goes when the wall does. */

@@ -90,6 +90,9 @@ export type TraceLamp = {
   diffuse: boolean;
 };
 
+/** Brightness of what glows while it is off, against white in the same light: a frosted lens in its dark opening, and the fabric of a shade. */
+export const UNLIT = { lens: 0.38, shade: 0.8 };
+
 /** Openings for recessed lamps: x, y, z, radius (negative for a square one) and turn, five numbers each. */
 export type TraceHoles = Float32Array;
 
@@ -140,9 +143,8 @@ export type TraceView = {
   backdrop: Rgb | null;
   /** Brightness of the outdoors, cd/m2 for white. */
   outside: number;
-  /** Lenses are shown no brighter than about this, cd/m2, and at least as bright as the second number. */
+  /** Lenses are shown no brighter than about this, cd/m2. */
   glowLimit: number;
-  glowLeast: number;
   /** Single samples brighter than this are cut, cd/m2. */
   clamp: number;
 };

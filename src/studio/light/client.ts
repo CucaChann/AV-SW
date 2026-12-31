@@ -177,8 +177,11 @@ export class SolverClient {
     this.wake();
   }
 
-  /** Lux at free points per layer (white light, full output), or null while there is no solution to read. */
-  async probe(points: Float32Array, normals: Float32Array, rays = 192) {
+  /**
+   * Lux at free points per layer (white light, full output), or null while there is no solution to read.
+   * A reading at one point gets many more rays than each point of a large grid: 1 % grain rather than 5 %.
+   */
+  async probe(points: Float32Array, normals: Float32Array, rays = Math.round(Math.min(4096, Math.max(192, (120000 * 3) / points.length)))) {
     if (!this.surfaces) return null;
     const port = this.ports[0];
     try {

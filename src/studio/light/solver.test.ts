@@ -267,6 +267,87 @@ describe("bounced light", () => {
     expect(Math.abs(probe[1] / lux[middle * 3 + 1] - 1)).toBeLessThan(0.06);
   });
 
+  describe("from a small bright spot", () => {
+    // A lamp 30 cm over the floor in a corner, as under a toe kick. Black walls send nothing back but the floor.
+    const [x, height, z] = [2.6, 0.3, 2.6];
+    const room = boxRoom(8, 3, 6, 0.13, 0).map((side, i) => (i === 0 ? { ...side, reflectance: [0.6, 0.6, 0.6] as [number, number, number] } : side));
+    const rug = patch([-1.5, 0.012, 1], [3, 0, 0], [0, 0, -2], 0.13, 0);
+    const surfaces = buildSurfaces([...room, rug]);
+    const lamp = downlight({ position: [x, height, z] });
+    const solver = new LightSolver(surfaces);
+    for (let i = 0; i < 4; i += 1) solver.traceBatch();
+    solver.solveLight(lamp);
+    const { bounced } = solver.solveLayer(0);
+
+    /** Light from the floor on a point with nothing in between, added up in 1 cm squares. */
+    const exact = (at: number[], facing: number[]) => {
+      let lux = 0;
+      for (let u = -4 + 0.01; u < 4; u += 0.02) {
+        for (let v = -3 + 0.01; v < 3; v += 0.02) {
+          const away2 = (u - x) ** 2 + height ** 2 + (v - z) ** 2;
+          const straight = ((1000 / Math.PI) * height ** 2) / away2 ** 2;
+          const [dx, dy, dz] = [u - at[0], -at[1], v - at[2]];
+          const d2 = dx * dx + dy * dy + dz * dz;
+          lux += (0.6 * straight * Math.max(0, dx * facing[0] + dy * facing[1] + dz * facing[2]) * -dy * 0.0004) / (Math.PI * d2 * d2);
+        }
+      }
+      return lux;
+    };
+    const cellAt = (at: number[], facing: number[]) => {
+      let best = [Infinity, 0];
+      for (let c = 0; c < surfaces.cellCount; c += 1) {
+        if ([0, 1, 2].some((k) => Math.abs(surfaces.cellNormal[c * 3 + k] - facing[k]) > 0.01)) continue;
+        const d = Math.hypot(...at.map((value, k) => surfaces.cellPosition[c * 3 + k] - value));
+        if (d < best[0]) best = [d, c];
+      }
+      return best[1];
+    };
+
+    it.each([
+      ["the ceiling above", [2, 3, 1], [0, -1, 0]],
+      ["the middle of the ceiling", [0, 3, 0], [0, -1, 0]],
+      ["the wall far away", [-4, 1.5, 0], [1, 0, 0]],
+    ])("lights %s as much as it should, without blotches", (_, at, facing) => {
+      const c = cellAt(at, facing);
+      const around = Array.from({ length: surfaces.cellCount }, (_, n) => n).filter(
+        (n) => Math.hypot(...[0, 1, 2].map((k) => surfaces.cellPosition[n * 3 + k] - surfaces.cellPosition[c * 3 + k])) < 0.4 && surfaces.cellNormal[n * 3 + 1] === surfaces.cellNormal[c * 3 + 1],
+      );
+      expect(around.length).toBeGreaterThan(8);
+      for (const n of around) {
+        const right = exact([...surfaces.cellPosition.slice(n * 3, n * 3 + 3)], facing);
+        expect(Math.abs(bounced[n * 3 + 1] / right - 1)).toBeLessThan(0.08);
+      }
+    });
+
+    it("is read right by the light meter", () => {
+      const points = [[0, 1, 0], [-3.5, 2, -2.5], [2.6, 1.2, 0]];
+      // Held upside down, to catch what comes from the floor. The rug hides none of it.
+      const down = [0, -1, 0];
+      const lux = solver.probe(new Float32Array(points.flat()), new Float32Array(points.flatMap(() => down)), [], 1024).get(0)!;
+      points.forEach((point, i) => expect(Math.abs(lux[i * 3 + 1] / exact(point, down) - 1)).toBeLessThan(0.05));
+    });
+  });
+
+  it("doesn't let the dark under a rug spread to the floor around it", () => {
+    const [floor, ...rest] = boxRoom(4, 2.7, 4, 0.13, 0.6);
+    const rug = patch([-1, 0.01, 0.8], [2, 0, 0], [0, 0, -1.6], 0.13, 0.6);
+    const lit = (meshes: SolverMesh[]) => {
+      const surfaces = buildSurfaces(meshes);
+      const solver = new LightSolver(surfaces);
+      for (let i = 0; i < 6; i += 1) solver.traceBatch();
+      solver.solveLight(downlight({ position: [0, 1.5, 0], axis: [0, 1, 0] }));
+      return { surfaces, bounced: solver.solveLayer(0).bounced };
+    };
+    const bare = lit([floor, ...rest]);
+    const covered = lit([floor, ...rest, rug]);
+    // Just outside its edge.
+    for (let c = 0; c < bare.surfaces.cellCount; c += 1) {
+      const [px, py, pz] = bare.surfaces.cellPosition.slice(c * 3, c * 3 + 3);
+      if (py > 0.01 || Math.abs(pz) > 0.7 || Math.abs(px) < 1.05 || Math.abs(px) > 1.3) continue;
+      expect(covered.bounced[c * 3 + 1] / bare.bounced[c * 3 + 1]).toBeGreaterThan(0.93);
+    }
+  });
+
   it("reads nothing inside a hollow cabinet, but everything in the open", () => {
     // Four sides that face out, no top or bottom, and a counter that is a slab of its own.
     const cabinet = [

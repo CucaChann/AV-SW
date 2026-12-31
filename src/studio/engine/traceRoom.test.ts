@@ -4,7 +4,7 @@ import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
 import { assembleLights, LayerTable } from "../light/assemble";
 import { TEMPLATES } from "../model/templates";
-import { luminanceOf, type Rgb } from "../photometry/color";
+import type { Rgb } from "../photometry/color";
 import { buildScene } from "../scene/build";
 import { KIND } from "../trace/room";
 import { buildFixture, buildRun } from "./fixtureMeshes";
@@ -37,7 +37,7 @@ describe("room for the ray tracer", () => {
     expect(inside).toBe(0);
   });
 
-  it("lights fixtures like the room around them", () => {
+  it("gives each fixture the light around it, and the rest its own", () => {
     const warm: Rgb = [140, 100, 60];
     const positions = Float32Array.from([-3, 0, -3, 3, 0, -3, 3, 0, 3]);
     const normals = Float32Array.from([0, 1, 0, 0, 1, 0, 0, 1, 0]);
@@ -48,10 +48,16 @@ describe("room for the ray tracer", () => {
       open: false,
     };
     const { model, plan } = modelOf("gallery", [floor]);
-    const { lux } = model.light(plan.lights, new Map(), 80, null, false);
-    const own = [...lux.subarray(9, 12)] as Rgb;
-    expect(luminanceOf(own)).toBeCloseTo(80, 2);
-    expect(own[0] / own[2]).toBeCloseTo(warm[0] / warm[2], 3);
-    expect([...lux.subarray(-3)]).toEqual([...lux.subarray(9, 12)]);
+    const ids = [...plan.fixtures.map(({ fixture }) => `fixture/${fixture.id}`), ...plan.runs.map(({ run }) => `run/${run.id}`)];
+    const around = new Map(ids.map((id, i) => [id, [i + 1, 2 * i + 2, 3 * i + 3] as Rgb]));
+    const { lux } = model.light(plan.lights, new Map(), around, null, false);
+    expect([...lux.subarray(0, 9)]).toEqual([...warm, ...warm, ...warm]);
+    const seen = new Set<number>();
+    for (let i = 9; i < lux.length; i += 3) {
+      seen.add(lux[i]);
+      expect(lux[i + 1]).toBe(2 * lux[i]);
+      expect(lux[i + 2]).toBe(3 * lux[i]);
+    }
+    expect([...seen]).toEqual(ids.map((_, i) => i + 1));
   });
 });

@@ -48,13 +48,14 @@ import { averageRoughness, getFinish } from "../scene/finishes";
 import { roomTop, wallNormal } from "../scene/frames";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import type { TraceOptions } from "../trace/client";
-import { BEHIND, type TraceView } from "../trace/room";
+import { BEHIND, UNLIT, type TraceView } from "../trace/room";
 import { CameraRig, type CameraMode, type CameraPose } from "./cameraRig";
 import { ExteriorView } from "./exterior";
 import { buildFixture, buildRun, disposeVisual, fixtureMaterials, type FixtureVisual, type RunVisual } from "./fixtureMeshes";
 import { FurnitureLibrary, placePart } from "./furniture";
 import { pictureSize } from "./glowLine";
 import { createSharedUniforms, MaterialLibrary, MAX_HOLES } from "./materials";
+import { averageOf, closestSamples } from "./nearby";
 import { Overlay, type OverlayItem } from "./overlay";
 import { frameShot, PhotoFilm, shotAt } from "./photo";
 import { PaneSet } from "./panes";
@@ -219,6 +220,9 @@ export class StudioEngine {
   /** Share of each sample in the room's average brightness. */
   private weights = new Float32Array(0);
   private meanLux = 80;
+  /** Light where each fixture is, by the id of its lamp, and the surface points it comes from. */
+  private around = new Map<string, Rgb>();
+  private near = new Map<string, { at: string; points: Uint32Array }>();
   private mix = new Map<number, LayerMix>();
   private fade: { from: Map<number, LayerMix>; to: Map<number, LayerMix>; elapsed: number } | null = null;
   private lightDirty = false;
@@ -679,6 +683,7 @@ export class StudioEngine {
       }
     });
     for (let i = 0; i < this.weights.length; i += 1) this.weights[i] /= total;
+    this.near.clear();
     if (this.unlit) this.lightDirty = true;
   }
 
@@ -726,8 +731,26 @@ export class StudioEngine {
     }
     this.meanLux = mean / Math.max(area, 1e-6);
     this.shared.uMeanLux.value = this.meanLux;
+    this.lightFixtures((id, at) => {
+      const key = at.join();
+      let near = this.near.get(id);
+      if (near?.at !== key) this.near.set(id, (near = { at: key, points: closestSamples(surfaces.samples, at) }));
+      return averageOf(lux, near.points);
+    });
     this.setBrightness(Math.max(DARKEST, soft ** 2 / Math.PI));
     this.onLight();
+  }
+
+  private lightFixtures(light: (id: string, at: Vec3) => Rgb) {
+    this.around.clear();
+    for (const { placed } of this.fixtures.values()) {
+      const id = `fixture/${placed.fixture.id}`;
+      this.around.set(id, light(id, placed.position));
+    }
+    for (const { placed } of this.runs.values()) {
+      const id = `run/${placed.run.id}`;
+      this.around.set(id, light(id, [0, 1, 2].map((k) => (placed.litStart[k] + placed.litEnd[k]) / 2) as Vec3));
+    }
   }
 
   /** The sun, or the moon, that shines into the room. While one scene fades into another it can still be the old one's. */
@@ -767,6 +790,7 @@ export class StudioEngine {
     }
     this.meanLux = WORK_LUX;
     this.shared.uMeanLux.value = WORK_LUX;
+    this.lightFixtures(() => [WORK_LUX, WORK_LUX, WORK_LUX]);
     this.setBrightness(TYPICAL_LUMINANCE);
     this.onLight();
   }
@@ -820,14 +844,20 @@ export class StudioEngine {
 
   /** Brightness of every lens and shade as seen from `eye`. */
   private setLenses(eye: Vector3, ceiling: number) {
-    const off = this.meanLux * 0.12;
     const soften = (value: number, limit: number) => limit * (1 - Math.exp(-value / limit));
+    /** A lens or shade in the light around it, plus what it gives itself. */
+    const show = (color: Color, id: string, white: number, tint: readonly number[], value: number) => {
+      const [r, g, b] = (this.around.get(id) ?? [this.meanLux, this.meanLux, this.meanLux]).map((lux) => (lux / Math.PI) * white);
+      color.setRGB(tint[0] * value + r, tint[1] * value + g, tint[2] * value + b);
+    };
     for (const { placed, visual } of this.fixtures.values()) {
       const { lens } = visual;
       if (!lens) continue;
       const mix = this.mix.get(placed.layer);
+      const id = `fixture/${placed.fixture.id}`;
+      const white = visual.diffuse ? UNLIT.shade : UNLIT.lens;
       if (!mix || mix.level <= 0) {
-        lens.material.color.setRGB(off, off, off);
+        show(lens.material.color, id, white, [0, 0, 0], 0);
         continue;
       }
       let value: number;
@@ -836,19 +866,20 @@ export class StudioEngine {
       } else {
         value = soften(this.candela(placed.position, placed.axis, placed.front, placed.product.table, eye, visual.lensArea) * placed.product.lumens * mix.level, ceiling);
       }
-      lens.material.color.setRGB(mix.color[0] * value + off, mix.color[1] * value + off, mix.color[2] * value + off);
+      show(lens.material.color, id, white, mix.color, value);
     }
     for (const { placed, visual } of this.runs.values()) {
       const mix = this.mix.get(placed.layer);
+      const id = `run/${placed.run.id}`;
       if (!mix || mix.level <= 0) {
-        visual.lens.material.color.setRGB(off, off, off);
+        show(visual.lens.material.color, id, UNLIT.lens, [0, 0, 0], 0);
         continue;
       }
       const middle: Vec3 = [0, 1, 2].map((i) => (placed.litStart[i] + placed.litEnd[i]) / 2) as Vec3;
       const along = [0, 1, 2].map((i) => (placed.end[i] - placed.start[i]) / Math.max(placed.length, 1e-6)) as Vec3;
       const perMeter = this.candela(middle, placed.axis, along, placed.product.table, eye, visual.lensWidth);
       const value = soften(perMeter * placed.product.lumensPerMeter * mix.level, ceiling * 0.5);
-      visual.lens.material.color.setRGB(mix.color[0] * value + off, mix.color[1] * value + off, mix.color[2] * value + off);
+      show(visual.lens.material.color, id, UNLIT.lens, mix.color, value);
     }
   }
 
@@ -1045,7 +1076,7 @@ export class StudioEngine {
     }
     if (this.tracedLight !== this.lightVersion) {
       this.tracedLight = this.lightVersion;
-      traced.setLight((model) => model.light(this.plan!.lights, this.mix, this.meanLux, this.exterior.surroundings(), this.unlit));
+      traced.setLight((model) => model.light(this.plan!.lights, this.mix, this.around, this.exterior.surroundings(), this.unlit));
     }
     return traced;
   }
@@ -1066,7 +1097,6 @@ export class StudioEngine {
       backdrop: hidden ? [dark, dark * 1.04, dark * 1.12] : null,
       outside: this.exterior.brightness(exposure),
       glowLimit: 90 / exposure,
-      glowLeast: this.meanLux * 0.12,
       clamp: (100 * 0.18) / exposure,
     };
   }
