@@ -15,6 +15,13 @@ The pictures in `rooms/` and `thumbs/` were made with Light Studio itself.
 
 ## Textures
 
+Most were also recolored, and stains and marks that would show how often they repeat were evened out.
+Five are more than a scan. The layers and pores of `travertine` and `travertine-tile`, the strokes of
+the trowel in `plaster-venetian` and the loops of yarn in `boucle-ivory` were drawn by this project
+over the scan named here. The boards of `oak-herringbone` were cut from the three scans named here,
+at their real size, and laid by this project. The veins of `marble-white` were made crisper and fine
+crystals added.
+
 | File | Source | Authors |
 | --- | --- | --- |
 | black-stained-wood | [black_oak_veneer](https://polyhaven.com/a/black_oak_veneer) | Jenelle van Heerden |
@@ -22,23 +29,37 @@ The pictures in `rooms/` and `thumbs/` were made with Light Studio itself.
 | brick-white | [painted_brick](https://polyhaven.com/a/painted_brick) | Amal Kumar |
 | carpet-wool | [dirty_carpet](https://polyhaven.com/a/dirty_carpet) | Rohit Seervi |
 | concrete-polished | [plastered_wall_04](https://polyhaven.com/a/plastered_wall_04) | Rob Tuytel |
+| cotton-percale | [stretch_poplin](https://polyhaven.com/a/stretch_poplin) | colormass, Rico Cilliers |
 | dark-oak-plank | [wood_floor](https://polyhaven.com/a/wood_floor) | Dimitrios Savva |
+| jute-woven | [hessian_230](https://polyhaven.com/a/hessian_230) | colormass, Rico Cilliers |
+| leather-brown | [brown_leather](https://polyhaven.com/a/brown_leather) | Rob Tuytel |
 | leather-cognac | [leather_red_02](https://polyhaven.com/a/leather_red_02) | Rob Tuytel |
 | limestone | [marble_01](https://polyhaven.com/a/marble_01) | Rob Tuytel |
 | linen-natural | [rough_linen](https://polyhaven.com/a/rough_linen) | colormass, Rico Cilliers |
+| marble-black | [dark_rock](https://polyhaven.com/a/dark_rock) | Amal Kumar |
 | marble-white | [marble_rock_02](https://polyhaven.com/a/marble_rock_02) | Amal Kumar |
+| oak-herringbone | [ash_veneer](https://polyhaven.com/a/ash_veneer), [oak_veneer_05](https://polyhaven.com/a/oak_veneer_05), [oak_veneer_04](https://polyhaven.com/a/oak_veneer_04) | Jenelle van Heerden |
 | oak-veneer | [red_oak_veneer](https://polyhaven.com/a/red_oak_veneer) | Jenelle van Heerden |
 | oak-wide-plank | [laminate_floor_02](https://polyhaven.com/a/laminate_floor_02) | Dario Barresi, Charlotte Baglioni |
 | paint-eggshell | [white_stucco](https://polyhaven.com/a/white_stucco) | Amal Kumar |
 | plaster-limewash | [plastered_wall_03](https://polyhaven.com/a/plastered_wall_03) | Rob Tuytel |
 | plaster-smooth | [clay_plaster](https://polyhaven.com/a/clay_plaster) | Amal Kumar |
+| plaster-venetian | [gravel_concrete_03](https://polyhaven.com/a/gravel_concrete_03) | Charlotte Baglioni |
+| slate-tile | [granite_tile](https://polyhaven.com/a/granite_tile) | Charlotte Baglioni |
+| stone-herringbone | [grey_cartago_02](https://polyhaven.com/a/grey_cartago_02) | Jenelle van Heerden, Lucas Sánchez Ros |
 | stone-split | [rustic_stone_wall_02](https://polyhaven.com/a/rustic_stone_wall_02) | Amal Kumar |
+| terrazzo | [mixed_stone_tiles](https://polyhaven.com/a/mixed_stone_tiles) | Dimitrios Savva |
+| terry-white | [terry_cloth](https://polyhaven.com/a/terry_cloth) | colormass, Rico Cilliers |
 | tile-zellige | [long_white_tiles](https://polyhaven.com/a/long_white_tiles) | Jenelle van Heerden, Sergej Majboroda |
+| travertine | [marble_rock_02](https://polyhaven.com/a/marble_rock_02) | Amal Kumar |
+| travertine-tile | [marble_rock_02](https://polyhaven.com/a/marble_rock_02) | Amal Kumar |
 | velvet-deep | [velour_velvet](https://polyhaven.com/a/velour_velvet) | colormass, Rico Cilliers |
 | wallcovering-linen | [tatami_mat_borderless](https://polyhaven.com/a/tatami_mat_borderless) | Charlotte Baglioni |
 | walnut-herringbone | [herringbone_parquet](https://polyhaven.com/a/herringbone_parquet) | Jenelle van Heerden, Sergej Majboroda |
 | walnut-veneer | [walnut_veneer](https://polyhaven.com/a/walnut_veneer) | Jenelle van Heerden |
 | wood-slat-or-panel | [synthetic_wood](https://polyhaven.com/a/synthetic_wood) | Dario Barresi, Charlotte Baglioni |
+| wool-herringbone | [poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone) | colormass, Rico Cilliers |
+| wool-weave | [hessian_380](https://polyhaven.com/a/hessian_380) | colormass, Rico Cilliers |
 
 ## Models
 

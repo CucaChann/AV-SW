@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
 import { ELEMENTS } from "../scene/elements";
-import { TEXTURE_DATA } from "../scene/finishes";
+import { FINISHES, finishesFor, getFinish, rowsOf, TEXTURE_DATA } from "../scene/finishes";
 import { FURNITURE } from "../scene/furniture";
 import { TEMPLATES } from "./templates";
 
@@ -44,6 +44,40 @@ describe("files the starter rooms need", () => {
       // A plain WebP file has its width and height, 14 bits each, right after its start code.
       expect(file.toString("latin1", 12, 16), id).toBe("VP8 ");
       expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff], id).toEqual([fine.size, fine.size * 2]);
+    }
+  });
+
+  it("credits every texture with its sources and their authors", () => {
+    const { textures } = manifest<{ textures: Array<{ id: string; url: string; alsoFrom?: string[]; authors: string[] }> }>("textures");
+    const credits = readFileSync(`${root}/CREDITS.md`, "utf8").split("\n## Models")[0].split("\n");
+    expect(textures.map(({ id }) => id).sort()).toEqual(Object.keys(TEXTURE_DATA).sort());
+    for (const { id, url, alsoFrom = [], authors } of textures) {
+      const row = credits.find((line) => line.startsWith(`| ${id} |`)) ?? "";
+      for (const part of [url, ...alsoFrom, ...authors]) expect(row, id).toContain(part);
+      expect(authors.length, id).toBeGreaterThan(0);
+    }
+  });
+
+  it("ships no texture that nothing is made of", () => {
+    const used = new Set([...FINISHES.map(({ texture }) => texture), getFinish("towel-white").texture]);
+    const folders = readdirSync(`${root}/textures`, { withFileTypes: true }).filter((entry) => entry.isDirectory());
+    expect(folders.map(({ name }) => name).filter((name) => !used.has(name))).toEqual([]);
+  });
+
+  it("lays floors of loose boards and stones in an order of their own", () => {
+    for (const id of ["oak-wide-plank", "dark-oak-plank", "limestone", "travertine-tile"]) expect(rowsOf(id), id).toBeDefined();
+    for (const { id, texture } of FINISHES) {
+      const rows = rowsOf(id);
+      if (!rows) continue;
+      expect(rows.tile, id).toBe(TEXTURE_DATA[texture!].tileMeters);
+      expect(rows.ends.length, id).toBe(rows.joints.length);
+    }
+  });
+
+  it("names every finish once in each menu", () => {
+    for (const use of ["floor", "wall", "ceiling", "cabinet", "counter", "metal", "fabric", "rug", "art"] as const) {
+      const labels = finishesFor(use).map(({ label }) => label);
+      expect(new Set(labels).size, use).toBe(labels.length);
     }
   });
 

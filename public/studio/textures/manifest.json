@@ -69,9 +69,9 @@
       "url": "https://polyhaven.com/a/marble_rock_02",
       "tileMeters": 2.0021,
       "meanAlbedo": [
-        0.7378,
-        0.7325,
-        0.7076
+        0.735,
+        0.7331,
+        0.715
       ],
       "fine": {
         "size": 2048,
@@ -183,9 +183,9 @@
       "url": "https://polyhaven.com/a/white_stucco",
       "tileMeters": 1.9981,
       "meanAlbedo": [
-        0.843,
-        0.8322,
-        0.7801
+        0.8443,
+        0.8337,
+        0.7811
       ],
       "fine": {
         "size": 2048,
@@ -357,15 +357,16 @@
       "url": "https://polyhaven.com/a/curly_teddy_natural",
       "tileMeters": 0.3358,
       "meanAlbedo": [
-        0.7926,
-        0.7391,
-        0.6438
+        0.765,
+        0.7156,
+        0.6077
       ],
       "fine": {
         "size": 1024,
         "tone": 0.6,
-        "height": 0.12
-      }
+        "height": 0.2753
+      },
+      "note": "The loops of yarn are drawn by this project, with the softness of the scan."
     },
     {
       "id": "linen-natural",
@@ -377,14 +378,14 @@
       "url": "https://polyhaven.com/a/rough_linen",
       "tileMeters": 0.2707,
       "meanAlbedo": [
-        0.5304,
-        0.4585,
-        0.3377
+        0.5269,
+        0.4553,
+        0.3355
       ],
       "fine": {
         "size": 1024,
-        "tone": 0.6,
-        "height": 0.2657
+        "tone": 0.7552,
+        "height": 0.2922
       }
     },
     {
@@ -425,6 +426,286 @@
         "tone": 0.6767,
         "height": 0.12
       }
+    },
+    {
+      "id": "travertine",
+      "polyhavenId": "marble_rock_02",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "url": "https://polyhaven.com/a/marble_rock_02",
+      "tileMeters": 2.0021,
+      "meanAlbedo": [
+        0.6971,
+        0.6134,
+        0.4861
+      ],
+      "fine": {
+        "size": 2048,
+        "tone": 0.6,
+        "height": 0.12
+      },
+      "note": "The layers and pores of the stone are drawn over the scan by this project."
+    },
+    {
+      "id": "marble-black",
+      "polyhavenId": "dark_rock",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "url": "https://polyhaven.com/a/dark_rock",
+      "tileMeters": 2.4212,
+      "meanAlbedo": [
+        0.026,
+        0.0233,
+        0.0192
+      ],
+      "fine": {
+        "size": 2048,
+        "tone": 0.6,
+        "height": 0.12
+      }
+    },
+    {
+      "id": "terrazzo",
+      "polyhavenId": "mixed_stone_tiles",
+      "authors": [
+        "Dimitrios Savva"
+      ],
+      "url": "https://polyhaven.com/a/mixed_stone_tiles",
+      "tileMeters": 1.8,
+      "meanAlbedo": [
+        0.6096,
+        0.5723,
+        0.5103
+      ],
+      "fine": {
+        "size": 2048,
+        "tone": 0.6101,
+        "height": 0.12
+      }
+    },
+    {
+      "id": "slate-tile",
+      "polyhavenId": "granite_tile",
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "url": "https://polyhaven.com/a/granite_tile",
+      "tileMeters": 2.3,
+      "meanAlbedo": [
+        0.0844,
+        0.0843,
+        0.0842
+      ],
+      "fine": {
+        "size": 2048,
+        "tone": 0.6,
+        "height": 0.12
+      }
+    },
+    {
+      "id": "stone-herringbone",
+      "polyhavenId": "grey_cartago_02",
+      "authors": [
+        "Jenelle van Heerden",
+        "Lucas Sánchez Ros"
+      ],
+      "url": "https://polyhaven.com/a/grey_cartago_02",
+      "tileMeters": 1.7,
+      "meanAlbedo": [
+        0.1809,
+        0.1752,
+        0.165
+      ],
+      "fine": {
+        "size": 2048,
+        "tone": 0.6,
+        "height": 0.12
+      }
+    },
+    {
+      "id": "oak-herringbone",
+      "polyhavenId": "ash_veneer",
+      "authors": [
+        "Jenelle van Heerden"
+      ],
+      "url": "https://polyhaven.com/a/ash_veneer",
+      "tileMeters": 1.6971,
+      "meanAlbedo": [
+        0.4972,
+        0.3524,
+        0.2156
+      ],
+      "fine": {
+        "size": 2048,
+        "tone": 0.6,
+        "height": 0.12
+      },
+      "alsoFrom": [
+        "https://polyhaven.com/a/oak_veneer_05",
+        "https://polyhaven.com/a/oak_veneer_04"
+      ],
+      "note": "Boards of 12 x 60 cm cut from the three scans at their own scale and laid by this project."
+    },
+    {
+      "id": "terry-white",
+      "polyhavenId": "terry_cloth",
+      "authors": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/terry_cloth",
+      "tileMeters": 0.3671,
+      "meanAlbedo": [
+        0.8368,
+        0.81,
+        0.7354
+      ],
+      "fine": {
+        "size": 1024,
+        "tone": 0.6087,
+        "height": 0.3241
+      }
+    },
+    {
+      "id": "cotton-percale",
+      "polyhavenId": "stretch_poplin",
+      "authors": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/stretch_poplin",
+      "tileMeters": 0.291,
+      "meanAlbedo": [
+        0.8611,
+        0.8492,
+        0.8091
+      ],
+      "fine": {
+        "size": 1024,
+        "tone": 0.6,
+        "height": 0.2522
+      }
+    },
+    {
+      "id": "wool-weave",
+      "polyhavenId": "hessian_380",
+      "authors": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/hessian_380",
+      "tileMeters": 0.2739,
+      "meanAlbedo": [
+        0.4789,
+        0.4197,
+        0.326
+      ],
+      "fine": {
+        "size": 1024,
+        "tone": 0.6,
+        "height": 0.3171
+      }
+    },
+    {
+      "id": "wool-herringbone",
+      "polyhavenId": "poly_wool_herringbone",
+      "authors": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/poly_wool_herringbone",
+      "tileMeters": 0.2701,
+      "meanAlbedo": [
+        0.2614,
+        0.2469,
+        0.2243
+      ],
+      "fine": {
+        "size": 1024,
+        "tone": 0.8581,
+        "height": 0.3762
+      }
+    },
+    {
+      "id": "leather-brown",
+      "polyhavenId": "brown_leather",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "url": "https://polyhaven.com/a/brown_leather",
+      "tileMeters": 0.4,
+      "meanAlbedo": [
+        0.0648,
+        0.032,
+        0.0184
+      ],
+      "fine": {
+        "size": 1024,
+        "tone": 0.6152,
+        "height": 0.2691
+      }
+    },
+    {
+      "id": "jute-woven",
+      "polyhavenId": "hessian_230",
+      "authors": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/hessian_230",
+      "tileMeters": 0.2688,
+      "meanAlbedo": [
+        0.4121,
+        0.3103,
+        0.1917
+      ],
+      "fine": {
+        "size": 1024,
+        "tone": 0.6,
+        "height": 0.2288
+      }
+    },
+    {
+      "id": "travertine-tile",
+      "polyhavenId": "marble_rock_02",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "url": "https://polyhaven.com/a/marble_rock_02",
+      "tileMeters": 2.0021,
+      "meanAlbedo": [
+        0.7058,
+        0.6225,
+        0.4953
+      ],
+      "fine": {
+        "size": 2048,
+        "tone": 0.6,
+        "height": 0.12
+      },
+      "note": "The layers, pores and joints of the stone are drawn over the scan by this project."
+    },
+    {
+      "id": "plaster-venetian",
+      "polyhavenId": "gravel_concrete_03",
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "url": "https://polyhaven.com/a/gravel_concrete_03",
+      "tileMeters": 2.1,
+      "meanAlbedo": [
+        0.1612,
+        0.1402,
+        0.1114
+      ],
+      "fine": {
+        "size": 2048,
+        "tone": 0.6,
+        "height": 0.12
+      },
+      "note": "The strokes of the trowel are drawn over the scan by this project."
     }
   ]
 }
