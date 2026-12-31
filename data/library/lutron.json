@@ -113,6 +113,15 @@
       "notes": "Read by Claude in December 2026."
     },
     {
+      "id": "lutron-3662373",
+      "kind": "spec-sheet",
+      "title": "Ketra D3 Wall Wash, Square",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/d3_wwsq_spec_3662373.pdf",
+      "documentRevision": "P/N 3662373 Rev M",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
       "id": "lutron-3663430",
       "kind": "spec-sheet",
       "title": "Orluna DE2 Fixed New Construction Downlight",
@@ -342,6 +351,15 @@
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/3663434.pdf",
       "documentRevision": "P/N 3663434 Rev A",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663435",
+      "kind": "spec-sheet",
+      "title": "Orluna DE2 Wall-Wash Remodeler Downlight",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663435.pdf",
+      "documentRevision": "P/N 3663435 Rev A",
       "notes": "Read by Claude in December 2026."
     },
     {
@@ -1325,7 +1343,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Square rows come from their own sheets (P/N 3662369 fixed, 3662371 adjustable), which print the same photometry. The square wall wash (P/N 3662373: 414, 573 and 705 lm) is not a row yet, because a test fixes the number of Lutron wall-wash rows. Rows at 9 W and 13 W take their lumens from the table on p. 2, which has no candela; the same table has the high-output optics at 9 W and 13 W too. Pinhole trims cut lumens by the multipliers on p. 2 (0.48 to 0.62). Pinhole opening is 1.97 in. Wet locations need a trim lens. The housing is 10 in wide. The package codes are the power, control and beam fields of the housing code, put together by Claude from the ordering guide. No full code is printed. The photometric tables still have BT where the ordering guide has GT. The wall wash layout is one of six in the sheet's placement table; the program needs one, so the widest even one was chosen."
+        "notes": "Square rows come from their own sheets (P/N 3662369 fixed, 3662371 adjustable, 3662373 wall wash), which print the same photometry. Rows at 9 W and 13 W take their lumens from the table on p. 2, which has no candela; the same table has the high-output optics at 9 W and 13 W too. Pinhole trims cut lumens by the multipliers on p. 2 (0.48 to 0.62). Pinhole opening is 1.97 in. Wet locations need a trim lens. The housing is 10 in wide. The package codes are the power, control and beam fields of the housing code, put together by Claude from the ordering guide. No full code is printed. The photometric tables still have BT where the ordering guide has GT. The wall wash layout is one of six in the sheet's placement table; the program needs one, so the widest even one was chosen."
       }
     },
     {
@@ -3392,7 +3410,7 @@
       "name": "Orluna DE2 Remodeler",
       "brand": "Orluna",
       "category": "lighting.downlight",
-      "description": "The 13 W tunable-white Orluna DE2 for finished ceilings. It goes in from below, fixed or adjustable, with four beams from 20° to 50°, but it is not IC rated.",
+      "description": "The 13 W tunable-white Orluna DE2 for finished ceilings. It goes in from below, fixed or adjustable with four beams from 20° to 50°, or as a wall washer, but it is not IC rated.",
       "mounting": "recessed-ceiling",
       "specs": {
         "led.colorModes": {
@@ -3614,7 +3632,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Sheets for fixed (P/N 3663433) and adjustable (P/N 3663434). They print the same photometry as the new-construction DE2. The wall-wash version (P/N 3663435, 725 lm at 13 W) is not a row yet: a test fixes the number of Lutron wall-wash rows. The sheets have one beam table for all trims; square rows repeat it. Lutron measured with a round white bevel trim and a black baffle and lists no values for pinhole trims, frosted lens or hex louver. Holes: 3.25 in round or 3.25 x 3.25 in square flanged, 3.50 in flangeless. Pinhole opening 1.26 in. Ceiling 0.5 to 2 in thick. The library has no order or package code for it: only the beam number tells one version from another, so each row shows the model number of its photometric table."
+        "notes": "Sheets for fixed (P/N 3663433), adjustable (P/N 3663434) and wall wash (P/N 3663435). They print the same photometry as the new-construction DE2. The sheets have one beam table for all trims; square rows repeat it. Lutron measured with a round white bevel trim and a black baffle and lists no values for pinhole trims, frosted lens or hex louver. Holes: 3.25 in round or 3.25 x 3.25 in square flanged, 3.50 in flangeless. Pinhole opening 1.26 in. Ceiling 0.5 to 2 in thick. The library has no order or package code for it: only the beam number tells one version from another, so each row shows the model number of its photometric table. The wall wash layout is one of six in the sheet's placement table; the program needs one, so the widest even one was chosen."
       }
     },
     {
@@ -6026,7 +6044,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheets are from 2023 and the sell sheet from May 2024. Lutron's light warranty (effective 7/2024) still names Finiré next to Ketra, Rania and Lumaris, and no end-of-sale notice was found, but the current luxury brochure does not show it and Lutron's web page was not read: ask a dealer whether it is still sold. The library has no key for HomeWorks Digital (H0), so the dimming list only has the 2-wire driver. The sheet prints no candela; each row's note has the footcandles instead. The 65° beam is narrower in the footcandle tables: 3.24 ft wide at 4 ft is about 44°. Page 5 says the beam data come from H0 fixtures, though two columns name the F1 driver. The sheet also has a wall-wash film for the 65° version (855.8 lm, 14.07 W); it is not a row yet, because a test fixes the number of Lutron wall-wash rows. Square 65° and round 30° at 3000 K have no table. Both 30° columns print the same footcandles although their lumens differ."
+        "notes": "The sheets are from 2023 and the sell sheet from May 2024. Lutron's light warranty (effective 7/2024) still names Finiré next to Ketra, Rania and Lumaris, and no end-of-sale notice was found, but the current luxury brochure does not show it and Lutron's web page was not read: ask a dealer whether it is still sold. The library has no key for HomeWorks Digital (H0), so the dimming list only has the 2-wire driver. The sheet prints no candela; each row's note has the footcandles instead. The 65° beam is narrower in the footcandle tables: 3.24 ft wide at 4 ft is about 44°. Page 5 says the beam data come from H0 fixtures, though two columns name the F1 driver. The sheet also has a wall-wash film for the 65° version (855.8 lm, 14.07 W); it is not a row, because the sheet doesn't say how far from the wall and from each other the lights go. Square 65° and round 30° at 3000 K have no table. Both 30° columns print the same footcandles although their lumens differ."
       }
     },
     {
@@ -9683,6 +9701,91 @@
         "sourceId": "lutron-3662369",
         "locator": "p. 13, Photometric Data",
         "excerpt": "D3FXSQ18BT60H 18 W 1061 1257"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-wall-wash-9w-square",
+      "familyId": "lutron-ketra-d3",
+      "label": "Wall wash, 9 W, square",
+      "distribution": "wall-wash",
+      "colorMode": "full-spectrum",
+      "lumens": 414,
+      "inputPowerW": 9,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "packageCode": "09GTWW",
+      "wallWash": {
+        "setbackIn": 36,
+        "spacingIn": 36,
+        "source": {
+          "sourceId": "lutron-3662373",
+          "locator": "p. 9, Placement guide",
+          "excerpt": "PLACEMENT GUIDE FOR MULTIPLE UNITS … 3 ft (0.9 m) from wall (\"Setback\") … 3 ft (0.9 m) on Center (S)"
+        },
+        "notes": "One of six layouts in the table: 2 or 3 ft from the wall, and 2, 3 or 4 ft from center to center. This is the widest one with even light: under a light and between two of them, the wall differs by 1 footcandle at most. At 4 ft it gets darker between them near the ceiling. The footcandles are for 18 W."
+      },
+      "source": {
+        "sourceId": "lutron-3662373",
+        "locator": "p. 2, Specifications, Delivered Lumens",
+        "excerpt": "Beam Angle 9W 13 W 18 W … Wall Wash 414 lm 573 lm 705 lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-wall-wash-13w-square",
+      "familyId": "lutron-ketra-d3",
+      "label": "Wall wash, 13 W, square",
+      "distribution": "wall-wash",
+      "colorMode": "full-spectrum",
+      "lumens": 573,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "packageCode": "13GTWW",
+      "wallWash": {
+        "setbackIn": 36,
+        "spacingIn": 36,
+        "source": {
+          "sourceId": "lutron-3662373",
+          "locator": "p. 9, Placement guide",
+          "excerpt": "PLACEMENT GUIDE FOR MULTIPLE UNITS … 3 ft (0.9 m) from wall (\"Setback\") … 3 ft (0.9 m) on Center (S)"
+        },
+        "notes": "One of six layouts in the table: 2 or 3 ft from the wall, and 2, 3 or 4 ft from center to center. This is the widest one with even light: under a light and between two of them, the wall differs by 1 footcandle at most. At 4 ft it gets darker between them near the ceiling. The footcandles are for 18 W."
+      },
+      "source": {
+        "sourceId": "lutron-3662373",
+        "locator": "p. 2, Specifications, Delivered Lumens",
+        "excerpt": "Beam Angle 9W 13 W 18 W … Wall Wash 414 lm 573 lm 705 lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-wall-wash-18w-square",
+      "familyId": "lutron-ketra-d3",
+      "label": "Wall wash, 18 W, square",
+      "distribution": "wall-wash",
+      "colorMode": "full-spectrum",
+      "lumens": 705,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "notes": "No CBCP printed. Tilt is fixed at 20°. Polar scale tops out at 612 cd, with the maximum at 20°.",
+      "packageCode": "18GTWW",
+      "wallWash": {
+        "setbackIn": 36,
+        "spacingIn": 36,
+        "source": {
+          "sourceId": "lutron-3662373",
+          "locator": "p. 9, Placement guide",
+          "excerpt": "PLACEMENT GUIDE FOR MULTIPLE UNITS … 3 ft (0.9 m) from wall (\"Setback\") … 3 ft (0.9 m) on Center (S)"
+        },
+        "notes": "One of six layouts in the table: 2 or 3 ft from the wall, and 2, 3 or 4 ft from center to center. This is the widest one with even light: under a light and between two of them, the wall differs by 1 footcandle at most. At 4 ft it gets darker between them near the ceiling."
+      },
+      "source": {
+        "sourceId": "lutron-3662373",
+        "locator": "p. 9, Photometric Data",
+        "excerpt": "D3WWSQ18BTWW 18 W 705"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -15032,6 +15135,44 @@
         "excerpt": "XX-DE2OTT1ADRDFB50WBXX1154XXX 13 W 855 1358"
       },
       "notes": "The sheet has one table for round and square. Lutron measured it with a round white bevel trim and a black baffle.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de2-remodel-wall-wash",
+      "familyId": "lutron-orluna-de2-remodel",
+      "label": "Wall wash",
+      "distribution": "wall-wash",
+      "colorMode": "tunable-white",
+      "lumens": 725,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "notes": "The sheet prints 611 under CBCP, but its polar plot shows 611 cd as the peak about 10° off nadir; nadir reads roughly 590 cd. Center-beam candela is left out because no nadir value is printed.",
+      "orderingNotes": [
+        {
+          "text": "The full code looks like XX-DE2OTT1WWRDFWWWBXXX1154XXX, with your choices in place of the X. This one is round and flanged, with a black trim",
+          "source": {
+            "sourceId": "lutron-3663435",
+            "locator": "p. 14, Photometric Data",
+            "excerpt": "Model Number Wattage Delivered Lumens CBCP XX-DE2OTT1WWRDFWWWBXXX1154XXX"
+          }
+        }
+      ],
+      "wallWash": {
+        "setbackIn": 36,
+        "spacingIn": 36,
+        "source": {
+          "sourceId": "lutron-3663435",
+          "locator": "p. 13, Placement guide",
+          "excerpt": "PLACEMENT GUIDE FOR MULTIPLE WALL-WASH UNITS … 3 ft (0.9 m) from … wall (“Setback”) … 3 ft (0.9 m) on … center (S)"
+        },
+        "notes": "One of six layouts in the table: 2 or 3 ft from the wall, and 2, 3 or 4 ft from center to center. This is the widest one with even light: under a light and between two of them, the wall differs by 1 footcandle at most. At 4 ft it gets darker between them near the ceiling."
+      },
+      "source": {
+        "sourceId": "lutron-3663435",
+        "locator": "p. 14, Photometric Data",
+        "excerpt": "XX-DE2OTT1WWRDFWWWBXXX1154XXX 13 W 725 611"
+      },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
