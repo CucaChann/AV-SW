@@ -19,7 +19,7 @@ import { CLOUD_SIZE, CLOUD_TILE, cloudPicture, MICRO_KINDS, MICRO_MIDDLE, MICRO_
 import { createBoxes } from "./boxes";
 import { createGuide } from "./guide";
 import { ALPHA, AT, COAT, COAT_ALPHA, createLampSet, DIFFUSE, G, GLOSS, highlight, LIT, N, P, THIN, V, type LampSet } from "./lamps";
-import { KIND, UNLIT, type TraceLight, type TraceRoom, type TraceView } from "./room";
+import { KIND, TURNED_AWAY, UNLIT, type TraceLight, type TraceRoom, type TraceView } from "./room";
 import { cosineDirection, facetNormal, hash, OUT, pair } from "./sampling";
 import { FINE, LINEAR, PLAIN, readFine, readTexture, TEXEL, traceTexture, type TraceTexture } from "./textures";
 
@@ -121,6 +121,7 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
   const mottling = room.materials.some(({ clouds }) => clouds) ? structure("clouds") : null;
   const material = Int32Array.from(room.objects, (o) => o.material * FIELDS);
   const lampOf = Int32Array.from(room.objects, (o) => o.lamp ?? -1);
+  const veil = Uint8Array.from(room.objects, (o) => (o.veil ? 1 : 0));
   const glass = Uint8Array.from(room.objects, (o) => (o.glass === "window" ? WINDOW : o.glass === "screen" ? 2 : o.glass === "mirror" ? MIRRORED : 0));
   const thin = Uint8Array.from(room.objects, (o) => (o.thin ? 1 : 0));
   const open = Uint8Array.from(room.objects, (o) => (o.open ? 1 : 0));
@@ -222,7 +223,8 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
         object = o;
         return true;
       }
-      from = far + 1e-4;
+      // No further on, or rays miss the trim of a recessed lamp, which starts right behind the ceiling.
+      from = far + 1e-5;
     }
     return false;
   };
@@ -521,13 +523,24 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     if (lamp >= 0 && alpha > 0 && !lamps.mirrored(lamp, alpha)) return nothing();
     // The lens itself in the light around it.
     solved();
-    const white = lamp >= 0 && light.lamps[lamp].diffuse ? UNLIT.shade : UNLIT.lens;
+    // Fire that is out is gone, and the inside of a lamp is drawn like other things.
+    const unlit = lamp >= 0 && light.lamps[lamp].diffuse ? UNLIT.shade : UNLIT.lens;
+    const white = veil[object] === 1 || material[object] >= 0 ? 0 : unlit;
     for (let k = 0; k < 3; k += 1) found[k] *= white;
     if (lamp < 0) return;
     const t = triangle * 3;
-    const share = uvs[indices[t] * 2] * (1 - hit.u - hit.v) + uvs[indices[t + 1] * 2] * hit.u + uvs[indices[t + 2] * 2] * hit.v;
+    let share = uvs[indices[t] * 2] * (1 - hit.u - hit.v) + uvs[indices[t + 1] * 2] * hit.u + uvs[indices[t + 2] * 2] * hit.v;
     const value = lamps.glow(lamp, -dx, -dy, -dz);
     const tint = light.lamps[lamp].color;
+    const [i, j, l] = [indices[t] * 3, indices[t + 1] * 3, indices[t + 2] * 3];
+    if (veil[object] === 1) {
+      for (let k = 0; k < 3; k += 1) found[k] = tint[k] * value * (normals[i + k] * (1 - hit.u - hit.v) + normals[j + k] * hit.u + normals[l + k] * hit.v);
+      return;
+    }
+    if (light.lamps[lamp].diffuse) {
+      const facing = [0, 1, 2].map((k) => normals[i + k] * (1 - hit.u - hit.v) + normals[j + k] * hit.u + normals[l + k] * hit.v);
+      share *= 1 - TURNED_AWAY + TURNED_AWAY * Math.abs(facing[0] * dx + facing[1] * dy + facing[2] * dz);
+    }
     for (let k = 0; k < 3; k += 1) found[k] = (tint[k] * value + found[k]) * share;
   };
 
@@ -568,7 +581,7 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
         share *= MIRROR;
         continue;
       }
-      if (lampOf[object] !== -1) {
+      if (lampOf[object] !== -1 && material[object] < 0) {
         if (reflected) glowing(dx, dy, dz, alpha);
         else nothing();
         break;
@@ -912,7 +925,13 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
       if (lampOf[object] !== -1) {
         glowing(dx, dy, dz, 0);
         for (let k = 0; k < 3; k += 1) other[k] += found[k] * through;
-        return;
+        if (veil[object] === 1) {
+          from = distance + 1e-4;
+          // However many tongues of fire there are, there is always something behind them.
+          i -= 1;
+          continue;
+        }
+        if (material[object] < 0) return;
       }
       shade(dx, dy, dz, v.flat ? spread : spread * (gone + distance), through, index, pixel);
       let nx = AT[N];

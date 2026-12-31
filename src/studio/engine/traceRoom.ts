@@ -9,6 +9,7 @@ import {
   type BufferAttribute,
   type BufferGeometry,
   type InterleavedBufferAttribute,
+  type Material,
   type OrthographicCamera,
   type PerspectiveCamera,
   type Texture,
@@ -26,7 +27,7 @@ import { KIND, type TraceLamp, type TraceLight, type TraceMaterial, type TraceOb
 import { powerOfTwo, traceTexture, type TraceTexture } from "../trace/textures";
 import type { Cutaway, HideGroup } from "./cutaway";
 import { detailsOf, type FineLayer } from "./detail";
-import type { FixtureVisual, RunVisual } from "./fixtureMeshes";
+import { glowOf, type FixtureVisual, type RunVisual } from "./fixtureMeshes";
 
 /** A surface or part of a piece of furniture as the engine draws it. */
 export type TraceMesh = {
@@ -292,13 +293,21 @@ export class TraceModel {
         if (part === lens) {
           const { color } = geometry.attributes;
           for (let i = 0; i < count; i += 1) uvs[i * 2] = color ? color.getX(i) : 1;
-          shapes.add({ material: -1, lamp: lampAt.get(id) ?? -2, twoSided: true, reflectance: [0, 0, 0] }, KIND.fitting, behind, positions, normals, uvs, indices);
+          const veil = (part.material as Material).transparent;
+          // Reflections and light that bounces don't see fire: it would end their rays.
+          const kind = veil ? KIND.fitting | KIND.glass : KIND.fitting;
+          shapes.add({ material: -1, lamp: lampAt.get(id) ?? -2, veil, twoSided: true, reflectance: [0, 0, 0] }, kind, behind, positions, veil ? Float32Array.from(color.array) : normals, uvs, indices);
           return;
         }
         const material = part.material as MeshStandardMaterial;
+        // Inside a lamp its own light shows as well.
+        const { uv } = geometry.attributes;
+        const lit = glowOf(material, 1) > 0;
+        if (lit) for (let i = 0; i < count; i += 1) uvs[i * 2] = glowOf(material, uv.getY(i));
+        else if (uv) uvs.set(uv.array);
         const { r, g, b } = material.color;
         const dull = 1 - material.metalness * 0.65;
-        shapes.add({ material: materialOf(material), twoSided: true, reflectance: [r * dull, g * dull, b * dull] }, KIND.fitting, behind, positions, normals, uvs, indices);
+        shapes.add({ material: materialOf(material), ...(lit ? { lamp: lampAt.get(id) ?? -2 } : {}), twoSided: true, reflectance: [r * dull, g * dull, b * dull] }, KIND.fitting, behind, positions, normals, uvs, indices);
       });
       this.fittings.push({ id, from, to: shapes.corners });
     }
@@ -308,7 +317,10 @@ export class TraceModel {
     this.lamps = lights.map((light) => {
       if (light.kind === "area") return { light, radius: 0, lensArea: 0, diffuse: false };
       const run = runs.find(({ placed: { run: { id } } }) => light.id === `run/${id}`);
-      if (run) return { light, radius: run.visual.lensWidth / 2, lensArea: run.visual.lensWidth, diffuse: false };
+      if (run) {
+        const { lensWidth, glowWidth } = run.visual;
+        return { light, radius: lensWidth / 2, lensArea: glowWidth ? glowWidth * run.placed.litLength : lensWidth, diffuse: glowWidth !== undefined };
+      }
       const fixture = fixtures.find(({ placed: { fixture: { id } } }) => light.id === `fixture/${id}`);
       if (!fixture) return { light, radius: 0, lensArea: 0, diffuse: false };
       const { placed, visual } = fixture;

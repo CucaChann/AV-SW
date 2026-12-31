@@ -1,0 +1,240 @@
+import { type BufferGeometry, Mesh, type MeshBasicMaterial, Vector3 } from "three";
+import { describe, expect, it } from "vitest";
+import { GENERIC_FAMILIES } from "../catalog/generic";
+import { createCatalog, type FixtureForm, type LightOption } from "../catalog/types";
+import { assembleLights, LayerTable, type PlacedFixture, type PlacedRun } from "../light/assemble";
+import { TEMPLATES } from "../model/templates";
+import type { Vec3 } from "../model/types";
+import { buildScene } from "../scene/build";
+import { LENS } from "../scene/elements/builder";
+import { buildFixture, buildRun, disposeVisual, fixtureMaterials, type FixtureVisual } from "./fixtureMeshes";
+import { LUMA } from "./flame";
+import { isFire } from "./linearMeshes";
+
+const catalog = createCatalog(GENERIC_FAMILIES);
+const plans = TEMPLATES.map((template) => {
+  const document = template.build(catalog);
+  return assembleLights(document, buildScene(document), catalog, new LayerTable());
+});
+const [sample] = plans.flatMap(({ fixtures }) => fixtures).filter(({ product }) => product.option.form === "downlight");
+const [run] = plans.flatMap(({ runs }) => runs).filter((placed) => !isFire(placed));
+const [fire] = plans.flatMap(({ runs }) => runs).filter(isFire);
+
+type Place = { position?: Vec3; normal?: Vec3; axis?: Vec3; front?: Vec3; finish?: string; tilt?: number; drop?: number; id?: string };
+
+/** A light of any form and size, without looking for a product that has them. */
+function light(form: FixtureForm, option: Partial<LightOption> = {}, place: Place = {}): PlacedFixture {
+  const { position = [0.3, 2.7, -0.4], normal = [0, -1, 0], finish = "White", tilt = 0, drop = 0.9, id = "f1" } = place;
+  return {
+    ...sample,
+    fixture: { ...sample.fixture, id, position, normal, tilt, drop, product: { ...sample.fixture.product, finish } },
+    product: { ...sample.product, option: { ...sample.product.option, form, aperture: 0.09, square: false, beamDeg: 40, ...option } },
+    position: form.startsWith("pendant") ? [position[0], position[1] - drop, position[2]] : position,
+    axis: place.axis ?? [0, -1, 0],
+    front: place.front ?? [0, 0, 1],
+  };
+}
+
+const ON_WALL: Place = { position: [0, 1.6, -2], normal: [0, 0, 1], front: [0, 0, 1] };
+const STANDING: Place = { position: [-1, 0.5, -1.4], normal: [0, 1, 0] };
+const LIGHTS: Array<[string, PlacedFixture]> = [
+  ...(["downlight", "adjustable", "wall-washer", "surface", "track"] as const).flatMap((form): Array<[string, PlacedFixture]> =>
+    [0.0095, 0.036, 0.09, 0.3].flatMap((aperture) => [
+      [`${form} of ${aperture} m`, light(form, { aperture })],
+      [`tilted black ${form} of ${aperture} m`, light(form, { aperture, beamDeg: 15 }, { finish: "Black", tilt: 35 })],
+      [`square ${form} of ${aperture} m`, light(form, { aperture, square: true }, { finish: "Trimless" })],
+    ]),
+  ),
+  ["pendant", light("pendant-cone", {}, { finish: "Brass" })],
+  ["pendant close to the ceiling", light("pendant-cone", {}, { drop: 0.1 })],
+  ["globe", light("pendant-globe")],
+  ["globe close to the ceiling", light("pendant-globe", {}, { drop: 0.1 })],
+  ["sconce", light("sconce", {}, ON_WALL)],
+  ["picture light", light("picture", {}, ON_WALL)],
+  ["step light", light("step", {}, ON_WALL)],
+  ["table lamp", light("table-lamp", {}, STANDING)],
+  ["floor lamp", light("floor-lamp", {}, { ...STANDING, position: [2, 0, 0.4] })],
+];
+
+type Part = { mesh: Mesh<BufferGeometry>; corner(i: number): Vector3; normal(i: number): Vector3; triangles: Array<[number, number, number]> };
+
+function partsOf({ group }: { group: FixtureVisual["group"] }): Part[] {
+  group.updateMatrixWorld(true);
+  const parts: Part[] = [];
+  group.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    const mesh = object as Mesh<BufferGeometry>;
+    const { position, normal } = mesh.geometry.attributes;
+    const index = mesh.geometry.index!;
+    parts.push({
+      mesh,
+      corner: (i) => new Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld),
+      normal: (i) => new Vector3().fromBufferAttribute(normal, i).transformDirection(mesh.matrixWorld),
+      triangles: Array.from({ length: index.count / 3 }, (_, t) => [index.getX(t * 3), index.getX(t * 3 + 1), index.getX(t * 3 + 2)]),
+    });
+  });
+  return parts;
+}
+
+const trianglesOf = (parts: Part[]) => parts.reduce((sum, { triangles }) => sum + triangles.length, 0);
+
+/** Triangles whose corners go around the wrong way for the side they are seen from. */
+function insideOut({ corner, normal, triangles }: Part) {
+  return triangles.filter(([a, b, c]) => {
+    const [p, q, r] = [corner(a), corner(b), corner(c)];
+    const face = q.sub(p).cross(r.sub(p));
+    return face.dot(normal(a).add(normal(b)).add(normal(c))) < -1e-10;
+  }).length;
+}
+
+describe("fixtures", () => {
+  it.each(LIGHTS)("shows the outside of every part of a %s, with real numbers", (_, placed) => {
+    const visual = buildFixture(placed);
+    for (const part of partsOf(visual)) {
+      expect(part.triangles.length).toBeGreaterThan(0);
+      for (const name of ["position", "normal", "uv"]) expect(part.mesh.geometry.getAttribute(name).array.every(Number.isFinite)).toBe(true);
+      expect(insideOut(part)).toBe(0);
+    }
+    disposeVisual(visual.group);
+  });
+
+  it.each(LIGHTS)("keeps a %s light to draw", (_, placed) => {
+    const parts = partsOf(buildFixture(placed));
+    const recessed = ["downlight", "adjustable", "wall-washer"].includes(placed.product.option.form);
+    expect(trianglesOf(parts)).toBeLessThan(recessed ? 2700 : 6300);
+    expect(parts.length).toBeLessThanOrEqual(8);
+  });
+
+  it("leaves lenses, their areas and the holes in the ceiling as they were", () => {
+    const r = 0.045;
+    const round = buildFixture(light("downlight"));
+    expect(round.lensArea).toBeCloseTo(Math.PI * (0.66 * r) ** 2, 10);
+    expect(round.hole).toEqual({ x: 0.3, y: 2.7, z: -0.4, radius: r + 0.003, square: false, turn: 0 });
+    const square = buildFixture(light("wall-washer", { square: true }));
+    expect(square.lensArea).toBeCloseTo((2 * 0.66 * r) ** 2, 10);
+    expect(square.hole?.square).toBe(true);
+    const lens = partsOf(round).find(({ mesh }) => mesh === round.lens)!;
+    const box = lens.triangles.flat().map((i) => lens.corner(i));
+    expect(Math.max(...box.map(({ x }) => x)) - 0.3).toBeCloseTo(0.66 * r, 3);
+    // Up in the ceiling, as deep as before.
+    for (const { y } of box) expect(y).toBeCloseTo(2.7 + 1.7 * r - 0.002, 6);
+    expect(buildFixture(light("downlight", {}, ON_WALL)).hole).toBeNull();
+  });
+
+  it("shows no lens brighter than its lumens, and shades as bright on average", () => {
+    for (const [, placed] of LIGHTS) {
+      const visual = buildFixture(placed);
+      const { color } = visual.lens!.geometry.attributes;
+      let most = 0;
+      for (let i = 0; i < color.count; i += 1) most = Math.max(most, color.getX(i));
+      if (visual.diffuse) expect(most).toBeGreaterThan(1);
+      else expect(most).toBe(1);
+      if (placed.product.option.form !== "table-lamp") continue;
+      // Over the cloth alone, in rows from rim to rim, without the bulb inside.
+      const { uv, position } = visual.lens!.geometry.attributes;
+      const rows = new Map<number, number>();
+      for (let i = 0; i < uv.count; i += 1) if (Math.hypot(position.getX(i), position.getZ(i)) > 0.1) rows.set(uv.getY(i), color.getX(i));
+      expect([...rows.values()].reduce((sum, share) => sum + share, 0) / rows.size).toBeCloseTo(1, 1);
+    }
+  });
+
+  it("dims the inside of a lamp along with its lens", () => {
+    const { group, lens } = buildFixture(light("downlight"));
+    const reflectors = fixtureMaterials().filter(({ emissive }) => emissive === (lens!.material as MeshBasicMaterial).color);
+    expect(reflectors).toHaveLength(1);
+    disposeVisual(group);
+    expect(fixtureMaterials()).not.toContain(reflectors[0]);
+  });
+
+  it("draws the same light twice from one set of shapes, which outlive both", () => {
+    const [a, b] = [partsOf(buildFixture(light("downlight"))), partsOf(buildFixture(light("downlight", {}, { id: "f2" })))];
+    expect(b.map(({ mesh }) => mesh.geometry)).toEqual(a.map(({ mesh }) => mesh.geometry));
+    let freed = 0;
+    a[0].mesh.geometry.addEventListener("dispose", () => (freed += 1));
+    disposeVisual(buildFixture(light("downlight")).group);
+    expect(freed).toBe(0);
+  });
+
+  it("leaves only a thin rim around a trimless light", () => {
+    const width = (placed: PlacedFixture) => {
+      const [trim] = partsOf(buildFixture(placed));
+      trim.mesh.geometry.computeBoundingBox();
+      return trim.mesh.geometry.boundingBox!.max.x - 0.045;
+    };
+    expect(width(light("downlight"))).toBeGreaterThan(0.01);
+    expect(width(light("downlight", {}, { finish: "Trimless" }))).toBeLessThan(0.005);
+  });
+});
+
+describe("linear lights", () => {
+  it("frees what belongs to one strip", () => {
+    const { group, lens } = buildRun(run);
+    let freed = 0;
+    for (const item of [lens.geometry, lens.material]) item.addEventListener("dispose", () => (freed += 1));
+    disposeVisual(group);
+    expect(freed).toBe(2);
+  });
+
+  it("shows the outside of every channel", () => {
+    for (const placed of plans.flatMap(({ runs }) => runs)) {
+      const visual = buildRun(placed);
+      for (const part of partsOf(visual)) if (part.mesh !== visual.lens) expect(insideOut(part)).toBe(0);
+      disposeVisual(visual.group);
+    }
+  });
+
+  it("lies flat against the shelf, however its light is aimed", () => {
+    const start: Vec3 = [-0.5, 1.4 - LENS, -1];
+    const end: Vec3 = [0.5, 1.4 - LENS, -1];
+    for (const lean of [0, -0.45, 0.3]) {
+      const l = Math.hypot(1, lean);
+      const slot = run.slot ?? plans.flatMap(({ runs }) => runs).find((placed) => placed.slot)!.slot;
+      const placed: PlacedRun = { ...run, slot, start, end, litStart: start, litEnd: end, length: 1, litLength: 1, axis: [0, -1 / l, lean / l] };
+      const visual = buildRun(placed);
+      const heights = partsOf(visual).filter(({ mesh }) => mesh !== visual.lens).flatMap(({ triangles, corner }) => triangles.flat().map((i) => corner(i).y));
+      expect(Math.max(...heights)).toBeGreaterThan(1.4 - 0.0008);
+      expect(Math.max(...heights)).toBeLessThan(1.4);
+      expect(Math.min(...heights)).toBeGreaterThan(1.4 - LENS - 0.006);
+      disposeVisual(visual.group);
+    }
+  });
+
+  it("shows a dark joint above a channel in millwork, and sides that hide the edge of its lens", () => {
+    const inShelf = plans.flatMap(({ runs }) => runs).find((placed) => placed.slot && !isFire(placed))!;
+    const visual = buildRun(inShelf);
+    const lens = visual.lens.localToWorld(new Vector3().fromBufferAttribute(visual.lens.geometry.attributes.position, 0));
+    const facing = new Vector3(...inShelf.axis).normalize();
+    for (const { mesh } of partsOf(visual).filter((part) => part.mesh !== visual.lens)) {
+      const { position, color } = mesh.geometry.attributes;
+      const shades = Array.from({ length: color.count }, (_, i) => color.getX(i));
+      expect(color.count).toBe(position.count);
+      expect(Math.min(...shades)).toBeGreaterThan(0);
+      expect(Math.min(...shades)).toBeLessThan(0.15);
+      expect(Math.max(...shades)).toBeLessThanOrEqual(1);
+      const corners = Array.from({ length: position.count }, (_, i) => mesh.localToWorld(new Vector3().fromBufferAttribute(position, i)).sub(lens).dot(facing));
+      expect(Math.max(...corners)).toBeGreaterThan(0.0003);
+      expect(Math.max(...corners)).toBeLessThan(0.001);
+    }
+    disposeVisual(visual.group);
+  });
+
+  it("burns with as much light as the product gives, from every side", () => {
+    const visual = buildRun(fire);
+    const { position, color } = visual.lens.geometry.attributes;
+    const [lens] = partsOf(visual).filter(({ mesh }) => mesh === visual.lens);
+    let glow = 0;
+    for (const [a, b, c] of lens.triangles) {
+      const area = lens.corner(b).sub(lens.corner(a)).cross(lens.corner(c).sub(lens.corner(a))).length() / 2;
+      for (const i of [a, b, c]) for (const k of [0, 1, 2]) glow += (area / 3) * LUMA[k] * color.getComponent(i, k);
+    }
+    // Both sides of every tongue, against one side of the strip that stands for them.
+    expect(visual.glowWidth! * fire.litLength).toBeCloseTo(glow * 2, 6);
+    let high = 0;
+    for (let i = 0; i < position.count; i += 1) high = Math.max(high, position.getY(i));
+    expect(high).toBeGreaterThan(0.08);
+    expect(high).toBeLessThanOrEqual(0.2);
+    expect(trianglesOf([lens])).toBeLessThan(8000);
+    expect([...buildRun(fire).lens.geometry.attributes.position.array]).toEqual([...position.array]);
+    expect(buildRun(run).glowWidth).toBeUndefined();
+  });
+});

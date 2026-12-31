@@ -77,9 +77,9 @@ const LEARNING = 16;
 /** Lamps that give more than this share of the light are looked at every time, the others now and then. */
 const SHARE = 0.08;
 const LEAST_LOOKS = 0.04;
-/** Highlights of strips and glowing shades are kept lower, as their lenses are (see `setLenses` in the engine). */
+/** Highlights of strips, glowing shades and fire are kept lower, as their lenses are (see `setLenses` in the engine). */
 const STRIP_LIMIT = 0.5;
-const SHADE_LIMIT = 0.22;
+const SHADE_LIMIT = 0.03;
 
 /** Whether light gets here from a place; `behind` when it comes through a thin surface. */
 export type Reaches = (x: number, y: number, z: number, behind: boolean) => boolean;
@@ -162,7 +162,7 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
       const along = normalize(run);
       put(0, ...light.start, ...light.axis, ...along, ...cross(light.axis, along));
       put(TYPE, LINE, Math.max(1e-6, Math.hypot(...run)));
-      put(LIMIT, STRIP_LIMIT);
+      put(LIMIT, diffuse ? SHADE_LIMIT : STRIP_LIMIT);
     } else if (light.kind === "area") {
       const front = normalize(light.halfU);
       put(0, ...light.center, ...light.axis, ...front, ...cross(light.axis, front));
