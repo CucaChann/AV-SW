@@ -178,7 +178,8 @@ describe("direct light", () => {
   });
 
   it("averages sunlight over the surface around a point, but not through a wall", () => {
-    const sun: Light = { id: "sun", layer: 0, kind: "sun", axis: [0, -1, 0], output: 1, panes: [{ center: [0, 0, 0], right: [1, 0], half: [9, 9], glass: 1 }] };
+    // Everything here is on the sill of one wide window: light from straight above could come through no other.
+    const sun: Light = { id: "sun", layer: 0, kind: "sun", axis: [0, -1, 0], output: 1, panes: [{ center: [0, 0, 0.2], right: [1, 0], half: [9, 9], glass: 1 }] };
     // A roof from x = 0 to a wall at x = 1. The sun shines on both sides of it.
     const roof = patch([0, 2, 3], [1, 0, 0], [0, 0, -6], 1);
     const wall = patch([1, 0, -3], [0, 0, 6], [0, 3, 0], 1);
@@ -196,6 +197,28 @@ describe("direct light", () => {
     expect(at(-0.001)).toBe(1);
     // In the corner the square reaches past the wall into the sun.
     expect(at(0.97, small)).toBe(0);
+  });
+
+  it("lets the sun in through windows only", () => {
+    // The room lies north of a wall at z = 2 with two windows, and the sun stands in the south, 45 degrees up.
+    const window = (x: number, glass: number) => ({ center: [x, 1.5, 2] as Vec3, right: [-1, 0] as [number, number], half: [0.5, 0.5] as [number, number], glass });
+    const sun: Light = { id: "sun", layer: 0, kind: "sun", axis: [0, -Math.SQRT1_2, -Math.SQRT1_2], output: 1, panes: [window(0, 0.6), window(2, 0.4)] };
+    // The wall around them: what is under, over, left of, between and right of the windows.
+    const pieces: Array<[number, number, number, number]> = [[-3, 0, 3, 1], [-3, 2, 3, 3], [-3, 1, -0.5, 2], [0.5, 1, 1.5, 2], [2.5, 1, 3, 2]];
+    const { bvh } = buildSurfaces(pieces.map(([x0, y0, x1, y1]) => patch([x1, y0, 2], [x0 - x1, 0, 0], [0, y1 - y0, 0], 1)));
+    const at = (point: Vec3, area?: Float32Array) => {
+      const out = new Float32Array(1);
+      directLight(bvh, { samples: new Float32Array(point), normals: new Float32Array([0, 1, 0]), area }, sun, 0, 1, out);
+      return out[0] / Math.SQRT1_2;
+    };
+    expect(at([0, 0, 0.5])).toBeCloseTo(0.6);
+    expect(at([2, 0, 0.5])).toBeCloseTo(0.4);
+    expect(at([1, 0, 0.5])).toBe(0);
+    // A bracket set 2 mm into the wall, over the first window or between them: nothing shades it any more.
+    for (const [x, y] of [[0, 2.4], [1, 1.5], [-2, 1.5]]) expect(at([x, y, 2.002])).toBe(0);
+    // Half of the surface around a point at the edge of a patch of sunlight is lit, through the window next to it.
+    expect(at([0.5, 0, 0.5], new Float32Array([0.01]))).toBeCloseTo(0.3);
+    expect(at([1.5, 0, 0.5], new Float32Array([0.01]))).toBeCloseTo(0.2);
   });
 
   describe("at the edge of a shadow", () => {

@@ -66,21 +66,25 @@ export type SunPane = {
 /** How far behind the plane of a wall its windows can be, metres: things on the sill get sun, too. */
 export const REVEAL = 0.35;
 
+/** How far beside a window the light may meet the wall, metres, and still count as coming through it: the sun is a disc, not a point. */
+const BESIDE_WINDOW = 0.1;
+
 /**
- * Share of the sun's light that the glass on its way to a place lets in. When the
- * way meets the wall beside a window, that window counts: whether anything is in
- * the way is for shadow rays to say.
+ * Share of the sun's light that the glass on its way to a place lets in, and 0
+ * where no window is on that way. Whether anything stands in the way is for shadow
+ * rays to say, but they start in front of the walls: what is mounted in one is
+ * already behind its face, with nothing between it and the sun.
  */
 export function sunThroughGlass({ axis, panes }: SunLight, x: number, y: number, z: number) {
   let glass = 0;
-  let least = Infinity;
+  let least = BESIDE_WINDOW;
   for (const { center, right, half, glass: share } of panes) {
     const away = (center[0] - x) * right[1] - (center[2] - z) * right[0];
     if (away < -REVEAL) continue;
     const t = Math.max(0, away) / Math.max(1e-6, axis[2] * right[0] - axis[0] * right[1]);
     const beside = Math.abs((x - axis[0] * t - center[0]) * right[0] + (z - axis[2] * t - center[2]) * right[1]) - half[0];
     const missed = Math.max(beside, Math.abs(y - axis[1] * t - center[1]) - half[1]);
-    if (missed < least) [glass, least] = [share, missed];
+    if (missed <= least) [glass, least] = [share, missed];
     if (missed <= 0) break;
   }
   return glass;
@@ -501,7 +505,7 @@ function sunDirect(
     const normal: Vec3 = [normals[o], normals[o + 1], normals[o + 2]];
     const u = perpendicular(normal, [1, 0, 0]);
     const v = cross(normal, u);
-    let open = 0;
+    let through = 0;
     let outside = 0;
     for (let a = 0; a < rays; a += 1) {
       for (let b = 0; b < rays; b += 1) {
@@ -513,9 +517,9 @@ function sunDirect(
         if (isBlocked(bvh, px, py, pz, px - ax * 60, py - ay * 60, pz - az * 60)) continue;
         // Next to a corner the square reaches through the wall, where the sun always shines.
         if (rays > 1 && isBlocked(bvh, samples[o], samples[o + 1], samples[o + 2], px, py, pz)) outside += 1;
-        else open += 1;
+        else through += sunThroughGlass(light, px, py, pz);
       }
     }
-    if (open > 0) out[i - from] = (facing * open * sunThroughGlass(light, samples[o], samples[o + 1], samples[o + 2])) / (rays * rays - outside);
+    if (through > 0) out[i - from] = (facing * through) / (rays * rays - outside);
   }
 }

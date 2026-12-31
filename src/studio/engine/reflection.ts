@@ -1,15 +1,20 @@
 /** Mirror images for polished floors and mirrors: the room drawn again from behind the surface. */
 import {
+  AlwaysDepth,
+  Color,
+  DoubleSide,
   HalfFloatType,
   LinearFilter,
   LinearMipmapLinearFilter,
   Matrix4,
+  Mesh,
   PerspectiveCamera,
   Plane,
+  Scene,
+  ShaderMaterial,
   Vector3,
   Vector4,
   WebGLRenderTarget,
-  type Scene,
   type WebGLRenderer,
 } from "three";
 
@@ -20,12 +25,23 @@ const turn = new Matrix4();
 const plane = new Plane();
 const clip = new Vector4();
 const corner = new Vector4();
+const behind = new Color();
+
+/** Opens a picture whose depth is closed: what is drawn later shows only here. */
+const OPENING = new ShaderMaterial({
+  vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w; }",
+  fragmentShader: "void main() { gl_FragColor = vec4(0.0); }",
+  side: DoubleSide,
+  colorWrite: false,
+  depthFunc: AlwaysDepth,
+});
 
 export class PlanarReflection {
   readonly target: WebGLRenderTarget;
   /** World position to place in the mirror picture. */
   readonly matrix = new Matrix4();
   private camera = new PerspectiveCamera();
+  private openings = new Scene();
 
   /** `blurred` keeps smaller copies of the picture for less polished surfaces. */
   constructor(private readonly blurred: boolean) {
@@ -47,8 +63,14 @@ export class PlanarReflection {
     this.target.setSize(Math.max(2, Math.floor(width)), Math.max(2, Math.floor(height)));
   }
 
-  /** Draws the reflection in the plane through `point` facing `normal`. False when the camera is behind it. */
-  render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, point: Vector3, normal: Vector3): boolean {
+  /**
+   * Draws the reflection in the plane through `point` facing `normal`. False when the camera is behind it.
+   *
+   * With `through`, the meshes of the mirror itself, everything beside them stays empty, with an alpha of 0. Seen in
+   * the plane of a floor, the daylight outside lies right behind the foot of each wall, and in a blurred copy it would
+   * run into the room.
+   */
+  render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, point: Vector3, normal: Vector3, through?: readonly Mesh[]): boolean {
     position.setFromMatrixPosition(camera.matrixWorld);
     if (position.clone().sub(point).dot(normal) <= 0.001) return false;
     const mirrored = this.camera;
@@ -84,10 +106,44 @@ export class PlanarReflection {
 
     const previous = renderer.getRenderTarget();
     renderer.setRenderTarget(this.target);
-    renderer.clear();
+    if (through) this.open(renderer, through);
+    else renderer.clear();
+    const { autoClear } = renderer;
+    renderer.autoClear = !through;
     renderer.render(scene, mirrored);
+    renderer.autoClear = autoClear;
     renderer.setRenderTarget(previous);
     return true;
+  }
+
+  /** Empties the picture and closes it for everything but what lies behind these meshes. */
+  private open(renderer: WebGLRenderer, through: readonly Mesh[]) {
+    const { depth } = renderer.state.buffers;
+    const alpha = renderer.getClearAlpha();
+    renderer.getClearColor(behind);
+    renderer.setClearColor(0x000000, 0);
+    depth.setClear(0);
+    renderer.clear();
+    depth.setClear(1);
+    renderer.setClearColor(behind, alpha);
+
+    const { openings, target } = this;
+    const known = openings.children as Mesh[];
+    if (known.length !== through.length || known.some(({ geometry }, i) => geometry !== through[i].geometry)) {
+      openings.clear();
+      for (const { geometry } of through) {
+        const opening = new Mesh(geometry, OPENING);
+        opening.frustumCulled = false;
+        openings.add(opening);
+      }
+    }
+    const { autoClear } = renderer;
+    const { generateMipmaps } = target.texture;
+    renderer.autoClear = false;
+    target.texture.generateMipmaps = false;
+    renderer.render(openings, this.camera);
+    target.texture.generateMipmaps = generateMipmaps;
+    renderer.autoClear = autoClear;
   }
 
   /** Where the mirrored camera stood, for lights whose brightness depends on the view. */

@@ -401,7 +401,7 @@ const garageDoorElement: ElementDefinition = {
       if (!shaft) continue;
       // The plate that carries the shaft, and the drum that the cable winds on.
       const y = b.p("height") + 0.2;
-      metal.box([side * (x + 0.05) - 0.002, y - 0.06, 0], [side * (x + 0.05) + 0.002, y + 0.06, 0.12], { step: 0.3 });
+      metal.box([side * (x + 0.05) - 0.002, y - 0.06, 0], [side * (x + 0.05) + 0.002, y + 0.06, 0.12], { step: 0.3, skip: ["-z"] });
       metal.placed(turned([side * (x + 0.005), y, 0.07], "z", 90)).cylinder([0, -0.03, 0], 0.045, 0.06, { segments: 24, step: 1, caps: true });
     }
     if (!shaft) return;

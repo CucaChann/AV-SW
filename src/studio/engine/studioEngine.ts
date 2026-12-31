@@ -1234,7 +1234,7 @@ export class StudioEngine {
         for (const { mesh } of floor) mesh.visible = false;
         this.setLenses(new Vector3(eye.x, -eye.y, eye.z), 30 / this.exposure);
         pictureSize.value.set(width * 0.5, height * 0.5);
-        const drawn = this.floorMirror.render(renderer, this.scene, perspective, new Vector3(0, 0, 0), new Vector3(0, 1, 0));
+        const drawn = this.floorMirror.render(renderer, this.scene, perspective, new Vector3(0, 0, 0), new Vector3(0, 1, 0), floor.map(({ mesh }) => mesh));
         for (const { mesh } of floor) mesh.visible = true;
         if (drawn) {
           shared.uMirror.value = this.floorMirror.target.texture;

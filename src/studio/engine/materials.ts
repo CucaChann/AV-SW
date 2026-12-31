@@ -261,8 +261,10 @@ ${
     vec2 mirrorAt = vMirror.xy / vMirror.w;
     vec3 tilt = transformDirectionByInverseViewMatrix(geometryNormal, viewMatrix) - transformDirectionByInverseViewMatrix(nonPerturbedNormal, viewMatrix);
     mirrorAt += tilt.xz * 0.05;
-    vec3 mirrored = textureLod(uMirror, clamp(mirrorAt, 0.002, 0.998), uMirrorLevels * pow(material.roughness, 0.75)).rgb;
-    studioRadiance = mix(mirrored, studioRadiance, smoothstep(0.45, 0.75, material.roughness));
+    vec4 mirrored = textureLod(uMirror, clamp(mirrorAt, 0.002, 0.998), uMirrorLevels * pow(material.roughness, 0.75));
+    // Beside the floor the picture is empty: only what is seen in the floor counts.
+    float seen = clamp(mirrored.a, 0.0, 1.0);
+    studioRadiance = mix(studioRadiance, mirrored.rgb / max(seen, 1e-3), smoothstep(0.0, 0.1, seen) * (1.0 - smoothstep(0.45, 0.75, material.roughness)));
   }`
     : ""
 }
