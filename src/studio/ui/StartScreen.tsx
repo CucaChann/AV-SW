@@ -76,7 +76,7 @@ export function StartScreen({ base, catalog, brands, products, onOpen, onCancel,
       </header>
       <main>
         <p className="st-lead">
-          Light a room in 3D with real fixtures. {products} products from {brands} makers, with beams, output and color from their published data.
+          Light a room in 3D with real fixtures. {products} products from {brands} brands, with beams, output and color from their published data.
         </p>
         {problem ? (
           <p className="st-problem" role="alert">

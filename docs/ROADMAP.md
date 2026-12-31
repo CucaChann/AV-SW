@@ -49,6 +49,16 @@
 - QTL run length and wattage calculation (started: plan lines become QTL runs; catalog length limits and split suggestion)
 - Basic compatibility validation
 
+## Light Studio: lighting design in 3D (started; see `docs/LIGHT-STUDIO.md`)
+- Rooms with millwork, furniture and realistic finishes (done)
+- Calculated light from product photometry or IES files, zones and scenes (done)
+- Schedules, power supplies and checks from the 3D design (done)
+- Blender and `.glb` export (done), website build (done)
+- Verify the lighting product data with the makers' documents (needs a person)
+- Rooms drawn from the floor plan, several rooms in one project
+- Rooms saved inside `.avsw` projects, with their lights in the project BOM
+- Keypads and processors for the zones of a room
+
 ## V0.4 — Design assistance
 - Room recognition assistance
 - Lighting recommendations

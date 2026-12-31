@@ -132,6 +132,19 @@ stage, so they move with it without re-rendering the drawing.
 
 The design is undoable in `App.tsx` (snapshots of `PlanDesign`; typing is coalesced).
 
+## Light Studio
+A second page (`studio.html`, code in `src/studio/`) with its own document and undo
+history. It opens in its own window in the desktop app, and `npm run build:site`
+builds it alone as a static website. `docs/LIGHT-STUDIO.md` describes the parts.
+
+- The drawing library is three.js. The light itself is calculated by our own solver
+  in web workers, because game-engine lights can't show a measured beam or a lux value.
+- `src/studio/catalog/` turns library families with photometry into fixtures. The UI
+  holds no product facts.
+- `src/studio/report/` sizes power supplies and checks loads with the rule engines in
+  `src/library/rules/`, the same ones QTL Studio uses.
+- Rooms are `.studio.json` files, separate from `.avsw` projects for now.
+
 ## Design architecture
 1. Understand the architectural space.
 2. Capture room/client intent.

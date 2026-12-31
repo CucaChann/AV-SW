@@ -42,6 +42,18 @@ Open a PDF or DXF drawing, then click **Design** in the drawing toolbar (or **Pl
 
 Designs are saved in the `.avsw` project file.
 
+## Light Studio (3D)
+
+**Light Studio (3D)** under Project Tools designs lighting in a realistic 3D room. No floor plan is needed.
+
+- Start from a furnished room or an empty one, and change its size, ceiling, finishes, millwork and furniture.
+- Place real downlights, adjustables, wall washers, track and linear light from 13 brands, or let **Light this room** make a first layout. Pendants, sconces and lamps are placeholders that take your own numbers.
+- See the light each product really gives, in the picture and as footcandles or lux. Dim zones and switch scenes.
+- Get fixture and linear schedules, power supplies, loads and checks as CSV.
+- Export to Blender for photoreal renders, or as `.glb` for Unity and Unreal.
+
+It also builds as a website on its own (`npm run build:site`). See `docs/LIGHT-STUDIO.md`.
+
 ## Free development prerequisites
 
 ### Required for browser development
@@ -125,6 +137,12 @@ Floor plan design:
 - sheet scales, calibration and measuring
 - device schedule and BOM lines from the plan
 - linear LED lines linked to QTL Studio runs
+
+Light Studio:
+- 3D rooms with calculated light, zones and scenes
+- lighting families with published beams and output in the product library, all still to be verified by a person
+- schedules, power supplies and checks from the 3D design
+- Blender and `.glb` export
 
 
 ## DXF test
