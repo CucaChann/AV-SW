@@ -7810,7 +7810,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The same housing and LED module as dmf-x-series-adjustable, with the pinhole trim. The spec sheet prints outputs for the standard trim only, so every row takes its lumens from the maker's beam file for X2TRAPWH, 3000K or warm dim. Power is the module's (Module Performance table). A pinhole costs light: compare a row with the same output in dmf-x-series-adjustable. Linear spread and tunable white also have files, but no rows."
+        "notes": "The same housing and LED module as dmf-x-series-adjustable, with the pinhole trim. The spec sheet prints outputs for the standard trim only, so every row takes its lumens from the maker's beam file for X2TRAPWH, 3000K or warm dim. Power is the module's (Module Performance table). A pinhole costs light: compare a row with the same output in dmf-x-series-adjustable. Linear spread and tunable white also have files, but no rows. The warm dim Spot has no row either: its file repeats the numbers of the square trim (407.4 lm), 71% of the static light, where the Flood keeps 86%."
       }
     },
     {
@@ -10451,6 +10451,442 @@
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
         "notes": "Lumens, watts and candela: 93 CRI, 3000K. The medium shade in white comes from the performance table (p. 4), its beams from the photometry of the 1000 lm light; the narrow and the wide one in white from the photometry pages, which show 1000 lm only and print the beam. The table also has 1500, 2000, 2500 and 3000 lm packages, which are left out here: the 4 in high cylinder takes up to 1500 lm, the 8 in one 2000 lm, the 12 in one 3000 lm (p. 2). The beam files cover every shade, output and white. The 8 and 12 in cylinders can also shine up; a record holds one beam, so those versions are left out. Packages were put together by Claude from the product builder (p. 2): light option, lumens, beam, no lens, no uplight and color."
+      }
+    },
+    {
+      "id": "dmf-x-series-square-pinhole-downlight",
+      "manufacturerId": "dmf",
+      "name": "X Series 3 in Square Pinhole Downlight",
+      "category": "lighting.downlight",
+      "description": "Recessed LED downlight behind a small square opening of 1.5 inches, for ceilings where the source should hardly be seen. It is the X Series module with the square pinhole trim.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.dmflighting.com/product/x-series-3-inch-square-micro-flange-trim/",
+      "photometricFiles": [
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/X-series-Downlight_Square-trims_240827-1.zip"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 4, Performance Summary, CCT row, Static CCT column (2400K only at 750 and 1000 lm: p. 2, footnote 6)",
+            "excerpt": "2400K, 2700K, 3000K, … 3500K, 4000K"
+          }
+        },
+        "led.cri": {
+          "value": 93,
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 4, Performance Summary, Color Quality row",
+            "excerpt": "COLOR QUALITY 93 CRI 1, 2-step SDCM"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["9.5 W", "12.5 W", "14.3 W", "14.5 W"],
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 5, Module Performance, Wattage row",
+            "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000"],
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 1, Color Temperature",
+            "excerpt": "Warm Dim (3000K– 1800K )"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "forward-phase", "reverse-phase", "dali-2"],
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 1, Power & Controls, Dimming",
+            "excerpt": "0-10V (1%), TRIAC/ ELV (1%), DALI-2 (0.1%)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1, 0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 1, Power & Controls, Dimming (1% for 0-10V and TRIAC/ELV, 0.1% for DALI-2)",
+            "excerpt": "0-10V (1%), TRIAC/ ELV (1%), DALI-2 (0.1%)"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["10°", "20°", "30°", "40°", "50°", "50° x 30°"],
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 4, Performance Summary, Beam Spread row, Static CCT column",
+            "excerpt": "Ultra Narrow Spot (10°), … Narrow Spot (20°), Spot (30°), … Flood … (40°), Wide Flood (50°), … Linear Spread (50°x30°)"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 5.4,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 6, New Construction housing X2NCS/X2CPS drawing, overall height to the bottom of the frame (5.3\" is to the bar hanger mounting plates)",
+            "excerpt": "5.4\" … (137mm )"
+          }
+        },
+        "environment.ratings": {
+          "value": ["wet"],
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 4, Performance Summary, Listings row",
+            "excerpt": "UL Listed for Wet Location"
+          },
+          "notes": "With flanged trims, under covered areas only."
+        },
+        "certification.listings": {
+          "value": ["Energy Star", "Title 24 JA8", "UL"],
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 4, Performance Summary, Listings row",
+            "excerpt": "ENERGY STAR® Qualified 3, California Title 24 2019–2022 JA8-E compliant … UL Certified US∙CA"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 4, Additional, Input Voltage",
+            "excerpt": "INPUT VOLTAGE: 120/277V, 50/60Hz"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim"],
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 4, Performance Summary, column heads",
+            "excerpt": "STATIC CCT WARM DIM TUNABLE WHITE"
+          },
+          "notes": "Tunable white works with this trim too, but has no rows."
+        },
+        "optics.apertureIn": {
+          "value": 1.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 11, Trims, Pinhole X2TSDPWH, side of the opening",
+            "excerpt": "X2TSDPWH … 1.5\" … (38mm)"
+          }
+        },
+        "physical.widthIn": {
+          "value": 3.6,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 11, Trims, Pinhole X2TSDPWH, outside",
+            "excerpt": "X2TSDPWH … 3.6\" … (91mm)"
+          },
+          "notes": "The flanged trim; the flangeless one is 3.2 in."
+        },
+        "finish.options": {
+          "value": ["White", "Black", "Custom Color (RAL)"],
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 2, Trim table, Finish column, and footnote 13",
+            "excerpt": "WH White … BK Black … CC Custom Color (RAL Colors)"
+          }
+        }
+      },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.9 },
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 5, CCT Multiplier table, Static columns",
+          "excerpt": "2400K 2700K 3000K 3500K 4000K … 0.9 0.93 1 1.05 1.07"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "HOUSING … MODULE … TRIM"
+          }
+        },
+        {
+          "text": "In the module code the color stands right before the beam: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 2, Module table, CCT and Beam Spread columns",
+            "excerpt": "27 2700K … 30 3000K … 3W Warm Dim (3000K - 1800K) … T1 Tunable White (4000K - 1800K) … T2 Tunable White (6500K - 2700K)"
+          }
+        },
+        {
+          "text": "The module code needs one more letter for the dimming: T for TRIAC/ELV, O for 0-10V, D for DALI-2, W for Lutron Athena wireless",
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 2, Module table, Dimming column",
+            "excerpt": "O 0-10V … T TRIAC/ELV … D DALI-2 … W 0-10V Wireless"
+          }
+        },
+        {
+          "text": "Lutron Athena wireless needs its own new construction housing (AWN) and the W module",
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 2, footnote 3",
+            "excerpt": "0-10V dimming only — AWN housing and W module"
+          }
+        },
+        {
+          "text": "The trim code is X2TSDP with the finish, like X2TSDPWH in white; FL at the end stands for the flangeless version, which doesn't fit a remodel housing",
+          "source": {
+            "sourceId": "dmf-x-sq-dl-v082626",
+            "locator": "p. 11, Trims, Pinhole and Pinhole Flangeless; p. 2, footnote 15",
+            "excerpt": "X2TSDPWH X2TSDPWHFL"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "spec sheet, trims and module table"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The same housing and LED module as dmf-x-series-square-downlight, with the square pinhole trim. The spec sheet prints outputs for the standard trim only, so every row takes its lumens from the maker's beam file for X2TSDP-WH, 3000K or warm dim. Power is the module's (Module Performance table). A pinhole costs light: compare a row with the same output in dmf-x-series-square-downlight. The housing needs a square hole; there is no spec key for it. Linear spread, tunable white, 1250 lm, black and other finishes also have files, but no rows."
+      }
+    },
+    {
+      "id": "dmf-x-series-square-pinhole-adjustable",
+      "manufacturerId": "dmf",
+      "name": "X Series 3 in Square Pinhole Adjustable",
+      "category": "lighting.downlight",
+      "description": "Aimable recessed accent light behind a small square opening of 1.5 inches, for ceilings where the source should hardly be seen. It is the X Series module with the square pinhole trim.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.dmflighting.com/product/x-series-3-inch-square-adjustable-micro-flange-trim/",
+      "photometricFiles": [
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/X-series-2-in-Adjustable_Square-trims_240515.zip"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 4, Performance Summary, CCT row, Static CCT column (2400K not at 500 lm: p. 2, footnote 6)",
+            "excerpt": "2400K, 2700K, 3000K, … 3500K, 4000K"
+          }
+        },
+        "led.cri": {
+          "value": 93,
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 4, Performance Summary, Color Quality row",
+            "excerpt": "COLOR QUALITY 93 CRI"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["9.5 W", "12.5 W"],
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 5, Module Performance, Wattage row",
+            "excerpt": "WATTAGE 9.5W 9.5W 12.5W 12.5W 12.5W 12.5W"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000"],
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 1, Color Temperature",
+            "excerpt": "Warm Dim (3000K– 1800K )"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "forward-phase", "reverse-phase", "dali-2"],
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 1, Power & Controls, Dimming",
+            "excerpt": "0-10V (1%), TRIAC/ ELV (1%), DALI-2 (0.1%)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1, 0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 1, Power & Controls, Dimming (1% for 0-10V and TRIAC/ELV, 0.1% for DALI-2)",
+            "excerpt": "0-10V (1%), TRIAC/ ELV (1%), DALI-2 (0.1%)"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["10°", "20°", "30°", "40°", "50°", "50° x 30°"],
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 4, Performance Summary, Beam Spread row, Static CCT column",
+            "excerpt": "Ultra Narrow Spot (10°), … Narrow Spot (20°), Spot (30°), … Flood … (40°), Wide Flood (50°), … Linear Spread (50°x30°)"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 35,
+          "unit": "deg",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 4, Performance Summary, Adjustment row",
+            "excerpt": "ADJUSTMENT 360° directional aim, 35° tilt"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 360,
+          "unit": "deg",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 4, Performance Summary, Adjustment row",
+            "excerpt": "ADJUSTMENT 360° directional aim, 35° tilt"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 5.4,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 6, New Construction housing X2NCS/X2CPS drawing, overall height to the bottom of the frame (5.3\" is to the bar hanger mounting plates)",
+            "excerpt": "5.4\" … (137mm )"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp"],
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 4, Performance Summary, Listings row",
+            "excerpt": "UL Listed for Damp Location"
+          },
+          "notes": "With flanged trims, under covered areas only."
+        },
+        "certification.listings": {
+          "value": ["Energy Star", "Title 24 JA8", "UL"],
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 4, Performance Summary, Listings row",
+            "excerpt": "ENERGY STAR® qualified 3, California Title 24 2019–2022 JA8-E Compliant … UL Certified US∙CA"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 4, Additional, Input Voltage",
+            "excerpt": "INPUT VOLTAGE: 120/277V, 50/60Hz"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim"],
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 4, Performance Summary, column heads",
+            "excerpt": "STATIC CCT WARM DIM TUNABLE WHITE"
+          },
+          "notes": "Tunable white works with this trim too, but has no rows."
+        },
+        "optics.apertureIn": {
+          "value": 1.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 10, Trims, Pinhole X2TSAPWH, side of the opening",
+            "excerpt": "X2TSAPWH … 1.5\" … (38mm)"
+          }
+        },
+        "physical.widthIn": {
+          "value": 3.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 10, Trims, Pinhole X2TSAPWH, outside",
+            "excerpt": "X2TSAPWH … 3.5\" … (90mm)"
+          },
+          "notes": "The flanged trim; the flangeless one is 3.2 in."
+        },
+        "finish.options": {
+          "value": ["White", "Black", "Custom Color (RAL)"],
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 2, Trim table, Finish column, and footnote 12",
+            "excerpt": "WH White … BK Black … CC Custom Color (RAL Colors)"
+          }
+        }
+      },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.9 },
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-x-sq-adj-v082626",
+          "locator": "p. 5, CCT Multiplier table, Static columns",
+          "excerpt": "2400K 2700K 3000K 3500K 4000K … 0.9 0.93 1 1.05 1.07"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "HOUSING … MODULE … TRIM"
+          }
+        },
+        {
+          "text": "In the module code the color stands right before the beam: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 2, Module table, CCT and Beam Spread columns",
+            "excerpt": "27 2700K … 30 3000K … 3W Warm Dim (3000K - 1800K) … T1 Tunable White (4000K - 1800K) … T2 Tunable White (6500K - 2700K)"
+          }
+        },
+        {
+          "text": "The module code needs one more letter for the dimming: T for TRIAC/ELV, O for 0-10V, D for DALI-2, W for Lutron Athena wireless",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 2, Module table, Dimming column",
+            "excerpt": "O 0-10V … T TRIAC/ELV … D DALI-2 … W 0-10V Wireless"
+          }
+        },
+        {
+          "text": "Lutron Athena wireless needs its own new construction housing (AWN) and the W module",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 2, footnote 3",
+            "excerpt": "0-10V dimming only — AWN housing and W module"
+          }
+        },
+        {
+          "text": "The trim code is X2TSAP with the finish, like X2TSAPWH in white; FL at the end stands for the flangeless version, which doesn't fit a remodel housing",
+          "source": {
+            "sourceId": "dmf-x-sq-adj-v082626",
+            "locator": "p. 10, Trims, Pinhole and Pinhole Flangeless; p. 2, footnote 14",
+            "excerpt": "X2TSAPWH X2TSAPWHFL"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "dmf-x-sq-adj-v082626",
+        "locator": "spec sheet, trims and module table"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The same housing and LED module as dmf-x-series-square-adjustable, with the square pinhole trim. The spec sheet prints outputs for the standard trim only, so every row takes its lumens from the maker's beam file for X2TSAP-WH, 3000K or warm dim. Power is the module's (Module Performance table). A pinhole costs light: compare a row with the same output in dmf-x-series-square-adjustable. The housing needs a square hole; there is no spec key for it. Linear spread, tunable white, 1250 lm, black and other finishes also have files, but no rows. DMF has no Wide Flood file for this trim."
       }
     }
   ],
@@ -34583,40 +35019,6 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
-      "id": "dmf-x-pinhole-adj-1000lm-spot-warm-dim",
-      "familyId": "dmf-x-series-pinhole-adjustable",
-      "label": "1000 lm Spot (30°), warm dim 3000K-1800K",
-      "distribution": "spot",
-      "aiming": "adjustable",
-      "colorMode": "warm-dim",
-      "beamAngleDeg": 30,
-      "inputPowerW": 12.5,
-      "cctK": 3000,
-      "cctRangeK": "1800-3000",
-      "cri": 93,
-      "packageCode": "XMA1093WSP",
-      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
-      "source": {
-        "sourceId": "dmf-x-adj-v122425",
-        "locator": "p. 5, Module Performance, Wattage row, PN 10 Warm Dim column",
-        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 12.5W 12.5W 12.5W"
-      },
-      "measured": {
-        "lumens": 407.4,
-        "peakDeg": 0,
-        "peakCdPerLumen": 4.5314,
-        "half": [12.4, 12.4],
-        "tenth": [23.2, 23.2],
-        "sideHalf": 12.4,
-        "sideTenth": 23.2,
-        "source": {
-          "sourceId": "dmf-x-series-adjustable-ies",
-          "locator": "X series 2-in Adjustable_Round trims_240515/Round Pinhole Trim/Warm Dim/-(25 deg) Spot/DMF_X2-(X)_XMA-10-93W-SP_X2TRAP-WH-(X).ies"
-        }
-      },
-      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
-    },
-    {
       "id": "dmf-x-pinhole-adj-1000lm-flood-warm-dim",
       "familyId": "dmf-x-series-pinhole-adjustable",
       "label": "1000 lm Flood (40°), warm dim 3000K-1800K",
@@ -40929,6 +41331,1020 @@
         "source": {
           "sourceId": "dmf-4in-cylinder-shades-ies",
           "locator": "Wide Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-GA-0-30-X-MWW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-500lm-ultra-narrow-spot",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "500 lm Ultra Narrow Spot (10°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 10,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD05930UN",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 05 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 363.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.5105,
+        "half": [8.3, 8.3],
+        "tenth": [16.4, 16.4],
+        "sideHalf": 8.3,
+        "sideTenth": 16.4,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(10 deg) Ultra Narrow/DMF_X2-(X)_XMD-05-930-UN_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-750lm-narrow-spot",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "750 lm Narrow Spot (20°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD07930NS",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 07 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 409.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.0277,
+        "half": [10.6, 10.6],
+        "tenth": [21.1, 21.1],
+        "sideHalf": 10.6,
+        "sideTenth": 21.1,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(20 deg) Narrow Spot/DMF_X2-(X)_XMD-07-930-NS_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-750lm-spot",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "750 lm Spot (30°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD07930SP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 07 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 390,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.2742,
+        "half": [12.2, 12.2],
+        "tenth": [23.3, 23.3],
+        "sideHalf": 12.2,
+        "sideTenth": 23.3,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(30 deg) Spot/DMF_X2-(X)_XMD-07-930-SP_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-750lm-flood",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "750 lm Flood (40°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD07930FL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 07 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 433.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.8351,
+        "half": [15.9, 15.9],
+        "tenth": [28.8, 28.8],
+        "sideHalf": 15.9,
+        "sideTenth": 28.8,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(40 deg) Flood/DMF_X2-(X)_XMD-07-930-FL_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-750lm-wide-flood",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "750 lm Wide Flood (50°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD07930WF",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 07 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 358.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.3257,
+        "half": [17.5, 17.5],
+        "tenth": [31.2, 31.2],
+        "sideHalf": 17.5,
+        "sideTenth": 31.2,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-07-930-WF_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-1000lm-narrow-spot",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "1000 lm Narrow Spot (20°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD10930NS",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 533.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.0276,
+        "half": [10.6, 10.6],
+        "tenth": [21.1, 21.1],
+        "sideHalf": 10.6,
+        "sideTenth": 21.1,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(20 deg) Narrow Spot/DMF_X2-(X)_XMD-10-930-NS_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-1000lm-spot",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "1000 lm Spot (30°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD10930SP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 508.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.2742,
+        "half": [12.2, 12.2],
+        "tenth": [23.3, 23.3],
+        "sideHalf": 12.2,
+        "sideTenth": 23.3,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(30 deg) Spot/DMF_X2-(X)_XMD-10-930-SP_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-1000lm-flood",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "1000 lm Flood (40°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD10930FL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 565,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.8351,
+        "half": [15.9, 15.9],
+        "tenth": [28.8, 28.8],
+        "sideHalf": 15.9,
+        "sideTenth": 28.8,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(40 deg) Flood/DMF_X2-(X)_XMD-10-930-FL_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-1000lm-wide-flood",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "1000 lm Wide Flood (50°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD10930WF",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 468,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.3257,
+        "half": [17.5, 17.5],
+        "tenth": [31.2, 31.2],
+        "sideHalf": 17.5,
+        "sideTenth": 31.2,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-10-930-WF_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-1500lm-narrow-spot",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "1500 lm Narrow Spot (20°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD15930NS",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 15 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 688.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.0276,
+        "half": [10.6, 10.6],
+        "tenth": [21.1, 21.1],
+        "sideHalf": 10.6,
+        "sideTenth": 21.1,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(20 deg) Narrow Spot/DMF_X2-(X)_XMD-15-930-NS_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-1500lm-spot",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "1500 lm Spot (30°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD15930SP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 15 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 656.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.2741,
+        "half": [12.2, 12.2],
+        "tenth": [23.3, 23.3],
+        "sideHalf": 12.2,
+        "sideTenth": 23.3,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(30 deg) Spot/DMF_X2-(X)_XMD-15-930-SP_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-1500lm-flood",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "1500 lm Flood (40°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD15930FL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 15 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 728.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.8351,
+        "half": [15.9, 15.9],
+        "tenth": [28.8, 28.8],
+        "sideHalf": 15.9,
+        "sideTenth": 28.8,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(40 deg) Flood/DMF_X2-(X)_XMD-15-930-FL_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-1500lm-wide-flood",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "1500 lm Wide Flood (50°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMD15930WF",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "1000 lm with Tunable White CCT, 1000 lm … Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-sq-dl-v082626",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 15 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 603.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.3257,
+        "half": [17.5, 17.5],
+        "tenth": [31.2, 31.2],
+        "sideHalf": 17.5,
+        "sideTenth": 31.2,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/3000K/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-15-930-WF_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-1000lm-spot-warm-dim",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "1000 lm Spot (30°), square, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 93,
+      "packageCode": "XMD1093WSP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 Warm Dim column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 417.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.2742,
+        "half": [12.2, 12.2],
+        "tenth": [23.3, 23.3],
+        "sideHalf": 12.2,
+        "sideTenth": 23.3,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/Warm Dim/-(30 deg) Spot/DMF_X2-(X)_XMD-10-93W-SP_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-1000lm-flood-warm-dim",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "1000 lm Flood (40°), square, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 93,
+      "packageCode": "XMD1093WFL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 Warm Dim column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 463.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.8351,
+        "half": [15.9, 15.9],
+        "tenth": [28.8, 28.8],
+        "sideHalf": 15.9,
+        "sideTenth": 28.8,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/Warm Dim/-(40 deg) Flood/DMF_X2-(X)_XMD-10-93W-FL_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-dl-1000lm-wide-flood-warm-dim",
+      "familyId": "dmf-x-series-square-pinhole-downlight",
+      "label": "1000 lm Wide Flood (50°), square, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 93,
+      "packageCode": "XMD1093WWF",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-x-sq-dl-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 Warm Dim column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 383.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.3257,
+        "half": [17.5, 17.5],
+        "tenth": [31.2, 31.2],
+        "sideHalf": 17.5,
+        "sideTenth": 31.2,
+        "source": {
+          "sourceId": "dmf-x-sq-dl-ies",
+          "locator": "Square Pinhole Trim/Warm Dim/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-10-93W-WF_X2TSDP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-adj-500lm-ultra-narrow-spot",
+      "familyId": "dmf-x-series-square-pinhole-adjustable",
+      "label": "500 lm Ultra Narrow Spot (10°), square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 10,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMA05930UN",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-adj-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "Only available in 750 lm with Tunable White CCT, 1000 lm … Warm Dim or 1000 lm with static CCT."
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-sq-adj-v082626",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-adj-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 05 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 12.5W 12.5W 12.5W"
+      },
+      "measured": {
+        "lumens": 311,
+        "peakDeg": 0,
+        "peakCdPerLumen": 9.0889,
+        "half": [8.3, 8.3],
+        "tenth": [16.1, 16.1],
+        "sideHalf": 8.3,
+        "sideTenth": 16.1,
+        "source": {
+          "sourceId": "dmf-x-sq-adj-ies",
+          "locator": "X series 2-in Adjustable_Square trims_240515/Square Pinhole Trim/3000K/-(10 deg) Ultra Narrow/DMF_X2-(X)_XMA-05-930-UN_X2TSAP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-adj-750lm-narrow-spot",
+      "familyId": "dmf-x-series-square-pinhole-adjustable",
+      "label": "750 lm Narrow Spot (20°), square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMA07930NS",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-adj-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "Only available in 750 lm with Tunable White CCT, 1000 lm … Warm Dim or 1000 lm with static CCT."
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-adj-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 07 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 12.5W 12.5W 12.5W"
+      },
+      "measured": {
+        "lumens": 365.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.4759,
+        "half": [11, 11],
+        "tenth": [21.3, 21.3],
+        "sideHalf": 11,
+        "sideTenth": 21.3,
+        "source": {
+          "sourceId": "dmf-x-sq-adj-ies",
+          "locator": "X series 2-in Adjustable_Square trims_240515/Square Pinhole Trim/3000K/-(15 deg) Narrow Spot/DMF_X2-(X)_XMA-07-930-NS_X2TSAP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-adj-750lm-spot",
+      "familyId": "dmf-x-series-square-pinhole-adjustable",
+      "label": "750 lm Spot (30°), square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMA07930SP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-adj-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "Only available in 750 lm with Tunable White CCT, 1000 lm … Warm Dim or 1000 lm with static CCT."
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-adj-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 07 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 12.5W 12.5W 12.5W"
+      },
+      "measured": {
+        "lumens": 360.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.5314,
+        "half": [12.4, 12.4],
+        "tenth": [23.2, 23.2],
+        "sideHalf": 12.4,
+        "sideTenth": 23.2,
+        "source": {
+          "sourceId": "dmf-x-sq-adj-ies",
+          "locator": "X series 2-in Adjustable_Square trims_240515/Square Pinhole Trim/3000K/-(25 deg) Spot/DMF_X2-(X)_XMA-07-930-SP_X2TSAP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-adj-750lm-flood",
+      "familyId": "dmf-x-series-square-pinhole-adjustable",
+      "label": "750 lm Flood (40°), square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMA07930FL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-sq-adj-v082626",
+          "locator": "p. 2, footnote 10 (DALI-2)",
+          "excerpt": "Only available in 750 lm with Tunable White CCT, 1000 lm … Warm Dim or 1000 lm with static CCT."
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-sq-adj-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 07 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 12.5W 12.5W 12.5W"
+      },
+      "measured": {
+        "lumens": 415.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.7689,
+        "half": [16.7, 16.7],
+        "tenth": [29.4, 29.4],
+        "sideHalf": 16.7,
+        "sideTenth": 29.4,
+        "source": {
+          "sourceId": "dmf-x-sq-adj-ies",
+          "locator": "X series 2-in Adjustable_Square trims_240515/Square Pinhole Trim/3000K/-(40 deg) Flood/DMF_X2-(X)_XMA-07-930-FL_X2TSAP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-adj-1000lm-narrow-spot",
+      "familyId": "dmf-x-series-square-pinhole-adjustable",
+      "label": "1000 lm Narrow Spot (20°), square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMA10930NS",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-x-sq-adj-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 12.5W 12.5W 12.5W"
+      },
+      "measured": {
+        "lumens": 480.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.476,
+        "half": [11, 11],
+        "tenth": [21.3, 21.3],
+        "sideHalf": 11,
+        "sideTenth": 21.3,
+        "source": {
+          "sourceId": "dmf-x-sq-adj-ies",
+          "locator": "X series 2-in Adjustable_Square trims_240515/Square Pinhole Trim/3000K/-(15 deg) Narrow Spot/DMF_X2-(X)_XMA-10-930-NS_X2TSAP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-adj-1000lm-spot",
+      "familyId": "dmf-x-series-square-pinhole-adjustable",
+      "label": "1000 lm Spot (30°), square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMA10930SP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-x-sq-adj-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 12.5W 12.5W 12.5W"
+      },
+      "measured": {
+        "lumens": 473.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.5314,
+        "half": [12.4, 12.4],
+        "tenth": [23.2, 23.2],
+        "sideHalf": 12.4,
+        "sideTenth": 23.2,
+        "source": {
+          "sourceId": "dmf-x-sq-adj-ies",
+          "locator": "X series 2-in Adjustable_Square trims_240515/Square Pinhole Trim/3000K/-(25 deg) Spot/DMF_X2-(X)_XMA-10-930-SP_X2TSAP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-adj-1000lm-flood",
+      "familyId": "dmf-x-series-square-pinhole-adjustable",
+      "label": "1000 lm Flood (40°), square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "XMA10930FL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-x-sq-adj-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 static column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 12.5W 12.5W 12.5W"
+      },
+      "measured": {
+        "lumens": 546.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.7689,
+        "half": [16.7, 16.7],
+        "tenth": [29.4, 29.4],
+        "sideHalf": 16.7,
+        "sideTenth": 29.4,
+        "source": {
+          "sourceId": "dmf-x-sq-adj-ies",
+          "locator": "X series 2-in Adjustable_Square trims_240515/Square Pinhole Trim/3000K/-(40 deg) Flood/DMF_X2-(X)_XMA-10-930-FL_X2TSAP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-adj-1000lm-spot-warm-dim",
+      "familyId": "dmf-x-series-square-pinhole-adjustable",
+      "label": "1000 lm Spot (30°), square, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 93,
+      "packageCode": "XMA1093WSP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-x-sq-adj-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 Warm Dim column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 12.5W 12.5W 12.5W"
+      },
+      "measured": {
+        "lumens": 407.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.5314,
+        "half": [12.4, 12.4],
+        "tenth": [23.2, 23.2],
+        "sideHalf": 12.4,
+        "sideTenth": 23.2,
+        "source": {
+          "sourceId": "dmf-x-sq-adj-ies",
+          "locator": "X series 2-in Adjustable_Square trims_240515/Square Pinhole Trim/Warm Dim/-(25 deg) Spot/DMF_X2-(X)_XMA-10-93W-SP_X2TSAP-WH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-sq-pinhole-adj-1000lm-flood-warm-dim",
+      "familyId": "dmf-x-series-square-pinhole-adjustable",
+      "label": "1000 lm Flood (40°), square, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 93,
+      "packageCode": "XMA1093WFL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for the pinhole trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-x-sq-adj-v082626",
+        "locator": "p. 5, Module Performance, Wattage row, PN 10 Warm Dim column",
+        "excerpt": "WATTAGE 9.5W 9.5W 12.5W 12.5W 12.5W 12.5W"
+      },
+      "measured": {
+        "lumens": 469.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.7689,
+        "half": [16.7, 16.7],
+        "tenth": [29.4, 29.4],
+        "sideHalf": 16.7,
+        "sideTenth": 29.4,
+        "source": {
+          "sourceId": "dmf-x-sq-adj-ies",
+          "locator": "X series 2-in Adjustable_Square trims_240515/Square Pinhole Trim/Warm Dim/-(40 deg) Flood/DMF_X2-(X)_XMA-10-93W-FL_X2TSAP-WH-(X).ies"
         }
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
