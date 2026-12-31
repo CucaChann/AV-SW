@@ -138,3 +138,25 @@ describe("PureEdge", () => {
     expect(plasterIn.wallWash).toMatchObject({ setback: inches(24) });
   });
 });
+
+describe("Modular", () => {
+  it("puts each Minude article on the dimming it is made for", () => {
+    const minude = "modular-minude-track-48v-adjustable-45";
+    const controls = Object.fromEntries(versionsOf(minude).map(({ id, orderCode }) => [orderCode, chosen(minude, id).family.controls]));
+    expect(controls).toEqual({ "11460184": ["dali"], "11460341": ["dali"], "11460232": ["0-10v"], "13711232": ["0-10v"] });
+  });
+
+  it("names the driver for every LED that comes without one", () => {
+    for (const familyId of ["modular-smart-kup-recessed-adjustable-3-2", "modular-smart-lotis-asy-recessed-48"]) {
+      for (const option of versionsOf(familyId)) {
+        expect(option.supply?.text, option.id).toMatch(/^Constant-current driver, \d+ mA, [\d.]+ to [\d.]+ V$/);
+        const current = /\d+ mA/.exec(option.label)?.[0];
+        if (current) expect(option.supply?.text, option.id).toContain(` ${current},`);
+        expect(option.orderingNotes?.map((note) => note.text), option.id).toContain("The watts are for the LED alone. The driver adds its own loss");
+      }
+    }
+    for (const familyId of ["modular-minude-track-48v-adjustable-45", "modular-pista-linear-spots-track-48v"]) {
+      for (const option of versionsOf(familyId)) expect(option.supply?.voltageV, option.id).toBe(48);
+    }
+  });
+});

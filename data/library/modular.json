@@ -306,6 +306,16 @@
           }
         }
       },
+      "orderingNotes": [
+        {
+          "text": "Runs on 48 V DC from the Pista Track 48V. Order the track and its power supply too",
+          "source": {
+            "sourceId": "modular-pista-linear-light-1136-3000k-web",
+            "locator": "Specifications 'Input Voltage'; Compatible with",
+            "excerpt": "Input Voltage 48vdc … Compatible with … Pista Track 48V High Surface … Pista Track 48V Surface"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-pista-linear-light-1136-3000k-web",
         "locator": "Specifications list of the 1136 mm 3000K version"
@@ -383,6 +393,16 @@
           "excerpt": "Input Voltage 48vdc"
         }
       },
+      "orderingNotes": [
+        {
+          "text": "Order the Pista Track 48V too; this number is for the light bar alone",
+          "source": {
+            "sourceId": "modular-pista-linear-spots-302-medium-web",
+            "locator": "Compatible with",
+            "excerpt": "Compatible with … Pista Track 48V High Surface … Pista Track 48V Surface"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-pista-linear-spots-302-medium-web",
         "locator": "Specifications list of the 302 mm Medium version"
@@ -481,6 +501,15 @@
           }
         }
       },
+      "supply": {
+        "text": "48 V DC power supply for the track",
+        "voltageV": 48,
+        "source": {
+          "sourceId": "modular-minude-medium-3000k-1-10v-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage 48vdc"
+        }
+      },
       "source": {
         "sourceId": "modular-minude-medium-3000k-1-10v-web",
         "locator": "Specifications list"
@@ -558,6 +587,24 @@
           }
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The watts are for the LED alone. The driver adds its own loss",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+            "locator": "Specifications",
+            "excerpt": "LED Connected Load (W) 5 7.2"
+          }
+        },
+        {
+          "text": "Dimming depends on the driver you choose; the page doesn't name one",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+            "locator": "Specifications",
+            "excerpt": "Input Voltage Constant current driver required"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
         "locator": "Specifications list"
@@ -636,6 +683,24 @@
           }
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The watts are for the LED alone. The driver adds its own loss",
+          "source": {
+            "sourceId": "modular-smart-lotis-asy-48-ho-3000k-white-web",
+            "locator": "Specifications",
+            "excerpt": "LED Connected Load (W) 3 4.4"
+          }
+        },
+        {
+          "text": "Dimming depends on the driver you choose; the page doesn't name one",
+          "source": {
+            "sourceId": "modular-smart-lotis-asy-48-ho-3000k-white-web",
+            "locator": "Specifications",
+            "excerpt": "Input Voltage Constant current driver required"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
         "locator": "Specifications list"
@@ -644,7 +709,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Cut-out ø44 mm, mounting depth 60 mm (printed in mm only). It is a tilted spot: the family page says 'wall-wash effect' and the pages print one beam angle, so load the IES file before judging wall uniformity. Shown on the US site, but article numbers have no US_ prefix, so confirm US listing. High output comes in 3000K only on the pages found. Needs a separate constant-current driver."
+        "notes": "Cut-out ø44 mm, mounting depth 60 mm (printed in mm only). It is a tilted spot: the family page says 'wall-wash effect' and the pages print one beam angle, so load the IES file before judging wall uniformity. Shown on the US site, but article numbers have no US_ prefix, so confirm US listing. High output comes in 3000K only on the pages found."
       }
     }
   ],
@@ -940,7 +1005,7 @@
     {
       "id": "modular-minude-track-48v-adjustable-45-medium-2700k-dali",
       "familyId": "modular-minude-track-48v-adjustable-45",
-      "label": "Medium 29.3°, 11W, 2700K",
+      "label": "Medium 29.3°, 11W, DALI, 2700K",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -952,6 +1017,24 @@
       "lens": "Medium",
       "orderCode": "11460184",
       "notes": "Silver Bronze Brushed Anodised finish, DALI. US ordering code Minud T48 Ad 45 1x27MDSBBA.",
+      "dimmingMethods": {
+        "value": ["dali-2"],
+        "source": {
+          "sourceId": "modular-minude-medium-2700k-dali-web",
+          "locator": "Specifications",
+          "excerpt": "Dimming Protocol Dali DALI Standard DALI-2"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "11460184 is the Silver Bronze Brushed Anodised version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-minude-medium-2700k-dali-web",
+            "locator": "Page header",
+            "excerpt": "Article number 11460184 Ordering code Minud T48 Ad 45 1x27MDSBBA LED 2700K Medium DALI Silver Bronze Brushed Anodised"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-minude-medium-2700k-dali-web",
         "locator": "Page header under article number 11460184; Specifications 'Measured Beam Angle (°) 29.3'",
@@ -962,7 +1045,7 @@
     {
       "id": "modular-minude-track-48v-adjustable-45-medium-3000k-1-10v",
       "familyId": "modular-minude-track-48v-adjustable-45",
-      "label": "Medium 28.9°, 11W, 3000K",
+      "label": "Medium 28.9°, 11W, 1-10V, 3000K",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -974,6 +1057,24 @@
       "lens": "Medium",
       "orderCode": "11460232",
       "notes": "Black Structure finish, 1-10V. US ordering code Minud T48 Ad 45 1x30M10BlSt.",
+      "dimmingMethods": {
+        "value": ["1-10v"],
+        "source": {
+          "sourceId": "modular-minude-medium-3000k-1-10v-web",
+          "locator": "Specifications",
+          "excerpt": "Dimming Protocol 1-10v"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "11460232 is the Black Structure version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-minude-medium-3000k-1-10v-web",
+            "locator": "Page header",
+            "excerpt": "Article number 11460232 Ordering code Minud T48 Ad 45 1x30M10BlSt LED 3000K Medium 1-10V Black Structure"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-minude-medium-3000k-1-10v-web",
         "locator": "Page header under article number 11460232; Specifications 'Measured Beam Angle (°) 28.9'",
@@ -984,7 +1085,7 @@
     {
       "id": "modular-minude-track-48v-adjustable-45-medium-3000k-dali",
       "familyId": "modular-minude-track-48v-adjustable-45",
-      "label": "Medium 29.6°, 11W, 3000K",
+      "label": "Medium 29.6°, 11W, DALI, 3000K",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -996,6 +1097,24 @@
       "lens": "Medium",
       "orderCode": "11460341",
       "notes": "Champagne Brushed Anodised finish, DALI. US ordering code Minud T48 Ad 45 1x30MDChBA.",
+      "dimmingMethods": {
+        "value": ["dali-2"],
+        "source": {
+          "sourceId": "modular-minude-medium-3000k-dali-web",
+          "locator": "Specifications",
+          "excerpt": "Dimming Protocol Dali DALI Standard DALI-2"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "11460341 is the Champagne Brushed Anodised version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-minude-medium-3000k-dali-web",
+            "locator": "Page header",
+            "excerpt": "Article number 11460341 Ordering code Minud T48 Ad 45 1x30MDChBA LED 3000K Medium DALI Champagne Brushed Anodised"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-minude-medium-3000k-dali-web",
         "locator": "Page header under article number 11460341; Specifications 'Measured Beam Angle (°) 29.6'",
@@ -1006,7 +1125,7 @@
     {
       "id": "modular-minude-track-48v-adjustable-45-spot-3000k-1-10v",
       "familyId": "modular-minude-track-48v-adjustable-45",
-      "label": "Spot 15°, 7.5W, 3000K",
+      "label": "Spot 15°, 7.5W, 1-10V, 3000K",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -1018,6 +1137,24 @@
       "lens": "Spot",
       "orderCode": "13711232",
       "notes": "Black Structure finish, 1-10V. US ordering code Minud T48 Ad 45 1x30S10BlSt. The page prints 50 lm/W, which does not match its own 276 lm and 7.5 W; check with the IES file.",
+      "dimmingMethods": {
+        "value": ["1-10v"],
+        "source": {
+          "sourceId": "modular-minude-spot-3000k-1-10v-web",
+          "locator": "Specifications",
+          "excerpt": "Dimming Protocol 1-10v"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "13711232 is the Black Structure version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-minude-spot-3000k-1-10v-web",
+            "locator": "Page header",
+            "excerpt": "Article number 13711232 Ordering code Minud T48 Ad 45 1x30S10BlSt LED 3000K Spot 1-10V Black Structure"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-minude-spot-3000k-1-10v-web",
         "locator": "Page header under article number 13711232; Specifications 'Measured Beam Angle (°) 15'",
@@ -1039,7 +1176,25 @@
       "cri": 90,
       "lens": "Medium",
       "orderCode": "US_13330115",
-      "notes": "LED load only; remote driver loss not included. US ordering code SMART-K-R-A-3.2-1X-27M-DP-DE-CHBR.",
+      "notes": "US ordering code SMART-K-R-A-3.2-1X-27M-DP-DE-CHBR.",
+      "supply": {
+        "text": "Constant-current driver, 500 mA, 13.7 to 15.4 V",
+        "source": {
+          "sourceId": "modular-smart-kup-3-2-2700k-medium-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 13.2 13.7 Max. LED Fwd Voltage (Vf) 15 15.4"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_13330115 is the Champagne Brushed version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-2700k-medium-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_13330115 Ordering code SMART-K-R-A-3.2-1X-27M-DP-DE-CHBR LED 2700K Medium Damp Location DE Champagne Brushed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-smart-kup-3-2-2700k-medium-web",
         "locator": "Page header under article number US_13330115; Specifications 'Measured Beam Angle (°) 28'",
@@ -1061,7 +1216,25 @@
       "cri": 90,
       "lens": "Medium",
       "orderCode": "US_13330115",
-      "notes": "Same fixture on a 350 mA driver. LED load only; driver loss not included.",
+      "notes": "Same fixture on a 350 mA driver.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 13.2 to 15 V",
+        "source": {
+          "sourceId": "modular-smart-kup-3-2-2700k-medium-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 13.2 13.7 Max. LED Fwd Voltage (Vf) 15 15.4"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_13330115 is the Champagne Brushed version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-2700k-medium-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_13330115 Ordering code SMART-K-R-A-3.2-1X-27M-DP-DE-CHBR LED 2700K Medium Damp Location DE Champagne Brushed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-smart-kup-3-2-2700k-medium-web",
         "locator": "Specifications table, 350 mA column; 'CCT 2700K'; 'Measured Beam Angle (°) 28'; CRI90 in page header",
@@ -1083,7 +1256,25 @@
       "cri": 90,
       "lens": "Flood",
       "orderCode": "US_13330215",
-      "notes": "LED load only; remote driver loss not included. US ordering code SMART-K-R-A-3.2-1X-27F-DP-DE-CHBR.",
+      "notes": "US ordering code SMART-K-R-A-3.2-1X-27F-DP-DE-CHBR.",
+      "supply": {
+        "text": "Constant-current driver, 500 mA, 13.7 to 15.4 V",
+        "source": {
+          "sourceId": "modular-smart-kup-3-2-2700k-flood-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 13.2 13.7 Max. LED Fwd Voltage (Vf) 15 15.4"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_13330215 is the Champagne Brushed version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-2700k-flood-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_13330215 Ordering code SMART-K-R-A-3.2-1X-27F-DP-DE-CHBR LED 2700K Flood Damp Location DE Champagne Brushed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-smart-kup-3-2-2700k-flood-web",
         "locator": "Page header under article number US_13330215; Specifications 'Measured Beam Angle (°) 42'",
@@ -1105,7 +1296,25 @@
       "cri": 90,
       "lens": "Flood",
       "orderCode": "US_13330215",
-      "notes": "Same fixture on a 350 mA driver. LED load only; driver loss not included.",
+      "notes": "Same fixture on a 350 mA driver.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 13.2 to 15 V",
+        "source": {
+          "sourceId": "modular-smart-kup-3-2-2700k-flood-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 13.2 13.7 Max. LED Fwd Voltage (Vf) 15 15.4"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_13330215 is the Champagne Brushed version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-2700k-flood-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_13330215 Ordering code SMART-K-R-A-3.2-1X-27F-DP-DE-CHBR LED 2700K Flood Damp Location DE Champagne Brushed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-smart-kup-3-2-2700k-flood-web",
         "locator": "Specifications table, 350 mA column; 'CCT 2700K'; 'Measured Beam Angle (°) 42'; CRI90 in page header",
@@ -1127,7 +1336,25 @@
       "cri": 90,
       "lens": "Medium",
       "orderCode": "US_13331115",
-      "notes": "LED load only; remote driver loss not included. US ordering code SMART-K-R-A-3.2-1X-30M-DP-DE-CHBR.",
+      "notes": "US ordering code SMART-K-R-A-3.2-1X-30M-DP-DE-CHBR.",
+      "supply": {
+        "text": "Constant-current driver, 500 mA, 13.7 to 15.4 V",
+        "source": {
+          "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 13.2 13.7 Max. LED Fwd Voltage (Vf) 15 15.4"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_13331115 is the Champagne Brushed version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_13331115 Ordering code SMART-K-R-A-3.2-1X-30M-DP-DE-CHBR LED 3000K Medium Damp Location DE Champagne Brushed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
         "locator": "Page header under article number US_13331115; Specifications 'Measured Beam Angle (°) 28'",
@@ -1149,7 +1376,25 @@
       "cri": 90,
       "lens": "Medium",
       "orderCode": "US_13331115",
-      "notes": "Same fixture on a 350 mA driver. LED load only; driver loss not included.",
+      "notes": "Same fixture on a 350 mA driver.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 13.2 to 15 V",
+        "source": {
+          "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 13.2 13.7 Max. LED Fwd Voltage (Vf) 15 15.4"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_13331115 is the Champagne Brushed version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_13331115 Ordering code SMART-K-R-A-3.2-1X-30M-DP-DE-CHBR LED 3000K Medium Damp Location DE Champagne Brushed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
         "locator": "Specifications table, 350 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 28'; CRI90 in page header",
@@ -1171,7 +1416,25 @@
       "cri": 90,
       "lens": "Flood",
       "orderCode": "US_13331215",
-      "notes": "LED load only; remote driver loss not included. US ordering code SMART-K-R-A-3.2-1X-30F-DP-DE-CHBR.",
+      "notes": "US ordering code SMART-K-R-A-3.2-1X-30F-DP-DE-CHBR.",
+      "supply": {
+        "text": "Constant-current driver, 500 mA, 13.7 to 15.4 V",
+        "source": {
+          "sourceId": "modular-smart-kup-3-2-3000k-flood-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 13.2 13.7 Max. LED Fwd Voltage (Vf) 15 15.4"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_13331215 is the Champagne Brushed version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-3000k-flood-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_13331215 Ordering code SMART-K-R-A-3.2-1X-30F-DP-DE-CHBR LED 3000K Flood Damp Location DE Champagne Brushed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-smart-kup-3-2-3000k-flood-web",
         "locator": "Page header under article number US_13331215; Specifications 'Measured Beam Angle (°) 42'",
@@ -1193,7 +1456,25 @@
       "cri": 90,
       "lens": "Flood",
       "orderCode": "US_13331215",
-      "notes": "Same fixture on a 350 mA driver. LED load only; driver loss not included.",
+      "notes": "Same fixture on a 350 mA driver.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 13.2 to 15 V",
+        "source": {
+          "sourceId": "modular-smart-kup-3-2-3000k-flood-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 13.2 13.7 Max. LED Fwd Voltage (Vf) 15 15.4"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_13331215 is the Champagne Brushed version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-3000k-flood-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_13331215 Ordering code SMART-K-R-A-3.2-1X-30F-DP-DE-CHBR LED 3000K Flood Damp Location DE Champagne Brushed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-smart-kup-3-2-3000k-flood-web",
         "locator": "Specifications table, 350 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 42'; CRI90 in page header",
@@ -1215,7 +1496,25 @@
       "cri": 95,
       "lens": "WD Medium",
       "orderCode": "US_13333115",
-      "notes": "LED load only; driver loss not included. The sheet does not say at which color temperature this was measured. US ordering code SMART-K-R-A-3.2-1X-WDM-DP-DE-CHBR.",
+      "notes": "The sheet does not say at which color temperature this was measured. US ordering code SMART-K-R-A-3.2-1X-WDM-DP-DE-CHBR.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 15.5 to 18.5 V",
+        "source": {
+          "sourceId": "modular-smart-kup-3-2-wd-medium-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 … Min. LED Fwd Voltage (Vf) 15.5 Max. LED Fwd Voltage (Vf) 18.5"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_13333115 is the Champagne Brushed version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-wd-medium-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_13333115 Ordering code SMART-K-R-A-3.2-1X-WDM-DP-DE-CHBR LED 1800-3000K WD Medium Damp Location DE Champagne Brushed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "modular-smart-kup-3-2-wd-medium-web",
         "locator": "Page header under article number US_13333115; Specifications 'Measured Beam Angle (°) 36'",
@@ -1236,7 +1535,15 @@
       "cri": 90,
       "lens": "Medium",
       "orderCode": "12892009",
-      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeWhSt.",
+      "notes": "US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeWhSt.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 7.5 to 9.5 V",
+        "source": {
+          "sourceId": "modular-smart-lotis-asy-48-ho-3000k-white-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 7.5 7.8 Max. LED Fwd Voltage (Vf) 9.5 9.8"
+        }
+      },
       "source": {
         "sourceId": "modular-smart-lotis-asy-48-ho-3000k-white-web",
         "locator": "Specifications table, 350 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 25.7'; CRI90 in page header",
@@ -1257,7 +1564,15 @@
       "cri": 90,
       "lens": "Medium",
       "orderCode": "12892009",
-      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeWhSt.",
+      "notes": "US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeWhSt.",
+      "supply": {
+        "text": "Constant-current driver, 500 mA, 7.8 to 9.8 V",
+        "source": {
+          "sourceId": "modular-smart-lotis-asy-48-ho-3000k-white-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 7.5 7.8 Max. LED Fwd Voltage (Vf) 9.5 9.8"
+        }
+      },
       "source": {
         "sourceId": "modular-smart-lotis-asy-48-ho-3000k-white-web",
         "locator": "Specifications table, 500 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 25.7'; CRI90 in page header",
@@ -1278,7 +1593,15 @@
       "cri": 90,
       "lens": "Medium",
       "orderCode": "12892032",
-      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeBlSt.",
+      "notes": "US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeBlSt.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 7.5 to 9.5 V",
+        "source": {
+          "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 7.5 7.8 Max. LED Fwd Voltage (Vf) 9.5 9.8"
+        }
+      },
       "source": {
         "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
         "locator": "Specifications table, 350 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 26.8'; CRI90 in page header",
@@ -1299,7 +1622,15 @@
       "cri": 90,
       "lens": "Medium",
       "orderCode": "12892032",
-      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeBlSt.",
+      "notes": "US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeBlSt.",
+      "supply": {
+        "text": "Constant-current driver, 500 mA, 7.8 to 9.8 V",
+        "source": {
+          "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 7.5 7.8 Max. LED Fwd Voltage (Vf) 9.5 9.8"
+        }
+      },
       "source": {
         "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
         "locator": "Specifications table, 500 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 26.8'; CRI90 in page header",
@@ -1320,7 +1651,15 @@
       "cri": 90,
       "lens": "Medium",
       "orderCode": "12891109",
-      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xIP27MDeWhSt.",
+      "notes": "US ordering code Smart Lo Ay Rc 48 1xIP27MDeWhSt.",
+      "supply": {
+        "text": "Constant-current driver, 500 mA, 2.7 to 3.3 V",
+        "source": {
+          "sourceId": "modular-smart-lotis-asy-48-2700k-white-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 2.7 2.7 Max. LED Fwd Voltage (Vf) 3.3 3.3"
+        }
+      },
       "source": {
         "sourceId": "modular-smart-lotis-asy-48-2700k-white-web",
         "locator": "Page header under article number 12891109; Specifications 'Measured Beam Angle (°) 44.6'",
@@ -1341,7 +1680,15 @@
       "cri": 90,
       "lens": "Medium",
       "orderCode": "12891009",
-      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xIP30MDeWhSt.",
+      "notes": "US ordering code Smart Lo Ay Rc 48 1xIP30MDeWhSt.",
+      "supply": {
+        "text": "Constant-current driver, 500 mA, 2.7 to 3.3 V",
+        "source": {
+          "sourceId": "modular-smart-lotis-asy-48-3000k-white-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 2.7 2.7 Max. LED Fwd Voltage (Vf) 3.3 3.3"
+        }
+      },
       "source": {
         "sourceId": "modular-smart-lotis-asy-48-3000k-white-web",
         "locator": "Page header under article number 12891009; Specifications 'Measured Beam Angle (°) 44.6'",
@@ -1362,7 +1709,15 @@
       "cri": 95,
       "lens": "Medium",
       "orderCode": "12891309",
-      "notes": "LED load only; driver loss not included. The sheet does not say at which color temperature this was measured. US ordering code Smart Lo Ay Rc 48 1xIPWdMDeWhSt.",
+      "notes": "The sheet does not say at which color temperature this was measured. US ordering code Smart Lo Ay Rc 48 1xIPWdMDeWhSt.",
+      "supply": {
+        "text": "Constant-current driver, 250 mA, 15.5 to 18.5 V",
+        "source": {
+          "sourceId": "modular-smart-lotis-asy-48-warm-dim-white-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 250 … Min. LED Fwd Voltage (Vf) 15.5 Max. LED Fwd Voltage (Vf) 18.5"
+        }
+      },
       "source": {
         "sourceId": "modular-smart-lotis-asy-48-warm-dim-white-web",
         "locator": "Page header under article number 12891309; Specifications 'Measured Beam Angle (°) 39.3'",
@@ -1383,7 +1738,15 @@
       "cri": 95,
       "lens": "Medium",
       "orderCode": "12891332",
-      "notes": "LED load only; driver loss not included. The sheet does not say at which color temperature this was measured. US ordering code Smart Lo Ay Rc 48 1xIPWdMDeBlSt.",
+      "notes": "The sheet does not say at which color temperature this was measured. US ordering code Smart Lo Ay Rc 48 1xIPWdMDeBlSt.",
+      "supply": {
+        "text": "Constant-current driver, 250 mA, 15.5 to 18.5 V",
+        "source": {
+          "sourceId": "modular-smart-lotis-asy-48-warm-dim-black-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required … Driver Current (mA) 250 … Min. LED Fwd Voltage (Vf) 15.5 Max. LED Fwd Voltage (Vf) 18.5"
+        }
+      },
       "source": {
         "sourceId": "modular-smart-lotis-asy-48-warm-dim-black-web",
         "locator": "Page header under article number 12891332; Specifications 'Measured Beam Angle (°) 36.9'",
