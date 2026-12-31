@@ -388,7 +388,7 @@ export function fillBath(b: ElementBuilder, rows: Compartment[][]) {
       }
       if (wide > 0.42) soap(b, [from(box, side, wide > 0.8 ? 0.52 : 0.66), box.y, z], Math.min(0.062, wide * 0.09), Math.min(0.042, deep / 2 - 0.012));
       if (wide > 0.95) succulent(b, random, [from(box, side, 0.68), box.y, z], Math.min(0.036, deep / 2 - 0.012));
-      if (wide > 0.55) rolls(b, [from(box, side, 1), box.y, z], Math.min(0.0275, deep * 0.24), Math.min(0.15, wide * 0.2), side);
+      if (wide > 0.55) rolls(b, [from(box, side, 1), box.y, z], Math.min(0.0275, deep * 0.24), Math.min(0.15, wide * 0.2, deep - 0.01), side);
     }),
   );
 }
@@ -424,7 +424,7 @@ function soap(b: ElementBuilder, [x, y, z]: Vec3, half: number, deep: number) {
 function rolls(b: ElementBuilder, [x, y, z]: Vec3, r: number, long: number, side: Side) {
   const m = b.part("towels", "towel-white", { cellSize: 0.12 });
   for (const [k, [along, up]] of [[0, 0], [2 * r + 0.001, 0], [r, r * 1.74]].entries()) {
-    roll(m, [x + side * (0.035 + r + along), y + up, z], r * (k === 1 ? 0.97 : 1), Math.min(long, 0.2), k * 70);
+    roll(m, [x + side * (0.035 + r + along), y + up, z], r * (k === 1 ? 0.97 : 1), long, k * 70);
   }
 }
 

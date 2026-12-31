@@ -160,6 +160,18 @@ describe("what is on the shelves", () => {
     expect(parts("niche", {})).toEqual(parts("niche", { decor: 1 }));
   });
 
+  it("doesn't go through the back of a niche, however shallow", () => {
+    const niches: Array<{ depth: number } & Record<string, number>> = [{ depth: 0.3 }, { depth: 0.1 }, { width: 1.2, height: 0.42, depth: 0.114, shelves: 0 }];
+    for (const size of niches) {
+      for (const decor of [1, 2]) {
+        const things = build("niche", { ...size, decor }).meshes.filter((mesh) => !mesh.id.endsWith("/inside"));
+        const [low, high] = bounds(things);
+        expect(low[2]).toBeGreaterThan(-size.depth - 1e-4);
+        expect(high[2]).toBeLessThan(0.001);
+      }
+    }
+  });
+
   it("keeps to its share of the light calculation", () => {
     const great = ["shelves-left", "shelves-right"].map((id) => corners(build("bookcase", { width: 2.95, height: 2.6, depth: 0.34, bays: 3, shelves: 4, base: 0.56 }, id).meshes));
     expect(great[0] + great[1]).toBeLessThan(62000);
