@@ -385,8 +385,8 @@
       "kind": "spec-sheet",
       "title": "Ketra A20 Lamp",
       "publisher": "lutron",
-      "url": "https://assets.lutron.com/a/documents/3662386.pdf",
-      "documentRevision": "P/N 3662386 Rev M",
+      "url": "https://assets.lutron.com/a/documents/a20_spec_3662386h.pdf",
+      "documentRevision": "P/N 3662386 Rev N",
       "notes": "Read by Claude in December 2026."
     },
     {
@@ -439,8 +439,8 @@
       "kind": "spec-sheet",
       "title": "Ketra S30 Track Luminaire",
       "publisher": "lutron",
-      "url": "https://assets.lutron.com/a/documents/ta_s30_spec_3662383.pdf",
-      "documentRevision": "P/N 3662383 Rev M",
+      "url": "https://assets.lutron.com/a/documents/s30_track_luminaire_specification_sheet.pdf",
+      "documentRevision": "P/N 3662383 Rev N",
       "notes": "Read by Claude in December 2026."
     },
     {
@@ -4336,7 +4336,7 @@
           "value": ["damp"],
           "source": {
             "sourceId": "lutron-3662386",
-            "locator": "p. 2, Environmental",
+            "locator": "p. 3, Environmental",
             "excerpt": "UL Damp Location, IP20"
           }
         },
@@ -4344,7 +4344,7 @@
           "value": ["IP20"],
           "source": {
             "sourceId": "lutron-3662386",
-            "locator": "p. 2, Environmental",
+            "locator": "p. 3, Environmental",
             "excerpt": "UL Damp Location, IP20"
           }
         },
@@ -4394,7 +4394,7 @@
           "text": "Damp rated. Outdoors only under a covered patio at home, and then the I in the package becomes O",
           "source": {
             "sourceId": "lutron-3662386",
-            "locator": "pp. 2, 4, Environmental, and ordering guide",
+            "locator": "pp. 3, 4, Environmental, and ordering guide",
             "excerpt": "UL Damp Location, IP20 … Outdoor use available for residential … enclosed/covered patio applications only … Outdoor (HomeWorks resi O … products only) 4"
           }
         }
@@ -5354,11 +5354,11 @@
           }
         },
         {
-          "text": "Codes with HW- are for HomeWorks, codes with CM- for Athena",
+          "text": "Codes with HW- are for HomeWorks, codes with CM- for Athena and myRoom XC",
           "source": {
             "sourceId": "lutron-3662383",
             "locator": "p. 3, Ordering guide, Product Line",
-            "excerpt": "Commercial CM- … (Athena compatible) … Residential HW- … (HomeWorks compatible)"
+            "excerpt": "Commercial CM- … (Athena and … myRoom XC compatible) … Residential HW- … (HomeWorks compatible)"
           }
         },
         {
@@ -5383,7 +5383,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheet is from April 2024; no notice that Lutron ended it was found, but its web page was not read. The beam tables name the S30 lamp and hold for the bare head: snoots, louver and baffle take light, and the sheet does not say how much. The code holds the lumens and the beam of the lamp, so the lamp seems to come with the head; the sheet does not say so in words. Tilt and rotation are not printed. Page 2 prints 14.5 W and 1134 lm; the rows take the beam tables (14 W, 1100 lm). The package codes are the lumens, system and beam fields. The table model numbers carry the older system letters CT and BT."
+        "notes": "The sheet is from April 2025; no notice that Lutron ended it was found, but its web page was not read. The beam tables name the S30 lamp and hold for the bare head: snoots, louver and baffle take light, and the sheet does not say how much. The code holds the lumens and the beam of the lamp, so the lamp seems to come with the head; the sheet does not say so in words. Tilt and rotation are not printed. Page 2 prints 14.5 W and 1134 lm; the rows take the beam tables (14 W, 1100 lm). The package codes are the lumens, system and beam fields. The table model numbers carry the older system letters CT and BT."
       }
     },
     {
