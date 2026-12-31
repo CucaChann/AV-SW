@@ -88,7 +88,7 @@ export const TERRY = "towel-white";
 export const PILE = 0.75;
 
 /** How thick a towel is near its edges, as a share, and how far from the edge in metres. */
-const EDGE: Array<[number, number]> = [[0, 0.02], [0.0006, 0.35], [0.0035, 0.75], [0.011, 1]];
+const EDGE: Array<[number, number]> = [[0, 0.03], [0.0006, 0.35], [0.0035, 0.75], [0.011, 1]];
 
 /** Places across a towel of width `w` from one edge to the other, with the share of its thickness there. */
 function across(w: number, inside: number): Array<[number, number]> {
@@ -112,7 +112,7 @@ export function foldedTowel(cloth: MeshBuilder, [x, y, z]: Vec3, w: number, d: n
   outline.push([-d / 2 + b * 0.5, -b], [-d / 2 + b * 0.1, -b * 0.6], [-d / 2, 0], [-d / 2 + b * 0.1, b * 0.6]);
   outline.push(outline[0]);
   // The outermost lines close both ends to a seam that stands out a little.
-  const lines: Array<[number, number]> = [[-w / 2 - 0.0004, 0], ...across(w, 4), [w / 2 + 0.0004, 0]];
+  const lines: Array<[number, number]> = [[-w / 2 - 0.0004, 0.002], ...across(w, 4), [w / 2 + 0.0004, 0.002]];
   const around = measured(outline);
   const [phase, sway] = [random() * 6, 0.0015 + random() * 0.0015];
   cloth.surface(
@@ -124,7 +124,7 @@ export function foldedTowel(cloth: MeshBuilder, [x, y, z]: Vec3, w: number, d: n
       // Lies flat underneath; the fold, the top and the seam at both ends are a little uneven.
       const soft = oy > -b * 0.9 || share < 0.1 ? sway * Math.sin(ox * 23 + phase) : 0;
       const round = share < 0.1 ? share : 0.55 + 0.45 * share;
-      return [x + ox, y + b + oy * round + soft, z + oz * (share > 0 ? 0.985 + 0.015 * share : 0.97) + soft * 1.4];
+      return [x + ox, y + b + oy * round + soft, z + oz * (share > 0.01 ? 0.985 + 0.015 * share : 0.97) + soft * 1.4];
     },
     (u, v) => [around[Math.round(u * (outline.length - 1))] * PILE, lines[Math.round(v * (lines.length - 1))][0] * PILE],
   );
