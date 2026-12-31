@@ -32,6 +32,14 @@ describe("a home from a floor plan", () => {
     }
   });
 
+  it("gives a garage a door that comes back as one", () => {
+    const home = start(HOUSES.manor);
+    const doors = home.elements.filter(({ kind }) => kind === "garage-door");
+    expect(doors.map(({ name, params }) => [name, params.width, params.height])).toEqual([["Garage door, Garage", 4.88, 2.134]]);
+    // Closed from inside: nothing is cut out of the wall that light could come through.
+    expect(buildScene({ room: home.room, elements: doors }).openings).toEqual([]);
+  });
+
   it("hangs a door on the side it opens to, with its hinges at the right end", () => {
     const { room, elements } = start(HOUSES.flat);
     const { faces, spaces } = shellOf(room);

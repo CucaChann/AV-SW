@@ -1,6 +1,6 @@
 /** Finds windows in walls whose faces run on: by the glass between the faces, or by the lines across at both sides. */
 import { cross2 } from "../geometry";
-import { runsAround, type Evidence, type Sighting } from "./evidence";
+import { runsAround, slideAlong, type Evidence, type Sighting } from "./evidence";
 import { acrossOf, alongOf, placeOn } from "./ready";
 import type { Run } from "./runs";
 import type { Pieces, Wall } from "./walls";
@@ -93,12 +93,13 @@ function panesIn(wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] {
     }
     const covered = (from: number, to: number) => inner.reduce((most, run) => Math.max(most, Math.min(run.to, to) - Math.max(run.from, from)), 0) / (to - from);
     const between = cuts.slice(1).map((cut, i) => ({ from: cuts[i].from, to: cut.to })).filter(({ from, to }) => to - from > SMALLEST && to - from < WIDEST);
-    const glazed = between.filter(({ from, to }) => covered(from, to) > 0.68);
+    const slides = ({ from, to }: Cut) => slideAlong(inner.filter((run) => run.from > from - 0.05 && run.to < to + 0.05), to - from);
+    const glazed = between.filter((cut) => covered(cut.from, cut.to) > 0.68 || slides(cut));
     if (glazed.length > 0) {
       // Between two windows the wall has its layers, the same as at its ends: they are no glass.
       const layers = inner.filter((run) => run.to < cuts[0].from + 0.05 || run.from > cuts[cuts.length - 1].to - 0.05);
-      const panes = glazed.filter(({ from, to }) => inner.some((run) => Math.min(run.to, to) - Math.max(run.from, from) > (to - from) * 0.68 && !layers.some(({ at }) => Math.abs(at - run.at) < 0.008 + blur)));
-      found.push(...(panes.length > 0 ? panes : glazed).map((cut): Sighting => ({ kind: "window", ...cut })));
+      const panes = glazed.filter(({ from, to }) => slides({ from, to }) || inner.some((run) => Math.min(run.to, to) - Math.max(run.from, from) > (to - from) * 0.68 && !layers.some(({ at }) => Math.abs(at - run.at) < 0.008 + blur)));
+      found.push(...(panes.length > 0 ? panes : glazed).map((cut): Sighting => ({ kind: slides(cut) ? "sliding-door" : "window", ...cut })));
       continue;
     }
     if (cuts.length > 1) {

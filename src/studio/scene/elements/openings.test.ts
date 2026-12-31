@@ -63,7 +63,7 @@ function variants(kind: string) {
   ] as Array<Record<string, number>>;
 }
 
-describe.each(["window", "door"])("%s", (kind) => {
+describe.each(["window", "door", "garage-door"])("%s", (kind) => {
   it.each(variants(kind).map((params) => [JSON.stringify(params), params] as const))("is whole and stays in its place with %s", (_name, params) => {
     const { own, element } = place(kind, params, { elevation: kind === "window" ? 0.3 : 0 });
     expect(faults(own)).toBe(0);
@@ -114,6 +114,35 @@ describe("windows", () => {
     expect(corners(place("window", {}, { elevation: 0.4 }).own)).toBeLessThan(1800);
     expect(corners(place("window", { columns: 3, rows: 4 }, { elevation: 0.4 }).own)).toBeLessThan(2500);
     expect(corners(place("window", { width: 7, height: 3.6, columns: 8, rows: 6 }).own)).toBeLessThan(9000);
+  });
+});
+
+describe("garage doors", () => {
+  it("hang in front of the wall and its baseboard, without a hole behind them", () => {
+    const { own, openings, part } = place("garage-door");
+    expect(openings).toHaveLength(0);
+    // The leaf and what holds it stay off the 14 mm of the baseboard, up to its top.
+    const low = own.flatMap(({ positions }) => Array.from({ length: positions.length / 3 }, (_, i) => [positions[i * 3 + 1], positions[i * 3 + 2] + 3])).filter(([y]) => y < 0.121);
+    expect(Math.min(...low.map(([, z]) => z))).toBeGreaterThan(0.0145);
+    // Wider and higher than the opening it closes: 16 by 7 feet.
+    const { low: from, high: to } = extent([part("leaf")!]);
+    expect(to[0] - from[0]).toBeGreaterThan(4.88);
+    expect(to[1]).toBeGreaterThan(2.134);
+    expect(extent(own).low[1]).toBeCloseTo(0, 5);
+  });
+
+  it("have springs above them where the ceiling leaves room for that", () => {
+    expect(place("garage-door", { height: 2.1 }).part("springs")).toBeDefined();
+    const below = { ...room, height: 2.4 };
+    const element: Element = { id: "e1", kind: "garage-door", name: "", wall: "north", along: 0, x: 0, z: 0, rotation: 0, elevation: 0, params: { height: 2.1 }, finishes: {} };
+    const { meshes } = buildScene({ room: below, elements: [element] });
+    expect(meshes.some(({ id }) => id === "e1/springs")).toBe(false);
+    expect(extent(meshes.filter(({ owner }) => owner.kind === "element")).high[1]).toBeLessThan(2.4);
+  });
+
+  it("stay within their corners", () => {
+    expect(corners(place("garage-door").own)).toBeLessThan(9000);
+    expect(corners(place("garage-door", { width: 6.1, height: 3.4 }).own)).toBeLessThan(16000);
   });
 });
 

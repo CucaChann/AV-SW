@@ -122,7 +122,7 @@ export function drawPlan({ plan, openings }: PlanDraft, style: Style, things: Re
       }
       continue;
     }
-    if (opening.kind === "passage" || style.doors === "gap") continue;
+    if (opening.kind === "passage" || opening.kind === "garage-door" || style.doors === "gap") continue;
     // `inward` is to the right when going along the wall.
     const opens = opening.opens === "left" ? ([-across[0], -across[1]] as Point) : across;
     const face = (p: Point) => along(p, opens, half);

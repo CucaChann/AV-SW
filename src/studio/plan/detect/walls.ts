@@ -1,7 +1,7 @@
 /** Joins pieces of wall into whole walls, across their doors and windows, and out to the walls they end on. */
 import { cross2, dot2 } from "../geometry";
 import { leftOf, type Bar } from "./bars";
-import { glassAt, leafAt, swingAt, type Evidence, type Sighting, type Spot } from "./evidence";
+import { drawnAt, isBridged, type Evidence, type Sighting, type Spot } from "./evidence";
 import { Grid } from "./grid";
 import { alongOf, placeOn, type Way } from "./ready";
 
@@ -22,6 +22,8 @@ export type Wall = {
 
 /** Nobody leaves a wider hole in a wall without a door or a window in it, metres. */
 const WIDEST_PASSAGE = 5.2;
+/** With a line through it that shows a beam or a garage door overhead it can be this wide, metres. */
+const WIDEST_BRIDGED = 6.4;
 /** From the end of a wall to the next one across: a passage too, when it isn't wider than this. */
 const SIDE_PASSAGE = 1.6;
 const NARROWEST = 0.45;
@@ -130,7 +132,7 @@ export function judgeOf(evidence: Evidence, ways: readonly Way[]) {
   return (line: { way: number; at: number; thick: number; alone: boolean }, from: number, to: number, free: number, aside: boolean): Sighting | null => {
     const spot: Spot = { way: ways[line.way], at: line.at, thick: line.thick, from, to, more: line.alone ? 0.1 : 0 };
     const width = to - from;
-    const seen = swingAt(evidence, spot) ?? leafAt(evidence, spot) ?? glassAt(evidence, spot);
+    const seen = drawnAt(evidence, spot);
     if (seen) return seen;
     // Single lines also come from dimensions and furniture: only a gap between two loose ends is a passage there.
     if (line.alone && (aside || free < 2)) return null;
@@ -150,15 +152,27 @@ export function wallsOf(bars: readonly Bar[], evidence: Evidence): Wall[] {
   const pieces = new Pieces(ways, bars, blur);
   for (const axis of axesOf(bars, blur)) {
     const crossings = pieces.crossings(axis);
-    const covered = crossings.map(({ from, to }) => [from - 0.035 - blur, to + 0.035 + blur] as [number, number]);
+    const coveredBy = (list: readonly Crossing[]) => list.map(({ from, to }) => [from - 0.035 - blur, to + 0.035 + blur] as [number, number]);
+    const covered = coveredBy(crossings);
     const isFree = (s: number) => !covered.some(([from, to]) => s >= from && s <= to);
     const spans = spansOf(axis.bars, blur);
+    // The post between two garage doors looks like a short wall across, but no other wall ends there.
+    const isPost = ({ from, to, piece }: Crossing) => piece.to - piece.from < axis.thick + 0.03 + blur && spans.some((span) => from > span.from - 0.03 - blur && to < span.to + 0.03 + blur);
+    const corners = coveredBy(crossings.filter((crossing) => !isPost(crossing)));
+    const isWall = ({ from, to }: { from: number; to: number }) => to - from > axis.thick * 1.5;
+    /** Whether a dashed line leads from one end of the wall to the next. Between two wings it is the edge of a roof, and between columns a beam. */
+    const goesOver = (wall: Wall, from: number, next: (typeof spans)[number]): Sighting | null => {
+      const width = next.from - from;
+      if (axis.alone || width < NARROWEST || width > WIDEST_BRIDGED || !(wall.spans.some(isWall) || isWall(next))) return null;
+      if (corners.some(([start, stop]) => [from, next.from].some((s) => s >= start && s <= stop))) return null;
+      return isBridged(evidence, { way: ways[axis.way], at: axis.at, thick: axis.thick, from, to: next.from, more: 0 }) ? { kind: "passage", from, to: next.from } : null;
+    };
     let wall: Wall | null = null;
     for (const span of spans) {
       const before = wall && wall.spans[wall.spans.length - 1];
       if (wall && before) {
         const gap = span.from - before.to;
-        const whole = gap > 0.4 ? judge(axis, before.to, span.from, 0, false) : null;
+        const whole = gap > 0.4 ? judge(axis, before.to, span.from, 0, false) ?? goesOver(wall, before.to, span) : null;
         const holes = whole || gap < 0.045 + blur ? [] : leftOf(before.to, span.from, covered).filter(([from, to]) => to - from > 0.06 + blur);
         const seen = whole ? [whole] : holes.map(([from, to]) => judge(axis, from, to, (from === before.to && isFree(from) ? 1 : 0) + (to === span.from && isFree(to) ? 1 : 0), false));
         if (seen.every((sighting) => sighting !== null)) {

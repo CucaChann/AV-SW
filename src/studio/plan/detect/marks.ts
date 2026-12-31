@@ -1,13 +1,17 @@
 /** What windows really are when the drawing tells more: the size written beside them, and the rooms on both sides. */
 import { along, depthInside, distance, distanceToSegment, inward, toward } from "../geometry";
 import { OPENINGS } from "../openings";
+import { roomKind } from "../roomKind";
 import { pointsOf, type PlacedRoom } from "../rooms";
 import type { PlanDraft, PlanOpening, PlanWall, Point } from "../types";
+import { isName, withoutSizes } from "./names";
 import type { Word } from "./ready";
 
 const INCH = 0.0254;
 /** Openings at least this high go down to the floor, metres. */
 const DOOR_HEIGHT = 78 * INCH;
+/** Narrower ones beside a garage are doors for people, metres. */
+const CAR_WIDTH = 2.1;
 /** How far from its opening a size is written, metres. */
 const BESIDE = 1.1;
 
@@ -25,12 +29,14 @@ export function markOf(text: string): Mark | null {
 
 type Place = { wall: PlanWall; a: Point; b: Point };
 
-/** Whether each side of a wall, at this distance from its beginning, is in a room. */
-function sidesOf({ wall, a, b }: Place, at: number, rooms: readonly PlacedRoom[]): boolean[] {
+const isInside = ({ area }: PlacedRoom, p: Point) => depthInside(pointsOf(area.sides), area.holes.map(pointsOf), p) > 0;
+
+/** The room on each side of a wall, at this distance from its beginning. */
+function sidesOf({ wall, a, b }: Place, at: number, rooms: readonly PlacedRoom[]): Array<PlacedRoom | undefined> {
   const d = toward(a, b);
   return [-1, 1].map((side) => {
     const p = along(along(a, d, at), inward(d), side * (wall.thickness / 2 + 0.12));
-    return rooms.some(({ area }) => depthInside(pointsOf(area.sides), area.holes.map(pointsOf), p) > 0);
+    return rooms.find((room) => isInside(room, p));
   });
 }
 
@@ -57,6 +63,16 @@ export function withMarks({ plan, openings }: PlanDraft, rooms: readonly PlacedR
     const mark = markOf(text);
     return mark ? [{ ...mark, place: at }] : [];
   });
+  const names = words.filter(({ text }) => isName(withoutSizes(text)));
+  /** Whether an opening is one of a garage: several rooms can be one space, so the nearest name counts. */
+  const isOfGarage = (place: Place, at: number) => {
+    const p = along(place.a, toward(place.a, place.b), at);
+    return sidesOf(place, at, rooms).some((room) => {
+      const inside = room ? names.filter((name) => isInside(room, name.at)) : [];
+      const nearest = inside.reduce<Word | null>((best, name) => (best && distance(best.at, p) <= distance(name.at, p) ? best : name), null);
+      return nearest !== null && roomKind(nearest.text) === "garage";
+    });
+  };
   let thin: number | null = null;
   return openings.map((opening) => {
     const place = byWall.get(opening.wallId);
@@ -68,10 +84,14 @@ export function withMarks({ plan, openings }: PlanDraft, rooms: readonly PlacedR
       .filter(({ mark, gap }) => gap < BESIDE && Math.abs(mark.width - opening.width) < mark.width * 0.1 + 0.03)
       .sort((one, two) => one.gap - two.gap);
     const isTall = near !== undefined && near.mark.height >= DOOR_HEIGHT;
+    const sides = sidesOf(place, opening.at, rooms);
+    const isOpen = opening.kind === "window" || opening.kind === "passage";
+    const lifts = !sides.every(Boolean) && (near?.mark.lifts || (isOpen && opening.width >= CAR_WIDTH && isOfGarage(place, opening.at)));
+    if (lifts && opening.kind !== "door" && opening.kind !== "double-door") return { ...opening, kind: "garage-door", sill: 0, head: isTall ? near.mark.height : OPENINGS["garage-door"].head };
     // Panels beside each other can be a sliding window too.
     const isGlass = opening.kind === "window" || opening.kind === "sliding-door";
     if (!isGlass) return isTall ? { ...opening, head: near.mark.height } : opening;
-    const inside = sidesOf(place, opening.at, rooms).every(Boolean);
+    const inside = sides.every(Boolean);
     if (isTall) return { ...opening, kind: inside || near.mark.lifts ? "passage" : "sliding-door", sill: 0, head: near.mark.height };
     if (near) return { ...opening, kind: "window", sill: Math.max(0, OPENINGS.window.head - near.mark.height), head: OPENINGS.window.head };
     if (opening.kind !== "window" || !inside) return opening;

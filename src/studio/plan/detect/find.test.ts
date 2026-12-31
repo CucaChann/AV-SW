@@ -60,6 +60,11 @@ describe("the made-up homes, drawn in many ways with furniture, dimensions and a
     expectGoal(HOMES.flatMap((home) => (["double", "filled"] as const).map((walls) => again(home, { walls }, { source: "picture", meters: 0.02 }).score)), { walls: [0.98, 0.95], rooms: [0.85, 0.9], openings: [0.88, 0.88] });
   }, 30_000);
 
+  it("calls the wide opening of a garage its door", () => {
+    const { found } = again("manor", { walls: "double" }, { source: "dxf", meters: 0.0254 });
+    expect(found.draft.openings.filter(({ kind }) => kind === "garage-door").map(({ width }) => width)).toEqual([expect.closeTo(4.88, 1)]);
+  });
+
   it("finds the way every door swings", () => {
     for (const home of HOMES) expect(again(home, { walls: "double" }, { source: "dxf", meters: 0.0254 }).score.swings, home).toBe(1);
   });
@@ -239,6 +244,110 @@ describe("more lines than the two of a wall", () => {
     const { draft } = findPlan({ ...sheet, lines: sheet.lines.map((line, i) => ({ ...line, pen: i < 5 ? 6 : 3 })) }, INCH);
     expect(draft.plan.walls).toHaveLength(5);
     expect(thick(draft)).toEqual([6]);
+  });
+});
+
+describe("wide openings in outer walls", () => {
+  type Line = [string, number, number, number, number];
+  // A house of 40 by 30 ft with walls of 8 in, and what is drawn in a gap of its south wall.
+  const T = 8;
+  const house = (gap: [number, number], inside: Line[], name: string) => {
+    const [from, to] = gap;
+    const south: Line[] = [["", 0, 360, from, 360], ["", T, 360 - T, from, 360 - T], ["", from, 360 - T, from, 360], ["", to, 360, 480, 360], ["", to, 360 - T, 480 - T, 360 - T], ["", to, 360 - T, to, 360]];
+    const rest: Line[] = [["", 0, 0, 480, 0], ["", T, T, 480 - T, T], ["", 0, 0, 0, 360], ["", T, T, T, 360 - T], ["", 480, 0, 480, 360], ["", 480 - T, T, 480 - T, 360 - T]];
+    return byHand([...rest, ...south, ...inside], [[name, 240, 180]]);
+  };
+  const seen = (sheet: Sheet) => findPlan(sheet, INCH).draft.openings.map(({ kind, width }) => [kind, Math.round(width / 0.0254)]);
+
+  it("are sliding doors when three panels stand behind each other", () => {
+    // Outside, middle and outside: no pane runs through more than half of it.
+    const [y1, y2] = [360 - T / 2 - 1.2, 360 - T / 2 + 1.2];
+    const panels: Line[] = [["", 150, y1, 186, y1], ["", 186, y2, 258, y2], ["", 258, y1, 294, y1]];
+    expect(seen(house([150, 294], panels, "GREAT ROOM"))).toEqual([["sliding-door", 144]]);
+    // Also where the faces of the wall go on as the edges of a threshold.
+    expect(seen(house([150, 294], [...panels, ["", 150, 360, 294, 360], ["", 150, 360 - T, 294, 360 - T]], "GREAT ROOM"))).toEqual([["sliding-door", 144]]);
+  });
+
+  it("are windows when their glass goes on from frame to frame", () => {
+    // Three frames with two lines of glass in each.
+    const glass = [150, 198, 246].flatMap((x): Line[] => [355.4, 356.6].map((y): Line => ["", x + 1, y, x + 47, y]));
+    const faces: Line[] = [["", 150, 360, 294, 360], ["", 150, 360 - T, 294, 360 - T]];
+    expect(seen(house([150, 294], [...glass, ...faces], "GREAT ROOM"))).toEqual([["window", 144]]);
+    expect(seen(house([150, 294], glass, "GREAT ROOM"))).toEqual([["window", 144]]);
+  });
+
+  it("are garage doors, two with a post between them, with a dashed line for each", () => {
+    const post = box(228, 360 - T, 6, T);
+    const sheet = house([60, 432], [...post, ["", 60, 356, 228, 356], ["", 234, 356, 432, 356]], "GARAGE");
+    const dashed = { ...sheet, lines: sheet.lines.map((line, i, all) => (i >= all.length - 2 ? { ...line, dashed: true } : line)) };
+    expect(seen(dashed)).toEqual([["garage-door", 168], ["garage-door", 198]]);
+    expect(names(findPlan(dashed, INCH).draft)).toEqual(["Garage"]);
+  });
+
+  it("aren't seen between two wings with the edge of a porch roof, or between columns with a beam", () => {
+    const over = (sheet: Sheet, count: number): Sheet => ({ ...sheet, lines: sheet.lines.map((line, i, all) => (i >= all.length - count ? { ...line, dashed: true } : line)) });
+    const outline = [[0, 0], [480, 0], [480, 360], [330, 360], [330, 280], [150, 280], [150, 360], [0, 360]];
+    // The inner face of a wall is its thickness away from the outer one.
+    const inner = [[T, T], [480 - T, T], [480 - T, 360 - T], [330 + T, 360 - T], [330 + T, 280 - T], [150 - T, 280 - T], [150 - T, 360 - T], [T, 360 - T]];
+    const round = (points: number[][]) => points.map(([x, y], i): Line => ["", x, y, ...(points[(i + 1) % points.length] as [number, number])]);
+    const porch = findPlan(over(byHand([...round(outline), ...round(inner), ["", 150, 356, 330, 356]], [["GREAT ROOM", 240, 120]]), 1), INCH).draft;
+    expect([porch.plan.walls.length, porch.openings]).toEqual([8, []]);
+
+    const columns = [120, 236, 352].flatMap((x) => box(x, 176, T, T));
+    const beams: Line[] = [["", 128, 180, 236, 180], ["", 244, 180, 352, 180]];
+    const loft = findPlan(over(byHand([...walled(0, 0, 480, 360), ...columns, ...beams], [["LOFT", 240, 90]]), 2), INCH).draft;
+    expect([loft.plan.walls.length, loft.openings]).toEqual([4, []]);
+  });
+
+  it("stay windows with furniture that begins right at their edge", () => {
+    // The side of a washer, as long as the window is wide.
+    const panes: Line[] = [["", 200, 355, 230, 355], ["", 200, 357, 230, 357], ...box(200, 322, 32, 29)];
+    expect(seen(house([200, 230], panes, "LAUNDRY"))).toEqual([["window", 30]]);
+  });
+});
+
+describe("pens", () => {
+  it("of the walls are found below a border drawn with a heavier one", () => {
+    // Tiles and shelves an ordinary wall's thickness apart, all drawn finer than the walls.
+    const tiles = Array.from({ length: 24 }, (_, i): [string, number, number, number, number] => ["", 6, 12 + i * 12, 194, 12 + i * 12]);
+    const shelves = [...box(206, 20, 12, 120), ...box(206, 150, 12, 120)];
+    const walls = [...walled(0, 0, 400, 300), ["", 200, 6, 200, 294], ["", 206, 6, 206, 294]] as Array<[string, number, number, number, number]>;
+    const sheet = byHand([...box(-300, -300, 1000, 900), ...walls, ...tiles, ...shelves], [["BATH", 100, 150], ["PANTRY", 300, 150]]);
+    const pens = sheet.lines.map((line, i) => ({ ...line, pen: i < 4 ? 2.4 : i < 4 + walls.length ? 1.2 : 0.4 }));
+    const { draft } = findPlan({ ...sheet, lines: pens }, INCH);
+    expect(draft.plan.walls).toHaveLength(5);
+    expect(names(draft)).toEqual(["Bath", "Pantry"]);
+  });
+});
+
+describe("a thick wall that stands on its own", () => {
+  const own = ({ plan }: PlanDraft) => plan.walls.filter(({ thickness }) => Math.round(thickness / 0.0254) === 18);
+  const words: Array<[string, number, number]> = [["LIVING ROOM", 120, 200], ["DINING ROOM", 380, 200]];
+  // The outer walls are 6 in thick; the fireplace between the two halves of the room is 18 in by 9 ft.
+  const outer = [...box(0, 0, 500, 300, "A-WALL"), ...box(6, 6, 488, 288, "A-WALL")];
+
+  it("is found on the layer of the walls, and no bench of the same shape on another one", () => {
+    const { draft } = findPlan(byHand([...outer, ...box(241, 90, 18, 108, "A-WALL"), ...box(60, 100, 18, 80, "A-FURN"), ...box(420, 100, 18, 80, "A-MILLWORK")], words), INCH);
+    expect(draft.plan.walls).toHaveLength(5);
+    expect(own(draft)).toHaveLength(1);
+  });
+
+  it("is found by its heavy pen or by its fill where a file has no layers", () => {
+    const flat = (list: ReturnType<typeof box>) => list.map(([, ...rest]): [string, number, number, number, number] => ["", ...rest]);
+    const [block, bench] = [box(241, 90, 18, 108), box(60, 100, 18, 80)];
+    const sheet = byHand([...flat(outer), ...block, ...bench], words);
+    const heavy = { ...sheet, lines: sheet.lines.map((line, i) => ({ ...line, pen: i < outer.length + block.length ? 1.4 : 0.5 })) };
+    expect(own(findPlan(heavy, INCH).draft)).toHaveLength(1);
+    const dark = [{ outline: [[241, 90], [259, 90], [259, 198], [241, 198]] as Array<[number, number]>, shade: 0.2, layer: 0 }];
+    expect(own(findPlan({ ...sheet, fills: dark }, INCH).draft)).toHaveLength(1);
+    // Nothing tells it from the bench then.
+    expect(own(findPlan(sheet, INCH).draft)).toHaveLength(0);
+  });
+
+  it("isn't made of a wall that ends in the open on one side, where the faces go on", () => {
+    // A niche: two lines 18 in apart that only one end joins.
+    const niche: Array<[string, number, number, number, number]> = [["A-WALL", 241, 90, 241, 198], ["A-WALL", 259, 90, 259, 198], ["A-WALL", 241, 90, 259, 90]];
+    expect(own(findPlan(byHand([...outer, ...niche], words), INCH).draft)).toHaveLength(0);
   });
 });
 

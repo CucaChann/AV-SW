@@ -186,7 +186,7 @@ export function leftOf(from: number, to: number, taken: ReadonlyArray<readonly [
   return left;
 }
 
-type Scored = Pair & { score: number; proof: number };
+type Scored = Pair & { score: number; proof: number; block?: boolean };
 type Chosen = Bar & Pick<Pair, "wrapped">;
 
 /** Takes the best pairs first. A line is the face of one wall only: what is used of it, or lies inside of a wall, can't be the face of another. */
@@ -199,8 +199,8 @@ function choose(pairs: Scored[], made: Bar["made"]): Chosen[] {
     const used = [...(taken.get(pair.low) ?? []), ...(taken.get(pair.high) ?? []), ...insideOf(pair.low), ...insideOf(pair.high)];
     for (const [from, to] of leftOf(pair.from, pair.to, used)) {
       if (to - from < Math.min(0.1, pair.to - pair.from)) continue;
-      const { low, high, thick, proof, wrapped } = pair;
-      bars.push({ way: low.way, at: (low.at + high.at) / 2, from, to, thick, made, proof, wrapped });
+      const { low, high, thick, proof, wrapped, block } = pair;
+      bars.push({ way: low.way, at: (low.at + high.at) / 2, from, to, thick, made: block ? "fill" : made, proof, wrapped });
       for (const run of [pair.low, pair.high]) {
         const list = taken.get(run);
         if (list) list.push([from, to]);
@@ -230,6 +230,30 @@ function tally(pairs: readonly Pair[]) {
   return (thick: number) => smooth[Math.round(thick * 100)] / most;
 }
 
+/** Thinner walls don't stand on their own, metres. */
+const BLOCK = { thick: 0.28, long: 0.9 };
+/** As sure as a filled area: more than what is taken for furniture. */
+const BLOCK_PROOF = 1.35;
+
+/**
+ * Finds walls that stand on their own, such as a fireplace between two rooms: outlines that are closed at both
+ * ends, and drawn or filled the way walls are. A bench or a table has the same shape, but a lighter pen or a
+ * layer of its own.
+ */
+function blocksOf(runs: readonly Run[], ready: Ready) {
+  const isCapped = capsOf(runs, ready.ways, ready.blur);
+  const dark = ready.shapes.filter(({ shade, sort }) => sort !== "other" && (shade < 0.55 || sort === "wall"));
+  return ({ low, high, from, to, thick, wrapped }: Pair, drawnAsWall: boolean, middle: Point) => {
+    const length = to - from;
+    if (wrapped || thick < BLOCK.thick || length < Math.max(BLOCK.long, thick * 1.5)) return false;
+    // Both faces end where the outline does.
+    const end = 0.03 + ready.blur;
+    if ([low, high].some((run) => run.from < from - end || run.to > to + end)) return false;
+    if (!isCapped(low.way, low.at, high.at, from - end, from + end) || !isCapped(low.way, low.at, high.at, to - end, to + end)) return false;
+    return drawnAsWall || dark.some(({ outline }) => Math.abs(signedArea(outline)) < thick * length * 1.15 && isInside(outline, middle));
+  };
+}
+
 const penOf = ({ parts }: Run, from: number, to: number) => {
   let sum = 0;
   let length = 0;
@@ -248,6 +272,7 @@ export function barsOfLines(runs: readonly Run[], ready: Ready, words: Grid<Word
   // The last line of a row of tiles or boards is no layer of the wall beside it.
   const pairs = pairsOf(plain, 40, rowsOf(plain.filter(({ edge }) => !edge), ready));
   const common = tally(pairs.filter(({ wrapped }) => !wrapped));
+  const isBlock = blocksOf(plain, ready);
   const scored = pairs.flatMap((pair) => {
     const { low, high, from, to, thick } = pair;
     const length = to - from;
@@ -266,6 +291,7 @@ export function barsOfLines(runs: readonly Run[], ready: Ready, words: Grid<Word
     const pen = heavy > 0 ? Math.min(penOf(low, from, to), penOf(high, from, to)) / heavy : 1;
     const stubby = length < thick ? 0.5 : 1;
     const proof = usual(thick) * (0.25 + 0.75 * common(thick)) * (walls === 2 ? 2 : 1) * (pen >= 0.75 ? 1 : 0.6) * stubby * (pair.wrapped ? 0.2 : 1) * (low.edge || high.edge ? 0.7 : 1);
+    if (isBlock(pair, walls === 2 || (heavy > 0 && pen >= 0.75), middle)) return [{ ...pair, score: BLOCK_PROOF * Math.min(4, length), proof: BLOCK_PROOF, block: true }];
     return [{ ...pair, score: proof * Math.min(4, length), proof }];
   });
   return withoutWrapped(choose(scored, "pair"));

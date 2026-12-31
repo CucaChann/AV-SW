@@ -2,7 +2,7 @@
 import { cross2, distance, dot2, minus, toward } from "../geometry";
 import type { OpeningKind, Point } from "../types";
 import { Grid } from "./grid";
-import { acrossOf, alongOf, placeOn, type Ready, type Way } from "./ready";
+import { acrossOf, alongOf, placeOn, type Ready, type Stroke, type Way } from "./ready";
 import type { Run } from "./runs";
 
 /** A quarter circle that a door draws on the floor, with its leaf when there is one. */
@@ -36,6 +36,8 @@ export type Evidence = {
   ready: Ready;
   /** Lines on a layer for doors that no swing goes with. */
   leaves: Array<{ a: Point; b: Point }>;
+  /** Dashed lines: beams, soffits and garage doors overhead. */
+  overhead: Grid<Stroke>;
   /** Whether a line is the face of a wall, as far as walls are known: then it can't be the leaf of a door. */
   isFace: (run: Run, from: number, to: number) => boolean;
 };
@@ -73,8 +75,10 @@ export function gatherEvidence(ready: Ready, runs: readonly Run[]): Evidence {
   });
   const swingGrid = new Grid<Swing>(1);
   for (const swing of swings) swingGrid.addAt(swing, swing.hinge);
+  const overhead = new Grid<Stroke>(1);
+  for (const stroke of strokes) if (stroke.dashed && stroke.way >= 0) overhead.addLine(stroke, stroke.a, stroke.b);
   const leaves = strokes.filter(({ a, b, sort, leaf, dashed }) => sort === "door" && !leaf && !dashed && distance(a, b) > 0.5 && distance(a, b) < 1.35).slice(0, 2000);
-  return { swings, swingGrid, runGrid, ready, leaves, isFace: () => false };
+  return { swings, swingGrid, runGrid, ready, leaves, overhead, isFace: () => false };
 }
 
 /** The way a swing closes, given the direction of the wall: which end is on the wall, and which one stands open. */
@@ -160,6 +164,51 @@ export function leafAt(evidence: Evidence, spot: Spot): Sighting | null {
   return best;
 }
 
+type Pane = { from: number; to: number; at: number };
+
+/**
+ * Whether panes are the panels of a sliding door: behind each other, one
+ * beginning about where another one ends. In a window with several frames the
+ * glass goes on at the same depth.
+ */
+export function slideAlong(panes: readonly Pane[], width: number): boolean {
+  if (width < 1.1) return false;
+  const panels = panes.filter(({ from, to }) => to - from > Math.max(0.35, width * 0.12) && to - from < width * 0.8);
+  return panels.some((one) => {
+    const after = panels.filter(({ from }) => from > one.from + 0.3 && Math.abs(from - one.to) < 0.16);
+    return after.length > 0 && after.every(({ at }) => Math.abs(at - one.at) > 0.008);
+  });
+}
+
+/** Lines right through an opening, well inside of the wall. Nobody draws those in a door. */
+function isGlazed(evidence: Evidence, spot: Spot): boolean {
+  const { way, at, thick, from, to } = spot;
+  const { ways, blur } = evidence.ready;
+  const lines = [...runsAround(evidence, spot, thick / 2)].filter((run) => ways[run.way] === way && Math.abs(run.at - at) < thick / 2 - 0.03 - blur && Math.min(run.to, to) - Math.max(run.from, from) > (to - from) * 0.95);
+  return lines.some((one) => lines.some((two) => Math.abs(two.at - one.at) > 0.008));
+}
+
+/** What a gap in a wall is, by all that is drawn in it. */
+export const drawnAt = (evidence: Evidence, spot: Spot): Sighting | null => swingAt(evidence, spot) ?? (isGlazed(evidence, spot) ? glassAt(evidence, spot) : null) ?? leafAt(evidence, spot) ?? glassAt(evidence, spot);
+
+/** Whether a dashed line runs through a gap in a wall: the door of a garage, or the wall above a wide passage. */
+export function isBridged({ overhead, ready }: Evidence, { way, at, thick, from, to }: Spot): boolean {
+  const reach = thick / 2 + 0.05 + ready.blur;
+  const near = new Set<Stroke>();
+  for (let s = from; ; s = Math.min(to, s + 1)) {
+    for (const stroke of overhead.near(placeOn(way, s, at), reach)) near.add(stroke);
+    if (s >= to) break;
+  }
+  const lines = [...near].filter(({ a, b }) => Math.abs(acrossOf(way, a) - at) < reach && Math.abs(acrossOf(way, b) - at) < reach);
+  const parts = lines.map(({ a, b }) => [alongOf(way, a), alongOf(way, b)].sort((one, two) => one - two)).sort((one, two) => one[0] - two[0]);
+  let [covered, reached] = [0, from];
+  for (const [start, stop] of parts) {
+    covered += Math.max(0, Math.min(to, stop) - Math.max(reached, start));
+    reached = Math.max(reached, stop);
+  }
+  return covered > (to - from) * 0.85;
+}
+
 /** Panes of glass along a wall: lines between its faces, or on them where the wall itself stops. */
 export function glassAt(evidence: Evidence, spot: Spot): Sighting | null {
   const { way, at, thick, from, to, more = 0 } = spot;
@@ -167,7 +216,7 @@ export function glassAt(evidence: Evidence, spot: Spot): Sighting | null {
   const width = to - from;
   if (width < 0.25) return null;
   const { ways, blur } = evidence.ready;
-  const panes: Array<{ from: number; to: number; at: number }> = [];
+  const panes: Pane[] = [];
   for (const run of runsAround(evidence, spot, thick / 2 + reach)) {
     if (ways[run.way] !== way || Math.abs(run.at - at) > thick / 2 + reach + blur) continue;
     const [start, stop] = [Math.max(run.from, from), Math.min(run.to, to)];
@@ -186,7 +235,8 @@ export function glassAt(evidence: Evidence, spot: Spot): Sighting | null {
   if (width > 1.2 && thick > 0.1 && more === 0 && panes.every((pane) => Math.abs(pane.at - panes[0].at) < 0.01 + blur) && Math.abs(panes[0].at - at) > thick / 2 - 0.02 - blur) return null;
   const half = (pane: { from: number; to: number }) => (pane.to - pane.from > width * 0.68 ? "whole" : (pane.from + pane.to) / 2 < (from + to) / 2 ? "from" : "to");
   const halves = panes.filter((pane) => half(pane) !== "whole" && pane.to - pane.from > width * 0.3);
-  const slides = width > 1.1 && halves.some((one) => half(one) === "from" && halves.some((two) => half(two) === "to" && Math.abs(two.at - one.at) > 0.008));
+  const [first, last] = ["from", "to"].map((side) => halves.filter((pane) => half(pane) === side));
+  const slides = slideAlong(panes, width) || (width > 1.1 && last.length > 0 && first.some((one) => last.every((two) => Math.abs(two.at - one.at) > 0.008)));
   const wide = Math.max(...panes.map((pane) => Math.abs(pane.at - at))) * 2;
   return { kind: slides ? "sliding-door" : "window", from, to, thick: wide > THIN_GLASS ? wide : undefined };
 }

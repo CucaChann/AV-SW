@@ -30,6 +30,8 @@ export function symbolOf(opening: PlanOpening, [a, b]: readonly [Point, Point], 
 
   if (kind === "window") return { gap, from, to, path: `${jambs}${faces(-half)}${faces(0)}${faces(half)}`, swing: "" };
   if (kind === "passage") return { gap, from, to, path: jambs, swing: "" };
+  // One panel along the inside of the wall, as thick as such doors are.
+  if (kind === "garage-door") return { gap, from, to, path: `${jambs}${faces(-0.025)}${faces(0.025)}`, swing: "" };
   if (kind === "sliding-door") {
     const middle = along(a, d, at);
     const [near, far] = [-half / 3, half / 3];

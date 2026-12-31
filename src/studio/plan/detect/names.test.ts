@@ -25,6 +25,15 @@ describe("names of rooms", () => {
     [["2 CAR GARAGE", "WALL BETWEEN GARAGE AND", "HOUSE, ALSO ON BEARING WALLS"], ["2 car garage"]],
   ])("%s", (texts, names) => expect(namesOf(lines(...texts))).toEqual(names));
 
+  it("go on in the next line, however far below it is, when the first one only begins a name", () => {
+    const apart = (...texts: string[]) => lines(...texts).map((line, i): Word => ({ ...line, at: [0, i * 0.6] }));
+    expect(namesOf(apart("BUTLER'S", "PANTRY"))).toEqual(["Butler's pantry"]);
+    expect(namesOf(apart("PRIMARY", "CLOSET", "15'-7\" x 17'-6\""))).toEqual(["Primary closet"]);
+    expect(namesOf(apart("GREAT", "ROOM"))).toEqual(["Great room"]);
+    // Two rooms that are one space.
+    expect(namesOf(apart("KITCHEN", "LIVING ROOM"))).toEqual(["Kitchen", "Living room"]);
+  });
+
   it("are two where two labels stand apart", () => {
     const [kitchen] = lines("KITCHEN");
     expect(namesOf([kitchen, { ...lines("LIVING", "ROOM")[0], at: [4, 0] }, { ...lines("LIVING", "ROOM")[1], at: [4, 0.3] }])).toEqual(["Kitchen", "Living room"]);

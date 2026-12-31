@@ -89,7 +89,7 @@ export const MANOR = house(
   [
     ["door", 5, 3.72, 0.8, { hinge: "to", opens: "right" }], ["sliding-door", 1.25, 4.2, 1.8], ["sliding-door", 3.75, 4.95, 1.8], ["door", 5, 5.45, 0.8, { hinge: "from", opens: "right" }], ["passage", 5, 11.2, 0.76],
     ["passage", 9, 6.5, 2], ["double-door", 9, 12, 1.6, { opens: "left" }], ["passage", 12, 3, 1.6], ["door", 12, 8, 0.85, { hinge: "from", opens: "left" }], ["door", 15.5, 5, 0.7, { hinge: "to", opens: "left" }],
-    ["passage", 15, 12, 4.88], ["window", 2.5, 0, 2.4], ["window", 0, 2, 1.2], ["window", 0, 7, 1.8], ["window", 0, 10.5, 0.7], ["sliding-door", 8.5, 0, 3.6], ["window", 14.8, 0, 1.8], ["window", 18, 2, 1.5], ["window", 7.4, 12, 0.5],
+    ["garage-door", 15, 12, 4.88], ["window", 2.5, 0, 2.4], ["window", 0, 2, 1.2], ["window", 0, 7, 1.8], ["window", 0, 10.5, 0.7], ["sliding-door", 8.5, 0, 3.6], ["window", 14.8, 0, 1.8], ["window", 18, 2, 1.5], ["window", 7.4, 12, 0.5],
   ],
 );
 

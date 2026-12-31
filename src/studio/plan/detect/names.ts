@@ -14,6 +14,9 @@ const NO_NAME = [
   /\b(clg|ceil(ing)?|c\.?h\.?|a\.?f\.?f|typ|sim|ref|dw|d\/w|w\/d|up|dn|down|ov|oven|sink|vanity|tub|island|shelf|shelves|rod|r&s|lin\b|fp|fireplace|tv|see|note|scale|existing|new|demo|align|beam|header|above|below|open|verify|v\.?i\.?f|slope|conc|tile|wood|carpet|hardwood|floor(ing)?|plan|north|section|elevation|detail)\b/i,
 ];
 
+/** First words of names that are written in two lines, however far apart: "BUTLER'S" over "PANTRY". */
+const FIRST = /^(butler['’`]?s?|primary|master|main|guest|kids?['’`]?s?|child(ren)?['’`]?s?|boys?|girls?|his|hers?|walk[\s-]?in|family|great|formal|dining|living|sitting|breakfast|powder|media|game|play|exercise|wine|prep|home|outdoor|covered|upper|lower|front|rear|side|junior|jr\.?|second|secondary|gran|chef['’`]?s)$/i;
+
 /** Lines of notes that have a room in them: "WALL BETWEEN GARAGE AND HOUSE", "ATTIC ACCESS". */
 const NOTE = /\b(for|with|from|between|per|all|shall|provide|also|min|max|equal|bearing|walls?|doors?|windows?|panels?|access|hatch|in attic)\b|@/i;
 /** "W.I.C." has no two letters beside each other. */
@@ -53,7 +56,8 @@ export function namesOf(words: readonly Word[]): string[] {
       const high = Math.max(last.height, line.height);
       const sameSize = Math.min(last.height, line.height) > high * 0.7;
       const beside = Math.abs(line.at[1] - last.at[1]) < high * 0.4 && Math.abs(line.at[0] - last.at[0]) - (line.width + last.width) / 2 < high * 1.2;
-      const under = line.at[1] - last.at[1] < high * 2.3 && line.at[1] - last.at[1] > high * 0.4 && Math.abs(line.at[0] - last.at[0]) < Math.max(line.width, last.width) * 0.6;
+      const begun = FIRST.test(last.say) && ROOM.test(line.say) && !FIRST.test(line.say);
+      const under = line.at[1] - last.at[1] < high * (begun ? 3.5 : 2.3) && line.at[1] - last.at[1] > high * 0.4 && Math.abs(line.at[0] - last.at[0]) < Math.max(line.width, last.width) * 0.6;
       return sameSize && (beside || under);
     });
     if (block) block.push(line);

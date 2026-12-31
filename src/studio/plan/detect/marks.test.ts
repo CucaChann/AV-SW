@@ -29,7 +29,8 @@ describe("sizes beside openings", () => {
 
   it.each<[string, Parameters<typeof marked>, ReturnType<typeof marked>]>([
     ["a window as high as a door is a sliding door", ["window", 72, false, "6068 S.G.D."], ["sliding-door", 0, 80]],
-    ["the door of a garage is no glass", ["window", 192, false, "16070 O.H. DOOR"], ["passage", 0, 84]],
+    ["the door of a garage is no glass", ["window", 192, false, "16070 O.H. DOOR"], ["garage-door", 0, 84]],
+    ["the door of a garage is as high as it says", ["passage", 108, false, "9080 OVERHEAD"], ["garage-door", 0, 96]],
     ["panels that slide in a low opening are a window", ["sliding-door", 72, false, "6040 XO"], ["window", 36, 84]],
     ["a door is as high as it says", ["door", 36, false, "3080"], ["door", 0, 96]],
     ["a size that doesn't fit belongs to another opening", ["window", 72, false, "2668"], ["window", 24, 84]],
@@ -37,4 +38,32 @@ describe("sizes beside openings", () => {
     ["between two rooms it is a passage", ["window", 72, true], ["passage", 0, 84]],
     ["a glass door between two rooms stays one", ["sliding-door", 72, true], ["sliding-door", 0, 84]],
   ])("%s", (_, how, result) => expect(marked(...how)).toEqual(result));
+});
+
+describe("the front of a garage", () => {
+  const front = (kind: PlanOpening["kind"], width: number, name: string, between = false) => {
+    const draft = withOne(kind, width * INCH, between);
+    // Its name is in the room with the opening.
+    return withMarks(draft, placeRooms(draft.plan).rooms, [word(name, [3, 2])])[0].kind;
+  };
+
+  it("is a garage door, with or without lines in it", () => {
+    for (const kind of ["window", "passage"] as const) expect(front(kind, 192, "2-CAR GARAGE")).toBe("garage-door");
+  });
+
+  it("isn't the glass of a living room that is one space with the garage", () => {
+    const draft = withOne("window", 102 * INCH, false);
+    const both = (garage: Point, living: Point) => withMarks(draft, placeRooms(draft.plan).rooms, [word("GARAGE", garage), word("LIVING ROOM", living)])[0].kind;
+    expect(both([5, 3.5], [2, 1])).toBe("window");
+    expect(both([2, 1], [5, 3.5])).toBe("garage-door");
+  });
+
+  it("isn't seen in doors for people, between rooms or in other rooms", () => {
+    expect(front("window", 36, "GARAGE")).toBe("window");
+    expect(front("door", 36, "GARAGE")).toBe("door");
+    expect(front("passage", 96, "GARAGE", true)).toBe("passage");
+    expect(front("sliding-door", 144, "GREAT ROOM")).toBe("sliding-door");
+    expect(front("sliding-door", 144, "GARAGE")).toBe("sliding-door");
+    for (const note of ["GARAGE DOOR ABOVE", "WALL BETWEEN GARAGE AND HOUSE"]) expect(front("passage", 96, note)).toBe("passage");
+  });
 });

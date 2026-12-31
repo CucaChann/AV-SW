@@ -63,7 +63,8 @@ const swingOf = ({ plan }: PlanDraft, { wallId, at, width, hinge, opens }: PlanO
   return { hinge: along(a, d, at + (hinge === "to" ? width / 2 : -width / 2)), opens: opens === "left" ? [-right[0], -right[1]] : right };
 };
 
-const sort = (kind: PlanOpening["kind"]) => (kind === "window" || kind === "sliding-door" ? "glass" : kind === "passage" ? "passage" : "door");
+/** The door of a garage is hardly ever drawn: without a word about it nobody can tell it from a passage. */
+const sort = (kind: PlanOpening["kind"]) => (kind === "window" || kind === "sliding-door" ? "glass" : kind === "passage" || kind === "garage-door" ? "passage" : "door");
 
 /** `found` and `real` in the same place: move what was found back with `Found.origin` first. */
 export function scorePlan(found: PlanDraft, real: PlanDraft, near = 0.08): Score {

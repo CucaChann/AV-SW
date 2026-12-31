@@ -49,8 +49,8 @@ export function findPlan(sheet: Sheet, options: FindOptions, tell?: (line: strin
   return finish(ready, best);
 }
 
-/** The heaviest pen that draws a good part of the lines; 0 when all are the same. */
-function heavyPen(runs: readonly Run[]) {
+/** The heavy pens that draw a good part of the lines, the heaviest first; none when all lines are the same. */
+function heavyPens(runs: readonly Run[]): number[] {
   const lengths = new Map<number, number>();
   let total = 0;
   for (const { parts } of runs) {
@@ -61,17 +61,19 @@ function heavyPen(runs: readonly Run[]) {
     }
   }
   const pens = [...lengths].sort((one, two) => two[0] - one[0]);
+  const lightest = pens[pens.length - 1]?.[0];
+  const heavy: number[] = [];
   let sum = 0;
   for (const [pen, length] of pens) {
+    if (pen === lightest || heavy.length === 3 || sum > total * 0.6) break;
     sum += length;
-    if (sum > total * 0.12) return pen === pens[pens.length - 1][0] ? 0 : pen / 1000;
+    if (sum > total * 0.12 && !heavy.some((other) => pen > other * 850)) heavy.push(pen / 1000);
   }
-  return 0;
+  return heavy;
 }
 
 function readingsOf(ready: Ready, all: readonly Run[], words: Grid<Word>): Reading[] {
   const isWallLayer = ready.strokes.some(({ sort }) => sort === "wall") || ready.shapes.some(({ sort }) => sort === "wall");
-  const heavy = heavyPen(all);
   const only = (sorts: LayerSort[], least = 0) => {
     const runs = runsOf(ready, (sort) => sorts.includes(sort), false, (pen) => pen >= least);
     markPatterns(runs);
@@ -82,16 +84,20 @@ function readingsOf(ready: Ready, all: readonly Run[], words: Grid<Word>): Readi
   const readings: Reading[] = [];
   if (isWallLayer) {
     const strict = only(["wall"]);
-    const pairs = barsOfLines(strict, ready, words, heavyPen(strict));
+    const pairs = barsOfLines(strict, ready, words, heavyPens(strict)[0] ?? 0);
     readings.push({ name: "pairs on wall layers", bars: pairs, trust: 1.2 });
     if (!isPaired(pairs, strict)) readings.push({ name: "lines on wall layers", bars: singleBars(strict), trust: 0.8 });
   }
   readings.push({ name: "fills", bars: fills, trust: 1.05 });
+  // What is cut through is drawn with the heaviest pen: walls, but no furniture, tiles or plaster.
+  // The border of the sheet can be heavier still, but that is no two lines a wall's thickness apart.
+  const pens = heavyPens(all);
+  const cut = pens.map((pen) => ({ pen, bars: barsOfLines(only(["wall", "unknown"], pen * 0.75), ready, words, pen) }));
+  const { pen: heavy, bars: cutBars } = cut.find(({ bars }) => total(bars) > LEAST_BUILDING) ?? cut[0] ?? { pen: 0, bars: [] };
   const pairs = barsOfLines(loose, ready, words, heavy);
   readings.push({ name: "pairs", bars: pairs, trust: 1 });
   if (fills.length > 0) readings.push({ name: "both", bars: [...fills, ...pairs], trust: 1 });
-  // What is cut through is drawn with the heaviest pen: walls, but no furniture, tiles or plaster.
-  if (heavy > 0) readings.push({ name: "heavy pairs", bars: barsOfLines(only(["wall", "unknown"], heavy * 0.75), ready, words, heavy), trust: 1.1 });
+  if (heavy > 0) readings.push({ name: "heavy pairs", bars: cutBars, trust: 1.1 });
   if (!isWallLayer) {
     const spare = isPaired(pairs, loose);
     readings.push({ name: "lines", bars: singleBars(loose), trust: 0.5, spare });

@@ -1,10 +1,10 @@
 /** Doors and open passages. */
-import type { Vec3 } from "../../model/types";
+import type { Room, Vec3 } from "../../model/types";
 import { feet } from "../../model/units";
 import { roundCorners, turned, type Frame, type MeshBuilder } from "../meshBuilder";
 import { frameProfile, within, type Edges, type Profile, type Side } from "../moulding";
 import type { Beyond } from "../shell";
-import { choice, length, seededRandom, type ElementBuilder, type ElementDefinition } from "./builder";
+import { ceilingOver, choice, length, seededRandom, type ElementBuilder, type ElementDefinition } from "./builder";
 
 /** Everything but the bottom, where the floor is. */
 const OVERHEAD: readonly Side[] = ["right", "top", "left"];
@@ -328,4 +328,90 @@ const passageElement: ElementDefinition = {
 /** How deep an opening looks that has no room behind it. */
 const BLIND = 0.12;
 
-export const DOORS: readonly ElementDefinition[] = [doorElement, passageElement];
+/** A garage door from inside: it hangs on rails in front of the wall and its baseboard, and covers the edges of the opening. */
+const OVERHEAD_DOOR = { over: 0.03, thick: 0.045, off: 0.018, joint: 0.003, tallest: 0.56, bay: 1.25, stile: 0.06, rail: 0.04, sunk: 0.012 };
+/** Room above the door for the shaft with its springs. */
+const SPRINGS = 0.32;
+const hasSprings = (room: Room, height: number) => ceilingOver(room, 0.1) - height > SPRINGS + 0.05;
+
+const garageDoorElement: ElementDefinition = {
+  kind: "garage-door",
+  label: "Garage door",
+  group: "Openings",
+  mount: "wall",
+  alsoCalled: "overhead sectional door",
+  params: [
+    length("width", "Width", feet(16), 2, 6.1),
+    length("height", "Height", feet(7), 1.9, 3.4),
+    choice("panels", "Inside", 0, [
+      { value: 0, label: "Framed" },
+      { value: 1, label: "Flat" },
+    ]),
+  ],
+  finishes: [
+    { key: "leaf", label: "Door", uses: ["cabinet"], default: "lacquer-white" },
+    { key: "hardware", label: "Rails", uses: ["metal"], default: "metal-nickel" },
+  ],
+  size: (p, room) => ({ width: p.width + 0.26, height: p.height + (hasSprings(room, p.height) ? SPRINGS : 0.06), depth: 0.13 }),
+  build(b) {
+    const { over, thick, off, joint, tallest, bay, stile, rail, sunk } = OVERHEAD_DOOR;
+    const x = b.p("width") / 2 + over;
+    const top = b.p("height") + over;
+    const seal = 0.022;
+    const sections = Math.max(3, Math.ceil((top - seal) / tallest));
+    const each = (top - seal) / sections;
+    const front = off + thick;
+    const framed = b.p("panels") === 0;
+    const leaf = b.part("leaf", "leaf");
+    const metal = b.part("hardware", "hardware", SMALL);
+    const bays = Math.max(2, Math.ceil((x * 2) / bay));
+    // Uprights at both ends and between the bays. The hinges are on them.
+    const uprights = Array.from({ length: bays + 1 }, (_, i) => -x + stile / 2 + ((x * 2 - stile) * i) / bays);
+    for (let i = 0; i < sections; i += 1) {
+      const [y0, y1] = [seal + each * i + joint / 2, seal + each * (i + 1) - joint / 2];
+      if (!framed) leaf.box([-x, y0, off], [x, y1, front], { step: 0.18, bevel: 0.002, skip: ["-z"] });
+      else {
+        leaf.box([-x, y0, off], [x, y1, front - sunk], { step: 0.18, skip: ["-z"] });
+        const frame = { step: 0.3, bevel: 0.0015, skip: ["-z"] as const };
+        for (const [from, to] of [[y0, y0 + rail], [y1 - rail, y1]]) leaf.box([-x, from, front - sunk], [x, to, front], { ...frame, skip: [...frame.skip] });
+        for (const at of uprights) leaf.box([at - stile / 2, y0 + rail, front - sunk], [at + stile / 2, y1 - rail, front], { step: 0.3, bevel: 0.0015, skip: ["-z", "+y", "-y"] });
+      }
+      if (i === 0) continue;
+      const y = seal + each * i;
+      for (const at of uprights) {
+        metal.box([at - 0.022, y - 0.036, front], [at + 0.022, y + 0.036, front + 0.003], { step: 0.3, skip: ["-z"] });
+        metal.placed(turned([at, y, front + 0.008], "z", 90)).cylinder([0, -0.024, 0], 0.006, 0.048, { segments: 10, step: 1 });
+      }
+    }
+    const rubber = b.part("seal", "rubber-black", { cellSize: 0.3 });
+    rubber.box([-x, 0, off + 0.004], [x, seal + joint, front - 0.004], { step: 0.3, bevel: 0.004, skip: ["-y", "+y"] });
+    // Strips that close the gap to the wall, from the top of the baseboard on.
+    for (const side of [-1, 1]) rubber.box([side * (x - 0.012) - 0.006, 0.124, 0], [side * (x - 0.012) + 0.006, top, off], { step: 0.4, skip: ["-z", "+z"] });
+    rubber.box([-x, top - 0.012, 0], [x, top, off], { step: 0.4, skip: ["-z", "+z"] });
+
+    // Rails at both sides, open toward the door, on brackets from the wall.
+    const shaft = hasSprings(b.room, b.p("height"));
+    for (const side of [-1, 1]) {
+      const [near, far] = [side * (x + 0.008), side * (x + 0.034)];
+      const [x0, x1] = [Math.min(near, far), Math.max(near, far)];
+      const wall = side > 0 ? [x1 - 0.002, x1] : [x0, x0 + 0.002];
+      metal.box([wall[0], 0.03, off], [wall[1], top + 0.03, front + 0.012], { step: 0.4 });
+      for (const z of [off, front + 0.01]) metal.box([x0, 0.03, z], [x1, top + 0.03, z + 0.002], { step: 0.4 });
+      for (let y = 0.35; y < top; y += 0.7) metal.box([side > 0 ? x1 : x0 - 0.05, y - 0.02, 0], [side > 0 ? x1 + 0.05 : x0, y + 0.02, 0.004], { step: 0.3, skip: ["-z"] });
+      if (!shaft) continue;
+      // The plate that carries the shaft, and the drum that the cable winds on.
+      const y = b.p("height") + 0.2;
+      metal.box([side * (x + 0.05) - 0.002, y - 0.06, 0], [side * (x + 0.05) + 0.002, y + 0.06, 0.12], { step: 0.3 });
+      metal.placed(turned([side * (x + 0.005), y, 0.07], "z", 90)).cylinder([0, -0.03, 0], 0.045, 0.06, { segments: 24, step: 1, caps: true });
+    }
+    if (!shaft) return;
+    const y = b.p("height") + 0.2;
+    metal.placed(turned([0, y, 0.07], "z", 90)).cylinder([0, -x - 0.06, 0], 0.0125, x * 2 + 0.12, { segments: 12, step: 1, caps: true });
+    const spring = b.part("springs", "metal-black", SMALL);
+    const reach = Math.min(0.75, x - 0.15);
+    for (const side of [-1, 1]) spring.placed(turned([side * (0.03 + reach / 2), y, 0.07], "z", 90)).cylinder([0, -reach / 2, 0], 0.03, reach, { segments: 20, step: 1, caps: true });
+    metal.box([-0.02, y - 0.07, 0], [0.02, y + 0.07, 0.1], { step: 0.3, bevel: 0.002, skip: ["-z"] });
+  },
+};
+
+export const DOORS: readonly ElementDefinition[] = [doorElement, passageElement, garageDoorElement];

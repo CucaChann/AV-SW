@@ -54,8 +54,8 @@ const held = (kind: string, key: string, value: number) => {
   return spec ? Math.min(spec.max, Math.max(spec.min, value)) : value;
 };
 
-const KINDS: Record<OpeningKind, string> = { door: "door", "double-door": "door", "sliding-door": "window", passage: "passage", window: "window" };
-const LABELS: Record<OpeningKind, string> = { door: "Door", "double-door": "Double door", "sliding-door": "Sliding door", passage: "Open passage", window: "Window" };
+const KINDS: Record<OpeningKind, string> = { door: "door", "double-door": "door", "sliding-door": "window", "garage-door": "garage-door", passage: "passage", window: "window" };
+const LABELS: Record<OpeningKind, string> = { door: "Door", "double-door": "Double door", "sliding-door": "Sliding door", "garage-door": "Garage door", passage: "Open passage", window: "Window" };
 
 /** The door or window of the studio for one in a plan. `before` keeps its looks when the plan is changed. */
 function elementFor(room: Room, ends: Ends, opening: PlanOpening, before?: Element): Element | null {
@@ -132,7 +132,7 @@ export function openingsOf({ room, elements }: Pick<StudioDocument, "room" | "el
     if (!line) return [];
     const { width, height, hinges = 0, leaves = 0, outward = 0 } = element.params;
     const kind: OpeningKind =
-      element.kind === "passage" ? "passage" : element.kind === "window" ? (element.elevation < 0.05 ? "sliding-door" : "window") : leaves === 2 || (leaves === 0 && width > 1.2) ? "double-door" : "door";
+      element.kind === "passage" || element.kind === "garage-door" ? element.kind : element.kind === "window" ? (element.elevation < 0.05 ? "sliding-door" : "window") : leaves === 2 || (leaves === 0 && width > 1.2) ? "double-door" : "door";
     const fromLeft = dot2(face.right, line.ends.d) > 0;
     const middle = element.along;
     const away = outward === 1 && !beyond(room, face, middle - width / 2, middle + width / 2);

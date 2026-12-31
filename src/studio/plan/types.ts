@@ -58,7 +58,7 @@ export type FloorPlan = {
   underlay?: PlanUnderlay;
 };
 
-export type OpeningKind = "door" | "double-door" | "sliding-door" | "passage" | "window";
+export type OpeningKind = "door" | "double-door" | "sliding-door" | "garage-door" | "passage" | "window";
 
 /** A door, a window or an open passage in a wall. */
 export type PlanOpening = {
