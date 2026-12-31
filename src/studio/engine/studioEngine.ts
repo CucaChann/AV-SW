@@ -1487,7 +1487,9 @@ export class StudioEngine {
   /** Surface or object under a point of the page; `accept` can skip some. */
   pick(clientX: number, clientY: number, accept?: (mesh: Pickable) => boolean): SurfaceHit | null {
     const { origin, direction } = this.ray(clientX, clientY);
-    return pickSurface(accept ? this.meshes.filter(accept) : this.meshes, origin, direction);
+    const hit = pickSurface(accept ? this.meshes.filter((mesh) => mesh.plain || accept(mesh)) : this.meshes, origin, direction);
+    // Where the walls are cut there is nothing to select, and what lies behind can't be seen.
+    return hit && this.meshes.some((mesh) => mesh.plain && mesh.id === hit.id) ? null : hit;
   }
 
   /** Lux (white-balanced RGB's luminance) at a picked point. */

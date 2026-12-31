@@ -18,11 +18,11 @@ const room: Room = {
 };
 const NORTH = -room.depth / 2;
 
-const place = (kind: string, params: Record<string, number> = {}, extra: Partial<Element> = {}) => {
+const place = (kind: string, params: Record<string, number> = {}, extra: Partial<Element> = {}, height = room.height) => {
   const definition = getElementDefinition(kind)!;
   const wall = definition.mount === "wall" ? "north" : null;
   const element: Element = { id: "e1", kind, name: kind, wall, along: 0, x: 0, z: 0, rotation: 0, elevation: 0, params, finishes: {}, ...extra };
-  const scene = buildScene({ room, elements: [element] });
+  const scene = buildScene({ room: { ...room, height }, elements: [element] });
   const own = scene.meshes.filter((mesh) => mesh.owner.kind === "element");
   const size = definition.size(Object.fromEntries(definition.params.map(({ key }) => [key, paramValue(definition, element, key)])), room);
   return { ...scene, own, size, corners: own.reduce((sum, mesh) => sum + mesh.positions.length / 3, 0), part: (name: string) => own.find((mesh) => mesh.id.includes(`/${name}`)) };
@@ -121,6 +121,12 @@ describe("light slots", () => {
     expect(ids("feature-panel")).toEqual(["graze", "floor-graze", "halo-top", "halo-left", "halo-right"]);
     expect(ids("display", { soundbar: 1 })).toEqual(["halo-top", "halo-bottom", "halo-left", "halo-right"]);
     expect(ids("stair", { risers: 3 })).toEqual(["tread-1", "tread-2", "tread-3"]);
+  });
+
+  it("light no gap over a feature wall that goes up to the ceiling", () => {
+    const { slots } = place("feature-panel", {}, {}, 2.7);
+    expect(slots.map(({ id }) => id.split("/")[1])).toEqual(["graze", "floor-graze", "halo-left", "halo-right"]);
+    for (const { start, end } of slots) expect(Math.max(start[1], end[1])).toBeLessThanOrEqual(2.7);
   });
 
   it.each([

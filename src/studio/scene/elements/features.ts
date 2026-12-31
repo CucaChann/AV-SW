@@ -402,12 +402,13 @@ const fireplaceElement: ElementDefinition = {
   },
 };
 
-/** Halo slots behind a panel held off the wall, facing outward from each edge. */
-function haloSlots(b: ElementBuilder, name: string, x: number, y0: number, y1: number, z: number, inset: number) {
+/** Halo slots behind a panel held off the wall, facing outward from each edge. There is none at the top when that meets the ceiling. */
+function haloSlots(b: ElementBuilder, name: string, x: number, y0: number, y1: number, z: number, inset: number, full: boolean) {
   const e = inset - LENS;
-  b.slot("halo-top", "panel", `${name} halo, top`, [-x + inset, y1 - e, z], [x - inset, y1 - e, z], [0, 1, 0]);
-  b.slot("halo-left", "panel", `${name} halo, left`, [-x + e, y0 + inset, z], [-x + e, y1 - inset, z], [-1, 0, 0]);
-  b.slot("halo-right", "panel", `${name} halo, right`, [x - e, y1 - inset, z], [x - e, y0 + inset, z], [1, 0, 0]);
+  const end = full ? y1 : y1 - inset;
+  if (!full) b.slot("halo-top", "panel", `${name} halo, top`, [-x + inset, y1 - e, z], [x - inset, y1 - e, z], [0, 1, 0]);
+  b.slot("halo-left", "panel", `${name} halo, left`, [-x + e, y0 + inset, z], [-x + e, end, z], [-1, 0, 0]);
+  b.slot("halo-right", "panel", `${name} halo, right`, [x - e, end, z], [x - e, y0 + inset, z], [1, 0, 0]);
 }
 
 const featurePanelElement: ElementDefinition = {
@@ -450,7 +451,7 @@ const featurePanelElement: ElementDefinition = {
     const y = Math.min(h + 0.05, ceilingOver(b.room, off) - LENS);
     b.slot("graze", "panel", "Grazer from above", [-x + 0.02, y, off], [x - 0.02, y, off], [0, -1, -0.1]);
     b.slot("floor-graze", "panel", "Grazer from the floor", [-x + 0.02, LENS, front + 0.11], [x - 0.02, LENS, front + 0.11], [0, 1, -0.1]);
-    haloSlots(b, "Panel", x, 0, full ? h + 0.05 : h, gap / 2, 0.05);
+    haloSlots(b, "Panel", x, 0, h, gap / 2, 0.05, full);
   },
 };
 
