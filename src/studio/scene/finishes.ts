@@ -246,7 +246,7 @@ const ALL: Finish[] = [
   // Millwork. Veneer is sanded flat: the relief as scanned looks hammered beside a strip light.
   finish({ id: "walnut-veneer", label: "Walnut", texture: "walnut-veneer", uses: ["cabinet", "wall"], relief: 0.2, ...VENEER }),
   finish({ id: "oak-veneer", label: "White oak", texture: "oak-veneer", uses: ["cabinet", "wall"], relief: 0.2, ...VENEER }),
-  finish({ id: "oak-smoked", label: "Smoked oak", texture: "oak-veneer", tint: "#6b5646", uses: ["cabinet", "wall"], relief: 0.2, ...VENEER }),
+  finish({ id: "oak-smoked", label: "Smoked oak", texture: "oak-veneer", tint: "#6a5843", uses: ["cabinet", "wall"], relief: 0.2, ...VENEER }),
   finish({ id: "black-stained-wood", label: "Black-stained oak", texture: "black-stained-wood", uses: ["cabinet", "wall"], relief: 0.35, ...VENEER }),
   lacquer("lacquer-white", "White lacquer", "#eeece6"),
   lacquer("lacquer-greige", "Greige lacquer", "#c3b8a8"),
