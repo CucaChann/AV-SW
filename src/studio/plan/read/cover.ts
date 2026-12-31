@@ -168,12 +168,39 @@ function cutFill(fill: SheetFill, covers: Known[]): SheetFill[] {
   return areasOf(loops, true).map((outline) => ({ ...fill, outline }));
 }
 
+/** A broad line is an area: a box across it cuts it in two, but a narrower white line on it leaves both of its edges. */
+function cutBroad(line: SheetLine, covers: Known[]): { lines: SheetLine[]; fills: SheetFill[] } {
+  const { a, b, pen, layer } = line;
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const [dx, dy] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+  /** A place from how far it is along the line and beside it. */
+  const at = (along: number, beside: number): Point => [a[0] + dx * along - dy * beside, a[1] + dy * along + dx * beside];
+  const half = pen / 2;
+  const lines: Array<{ from: number; line: SheetLine }> = [];
+  const fills: SheetFill[] = [];
+  for (const fill of cutFill({ outline: [at(0, -half), at(length, -half), at(length, half), at(0, half)], shade: 0, layer }, covers)) {
+    const along = fill.outline.map(([x, y]) => (x - a[0]) * dx + (y - a[1]) * dy);
+    const beside = fill.outline.map(([x, y]) => (y - a[1]) * dx - (x - a[0]) * dy);
+    const [from, to, low, high] = [Math.min(...along), Math.max(...along), Math.min(...beside), Math.max(...beside)];
+    const isBox = fill.outline.length === 4 && Math.abs(signedArea(fill.outline)) > (to - from) * (high - low) * 0.98;
+    if (isBox) lines.push({ from, line: { ...line, a: at(from, (low + high) / 2), b: at(to, (low + high) / 2), pen: high - low } });
+    else fills.push(fill);
+  }
+  return { lines: lines.sort((one, two) => one.from - two.from).map(({ line: part }) => part), fills };
+}
+
+export type Eyes = {
+  /** How far a line may lie inside a cover and still count as its edge. */
+  most?: number;
+  /** Lines broader than this are looked at as areas. */
+  broad?: number;
+};
+
 /**
  * Leaves only what can be seen of the lines, circles and areas under other
- * areas. `most` says how far a line may lie inside a cover and still count as
- * its edge. Stops now and then so that the page can go on.
+ * areas. Stops now and then so that the page can go on.
  */
-export function* uncover(ink: Collector, most = Infinity): Generator<void> {
+export function* uncover(ink: Collector, { most = Infinity, broad = 0 }: Eyes = {}): Generator<void> {
   const covers = ink.covers.slice(0, MOST_COVERS).map((cover): Known => {
     const loops = loopsFrom(cover.outline);
     const box = boxAround(cover.outline);
@@ -183,10 +210,17 @@ export function* uncover(ink: Collector, most = Infinity): Generator<void> {
   if (covers.length === 0) return;
   const near = gridOf(covers);
   const lines: SheetLine[] = [];
+  const rests: SheetFill[] = [];
   for (let i = 0; i < ink.lines.length; i += 1) {
     if (i % 32 === 31) yield;
     const line = ink.lines[i];
     const over = near(boxAround([line.a, line.b])).filter((cover) => hides(cover, "lines", i));
+    if (over.length > 0 && line.pen > broad) {
+      const left = cutBroad(line, over);
+      lines.push(...left.lines);
+      rests.push(...left.fills);
+      continue;
+    }
     const parts = over.reduce((rest, { shape, edge }) => rest.flatMap(([a, b]) => partsOutside(a, b, shape, edge)), [[line.a, line.b]] as Array<[Point, Point]>);
     for (const [a, b] of parts) lines.push(a === line.a && b === line.b ? line : { ...line, a, b });
   }
@@ -203,5 +237,5 @@ export function* uncover(ink: Collector, most = Infinity): Generator<void> {
     const over = near(boxAround(fill.outline)).filter((cover) => hides(cover, "fills", i) && cover.shade > fill.shade + LIGHTER);
     fills.push(...(over.length > 0 ? cutFill(fill, over) : [fill]));
   }
-  [ink.lines, ink.arcs, ink.fills] = [lines, arcs, fills];
+  [ink.lines, ink.arcs, ink.fills] = [lines, arcs, [...fills, ...rests]];
 }

@@ -192,8 +192,15 @@ describe("white areas on a page", () => {
   });
 
   it("can be broad white lines", async () => {
-    const sheet = await read({ content: "8 w 0 100 m 300 100 l S 1 G 6 w 100 100 m 140 100 l S 0.5 w 200 90 m 200 110 l S" });
-    expect(sheet.lines.map(({ a, b, pen }) => [a, b, pen])).toEqual([[close([0, 300]), close([100, 300]), near(8)], [close([140, 300]), close([300, 300]), near(8)]]);
+    const sheet = await read({ content: "8 w 0 100 m 300 100 l S 1 G 10 w 100 100 m 140 100 l S 0.5 w 200 90 m 200 110 l S" });
+    expect(sheet.fills).toEqual([]);
+    expect(sheet.lines.map(({ a, b, pen }) => [a, b, pen])).toEqual([[close([0, 300]), close([100, 300], 0), near(8)], [close([140, 300], 0), close([300, 300]), near(8)]]);
+  });
+
+  it("leave both faces of a wall that is a broad dark line with a white one on it", async () => {
+    const sheet = await read({ content: "10 w 50 100 m 250 100 l S 1 G 8 w 50 100 m 250 100 l S" });
+    expect(sheet.fills).toEqual([]);
+    expect(sheet.lines.map(({ a, b, pen }) => [Math.round(a[0]), Math.round(b[0]), (a[1] + b[1]) / 2, pen]).sort((one, two) => one[2] - two[2])).toEqual([[50, 250, near(295.5, 0), near(1, 0)], [50, 250, near(304.5, 0), near(1, 0)]]);
   });
 });
 

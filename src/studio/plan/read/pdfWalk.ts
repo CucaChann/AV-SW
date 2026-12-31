@@ -495,7 +495,7 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
     ink.lines.push(...pale.lines);
     ink.arcs.push(...pale.arcs);
   } else {
-    for (const _ of uncover(ink, EDGE)) await breathe();
+    for (const _ of uncover(ink, { most: EDGE, broad: BROAD })) await breathe();
   }
   return { ink, pieces, pictures, grain: grainOf() };
 }
