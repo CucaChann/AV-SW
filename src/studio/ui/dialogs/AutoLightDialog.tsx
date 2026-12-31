@@ -5,6 +5,7 @@ import type { ColorMode } from "../../catalog/types";
 import { autoLight, type AutoLightNote } from "../../layout/autoLight";
 import { roomOf } from "../../scene/roomOf";
 import { hasPlan, shellOf } from "../../scene/shell";
+import { savedBrands, saveBrands } from "../brandChoice";
 import { useGeometry, useRoom, useStudio, useStudioState } from "../context";
 import { Button, Dialog, Field, Select, Toggle } from "../controls";
 import { CitationNote } from "../ProductFields";
@@ -26,13 +27,13 @@ export function AutoLightDialog({ onClose }: { onClose(): void }) {
   const all = [...document.fixtures, ...document.runs];
   /** Which room of a home; empty for every one. */
   const [only, setOnly] = useState(() => (outside || all.length === 0 ? "" : here.id));
-  const [brands, setBrands] = useState<BrandChoice>({});
-  const [downlights, setDownlights] = useState(true);
-  const [notes, setNotes] = useState<AutoLightNote[] | null>(null);
   const offers = useMemo(
     () => ({ recessed: brandsFor(catalog, "recessed"), linear: brandsFor(catalog, "linear"), grazer: brandsFor(catalog, "grazer") }),
     [catalog],
   );
+  const [brands, setBrands] = useState<BrandChoice>(() => savedBrands(offers));
+  const [downlights, setDownlights] = useState(true);
+  const [notes, setNotes] = useState<AutoLightNote[] | null>(null);
   const lights = only ? all.filter((item) => roomOf(document.room, item).id === only).length : all.length;
   const pick = (key: "recessed" | "linear" | "grazer", label: string, hint?: string) => (
     <Field label={label} hint={hint}>
@@ -46,6 +47,7 @@ export function AutoLightDialog({ onClose }: { onClose(): void }) {
   );
   const run = () => {
     const result = autoLight(store.document, geometry, catalog, { brands, downlights, rooms: only ? [only] : undefined });
+    saveBrands(brands);
     setTool({ kind: "select" });
     store.change(() => result.document, { selection: null });
     setNotes(result.notes);
