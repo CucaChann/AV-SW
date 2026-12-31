@@ -81,6 +81,8 @@ export const isDark = (finish: string) => /black|bronze|graphite|anthracite/i.te
 /** What the parts of a fixture are called in exported rooms, by the names of their materials: the part, and what it is made of. */
 const NAMES: Array<[RegExp, string, string]> = [
   [/ceramic/, "base", "Lamp base"],
+  [/cone-dark/, "reflector", "Fixture baffle"],
+  [/cone-white/, "reflector", "Fixture reflector white"],
   [/cone/, "reflector", "Fixture reflector"],
   [/cord/, "cord", "Lamp cord"],
   [/hollow/, "inside", "Fixture inside"],
@@ -89,7 +91,9 @@ const NAMES: Array<[RegExp, string, string]> = [
 ];
 
 export function partNames(source: Material, finish: string): { part: string; material: string } {
-  const [, part, material] = NAMES.find(([pattern]) => pattern.test(source.name)) ?? [null, "body", `Fixture ${finish.trim().toLowerCase() || "white"}`];
+  // Only channels have shades of their own.
+  const [what, usual] = source.vertexColors ? ["Channel", "aluminum"] : ["Fixture", "white"];
+  const [, part, material] = NAMES.find(([pattern]) => pattern.test(source.name)) ?? [null, "body", `${what} ${finish.trim().toLowerCase() || usual}`];
   return { part, material };
 }
 
