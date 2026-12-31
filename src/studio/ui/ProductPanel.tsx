@@ -1,9 +1,10 @@
 /** Finding, configuring and placing lights: recessed, track and decorative in one panel, linear in another. */
 import { useMemo, useState } from "react";
+import { sameVersion } from "../catalog/colors";
 import type { LightFamily } from "../catalog/types";
 import { canLightArt, fillCeiling, fitSlots, lightArt, washWall, type Applied } from "../layout/apply";
-import { ART_AIMING_DEG, SPACING_CRITERION, WALL_WASH_SETBACK_IN } from "../layout/rules";
-import { defaultChoice, replaceProduct, WALL_LABELS } from "../model/operations";
+import { ART_AIMING_DEG, SPACING_CRITERION } from "../layout/rules";
+import { canReplace, defaultChoice, replaceProduct, WALL_LABELS } from "../model/operations";
 import { WALLS, type ProductChoice, type StudioDocument } from "../model/types";
 import { formatAbout, formatLength } from "../model/units";
 import { tagList } from "../report/format";
@@ -36,7 +37,7 @@ export function ProductPanel({ linear }: { linear: boolean }) {
     <div className="st-panel-body">
       <div className="st-search">
         <Icon name="search" size={16} />
-        <input type="search" value={text} placeholder={linear ? "Search linear light" : "Search lights"} aria-label="Search products" onChange={(event) => setText(event.target.value)} onKeyDown={(event) => event.stopPropagation()} />
+        <input type="search" value={text} placeholder={linear ? "Search linear light" : "Search lights"} aria-label="Search products" onChange={(event) => setText(event.target.value)} />
       </div>
       <div className="st-filters">
         <Select value={brand} onChange={setBrand} label="Brand">
@@ -147,6 +148,7 @@ function ProductDetail({ line, choice, onChoice, onBack, linear }: { line: Produ
   const placing = tool.kind === "fixture" || tool.kind === "run";
 
   const update = (next: ProductChoice) => {
+    if (choice.iesId && !sameVersion(choice, next)) notify("The IES file was for the other version, so this one uses catalog numbers");
     onChoice(next);
     if (placing) setTool({ kind: linear ? "run" : "fixture", product: next });
   };
@@ -157,8 +159,9 @@ function ProductDetail({ line, choice, onChoice, onBack, linear }: { line: Produ
       : selection?.kind === "run" && linear
         ? document.runs.find((item) => item.id === selection.id)
         : undefined;
+  const fits = selected !== undefined && canReplace(selected, choice, catalog);
   const alike = selected
-    ? [...document.fixtures, ...document.runs].filter((item) => item.product.familyId === selected.product.familyId && item.product.optionId === selected.product.optionId).map((item) => item.id)
+    ? [...document.fixtures, ...document.runs].filter((item) => sameVersion(item.product, selected.product) && canReplace(item, choice, catalog)).map((item) => item.id)
     : [];
 
   return (
@@ -177,7 +180,8 @@ function ProductDetail({ line, choice, onChoice, onBack, linear }: { line: Produ
           {linear ? "Place in the room" : "Place one by one"}
         </Button>
         {linear ? <FitMenu choice={choice} /> : <LayoutMenu choice={choice} />}
-        {selected ? (
+        {selected && !fits ? <p className="st-note">This can't be mounted where {selected.tag} is.</p> : null}
+        {selected && fits ? (
           <>
             <Button wide icon="swap" onClick={() => store.change((doc) => replaceProduct(doc, [selected.id], choice, catalog))}>
               Swap into {selected.tag}
@@ -204,14 +208,14 @@ function ProductDetail({ line, choice, onChoice, onBack, linear }: { line: Produ
 /** Runs a layout step and says what it did. */
 function useApply() {
   const { store, notify } = useStudio();
-  return <T extends Applied>(make: (document: StudioDocument) => T, message: (result: T) => string, nothing: string, citation?: Citation) => {
+  return <T extends Applied & { citation?: Citation }>(make: (document: StudioDocument) => T, message: (result: T) => string, nothing: string, citation?: Citation) => {
     const result = make(store.document);
     if (result.ids.length === 0) {
       notify(nothing);
       return;
     }
     store.change(() => result.document);
-    notify(message(result), citation);
+    notify(message(result), result.citation ?? citation);
   };
 }
 
@@ -252,7 +256,6 @@ function LayoutMenu({ choice }: { choice: ProductChoice }) {
                   (doc) => washWall(doc, catalog, choice, wall),
                   ({ ids, spacing, setback }) => `${ids.length} lights, ${formatAbout(spacing, units)} apart and ${formatAbout(setback, units)} off the ${WALL_LABELS[wall].toLowerCase()}`,
                   "There is no room for a row there",
-                  WALL_WASH_SETBACK_IN.citation,
                 ),
               )}
             />

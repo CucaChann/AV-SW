@@ -25,6 +25,8 @@ describe("product browser", () => {
     expect(found.length).toBeGreaterThan(0);
     expect(found.every((item) => item.brand === "Ketra")).toBe(true);
     expect(filterLines(lines, { text: "ketra zebra" })).toEqual([]);
+    // Not a whole order code, but what people know a strip by.
+    expect(filterLines(lines, { text: "7WDC" }).map((item) => item.id)).toContain("pureedge-reveal-wall-wash-2");
     expect(filterLines(lines, { brand: "QTL", groups: ["Linear"] }).every((item) => item.brand === "QTL")).toBe(true);
   });
 

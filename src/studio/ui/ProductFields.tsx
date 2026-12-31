@@ -1,7 +1,7 @@
 /** Version, light source, color, finish and data source of one product, wherever it is being chosen. */
 import { useState } from "react";
 import { inColor, inVersion } from "../catalog/colors";
-import { resolveProduct } from "../catalog/resolve";
+import { chosenFamily, resolveProduct } from "../catalog/resolve";
 import type { LightOption } from "../catalog/types";
 import type { ProductChoice } from "../model/types";
 import { addIes, pruneIes } from "../model/operations";
@@ -33,6 +33,8 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
   const line = lines.find((item) => item.families.some((entry) => entry.id === family.id));
   const option = family.options.find((item) => item.id === choice.optionId) ?? family.options[0];
   const generic = family.review === "generic" ? choice.generic : undefined;
+  // Some versions aren't sold in every color temperature of their family.
+  const { cctOptions } = chosenFamily(catalog, choice) ?? family;
   return (
     <>
       {line && line.families.length > 1 ? (
@@ -78,7 +80,7 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
                 <BeamMark catalog={catalog} family={family} option={item} size={26} />
                 <span>
                   {item.label}
-                  <small>{optionFacts(item).join(" · ")}</small>
+                  <small>{optionFacts(resolveProduct(catalog, inVersion(family, choice, item.id)).option).join(" · ")}</small>
                 </span>
               </button>
             </li>
@@ -89,7 +91,7 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
         <div className="st-field">
           <span>Color temperature</span>
           <div className="st-ccts" role="radiogroup" aria-label="Color temperature">
-            {family.cctOptions.map((cctK) => (
+            {cctOptions.map((cctK) => (
               <button key={cctK} type="button" role="radio" aria-checked={cctK === choice.cctK} className={cctK === choice.cctK ? "is-active" : ""} onClick={() => onChange(inColor(family, choice, cctK))}>
                 <CctDot cctK={cctK} />
                 {cctK}

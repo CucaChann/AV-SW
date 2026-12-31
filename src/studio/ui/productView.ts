@@ -34,7 +34,7 @@ export function brandsOf(lines: ProductLine[]): Array<{ brand: string; count: nu
     .sort((a, b) => Number(generic.has(a.brand)) - Number(generic.has(b.brand)) || a.brand.localeCompare(b.brand));
 }
 
-/** Every word has to appear somewhere: brand, name, light source, beam, lens or order code. */
+/** Every word has to appear somewhere: brand, name, light source, beam, lens, order code or package. */
 export function filterLines(lines: ProductLine[], { text = "", brand = "", groups }: LineFilter): ProductLine[] {
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
   return lines.filter((line) => {
@@ -48,7 +48,7 @@ export function filterLines(lines: ProductLine[], { text = "", brand = "", group
         family.manufacturer,
         family.description,
         family.lightSource ?? "",
-        ...family.options.flatMap((option) => [option.label, option.lens ?? "", option.orderCode ?? ""]),
+        ...family.options.flatMap((option) => [option.label, option.lens ?? "", option.orderCode ?? "", option.packageCode ?? ""]),
       ]),
     ]
       .join(" ")
@@ -106,6 +106,5 @@ export function switchFamily(choice: ProductChoice, from: LightFamily, to: Light
     optionId: closestOption(to, option).id,
     cctK,
     finish: to.finishes.includes(choice.finish) ? choice.finish : (to.finishes[0] ?? ""),
-    ...(choice.iesId ? { iesId: choice.iesId } : {}),
   };
 }

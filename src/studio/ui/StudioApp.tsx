@@ -219,7 +219,7 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
   useAutosave(keeper, engine, hidden, onChange);
   useAccent(store, engine);
   useShortcuts(
-    { store, engine, tools, tool, setTool, panel, openPanel, openDialog, cameraMode, setCameraMode, saveRoom: () => void saveRoom() },
+    { store, engine, tools, tool, setTool, panel, openPanel, openDialog, cameraMode, setCameraMode, saveRoom: () => void saveRoom(), notify },
     dialog === null && !hidden,
   );
 

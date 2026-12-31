@@ -29,6 +29,7 @@ beforeEach(() => {
     cameraMode: "orbit",
     setCameraMode: vi.fn(),
     saveRoom: vi.fn(),
+    notify: vi.fn(),
   };
 });
 
@@ -87,6 +88,15 @@ describe("keyboard", () => {
     key("z", { ctrlKey: true });
     expect(store.document.name).toBe(room.name);
     nudge.mockReset();
+  });
+
+  it("says why light on an edge stays where it is", () => {
+    store.select({ kind: "run", id: room.runs.find((item) => item.slotId)!.id });
+    expect(key("ArrowLeft")).toBe(true);
+    expect(key("d", { ctrlKey: true })).toBe(true);
+    expect(nudge).not.toHaveBeenCalled();
+    expect(store.document).toBe(room);
+    expect(targets.notify).toHaveBeenCalledTimes(2);
   });
 
   it("moves the walker instead of the selection while walking", () => {

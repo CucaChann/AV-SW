@@ -19,12 +19,22 @@ export type ShortcutTargets = {
   cameraMode: CameraMode;
   setCameraMode(mode: CameraMode): void;
   saveRoom(): void;
+  notify(text: string): void;
 };
 
 const PANEL_KEYS: Record<string, PanelId> = { l: "lights", k: "linear", f: "furnish", r: "room", z: "controls" };
 const WALK_CODES = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight"]);
 const FOOT = 0.3048;
 const INCH = 0.0254;
+
+/** Light on an edge moves with that edge only. Whether that is what is selected; if so, says why nothing happens. */
+function followsEdge({ store, notify }: ShortcutTargets): boolean {
+  const { selection, document } = store.getState();
+  const run = selection?.kind === "run" ? document.runs.find((item) => item.id === selection.id) : undefined;
+  if (!run?.slotId) return false;
+  notify(`${run.tag} follows the edge it is on, so it can't be moved or copied by itself`);
+  return true;
+}
 
 /** Handles one key press; false when the key means nothing here. */
 export function press(event: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">, targets: ShortcutTargets): boolean {
@@ -39,6 +49,7 @@ export function press(event: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "m
     } else if (key === "y") store.redo();
     else if (key === "s") saveRoom();
     else if (key === "d") {
+      if (followsEdge(targets)) return true;
       const next = duplicateSelection(store.document, selection);
       store.change(() => next.document, { selection: next.selection });
     } else return false;
@@ -64,7 +75,7 @@ export function press(event: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "m
   const arrow = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, 1], arrowdown: [0, -1] }[key];
   if (arrow) {
     if (!selection) return false;
-    tools?.nudge(arrow[0], arrow[1], event.shiftKey ? FOOT : INCH);
+    if (!followsEdge(targets)) tools?.nudge(arrow[0], arrow[1], event.shiftKey ? FOOT : INCH);
     return true;
   }
   if (/^[1-9]$/.test(key)) {

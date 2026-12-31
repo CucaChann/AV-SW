@@ -53,7 +53,7 @@ export function FurnishPanel() {
     <div className="st-panel-body">
       <div className="st-search">
         <Icon name="search" size={16} />
-        <input type="search" value={text} placeholder="Search furniture and millwork" aria-label="Search furniture and millwork" onChange={(event) => setText(event.target.value)} onKeyDown={(event) => event.stopPropagation()} />
+        <input type="search" value={text} placeholder="Search furniture and millwork" aria-label="Search furniture and millwork" onChange={(event) => setText(event.target.value)} />
       </div>
       <div className="st-filters">
         <Select value={group} onChange={setGroup} label="Type">

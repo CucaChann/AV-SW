@@ -5,7 +5,7 @@ import { resolveProduct } from "../catalog/resolve";
 import { tiltLimit, type Catalog } from "../catalog/types";
 import { lightArt, lightEdges, productForJob, washWall } from "../layout/apply";
 import { landing } from "../layout/landing";
-import { ART_AIMING_DEG, WALL_WASH_SETBACK_IN } from "../layout/rules";
+import { ART_AIMING_DEG } from "../layout/rules";
 import { placeFixture } from "../light/assemble";
 import { anchorRuns, canReplace, duplicateSelection, moveElement, moveToWall, removeSelection, replaceProduct, updateElement, updateFixture, updateRoom, updateRun, WALL_LABELS } from "../model/operations";
 import { elementSize, pieceRange, slideTo } from "../model/placement";
@@ -475,9 +475,9 @@ function SurfaceInspector({ id }: { id: SurfaceId }) {
   const paint = (surfaces: SurfaceId[], finish: string) =>
     store.change((doc) => updateRoom(doc, { finishes: { ...doc.room.finishes, ...Object.fromEntries(surfaces.map((surface) => [surface, finish])) } }));
   const wash = (wall: WallId) => {
-    const { document: next, ids, spacing, setback } = washWall(store.document, catalog, productForJob(store.document, catalog, "wash"), wall);
+    const { document: next, ids, spacing, setback, citation } = washWall(store.document, catalog, productForJob(store.document, catalog, "wash"), wall);
     store.change(() => next);
-    notify(`${ids.length} wall washers, ${formatAbout(spacing, view.units)} apart and ${formatAbout(setback, view.units)} off the wall`, WALL_WASH_SETBACK_IN.citation);
+    notify(`${ids.length} wall washers, ${formatAbout(spacing, view.units)} apart and ${formatAbout(setback, view.units)} off the wall`, citation);
   };
   return (
     <Shell kicker="Surface" title={title} removable={false}>
