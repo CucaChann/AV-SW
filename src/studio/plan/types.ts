@@ -27,12 +27,14 @@ export type PlanWall = {
 export type PlanRoom = {
   id: string;
   name: string;
-  /** Any point inside. The walls around it make the room. */
+  /** A point well inside, where its name is written. The walls around it make the room. */
   x: number;
   z: number;
   /** Floor to ceiling, metres; the height of the whole floor when left out. */
   height?: number;
   ceiling?: CeilingSpec;
+  /** A shaft or another closed space that nobody enters: it isn't built or lit. */
+  shaft?: boolean;
 };
 
 /** The drawing a plan was read from, to lay under its walls. */
