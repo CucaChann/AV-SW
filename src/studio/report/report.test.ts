@@ -5,6 +5,7 @@ import { TEMPLATES } from "../model/templates";
 import { buildScene } from "../scene/build";
 import {
   checks,
+  deviceSchedule,
   driverPlan,
   driverPlanTable,
   findingsTable,
@@ -42,6 +43,7 @@ describe("the whole report of every starter room", () => {
         linear: linearSchedule(document, scene, catalog),
         drivers: driverPlan(document, scene, catalog),
         loads: loadSummary(document, scene, catalog),
+        devices: deviceSchedule(document),
         checks: checks(document, scene, catalog),
       });
     }

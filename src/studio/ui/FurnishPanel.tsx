@@ -1,4 +1,4 @@
-/** Windows, millwork, furniture and art to put in the room. */
+/** Windows, millwork, furniture, art and devices to put in the room. */
 import { useMemo, useState } from "react";
 import type { NewElement, Tool } from "../engine/tools";
 import { ELEMENTS } from "../scene/elements";
@@ -7,7 +7,7 @@ import { useStudio, useStudioState } from "./context";
 import { Section, Select } from "./controls";
 import { Icon } from "./icons";
 
-type Offer = { id: string; name: string; group: string; tool: Extract<Tool, { kind: "element" }> };
+type Offer = { id: string; name: string; group: string; alsoCalled?: string; tool: Extract<Tool, { kind: "element" }> };
 
 const blank = { along: 0, x: 0, z: 0, rotation: 0, elevation: 0, params: {}, finishes: {}, wall: null } satisfies Partial<NewElement>;
 
@@ -16,10 +16,17 @@ const OFFERS: Offer[] = [
     id: definition.kind,
     name: definition.label,
     group: definition.group,
+    alsoCalled: definition.alsoCalled,
     tool: {
       kind: "element",
       mount: definition.mount,
-      element: { ...blank, kind: definition.kind, name: definition.label, elevation: definition.defaultElevation ?? 0 },
+      element: {
+        ...blank,
+        kind: definition.kind,
+        name: definition.label,
+        elevation: definition.defaultElevation ?? 0,
+        ...(definition.mount === "ceiling" ? { ceiling: true } : {}),
+      },
     },
   })),
   ...FURNITURE.map((model): Offer => ({
@@ -47,13 +54,13 @@ export function FurnishPanel() {
   const [text, setText] = useState("");
   const [group, setGroup] = useState("");
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = OFFERS.filter((offer) => (!group || offer.group === group) && words.every((word) => `${offer.name} ${offer.group}`.toLowerCase().includes(word)));
+  const found = OFFERS.filter((offer) => (!group || offer.group === group) && words.every((word) => `${offer.name} ${offer.group} ${offer.alsoCalled ?? ""}`.toLowerCase().includes(word)));
   const placing = tool.kind === "element" ? (tool.element.modelId ?? tool.element.kind) : null;
   return (
     <div className="st-panel-body">
       <div className="st-search">
         <Icon name="search" size={16} />
-        <input type="search" value={text} placeholder="Search furniture and millwork" aria-label="Search furniture and millwork" onChange={(event) => setText(event.target.value)} />
+        <input type="search" value={text} placeholder="Search furniture, millwork, devices" aria-label="Search furniture, millwork and devices" onChange={(event) => setText(event.target.value)} />
       </div>
       <div className="st-filters">
         <Select value={group} onChange={setGroup} label="Type">

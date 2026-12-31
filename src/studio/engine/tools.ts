@@ -8,25 +8,31 @@ import {
   CHANNEL_LIFT,
   dragElement,
   dragFixture,
+  dragOnCeiling,
   elementSize,
+  holdPiece,
   nudgeElement,
   nudgeFixture,
   placeFixtureAt,
   planeHit,
   settleFurniture,
   slideRun,
+  toGrid,
   wallDistances,
   type Guide,
+  type Move,
   type Ray,
 } from "../model/placement";
 import { loadOf, type Load } from "../model/standing";
 import type { StudioStore } from "../model/store";
-import type { Element, Fixture, LinearRun, ProductChoice, Selection, Vec3 } from "../model/types";
+import type { Element, Fixture, LinearRun, ProductChoice, Selection, Vec3, WallId } from "../model/types";
 import { formatIlluminance, formatLength } from "../model/units";
-import { ceilingHeightAt, elementFrame, nearestWall, roomTop } from "../scene/frames";
+import { getElementDefinition } from "../scene/elements";
+import type { ElementSize } from "../scene/elements/builder";
+import { ceilingHeightAt, elementFrame, nearestWall, roomTop, wallFrame } from "../scene/frames";
 import type { LightSlot } from "../scene/types";
 import type { OverlayItem } from "./overlay";
-import { pickSurface, type SurfaceHit } from "./picking";
+import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
 import type { StudioEngine } from "./studioEngine";
 
 export type NewElement = Omit<Element, "id">;
@@ -36,7 +42,7 @@ export type Tool =
   | { kind: "fixture"; product: ProductChoice }
   | { kind: "run"; product: ProductChoice }
   /** `surface` pieces go on whatever is under the pointer: a table, a shelf or the floor. */
-  | { kind: "element"; element: NewElement; mount: "wall" | "floor" | "surface" }
+  | { kind: "element"; element: NewElement; mount: "wall" | "floor" | "ceiling" | "surface" }
   | { kind: "meter" };
 
 const ACCENT = "#ffb454";
@@ -48,7 +54,7 @@ const DRAG_START = 5;
 type Press = { id: number; x: number; y: number; moved: boolean; touch: boolean };
 type Drag =
   | { kind: "fixture"; fixture: Fixture; plane: Vec3; normal: Vec3; grab: Vec3 }
-  | { kind: "element"; element: Element; load: Load; plane: Vec3; normal: Vec3; grab: Vec3; size: { width: number; height: number; depth: number } }
+  | { kind: "element"; element: Element; load: Load; plane: Vec3; normal: Vec3; grab: Vec3; size: ElementSize }
   | { kind: "run"; run: LinearRun; grab: Vec3; normal: Vec3 }
   /** `load` is what turns along with the selected piece. */
   | { kind: "handle"; handle: string; load: Load | null };
@@ -66,6 +72,39 @@ export type Reading = {
 const SAME_SURFACE = 0.02;
 /** Readings are measured once the light has been still for this long, milliseconds. */
 const STILL = 150;
+/** Switches and speakers go this far off a wall at most, on what is built in front of it, metres. */
+const FARTHEST = 1;
+/** Where to look for what a device is on: its middle and close to its corners. */
+const SAMPLES: Array<[number, number]> = [[0, 0], [-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]];
+/** Stone and tufting stand out by up to this much, metres. A plate lies on what stands out. */
+const RELIEF = 0.02;
+/** Clicking this close to the usual height of a switch or an outlet puts it at that height, metres. */
+const USUAL = 0.3;
+
+type Spot = { x: number; y: number };
+
+/** How far a point is from an outline, and whether it is inside. */
+function toOutline(point: Spot, outline: Spot[]) {
+  let distance = Infinity;
+  let left = 0;
+  outline.forEach((from, i) => {
+    const to = outline[(i + 1) % outline.length];
+    const [dx, dy] = [to.x - from.x, to.y - from.y];
+    const [px, py] = [point.x - from.x, point.y - from.y];
+    const t = Math.min(1, Math.max(0, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+    distance = Math.min(distance, Math.hypot(px - dx * t, py - dy * t));
+    left += Math.sign(dx * py - dy * px);
+  });
+  return { distance, inside: Math.abs(left) === outline.length };
+}
+
+const isDevice = ({ kind }: Pick<Element, "kind">) => getElementDefinition(kind)?.group === "Devices";
+
+/** Whether switches and speakers can be mounted on something: millwork, a backsplash, a chimney breast. */
+function holdsDevices({ kind, wall }: Element) {
+  const group = getElementDefinition(kind)?.group;
+  return wall !== null && kind !== "art" && kind !== "display" && (group === "Millwork" || group === "Kitchen and bath" || group === "Features");
+}
 
 export class StudioTools {
   tool: Tool = { kind: "select" };
@@ -196,9 +235,13 @@ export class StudioTools {
     if (selection.kind === "element") {
       const hit = this.engine.pick(x, y);
       const element = document.elements.find((item) => item.id === selection.id);
-      if (!element || !hit || hit.owner.kind !== "element" || hit.owner.id !== element.id) return null;
-      const normal: Vec3 = element.wall ? elementFrame(document.room, element).z : [0, 1, 0];
-      return { kind: "element", element, load: loadOf(document, element), plane: hit.point, normal, grab: hit.point, size: this.sizeOf(element) };
+      if (!element) return null;
+      const frame = elementFrame(document.room, element);
+      const normal: Vec3 = element.wall ? frame.z : [0, 1, 0];
+      const onIt = hit?.owner.kind === "element" && hit.owner.id === element.id;
+      const beside = !onIt && this.deviceAt(x, y, hit)?.id === element.id;
+      const point = onIt ? hit.point : beside ? planeHit(this.engine.ray(x, y), frame.origin, normal) : null;
+      return point && { kind: "element", element, load: loadOf(document, element), plane: point, normal, grab: point, size: this.sizeOf(element) };
     }
     const light = this.engine.pickLight(x, y);
     if (!light || light.kind !== selection.kind || light.id !== selection.id) return null;
@@ -298,7 +341,11 @@ export class StudioTools {
         const point = planeHit(ray, drag.plane, drag.normal);
         if (!point) return;
         const delta: Vec3 = [point[0] - drag.grab[0], point[1] - drag.grab[1], point[2] - drag.grab[2]];
-        const patch = dragElement(store.document.room, drag.element, delta, drag.size);
+        const { move, guides } = drag.element.ceiling
+          ? dragOnCeiling(store.document, drag.element, delta, drag.size)
+          : { move: dragElement(store.document.room, drag.element, delta, drag.size), guides: [] };
+        this.guides = guides;
+        const patch = this.onItsBacking(drag.element, move, drag.size);
         store.change((doc) => moveElement(doc, drag.element.id, patch, drag.load), { key: `move/${drag.element.id}` });
         return;
       }
@@ -330,11 +377,13 @@ export class StudioTools {
     if (handle === "turn" && selection.kind === "element" && load) {
       const element = document.elements.find((item) => item.id === selection.id);
       if (!element) return;
-      const point = planeHit(ray, [0, element.elevation, 0], [0, 1, 0]);
+      const point = planeHit(ray, elementFrame(document.room, element).origin, [0, 1, 0]);
       if (!point) return;
       const degrees = (Math.atan2(point[0] - element.x, point[2] - element.z) * 180) / Math.PI;
       const snapped = Math.round(degrees / 5) * 5;
-      this.store.change((doc) => moveElement(doc, element.id, { rotation: (snapped + 360) % 360 }, load), { key: `turn/${element.id}` });
+      const rotation = (snapped + 360) % 360;
+      const patch = element.ceiling ? holdPiece(document.room, { ...element, rotation }) : { rotation };
+      this.store.change((doc) => moveElement(doc, element.id, patch, load), { key: `turn/${element.id}` });
       return;
     }
     if ((handle === "start" || handle === "end") && selection.kind === "run") {
@@ -386,9 +435,9 @@ export class StudioTools {
         return;
       }
       case "element": {
-        const element = this.elementAt(tool, x, y);
-        if (!element) return;
-        const { document, id } = addElement(store.document, element);
+        const placed = this.elementAt(tool, x, y);
+        if (!placed) return;
+        const { document, id } = addElement(store.document, placed.element);
         store.change(() => document, { selection: { kind: "element", id } });
         this.onPlaced({ kind: "element", id });
         if (!keepTool) this.setTool({ kind: "select" });
@@ -398,10 +447,55 @@ export class StudioTools {
 
   private find(x: number, y: number): Selection {
     const light = this.engine.pickLight(x, y, this.press?.touch ? 26 : 14);
-    if (light) return { kind: light.kind, id: light.id };
     const hit = this.engine.pick(x, y);
+    const device = this.deviceAt(x, y, hit);
+    // Between a light and a speaker next to it, the closer one is meant.
+    if (device && (!light || light.distance > device.pixels)) return { kind: "element", id: device.id };
+    if (light) return { kind: light.kind, id: light.id };
     if (!hit) return null;
     return hit.owner.kind === "element" ? { kind: "element", id: hit.owner.id } : { kind: "surface", id: hit.owner.id };
+  }
+
+  /**
+   * The switch or speaker under the pointer, or a few pixels from it: from across
+   * the room it isn't much larger than that. On the plan, and once it is selected,
+   * what is on the ceiling is outlined, and can be picked though the ceiling isn't
+   * drawn.
+   */
+  private deviceAt(x: number, y: number, hit: SurfaceHit | null): { id: string; pixels: number } | null {
+    const { engine } = this;
+    const { room, elements } = this.store.document;
+    const devices = elements.filter(isDevice);
+    const direct = hit?.owner.kind === "element" ? hit.owner.id : null;
+    if (devices.some(({ id }) => id === direct)) return { id: direct!, pixels: 0 };
+    if (devices.length === 0) return null;
+    const box = engine.canvas.getBoundingClientRect();
+    let best: { id: string; pixels: number } | null = null;
+    for (const device of devices) {
+      const { width, height, depth } = elementSize(device, room);
+      const { origin, x: right, y: up, z: front } = elementFrame(room, device);
+      const [across, away] = [right, device.wall ? up : front];
+      const tall = device.wall ? height : depth;
+      const start = device.wall ? 0 : -0.5;
+      const onPage = (a: number, b: number) => {
+        const at = engine.project(origin.map((value, k) => value + across[k] * width * a + away[k] * tall * (b + start)) as Vec3);
+        return at && { x: at.x + box.left, y: at.y + box.top };
+      };
+      const corners = [onPage(-0.5, 0), onPage(0.5, 0), onPage(0.5, 1), onPage(-0.5, 1)];
+      const middle = onPage(0, 0.5);
+      if (!middle || !corners.every((corner) => corner !== null)) continue;
+      const { distance, inside } = toOutline({ x, y }, corners);
+      const unseen = () => !engine.meshesOf(device.id).some(({ visible }) => visible);
+      const outlined = device.ceiling === true && (engine.rig.mode === "plan" || (this.isSelected({ kind: "element", id: device.id }) && unseen()));
+      // Something else is in front of it there.
+      if (inside && !outlined) continue;
+      const pixels = inside ? 0 : distance;
+      if (pixels > (this.press?.touch ? 18 : 6) || (best && best.pixels <= pixels)) continue;
+      // Not through a sofa or a wall.
+      const seen = outlined ? null : engine.pick(middle.x, middle.y);
+      if (outlined || (seen?.owner.kind === "element" && seen.owner.id === device.id)) best = { id: device.id, pixels };
+    }
+    return best;
   }
 
   private fixtureAt(product: ProductChoice, x: number, y: number) {
@@ -412,36 +506,89 @@ export class StudioTools {
     const hit = this.engine.pick(x, y);
     const direct = hit ? place(hit) : null;
     if (direct) return direct;
-    // From above, or with the ceiling out of sight, ceiling fixtures go straight up from the pointer.
     const lamp = form === "sconce" || form === "picture" || form === "step" || form === "table-lamp" || form === "floor-lamp";
-    if (lamp || !this.engine.isOutside) return null;
-    const ray = this.engine.ray(x, y);
-    const point = planeHit(ray, [0, document.room.height, 0], [0, -1, 0]);
-    if (!point || Math.abs(point[0]) > document.room.width / 2 || Math.abs(point[2]) > document.room.depth / 2) return null;
-    return place({ point: [point[0], ceilingHeightAt(document.room, point[0], point[2]), point[2]], normal: [0, -1, 0] });
+    const point = lamp ? null : this.ceilingFromOutside(x, y);
+    return point && place({ point, normal: [0, -1, 0] });
   }
 
-  private elementAt(tool: Extract<Tool, { kind: "element" }>, x: number, y: number): NewElement | null {
+  /** From above, or with the ceiling out of sight, what goes on the ceiling goes straight up from the pointer. */
+  private ceilingFromOutside(x: number, y: number): Vec3 | null {
+    if (!this.engine.isOutside) return null;
     const { room } = this.store.document;
-    const { element, mount } = tool;
-    const hit = this.engine.pick(x, y, mount === "surface" ? undefined : (mesh) => mesh.owner.kind === "surface");
-    if (!hit) return null;
-    if (mount !== "wall") {
-      if (hit.normal[1] < 0.7) return null;
-      const size = elementSize({ ...element, id: "" }, room);
-      const base: Element = { ...element, id: "", x: 0, z: 0 };
-      const at = dragElement(room, base, [hit.point[0], 0, hit.point[2]], size);
-      if (mount === "surface") return { ...element, wall: null, x: at.x ?? hit.point[0], z: at.z ?? hit.point[2], elevation: hit.point[1] };
-      const settled = element.kind === "model" ? settleFurniture(room, at.x ?? 0, at.z ?? 0, size.depth) : {};
-      return { ...element, wall: null, ...at, ...settled };
+    const point = planeHit(this.engine.ray(x, y), [0, room.height, 0], [0, -1, 0]);
+    if (!point || Math.abs(point[0]) > room.width / 2 || Math.abs(point[2]) > room.depth / 2) return null;
+    return [point[0], ceilingHeightAt(room, point[0], point[2]), point[2]];
+  }
+
+  private elementAt({ element, mount }: Extract<Tool, { kind: "element" }>, x: number, y: number): { element: NewElement; guides: Guide[] } | null {
+    const { document } = this.store;
+    const { room } = document;
+    const surfaces = (mesh: Pickable) => mesh.owner.kind === "surface";
+    const base: Element = { ...element, id: "", along: 0, x: 0, z: 0 };
+    const size = elementSize(base, room);
+    if (mount === "ceiling") {
+      const hit = this.engine.pick(x, y, surfaces);
+      const point = hit && hit.normal[1] < -0.7 ? hit.point : this.ceilingFromOutside(x, y);
+      if (!point) return null;
+      const { move, guides } = dragOnCeiling(document, base, point, size);
+      return { element: { ...element, wall: null, ceiling: true, ...move }, guides };
     }
-    if (Math.abs(hit.normal[1]) > 0.4) return null;
+    if (mount === "wall") {
+      const placed = isDevice(element) ? this.deviceOnWall(base, size, x, y) : this.pieceOnWall(base, size, x, y);
+      return placed && { element: { ...element, ...placed }, guides: [] };
+    }
+    const hit = this.engine.pick(x, y, mount === "surface" ? undefined : surfaces);
+    if (!hit || hit.normal[1] < 0.7) return null;
+    const at = dragElement(room, base, [hit.point[0], 0, hit.point[2]], size);
+    if (mount === "surface") return { element: { ...element, wall: null, x: at.x ?? hit.point[0], z: at.z ?? hit.point[2], elevation: hit.point[1] }, guides: [] };
+    const settled = element.kind === "model" ? settleFurniture(room, at.x ?? 0, at.z ?? 0, size.depth) : {};
+    return { element: { ...element, wall: null, ...at, ...settled }, guides: [] };
+  }
+
+  private pieceOnWall(base: Element, size: ElementSize, x: number, y: number): (Move & { wall: WallId }) | null {
+    const { room } = this.store.document;
+    const hit = this.engine.pick(x, y, (mesh) => mesh.owner.kind === "surface");
+    if (!hit || Math.abs(hit.normal[1]) > 0.4) return null;
     const { wall, along } = nearestWall(room, hit.point[0], hit.point[2]);
-    const size = elementSize({ ...element, id: "", wall }, room);
-    const start: Element = { ...element, id: "", wall, along: 0 };
-    const frame = elementFrame(room, start);
-    const delta: Vec3 = [frame.x[0] * along, 0, frame.x[2] * along];
-    return { ...element, wall, ...dragElement(room, start, delta, size) };
+    const { x: right } = wallFrame(room, wall);
+    return { wall, ...dragElement(room, { ...base, wall }, [right[0] * along, 0, right[2] * along], size) };
+  }
+
+  /** Switches and outlets go at their usual height when the click is near it, and on what is built in front of the wall. */
+  private deviceOnWall(base: Element, size: ElementSize, x: number, y: number): (Move & { wall: WallId }) | null {
+    const { room, elements } = this.store.document;
+    const hit = this.engine.pick(x, y, (mesh) => mesh.owner.kind === "surface" || elements.some((item) => item.id === mesh.owner.id && holdsDevices(item)));
+    if (!hit) return null;
+    const owner = elements.find((item) => item.id === hit.owner.id);
+    const wall = owner?.wall ?? nearestWall(room, hit.point[0], hit.point[2]).wall;
+    const { origin, x: right, z: out } = wallFrame(room, wall);
+    if (hit.normal[0] * out[0] + hit.normal[2] * out[2] < 0.9) return null;
+    const along = (hit.point[0] - origin[0]) * right[0] + (hit.point[2] - origin[2]) * right[2];
+    const pointed = toGrid(hit.point[1]) - size.height / 2;
+    const start: Element = { ...base, wall, elevation: Math.abs(pointed - base.elevation) < USUAL ? base.elevation : pointed };
+    return { wall, ...this.onItsBacking(start, dragElement(room, start, [right[0] * along, 0, right[2] * along], size), size) };
+  }
+
+  /** A switch or a speaker that moves along a wall goes on what is built in front of the wall there. */
+  private onItsBacking(device: Element, move: Move, size: ElementSize): Move {
+    const { wall } = device;
+    if (!wall || !isDevice(device)) return move;
+    const { room, elements } = this.store.document;
+    const { origin, x: right, z: out } = wallFrame(room, wall, move.along ?? device.along);
+    const holders = this.engine.pickables.filter(
+      ({ owner }) => (owner.kind === "surface" ? owner.id === wall : elements.some((item) => item.id === owner.id && item.wall === wall && holdsDevices(item))),
+    );
+    const middle = (move.elevation ?? device.elevation) + size.height / 2;
+    const depthAt = ([a, b]: [number, number]) => {
+      const [side, y] = [(a * size.width) / 2, middle + (b * size.height) / 2];
+      const from: Vec3 = [origin[0] + right[0] * side + out[0] * FARTHEST, y, origin[2] + right[2] * side + out[2] * FARTHEST];
+      const hit = pickSurface(holders, from, [-out[0], 0, -out[2]]);
+      return hit ? Math.max(0, FARTHEST - hit.distance) : 0;
+    };
+    // What most of it is on, whatever a faucet or a handle does in front of a part of it.
+    const depths = SAMPLES.map(depthAt).sort((a, b) => a - b);
+    const offset = Math.max(...depths.filter((depth) => depth < depths[2] + RELIEF));
+    return { ...move, params: { ...device.params, offset: Math.round(offset * 1e4) / 1e4 } };
   }
 
   // ---------------------------------------------------------------- linear runs
@@ -559,8 +706,13 @@ export class StudioTools {
         }
       }
     } else if (tool.kind === "element") {
-      const element = this.elementAt(tool, x, y);
-      if (element) this.preview.push(...this.boxOf({ ...element, id: "" }, elementSize({ ...element, id: "" }, document.room), ACCENT));
+      const placed = this.elementAt(tool, x, y);
+      if (placed) {
+        const element: Element = { ...placed.element, id: "" };
+        this.preview.push(...this.boxOf(element, elementSize(element, document.room), ACCENT));
+        this.preview.push(...placed.guides.map((points) => ({ kind: "line" as const, points, color: AIM, width: 1.5, dashed: true })));
+        if (element.ceiling) this.preview.push(...this.dimensions(elementFrame(document.room, element).origin));
+      }
     } else {
       const hit = engine.pick(x, y);
       if (hit) {
@@ -598,6 +750,10 @@ export class StudioTools {
         if (!used.has(slot.id) && slot !== this.slot) items.push({ kind: "line", points: [slot.start, slot.end], color: AIM, width: 2 });
       }
     }
+    // On the plan nobody sees the ceiling, so what is on it is drawn like the lights.
+    if (engine.rig.mode === "plan") {
+      for (const { id, ceiling } of document.elements) if (ceiling && id !== selection?.id) items.push(...this.outline({ kind: "element", id }, QUIET, false));
+    }
     if (this.hover && !this.isSelected(this.hover)) items.push(...this.outline(this.hover, QUIET, false));
     if (selection) items.push(...this.outline(selection, ACCENT, true));
     items.push(...this.guides.map((points) => ({ kind: "line" as const, points, color: AIM, width: 1.5, dashed: true })));
@@ -621,9 +777,11 @@ export class StudioTools {
       if (selected && !element.wall && this.tool.kind === "select") {
         const frame = elementFrame(document.room, element);
         const reach = box.high[2] + 0.28;
-        const at = (z: number): Vec3 => [frame.origin[0] + frame.z[0] * z, frame.origin[1] + 0.02, frame.origin[2] + frame.z[2] * z];
+        const y = frame.origin[1] + (element.ceiling ? -0.02 : 0.02);
+        const at = (z: number): Vec3 => [frame.origin[0] + frame.z[0] * z, y, frame.origin[2] + frame.z[2] * z];
         lines.push({ kind: "line", points: [at(box.high[2]), at(reach)], color, width: 2 });
         lines.push({ kind: "handle", id: "turn", position: at(reach), label: "Turn", tone: "accent" });
+        if (element.ceiling) lines.push(...this.dimensions(frame.origin));
       }
       return lines;
     }
@@ -693,9 +851,10 @@ export class StudioTools {
     return low[0] <= high[0] ? { low, high } : null;
   }
 
-  private boxOf(element: Element, size: { width: number; height: number; depth: number }, color: string) {
+  private boxOf(element: Element, size: ElementSize, color: string) {
     const depth: [number, number] = element.wall ? [0, size.depth] : [-size.depth / 2, size.depth / 2];
-    return this.frameLines(element, [-size.width / 2, 0, depth[0]], [size.width / 2, size.height, depth[1]], color, 2);
+    const [bottom, top] = element.ceiling ? [-size.height, 0] : [0, size.height];
+    return this.frameLines(element, [-size.width / 2, bottom, depth[0]], [size.width / 2, top, depth[1]], color, 2);
   }
 
   private frameLines(element: Element, low: Vec3, high: Vec3, color: string, width: number): OverlayItem[] {
@@ -737,7 +896,9 @@ export class StudioTools {
     if (selection.kind === "element") {
       const element = document.elements.find((item) => item.id === selection.id);
       if (!element) return;
-      this.store.change((doc) => moveElement(doc, element.id, nudgeElement(doc.room, element, element.wall ? onWall : delta, this.sizeOf(element))), { key });
+      const size = this.sizeOf(element);
+      const patch = this.onItsBacking(element, nudgeElement(document.room, element, element.wall ? onWall : delta, size), size);
+      this.store.change((doc) => moveElement(doc, element.id, patch), { key });
     } else if (selection.kind === "fixture") {
       const fixture = document.fixtures.find((item) => item.id === selection.id);
       if (!fixture) return;

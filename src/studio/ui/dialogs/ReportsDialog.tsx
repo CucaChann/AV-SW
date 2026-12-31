@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { MAX_DRIVER_RESERVE_PCT } from "../../model/schema";
 import {
+  deviceScheduleTable,
   driverPlanTable,
   findingsTable,
   fixtureScheduleTable,
@@ -23,7 +24,7 @@ import { Icon } from "../icons";
 import { CitationNote } from "../ProductFields";
 import "./reports.css";
 
-type Tab = "checks" | "fixtures" | "linear" | "drivers" | "loads";
+type Tab = "checks" | "fixtures" | "linear" | "drivers" | "loads" | "devices";
 
 const SEVERITY: Record<Severity, string> = { problem: "Problem", check: "Check", info: "Note" };
 
@@ -53,6 +54,7 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
     linear: linearScheduleTable(report.linear),
     drivers: driverPlanTable(report.drivers),
     loads: loadSummaryTable(report.loads),
+    devices: deviceScheduleTable(report.devices),
   };
   const table = tables[tab];
   const serious = report.checks.filter((finding) => finding.severity !== "info").length;
@@ -97,6 +99,7 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
           { value: "linear", label: "Linear" },
           { value: "drivers", label: "Power supplies" },
           { value: "loads", label: "Loads" },
+          { value: "devices", label: "Devices" },
         ]}
       />
       {tab === "linear" || tab === "drivers" ? (

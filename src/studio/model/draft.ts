@@ -10,6 +10,7 @@ import { getElementDefinition } from "../scene/elements";
 import { ceilingHeightAt, wallNormal } from "../scene/frames";
 import type { LightSlot, SlotKind } from "../scene/types";
 import { addFixtures, addRun, defaultChoice, mountFor, newId, standOnRugs } from "./operations";
+import { elementSize } from "./placement";
 import type { ControlType, Element, Moment, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
 import { inches, toBuildable, toInches } from "./units";
 
@@ -179,8 +180,27 @@ export class Draft {
     return this.add({ kind, wall, along, x: 0, z: 0 }, label, place);
   }
 
+  /**
+   * Switch, outlet or speaker on a wall. `middle` is its height, or else the usual
+   * one. `offset` is how far what it is mounted on stands off the wall, to the millimeter.
+   */
+  device(kind: string, label: string, wall: WallId, along: number, { middle, offset = 0, ...place }: Omit<Placement, "elevation"> & { middle?: number; offset?: number } = {}) {
+    this.onWall(kind, label, wall, along, place);
+    const made = this.document.elements[this.document.elements.length - 1];
+    const [half, usualHalf] = [made, { ...made, params: {} }].map((element) => elementSize(element, this.document.room).height / 2);
+    const usual = (getElementDefinition(kind)?.defaultElevation ?? 0) + usualHalf;
+    made.elevation = (middle === undefined ? usual : toBuildable(middle)) - half;
+    made.params = { ...made.params, offset };
+    return this;
+  }
+
   onFloor(kind: string, label: string, x: number, z: number, place: Placement = {}) {
     return this.add({ kind, wall: null, along: 0, x, z }, label, place);
+  }
+
+  /** Something on the ceiling, `x` and `z` from the middle of the room. */
+  onCeiling(kind: string, label: string, x: number, z: number, place: Placement = {}) {
+    return this.add({ kind, wall: null, ceiling: true, along: 0, x, z }, label, place);
   }
 
   /** Furniture model; `rotation` 0 faces south, 90 east. */

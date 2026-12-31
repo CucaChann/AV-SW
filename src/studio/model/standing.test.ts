@@ -64,6 +64,18 @@ describe("what a light or an object is on", () => {
     expect(holderFinder(run.document)(run.document.runs[0])).toBeNull();
   });
 
+  it("leaves speakers on the ceiling, whatever is under them", () => {
+    const { room } = template("empty");
+    const document = roomWith({ id: "closet", kind: "bookcase", wall: "north", params: { height: 3.6 } }, { id: "table", modelId: "side-table-marble-round" }, { id: "speaker", kind: "speaker-ceiling", ceiling: true, elevation: 0.5 });
+    const speaker = document.elements[2];
+    expect(holderFinder(document)(speaker)).toBeNull();
+    expect(heldBy(document, "pendant", [0, room.height, 0], DOWN)).toBeNull();
+    expect(moveElement(document, "table", { x: 0.7 }).elements[2]).toBe(speaker);
+    // And nothing on the table goes along with a speaker.
+    const vase = { ...document, elements: [...document.elements, { ...speaker, id: "vase", kind: "model", ceiling: undefined, modelId: "vase-bottle-white", elevation: 0.54 }] };
+    expect(moveElement(vase, "speaker", { x: 0.7 }).elements[3]).toMatchObject({ x: 0, elevation: 0.54 });
+  });
+
   it("prefers the piece it touches over one it is only inside of", () => {
     const document = roomWith({ id: "sofa", modelId: "sofa-boucle-modular" }, { id: "table", modelId: "side-table-marble-round", x: 1.1, z: 0.3 });
     expect(heldBy(document, "floor", [1.15, 0.539, 0.35], UP)).toBe("table");

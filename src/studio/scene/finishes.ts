@@ -301,6 +301,30 @@ export function rowsOf(id: string): TextureRows | undefined {
 /** How matte a finish is overall, texture included. */
 export const averageRoughness = ({ texture, roughness }: Finish) => roughness * (texture ? TEXTURE_DATA[texture].roughness : 1);
 
+/** How much darker a speaker grille is than its metal: what the holes let in comes back in part. */
+const OPEN = 0.28;
+
+/** A metal as the grille of a speaker. From afar it is one even tone, darker than the metal, as it is behind the holes. */
+function perforated({ id, label, color, reflectance, roughness, metalness, clouds: uneven }: Finish) {
+  const less = (rgb: Rgb) => rgb.map((c) => c * (1 - OPEN)) as Rgb;
+  return finish({
+    id: `${id}-perforated`,
+    label: `${label}, perforated`,
+    uses: [],
+    color: linearToHex(less(hexToLinear(color))),
+    reflectance: less(reflectance),
+    roughness: Math.min(1, roughness + 0.2),
+    metalness,
+    micro: micro("holes", 0.05, 0.12, 0.66),
+    clouds: uneven,
+  });
+}
+
+/** Brushed metal as a plate on a wall. Strokes as strong as on a faucet look like the grain of wood on something that small and flat. */
+function finelyBrushed({ id, label, micro: strokes, ...metal }: Finish) {
+  return finish({ ...metal, id: `${id}-fine`, label: `${label}, finely brushed`, uses: [], micro: strokes && micro(strokes.kind, strokes.slope * 0.3, strokes.rough * 0.5, strokes.tone * 0.3) });
+}
+
 /** Finishes the scene builder uses itself and never offers in menus. */
 const INTERNAL: Finish[] = [
   finish({ id: "firebox", label: "Firebox", color: "#151312", uses: [], roughness: 0.95, micro: micro("grit", 0.12, 0.03, 0.12), clouds: clouds(0.15, 0.03) }),
@@ -361,6 +385,16 @@ const INTERNAL: Finish[] = [
   finish({ id: "ceramic-log", label: "Ceramic log", color: "#5a4b3f", uses: [], roughness: 0.94, micro: micro("pores", 0.2, 0.04, 0.32), clouds: clouds(0.24, 0.05) }),
 
   // Devices on walls and ceilings
+  finish({ id: "device-gap", label: "Shadow gap", color: "#262523", uses: [], roughness: 0.9 }),
+  finish({ id: "device-joint", label: "Joint in white", color: "#8f8a81", uses: [], roughness: 0.9 }),
+  finish({ id: "device-recess", label: "Recess", color: "#1b1a19", uses: [], roughness: 0.95 }),
+  finish({ id: "device-hole", label: "Opening in black", color: "#0b0b0a", uses: [], roughness: 0.95 }),
+  finish({ id: "device-mark-dark", label: "Engraving, dark", color: "#6f6a62", uses: [], roughness: 0.7 }),
+  finish({ id: "device-mark-light", label: "Engraving, light", color: "#a8a197", uses: [], roughness: 0.7 }),
+  finish({ id: "device-light", label: "Indicator", color: "#ffdfae", uses: [], roughness: 0.4 }),
+  finish({ id: "device-display", label: "Display", color: "#cfd6da", uses: [], roughness: 0.5 }),
+  ...ALL.filter(({ uses }) => uses.includes("metal")).map(perforated),
+  ...ALL.filter(({ uses, micro: structure }) => uses.includes("metal") && structure?.kind === "brushed").map(finelyBrushed),
 ];
 
 const BY_ID = new Map([...ALL, ...INTERNAL].map((item) => [item.id, item]));

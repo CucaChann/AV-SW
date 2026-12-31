@@ -179,7 +179,7 @@ export function moveElement(document: StudioDocument, id: string, patch: Partial
 export function standOnRugs(document: StudioDocument): StudioDocument {
   const { room } = document;
   const onFloor = (item: Element | Fixture) =>
-    "mount" in item ? item.mount === "floor" && item.position[1] <= OFF_FLOOR : !item.wall && item.elevation <= OFF_FLOOR;
+    "mount" in item ? item.mount === "floor" && item.position[1] <= OFF_FLOOR : !item.wall && !item.ceiling && item.elevation <= OFF_FLOOR;
   const differs = (now: number, wanted: number) => Math.abs(now - wanted) > 1e-4;
   let next = document;
   const place = (piece: Element, rugs: Element[]) => {
@@ -247,7 +247,9 @@ export function duplicateSelection(document: StudioDocument, selection: Selectio
     if (!source) return { document, selection };
     const range = pieceRange(document.room, source);
     const place = source.wall ? { along: beside(source.along, COPY_STEP, range.along) } : { x: beside(source.x, COPY_STEP, range.x) };
-    const added = addElement(document, { ...source, ...place });
+    const copy = { ...source, ...place };
+    // On the ceiling there can be a step in the way.
+    const added = addElement(document, source.ceiling ? holdPiece(document.room, copy) : copy);
     return { document: added.document, selection: { kind: "element", id: added.id } };
   }
   if (selection?.kind === "run") {

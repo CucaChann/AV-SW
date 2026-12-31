@@ -8,14 +8,14 @@ import { landing } from "../layout/landing";
 import { ART_AIMING_DEG } from "../layout/rules";
 import { placeFixture } from "../light/assemble";
 import { anchorRuns, canReplace, duplicateSelection, moveElement, moveToWall, removeSelection, replaceProduct, updateElement, updateFixture, updateRoom, updateRun, WALL_LABELS } from "../model/operations";
-import { elementSize, pieceRange, slideTo } from "../model/placement";
+import { elementSize, holdPiece, pieceRange, slideTo } from "../model/placement";
 import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, SurfaceId, Vec3, WallId } from "../model/types";
 import { WALLS } from "../model/types";
 import { formatAbout, formatIlluminance, formatLength } from "../model/units";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ParamSpec } from "../scene/elements/builder";
 import { getFinish } from "../scene/finishes";
-import { roomTop, wallLength } from "../scene/frames";
+import { ceilingHeightAt, roomTop, wallLength } from "../scene/frames";
 import { getFurniture } from "../scene/furniture";
 import { useGeometry, useStudio, useStudioState } from "./context";
 import { Button, CommitInput, Field, IconButton, LengthInput, NumberInput, Section, Segmented, Select, Slider, Toggle } from "./controls";
@@ -335,7 +335,9 @@ function ElementInspector({ element }: { element: Element }) {
   const definition = getElementDefinition(element.kind);
   const model = getFurniture(element.modelId);
   const set = (patch: Partial<Element>) => store.change((doc) => updateElement(doc, element.id, patch));
-  const move = (patch: Partial<Element>) => store.change((doc) => moveElement(doc, element.id, patch));
+  // On the ceiling there can be a step in the way.
+  const held = (patch: Partial<Element>) => (element.ceiling ? holdPiece(room, { ...element, ...patch }) : patch);
+  const move = (patch: Partial<Element>) => store.change((doc) => moveElement(doc, element.id, held(patch)));
   const size = elementSize(element, room);
   const range = pieceRange(room, element, size);
   // Positions are shown from a wall or a corner, and kept from the middle.
@@ -344,6 +346,9 @@ function ElementInspector({ element }: { element: Element }) {
   const toggles = definition?.params.filter((spec) => spec.kind === "toggle") ?? [];
   const free = slots.filter((slot) => slot.ownerId === element.id && !runs.some((run) => run.slotId === slot.id));
   const raises = definition ? definition.hangs : model?.mount !== "floor";
+  /** Whether its height is given to its middle, which then stays where it is when the size changes. */
+  const centered = definition?.heightToMiddle === true;
+  const lift = centered ? size.height / 2 : 0;
   const isArt = element.kind === "art" || model?.group === "Art";
   const scale = element.params.scale > 0 ? element.params.scale : 1;
   /** Drapery and wall panels are made for tall rooms and stop at the ceiling, so their height here is what's left of it. */
@@ -351,8 +356,14 @@ function ElementInspector({ element }: { element: Element }) {
     const value = definition ? paramValue(definition, element, spec.key) : spec.default;
     return spec.key === "height" ? Math.min(value, size.height) : value;
   };
-  const setParam = (key: string) => (value: number) =>
-    store.change((doc) => moveElement(anchorRuns(doc, slots), element.id, { params: { ...element.params, [key]: value } }));
+  const setParam = (key: string) => (value: number) => {
+    const params = { ...element.params, [key]: value };
+    const elevation = centered ? Math.max(0, element.elevation + lift - elementSize({ ...element, params }, room).height / 2) : element.elevation;
+    store.change((doc) => moveElement(anchorRuns(doc, slots), element.id, held({ params, elevation })));
+  };
+  /** What a switch was mounted on stays behind. */
+  const toWall = (wall: WallId) =>
+    store.change((doc) => moveToWall(centered ? updateElement(doc, element.id, { params: { ...element.params, offset: 0 } }) : doc, element.id, wall));
   const turn = (degrees: number) => move({ rotation: (Math.round(degrees) + 360) % 360 });
 
   const light = () => {
@@ -418,7 +429,7 @@ function ElementInspector({ element }: { element: Element }) {
           {element.wall ? (
             <>
               <Field label="Wall">
-                <Select value={element.wall} onChange={(wall) => store.change((doc) => moveToWall(doc, element.id, wall as WallId))}>
+                <Select value={element.wall} onChange={(wall) => toWall(wall as WallId)}>
                   {WALLS.map((wall) => (
                     <option key={wall} value={wall}>
                       {WALL_LABELS[wall]}
@@ -441,8 +452,8 @@ function ElementInspector({ element }: { element: Element }) {
             </>
           )}
           {raises ? (
-            <Field label="Bottom above floor">
-              <LengthInput value={element.elevation} units={units} min={0} max={range.elevation} onCommit={(elevation) => move({ elevation })} />
+            <Field label={centered ? "Middle above floor" : "Bottom above floor"}>
+              <LengthInput value={element.elevation + lift} units={units} min={lift} max={range.elevation + lift} onCommit={(height) => move({ elevation: height - lift })} />
             </Field>
           ) : null}
           {element.wall ? null : (
@@ -456,6 +467,7 @@ function ElementInspector({ element }: { element: Element }) {
             Turn 90°
           </Button>
         )}
+        {element.ceiling ? <p className="st-note">On the ceiling, {formatLength(ceilingHeightAt(room, element.x, element.z), units)} above the floor.</p> : null}
       </Section>
     </Shell>
   );

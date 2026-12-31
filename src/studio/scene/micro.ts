@@ -9,7 +9,7 @@
  */
 import { seededNumbers } from "./meshBuilder";
 
-export type MicroKind = "pores" | "stipple" | "grit" | "polish" | "brushed" | "weave" | "pebble" | "crease";
+export type MicroKind = "pores" | "stipple" | "grit" | "polish" | "brushed" | "weave" | "pebble" | "crease" | "holes";
 
 /** How much of it a material shows, as typical deviations. */
 export type Micro = {
@@ -43,6 +43,7 @@ export const MICRO_TILE: Record<MicroKind, readonly [number, number]> = {
   weave: [0.046, 0.046],
   pebble: [0.13, 0.13],
   crease: [0.79, 0.93],
+  holes: [0.14, 0.14 * Math.sqrt(0.75)],
 };
 export const CLOUD_TILE = 3.1;
 export const MICRO_KINDS = Object.keys(MICRO_TILE) as MicroKind[];
@@ -285,6 +286,30 @@ const DRAW: Record<MicroKind, () => Layers> = {
     for (let i = 0; i < up.length; i += 1) up[i] -= down[i];
     const crest = between(up, size, 1, 12);
     return { height: mix([smooth(up, size, 1), 1], [smooth(noise("slack", size), size, 20), 0.6]), rough: mix([crest, 0.6], [smooth(noise("pressed", size), size, 10), 1]), tone: crest };
+  },
+
+  /**
+   * Round holes punched in sheet metal, every second row half a step aside. Their
+   * number is a power of two both ways, so that the smaller copies of the picture
+   * average whole holes: from afar it is one even tone, without bands.
+   */
+  holes() {
+    const size = MICRO_SIZE;
+    const step = size / 64;
+    const metal = new Float32Array(size * size);
+    for (let y = 0; y < size; y += 1) {
+      const above = Math.floor((y + 0.5) / step);
+      for (let x = 0; x < size; x += 1) {
+        let nearest = 9;
+        for (let k = above - 1; k <= above + 1; k += 1) {
+          const across = (x + 0.5) / step - (k & 1) / 2;
+          // The tile is less high than it is wide.
+          nearest = Math.min(nearest, Math.hypot(across - Math.floor(across) - 0.5, ((y + 0.5) / step - k - 0.5) * Math.sqrt(0.75)));
+        }
+        metal[y * size + x] = Math.min(1, Math.max(0, (nearest - 0.33) * step + 0.5));
+      }
+    }
+    return { height: metal, rough: map(metal, (value) => -value), tone: metal };
   },
 };
 

@@ -3,7 +3,7 @@ import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
 import { parseStudioDocument, TEXT_LENGTH } from "./schema";
 import { TEMPLATES } from "./templates";
-import type { CeilingSpec, StudioDocument, Vec3 } from "./types";
+import type { CeilingSpec, Element, StudioDocument, Vec3 } from "./types";
 
 const template = (id: string) => TEMPLATES.find((item) => item.id === id)!.build(createCatalog(GENERIC_FAMILIES));
 /** The room as it comes back from a file. */
@@ -49,6 +49,25 @@ describe("rooms with more in them than usual", () => {
   it("opens with many saved views", () => {
     const views = Array.from({ length: 150 }, (_, i) => ({ ...room.views![0], id: `v-${i}` }));
     expect(reopened({ ...room, views }).views).toEqual(views);
+  });
+});
+
+describe("things on the ceiling", () => {
+  const room = template("empty");
+  const piece = (kind: string, place: Partial<Element>): Element => ({ id: kind, kind, name: kind, wall: null, along: 0, x: 0.5, z: -0.5, rotation: 90, elevation: 0, params: {}, finishes: {}, ...place });
+
+  it("are still there when the room is opened again", () => {
+    const elements = [piece("speaker-ceiling", { ceiling: true, params: { cone: 8 }, finishes: { plate: "metal-black" } }), piece("keypad", { wall: "north" }), piece("rug", {})];
+    expect(reopened({ ...room, elements }).elements).toEqual(elements);
+  });
+
+  it("go back up there when an older version has lost the mark, and stay on a wall when both are given", () => {
+    const [speaker, keypad, rug] = reopened({ ...room, elements: [piece("speaker-ceiling", {}), piece("keypad", { wall: "east", ceiling: true }), piece("rug", { ceiling: false })] }).elements;
+    expect(speaker.ceiling).toBe(true);
+    expect(keypad).toMatchObject({ wall: "east" });
+    expect("ceiling" in keypad).toBe(false);
+    expect("ceiling" in rug).toBe(false);
+    expect(() => reopened({ ...room, elements: [{ ...piece("speaker-ceiling", {}), ceiling: "yes" } as unknown as Element] })).toThrow(/elements.0.ceiling/);
   });
 });
 

@@ -1,8 +1,9 @@
 /** Checks a studio document read from a file or from browser storage. */
 import { z } from "zod";
-import { upgraded } from "./upgrade";
+import { getElementDefinition } from "../scene/elements";
 import { shellOf } from "../scene/shell";
-import type { StudioDocument } from "./types";
+import type { Element, StudioDocument } from "./types";
+import { upgraded } from "./upgrade";
 
 /** Longest name or note, in characters. Text fields stop there. */
 export const TEXT_LENGTH = 4000;
@@ -48,6 +49,7 @@ const element = z.object({
   kind: id,
   name: label,
   wall: wall.nullable(),
+  ceiling: z.boolean().optional(),
   along: place,
   x: place,
   z: place,
@@ -198,6 +200,14 @@ function repair(document: StudioDocument): StudioDocument {
     fixtures: document.fixtures.map(inZone),
     runs: document.runs.map(inZone),
     activeSceneId: document.scenes.some((scene) => scene.id === document.activeSceneId) ? document.activeSceneId : document.scenes[0].id,
-    elements: document.elements.map((item) => (item.wall && !shellOf(document.room).faces.has(item.wall) ? { ...item, wall: null } : item)),
+    elements: document.elements.map((item) => mounted(item.wall && !shellOf(document.room).faces.has(item.wall) ? { ...item, wall: null } : item)),
   };
+}
+
+/** One place for each piece: on a wall, on the ceiling or on the floor. */
+function mounted({ ceiling, ...element }: Element): Element {
+  if (element.wall) return element;
+  // Versions of the app that don't know the ceiling leave the mark out when they save.
+  const above = ceiling ?? getElementDefinition(element.kind)?.mount === "ceiling";
+  return above ? { ...element, ceiling: true } : element;
 }

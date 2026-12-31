@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HEAT_STOPS, heatPosition } from "../engine/materials";
 import type { CameraMode } from "../engine/cameraRig";
 import { StudioEngine, type DisplayMode, type EngineStatus, type Quality } from "../engine/studioEngine";
-import { StudioTools } from "../engine/tools";
+import { StudioTools, type Tool } from "../engine/tools";
 import { newId } from "../model/operations";
 import type { SavedView, StudioDocument } from "../model/types";
 import { formatIlluminance, formatLength, LUX_PER_FOOTCANDLE } from "../model/units";
@@ -92,9 +92,9 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
       onCameraMode("orbit");
     }
   }, [engine, document, catalog, interacting, onCameraMode]);
-  useEffect(() => tools?.refresh(), [tools, document, selection]);
   useEffect(() => tools?.setLabels(labels), [tools, labels]);
   useEffect(() => engine?.setMode(cameraMode), [engine, cameraMode]);
+  useEffect(() => tools?.refresh(), [tools, document, selection, cameraMode]);
 
   const { missing } = status;
   useEffect(() => {
@@ -251,6 +251,10 @@ function Look({ labels, onLabels }: { labels: boolean; onLabels(on: boolean): vo
   );
 }
 
+const PLACES: Record<Extract<Tool, { kind: "element" }>["mount"], string> = { wall: "a wall", floor: "the floor", ceiling: "the ceiling", surface: "a table, a shelf or the floor" };
+/** For the middle of a sentence, where "USB" stays as it is. */
+const inSentence = (name: string) => name.replace(/^[A-Z](?=[a-z])/, (first) => first.toLowerCase());
+
 /** What a click does while a placing or measuring tool is active. */
 function Hint() {
   const { tool, setTool, tools, catalog, openDialog } = useStudio();
@@ -269,7 +273,7 @@ function Hint() {
   }
   let text: ReactNode;
   if (tool.kind === "meter") text = "Click any surface to read the light on it";
-  else if (tool.kind === "element") text = tool.mount === "wall" ? `Click a wall to place the ${tool.element.name.toLowerCase()}` : `Click the floor to place the ${tool.element.name.toLowerCase()}`;
+  else if (tool.kind === "element") text = `Click ${PLACES[tool.mount]} to place the ${inSentence(tool.element.name)}`;
   else {
     const family = catalog.get(tool.product.familyId);
     const option = family?.options.find((item) => item.id === tool.product.optionId);

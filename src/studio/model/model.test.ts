@@ -5,7 +5,7 @@ import { createCatalog } from "../catalog/types";
 import { assembleLights, LayerTable } from "../light/assemble";
 import { studioReport } from "../report";
 import { buildScene } from "../scene/build";
-import { ceilingHeightAt, wallLength } from "../scene/frames";
+import { ceilingHeightAt, elementFrame, wallLength } from "../scene/frames";
 import { getFinish } from "../scene/finishes";
 import { getElementDefinition } from "../scene/elements";
 import * as edit from "./operations";
@@ -290,6 +290,26 @@ describe("edits", () => {
     const { elements } = edit.duplicateSelection(document, { kind: "element", id: "shelves-right" }).document;
     const copy = elements[elements.length - 1];
     expect(copy.along + elementSize(copy, room).width / 2).toBeLessThan(room.width / 2);
+  });
+
+  it("copies, turns and removes what is on the ceiling, and keeps it there when the room changes", () => {
+    const base = template("great-room");
+    const { ceiling, width } = base.room;
+    if (ceiling.type !== "tray") throw new Error("The great room has a tray ceiling.");
+    const step = width / 2 - ceiling.border;
+    const blank = { kind: "speaker-ceiling", name: "Speaker", wall: null, ceiling: true, along: 0, rotation: 0, elevation: 0, params: {}, finishes: { plate: "metal-black" } };
+    const { document, id } = edit.addElement(base, { ...blank, x: step - 0.62, z: 0.4 });
+    const { document: next, selection } = edit.duplicateSelection(document, { kind: "element", id });
+    const copy = next.elements.find((element) => element.id === selection?.id)!;
+    expect(copy).toMatchObject({ ...blank, z: 0.4 });
+    // Two feet on is the step in the ceiling, so the copy stops right before it.
+    expect(copy.x + elementSize(copy, base.room).width / 2).toBeCloseTo(step, 9);
+    expect(edit.removeSelection(next, selection).elements.map((element) => element.id)).toEqual(document.elements.map((element) => element.id));
+
+    const smaller = edit.updateRoom(document, { width: 5, height: 2.6, ceiling: { type: "flat" } });
+    const moved = smaller.elements.find((element) => element.id === id)!;
+    expect(moved.x + elementSize(moved, smaller.room).width / 2).toBeCloseTo(2.5, 9);
+    expect(elementFrame(smaller.room, moved).origin[1]).toBeCloseTo(2.6, 9);
   });
 
   it("puts a copy of drawn linear light beside it, and leaves the one on an edge alone", () => {
