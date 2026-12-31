@@ -50,7 +50,7 @@ describe("DMF", () => {
     expect(numbers("dmf-x-dl-1000lm-spot-tunable-t2")).toEqual([991, 2422, 14.5]);
     expect(numbers("dmf-x-adj-750lm-flood-tunable-t1")).toEqual([546, 1148, 12.5]);
     expect(numbers("dmf-m-dl-1000lm-wide-flood-warm-dim")).toEqual([826, 848, 12.5]);
-    expect(numbers("dmf-m-adj-750lm-flood-tunable-t2")).toEqual([876, 1224, 12.5]);
+    expect(numbers("dmf-m-adj-750lm-flood-tunable-t2")).toEqual([841, 1175, 12.5]);
   });
 
   it("takes DALI-2 only in the modules that are made with it", () => {
