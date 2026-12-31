@@ -363,7 +363,7 @@ function ElementInspector({ element }: { element: Element }) {
   const lightPiece = () => {
     const result = lightArt(store.document, catalog, productForJob(store.document, catalog, "accent"), [element]);
     store.change(() => result.document);
-    notify(`${result.ids.length === 1 ? "One light" : "Two lights"} aimed at it, ${ART_AIMING_DEG.value}° from straight down`, ART_AIMING_DEG.citation);
+    notify(`${result.ids.length === 1 ? "One light" : "Two lights"} ${result.how}`, ART_AIMING_DEG.citation);
   };
 
   return (

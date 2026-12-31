@@ -3,8 +3,8 @@ import { beamTable, lambertTable, omniTable } from "../photometry/distribution";
 import { buildBvh, closestHit, HIT, isBlocked } from "./bvh";
 import { directLight, type Light, type LineLight, type PointLight } from "./lights";
 import { LightField, LightSolver, RAY_BATCH } from "./solver";
-import { buildSurfaces } from "./surfaces";
-import { boxRoom, patch } from "./testScene";
+import { buildSurfaces, type SolverMesh } from "./surfaces";
+import { boxRoom, join, patch } from "./testScene";
 
 const downlight = (extra: Partial<PointLight> = {}): PointLight => ({
   id: "a",
@@ -120,6 +120,13 @@ describe("direct light", () => {
   it("gives nothing behind the surface or behind the fixture", () => {
     expect(luxAt(downlight(), [0, 0, 0], [0, -1, 0])).toBe(0);
     expect(luxAt(downlight(), [0, 3.5, 0], [0, -1, 0])).toBe(0);
+  });
+
+  it("reaches the spot right above a light that shines all around", () => {
+    const globe = downlight({ position: [0.3, 0, -0.2], table: omniTable() });
+    for (let height = 0.5; height < 3; height += 0.13) {
+      expect(luxAt(globe, [0.3, height, -0.2], [0, -1, 0])).toBeCloseTo(1000 / (4 * Math.PI) / height ** 2, 1);
+    }
   });
 
   it("matches the exact solution for a diffuse strip light", () => {
@@ -258,6 +265,95 @@ describe("bounced light", () => {
     const light = downlight({ position: [0, 1.5, 0], table: omniTable() });
     const probe = solver.probe(new Float32Array(p), new Float32Array([0, 1, 0]), [light], 512).get(0)!;
     expect(Math.abs(probe[1] / lux[middle * 3 + 1] - 1)).toBeLessThan(0.06);
+  });
+
+  it("reads nothing inside a hollow cabinet, but everything in the open", () => {
+    // Four sides that face out, no top or bottom, and a counter that is a slab of its own.
+    const cabinet = [
+      patch([-0.5, 0, 0.3], [1, 0, 0], [0, 0.86, 0], 0.1),
+      patch([0.5, 0, -0.3], [-1, 0, 0], [0, 0.86, 0], 0.1),
+      patch([0.5, 0, 0.3], [0, 0, -0.6], [0, 0.86, 0], 0.1),
+      patch([-0.5, 0, -0.3], [0, 0, 0.6], [0, 0.86, 0], 0.1),
+      patch([-0.5, 0.9, 0.3], [1, 0, 0], [0, 0, -0.6], 0.1),
+      patch([-0.5, 0.86, -0.3], [1, 0, 0], [0, 0, 0.6], 0.1),
+    ];
+    // The top of a table, open below.
+    const table = [patch([0.9, 0.8, 0.3], [0.6, 0, 0], [0, 0, -0.6], 0.1), patch([0.9, 0.77, -0.3], [0.6, 0, 0], [0, 0, 0.6], 0.1)];
+    const solver = new LightSolver(buildSurfaces([...boxRoom(4, 2.7, 4, 0.3, 0.6), ...cabinet, ...table]));
+    solver.traceBatch();
+    const lights = [downlight({ position: [0.4, 2.68, 1] }), downlight({ id: "b", layer: 1, position: [-0.6, 2.68, 0] })];
+    for (const light of lights) {
+      solver.solveLight(light);
+      solver.solveLayer(light.layer);
+    }
+    const inside = [[0, 0.75, 0], [-0.45, 0.4, 0.25], [0.4, 0.84, -0.2]];
+    const open = [[0, 0.92, 0], [-0.55, 0.4, 0], [1.2, 0.4, 0], [1.2, 0.75, 0.25], [-1.95, 0.02, -1.95]];
+    const points = new Float32Array([...inside, ...open].flat());
+    const up = new Float32Array(points.length).map((_, i) => (i % 3 === 1 ? 1 : 0));
+    const layers = solver.probe(points, up, lights);
+    expect([...layers.keys()]).toEqual([0, 1]);
+    for (const lux of layers.values()) {
+      const green = Array.from({ length: points.length / 3 }, (_, i) => lux[i * 3 + 1]);
+      expect(green.slice(0, inside.length)).toEqual([0, 0, 0]);
+      for (const value of green.slice(inside.length)) expect(value).toBeGreaterThan(5);
+    }
+  });
+
+  describe("on furniture with many parts in one mesh", () => {
+    /** Light drawn on some parts of a piece, corner by corner, as a share of what a probe reads there. All of it comes from the ceiling. */
+    const drawn = (seen: SolverMesh[], rest: SolverMesh[], room = boxRoom(4, 2.7, 4, 0.3, 0.7)) => {
+      const surfaces = buildSurfaces([join([...seen, ...rest]), ...room]);
+      const solver = new LightSolver(surfaces);
+      for (let i = 0; i < 6; i += 1) solver.traceBatch();
+      const light = downlight({ position: [1.2, 1.5, 0.6], axis: [0, 1, 0] });
+      solver.solveLight(light);
+      const field = new LightField(surfaces.sampleCount, surfaces.cellCount, surfaces.blendCell, surfaces.blendWeight);
+      field.setLayer(0, solver.solveLayer(0));
+      const lux = new Float32Array(surfaces.sampleCount * 3);
+      field.compose(new Map([[0, { level: 1, color: [1, 1, 1] }]]), lux);
+      const end = seen.reduce((sum, part) => sum + part.positions.length, 0);
+      const right = solver.probe(surfaces.samples.slice(0, end), surfaces.normals.slice(0, end), [light], 256).get(0)!;
+      return Array.from({ length: end / 3 }, (_, i) => lux[i * 3 + 1] / right[i * 3 + 1]);
+    };
+    const top = patch([-0.6, 0.7, 0.25], [1.2, 0, 0], [0, 0, -0.5], 0.1);
+
+    it("keeps the dark inside a sideboard out of its top", () => {
+      // The frame 4 cm under the top has more corners than the top.
+      const frame = patch([-0.6, 0.66, 0.25], [1.2, 0, 0], [0, 0, -0.5], 0.04);
+      const sides = [
+        patch([-0.6, 0, 0.25], [1.2, 0, 0], [0, 0.7, 0], 0.1),
+        patch([0.6, 0, -0.25], [-1.2, 0, 0], [0, 0.7, 0], 0.1),
+        patch([0.6, 0, 0.25], [0, 0, -0.5], [0, 0.7, 0], 0.1),
+        patch([-0.6, 0, -0.25], [0, 0, 0.5], [0, 0.7, 0], 0.1),
+      ];
+      const shares = drawn([top], [frame, ...sides]);
+      expect(Math.min(...shares)).toBeGreaterThan(0.9);
+    });
+
+    it("lights slats from in front of them, not from the panel behind", () => {
+      const slats = Array.from({ length: 15 }, (_, i) => -0.6 + i * 0.08);
+      const fronts = slats.map((x) => patch([x, 0.1, 0.25], [0.04, 0, 0], [0, 0.6, 0], 0.05));
+      const gaps = slats.flatMap((x) => [patch([x, 0.1, 0.22], [0, 0, 0.03], [0, 0.6, 0], 0.05), patch([x + 0.04, 0.1, 0.25], [0, 0, -0.03], [0, 0.6, 0], 0.05)]);
+      const shares = drawn(fronts, [...gaps, patch([-0.6, 0.1, 0.22], [1.2, 0, 0], [0, 0.6, 0], 0.03)]);
+      expect(Math.min(...shares)).toBeGreaterThan(0.9);
+    });
+
+    it("counts a finely rounded edge by its size, not by its corners", () => {
+      const turns = 24;
+      const at = (turn: number): [number, number] => {
+        const angle = ((turn / turns) * Math.PI) / 2;
+        return [0.697 + 0.003 * Math.cos(angle), 0.25 + 0.003 * Math.sin(angle)];
+      };
+      const edge = Array.from({ length: turns }, (_, i) => {
+        const [[y0, z0], [y1, z1]] = [at(i), at(i + 1)];
+        return patch([-0.6, y1, z1], [1.2, 0, 0], [0, y0 - y1, z0 - z1], 0.03);
+      });
+      // The edge looks at a dark wall, the top only at the ceiling.
+      const room = boxRoom(4, 2.7, 4, 0.3, 0.7);
+      room[3].reflectance = [0, 0, 0];
+      const shares = drawn([top], edge, room);
+      expect(Math.min(...shares)).toBeGreaterThan(0.85);
+    });
   });
 
   it("dims and tints as a weighted sum of layers", () => {

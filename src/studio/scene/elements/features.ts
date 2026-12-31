@@ -1,4 +1,4 @@
-import type { Vec3 } from "../../model/types";
+import type { Room, Vec3 } from "../../model/types";
 import { feet, inches } from "../../model/units";
 import { wallHeight } from "../frames";
 import { choice, count, length, toggle, type ElementBuilder, type ElementDefinition } from "./builder";
@@ -104,6 +104,11 @@ function haloSlots(b: ElementBuilder, name: string, x: number, y0: number, y1: n
   b.slot("halo-right", "panel", `${name} halo, right`, [x - e, y1 - inset, z], [x - e, y0 + inset, z], [1, 0, 0]);
 }
 
+/** Ceiling over a light this far off the wall. A floating one is open to the slab along the wall, but not farther into the room. */
+function ceilingOver(room: Room, off: number) {
+  return room.ceiling.type === "floating" && off >= room.ceiling.gap ? room.height : wallHeight(room);
+}
+
 export const featurePanelElement: ElementDefinition = {
   kind: "feature-panel",
   label: "Feature wall",
@@ -130,8 +135,9 @@ export const featurePanelElement: ElementDefinition = {
     // Recessed core that the halo light mounts to.
     b.part("core", "firebox", { cellSize: 0.25 }).box([-x + 0.05, 0, 0], [x - 0.05, h - (h < wallHeight(b.room) - 0.01 ? 0.05 : 0), gap], { step: 0.3, skip: ["-z", "+z"] });
     const full = h >= wallHeight(b.room) - 0.01;
-    const y = full ? h - LENS : h + 0.05;
-    b.slot("graze", "panel", "Grazer from above", [-x + 0.02, y, front + 0.11], [x - 0.02, y, front + 0.11], [0, -1, -0.1]);
+    const off = front + 0.11;
+    const y = Math.min(h + 0.05, ceilingOver(b.room, off) - LENS);
+    b.slot("graze", "panel", "Grazer from above", [-x + 0.02, y, off], [x - 0.02, y, off], [0, -1, -0.1]);
     b.slot("floor-graze", "panel", "Grazer from the floor", [-x + 0.02, LENS, front + 0.11], [x - 0.02, LENS, front + 0.11], [0, 1, -0.1]);
     haloSlots(b, "Panel", x, 0, full ? h + 0.05 : h, gap / 2, 0.05);
   },
@@ -350,7 +356,9 @@ export const draperyElement: ElementDefinition = {
         fabric.triangle(a, a + columns + 2, a + columns + 1);
       }
     }
-    b.slot("pocket", "drapery", "Drapery pocket, grazer", [-w / 2 + 0.01, h - LENS, 0.22], [w / 2 - 0.01, h - LENS, 0.22], [0, -1, -0.12]);
+    const off = 0.22;
+    const top = Math.min(h, ceilingOver(b.room, off)) - LENS;
+    b.slot("pocket", "drapery", "Drapery pocket, grazer", [-w / 2 + 0.01, top, off], [w / 2 - 0.01, top, off], [0, -1, -0.12]);
   },
 };
 

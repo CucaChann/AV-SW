@@ -29,6 +29,19 @@ export type ModelPart = {
   leaves: boolean;
 };
 
+/** What a corner carries besides its place and direction. */
+const EXTRAS = ["uv", "uv1", "uv2", "color"];
+
+/**
+ * Light is only calculated at the corners of triangles, so they can't be far
+ * apart, metres. Tops get light straight on, with the sharp edges of beams. On
+ * sides it changes slowly.
+ */
+const LONGEST_ON_TOP = 0.1;
+const LONGEST_ELSEWHERE = 0.25;
+/** Faces smaller than this that look up are rounded edges and trim, m2. */
+const SMALL_TOP = 0.001;
+
 export type Model = { parts: ModelPart[]; size: Vector3 };
 
 export type ModelEntry = {
@@ -104,22 +117,11 @@ export class FurnitureLibrary {
   }
 
   private part(mesh: Mesh<BufferGeometry, MeshStandardMaterial>): ModelPart {
-    const { geometry } = mesh;
-    if (!geometry.attributes.normal) geometry.computeVertexNormals();
-    geometry.applyMatrix4(mesh.matrixWorld);
-    const count = geometry.attributes.position.count;
-    // Copies, because glTF attributes may be interleaved or quantized.
-    const positions = new Float32Array(count * 3);
-    const normals = new Float32Array(count * 3);
-    for (let i = 0; i < count; i += 1) {
-      positions[i * 3] = geometry.attributes.position.getX(i);
-      positions[i * 3 + 1] = geometry.attributes.position.getY(i);
-      positions[i * 3 + 2] = geometry.attributes.position.getZ(i);
-      normals[i * 3] = geometry.attributes.normal.getX(i);
-      normals[i * 3 + 1] = geometry.attributes.normal.getY(i);
-      normals[i * 3 + 2] = geometry.attributes.normal.getZ(i);
-    }
-    const indices = geometry.index ? new Uint32Array(geometry.index.array) : Uint32Array.from({ length: count }, (_, i) => i);
+    if (!mesh.geometry.attributes.normal) mesh.geometry.computeVertexNormals();
+    const geometry = splitLongEdges(mesh.geometry.applyMatrix4(mesh.matrixWorld));
+    const positions = geometry.attributes.position.array as Float32Array;
+    const normals = geometry.attributes.normal.array as Float32Array;
+    const indices = geometry.index!.array as Uint32Array;
 
     const source = mesh.material;
     const material = source instanceof MeshPhysicalMaterial ? new MeshPhysicalMaterial() : new MeshStandardMaterial();
@@ -180,6 +182,83 @@ function averageColor(texture: Texture): [number, number, number] | null {
   return weight > 0 ? [sum[0] / weight, sum[1] / weight, sum[2] / weight] : null;
 }
 
+/**
+ * Puts more corners into large triangles by halving their long edges. Shape,
+ * texture and smooth shading stay as they are. Triangles that share an edge
+ * halve it at the same places, so no cracks open.
+ */
+export function splitLongEdges(source: BufferGeometry): BufferGeometry {
+  // Copies, because glTF attributes may be interleaved or quantized.
+  const attributes = ["position", "normal", ...EXTRAS].flatMap((name) => {
+    const attribute = source.attributes[name];
+    if (!attribute) return [];
+    const size = attribute.itemSize;
+    return [{ name, size, values: Array.from({ length: attribute.count * size }, (_, i) => attribute.getComponent(Math.floor(i / size), i % size)) }];
+  });
+  const place = attributes[0].values;
+  const indices = source.index ? Array.from(source.index.array) : Array.from({ length: place.length / 3 }, (_, i) => i);
+  const longest = longestEdges(place, indices);
+  const middles = new Map<number, number>();
+  const middle = (a: number, b: number) => {
+    const edge = Math.min(a, b) * 2 ** 26 + Math.max(a, b);
+    let corner = middles.get(edge);
+    if (corner === undefined) {
+      corner = longest.length;
+      middles.set(edge, corner);
+      longest.push(Math.max(longest[a], longest[b]));
+      for (const { name, size, values } of attributes) {
+        const mean = Array.from({ length: size }, (_, k) => (values[a * size + k] + values[b * size + k]) / 2);
+        const length = name === "normal" ? Math.hypot(...mean) || 1 : 1;
+        for (const value of mean) values.push(value / length);
+      }
+    }
+    return corner;
+  };
+  /** Length of an edge against what it may have. */
+  const stretch = (a: number, b: number) =>
+    Math.hypot(place[a * 3] - place[b * 3], place[a * 3 + 1] - place[b * 3 + 1], place[a * 3 + 2] - place[b * 3 + 2]) / Math.max(longest[a], longest[b]);
+
+  const triangles: number[] = [];
+  for (let t = 0; t < indices.length; t += 3) {
+    const waiting = [indices.slice(t, t + 3)];
+    for (let next = waiting.pop(); next; next = waiting.pop()) {
+      const [a, b, c] = next;
+      const edges = [stretch(a, b), stretch(b, c), stretch(c, a)];
+      const most = Math.max(...edges);
+      if (most <= 1) {
+        triangles.push(a, b, c);
+        continue;
+      }
+      // Turned so that the edge to halve comes first. The order of the corners, and with it the front, stays.
+      const [p, q, r] = most === edges[0] ? [a, b, c] : most === edges[1] ? [b, c, a] : [c, a, b];
+      const m = middle(p, q);
+      waiting.push([p, m, r], [m, q, r]);
+    }
+  }
+
+  const result = new BufferGeometry();
+  for (const { name, size, values } of attributes) result.setAttribute(name, new BufferAttribute(new Float32Array(values), size));
+  result.setIndex(new BufferAttribute(new Uint32Array(triangles), 1));
+  return result;
+}
+
+/** The longest edge each corner allows. An edge takes the larger value of its two ends, so it is short only along a top. */
+function longestEdges(place: number[], indices: number[]): number[] {
+  // By place: at a hard edge the top and the side have corners of their own in the same spot.
+  const spot = (i: number) => place.slice(i * 3, i * 3 + 3).join();
+  const tops = new Set<string>();
+  const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()];
+  for (let t = 0; t < indices.length; t += 3) {
+    const corners = indices.slice(t, t + 3);
+    [a, b, c].forEach((corner, k) => corner.fromArray(place, corners[k] * 3));
+    // Points out of the face, twice as long as its area.
+    const out = b.sub(a).cross(c.sub(a));
+    const area = out.length() / 2;
+    if (area > SMALL_TOP && out.normalize().y > 0.5) for (const i of corners) tops.add(spot(i));
+  }
+  return Array.from({ length: place.length / 3 }, (_, i) => (tops.has(spot(i)) ? LONGEST_ON_TOP : LONGEST_ELSEWHERE));
+}
+
 const UP = new Vector3(0, 1, 0);
 
 /** A model's part moved to its place in the room, ready for the solver and the renderer. */
@@ -200,7 +279,7 @@ export function placePart(part: ModelPart, placement: ModelPlacement) {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(positions, 3));
   geometry.setAttribute("normal", new BufferAttribute(normals, 3));
-  for (const name of ["uv", "uv1", "uv2", "color"]) {
+  for (const name of EXTRAS) {
     const attribute = part.geometry.attributes[name];
     if (attribute) geometry.setAttribute(name, attribute);
   }

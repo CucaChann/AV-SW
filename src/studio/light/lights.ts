@@ -146,7 +146,8 @@ function pointDirect(
   const [fx, fy, fz] = light.front;
   const [sx, sy, sz] = cross(light.axis, light.front);
   const { table } = light;
-  const cosCutoff = Math.cos(table.cutoff);
+  // A hair less, or a point right behind a light that shines all around would stay dark.
+  const cosCutoff = Math.cos(table.cutoff) - 1e-9;
   const symmetric = table.cPlanes === 1;
 
   for (let i = from; i < to; i += 1) {

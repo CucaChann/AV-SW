@@ -38,6 +38,20 @@ export function patch(origin: Vec3, u: Vec3, v: Vec3, step: number, reflectance 
   };
 }
 
+/** Several patches as one mesh, the way a piece of furniture comes. */
+export function join(parts: SolverMesh[]): SolverMesh {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  for (const part of parts) {
+    const first = positions.length / 3;
+    positions.push(...part.positions);
+    normals.push(...part.normals);
+    for (const index of part.indices) indices.push(first + index);
+  }
+  return { ...parts[0], positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices) };
+}
+
 /** Closed box room, floor at y = 0, centred on x and z, all faces looking inward. */
 export function boxRoom(width: number, height: number, depth: number, step: number, reflectance: number): SolverMesh[] {
   const x = width / 2;

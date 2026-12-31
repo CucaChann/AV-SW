@@ -119,8 +119,41 @@ export const LIGHT_OFFSET: Record<string, number> = {
 /** Bulb height of lamps that stand on something. */
 export const LAMP_HEIGHT: Record<string, number> = { "table-lamp": 0.43, "floor-lamp": 1.48 };
 
+const DOWN: Vec3 = [0, -1, 0];
+
+/** How far a picture light leans toward its wall, degrees. Two thirds of its light then land there, the middle of it 18 inches down. */
+const PICTURE_LEAN = 20;
+
+/**
+ * The way 0 degrees of a light's distribution points, and its front.
+ *
+ * What hangs on a wall or stands on something doesn't shine straight out from there: a sconce or a shade glows
+ * up and down, a picture light shines down. Makers test it that way too, so in their IES files 0 is straight down.
+ */
+function lightAxes(fixture: Fixture, { option, measured }: ResolvedProduct): { axis: Vec3; front: Vec3 } {
+  const mounted = fixtureAxes(fixture);
+  const n = fixture.normal;
+  switch (option.form) {
+    case "table-lamp":
+    case "floor-lamp":
+      return { axis: DOWN, front: perpendicular(DOWN, mounted.front) };
+    case "sconce":
+      return { axis: DOWN, front: perpendicular(DOWN, n) };
+    case "picture": {
+      const lean = measured ? 0 : (PICTURE_LEAN * Math.PI) / 180;
+      const axis = normalize([-n[0] * Math.sin(lean), -Math.cos(lean), -n[2] * Math.sin(lean)]);
+      return { axis, front: perpendicular(axis, [-n[0], -n[1], -n[2]]) };
+    }
+    case "step":
+      // Without a file it is a small wall washer that throws from the wall to the floor.
+      return measured ? { axis: DOWN, front: perpendicular(DOWN, n) } : mounted;
+    default:
+      return mounted;
+  }
+}
+
 export function placeFixture(fixture: Fixture, product: ResolvedProduct, layer: number): PlacedFixture {
-  const { axis, front } = fixtureAxes(fixture);
+  const { axis, front } = lightAxes(fixture, product);
   const { form } = product.option;
   const p = fixture.position;
   const n = fixture.normal;

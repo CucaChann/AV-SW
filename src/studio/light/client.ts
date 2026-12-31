@@ -10,13 +10,22 @@ import { LightField, RAY_BATCH } from "./solver";
 import type { SolverMesh, Surfaces } from "./surfaces";
 import { SolverCore, type SolverRequest, type SolverResponses } from "./workerCore";
 
-type Port = { send(request: SolverRequest, transfer?: ArrayBuffer[]): Promise<unknown>; close(): void };
+type Port = {
+  /** It stopped, and will never answer again. */
+  readonly failed: boolean;
+  send(request: SolverRequest, transfer?: ArrayBuffer[]): Promise<unknown>;
+  close(): void;
+};
 
 class WorkerPort implements Port {
+  failed = false;
   private next = 1;
   private waiting = new Map<number, { resolve(value: unknown): void; reject(reason: Error): void }>();
 
-  constructor(private readonly worker: Worker) {
+  constructor(
+    private readonly worker: Worker,
+    onFail: () => void,
+  ) {
     worker.onmessage = (event: MessageEvent<{ id: number; result?: unknown; error?: string }>) => {
       const { id, result, error } = event.data;
       const entry = this.waiting.get(id);
@@ -25,16 +34,19 @@ class WorkerPort implements Port {
       if (error === undefined) entry.resolve(result);
       else entry.reject(new Error(error));
     };
-    worker.onerror = (event) => this.fail(event.message || "The light solver stopped working.");
-  }
-
-  private fail(message: string) {
-    for (const entry of this.waiting.values()) entry.reject(new Error(message));
-    this.waiting.clear();
+    // Its script didn't load, it crashed, or an answer got lost.
+    const fail = () => {
+      if (this.failed) return;
+      this.close();
+      onFail();
+    };
+    worker.onerror = fail;
+    worker.onmessageerror = fail;
   }
 
   send(request: SolverRequest, transfer: ArrayBuffer[] = []) {
     return new Promise<unknown>((resolve, reject) => {
+      if (this.failed) throw new Error("A light worker stopped.");
       const id = this.next;
       this.next += 1;
       this.waiting.set(id, { resolve, reject });
@@ -43,13 +55,16 @@ class WorkerPort implements Port {
   }
 
   close() {
+    this.failed = true;
     this.worker.terminate();
-    this.fail("closed");
+    for (const entry of this.waiting.values()) entry.reject(new Error("A light worker stopped."));
+    this.waiting.clear();
   }
 }
 
 /** Same work on the page's own thread, yielding between steps so the page stays usable. */
 class LocalPort implements Port {
+  readonly failed = false;
   private core = new SolverCore();
 
   async send(request: SolverRequest) {
@@ -78,6 +93,12 @@ export type SolverOptions = {
 
 const DRAFT_RAYS = 64;
 
+/** `Promise.all` that also waits when one part fails, so nothing of it is still running when the next step starts. */
+async function all<T>(parts: Array<Promise<T>>): Promise<T[]> {
+  await Promise.allSettled(parts);
+  return Promise.all(parts);
+}
+
 const tableIds = new WeakMap<object, number>();
 let nextTableId = 1;
 
@@ -105,11 +126,16 @@ function shapeOf(light: Light) {
   }
 }
 
+type Scene = { meshes: SolverMesh[]; tag: unknown };
+
 export class SolverClient {
   private ports: Port[];
   private surfaces: Surfaces | null = null;
   private field: LightField | null = null;
-  private wantedMeshes: { meshes: SolverMesh[]; tag: unknown } | null = null;
+  /** The last scene given, for starting over. */
+  private scene: Scene | null = null;
+  /** The scene, while it still has to be built. */
+  private wantedMeshes: Scene | null = null;
   private wanted: Light[] = [];
   private have = new Map<string, { shape: string; output: number; layer: number }>();
   private solvedLayers = new Set<number>();
@@ -121,6 +147,7 @@ export class SolverClient {
   private closed = false;
   private interactive = false;
   private done = true;
+  private error: string | null = null;
 
   /** A new field was created (the scene's geometry changed). `tag` is the one given to `setScene`. */
   onScene: (surfaces: Surfaces, field: LightField, tag: unknown) => void = () => {};
@@ -130,7 +157,7 @@ export class SolverClient {
 
   constructor(options: SolverOptions = {}) {
     this.targetRays = options.rays ?? 256;
-    this.ports = options.local ? [new LocalPort()] : createPorts(options.workers);
+    this.ports = options.local ? [new LocalPort()] : createPorts(options.workers, () => this.startOver());
   }
 
   /** Whether the light that was last asked for is there. What may still be going on is for scenes that aren't on. */
@@ -139,7 +166,7 @@ export class SolverClient {
   }
 
   setScene(meshes: SolverMesh[], tag?: unknown) {
-    this.wantedMeshes = { meshes, tag };
+    this.scene = this.wantedMeshes = { meshes, tag };
     this.wake();
   }
 
@@ -150,11 +177,16 @@ export class SolverClient {
     this.wake();
   }
 
-  /** Lux at free points per layer (white light, full output), or null before the first solution. */
+  /** Lux at free points per layer (white light, full output), or null while there is no solution to read. */
   async probe(points: Float32Array, normals: Float32Array, rays = 192) {
     if (!this.surfaces) return null;
-    const result = (await this.ask(0, { type: "probe", points, normals, lights: this.wanted, rays })) as SolverResponses["probe"];
-    return new Map(result);
+    const port = this.ports[0];
+    try {
+      return new Map((await port.send({ type: "probe", points, normals, lights: this.wanted, rays })) as SolverResponses["probe"]);
+    } catch (error) {
+      if (port.failed) return null;
+      throw error;
+    }
   }
 
   close() {
@@ -172,6 +204,21 @@ export class SolverClient {
     if (!this.running) void this.run();
   }
 
+  /** Each worker holds a part of the work, so once one of them stops all of it is done again. */
+  private startOver() {
+    if (!this.scene) return;
+    this.wantedMeshes = this.scene;
+    this.wake();
+  }
+
+  /** Goes on with the workers that still answer, or without any: slower, but it works. */
+  private leaveFailed() {
+    if (!this.ports.some((port) => port.failed)) return;
+    this.ports = this.ports.filter((port) => !port.failed);
+    if (this.ports.length === 0) this.ports = [new LocalPort()];
+    this.surfaces = null;
+  }
+
   private async run() {
     this.running = true;
     let told = false;
@@ -179,6 +226,7 @@ export class SolverClient {
       while (!this.closed) {
         if (this.dirty) told = false;
         this.dirty = false;
+        this.leaveFailed();
         if (this.wantedMeshes) {
           await this.rebuild(this.wantedMeshes);
           continue;
@@ -206,9 +254,13 @@ export class SolverClient {
       }
       if (!this.closed && !told) this.status(false);
     } catch (error) {
-      if (!this.closed) {
-        this.done = !this.dirty;
-        this.onStatus({ progress: 0, busy: false, error: error instanceof Error ? error.message : String(error) });
+      this.wantedMeshes ??= this.scene;
+      // After a worker stopped, the next run follows at once. Any other problem would only come back.
+      if (!this.closed && !this.dirty) {
+        const reason = error instanceof Error ? error.message : String(error);
+        this.error = `The light couldn't be calculated. Save the room to a file and reload the page. If that doesn't help, remove some furniture. (${reason})`;
+        this.done = true;
+        this.onStatus({ progress: 0, busy: false, error: this.error });
       }
     } finally {
       this.running = false;
@@ -218,23 +270,24 @@ export class SolverClient {
 
   private status(busy: boolean) {
     this.done = !busy;
-    this.onStatus({ progress: Math.min(1, this.rays / this.targetRays), busy, error: null });
+    this.onStatus({ progress: Math.min(1, this.rays / this.targetRays), busy, error: this.error });
   }
 
-  private async rebuild({ meshes, tag }: { meshes: SolverMesh[]; tag: unknown }) {
-    this.wantedMeshes = null;
-    this.onStatus({ progress: 0, busy: true, error: null });
-    const surfaces = (await this.ask(0, { type: "build", meshes })) as SolverResponses["build"];
+  private async rebuild(scene: Scene) {
+    this.onStatus({ progress: 0, busy: true, error: this.error });
+    const surfaces = (await this.ask(0, { type: "build", meshes: scene.meshes })) as SolverResponses["build"];
     // Something newer arrived while this one was being prepared.
-    if (this.wantedMeshes) return;
-    await Promise.all(this.ports.slice(1).map((port) => port.send({ type: "adopt", surfaces })));
+    if (this.wantedMeshes !== scene) return;
+    await all(this.ports.slice(1).map((port) => port.send({ type: "adopt", surfaces })));
+    if (this.wantedMeshes === scene) this.wantedMeshes = null;
+    this.error = null;
     this.surfaces = surfaces;
     this.rays = 0;
     this.have.clear();
     this.solvedLayers.clear();
     this.staleLayers.clear();
     this.field = new LightField(surfaces.sampleCount, surfaces.cellCount, surfaces.blendCell, surfaces.blendWeight);
-    this.onScene(surfaces, this.field, tag);
+    this.onScene(surfaces, this.field, scene.tag);
   }
 
   private async trace(batches: number) {
@@ -243,7 +296,7 @@ export class SolverClient {
     for (let b = 0; b < batches && this.rays < this.targetRays; b += 1) {
       const rayFrom = this.rays;
       const chunk = Math.ceil(cellCount / workers);
-      const parts = await Promise.all(
+      const parts = await all(
         this.ports.map(async (port, index) => {
           const from = Math.min(cellCount, index * chunk);
           const to = Math.min(cellCount, from + chunk);
@@ -332,7 +385,7 @@ export class SolverClient {
       Array.from({ length: parts }, (_, k) => ({ job, from: Math.min(sampleCount, k * chunk), to: Math.min(sampleCount, (k + 1) * chunk) })),
     );
     let next = 0;
-    await Promise.all(
+    await all(
       this.ports.map(async (port) => {
         while (next < queue.length && !this.wantedMeshes && !(patient && this.dirty)) {
           const { job, from, to } = queue[next];
@@ -371,13 +424,13 @@ export class SolverClient {
   }
 }
 
-function createPorts(requested?: number): Port[] {
+function createPorts(requested: number | undefined, onFail: () => void): Port[] {
   const cores = typeof navigator === "undefined" ? 2 : navigator.hardwareConcurrency || 2;
   const count = Math.max(1, Math.min(6, requested ?? cores - 1));
   try {
     return Array.from(
       { length: count },
-      () => new WorkerPort(new Worker(new URL("./worker.ts", import.meta.url), { type: "module" })),
+      () => new WorkerPort(new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }), onFail),
     );
   } catch {
     // Some embedded pages forbid workers; slower, but it still works.

@@ -8,8 +8,9 @@ import type { Element, StudioDocument, Vec3 } from "../model/types";
 import { inches } from "../model/units";
 import { beamTable, lambertTable } from "../photometry/distribution";
 import { buildScene } from "../scene/build";
-import { ceilingHeightAt } from "../scene/frames";
-import { artLights, downlightGrid, wallWashRow } from "./assist";
+import { dot } from "../light/lights";
+import { ceilingHeightAt, elementFrame } from "../scene/frames";
+import { artLights, downlightGrid, tiltRange, wallWashRow, type Spot } from "./assist";
 import { autoLight } from "./autoLight";
 import { beamWidth, spacingCriterion } from "./spacing";
 
@@ -119,6 +120,78 @@ describe("lights for art", () => {
     expect(land[1]).toBeLessThan(0.4);
   });
 
+  /** Where a light's beam meets the wall the piece hangs on, in metres right of and above the piece's middle. */
+  const landing = (document: StudioDocument, element: Element, { position, tilt, heading }: Spot) => {
+    const { origin, x, z } = elementFrame(document.room, element);
+    const { axis } = fixtureAxes({ normal: [0, -1, 0], tilt, heading });
+    const from = [0, 1, 2].map((k) => position[k] - origin[k]) as Vec3;
+    const t = -dot(from, z) / dot(axis, z);
+    return { right: dot(from, x) + dot(axis, x) * t, up: from[1] + axis[1] * t - element.params.height / 2 };
+  };
+
+  it("gives each light its own half of a wide piece when it can't tilt far enough to cross the beams", () => {
+    const document = plainRoom();
+    const wide = art({ width: 1.9, height: 1.3 });
+    const crossed = artLights(document, wide, 45)!;
+    expect(crossed.crossed).toBe(true);
+    expect(crossed.spots.map((spot) => Math.sign(landing(document, wide, spot).right))).toEqual([1, -1]);
+    const halves = artLights(document, wide, 30)!;
+    expect(halves.crossed).toBe(false);
+    for (const [i, spot] of halves.spots.entries()) {
+      expect(spot.tilt).toBeCloseTo(30, 4);
+      const { right, up } = landing(document, wide, spot);
+      expect(up).toBeCloseTo(0, 4);
+      expect(right * [-1, 1][i]).toBeCloseTo(1.9 * 0.28, 4);
+    }
+  });
+
+  it.each([
+    ["a flat ceiling", plainRoom().room.ceiling],
+    ["a cove", { type: "tray", border: 0.6, rise: 0.25, trough: 0.16, lip: 0.06 }],
+    ["a wide cove", { type: "tray", border: 0.9, rise: 0.3, trough: 0.2, lip: 0.06 }],
+    ["a floating ceiling", { type: "floating", gap: 0.5, drop: 0.2 }],
+  ] as const)("hits the middle with what the fixture can tilt, under %s", (_, ceiling) => {
+    const document = plainRoom();
+    document.room = { ...document.room, ceiling };
+    for (const limit of [15, 20, 30, 35, 40, 90]) {
+      for (const width of [0.5, 1.2, 1.9, 3]) {
+        for (const wall of ["north", "west"] as const) {
+          const element = { ...art({ width, height: 1.1 }), wall };
+          for (const spot of artLights(document, element, limit)!.spots) {
+            const { right, up } = landing(document, element, spot);
+            expect(spot.tilt, `${width} m wide, ${limit} degrees`).toBeLessThanOrEqual(limit + 0.011);
+            expect(Math.abs(up), `${width} m wide, ${limit} degrees`).toBeLessThan(0.01);
+            expect(Math.abs(right)).toBeLessThan(width / 2);
+          }
+        }
+      }
+    }
+  });
+
+  it("stays in the room when the room is narrow and tall", () => {
+    const document = plainRoom();
+    for (const [width, height] of [[1.5, 4.5], [1.2, 5], [3, 7]]) {
+      document.room = { ...document.room, width, height };
+      const element: Element = { ...art({ width: 0.9, height: 1.2 }, 0.9), wall: "east" };
+      for (const spot of artLights(document, element)!.spots) {
+        expect(Math.abs(spot.position[0]), `${width} m wide, ${height} m high`).toBeLessThanOrEqual(width / 2 - 0.149);
+        expect(landing(document, element, spot).up).toBeCloseTo(0, 4);
+      }
+    }
+  });
+
+  it("puts a light that can't tilt in front of the piece, facing it", () => {
+    const { spots } = artLights(plainRoom(), art({ width: 0.8, height: 1 }), 0)!;
+    expect(spots).toHaveLength(1);
+    expect(spots[0]).toMatchObject({ tilt: 0, heading: 0 });
+    expect(spots[0].position[2] + 2.5).toBeCloseTo(1.25 * Math.tan(Math.PI / 6), 6);
+  });
+
+  it("says how far the lights are really tilted", () => {
+    expect(tiltRange([{ tilt: 29.9999 }, { tilt: 30.2 }])).toBe("30°");
+    expect(tiltRange([{ tilt: 38.4 }, { tilt: 30 }, { tilt: 34 }])).toBe("30° to 38°");
+  });
+
   it("keeps out of a cove trough", () => {
     const document = template("great-room");
     const { ceiling } = document.room;
@@ -137,7 +210,7 @@ describe("downlight grid", () => {
     const document = plainRoom();
     const grid = downlightGrid(document, { criterion: 0.64 });
     expect(grid.widest).toBeCloseTo(0.64 * (2.75 - 0.76), 6);
-    expect(Math.max(...grid.spacing)).toBeLessThanOrEqual(grid.widest * 1.1);
+    expect(Math.max(...grid.spacing)).toBeLessThanOrEqual(grid.widest + 1e-9);
     for (const { position } of grid.spots) {
       expect(3 - Math.abs(position[0])).toBeGreaterThanOrEqual(inches(24) - 1e-9);
       expect(2.5 - Math.abs(position[2])).toBeGreaterThanOrEqual(inches(24) - 1e-9);
@@ -146,9 +219,27 @@ describe("downlight grid", () => {
     expect(grid.spots.reduce((sum, { position }) => sum + position[0], 0)).toBeCloseTo(0, 9);
   });
 
+  it("never goes over the spacing it promises, whatever the room and the beam", () => {
+    const document = plainRoom();
+    for (const height of [2.4, 2.75, 3.3, 4]) {
+      for (const criterion of [0.34, 0.5, 0.64, 0.8, 1.2]) {
+        for (let width = 1.8; width < 12; width += 0.07) {
+          const { spots, columns, spacing, widest } = downlightGrid({ ...document, room: { ...document.room, width, height } }, { criterion });
+          expect(spacing[0], `${width} m wide, ${height} m high, ${criterion}`).toBeLessThanOrEqual(widest + 1e-9);
+          // What is left over goes to the walls, and stays small.
+          const beside = width / 2 - Math.max(...spots.map(({ position }) => Math.abs(position[0])));
+          expect(beside).toBeGreaterThanOrEqual(columns === 1 ? 0.5 * width - 1e-9 : inches(24) - 1e-9);
+          expect(beside, `${width} m wide, ${height} m high, ${criterion}`).toBeLessThanOrEqual(Math.max(inches(24), widest * 0.7) + 1e-9);
+        }
+      }
+    }
+  });
+
   it("follows a count someone asked for", () => {
     const grid = downlightGrid(plainRoom(), { criterion: 0.64, columns: 3, rows: 2 });
     expect(grid.spots).toHaveLength(6);
+    // Spread over the whole room, even where that is too far apart for this beam.
+    expect(grid.spacing).toEqual([2, 2.5]);
   });
 });
 
@@ -169,6 +260,29 @@ describe("light this room", () => {
     for (const scene of result.document.scenes) expect(Math.max(...Object.values(scene.zones).map((zone) => zone.level))).toBeGreaterThan(0);
     expect(() => parseStudioDocument(JSON.parse(JSON.stringify(result.document)))).not.toThrow();
     expect(result.document.elements).toBe(document.elements);
+  });
+
+  it("says how the art is really lit", () => {
+    const said = (brand: string) => {
+      const document = template("kitchen");
+      const aiming: LightFamily = {
+        id: "acme-3", brand: "Acme", manufacturer: "Acme", name: "Three", description: "", group: "Recessed", colorMode: "static",
+        cctOptions: [2700], maxTilt: 30, controls: ["0-10v"], finishes: ["White"], review: "proposed",
+        options: [{ id: "a", label: "40 degrees", distribution: "spot", form: "adjustable", beamDeg: 40, lumens: 800, watts: 10 }],
+      };
+      const result = autoLight(document, buildScene(document), createCatalog([...GENERIC_FAMILIES, aiming]), { brands: { recessed: brand } });
+      const zone = result.document.zones.find(({ name }) => name === "Accents")!.id;
+      return { notes: result.notes.map(({ text }) => text), tilts: result.document.fixtures.filter(({ zoneId }) => zoneId === zone).map(({ tilt }) => Math.round(tilt)) };
+    };
+    const generic = said("");
+    expect(generic.tilts).toEqual([39, 39]);
+    expect(generic.notes).toContain("Accents: 1 piece of art lit at 39° from straight down");
+    expect(generic.notes).toContain("1 wide piece gets two lights with crossed beams");
+    const limited = said("Acme");
+    expect(limited.tilts).toEqual([30, 30]);
+    expect(limited.notes).toContain("Accents: 1 piece of art lit at 30° from straight down");
+    expect(limited.notes).toContain("1 wide piece gets two lights, one for each half. Crossed beams would need more tilt");
+    expect(limited.notes.join()).not.toContain("with crossed beams");
   });
 
   it("uses the brand asked for and fits the beam to the art", () => {

@@ -1,8 +1,13 @@
 /** Light at table height across the room, the number most lighting guides are written around. */
+import { pickSurface } from "../engine/picking";
 import type { StudioEngine } from "../engine/studioEngine";
 import type { StudioDocument } from "../model/types";
+import { feet } from "../model/units";
 
 export type PlaneReading = { average: number; low: number; high: number };
+
+/** With anything closer above it than this, a point is on a shelf or under the edge of a stair, where no table stands. */
+const HEADROOM = feet(1);
 
 /** Points at most half a metre apart, half a step in from the walls. */
 export function planePoints({ room, view }: Pick<StudioDocument, "room" | "view">): Float32Array {
@@ -29,5 +34,8 @@ export async function readPlane(engine: StudioEngine, document: StudioDocument):
   const normals = new Float32Array(points.length);
   for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
   const lux = await engine.measure(points, normals);
-  return lux && summarize(lux);
+  if (!lux) return null;
+  // Walls and what stands on them count too while the view from outside hides them.
+  const meshes = engine.pickables.map((mesh) => ({ ...mesh, visible: true }));
+  return summarize(lux.map((value, i) => (pickSurface(meshes, [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]], [0, 1, 0], HEADROOM) ? 0 : value)));
 }
