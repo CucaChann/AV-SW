@@ -31,7 +31,8 @@ import { FurnishPanel } from "./FurnishPanel";
 import { Inspector } from "./Inspector";
 import { RoomKeeper } from "./keeper";
 import { PlanImport } from "./plan/PlanImport";
-import { PlanEditor, type FinishedPlan } from "./plan/PlanEditor";
+import type { FinishedPlan } from "./plan/PlanEditor";
+import { SafeEditor } from "./plan/SafeEditor";
 import { ProductPanel } from "./ProductPanel";
 import { brandsOf, productLines, type ProductLine } from "./productView";
 import { RoomPanel } from "./RoomPanel";
@@ -358,7 +359,7 @@ function ChangePlan({ store, onClose }: { store: StudioStore; onClose(): void })
   const [{ name, room, view, elements }] = useState(() => store.document);
   const [draft] = useState(() => ({ plan: room.plan ?? { corners: [], walls: [], rooms: [] }, openings: openingsOf({ room, elements }) }));
   return (
-    <PlanEditor
+    <SafeEditor
       draft={draft}
       name={name}
       height={room.height}
@@ -370,6 +371,7 @@ function ChangePlan({ store, onClose }: { store: StudioStore; onClose(): void })
         onClose();
       }}
       onCancel={onClose}
+      onLeave={onClose}
     />
   );
 }

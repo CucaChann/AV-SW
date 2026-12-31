@@ -1,19 +1,19 @@
 /** From a file to a plan that can be built: open it, choose the page, set the size, correct what was found. */
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import type { UnitSystem } from "../../model/units";
 import type { ScaleGuess } from "../../plan/detect";
 import { emptyDraft, joinPieces } from "../../plan/edit";
 import { underlayOf } from "../../plan/lay";
 import { DRAWING_FILES, DrawingError, openDrawing, type Drawing, type Sheet } from "../../plan/read";
 import type { PlanDraft } from "../../plan/types";
-import { Button, IconButton } from "../controls";
+import { Button } from "../controls";
 import { Lamp } from "../StartScreen";
-import { arrive } from "./arrive";
 import { askPlan, askSize } from "./find";
 import { PlanIcon } from "./icons";
 import { smallPicture } from "./picture";
-import { PlanEditor, type DrawnLines, type FinishedPlan } from "./PlanEditor";
-import { Rescue } from "./Rescue";
+import type { DrawnLines, FinishedPlan } from "./PlanEditor";
+import { SafeEditor } from "./SafeEditor";
+import { Problem, Simple } from "./Simple";
 import { edgesOf } from "./size";
 import { SizeStep, type Choices, type Sized } from "./SizeStep";
 import "./plan.css";
@@ -39,7 +39,7 @@ export function pickDrawing(): Promise<File | null> {
   });
 }
 
-type Editing = { draft: PlanDraft; name: string; height?: number; notes: readonly string[]; picture?: string; lines?: DrawnLines; /** Something was done on it already. */ worked?: boolean };
+type Editing = { draft: PlanDraft; name: string; height?: number; notes: readonly string[]; picture?: string; lines?: DrawnLines };
 type Step =
   | { at: "problem"; text: string }
   | { at: "busy"; text: string }
@@ -58,11 +58,6 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
   const drawing = useRef<Drawing | null>(null);
   const title = useRef("");
   const small = useRef<Promise<string | null>>(Promise.resolve(null));
-  /** The plan as it was shown last, to go on with after something failed. */
-  const kept = useRef<FinishedPlan | null>(null);
-  const keep = (plan: FinishedPlan) => {
-    kept.current = plan;
-  };
   /** Where "Back" and "Cancel" lead; null leaves the import. */
   const back = useRef<Step | null>(null);
   /** Counts up with everything that is started; what belongs to an older number is no longer wanted. */
@@ -122,7 +117,6 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
       const draft = joinPieces(found);
       const image = await small.current;
       if (!wanted()) return null;
-      kept.current = null;
       const placed = underlayOf(sheet, laid);
       const underlay = placed && image ? { ...placed, image } : undefined;
       const none = draft.plan.walls.length === 0 ? ["No walls were found. Draw them over the drawing with the wall tool."] : [];
@@ -169,26 +163,7 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
     const { editing } = step;
     return (
       <div {...drop}>
-        <Rescue
-          instead={(retry) => (
-            <Simple title="Floor plan" onBack={onCancel}>
-              <Problem text="Something went wrong here. Your plan is kept as it was before the last step.">
-                <Button
-                  primary
-                  onClick={() => {
-                    if (kept.current) setStep({ at: "edit", editing: { ...editing, ...kept.current, worked: true } });
-                    retry();
-                  }}
-                >
-                  Go on with the plan
-                </Button>
-                <Button onClick={onCancel}>Leave</Button>
-              </Problem>
-            </Simple>
-          )}
-        >
-          <PlanEditor {...editing} units={units} onUnits={setUnits} onKeep={keep} onDone={onDone} onCancel={() => (back.current ? setStep(back.current) : onCancel())} />
-        </Rescue>
+        <SafeEditor {...editing} units={units} onUnits={setUnits} onDone={onDone} onCancel={() => (back.current ? setStep(back.current) : onCancel())} onLeave={onCancel} />
       </div>
     );
   }
@@ -244,28 +219,6 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
 }
 
 /** A screen with nothing but a title and what is under it. */
-function Simple({ title, onBack, children }: { title: string; onBack(): void; children: ReactNode }) {
-  return (
-    <section className="pl-steps pl-simple" aria-label="Floor plan">
-      <header className="st-topbar pl-top">
-        <IconButton icon="back" label="Back" onClick={onBack} />
-        <h1 ref={arrive} tabIndex={-1} key={title}>
-          {title}
-        </h1>
-      </header>
-      {children}
-    </section>
-  );
-}
-
-const Problem = ({ text, children }: { text: string; children: ReactNode }) => (
-  <div className="pl-busy">
-    <p className="st-problem" role="alert">
-      {text}
-    </p>
-    <div className="pl-buttons">{children}</div>
-  </div>
-);
 
 /** The pages of a drawing. Small pictures of the later ones come one after the other. */
 function Pages({ drawing, onPick }: { drawing: Drawing; onPick(page: number): void }) {
