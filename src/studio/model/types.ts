@@ -82,6 +82,8 @@ export type ProductChoice = {
   iesId?: string;
   /** Generic products only. */
   generic?: { beamDeg: number; lumens: number; watts: number };
+  /** Lamps only: the generic light that stands in for what the lamp is screwed into, and its finish. */
+  holder?: { familyId: string; finish: string };
 };
 
 export type FixtureMount = "ceiling" | "wall" | "floor" | "pendant";
@@ -100,8 +102,10 @@ export type Fixture = {
   tilt: number;
   /** Direction of the tilt (or of the wall, for wall washers) around the normal, degrees; 0 = north. */
   heading: number;
-  /** Pendants: length below the ceiling. */
+  /** Pendants: from the ceiling down to where the light comes from. */
   drop: number;
+  /** Set into the floor itself, so a rug goes over it and not under it. */
+  inFloor?: boolean;
   zoneId: string;
   notes: string;
 };

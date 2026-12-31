@@ -5,8 +5,10 @@ import { createCatalog, type LightFamily } from "../catalog/types";
 import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
 import { BANDS, bandShare, throughGlass, windowLight, type Sky } from "../daylight/sky";
 import type { Fixture, FixtureMount, LightingScene, LinearRun, Moment, Room, StudioDocument, Vec3 } from "../model/types";
+import { addFixtures, defaultChoice } from "../model/operations";
 import { TEMPLATES } from "../model/templates";
 import { luminanceOf } from "../photometry/color";
+import { sampleTable, tableLumens } from "../photometry/distribution";
 import { buildScene } from "../scene/build";
 import { aimAt, needsFlip } from "./aiming";
 import {
@@ -63,6 +65,53 @@ describe("aiming", () => {
     const { axis, front } = fixtureAxes({ normal: [0, -1, 0], tilt: 0, heading: 270 });
     close(axis, [0, -1, 0]);
     close(front, [-1, 0, 0]);
+  });
+});
+
+describe("lights that shine more than one way", () => {
+  const room = TEMPLATES.find(({ id }) => id === "empty")!.build(catalog);
+  const lit = (familyId: string, place: Pick<Fixture, "mount" | "position" | "normal">) => {
+    const { document } = addFixtures({ ...room, fixtures: [] }, [{ product: defaultChoice(catalog.get(familyId)!), ...place }]);
+    return assembleLights(document, buildScene(document), catalog, new LayerTable()).fixtures[0];
+  };
+
+  it("sends half of the lumens up and half down, from the middle of the light", () => {
+    const { product, axis, position } = lit("generic-wall-up-down", { mount: "wall", position: [0.3, 1.6, -2], normal: [0, 0, 1] });
+    close(axis, [0, -1, 0]);
+    // A box of 100 mm, 4 mm off the wall.
+    close(position, [0.3, 1.6, -1.946]);
+    const { table } = product;
+    expect(tableLumens(table)).toBeCloseTo(1, 6);
+    for (const degrees of [0, 10, 18, 40]) {
+      const gamma = (degrees * Math.PI) / 180;
+      expect(sampleTable(table, Math.PI - gamma, 0)).toBeCloseTo(sampleTable(table, gamma, 0), 6);
+    }
+    // 36° beam: half of the brightness 18° to the side, whichever way.
+    expect(sampleTable(table, Math.PI / 10, 0) / sampleTable(table, 0, 0)).toBeCloseTo(0.5, 2);
+    const oneWay = resolveProduct(createCatalog([{ ...product.family, options: [{ ...product.option, bothWays: undefined }] }]), defaultChoice(product.family));
+    expect(table.peak).toBeCloseTo(oneWay.table.peak / 2, 6);
+  });
+
+  it("shines along the whole length of a hanging bar", () => {
+    const document = addFixtures({ ...room, fixtures: [] }, [
+      { product: defaultChoice(catalog.get("generic-pendant-bar")!), mount: "pendant", position: [0.2, 2.7, 0.1], normal: [0, -1, 0], drop: 1, heading: 90 },
+    ]).document;
+    const { lights, fixtures } = assembleLights(document, buildScene(document), catalog, new LayerTable());
+    const light = lights.find(({ id }) => id === `fixture/${fixtures[0].fixture.id}`)!;
+    if (light.kind !== "line") throw new Error(`A bar is a line, not a ${light.kind}`);
+    close(light.start, [-0.37, 1.7, 0.1]);
+    close(light.end, [0.77, 1.7, 0.1]);
+    expect(light.output).toBe(2400);
+    close(fixtures[0].position, [0.2, 1.7, 0.1]);
+  });
+
+  it("leads the cord of a lamp to a wall of its own room, or along it where the outlet has no place", () => {
+    const cord = (x: number, z: number) => lit("generic-floor-lamp", { mount: "floor", position: [x, 0, z], normal: [0, 1, 0] }).cord!;
+    const { width, depth } = room.room;
+    close(cord(0.2, 0.6 - depth / 2), [0, -1]);
+    close(cord(width / 2 - 0.7, 0.1), [1, 0]);
+    // 0.3 m from the north wall, east of its middle: along the wall to the west.
+    close(cord(0.8, 0.3 - depth / 2), [-1, 0]);
   });
 });
 

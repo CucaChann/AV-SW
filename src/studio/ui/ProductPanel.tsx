@@ -1,6 +1,9 @@
 /** Finding, configuring and placing lights: recessed, track and decorative in one panel, linear in another. */
 import { useMemo, useState } from "react";
 import { sameVersion } from "../catalog/colors";
+import { FORMS } from "../catalog/forms";
+import { holderName, withArticle } from "../catalog/lamps";
+import { chosenVersion } from "../catalog/resolve";
 import type { LightFamily } from "../catalog/types";
 import { canLightArt, fillCeiling, fitSlots, lightArt, washWall, type Applied } from "../layout/apply";
 import { ART_AIMING_DEG, SPACING_CRITERION } from "../layout/rules";
@@ -18,9 +21,7 @@ import { Button, Field, IconButton, Menu, MenuItem, Section, Select } from "./co
 import { Icon } from "./icons";
 import { BeamMark } from "./marks";
 import { ProductFields } from "./ProductFields";
-import { beamRange, brandsOf, filterLines, lightSourceLabel, outputRange, type ProductLine } from "./productView";
-
-const LIGHT_GROUPS: ReadonlyArray<LightFamily["group"]> = ["Recessed", "Track and surface", "Wall and step", "Decorative"];
+import { beamRange, brandsOf, filterLines, groupsOf, lightSourceLabel, outputRange, type ProductLine } from "./productView";
 
 export function ProductPanel({ linear }: { linear: boolean }) {
   const { lines, tool } = useStudio();
@@ -55,7 +56,7 @@ export function ProductPanel({ linear }: { linear: boolean }) {
         {linear ? null : (
           <Select value={group} onChange={(value) => setGroup(value as LightFamily["group"] | "")} label="Type">
             <option value="">All types</option>
-            {LIGHT_GROUPS.map((item) => (
+            {groupsOf(offered).map((item) => (
               <option key={item}>{item}</option>
             ))}
           </Select>
@@ -99,13 +100,14 @@ function InThisRoom({ linear }: { linear: boolean }) {
   const groups = useMemo(() => {
     const map = new Map<string, { key: string; name: string; detail: string; tags: string[]; ids: string[] }>();
     for (const item of linear ? document.runs : document.fixtures) {
-      const { familyId, optionId } = item.product;
+      const { familyId, optionId, holder } = item.product;
       const family = catalog.get(familyId);
-      const key = `${familyId}/${optionId}`;
+      const key = [familyId, optionId, holder?.familyId].join("/");
+      const version = family?.options.find((option) => option.id === optionId)?.label;
       const group = map.get(key) ?? {
         key,
         name: family ? (family.review === "generic" ? family.name : `${family.brand} ${family.name}`) : "Unknown product",
-        detail: family?.options.find((option) => option.id === optionId)?.label ?? "",
+        detail: [version, holder && family?.lamp && `for ${withArticle(holderName(holder.familyId))}`].filter(Boolean).join(", "),
         tags: [],
         ids: [],
       };
@@ -232,8 +234,8 @@ function LayoutMenu({ choice }: { choice: ProductChoice }) {
   const here = useRoom();
   const apply = useApply();
   const { units } = document.view;
-  const option = catalog.get(choice.familyId)?.options.find((item) => item.id === choice.optionId);
-  if (!option || ["sconce", "picture", "step", "table-lamp", "floor-lamp", "pendant-cone", "pendant-globe"].includes(option.form)) return null;
+  const option = chosenVersion(catalog, choice)?.option;
+  if (!option || !FORMS[option.form].inGroups) return null;
   const { room } = document;
   const home = hasPlan(room);
   const art = document.elements.filter((element) => element.kind === "art" && element.wall && roomOf(room, element).id === here.id);

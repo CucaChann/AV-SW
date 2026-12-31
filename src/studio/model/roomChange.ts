@@ -143,7 +143,10 @@ function refit(document: StudioDocument, room: Room): StudioDocument {
         const [nx, nz] = holdInside(room, [x, z], ring(0.05));
         const top = ceilingHeightAt(room, nx, nz);
         // One under a cabinet or a shelf stays at that height.
-        return { ...moved, position: [nx, onCeiling(before, fixture.position) ? top : Math.min(y, top), nz] };
+        const to = onCeiling(before, fixture.position) ? top : Math.min(y, top);
+        // The cable of a pendant takes up the difference, so its light stays where it was.
+        const drop = fixture.mount === "pendant" ? Math.max(Math.min(fixture.drop, 0.1), fixture.drop + to - y) : fixture.drop;
+        return { ...moved, drop, position: [nx, to, nz] };
       }
       if (fixture.mount === "wall") {
         // Lights on a mirror or a chimney breast keep their distance from the wall behind it.

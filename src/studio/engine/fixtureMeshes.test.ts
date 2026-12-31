@@ -1,7 +1,7 @@
 import { type BufferGeometry, Mesh, type MeshBasicMaterial, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
-import { createCatalog, type FixtureForm, type LightOption } from "../catalog/types";
+import { createCatalog, type FixtureForm, type LightOption, type PrintedSize } from "../catalog/types";
 import { assembleLights, LayerTable, type PlacedFixture, type PlacedRun } from "../light/assemble";
 import { TEMPLATES } from "../model/templates";
 import type { Vec3 } from "../model/types";
@@ -20,20 +20,23 @@ const [sample] = plans.flatMap(({ fixtures }) => fixtures).filter(({ product }) 
 const [run] = plans.flatMap(({ runs }) => runs).filter((placed) => !isFire(placed));
 const [fire] = plans.flatMap(({ runs }) => runs).filter(isFire);
 
-type Place = { position?: Vec3; normal?: Vec3; axis?: Vec3; front?: Vec3; finish?: string; tilt?: number; drop?: number; id?: string };
+type Place = { position?: Vec3; normal?: Vec3; axis?: Vec3; front?: Vec3; finish?: string; tilt?: number; heading?: number; drop?: number; id?: string };
 
 /** A light of any form and size, without looking for a product that has them. */
 function light(form: FixtureForm, option: Partial<LightOption> = {}, place: Place = {}): PlacedFixture {
-  const { position = [0.3, 2.7, -0.4], normal = [0, -1, 0], finish = "White", tilt = 0, drop = 0.9, id = "f1" } = place;
+  const { position = [0.3, 2.7, -0.4], normal = [0, -1, 0], finish = "White", tilt = 0, heading = 0, drop = 0.9, id = "f1" } = place;
   return {
     ...sample,
-    fixture: { ...sample.fixture, id, position, normal, tilt, drop, product: { ...sample.fixture.product, finish } },
+    fixture: { ...sample.fixture, id, position, normal, tilt, heading, drop, product: { ...sample.fixture.product, finish } },
     product: { ...sample.product, option: { ...sample.product.option, form, aperture: 0.09, square: false, beamDeg: 40, ...option } },
     position: form.startsWith("pendant") ? [position[0], position[1] - drop, position[2]] : position,
     axis: place.axis ?? [0, -1, 0],
     front: place.front ?? [0, 0, 1],
   };
 }
+
+/** The same light at the size a sheet prints. */
+const sized = (placed: PlacedFixture, size: PrintedSize): PlacedFixture => ({ ...placed, product: { ...placed.product, family: { ...placed.product.family, size } } });
 
 const ON_WALL: Place = { position: [0, 1.6, -2], normal: [0, 0, 1], front: [0, 0, 1] };
 const STANDING: Place = { position: [-1, 0.5, -1.4], normal: [0, 1, 0] };
@@ -49,6 +52,31 @@ const LIGHTS: Array<[string, PlacedFixture]> = [
   ["pendant close to the ceiling", light("pendant-cone", {}, { drop: 0.1 })],
   ["globe", light("pendant-globe")],
   ["globe close to the ceiling", light("pendant-globe", {}, { drop: 0.1 })],
+  ...(["pendant-cylinder", "wall-cylinder", "in-ground"] as const).flatMap((form): Array<[string, PlacedFixture]> => {
+    const place: Place = form === "wall-cylinder" ? ON_WALL : form === "in-ground" ? { ...STANDING, position: [0, 0, 0.5] } : {};
+    return [
+      [form, light(form, {}, place)],
+      [`${form} that leans`, light(form, { aims: true }, { ...place, finish: "Black", tilt: 20, heading: 70 })],
+      [`square ${form}`, light(form, { square: true, hangsOn: "stem" }, { ...place, finish: "White" })],
+      [`small ${form}`, light(form, { aperture: 0.03 }, { ...place, finish: "Brass" })],
+      [`large ${form}`, light(form, { aperture: 0.2 }, place)],
+    ];
+  }),
+  ["cylinder with a shade", light("pendant-shade", { shade: { width: 0.26, height: 0.164 } }, { finish: "Black" })],
+  ["cylinder with a tall, narrow shade", light("pendant-shade", { shade: { width: 0.129, height: 0.194 }, hangsOn: "stem" }, { finish: "White" })],
+  ["ring", light("pendant-ring", { bothWays: true })],
+  ["ring close to the ceiling", light("pendant-ring", { bothWays: true }, { drop: 0.066, finish: "Black" })],
+  ["large ring", sized(light("pendant-ring", { bothWays: true }), { width: 1.69, height: 0.05 })],
+  ["bar", light("pendant-bar")],
+  ["bar close to the ceiling", light("pendant-bar", {}, { drop: 0.09, finish: "Black" })],
+  ["long, thin bar", sized(light("pendant-bar", {}, { finish: "Brass" }), { width: 3.33, height: 0.02 })],
+  ["small globe", sized(light("pendant-globe"), { width: 0.147 })],
+  ["round up-and-down light", light("wall-up-down", { bothWays: true }, ON_WALL)],
+  ["square up-and-down light", sized(light("wall-up-down", { bothWays: true, square: true, beamDeg: 20 }, { ...ON_WALL, finish: "Black" }), { width: 0.13, height: 0.105 })],
+  ["flat up-and-down light", sized(light("wall-up-down", { bothWays: true, square: true }, ON_WALL), { width: 0.126, height: 0.043 })],
+  ["glass ball on a wall", light("wall-globe", {}, ON_WALL)],
+  ["large glass ball on a wall", sized(light("wall-globe", {}, { ...ON_WALL, finish: "Brass" }), { width: 0.3 })],
+  ["opal glass on a wall", sized(light("wall-panel", {}, ON_WALL), { width: 0.16, height: 0.24 })],
   ["sconce", light("sconce", {}, ON_WALL)],
   ["picture light", light("picture", {}, ON_WALL)],
   ["step light", light("step", {}, ON_WALL)],

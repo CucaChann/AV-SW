@@ -181,6 +181,7 @@ describe("fixture table", () => {
       option: "40° beam",
       cct: "3000 K",
       finish: "White",
+      mounting: "Recessed in the ceiling",
       lumens: "750",
       watts: "9.5",
       quantity: "3",
@@ -643,8 +644,8 @@ describe("tables as files", () => {
     const width = fixtures.columns.length;
     const lines = toCsv(fixtures).slice(1).split("\r\n");
     expect(lines).toHaveLength(6);
-    expect(lines[1]).toBe("A,Generic,Downlight,40° beam,,3000 K,,White,750,9.5,3,28.5,D1 to D3,Downlights,Phase dimming,Placeholder,");
-    expect(lines[2]).toBe("Total,,,,,,,,,,3,28.5,,,,,");
+    expect(lines[1]).toBe("A,Generic,Downlight,40° beam,,3000 K,,White,Recessed in the ceiling,750,9.5,3,28.5,D1 to D3,Downlights,Phase dimming,Placeholder,");
+    expect(lines[2]).toBe("Total,,,,,,,,,,,3,28.5,,,,,");
     expect(lines[3]).toBe(",".repeat(width - 1));
     expect(lines[4]).toBe(`A: placeholder with typed-in numbers. Pick the real product before ordering.${",".repeat(width - 1)}`);
     expect(lines[5]).toBe("");

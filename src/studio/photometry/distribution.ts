@@ -284,6 +284,18 @@ export function omniTable(): DistributionTable {
   return buildTable(() => 1);
 }
 
+const bothWays = new WeakMap<DistributionTable, DistributionTable>();
+
+/** The same beam up and down, half of the lumens each way. One table for each beam, so that lights with the same one share it. */
+export function upAndDown(table: DistributionTable): DistributionTable {
+  let both = bothWays.get(table);
+  if (!both) {
+    both = buildTable((gamma, c) => sampleTable(table, gamma, c) + sampleTable(table, Math.PI - gamma, c), table.cPlanes, table.gammaSteps);
+    bothWays.set(table, both);
+  }
+  return both;
+}
+
 /** Fabric shade on a table or floor lamp: open top and bottom, soft glow through the sides. */
 export function shadeTable(): DistributionTable {
   return buildTable((gamma) => {

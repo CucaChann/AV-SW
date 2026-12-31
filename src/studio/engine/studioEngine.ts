@@ -22,6 +22,7 @@ import {
   type Texture,
   type WebGLRenderTarget,
 } from "three";
+import { shownFinish } from "../catalog/lamps";
 import type { Catalog } from "../catalog/types";
 import { daylightAt, outdoorsOf, type Daylight } from "../daylight/daylight";
 import {
@@ -651,7 +652,7 @@ export class StudioEngine {
     const fixtures = new Map<string, PlacedOnWall>();
     for (const placed of plan.fixtures) {
       const { fixture, product } = placed;
-      const key = JSON.stringify([fixture.position, fixture.normal, fixture.tilt, fixture.heading, fixture.drop, fixture.product.finish, product.family.id, product.option.id]);
+      const key = JSON.stringify([fixture.position, fixture.normal, fixture.tilt, fixture.heading, fixture.drop, shownFinish(fixture.product), product.family.id, product.option.id, product.option.form, placed.cord]);
       const before = this.fixtures.get(fixture.id);
       let visual = before?.visual;
       if (!before || before.key !== key) {

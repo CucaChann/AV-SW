@@ -3960,6 +3960,20 @@
             "excerpt": "3.95 in … (100.3 mm)"
           }
         },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            12,
+            24,
+            39
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663437",
+            "locator": "pp. 4, 8, Fixture ordering guide, footnote 1, and Product Dimensions",
+            "excerpt": "39 in (1000 mm) Cable … CL … 12 in (300 mm) Rod … R1 … 24 in (600 mm) Rod … R2 … R3 … Cable pendant lengths may be adjusted. Rod pendant lengths are fixed. … up to 39.37 in"
+          },
+          "notes": "Rods of 12, 24 and 39 in; the cable is up to 39 in."
+        },
         "environment.ratings": {
           "value": ["wet"],
           "source": {
@@ -4163,6 +4177,20 @@
             "locator": "p. 1, Dimension drawing (cylinder body only, without cable or rod)",
             "excerpt": "5.74 in … (145.9 mm)"
           }
+        },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            12,
+            24,
+            39
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663439",
+            "locator": "pp. 4, 8, Fixture ordering guide, footnote 1, and Product Dimensions",
+            "excerpt": "39 in (1000 mm) Cable … CL … 12 in (300 mm) Rod … R1 … 24 in (600 mm) Rod … R2 … R3 … Cable pendant lengths may be adjusted. Rod pendant lengths are fixed. … up to 39.37 in"
+          },
+          "notes": "Rods of 12, 24 and 39 in; the cable is up to 39 in."
         },
         "environment.ratings": {
           "value": ["wet"],

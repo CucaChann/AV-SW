@@ -14,7 +14,7 @@ import {
   type PerspectiveCamera,
   type Texture,
 } from "three";
-import type { LightPlan, PlacedFixture, PlacedRun } from "../light/assemble";
+import { openingFaces, type LightPlan, type PlacedFixture, type PlacedRun } from "../light/assemble";
 import type { Light } from "../light/lights";
 import type { LayerMix } from "../light/solver";
 import type { SolverMesh } from "../light/surfaces";
@@ -331,10 +331,14 @@ export class TraceModel {
       const fixture = fixtures.find(({ placed: { fixture: { id } } }) => light.id === `fixture/${id}`);
       if (!fixture) return { light, radius: 0, lensArea: 0, diffuse: false };
       const { placed, visual } = fixture;
+      if (placed.ends) {
+        const [[ax, ay, az], [bx, by, bz]] = placed.ends;
+        const width = visual.lensArea / Math.hypot(bx - ax, by - ay, bz - az);
+        return { light, radius: width / 2, lensArea: width, diffuse: false };
+      }
       // Half the width of a disc, or of a globe or shade as it is seen from the side.
       const radius = Math.sqrt(visual.lensArea) * (visual.diffuse ? 0.3 : 0.564);
-      const flush = ["downlight", "adjustable", "wall-washer", "surface", "step"].includes(placed.product.option.form);
-      return { light, radius, lensArea: visual.lensArea, diffuse: visual.diffuse, ...(flush ? { facing: placed.fixture.normal } : {}) };
+      return { light, radius, lensArea: visual.lensArea, diffuse: visual.diffuse, ...(visual.diffuse ? {} : { facing: openingFaces(placed) }) };
     });
 
     const holes = fixtures.flatMap(({ visual: { hole } }) => (hole ? [hole.x, hole.y, hole.z, hole.square ? -hole.radius : hole.radius, hole.turn] : []));

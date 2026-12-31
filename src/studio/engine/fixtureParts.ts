@@ -1,5 +1,7 @@
 /** How the parts of a fixture are put together. */
 import { type BufferGeometry, Float32BufferAttribute, type Group, type Material, Matrix4, Mesh, type MeshBasicMaterial, Vector3 } from "three";
+import { lensMaterial } from "./fixtureMaterials";
+import { honeycomb, roundness, shape, turn } from "./fixtureShapes";
 
 export type FixtureVisual = {
   group: Group;
@@ -43,4 +45,55 @@ export function glowing(geometry: BufferGeometry, material: MeshBasicMaterial, s
     geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
   }
   return new Mesh<BufferGeometry, MeshBasicMaterial>(geometry, material);
+}
+
+const RINGS = [0, 0.5, 0.82, 1];
+const towardRim = (t: number) => 1 - 0.32 * t ** 4;
+
+/** Frosted lens, a little dimmer toward its rim. */
+export function frostedLens(radius: number, square: boolean) {
+  const geometry = shape("lens", [radius, square], (b) =>
+    turn(b, RINGS.map((t): [number, number] => [radius * t, 0]), { square, segments: roundness(radius), glow: RINGS }),
+  );
+  return glowing(geometry, lensMaterial(), towardRim);
+}
+
+/** The same and another one `apart` above it that faces up. */
+export function twoLenses(radius: number, square: boolean, apart: number) {
+  const geometry = shape("two lenses", [radius, square, apart], (b) => {
+    const from = { square, segments: roundness(radius) };
+    turn(b, RINGS.map((t): [number, number] => [radius * t, 0]), { ...from, glow: RINGS });
+    const back = [...RINGS].reverse();
+    turn(b, back.map((t): [number, number] => [radius * t, apart]), { ...from, glow: back });
+  });
+  return glowing(geometry, lensMaterial(), towardRim).geometry;
+}
+
+/** Ring that holds the lens, leaning with it. */
+export function holderShape(lens: number, square: boolean) {
+  return shape("holder", [lens, square], (b) =>
+    turn(b, [[lens * 0.955, 0.002], [lens * 0.955, -0.0012], [lens * 1.07, -0.0024], [lens * 1.11, -0.0016], [lens * 1.11, 0.002]], {
+      square,
+      segments: roundness(lens),
+      glow: [0.9, 0.7, 0.16, 0.05, 0.05],
+    }),
+  );
+}
+
+/** The can of an aimable light with its lens deep inside, and the ring it tilts in. */
+export function gimbalShape(lens: number, narrow: boolean) {
+  return shape("gimbal", [lens, narrow], (b) => {
+    const segments = roundness(lens);
+    const long = lens * 0.55;
+    const outer = lens * 1.15;
+    turn(
+      b,
+      [[lens * 1.004, 0.0012], [lens * 1.02, -long * 0.35], [outer - 0.0014, -long + 0.0006], [outer - 0.0008, -long], [outer, -long + 0.0008], [outer, 0.012], [0, 0.013]],
+      { segments, glow: [1, 0.55, 0.2, 0.06, 0.02, 0.02, 0.02] },
+    );
+    const ring = outer + 0.0012;
+    const high = -long * 0.42;
+    turn(b, [[ring, high + 0.0014], [ring, high - 0.0012], [ring + 0.0028, high - 0.0012], [ring + 0.0028, high + 0.0014], [ring, high + 0.0014]], { segments: 28, glow: [0.05, 0.05, 0.03, 0.02, 0.02] });
+    if (narrow) honeycomb(b, lens * 0.99, -0.0012, -0.0012 - lens * 0.2, [0.5, 0.05]);
+  });
 }

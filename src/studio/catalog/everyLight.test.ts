@@ -1,0 +1,202 @@
+import { Box3, Mesh, Vector3, type BufferGeometry } from "three";
+import { describe, expect, it } from "vitest";
+import { buildFixture, disposeVisual } from "../engine/fixtureMeshes";
+import { buildLightsFile } from "../export/lightsFile";
+import { kitInput } from "../export/testRoom";
+import { dropOf, openingFaces, placeFixture, type PlacedFixture } from "../light/assemble";
+import { addFixtures, defaultChoice } from "../model/operations";
+import { placeFixtureAt } from "../model/placement";
+import { TEMPLATES } from "../model/templates";
+import type { Fixture, ProductChoice, StudioDocument, Vec3 } from "../model/types";
+import { fixtureSchedule } from "../report";
+import { buildScene } from "../scene/build";
+import { studioCatalog } from ".";
+import { barOf, bezelOf, cylinderOf, extentOf, globeOf, headOf, panelOf, plateOf, ringOf, shadeOf, shortestDrop } from "./bodies";
+import { FORMS } from "./forms";
+import { holdersFor } from "./lamps";
+import { resolveProduct } from "./resolve";
+import { isLinear, type FixtureForm, type LightFamily } from "./types";
+
+/** Every light the app offers, in an empty room: placed by a click, lit, drawn, listed and exported. */
+const catalog = studioCatalog();
+const room: StudioDocument = { ...TEMPLATES.find(({ id }) => id === "empty")!.build(catalog), fixtures: [], runs: [], elements: [] };
+const { width, depth, height } = room.room;
+
+const CLICKS: Record<Fixture["mount"], { point: Vec3; normal: Vec3 }> = {
+  ceiling: { point: [0.4, height, 0.3], normal: [0, -1, 0] },
+  pendant: { point: [0.4, height, 0.3], normal: [0, -1, 0] },
+  wall: { point: [0.4, 1.6, -depth / 2], normal: [0, 0, 1] },
+  floor: { point: [0.4, 0, 0.3], normal: [0, 1, 0] },
+};
+
+/** All choices of one family: each version, and each lamp in everything it goes into. */
+function choicesOf(family: LightFamily): ProductChoice[] {
+  return family.options
+    .filter((option) => !isLinear(option))
+    .flatMap((option) => {
+      const choice = defaultChoice(family, option);
+      return family.lamp ? holdersFor(option).map((familyId) => ({ ...choice, holder: { familyId, finish: catalog.get(familyId)!.finishes[0] } })) : [choice];
+    });
+}
+
+function placed(product: ProductChoice): PlacedFixture {
+  const { family, option } = resolveProduct(catalog, product);
+  const at = placeFixtureAt(room, family, option, product, CLICKS[FORMS[option.form].mount])!;
+  expect(at, option.id).not.toBeNull();
+  const { guides: _guides, ...rest } = at;
+  const { document, ids } = addFixtures(room, [{ ...rest, zoneId: room.zones[0].id }]);
+  return placeFixture(document.fixtures.find(({ id }) => id === ids[0])!, resolveProduct(catalog, product), 0);
+}
+
+const lights = catalog.families.filter(({ options }) => options.some((option) => !isLinear(option)));
+const everyone = lights.flatMap((family) => choicesOf(family).map(placed));
+const of = (family: LightFamily) => everyone.filter(({ fixture }) => fixture.product.familyId === family.id);
+
+/** Their light comes from the middle of what glows. */
+const AROUND_ITS_LIGHT: FixtureForm[] = ["table-lamp", "floor-lamp", "pendant-globe", "pendant-ring", "sconce", "wall-globe", "wall-up-down"];
+
+const boxOf = (light: PlacedFixture) => {
+  const { group, lens } = buildFixture(light);
+  group.updateMatrixWorld(true);
+  const box = new Box3();
+  group.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    const { position, normal } = (object as Mesh<BufferGeometry>).geometry.attributes;
+    expect(position.array.every(Number.isFinite) && normal.array.every(Number.isFinite), light.product.option.id).toBe(true);
+    box.expandByObject(object, true);
+  });
+  const middle = new Box3().setFromObject(lens!, true).getCenter(new Vector3());
+  disposeVisual(group);
+  return { box, middle, size: box.getSize(new Vector3()) };
+};
+
+describe("every light in the catalog", () => {
+  it.each(lights.map((family) => [family.id, family] as const))("%s: places every version with its light in the open", (_, family) => {
+    for (const { fixture, product, position, axis } of of(family)) {
+      const { id, form } = product.option;
+      expect(product.option.id).toBe(fixture.product.optionId);
+      expect(fixture.mount, id).toBe(FORMS[form].mount);
+      const [x, y, z] = position;
+      // Clear of the ceiling, the floor and the walls. Recessed lights shine from just below their opening.
+      expect(y, id).toBeLessThan(height - 0.004);
+      expect(y, id).toBeGreaterThan(0.004);
+      expect(width / 2 - Math.abs(x), id).toBeGreaterThan(0.004);
+      expect(depth / 2 - Math.abs(z), id).toBeGreaterThan(0.004);
+      expect(Math.hypot(...axis), id).toBeCloseTo(1, 6);
+      if (fixture.mount === "pendant") {
+        // High enough to walk under, or as high as something this tall can hang.
+        const { below } = extentOf(product);
+        expect(height - dropOf(fixture, product) - below, id).toBeCloseTo(Math.min(2.1, height - shortestDrop(product) - below), 1);
+      }
+    }
+  });
+
+  it.each(lights.map((family) => [family.id, family] as const))("%s: draws every version at its size, with the light at its lens", (_, family) => {
+    for (const light of of(family)) {
+      const { product, position, fixture, axis } = light;
+      const { id, form } = product.option;
+      const { box, middle, size } = boxOf(light);
+      const { builtIn, mount } = FORMS[form];
+      // Nothing goes through what it is mounted on. Recessed lights do, that is what recessed means.
+      if (mount === "pendant" || (mount === "ceiling" && !builtIn)) expect(box.max.y, id).toBeLessThan(height + 0.0005);
+      if (mount === "wall") expect(box.min.z, id).toBeGreaterThan(-depth / 2 - 0.0005);
+      if (mount === "floor") expect(box.min.y, id).toBeGreaterThan(-0.0005);
+      const out = new Vector3(...position).sub(middle);
+      if (!AROUND_ITS_LIGHT.includes(form)) {
+        // In front of its lens, and not beside it.
+        const ahead = out.dot(new Vector3(...openingFaces(light)));
+        expect(ahead, id).toBeGreaterThan(-0.002);
+        expect(ahead, id).toBeLessThan(0.36);
+      }
+      const { size: printed } = product.family;
+      const across = Math.max(size.x, size.z);
+      const near = (value: number, wanted: number) => expect(Math.abs(value - wanted), `${id}: ${value} for ${wanted}`).toBeLessThan(0.004);
+      switch (form) {
+        case "surface":
+        case "pendant-cylinder": {
+          const { radius, height: long, swings, diffuser = 0 } = cylinderOf(product);
+          if (printed?.width) near(radius * 2, printed.width);
+          if (printed?.diffuser) near(diffuser * 2, printed.diffuser);
+          if (printed?.height) near(long, printed.height);
+          if (swings || fixture.tilt > 0) break;
+          near(across, mount === "pendant" ? Math.max(radius * 2, diffuser * 2, 0.108 + 0.002) : radius * 2);
+          if (mount === "ceiling") near(size.y, long);
+          break;
+        }
+        case "pendant-shade":
+          near(across, shadeOf(product).radius * 2 + 0.0016);
+          break;
+        case "wall-cylinder": {
+          const { radius, height: long } = cylinderOf(product);
+          if (printed?.width) near(radius * 2, printed.width);
+          near(size.y, long);
+          near(box.max.z + depth / 2, 0.022 + radius * 2);
+          break;
+        }
+        case "wall-up-down": {
+          const { radius, height: long } = cylinderOf(product);
+          if (printed?.width) near(radius * 2, printed.width);
+          if (printed?.height) near(long, printed.height);
+          near(size.x, radius * 2);
+          near(size.y, long);
+          break;
+        }
+        case "pendant-ring":
+          near(across, ringOf(product).radius * 2);
+          if (printed?.width) near(across, printed.width);
+          break;
+        case "pendant-bar": {
+          const { length } = barOf(product);
+          near(across, length);
+          if (printed?.width) near(across, printed.width);
+          if (printed?.height) near(barOf(product).thick, printed.height);
+          break;
+        }
+        case "pendant-globe":
+        case "wall-globe":
+          near(size.x, globeOf(product).radius * 2);
+          if (printed?.width) near(size.x, printed.width);
+          break;
+        case "wall-panel": {
+          const { width: wide, height: high } = panelOf(product);
+          near(size.x, wide);
+          near(size.y, high);
+          break;
+        }
+        case "track":
+          expect(size.y, id).toBeGreaterThan(headOf(product).radius);
+          break;
+        case "step": {
+          const { width: wide, height: high, bare } = plateOf(product);
+          expect(size.x, id).toBeLessThan(wide + 0.002);
+          if (!bare) near(size.y, high);
+          break;
+        }
+        case "in-ground":
+          near(across, bezelOf(product).radius * 2);
+          break;
+        default:
+      }
+      // One that leans has an edge that is lower than the end of its axis.
+      if (mount === "pendant" && fixture.tilt === 0) near(box.min.y, height - dropOf(fixture, product) - extentOf(product).below);
+      expect(axis.every(Number.isFinite), id).toBe(true);
+    }
+  });
+
+  it("lists every one in the schedule and in the export", () => {
+    const document: StudioDocument = { ...room, fixtures: everyone.map(({ fixture }) => fixture) };
+    const { rows, quantity } = fixtureSchedule(document, buildScene(document), catalog);
+    expect(quantity).toBe(everyone.length);
+    const row = new Map(rows.flatMap((item) => item.fixtureIds.map((id) => [id, item] as const)));
+    const file = buildLightsFile(kitInput(document, catalog));
+    const entry = new Map(file.fixtures.map((item) => [item.id, item]));
+    for (const { fixture, product, position } of everyone) {
+      const { id, form } = product.option;
+      expect(row.get(fixture.id)?.mounting, id).toBeTruthy();
+      const out = entry.get(`fixture/${fixture.id}`)!;
+      expect(out.form, id).toBe(form);
+      out.position.forEach((value, i) => expect(value, id).toBeCloseTo(position[i], 4));
+      expect([out.lumens, out.watts, out.candela, out.spreadDeg, out.radius, ...out.axis, ...out.front].every(Number.isFinite), id).toBe(true);
+    }
+  });
+});

@@ -227,6 +227,34 @@ describe("lights in the 3D file", () => {
     expect(candela * 4 * Math.PI).toBeCloseTo(600, 0);
   });
 
+  it("gives a light that shines up and down a cone each way, with half of the lumens in each", async () => {
+    const document = withFixture(bareRoom(1), "generic-wall-up-down", { lumens: 600, beamDeg: 24 }, { mount: "wall", position: [0, 1.6, -2], normal: [0, 0, 1] });
+    const { scene } = await buildExportScene(kitInput(document));
+    scene.updateMatrixWorld(true);
+    const lights = all(scene).filter((object): object is SpotLight => object instanceof SpotLight);
+    expect(lights.map((light) => Math.round(light.target.getWorldPosition(new Vector3()).sub(light.getWorldPosition(new Vector3())).normalize().y))).toEqual([-1, 1]);
+    for (const light of lights) {
+      const candela = light.intensity * (0.2126 * light.color.r + 0.7152 * light.color.g + 0.0722 * light.color.b);
+      const [inner, outer] = [light.angle * (1 - light.penumbra), light.angle];
+      expect(2 * Math.PI * candela * (1 - Math.cos(inner) + (Math.cos(inner) - Math.cos(outer)) / 3)).toBeCloseTo(300, 0);
+      expect(light.userData.studio_lumens).toBe(300);
+    }
+  });
+
+  it("lights a long bar with a row of cones that share its lumens", async () => {
+    const document = withFixture(bareRoom(1), "generic-pendant-bar", { lumens: 2400 }, { mount: "pendant", heading: 90 });
+    const { scene } = await buildExportScene(kitInput(document));
+    scene.updateMatrixWorld(true);
+    const lights = all(scene).filter((object): object is SpotLight => object instanceof SpotLight);
+    const places = lights.map((light) => light.getWorldPosition(new Vector3()));
+    expect(lights.length).toBeGreaterThan(2);
+    expect(lights.reduce((sum, light) => sum + Number(light.userData.studio_lumens), 0)).toBeCloseTo(2400, 0);
+    // Along the bar, which runs east here, and evenly to both sides of its middle.
+    for (const { z } of places) expect(z).toBeCloseTo(0, 5);
+    expect(places.reduce((sum, { x }) => sum + x, 0)).toBeCloseTo(0, 5);
+    expect(places[places.length - 1].x - places[0].x).toBeGreaterThan(0.6);
+  });
+
   it("makes cones that hold exactly the lumens of the beam", () => {
     for (const candelaPerLumen of [20, 3, 0.8, 0.4]) {
       const { inner, outer } = spotCone(candelaPerLumen);

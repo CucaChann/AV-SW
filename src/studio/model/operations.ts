@@ -1,5 +1,8 @@
 /** Edits to a studio document. Every function returns a new document and leaves the old one alone. */
+import { extentOf } from "../catalog/bodies";
 import { inColor } from "../catalog/colors";
+import { firstHolder } from "../catalog/lamps";
+import { chosenVersion } from "../catalog/resolve";
 import { tiltLimit, washTilt, type Catalog, type LightFamily, type LightOption } from "../catalog/types";
 import { needsFlip } from "../light/aiming";
 import { cross, normalize } from "../light/lights";
@@ -8,8 +11,8 @@ import type { Point } from "../plan/types";
 import { elementFrame } from "../scene/frames";
 import type { LightSlot } from "../scene/types";
 import { newId } from "./ids";
-import { holdPiece, mountAccepts, mountFor, onCeiling, pieceRange, slideRun, slideTo } from "./placement";
-import { follow, groundUnder, holderFinder, loadOf, OFF_FLOOR, type Load } from "./standing";
+import { dropRange, firstDrop, holdPiece, mountAccepts, mountFor, onCeiling, pieceRange, slideRun, slideTo } from "./placement";
+import { follow, groundUnder, holderFinder, loadOf, standsOnFloor, type Load } from "./standing";
 import type {
   ControlType,
   Element,
@@ -66,6 +69,7 @@ export function defaultChoice(family: LightFamily, option: LightOption = family.
           },
         }
       : {}),
+    ...firstHolder(family, option),
   };
   return inColor(family, choice, cctK);
 }
@@ -78,6 +82,7 @@ export type NewFixture = {
   tilt?: number;
   heading?: number;
   drop?: number;
+  inFloor?: boolean;
   zoneId?: string;
 };
 
@@ -98,6 +103,7 @@ export function addFixtures(document: StudioDocument, items: NewFixture[]): { do
       tilt: item.tilt ?? 0,
       heading: item.heading ?? 0,
       drop: item.drop ?? usualDrop(item.mount),
+      ...(item.inFloor ? { inFloor: true } : {}),
       zoneId: item.zoneId ?? next.zones[0].id,
       notes: "",
     };
@@ -181,8 +187,7 @@ export function moveElement(document: StudioDocument, id: string, patch: Partial
  */
 export function standOnRugs(document: StudioDocument): StudioDocument {
   const { room } = document;
-  const onFloor = (item: Element | Fixture) =>
-    "mount" in item ? item.mount === "floor" && item.position[1] <= OFF_FLOOR : !item.wall && !item.ceiling && item.elevation <= OFF_FLOOR;
+  const onFloor = standsOnFloor;
   const differs = (now: number, wanted: number) => Math.abs(now - wanted) > 1e-4;
   let next = document;
   const place = (piece: Element, rugs: Element[]) => {
@@ -406,16 +411,14 @@ export function pruneIes(document: StudioDocument): StudioDocument {
   return ies.length === document.ies.length ? document : { ...document, ies };
 }
 
-function versionOf(catalog: Catalog, { familyId, optionId }: ProductChoice) {
-  const family = catalog.get(familyId);
-  const option = family?.options.find((item) => item.id === optionId) ?? family?.options[0];
-  return family && option ? { family, option } : null;
-}
+const versionOf = (catalog: Catalog, product: ProductChoice) => chosenVersion(catalog, product) ?? null;
 
 /** How a light would be mounted as this product, or null when that can't go where the light is: a table lamp on the ceiling. */
 function mountAs(item: Fixture, product: ProductChoice, catalog: Catalog): FixtureMount | null {
   const next = versionOf(catalog, product);
   const mount = next ? mountFor(next.option) : item.mount;
+  // A lamp on a table is no light in the floor, though both sit on something that faces up.
+  if (next && mount === "floor" && (next.option.form === "in-ground") !== (item.inFloor === true)) return null;
   if (mountAccepts(mount, item.normal)) return mount;
   // Older rooms can have a lamp on the ceiling. It still takes another finish.
   const now = versionOf(catalog, item.product);
@@ -428,6 +431,16 @@ function tiltAs(item: Fixture, product: ProductChoice, catalog: Catalog) {
   if (!next) return item.tilt;
   const washes = (version: typeof next | null) => version?.option.distribution === "wall-wash";
   return washes(next) && !washes(versionOf(catalog, item.product)) ? washTilt(next) : Math.min(item.tilt, tiltLimit(next).degrees);
+}
+
+/** How far a pendant hangs down as this product: its lower edge stays where it was. */
+function dropAs(document: StudioDocument, item: Fixture, product: ProductChoice, mount: FixtureMount, catalog: Catalog) {
+  const next = versionOf(catalog, product);
+  if (mount !== "pendant" || !next) return mount === item.mount ? item.drop : usualDrop(mount);
+  const now = item.mount === "pendant" ? versionOf(catalog, item.product) : null;
+  if (!now) return firstDrop(document, item.position, next, item.heading);
+  const [least, most] = dropRange(document, item.position, next, item.heading);
+  return Math.min(most, Math.max(least, item.drop + extentOf(now).below - extentOf(next).below));
 }
 
 /** Whether a light can become this product in the place where it is. */
@@ -453,7 +466,9 @@ export function replaceProduct(document: StudioDocument, ids: string[], product:
       const next = wanted.get(item.id);
       if (!next) return item;
       const mount = mountAs(item, next, catalog) ?? item.mount;
-      return { ...item, product: next, mount, drop: mount === item.mount ? item.drop : usualDrop(mount), tilt: tiltAs(item, next, catalog) };
+      // Another version of the same light hangs where it hung.
+      const drop = next.familyId === item.product.familyId && mount === item.mount ? item.drop : dropAs(document, item, next, mount, catalog);
+      return { ...item, product: next, mount, drop, tilt: tiltAs(item, next, catalog) };
     }),
     runs: document.runs.map((item) => {
       const next = wanted.get(item.id);

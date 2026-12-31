@@ -81,6 +81,9 @@ export function isCctRange(range: string) {
   return low < high;
 }
 
+/** "wide 10.21 x 6.45": the maker's word for a size, its width and its height. */
+const isShadeSize = (entry: string) => /^[a-z]+ \d+(\.\d+)? x \d+(\.\d+)?$/.test(entry);
+
 export type SpecDefinition =
   | { label: string; type: "number"; unit?: Unit }
   | { label: string; type: "number[]"; unit?: Unit }
@@ -207,6 +210,11 @@ export const SPEC_REGISTRY = {
   },
   "physical.widthIn": { label: "Visible width or trim diameter", type: "number", unit: "in" },
   "physical.heightIn": { label: "Fixture height", type: "number", unit: "in" },
+  "physical.housingWidthIn": { label: "Width of the housing above a shade", type: "number", unit: "in" },
+  "physical.diffuserWidthIn": { label: "Diffuser width", type: "number", unit: "in" },
+  // Which one a row is for stands in its label: "750 lm Flood (40°), wide shade".
+  "physical.shadeSizesIn": { label: "Shade sizes, width x height in inches", type: "string[]", accepts: isShadeSize },
+  "physical.suspensionLengthsIn": { label: "Cable and stem lengths", type: "number[]", unit: "in" },
   "physical.housingHeightIn": {
     label: "Height needed above the ceiling",
     type: "number",

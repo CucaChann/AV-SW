@@ -5,6 +5,7 @@
  * Coordinates are the app's own, which are also glTF's: metres, x to the east,
  * y up, z to the south.
  */
+import { barOf, globeOf } from "../catalog/bodies";
 import { openingOf, type FixtureForm } from "../catalog/types";
 import { cutawayFrom } from "../engine/cutaway";
 import { exposureFor } from "../engine/exposure";
@@ -58,6 +59,8 @@ export type FixtureEntry = LightState & {
   zone: string;
   /** Where light leaves the fixture. */
   position: Vec3;
+  /** Its lens, for a light that hangs as a long bar. It runs along `front`. */
+  strip?: { length: number; width: number };
   /** Aim. */
   axis: Vec3;
   /** Direction of the 0 degree plane: toward the wall for a wall washer. */
@@ -198,6 +201,10 @@ const ABOUT =
   "Colors are linear sRGB with luminance 1, so they never change the lumens.";
 
 const RAD = Math.PI / 180;
+const stripOf = ([a, b]: [Vec3, Vec3], area: number) => {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  return { length: number(length), width: number(area / length) };
+};
 const number = (value: number, digits = 4) => Number(value.toFixed(digits));
 const vector = (v: readonly number[]): Vec3 => [number(v[0], 5), number(v[1], 5), number(v[2], 5)];
 
@@ -225,6 +232,7 @@ export function buildLightsFile(input: LightsFileInput): LightsFile {
       form: product.option.form,
       zone: zones.get(fixture.zoneId) ?? "",
       position: vector(placed.position),
+      ...(placed.ends ? { strip: stripOf(placed.ends, visual.lensArea) } : {}),
       axis: vector(placed.axis),
       front: vector(placed.front),
       lumens: number(product.lumens, 2),
@@ -427,11 +435,20 @@ function lampRadius({ fixture, product }: PlacedFixture, room: Room) {
       return Math.abs(ceilingHeightAt(room, x, z) - y) < 0.03 ? Math.min(opening * 0.6, 0.008 + opening * 0.17) : 0.006;
     case "surface":
     case "track":
+    case "pendant-cylinder":
+    case "pendant-shade":
+    case "wall-cylinder":
+    case "wall-up-down":
       return Math.min(0.03, opening * 0.6);
     case "pendant-cone":
       return 0.03;
     case "pendant-globe":
-      return 0.1;
+    case "wall-globe":
+      return globeOf(product).radius * 0.87;
+    case "pendant-ring":
+      return 0.06;
+    case "pendant-bar":
+      return barOf(product).thick * 0.3;
     case "sconce":
       return 0.05;
     case "table-lamp":
@@ -439,7 +456,10 @@ function lampRadius({ fixture, product }: PlacedFixture, room: Room) {
       return 0.06;
     case "picture":
       return 0.01;
-    default:
+    case "step":
+    case "in-ground":
+    case "wall-panel":
+    case "linear":
       return 0.005;
   }
 }

@@ -4224,6 +4224,19 @@
           },
           "notes": "Also made 9 in high."
         },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            24,
+            48
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-cylinder-pendant-v112125",
+            "locator": "p. 2, Product Builder, Length row and footnote 1",
+            "excerpt": "2 24\" 4 48\" C Custom … Custom Length Cord/Stem must be specified on PO"
+          },
+          "notes": "Cord or stem. Other lengths have to be written on the order."
+        },
         "environment.ipRatings": {
           "value": ["IP65"],
           "source": {
@@ -4939,6 +4952,19 @@
             "excerpt": "4\" [102 mm] … 8\" [203 mm] … 12\" [305 mm]"
           },
           "notes": "Also made 4 and 12 in high."
+        },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            24,
+            48
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-pendant-v090226",
+            "locator": "p. 2, Product Builder, Length row and footnote 1",
+            "excerpt": "2 24\" 4 48\" C Custom … Custom Length Cord/Stem must be specified on PO"
+          },
+          "notes": "Cord or stem. Other lengths have to be written on the order."
         },
         "optics.maxTiltDeg": {
           "value": 45,
@@ -8316,6 +8342,27 @@
             "excerpt": "Total Length: 8.5\""
           }
         },
+        "physical.diffuserWidthIn": {
+          "value": 5.4,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-h-cylinder-pendant-v093025",
+            "locator": "p. 3, dimension drawing",
+            "excerpt": "5.4\""
+          }
+        },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            48
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-h-cylinder-pendant-v093025",
+            "locator": "p. 1, Cylinder, Mount",
+            "excerpt": "Pendant (48\" cord with 8\" partial stem)"
+          },
+          "notes": "A cord with an 8 in stem at its end."
+        },
         "finish.options": {
           "value": ["White"],
           "source": {
@@ -8638,6 +8685,20 @@
             "locator": "p. 1, Cylinder, Size",
             "excerpt": "Height: 8\""
           }
+        },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            24,
+            48,
+            96
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-c-cylinder-v061526",
+            "locator": "p. 2, Product Builder, Suspension",
+            "excerpt": "C8 Cord 8' (Field-cuttable) S2 Stem Mount, 2' S4 Stem Mount, 4'"
+          },
+          "notes": "The cord is 96 in and can be cut on site; the stems are 24 and 48 in."
         },
         "finish.options": {
           "value": ["White", "Black"],
@@ -8967,6 +9028,19 @@
             "excerpt": "Height: 6.5\", 9\""
           },
           "notes": "Also made 9 in high."
+        },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            24,
+            48
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 2, Product Builder",
+            "excerpt": "C2S 24\" Cord (Pendant) C4S 48\" Cord (Pendant) CCS Custom Cord (Pendant)"
+          },
+          "notes": "Cord or stem. Other lengths have to be written on the order."
         },
         "environment.ratings": {
           "value": ["wet"],
@@ -10354,6 +10428,40 @@
           },
           "notes": "The cylinder; also made 9 in high. The shades are 7.64 (narrow), 4.34 (medium) and 6.45 in (wide) high."
         },
+        "physical.housingWidthIn": {
+          "value": 3.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 1, Cylinder Size",
+            "excerpt": "Diameter: 3.5\""
+          }
+        },
+        "physical.shadeSizesIn": {
+          "value": [
+            "narrow 5.06 x 7.64",
+            "medium 7.76 x 4.34",
+            "wide 10.21 x 6.45"
+          ],
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 3, Additional, Shade Dimensions",
+            "excerpt": "Diameter: Narrow 5.06\", Medium 7.76\", Wide 10.21\" Height: Narrow 7.64\", Medium 4.34\", Wide 6.45\""
+          }
+        },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            24,
+            48
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 2, Product Builder, Length row",
+            "excerpt": "LENGTH 2 24\" 4 48\" C Custom"
+          },
+          "notes": "Cord or stem. Other lengths have to be written on the order."
+        },
         "finish.options": {
           "value": ["White", "Black"],
           "source": {
@@ -10573,6 +10681,40 @@
             "excerpt": "Height: 4\", 8\", 12\""
           },
           "notes": "The cylinder; also made 4 in high (up to 1500 lm) and 12 in high (up to 3000 lm). The shades are 9.36 (narrow), 5.34 (medium) and 7.94 in (wide) high."
+        },
+        "physical.housingWidthIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 1, Cylinder Size",
+            "excerpt": "Diameter: 4\""
+          }
+        },
+        "physical.shadeSizesIn": {
+          "value": [
+            "narrow 6.14 x 9.36",
+            "medium 9.53 x 5.34",
+            "wide 12.51 x 7.94"
+          ],
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 3, Additional, Shade Dimensions",
+            "excerpt": "Diameter: Narrow 6.14\", Medium 9.53\", Wide 12.51\" Height: Narrow 9.36\", Medium 5.34\", Wide 7.94\""
+          }
+        },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            24,
+            48
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 2, Product Builder, Length row",
+            "excerpt": "LENGTH 2 24\" 4 48\" C Custom"
+          },
+          "notes": "Cord or stem. Other lengths have to be written on the order."
         },
         "finish.options": {
           "value": ["White", "Black"],

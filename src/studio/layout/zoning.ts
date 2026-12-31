@@ -1,5 +1,5 @@
 /** Which dimmer a new light goes on. */
-import { chosenFamily } from "../catalog/resolve";
+import { chosenVersion } from "../catalog/resolve";
 import { commonControl } from "../catalog/roles";
 import type { Catalog, LightFamily, LightOption } from "../catalog/types";
 import { addZone, updateZone } from "../model/operations";
@@ -17,9 +17,18 @@ const FORM_ZONE: Record<LightOption["form"], string> = {
   track: "Track",
   "pendant-cone": "Pendants",
   "pendant-globe": "Pendants",
+  "pendant-cylinder": "Pendants",
+  "pendant-shade": "Pendants",
+  "pendant-ring": "Pendants",
+  "pendant-bar": "Pendants",
   sconce: "Sconces",
+  "wall-cylinder": "Wall lights",
+  "wall-up-down": "Wall lights",
+  "wall-globe": "Wall lights",
+  "wall-panel": "Wall lights",
   picture: "Picture lights",
   step: "Step lights",
+  "in-ground": "In-ground lights",
   "table-lamp": "Lamps",
   "floor-lamp": "Lamps",
   linear: "Linear",
@@ -41,8 +50,7 @@ export function zoneForNew(
 ): { document: StudioDocument; zoneId: string } {
   const home = (place && roomOf(document.room, place).id) || undefined;
   const inRoom = document.zones.filter(({ roomId }) => roomId === home);
-  const family = chosenFamily(catalog, product);
-  const option = family?.options.find((item) => item.id === product.optionId) ?? family?.options[0];
+  const { family, option } = chosenVersion(catalog, product) ?? {};
   const name = slot ? SLOT_LAYER[slot.kind].layer : option ? FORM_ZONE[option.form] : "Lights";
   const named = inRoom.filter((zone) => zone.name === name || zone.name.startsWith(`${name} `));
   const fit = named.find((zone) => works(family, zone));

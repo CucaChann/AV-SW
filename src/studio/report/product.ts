@@ -1,5 +1,6 @@
 /** One product choice in the words and numbers that go on paper. */
 import type { Library } from "../../library/schema";
+import { holderName, holderOf, withArticle } from "../catalog/lamps";
 import { loadedIes, type ResolvedProduct } from "../catalog/resolve";
 import type { Catalog, Citation, CitedText, LightFamily, LightOption } from "../catalog/types";
 import type { LoadedIes, ProductChoice } from "../model/types";
@@ -63,6 +64,8 @@ export type ProductFacts = {
   cct: string;
   cri: number | null;
   finish: string;
+  /** What a lamp goes into, which is still to be chosen: "table lamp". null for everything but lamps. */
+  holder: string | null;
   /** Name of the loaded IES file; empty without one. */
   iesFile: string;
   /** An IES file was chosen, but it is gone or damaged. */
@@ -160,7 +163,11 @@ export function productFacts(input: {
     rated?.citation,
   ];
 
+  const around = holderOf(catalog, { family, option }, choice);
+  const holder = around && holderName(around.id);
+
   const notes: string[] = [];
+  if (holder) notes.push(`For ${withArticle(holder)} that isn't chosen yet`);
   if (missing) notes.push(`Saved as "${choice.familyId}", which this version's catalog doesn't have`);
   if (optionMissing) notes.push(`The chosen option isn't in the catalog any more; ${option.label} is used instead`);
   notes.push(...warnings.map(({ text }) => text));
@@ -174,7 +181,7 @@ export function productFacts(input: {
   }
 
   return {
-    key: JSON.stringify([choice.familyId, choice.optionId, cct, choice.finish.trim(), choice.iesId ?? "", typed ?? null]),
+    key: JSON.stringify([choice.familyId, choice.optionId, cct, choice.finish.trim(), choice.iesId ?? "", typed ?? null, ...(holder ? [holder] : [])]),
     family,
     option,
     missing,
@@ -188,6 +195,7 @@ export function productFacts(input: {
     cct,
     cri: option.cri ?? null,
     finish: choice.finish.trim(),
+    holder,
     iesFile: file ? files.find((item) => item.id === choice.iesId)?.name ?? "" : "",
     iesUnreadable: Boolean(choice.iesId) && file === null,
     numbersFrom,

@@ -6346,6 +6346,23 @@
             "excerpt": "6\" … 153 mm"
           }
         },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            12,
+            24,
+            36,
+            48,
+            60,
+            72
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-en-cylinder-sheet",
+            "locator": "PDF p.2 Pendant Stems, note 1",
+            "excerpt": "PENDANT STEMS … 12 12\" … 24 24\" … 36 36\" … 48 48\" … 60 60\" … 72 72\""
+          },
+          "notes": "Stems, ordered separately."
+        },
         "environment.ratings": {
           "value": ["damp"],
           "source": {
@@ -6853,6 +6870,23 @@
             "excerpt": "8.3\" … 211 mm"
           }
         },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            12,
+            24,
+            36,
+            48,
+            60,
+            72
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-en-cylinder-sheet",
+            "locator": "PDF p.14 Pendant Stems, note 1",
+            "excerpt": "PENDANT STEMS … 12 12\" … 24 24\" … 36 36\" … 48 48\" … 60 60\" … 72 72\""
+          },
+          "notes": "Stems, ordered separately."
+        },
         "environment.ratings": {
           "value": ["damp"],
           "source": {
@@ -6995,6 +7029,21 @@
             "excerpt": "6 6.1\""
           },
           "notes": "Large size: 18 in"
+        },
+        "physical.suspensionLengthsIn": {
+          "value": [
+            12,
+            24,
+            36,
+            48
+          ],
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-exo-pendant-sheet",
+            "locator": "p.1 Ordering Information",
+            "excerpt": "12 12\" 24 24\" 36 36\" 48 48\" … Must specify stem length at time of ordering."
+          },
+          "notes": "Stems."
         },
         "finish.options": {
           "value": ["Matte black", "Matte white"],

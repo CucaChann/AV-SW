@@ -14,6 +14,8 @@ type GenericInput = Pick<LightFamily, "id" | "name" | "description" | "group"> &
     form: FixtureForm;
     distribution: LightOption["distribution"];
     beamDeg?: number;
+    bothWays?: boolean;
+    square?: boolean;
     lumens?: number;
     watts?: number;
     lumensPerFt?: number;
@@ -21,7 +23,7 @@ type GenericInput = Pick<LightFamily, "id" | "name" | "description" | "group"> &
   };
 
 function generic(input: GenericInput): LightFamily {
-  const { form, distribution, beamDeg, lumens, watts, lumensPerFt, wattsPerFt, ...family } = input;
+  const { form, distribution, beamDeg, bothWays, square, lumens, watts, lumensPerFt, wattsPerFt, ...family } = input;
   return {
     brand: "Generic",
     manufacturer: "Generic",
@@ -31,7 +33,7 @@ function generic(input: GenericInput): LightFamily {
     finishes: ["White", "Black", "Bronze", "Brass"],
     review: "generic",
     ...family,
-    options: [{ id: "generic", label: "Your numbers", distribution, form, beamDeg, lumens, watts, lumensPerFt, wattsPerFt }],
+    options: [{ id: "generic", label: "Your numbers", distribution, form, beamDeg, ...(bothWays ? { bothWays, square } : {}), lumens, watts, lumensPerFt, wattsPerFt }],
   };
 }
 
@@ -153,6 +155,55 @@ export const GENERIC_FAMILIES: LightFamily[] = [
     watts: 6,
   }),
   generic({
+    id: "generic-wall-cylinder",
+    name: "Wall cylinder",
+    description: "Cylinder on a small bracket that shines down along the wall.",
+    group: "Wall and step",
+    form: "wall-cylinder",
+    distribution: "spot",
+    beamDeg: 40,
+    lumens: 600,
+    watts: 8,
+    aperture: 0.05,
+    size: { width: 0.075, height: 0.18 },
+  }),
+  generic({
+    id: "generic-wall-up-down",
+    name: "Wall light, up and down",
+    description: "Small box that sends one beam up the wall and one down.",
+    group: "Wall and step",
+    form: "wall-up-down",
+    distribution: "spot",
+    beamDeg: 36,
+    bothWays: true,
+    square: true,
+    lumens: 700,
+    watts: 10,
+    size: { width: 0.1, height: 0.12 },
+  }),
+  generic({
+    id: "generic-wall-globe",
+    name: "Wall light, glass globe",
+    description: "Opal glass globe in front of a round plate.",
+    group: "Wall and step",
+    form: "wall-globe",
+    distribution: "omni",
+    lumens: 500,
+    watts: 6,
+    size: { width: 0.15 },
+  }),
+  generic({
+    id: "generic-wall-panel",
+    name: "Wall light, opal glass",
+    description: "Slim frame with a glowing glass, for a mirror or a corridor.",
+    group: "Wall and step",
+    form: "wall-panel",
+    distribution: "spot",
+    lumens: 500,
+    watts: 7,
+    size: { width: 0.15, height: 0.3 },
+  }),
+  generic({
     id: "generic-picture",
     name: "Picture light",
     description: "Slim light mounted above a frame.",
@@ -164,10 +215,36 @@ export const GENERIC_FAMILIES: LightFamily[] = [
     watts: 5,
   }),
   generic({
+    id: "generic-in-ground",
+    name: "In-ground uplight",
+    description: "Set flush in the floor, shining up a wall, a column or drapery.",
+    group: "In-ground",
+    form: "in-ground",
+    distribution: "spot",
+    beamDeg: 30,
+    lumens: 400,
+    watts: 6,
+    size: { width: 0.1 },
+    finishes: ["Stainless steel", "Black", "Bronze"],
+  }),
+  generic({
+    id: "generic-pendant-cylinder",
+    name: "Pendant, cylinder",
+    description: "Slim cylinder on a cable that puts a clean pool of light on an island or table.",
+    group: "Pendants",
+    form: "pendant-cylinder",
+    distribution: "spot",
+    beamDeg: 40,
+    lumens: 600,
+    watts: 8,
+    aperture: 0.045,
+    size: { width: 0.07, height: 0.24 },
+  }),
+  generic({
     id: "generic-pendant-cone",
     name: "Pendant, cone",
     description: "Metal shade that throws light down onto an island or table.",
-    group: "Decorative",
+    group: "Pendants",
     form: "pendant-cone",
     distribution: "spot",
     beamDeg: 95,
@@ -178,11 +255,35 @@ export const GENERIC_FAMILIES: LightFamily[] = [
     id: "generic-pendant-globe",
     name: "Pendant, glass globe",
     description: "Opal glass globe that glows in every direction.",
-    group: "Decorative",
+    group: "Pendants",
     form: "pendant-globe",
     distribution: "omni",
     lumens: 700,
     watts: 9,
+  }),
+  generic({
+    id: "generic-pendant-ring",
+    name: "Pendant, ring",
+    description: "Thin ring on three cables that glows up and down, over a dining table or in a stair.",
+    group: "Pendants",
+    form: "pendant-ring",
+    distribution: "spot",
+    bothWays: true,
+    lumens: 3000,
+    watts: 40,
+    size: { width: 0.9, height: 0.05 },
+  }),
+  generic({
+    id: "generic-pendant-bar",
+    name: "Pendant, linear",
+    description: "Slim bar that hangs level on two cables, over an island or a long table.",
+    group: "Pendants",
+    form: "pendant-bar",
+    distribution: "spot",
+    beamDeg: 90,
+    lumens: 2400,
+    watts: 30,
+    size: { width: 1.2, height: 0.03 },
   }),
   generic({
     id: "generic-table-lamp",

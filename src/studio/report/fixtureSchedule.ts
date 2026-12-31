@@ -3,6 +3,7 @@ import type { Catalog, Citation } from "../catalog/types";
 import type { ControlType, StudioDocument } from "../model/types";
 import type { SceneGeometry } from "../scene/types";
 import { groupBy, lightList, oneLine, sortTags, typeMark, unique, zoneLabel } from "./format";
+import { mountingText } from "./heights";
 import { controlNotes, reportInput, type FixtureFacts, type ReportInput, type ReportOptions } from "./input";
 import type { NumbersFrom, OrderingFacts } from "./product";
 
@@ -18,6 +19,8 @@ export type FixtureScheduleRow = {
   cct: string;
   cri: number | null;
   finish: string;
+  /** Where it sits, and how high: "In the wall, middle 12" above the floor". */
+  mounting: string;
   /** Delivered lumens each; null when nobody printed them. */
   lumens: number | null;
   watts: number | null;
@@ -49,14 +52,17 @@ export type FixtureSchedule = {
   totalWatts: number;
 };
 
-/** Notes typed on fixtures of one type; each says which fixtures it is for unless it is for all of them. */
-function typedNotes(group: FixtureFacts[]) {
-  const written = group.map(({ fixture }) => ({ tag: fixture.tag, text: oneLine(fixture.notes) }));
+/** What can be said of each fixture of one type; each text says which fixtures it is for unless it is for all of them. */
+function saidOf(group: FixtureFacts[], textOf: (facts: FixtureFacts) => string) {
+  const said = group.map((facts) => ({ tag: facts.fixture.tag, text: textOf(facts) }));
   return groupBy(
-    written.filter(({ text }) => text !== ""),
+    said.filter(({ text }) => text !== ""),
     ({ text }) => text,
   ).map((same) => (same.length === group.length ? same[0].text : `${lightList(same.map(({ tag }) => tag))}: ${same[0].text}`));
 }
+
+/** Notes typed on fixtures. */
+const typedNotes = (group: FixtureFacts[]) => saidOf(group, ({ fixture }) => oneLine(fixture.notes));
 
 /** Every control type needs its own driver, so it gets its own row. A placeholder isn't ordered; its row is split once the real product is picked. */
 const rowKey = ({ product, zone }: FixtureFacts) => JSON.stringify([product.key, product.placeholder ? null : zone?.control ?? ""]);
@@ -75,6 +81,7 @@ export function scheduleFixtures(input: ReportInput): FixtureSchedule {
       cct: product.cct,
       cri: product.cri,
       finish: product.finish,
+      mounting: saidOf(group, (facts) => mountingText(facts, input.document.room, input.document.view.units)).join("; "),
       lumens: product.lumens,
       watts: product.watts,
       quantity: group.length,

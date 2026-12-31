@@ -316,6 +316,19 @@ function placeholderFindings(lights: LightFacts[]): Finding[] {
   );
 }
 
+/** Lamps are ordered by themselves; the lights they go into are easily forgotten. */
+const holderFindings = (lights: LightFacts[]): Finding[] =>
+  each(
+    lights.filter(({ product }) => product.holder !== null),
+    ({ product }) => product.holder,
+    ({ product }, names) => ({
+      topic: "holder",
+      severity: "info",
+      title: "Only the lamp is chosen",
+      detail: `${names}: the schedule lists ${productName(product)}. The ${product.holder} around it still has to be picked.`,
+    }),
+  );
+
 export function findChecks(input: ReportInput, plan: DriverPlan = planDrivers(input)): Finding[] {
   const lights = allLights(input);
   const fixtures = lights.filter((light): light is FixtureLight => light.kind === "fixture");
@@ -339,6 +352,7 @@ export function findChecks(input: ReportInput, plan: DriverPlan = planDrivers(in
       }),
     ),
     ...placeholderFindings(lights),
+    ...holderFindings(lights),
   ];
   return findings.sort((a, b) => RANK[a.severity] - RANK[b.severity]);
 }

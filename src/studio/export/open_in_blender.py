@@ -586,8 +586,8 @@ def add_run_light(collection, entry, files, parent):
     return lamp
 
 
-# These sit in the ceiling or wall, so nothing is lost when they cast no shadow.
-BUILT_IN = {"downlight", "adjustable", "wall-washer", "step"}
+# These sit in the ceiling, a wall or the floor, so nothing is lost when they cast no shadow.
+BUILT_IN = {"downlight", "adjustable", "wall-washer", "step", "in-ground"}
 
 # Blender keeps 64 lists of what may block a light. One is for all other lights
 # and one for the ceiling openings. A light past that limit would be stuck
@@ -688,7 +688,13 @@ def add_lights(scene, data, files, objects, collections):
         meshes = [ob for ob in own if ob.type == "MESH"]
         if not entry["lumens"] > 0:
             continue
-        lamp = (add_run_light if is_run else add_fixture_light)(collection, entry, files, parent)
+        strip = entry.get("strip")
+        if strip:
+            # A long bar on cables shines like a strip.
+            as_run = dict(entry, litLength=strip["length"], lensWidth=strip["width"], diffuse=False)
+            lamp = add_run_light(collection, as_run, files, parent)
+        else:
+            lamp = (add_run_light if is_run else add_fixture_light)(collection, entry, files, parent)
         lamps.append((lamp, "step" if is_run else entry["form"], meshes))
         if is_run:
             glow = {

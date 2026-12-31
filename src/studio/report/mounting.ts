@@ -2,7 +2,9 @@
  * Lights that aren't on the surface they are meant to be on. Moving walls or
  * changing the ceiling can leave them behind, and a saved file can hold anything.
  */
+import { dropOf } from "../light/assemble";
 import { dot } from "../light/lights";
+import { dropRange } from "../model/placement";
 import type { Room, Vec3 } from "../model/types";
 import { formatLength } from "../model/units";
 import { depthInside } from "../plan/geometry";
@@ -12,7 +14,9 @@ import { theSurface } from "../scene/surfaceNames";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import { findingFor, lightNames, them, type Finding, type LightFacts } from "./findings";
 import { groupBy } from "./format";
+import { hangingLength, lowerEdge } from "./heights";
 import type { FixtureFacts, ReportInput } from "./input";
+import { productName } from "./product";
 
 /** Metres a light may sit off its surface before it is worth mentioning. */
 const SLACK = 0.02;
@@ -163,7 +167,8 @@ export function mountingFindings(input: ReportInput, lights: LightFacts[]): Find
     );
   }
 
-  const sunken = input.fixtures.filter(({ fixture }) => fixture.mount === "pendant" && fixture.position[1] - fixture.drop < -SLACK).map(asLight);
+  const hanging = input.fixtures.filter(({ fixture }) => fixture.mount === "pendant");
+  const sunken = hanging.filter((facts) => lowerEdge(facts) < -SLACK).map(asLight);
   if (sunken.length > 0) {
     findings.push(
       findingFor(sunken, {
@@ -171,6 +176,37 @@ export function mountingFindings(input: ReportInput, lights: LightFacts[]): Find
         severity: "problem",
         title: "Pendant hangs into the floor",
         detail: `${lightNames(sunken)}: the drop is longer than the ceiling is high. Shorten it.`,
+      }),
+    );
+  }
+
+  const inFurniture = hanging
+    .filter((facts) => lowerEdge(facts) >= -SLACK && dropOf(facts.fixture, facts.product) > dropRange(input.document, facts.fixture.position, facts.product, facts.fixture.heading)[1] + 0.05)
+    .map(asLight);
+  if (inFurniture.length > 0) {
+    findings.push(
+      findingFor(inFurniture, {
+        topic: "drop",
+        severity: "check",
+        title: "Pendant hangs into furniture",
+        detail: `${lightNames(inFurniture)}: lower than the top of what is below. Hang ${them(inFurniture)} higher.`,
+      }),
+    );
+  }
+
+  const tooLow = hanging.filter((facts) => hangingLength(facts) > (facts.product.family.longestDrop?.length ?? Infinity) + SLACK / 10);
+  for (const group of groupBy(tooLow, ({ product: { family } }) => family.id)) {
+    const [{ product }] = group;
+    const longest = product.family.longestDrop!;
+    const members = group.map(asLight);
+    findings.push(
+      findingFor(members, {
+        topic: "cable",
+        severity: "check",
+        title: "Hangs lower than the maker's longest cable",
+        detail: `${lightNames(members)}: ${productName(product)} is listed with up to ${formatLength(longest.length, input.document.view.units)} of ${product.option.hangsOn ?? "cable"}. Hang ${them(members)} higher, or ask for a longer one.`,
+        citations: [longest.citation],
+        unverified: product.unverified,
       }),
     );
   }

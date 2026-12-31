@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { extentOf } from "../catalog/bodies";
 import { createCatalog, type LightFamily } from "../catalog/types";
 import { addElement, addIes, addRun } from "../model/operations";
 import { updateRoom } from "../model/roomChange";
@@ -378,6 +379,31 @@ describe("checks on aim and position", () => {
     room.fixture(zone, spot, 0, 0, { mount: "pendant", drop: 2.5 });
     room.fixture(zone, spot, 1, 0, { mount: "pendant", drop: 2.9 });
     expect(brief(find(room.document))).toEqual([["problem", "D2: the drop is longer than the ceiling is high. Shorten it."]]);
+  });
+
+  it("finds pendants that hang into what is below them", () => {
+    const { room, zone } = spots();
+    room.document = addElement(room.document, element({ kind: "island", name: "Island", wall: null, elevation: 0, params: { width: 2.4, depth: 1, styled: 0 } })).document;
+    room.fixture(zone, spot, 0, 0, { mount: "pendant", drop: 1.9 });
+    room.fixture(zone, spot, 0.5, 0, { mount: "pendant", drop: 1 });
+    room.fixture(zone, spot, 3, 0, { mount: "pendant", drop: 1.9 });
+    expect(brief(titled(room.document, "Pendant hangs into furniture"))).toEqual([["check", "D1: lower than the top of what is below. Hang it higher."]]);
+  });
+
+  it("compares the cable of a pendant with the longest one its maker lists", () => {
+    const citation = { title: "Test sheet", url: "https://example.com/sheet.pdf", locator: "p.3" };
+    const [option] = TEST_SPOT.options;
+    const pendant: LightFamily = { ...TEST_SPOT, id: "test-pendant", name: "Test pendant", longestDrop: { length: inches(24), text: "Up to 24 in", citation }, options: [{ ...option, form: "pendant-cylinder", hangsOn: "stem" }] };
+    const own = createCatalog([...catalog.families, pendant]);
+    const { room, zone } = spots();
+    const product = { familyId: pendant.id, optionId: option.id, cctK: 3000, finish: "White" };
+    const body = extentOf({ family: pendant, option: pendant.options[0] }).above;
+    room.fixture(zone, product, 0, 0, { mount: "pendant", drop: inches(24) + body });
+    room.fixture(zone, product, 1, 0, { mount: "pendant", drop: inches(30) + body });
+    const [finding, ...rest] = titled(room.document, "Hangs lower than the maker's longest cable", own);
+    expect(rest).toEqual([]);
+    expect(finding).toMatchObject({ severity: "check", tags: ["D2"], citations: [citation] });
+    expect(finding.detail).toBe("D2: Test brand Test pendant is listed with up to 2'-0\" of stem. Hang it higher, or ask for a longer one.");
   });
 
   it("finds fixtures on the same spot", () => {

@@ -119,6 +119,25 @@ export function smoothed(points: Profile, steps = 4): Profile {
   return line;
 }
 
+/** Radius of the cords that lamps have, metres. */
+export const CORD = 0.0027;
+
+/** A cord hangs straight, but not like a ruler: it remembers the box it came in. */
+export function cordShape(from: number, to: number, seed: string) {
+  let turnOf = 0;
+  for (const letter of seed) turnOf = (turnOf * 31 + letter.charCodeAt(0)) % 628;
+  const around = turnOf / 100;
+  const long = to - from;
+  const points = Math.max(6, Math.min(26, Math.round(long / 0.045)));
+  const sway = Math.min(0.0034, long * 0.006);
+  const path = Array.from({ length: points + 1 }, (_, i): Vec3 => {
+    const t = i / points;
+    const off = sway * Math.sin(t * Math.PI) * (0.7 + 0.6 * Math.sin(t * 9 + around));
+    return [Math.cos(around) * off, from + long * t, Math.sin(around) * off];
+  });
+  return geometryOf(new MeshBuilder().tube(path, CORD, { segments: 10 }));
+}
+
 /** Enough corners for a round edge to look round from half a metre. */
 export const roundness = (radius: number) => Math.round(Math.min(40, 26 + radius * 280) / 4) * 4;
 

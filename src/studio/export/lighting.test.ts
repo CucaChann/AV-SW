@@ -27,6 +27,13 @@ describe("lighting for other programs", () => {
     disposeVisual(visual.group);
   });
 
+  it("sends half of an up-and-down light's lumens through each of its lenses", () => {
+    const [placed] = kitInput(withFixture(bareRoom(), "generic-wall-up-down", { lumens: 700 }, { mount: "wall", position: [0, 1.6, -2], normal: [0, 0, 1] })).plan.fixtures;
+    const visual = buildFixture(placed);
+    expect(lensLuminance(placed, visual) * Math.PI * visual.lensArea).toBeCloseTo(350, 6);
+    disposeVisual(visual.group);
+  });
+
   it("gives a shade only the light that leaves sideways", () => {
     const [lamp] = kitInput(withFixture(bareRoom(), "generic-table-lamp", {}, { mount: "floor", position: [0, 0.6, 0], normal: [0, 1, 0] })).plan.fixtures;
     const { table, lumens } = lamp.product;

@@ -1,16 +1,22 @@
 /** What the pointer does in the 3D view: select, move, aim, place and measure. */
+import { extentOf } from "../catalog/bodies";
+import { FORMS } from "../catalog/forms";
 import { openingOf, tiltLimit, type Catalog } from "../catalog/types";
 import { resolveProduct } from "../catalog/resolve";
 import { zoneForNew } from "../layout/zoning";
-import { aimAt, aimedAt } from "../light/aiming";
+import { aimedAt, aimFixture } from "../light/aiming";
+import { dropOf, openingFaces } from "../light/assemble";
+import { normalize } from "../light/lights";
 import { addElement, addFixtures, addRun, moveElement, newId, updateFixture, updateRun } from "../model/operations";
 import {
   CHANNEL_LIFT,
   dragElement,
   dragFixture,
   dragOnCeiling,
+  dropRange,
   elementSize,
   holdPiece,
+  movedTo,
   nudgeElement,
   nudgeFixture,
   placeFixtureAt,
@@ -20,6 +26,7 @@ import {
   toGrid,
   wallDistances,
   type Guide,
+  type Look,
   type Move,
   type Ray,
 } from "../model/placement";
@@ -29,8 +36,8 @@ import type { Element, Fixture, LinearRun, ProductChoice, Selection, Vec3, WallI
 import { formatIlluminance, formatLength } from "../model/units";
 import { getElementDefinition } from "../scene/elements";
 import type { ElementSize } from "../scene/elements/builder";
-import { ceilingHeightAt, elementFrame, nearestWall, roomTop, wallFrame } from "../scene/frames";
-import { isIn, shellOf } from "../scene/shell";
+import { ceilingHeightAt, elementFrame, headingToVector, nearestWall, roomTop, wallFrame } from "../scene/frames";
+import { isIn, shellOf, spaceAt } from "../scene/shell";
 import type { LightSlot } from "../scene/types";
 import type { OverlayItem } from "./overlay";
 import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
@@ -51,10 +58,12 @@ const QUIET = "#ffffff";
 const AIM = "#7fd3ff";
 /** Movement in pixels before a press counts as a drag. */
 const DRAG_START = 5;
+/** From the lower edge of a pendant to the handle that sets its height, metres. */
+const HANDLE_BELOW = 0.12;
 
 type Press = { id: number; x: number; y: number; moved: boolean; touch: boolean };
 type Drag =
-  | { kind: "fixture"; fixture: Fixture; plane: Vec3; normal: Vec3; grab: Vec3 }
+  | { kind: "fixture"; fixture: Fixture; look: Look; plane: Vec3; normal: Vec3; grab: Vec3 }
   | { kind: "element"; element: Element; load: Load; plane: Vec3; normal: Vec3; grab: Vec3; size: ElementSize }
   | { kind: "run"; run: LinearRun; grab: Vec3; normal: Vec3 }
   /** `load` is what turns along with the selected piece. */
@@ -256,7 +265,7 @@ export class StudioTools {
     const placed = this.engine.plan?.fixtures.find((item) => item.fixture.id === light.id);
     if (!placed) return null;
     const grab = planeHit(this.engine.ray(x, y), placed.position, placed.fixture.normal);
-    return grab ? { kind: "fixture", fixture: placed.fixture, plane: placed.position, normal: placed.fixture.normal, grab } : null;
+    return grab ? { kind: "fixture", fixture: placed.fixture, look: placed.product, plane: placed.position, normal: placed.fixture.normal, grab } : null;
   }
 
   private sizeOf(element: Element) {
@@ -333,7 +342,7 @@ export class StudioTools {
         if (!point) return;
         const { position } = drag.fixture;
         const moved: Vec3 = [position[0] + point[0] - drag.grab[0], position[1] + point[1] - drag.grab[1], position[2] + point[2] - drag.grab[2]];
-        const { patch, guides } = dragFixture(store.document, drag.fixture, moved);
+        const { patch, guides } = dragFixture(store.document, drag.fixture, moved, drag.look);
         this.guides = guides;
         store.change((doc) => updateFixture(doc, drag.fixture.id, patch), { key: `move/${drag.fixture.id}` });
         return;
@@ -369,10 +378,23 @@ export class StudioTools {
       const placed = this.engine.plan?.fixtures.find((item) => item.fixture.id === selection.id);
       const hit = this.engine.pick(x, y);
       if (!placed || !hit) return;
-      const { tilt, heading } = aimAt(placed.position, placed.fixture.normal, hit.point);
+      const { tilt, heading } = aimFixture(placed, hit.point);
       const limit = tiltLimit(placed.product).degrees;
       const tidy = Math.round(heading) % 360;
       this.store.change((doc) => updateFixture(doc, selection.id, { tilt: Math.round(Math.min(limit, tilt)), heading: tidy }), { key: `aim/${selection.id}` });
+      return;
+    }
+    if (handle === "height" && selection.kind === "fixture") {
+      const placed = this.engine.plan?.fixtures.find((item) => item.fixture.id === selection.id);
+      const { position, target } = this.engine.rig.pose();
+      // Up and down in the upright plane that faces the viewer.
+      const point = placed && planeHit(ray, placed.position, normalize([position[0] - target[0], 0, position[2] - target[2]]));
+      if (!point) return;
+      const { fixture, product } = placed;
+      const [least, most] = dropRange(document, fixture.position, product, fixture.heading);
+      const edge = toGrid(point[1] + HANDLE_BELOW);
+      const drop = Math.min(most, Math.max(least, fixture.position[1] - edge - extentOf(product).below));
+      this.store.change((doc) => updateFixture(doc, selection.id, { drop }), { key: `height/${selection.id}` });
       return;
     }
     if (handle === "turn" && selection.kind === "element" && load) {
@@ -502,14 +524,20 @@ export class StudioTools {
   private fixtureAt(product: ProductChoice, x: number, y: number) {
     const { document } = this.store;
     const resolved = resolveProduct(this.catalog(), product, document.ies);
-    const { form } = resolved.option;
     const place = (hit: { point: Vec3; normal: Vec3 }) => placeFixtureAt(document, resolved.family, resolved.option, product, hit);
     const hit = this.engine.pick(x, y);
     const direct = hit ? place(hit) : null;
     if (direct) return direct;
-    const lamp = form === "sconce" || form === "picture" || form === "step" || form === "table-lamp" || form === "floor-lamp";
-    const point = lamp ? null : this.ceilingFromOutside(x, y);
+    const { mount } = FORMS[resolved.option.form];
+    // People point at the table that a pendant is for.
+    const over = mount === "pendant" && hit && hit.normal[1] > 0.7 ? this.ceilingOver(hit.point) : null;
+    const point = over ?? (mount === "ceiling" || mount === "pendant" ? this.ceilingFromOutside(x, y) : null);
     return point && place({ point, normal: [0, -1, 0] });
+  }
+
+  private ceilingOver([x, , z]: Vec3): Vec3 | null {
+    const { room } = this.store.document;
+    return spaceAt(room, x, z) && [x, ceilingHeightAt(room, x, z), z];
   }
 
   /** From above, or with the ceiling out of sight, what goes on the ceiling goes straight up from the pointer. */
@@ -691,6 +719,21 @@ export class StudioTools {
         const resolved = resolveProduct(this.catalog(), tool.product, document.ies);
         const radius = Math.max(0.04, openingOf(resolved) / 2 + 0.02);
         this.preview.push({ kind: "ring", center: placed.position, normal: placed.normal, radius, color: ACCENT, width: 3 });
+        if (placed.drop) {
+          // Where it will hang, and how high that is.
+          const [px, py, pz] = placed.position;
+          const edge = py - placed.drop - extentOf(resolved).below;
+          const low: Vec3 = [px, edge, pz];
+          this.preview.push({ kind: "line", points: [placed.position, low], color: ACCENT, width: 2 });
+          const { radius: half } = extentOf(resolved);
+          const [ux, , uz] = headingToVector(placed.heading ?? 0);
+          this.preview.push(
+            FORMS[resolved.option.form].turns
+              ? { kind: "line", points: [-half, half].map((by): Vec3 => [px + ux * by, edge, pz + uz * by]), color: ACCENT, width: 4 }
+              : { kind: "ring", center: low, normal: placed.normal, radius: half, color: ACCENT, width: 3 },
+          );
+          this.preview.push({ kind: "label", id: "height", position: low, text: `${formatLength(edge, document.view.units)} up`, tone: "accent" });
+        }
         this.preview.push(...placed.guides.map((points) => ({ kind: "line" as const, points, color: AIM, width: 1.5, dashed: true })));
         if (placed.normal[1] < -0.7) this.preview.push(...this.dimensions(placed.position));
       }
@@ -808,8 +851,11 @@ export class StudioTools {
     const placed = engine.plan?.fixtures.find((entry) => entry.fixture.id === item.id);
     if (!placed) return [];
     const { fixture, product, position, axis } = placed;
-    const radius = Math.max(0.045, openingOf(product) / 2 + 0.025);
-    const items: OverlayItem[] = [{ kind: "ring", center: position, normal: fixture.normal, radius, color, width: selected ? 3 : 2 }];
+    const hangs = fixture.mount === "pendant";
+    const radius = hangs ? extentOf(product).radius + 0.02 : Math.max(0.045, openingOf(product) / 2 + 0.025);
+    const items: OverlayItem[] = placed.ends
+      ? [{ kind: "line", points: placed.ends, color, width: selected ? 5 : 3 }]
+      : [{ kind: "ring", center: position, normal: openingFaces(placed), radius, color, width: selected ? 3 : 2 }];
     if (!selected) return items;
     const reach = this.beamReach(position, axis);
     if (product.beamDeg !== null) items.push({ kind: "beam", apex: position, axis, angle: product.beamDeg, length: reach, color });
@@ -817,6 +863,10 @@ export class StudioTools {
       const target = position.map((value, i) => value + axis[i] * reach) as Vec3;
       items.push({ kind: "line", points: [position, target], color: AIM, width: 1.5, dashed: true });
       items.push({ kind: "handle", id: "aim", position: target, label: "Aim", tone: "aim" });
+    }
+    if (hangs && this.tool.kind === "select" && engine.rig.mode !== "plan") {
+      const edge = fixture.position[1] - dropOf(fixture, product) - extentOf(product).below;
+      items.push({ kind: "handle", id: "height", position: [fixture.position[0], edge - HANDLE_BELOW, fixture.position[2]], label: "Height", tone: "accent" });
     }
     if (fixture.normal[1] < -0.7) items.push(...this.dimensions(fixture.position));
     return items;
@@ -910,7 +960,8 @@ export class StudioTools {
       const fixture = document.fixtures.find((item) => item.id === selection.id);
       if (!fixture) return;
       const move = Math.abs(fixture.normal[1]) < 0.7 ? onWall : delta;
-      this.store.change((doc) => updateFixture(doc, fixture.id, { position: nudgeFixture(doc.room, fixture, move) }), { key });
+      const look = this.engine.plan?.fixtures.find((item) => item.fixture.id === fixture.id)?.product;
+      this.store.change((doc) => updateFixture(doc, fixture.id, movedTo(doc, fixture, nudgeFixture(doc.room, fixture, move, look), look)), { key });
     } else {
       const run = document.runs.find((item) => item.id === selection.id);
       // Runs attached to millwork move with it.

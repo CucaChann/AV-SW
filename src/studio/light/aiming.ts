@@ -4,6 +4,7 @@ import { wallAhead } from "../model/within";
 import type { Point } from "../plan/types";
 import { headingOf, wallNormal } from "../scene/frames";
 import { spaceNear, topOf } from "../scene/shell";
+import { jointOf, type PlacedFixture } from "./assemble";
 import { cross, dot, normalize, perpendicular } from "./lights";
 
 /** Tilt and heading that aim a fixture at `target`; the inverse of `fixtureAxes`. */
@@ -22,6 +23,13 @@ export function aimAt(position: Vec3, normal: Vec3, target: Vec3): { tilt: numbe
   const side = cross(n, down);
   const heading = ((Math.atan2(dot(d, side), dot(d, down)) * 180) / Math.PI + 360) % 360;
   return { tilt, heading };
+}
+
+/** Tilt and heading that point a placed light at `target`. One on a wall bracket hangs down; its heading counts from straight away from the wall. */
+export function aimFixture({ fixture, product, position }: Pick<PlacedFixture, "fixture" | "product" | "position">, target: Vec3): { tilt: number; heading: number } {
+  if (product.option.form !== "wall-cylinder") return aimAt(jointOf(fixture, product) ?? position, fixture.normal, target);
+  const { tilt, heading } = aimAt(position, [0, -1, 0], target);
+  return { tilt, heading: (heading - headingOf(fixture.normal) + 360) % 360 };
 }
 
 export type Aimed = { point: Vec3; surface: "floor" | "wall" | "ceiling"; /** Which way that surface faces. */ normal: Vec3 };

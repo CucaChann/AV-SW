@@ -5,6 +5,8 @@
  * split by color temperature when a zone mixes products. Moving a dimmer then
  * only changes how layers are added up, so scenes switch instantly.
  */
+import { barOf, BEFORE_LENS, cylinderOf, gapOf, globeOf, headOf, KNUCKLE, panelOf, PLATE, SET_BACK, shortestDrop } from "../catalog/bodies";
+import { FORMS } from "../catalog/forms";
 import type { Catalog, ColorMode } from "../catalog/types";
 import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
 import { daylightOf, type Daylight } from "../daylight/daylight";
@@ -12,7 +14,7 @@ import { BANDS, bandShare, throughGlass, type Band } from "../daylight/sky";
 import type { Fixture, LightingScene, LinearRun, Room, StudioDocument, Vec3, WallId } from "../model/types";
 import { cctToRgb, hexToLinear, luminanceOf, rgbToCct, tintUnder, unitLuminance, type Rgb } from "../photometry/color";
 import { buildTable, sampleTable } from "../photometry/distribution";
-import { glassHeading, headingToVector, wallFrame, wallNormal } from "../scene/frames";
+import { faceOf, glassHeading, headingOf, headingToVector, nearestWall, wallFrame, wallNormal } from "../scene/frames";
 import { toWorld } from "../scene/meshBuilder";
 import type { LightSlot, Opening, SceneGeometry } from "../scene/types";
 import { cross, normalize, perpendicular, type Light, type SunPane } from "./lights";
@@ -26,6 +28,10 @@ export type PlacedFixture = {
   axis: Vec3;
   front: Vec3;
   layer: number;
+  /** Ends of the glowing part of a bar; `position` is its middle. */
+  ends?: [Vec3, Vec3];
+  /** For lamps that stand: the way their cord leaves on the floor, east and south. */
+  cord?: [number, number];
 };
 
 export type PlacedRun = {
@@ -104,22 +110,19 @@ export function fixtureAxes(fixture: Pick<Fixture, "normal" | "tilt" | "heading"
   return { axis, front: perpendicular(axis, tilt < 0.001 ? toward : [toward[0] * c - n[0] * s, toward[1] * c - n[1] * s, toward[2] * c - n[2] * s]) };
 }
 
-/** Distance from the mounting surface to the light, by form. */
-export const LIGHT_OFFSET: Record<string, number> = {
-  downlight: 0.008,
-  adjustable: 0.008,
-  "wall-washer": 0.008,
-  surface: 0.135,
-  track: 0.1,
-  sconce: 0.11,
-  picture: 0.17,
-  step: 0.008,
-};
-
 /** Bulb height of lamps that stand on something. */
-export const LAMP_HEIGHT: Record<string, number> = { "table-lamp": 0.43, "floor-lamp": 1.48 };
+export const LAMP_HEIGHT = { "table-lamp": 0.43, "floor-lamp": 1.48 };
 
 const DOWN: Vec3 = [0, -1, 0];
+
+/** `from`, and then so many metres along a direction. */
+const away = (from: Vec3, direction: Vec3, by: number): Vec3 => [from[0] + direction[0] * by, from[1] + direction[1] * by, from[2] + direction[2] * by];
+
+/** Between the ceiling and the side of a light that hangs from it on a joint and lies flat, metres. */
+export const STAND = 0.03;
+
+/** From the ceiling to the joint of a track head, metres. */
+export const TRACK_JOINT = 0.1;
 
 /** How far a picture light leans toward its wall, degrees. Two thirds of its light then land there, the middle of it 18 inches down. */
 const PICTURE_LEAN = 20;
@@ -138,7 +141,12 @@ function lightAxes(fixture: Fixture, { option, measured }: ResolvedProduct): { a
     case "floor-lamp":
       return { axis: DOWN, front: perpendicular(DOWN, mounted.front) };
     case "sconce":
+    case "wall-up-down":
+    case "wall-globe":
       return { axis: DOWN, front: perpendicular(DOWN, n) };
+    case "wall-cylinder":
+      // It hangs like one on the ceiling, but its aim counts from straight away from the wall, so it turns with the wall.
+      return fixtureAxes({ normal: DOWN, tilt: fixture.tilt, heading: headingOf(n) + fixture.heading });
     case "picture": {
       const lean = measured ? 0 : (PICTURE_LEAN * Math.PI) / 180;
       const axis = normalize([-n[0] * Math.sin(lean), -Math.cos(lean), -n[2] * Math.sin(lean)]);
@@ -152,21 +160,85 @@ function lightAxes(fixture: Fixture, { option, measured }: ResolvedProduct): { a
   }
 }
 
+type Look = Pick<ResolvedProduct, "family" | "option">;
+
+/** From the ceiling to the light of a pendant. Never so short that the pendant is in the ceiling, whatever became of the room. */
+export const dropOf = ({ drop }: Pick<Fixture, "drop">, product: Look) => Math.max(drop, shortestDrop(product));
+
+/** The joint that a light turns in when all of it swings; null for one that doesn't. */
+export function jointOf(fixture: Pick<Fixture, "position" | "normal" | "drop">, product: Look): Vec3 | null {
+  const { position: p, normal: n } = fixture;
+  const { swings, radius, height } = cylinderOf(product);
+  if (!swings) return null;
+  // On a ceiling far enough below it for the light to lie flat.
+  if (product.option.form === "surface") return away(p, n, radius + STAND);
+  return product.option.form === "pendant-cylinder" ? away(p, DOWN, dropOf(fixture, product) - (KNUCKLE + height + BEFORE_LENS)) : null;
+}
+
+/** Where the light leaves a fixture: from its lens, or from the end of its housing. */
+function lightPlace(fixture: Fixture, product: ResolvedProduct, axis: Vec3): Vec3 {
+  const { position: p, normal: n } = fixture;
+  const { form } = product.option;
+  const joint = jointOf(fixture, product);
+  if (joint) return away(joint, axis, KNUCKLE + cylinderOf(product).height + BEFORE_LENS);
+  switch (form) {
+    case "pendant-cone":
+    case "pendant-globe":
+    case "pendant-cylinder":
+    case "pendant-shade":
+    case "pendant-ring":
+    case "pendant-bar":
+      return away(p, DOWN, dropOf(fixture, product));
+    case "table-lamp":
+    case "floor-lamp":
+      return away(p, DOWN, -LAMP_HEIGHT[form]);
+    case "surface":
+      return away(p, n, cylinderOf(product).height + BEFORE_LENS);
+    case "wall-cylinder": {
+      const { radius, height } = cylinderOf(product);
+      return away(away(p, n, gapOf(product) + radius), DOWN, height / 2 + BEFORE_LENS);
+    }
+    case "wall-up-down":
+      // From its middle, which is as far from the wall as its two lenses are.
+      return away(p, n, gapOf(product) + cylinderOf(product).radius);
+    case "wall-globe":
+      return away(p, n, PLATE + globeOf(product).radius);
+    case "wall-panel":
+      return away(p, n, panelOf(product).depth + BEFORE_LENS);
+    case "track":
+      // Just in front of the lens, which is set back in the head.
+      return away(away(p, n, TRACK_JOINT), axis, headOf(product).front - SET_BACK + 0.002);
+    case "sconce":
+      return away(p, n, 0.11);
+    case "picture":
+      return away(p, n, 0.17);
+    case "downlight":
+    case "adjustable":
+    case "wall-washer":
+    case "step":
+    case "in-ground":
+    case "linear":
+      return away(p, n, 0.008);
+  }
+}
+
 export function placeFixture(fixture: Fixture, product: ResolvedProduct, layer: number): PlacedFixture {
   const { axis, front } = lightAxes(fixture, product);
+  const position = lightPlace(fixture, product, axis);
+  if (product.option.form !== "pendant-bar") return { fixture, product, position, axis, front, layer };
+  const half = barOf(product).length / 2 - BAR_END;
+  return { fixture, product, position, axis, front, layer, ends: [away(position, front, -half), away(position, front, half)] };
+}
+
+/** At each end of a bar without light, metres. */
+export const BAR_END = 0.03;
+
+/** The way the opening of a light faces. It is not where the light goes when a lamp leans inside. */
+export function openingFaces({ fixture, product, axis }: Pick<PlacedFixture, "fixture" | "product" | "axis">): Vec3 {
   const { form } = product.option;
-  const p = fixture.position;
-  const n = fixture.normal;
-  let position: Vec3;
-  if (form === "pendant-cone" || form === "pendant-globe") {
-    position = [p[0], p[1] - fixture.drop, p[2]];
-  } else if (LAMP_HEIGHT[form]) {
-    position = [p[0], p[1] + LAMP_HEIGHT[form], p[2]];
-  } else {
-    const d = LIGHT_OFFSET[form] ?? 0.008;
-    position = [p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d];
-  }
-  return { fixture, product, position, axis, front, layer };
+  if (form === "track" || jointOf(fixture, product)) return axis;
+  if (form === "picture") return axis;
+  return FORMS[form].mount === "pendant" || form === "wall-cylinder" || form === "wall-up-down" ? DOWN : fixture.normal;
 }
 
 const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -206,6 +278,17 @@ export function placeRun(run: LinearRun, product: ResolvedProduct, slots: LightS
     litLength,
     layer,
   };
+}
+
+/** From the middle of a floor lamp to the far side of its outlet in the floor, metres. */
+const CORD_REACH = 0.46;
+
+/** To the nearest wall, or along it when there is no room for the outlet in front of it. */
+function cordOf(room: Room, { position: [x, , z] }: Pick<Fixture, "position">): [number, number] {
+  const { wall, distance, along } = nearestWall(room, x, z);
+  const { normal, right } = faceOf(room, wall);
+  if (distance > CORD_REACH) return [-normal[0], -normal[1]];
+  return along > 0 ? [-right[0], -right[1]] : right;
 }
 
 /** Outdoor light is solved once at this level; the time and the weather only scale it. */
@@ -251,17 +334,11 @@ export function assembleLights(document: StudioDocument, scene: SceneGeometry, c
   const fixtures = document.fixtures.map((fixture) => {
     const product = resolveProduct(catalog, fixture.product, document.ies);
     const placed = placeFixture(fixture, product, layerFor(fixture.zoneId, product, product.lumens));
+    if (FORMS[product.option.form].sits === "Stands") placed.cord = cordOf(document.room, fixture);
     if (product.lumens > 0) {
-      lights.push({
-        kind: "point",
-        id: `fixture/${fixture.id}`,
-        layer: placed.layer,
-        output: product.lumens,
-        position: placed.position,
-        axis: placed.axis,
-        front: placed.front,
-        table: product.table,
-      });
+      const { position, axis, front, ends, layer } = placed;
+      const light = { id: `fixture/${fixture.id}`, layer, output: product.lumens, axis, table: product.table };
+      lights.push(ends ? { ...light, kind: "line", start: ends[0], end: ends[1] } : { ...light, kind: "point", position, front });
     }
     return placed;
   });

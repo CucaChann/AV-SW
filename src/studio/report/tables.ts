@@ -232,6 +232,7 @@ export function fixtureScheduleTable({ rows, quantity, totalWatts }: FixtureSche
       text("cct", "CCT", (row) => row.cct),
       number("cri", "CRI", (row) => row.cri, 1),
       text("finish", "Finish", (row) => row.finish),
+      text("mounting", "Mounting", (row) => row.mounting),
       number("lumens", "Lumens each", (row) => row.lumens),
       number("watts", "Watts each", (row) => row.watts, 2),
       number("quantity", "Qty", (row) => row.quantity),

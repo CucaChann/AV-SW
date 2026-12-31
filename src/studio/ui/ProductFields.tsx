@@ -1,17 +1,19 @@
 /** Version, light source, color, finish and data source of one product, wherever it is being chosen. */
 import { useState } from "react";
 import { inColor, inVersion } from "../catalog/colors";
+import { aboutHolder, holderName, holderOf, holdersFor, lampsFor, takesLamps } from "../catalog/lamps";
 import { chosenFamily, resolveProduct } from "../catalog/resolve";
-import type { LightOption } from "../catalog/types";
+import type { LightFamily, LightOption } from "../catalog/types";
 import type { ProductChoice } from "../model/types";
 import { addIes, pruneIes } from "../model/operations";
+import { capitalize } from "../report/format";
 import { uniqueCitations } from "../report/library";
 import { useStudio, useStudioState } from "./context";
 import { Field, IconButton, NumberInput, Select } from "./controls";
 import { iesProblem, pickTextFiles } from "./files";
 import { Icon } from "./icons";
 import { BeamMark, CctDot } from "./marks";
-import { lightSourceLabel, switchFamily } from "./productView";
+import { lampLabel, lightSourceLabel, switchFamily, withLamp, withoutLamp } from "./productView";
 
 const whole = (value: number) => Math.round(value).toLocaleString("en-US");
 const watts = (value: number) => (value < 10 ? value.toFixed(1).replace(/\.0$/, "") : String(Math.round(value)));
@@ -35,9 +37,14 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
   const generic = family.review === "generic" ? choice.generic : undefined;
   // Some versions aren't sold in every color temperature of their family.
   const { cctOptions } = chosenFamily(catalog, choice) ?? family;
+  const holder = family.lamp ? holderOf(catalog, { family, option }, choice) : generic && takesLamps(family) ? family : null;
+  /** For a light that is placed, one list of lamps says more than light source and version by themselves. */
+  const byLamp = holder !== null && (generic !== undefined || compact === true);
   return (
     <>
-      {line && line.families.length > 1 ? (
+      {byLamp ? <LampField choice={choice} holder={holder} onChange={onChange} /> : null}
+      {family.lamp && holder ? <HolderFields choice={choice} option={option} holder={holder} onChange={onChange} /> : null}
+      {line && line.families.length > 1 && !(byLamp && family.lamp) ? (
         <Field label="Light source">
           <Select value={family.id} onChange={(id) => onChange(switchFamily(choice, family, catalog.get(id) ?? family))}>
             {line.families.map((item) => (
@@ -62,7 +69,7 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
             <NumberInput value={generic.watts} min={0} max={500} step={0.1} onCommit={(value) => onChange({ ...choice, generic: { ...generic, watts: value } })} />
           </Field>
         </div>
-      ) : compact ? (
+      ) : byLamp ? null : compact ? (
         <Field label="Version">
           <Select value={option.id} onChange={(optionId) => onChange(inVersion(family, choice, optionId))}>
             {family.options.map((item) => (
@@ -109,7 +116,7 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
         </p>
       ) : null}
       {family.finishes.length > 1 ? (
-        <Field label="Finish">
+        <Field label={family.lamp ? "Lamp finish" : "Finish"}>
           <Select value={choice.finish} onChange={(finish) => onChange({ ...choice, finish })}>
             {family.finishes.map((finish) => (
               <option key={finish}>{finish}</option>
@@ -119,6 +126,68 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
       ) : null}
       <Ordering option={option} />
       <DataSource choice={choice} onChange={onChange} />
+    </>
+  );
+}
+
+/** The lamp in a light whose maker isn't chosen yet: a real one, or typed-in numbers. */
+function LampField({ choice, holder, onChange }: { choice: ProductChoice; holder: LightFamily; onChange(choice: ProductChoice): void }) {
+  const { catalog } = useStudio();
+  const lamps = lampsFor(catalog, holder.id);
+  if (lamps.length === 0) return null;
+  const keyOf = ({ familyId, optionId }: Pick<ProductChoice, "familyId" | "optionId">) => `${familyId} ${optionId}`;
+  const pick = (key: string) => {
+    const lamp = lamps.find(({ family, option }) => keyOf({ familyId: family.id, optionId: option.id }) === key);
+    onChange(lamp ? withLamp(choice, holder, lamp) : withoutLamp(choice, holder));
+  };
+  return (
+    <Field label="Lamp">
+      <Select value={choice.generic ? "" : keyOf(choice)} onChange={pick}>
+        <option value="">None yet, my own numbers</option>
+        {lamps.map((lamp) => {
+          const key = keyOf({ familyId: lamp.family.id, optionId: lamp.option.id });
+          return (
+            <option key={key} value={key}>
+              {lampLabel(lamp)}
+            </option>
+          );
+        })}
+      </Select>
+    </Field>
+  );
+}
+
+/** What a lamp is screwed into, until the real light is chosen. */
+function HolderFields({ choice, option, holder, onChange }: { choice: ProductChoice; option: LightOption; holder: LightFamily; onChange(choice: ProductChoice): void }) {
+  const { catalog } = useStudio();
+  const finish = choice.holder?.finish ?? holder.finishes[0] ?? "";
+  const change = (familyId: string) => {
+    const finishes = catalog.get(familyId)?.finishes ?? [];
+    onChange({ ...choice, holder: { familyId, finish: finishes.includes(finish) ? finish : (finishes[0] ?? "") } });
+  };
+  return (
+    <>
+      <div className="st-row">
+        <Field label="Goes into">
+          <Select value={holder.id} onChange={change}>
+            {holdersFor(option).map((id) => (
+              <option key={id} value={id}>
+                {capitalize(holderName(id))}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {holder.finishes.length > 1 ? (
+          <Field label="Its finish">
+            <Select value={finish} onChange={(next) => onChange({ ...choice, holder: { familyId: holder.id, finish: next } })}>
+              {holder.finishes.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </Select>
+          </Field>
+        ) : null}
+      </div>
+      <p className="st-note">{aboutHolder(option, holder.id)}.</p>
     </>
   );
 }

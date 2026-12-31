@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
-import { addElement, addFixtures, addRun } from "../model/operations";
+import { extentOf } from "../catalog/bodies";
+import { chosenVersion } from "../catalog/resolve";
+import { assembleLights, LayerTable } from "../light/assemble";
+import { addElement, addFixtures, addRun, defaultChoice } from "../model/operations";
 import { elementSize } from "../model/placement";
 import { StudioStore } from "../model/store";
 import { TEMPLATES } from "../model/templates";
-import type { Element, StudioDocument, Vec3 } from "../model/types";
+import type { Element, Fixture, StudioDocument, Vec3 } from "../model/types";
 import { feet, inches } from "../model/units";
 import { buildScene } from "../scene/build";
 import { getElementDefinition } from "../scene/elements";
@@ -294,6 +297,9 @@ function inside(document: StudioDocument, eye: Vec3, target: Vec3) {
       return meshes();
     },
     meshesOf: (id: string) => meshes().filter(({ owner }) => owner.id === id),
+    get plan() {
+      return assembleLights(store.document, buildScene(store.document), catalog, new LayerTable());
+    },
     isOutside: above,
     setOverlay: () => {},
     pickLight: () => null,
@@ -311,6 +317,7 @@ function inside(document: StudioDocument, eye: Vec3, target: Vec3) {
   return {
     store,
     tools,
+    plan: () => engine.plan,
     rig: engine.rig,
     picture,
     /** `aside` is in pixels. */
@@ -390,6 +397,79 @@ describe("devices on the walls", () => {
     // Behind the bookcase.
     expect(click([origin[0], 0.36, origin[2]])?.id).toBe("shelves-right");
     expect(click([origin[0], 0.36, origin[2]])?.id).not.toBe(id);
+  });
+});
+
+describe("lights that hang, that are on a wall and that are in the floor", () => {
+  const table: Omit<Element, "id"> = { kind: "table", name: "Table", wall: null, along: 0, x: 0.4, z: -0.4, rotation: 0, elevation: 0, params: { width: 2, depth: 1, height: 0.75 }, finishes: {} };
+  const laid = () => addElement(template("empty"), table).document;
+  const edgeOf = ({ position, drop, product }: Fixture) => position[1] - drop - extentOf(chosenVersion(catalog, product)!).below;
+  const start = (document: StudioDocument, eye: Vec3, target: Vec3) => {
+    const view = inside(document, eye, target);
+    return {
+      ...view,
+      /** Takes a light from the Lights panel and clicks somewhere; the light that is there then. */
+      place(id: string, at: Vec3): Fixture | undefined {
+        const before = view.store.document.fixtures.length;
+        view.tools.setTool({ kind: "fixture", product: defaultChoice(catalog.get(id)!) });
+        view.click(at);
+        view.tools.setTool({ kind: "select" });
+        return view.store.document.fixtures[before];
+      },
+    };
+  };
+
+  it("puts a pendant over the table that is pointed at, from in the room and from above", () => {
+    for (const eye of [[0, 1.5, 2], [2, 7, 4.5]] as Vec3[]) {
+      const { store, place } = start(laid(), eye, [0.4, 0.7, -0.4]);
+      const pendant = place("generic-pendant-cylinder", [0.5, 0.75, -0.3])!;
+      expect(pendant).toMatchObject({ mount: "pendant", normal: [0, -1, 0] });
+      expect(pendant.position[0]).toBeCloseTo(0.5, 1);
+      expect(pendant.position[1]).toBeCloseTo(store.document.room.height, 6);
+      expect(pendant.position[2]).toBeCloseTo(-0.3, 1);
+      expect(edgeOf(pendant)).toBeCloseTo(1.65, 1);
+    }
+  });
+
+  it("sets the height of a pendant by its handle, between the ceiling and the table", () => {
+    const { store, place, drag } = start(laid(), [0.4, 1.5, 2.3], [0.4, 1.4, -0.4]);
+    const { id, position } = place("generic-pendant-globe", [0.4, 0.75, -0.4])!;
+    store.select({ kind: "fixture", id });
+    const now = () => store.document.fixtures.find((item) => item.id === id)!;
+    const pull = (to: number) => drag([position[0], edgeOf(now()) - 0.12, position[2]], [position[0], to - 0.12, position[2]], 0, "height");
+    pull(1.4);
+    expect(edgeOf(now())).toBeCloseTo(1.4, 1);
+    pull(0.3);
+    expect(edgeOf(now())).toBeGreaterThan(0.75);
+    pull(2.6);
+    expect(edgeOf(now())).toBeLessThan(store.document.room.height);
+    expect(edgeOf(now())).toBeGreaterThan(2.1);
+    expect(now().position).toEqual(position);
+  });
+
+  it("aims a cylinder on a wall at what is pointed at", () => {
+    const swings = catalog.families.flatMap((family) => family.options.filter(({ form, aims }) => form === "wall-cylinder" && aims).map((option) => defaultChoice(family, option)))[0] ?? defaultChoice(catalog.get("generic-wall-cylinder")!);
+    const base = template("empty");
+    const back = -base.room.depth / 2;
+    const { document, ids } = addFixtures(base, [{ product: swings, mount: "wall", position: [0, 2, back], normal: [0, 0, 1] }]);
+    const { store, drag, plan } = start(document, [0, 1.5, 2.3], [0, 1, -2.4]);
+    store.select({ kind: "fixture", id: ids[0] });
+    const [before] = plan().fixtures;
+    const target: Vec3 = [0.3, 0, back + 0.5];
+    drag([0, 1.2, back + 0.05], target, 0, "aim");
+    const [{ axis, position }] = plan().fixtures;
+    const toTarget = target.map((value, i) => value - before.position[i]) as Vec3;
+    const angle = (Math.acos(axis.reduce((sum, value, i) => sum + value * toTarget[i], 0) / Math.hypot(...toTarget)) * 180) / Math.PI;
+    expect(angle).toBeLessThan(4);
+    expect(position[2]).toBeGreaterThan(back);
+  });
+
+  it("puts lights into the floor, but not into a table, and step lights low on a wall", () => {
+    const { store, place } = start(laid(), [0, 1.5, 2.3], [0, 0.6, -2]);
+    expect(place("generic-in-ground", [-1, 0, 0.6])).toMatchObject({ mount: "floor", inFloor: true });
+    expect(place("generic-in-ground", [0.4, 0.75, -0.4])).toBeUndefined();
+    const step = place("generic-step", [-1.2, 1.2, -store.document.room.depth / 2])!;
+    expect(step.position[1]).toBeCloseTo(0.3, 2);
   });
 });
 

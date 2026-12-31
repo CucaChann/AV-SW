@@ -6,12 +6,14 @@ import {
   measuredTable,
   omniTable,
   shadeTable,
+  upAndDown,
   wallWashTable,
   type DistributionTable,
 } from "../photometry/distribution";
 import { parseIes, type IesFile } from "../photometry/ies";
 import type { LoadedIes, ProductChoice } from "../model/types";
 import { METERS_PER_FOOT } from "../model/units";
+import { asPlaced } from "./lamps";
 import type { Catalog, LightFamily, LightOption } from "./types";
 
 export type ResolvedProduct = {
@@ -83,6 +85,11 @@ function cached(key: string, make: () => DistributionTable) {
 }
 
 function catalogTable(option: LightOption, beamDeg: number | undefined, lumens: number): DistributionTable {
+  const table = oneWay(option, beamDeg, lumens);
+  return option.bothWays ? upAndDown(table) : table;
+}
+
+function oneWay(option: LightOption, beamDeg: number | undefined, lumens: number): DistributionTable {
   const { measured } = option;
   if (measured) {
     const linear = option.form === "linear";
@@ -130,11 +137,16 @@ function familyFor(family: LightFamily, { controls = family.controls, unavailabl
   return made;
 }
 
-/** The family of a chosen product, with what the chosen version takes; undefined when the catalog doesn't have it. */
-export function chosenFamily(catalog: Catalog, { familyId, optionId }: ProductChoice): LightFamily | undefined {
-  const family = catalog.get(familyId);
-  return family && familyFor(family, versionOf(family, optionId));
+/** The chosen version of a product as it is placed, a lamp in the light around it; undefined when the catalog doesn't have it. */
+export function chosenVersion(catalog: Catalog, choice: ProductChoice): { family: LightFamily; option: LightOption } | undefined {
+  const family = catalog.get(choice.familyId);
+  if (!family) return undefined;
+  const placed = asPlaced(catalog, { family, option: versionOf(family, choice.optionId) }, choice);
+  return { family: familyFor(placed.family, placed.option), option: placed.option };
 }
+
+/** The family of a chosen product, with what the chosen version takes; undefined when the catalog doesn't have it. */
+export const chosenFamily = (catalog: Catalog, choice: ProductChoice): LightFamily | undefined => chosenVersion(catalog, choice)?.family;
 
 const notOffered = ({ unavailableCctK }: LightOption, cctK: number) =>
   unavailableCctK?.includes(cctK) ? [`The sheet doesn't offer this version in ${cctK} K; choose another color temperature or version`] : [];
@@ -162,9 +174,7 @@ function inChosenColor(option: LightOption, cctK: number): LightOption {
 }
 
 export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: LoadedIes[] = []): ResolvedProduct {
-  const line = catalog.get(choice.familyId) ?? UNKNOWN;
-  const version = versionOf(line, choice.optionId);
-  const family = familyFor(line, version);
+  const { family, option: version } = chosenVersion(catalog, choice) ?? { family: UNKNOWN, option: UNKNOWN.options[0] };
   const option = family.colorMode === "static" ? inChosenColor(version, choice.cctK) : version;
   const assumptions: string[] = [];
   const generic = family.review === "generic" ? choice.generic : undefined;
@@ -201,6 +211,8 @@ export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: L
           ? "The throw isn't published, so an even spread is shown; load the IES file for final numbers"
           : "Typical wall-wash shape; load the IES file for final numbers",
       );
+    } else if (option.shapeOf) {
+      assumptions.push(`The shape of the light is that of a typical ${option.shapeOf}`);
     } else if (option.distribution === "spot") {
       if (!option.beamDeg) assumptions.push("No beam angle is published, so a wide, even beam is shown; load the IES file for final numbers");
       else if (option.fieldDeg || (option.centerBeamCd && option.lumens)) assumptions.push("Beam rebuilt from published beam data");

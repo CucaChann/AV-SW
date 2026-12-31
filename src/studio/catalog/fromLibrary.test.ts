@@ -250,6 +250,24 @@ describe("library products in the studio", () => {
     ]);
   });
 
+  it("draws what hangs and what is on a wall the way its versions are named", () => {
+    const version = (mounting: Family["mounting"], label: string, change: Partial<Photometry> = {}, description = "") =>
+      libraryLights(library([family({ mounting, description })], [row({ label, ...change })]))[0].options[0];
+    const omni = { distribution: "omni", beamAngleDeg: undefined } as const;
+    expect(version("pendant", "20° beam")).toMatchObject({ form: "pendant-cylinder", distribution: "spot", bothWays: undefined });
+    expect(version("pendant", "20° beam, wide shade").form).toBe("pendant-shade");
+    // A flat ring that glows above and below spreads its light evenly from both.
+    expect(version("pendant", "Ring, half up and half down, 40W", omni)).toMatchObject({ form: "pendant-ring", distribution: "spot", bothWays: true });
+    expect(version("pendant", "Glass globe, 7W", omni)).toMatchObject({ form: "pendant-globe", distribution: "omni" });
+    expect(version("pendant", "59 in long, 34° beams", { lengthIn: 59 })).toMatchObject({ form: "pendant-bar", distribution: "spot" });
+    expect(version("wall", "20° beam").form).toBe("wall-cylinder");
+    expect(version("wall", "Up and down, 24° each way")).toMatchObject({ form: "wall-up-down", distribution: "spot", beamDeg: 25, bothWays: true, square: true });
+    expect(version("wall", "Up and down", {}, "Round wall light").square).toBeUndefined();
+    expect(version("wall", "Glass ball, 10W", omni)).toMatchObject({ form: "wall-globe", distribution: "omni" });
+    expect(version("wall", "Opal glass, 7W", omni)).toMatchObject({ form: "wall-panel", distribution: "spot" });
+    expect(version("wall", "Wall light, 7W", omni, "A smooth cylinder")).toMatchObject({ form: "wall-up-down", distribution: "omni", bothWays: undefined, square: undefined });
+  });
+
   it("aims a track light unless the sheet says it is fixed", () => {
     const [light] = libraryLights(library([family({ mounting: "track" })], [row(), row({ id: "fixed", aiming: "fixed" }), row({ id: "aimed", aiming: "adjustable" })]));
     expect(light.options.map((option) => tiltLimit({ family: light, option }))).toEqual([
@@ -297,10 +315,8 @@ describe("the bundled catalog", () => {
   const each = (check: (light: LightFamily) => void) => products.forEach(check);
 
   it("offers every lighting family that publishes its output", () => {
-    const { families, photometry } = bundledLibrary();
-    // Pendants, wall, step and in-ground lights and lamps wait until the studio can place them.
-    const waiting = new Set(families.filter(({ mounting }) => mounting && ["pendant", "wall", "step", "in-ground", "lamp"].includes(mounting)).map(({ id }) => id));
-    const withOutput = new Set(photometry.map((item) => item.familyId).filter((id) => !waiting.has(id)));
+    const { photometry } = bundledLibrary();
+    const withOutput = new Set(photometry.map((item) => item.familyId));
     expect(new Set(products.map((item) => item.libraryId))).toEqual(withOutput);
     expect(new Set(catalog.families.map((item) => item.id)).size).toBe(catalog.families.length);
     expect([...new Set(products.map((item) => item.brand))]).toEqual(

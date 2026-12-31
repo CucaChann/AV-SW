@@ -40,8 +40,9 @@ export function inVersion(family: LightFamily, choice: ProductChoice, optionId: 
   return { ...withVersion(choice, optionId), ...(named ? { cctK: named } : {}) };
 }
 
-/** Whether two lights are the same version of the same product, in whatever color and finish. */
-export const sameVersion = (a: ProductChoice, b: ProductChoice) => a.familyId === b.familyId && a.optionId === b.optionId;
+/** Whether two lights are the same version of the same product, in whatever color and finish. The same lamp in a sconce and in a table lamp makes two different lights. */
+export const sameVersion = (a: ProductChoice, b: ProductChoice) =>
+  a.familyId === b.familyId && a.optionId === b.optionId && a.holder?.familyId === b.holder?.familyId;
 
 /** The color temperature of a product that comes closest to the wanted one. */
 const nearestColor = ({ cctOptions }: LightFamily, wanted: number) =>
@@ -65,7 +66,10 @@ export function sameChange(catalog: Catalog, own: ProductChoice, before: Product
     const next = withChanges(own, before, after);
     return own.generic && before.generic && after.generic ? { ...next, generic: withChanges(own.generic, before.generic, after.generic) } : next;
   }
-  if (after.familyId === before.familyId) return inVersion(family, own, after.optionId);
+  if (after.familyId === before.familyId) {
+    const next = inVersion(family, own, after.optionId);
+    return after.holder?.familyId === own.holder?.familyId ? next : { ...next, holder: after.holder };
+  }
   const { iesId: _file, ...next } = after;
   const finish = family.finishes.includes(own.finish) ? own.finish : after.finish;
   return inColor(family, { ...next, finish }, nearestColor(family, own.cctK));

@@ -1,0 +1,204 @@
+/**
+ * How big lights are and where in them the light comes out. The solver, the 3D
+ * shapes, the schedules and whatever keeps lights off walls all ask here, so
+ * that they agree. Printed sizes come first; the rest are everyday ones.
+ */
+import { FORMS } from "./forms";
+import { isSquare, openingOf, tiltLimit, type LightFamily, type LightOption } from "./types";
+
+type Shape = {
+  family: Pick<LightFamily, "maxTilt" | "aperture" | "square" | "size">;
+  option: Pick<LightOption, "form" | "aims" | "aperture" | "square" | "wallWash" | "shade" | "label">;
+};
+
+const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+
+/** Wall of a housing around its opening, where only the opening is known. */
+const RIM = 0.008;
+/** Share of the width that the opening takes, where only the width is known. */
+const OPEN = 0.62;
+/** Lower than this a surface light is a flat disc and its lens reaches almost to the edge. */
+const FLAT = 0.045;
+/** A lamp leans this far inside its housing. One that aims farther has to swing as a whole. */
+const LEANS = 45;
+/** From the joint of a light that swings to its housing. */
+export const KNUCKLE = 0.016;
+/** From the end of a housing to the point the light is calculated from. In the open, so that nothing of the light is in its way. */
+export const BEFORE_LENS = 0.005;
+/** Air between a wall and a light in front of it: a cylinder has a bracket, an up-and-down light sits right on its plate. */
+const GAPS: Partial<Record<LightOption["form"], number>> = { "wall-cylinder": 0.022, "wall-up-down": 0.004 };
+export const gapOf = ({ option }: Pick<Shape, "option">) => GAPS[option.form] ?? 0;
+
+const HEIGHTS = { surface: 0.13, "pendant-cylinder": 0.2, "pendant-shade": 0.17, "wall-cylinder": 0.18, "wall-up-down": 0.12 };
+/** The opening of a wide, low light doesn't grow with it. */
+const WIDEST = 0.06;
+
+export type Cylinder = {
+  /** Half its width, or half of a side. */
+  radius: number;
+  height: number;
+  /** Half the width of the opening. */
+  opening: number;
+  square: boolean;
+  /** A flat disc that glows over nearly all of its width. */
+  flat: boolean;
+  /** Half the width of the opal disc at its end, for those that have one. */
+  diffuser?: number;
+  /** Turns as a whole when it is aimed. The others lean inside. */
+  swings: boolean;
+};
+
+/** Housing of a light that isn't built in. For pendants with a shade it is the part above the shade. */
+export function cylinderOf(version: Shape): Cylinder {
+  const { family, option } = version;
+  const { form } = option;
+  const known = form in HEIGHTS ? HEIGHTS[form as keyof typeof HEIGHTS] : HEIGHTS.surface;
+  const height = clamp(family.size?.height ?? known, 0.008, 1.5);
+  const printed = option.aperture ?? family.aperture;
+  const width = form === "pendant-shade" ? family.size?.housing : family.size?.width;
+  const flat = form === "surface" && height < FLAT;
+  const radius = clamp(width ? width / 2 : openingOf(version) / 2 + RIM, 0.012, 0.4);
+  const opening = Math.min(radius - 0.0025, printed ? printed / 2 : width ? (flat ? radius * 0.9 : Math.min(WIDEST, radius * OPEN)) : openingOf(version) / 2);
+  const diffuser = family.size?.diffuser && family.size.diffuser / 2;
+  return { radius, height, opening, square: isSquare(version), flat, diffuser, swings: SWINGING.includes(form) && tiltLimit(version).degrees > LEANS };
+}
+
+/** Lights that can hang on a joint. */
+const SWINGING: ReadonlyArray<LightOption["form"]> = ["surface", "pendant-cylinder"];
+
+/** From the front edge of a track head back to its lens, so that it doesn't glare. */
+export const SET_BACK = 0.02;
+
+/** Head of a track light: half its width, and how far it goes to the front and to the back of the joint it turns in. */
+export function headOf(version: Shape) {
+  const { width, height } = version.family.size ?? {};
+  const opening = openingOf(version) / 2;
+  if (!width) return { radius: opening + 0.006, opening, front: 0.03, back: 0.075 };
+  const radius = clamp(width / 2, 0.012, 0.08);
+  // Behind the joint there is only so much room below the track.
+  const long = clamp(height ?? Math.max(0.105, width), 0.07, 0.24);
+  const back = Math.min(0.075, long * 0.6);
+  return { radius, opening: version.option.aperture ? opening : radius * 0.8, front: long - back, back };
+}
+
+/** Shade of a pendant, its rim below the end of the housing. */
+export function shadeOf({ family, option }: Shape) {
+  const width = clamp(option.shade?.width ?? family.size?.width ?? 0.2, 0.08, 1.2);
+  const height = clamp(option.shade?.height ?? width * 0.56, 0.04, 1);
+  return { radius: width / 2, height, /** It grips the lower end of the housing. */ overlap: 0.022 };
+}
+
+/** Face plate of a step light. With one printed size it is as high as it is wide. */
+export function plateOf({ family, option }: Shape) {
+  const { width, height } = family.size ?? {};
+  return {
+    width: clamp(width ?? height ?? 0.1, 0.03, 0.4),
+    height: clamp(height ?? width ?? 0.055, 0.03, 0.4),
+    /** Set in plaster, with only the opening left to see. */
+    bare: /\b(flangeless|trimless|mud-in)\b/i.test(option.label),
+  };
+}
+
+/** Bezel of a light in the floor, and the glass in it. */
+export function bezelOf(version: Shape) {
+  const { family } = version;
+  const printed = version.option.aperture ?? family.aperture;
+  const radius = clamp((family.size?.width ?? (printed ? printed + 0.03 : 0.1)) / 2, 0.012, 0.3);
+  return { radius, opening: clamp(printed ? printed / 2 : radius * 0.7, 0.006, radius - 0.004), square: isSquare(version) };
+}
+
+/** Radius that the parts of a globe were drawn for. */
+export const GLOBE = 0.115;
+
+/** Glass ball of a pendant or a wall light. */
+export function globeOf({ family }: Shape) {
+  return { radius: clamp((family.size?.width ?? GLOBE * 2) / 2, 0.03, 0.4) };
+}
+
+/** From a wall to the glass ball in front of it. */
+export const PLATE = 0.026;
+
+/** Frame on a wall with a glowing glass in it. Sheets leave out how deep it is. */
+export function panelOf({ family }: Shape) {
+  const { width, height } = family.size ?? {};
+  return { width: clamp(width ?? 0.16, 0.05, 1), height: clamp(height ?? width ?? 0.24, 0.05, 1.5), depth: 0.055 };
+}
+
+/** Ring that hangs level: half its width, and how wide and high its band is. Sheets print the band's height, seldom its width. */
+export function ringOf({ family }: Shape) {
+  const radius = clamp((family.size?.width ?? 0.9) / 2, 0.1, 1.6);
+  const height = clamp(family.size?.height ?? 0.05, 0.012, 0.3);
+  // A low one is a tube, a high one a band.
+  return { radius, height, band: Math.min(0.034, radius * 0.2, Math.max(0.018, height * 0.7)) };
+}
+
+/** Bar that hangs level. */
+export function barOf({ family }: Shape) {
+  return { length: clamp(family.size?.width ?? 1.2, 0.2, 4), thick: clamp(family.size?.height ?? 0.03, 0.01, 0.2) };
+}
+
+/** Half of the height that a light on a wall takes. */
+export function halfHeightOf(version: Shape): number {
+  switch (version.option.form) {
+    case "wall-cylinder":
+    case "wall-up-down":
+      return cylinderOf(version).height / 2;
+    case "wall-globe":
+      return globeOf(version).radius;
+    case "wall-panel":
+      return panelOf(version).height / 2;
+    default:
+      return 0;
+  }
+}
+
+/** What a pendant takes up around the point its light comes from: up to where its cable begins, down to its lowest edge (negative when that is higher up), and to its sides. */
+export type Extent = { above: number; below: number; radius: number };
+
+const DECORATIVE: Partial<Record<LightOption["form"], Extent>> = {
+  "pendant-cone": { above: 0.213, below: 0.036, radius: 0.144 },
+  "table-lamp": { above: 0.14, below: 0.43, radius: 0.17 },
+  "floor-lamp": { above: 0.16, below: 1.48, radius: 0.2 },
+};
+
+export function extentOf(version: Shape): Extent {
+  const { form } = version.option;
+  const known = DECORATIVE[form];
+  if (known) return known;
+  if (form === "pendant-globe") {
+    const { radius } = globeOf(version);
+    return { above: (0.18 * radius) / GLOBE, below: radius, radius };
+  }
+  if (form === "pendant-ring") {
+    const { radius, height } = ringOf(version);
+    return { above: height / 2, below: height / 2, radius };
+  }
+  if (form === "pendant-bar") {
+    const { length, thick } = barOf(version);
+    return { above: thick + BEFORE_LENS, below: -BEFORE_LENS, radius: length / 2 };
+  }
+  const { radius, height, swings, diffuser } = cylinderOf(version);
+  if (form === "pendant-shade") {
+    const shade = shadeOf(version);
+    // Its light is counted from the rim of the shade.
+    return { above: shade.height - shade.overlap + height + BEFORE_LENS, below: -BEFORE_LENS, radius: Math.max(shade.radius, radius) };
+  }
+  const arm = height + BEFORE_LENS + (swings ? KNUCKLE : 0);
+  return { above: arm, below: -BEFORE_LENS, radius: swings ? arm : Math.max(radius, diffuser ?? 0) };
+}
+
+/** Room that a light needs to all sides, metres from its middle. */
+export function reachOf(version: Shape): number {
+  const { form } = version.option;
+  if (form === "in-ground") return bezelOf(version).radius;
+  if (form === "wall-globe") return globeOf(version).radius;
+  if (form === "wall-panel") return panelOf(version).width / 2;
+  if (form === "downlight" || form === "adjustable" || form === "wall-washer") return openingOf(version) / 2 + 0.014;
+  return extentOf(version).radius;
+}
+
+/** Plate on the ceiling that a cable or a stem comes out of. */
+export const CANOPY = { radius: 0.054, height: 0.036 };
+
+/** Shortest way from the ceiling to a pendant's light: the canopy and a little of the cable. */
+export const shortestDrop = (version: Shape) => extentOf(version).above + CANOPY.height + 0.004;

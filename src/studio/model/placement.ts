@@ -1,11 +1,13 @@
 /** Where things land when they are placed or dragged. */
+import { barOf, extentOf, halfHeightOf, reachOf, shortestDrop } from "../catalog/bodies";
+import { FORMS } from "../catalog/forms";
 import { tiltLimit, washTilt, type LightFamily, type LightOption } from "../catalog/types";
 import { cross, dot, normalize } from "../light/lights";
 import { boundsOf, depthInside, dot2, minus } from "../plan/geometry";
 import type { Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ElementSize } from "../scene/elements/builder";
-import { ceilingHeightAt, elementFrame, headingOf, nearestWall, roomTop, wallBehind, wallHeight, wallLength, wallNormal } from "../scene/frames";
+import { ceilingHeightAt, elementFrame, faceOf, headingOf, headingToVector, nearestWall, roomTop, wallBehind, wallHeight, wallLength, wallNormal } from "../scene/frames";
 import { roomAround } from "../scene/roomOf";
 import { getFurniture } from "../scene/furniture";
 import { isIn, openSpace, spaceNear, topOf } from "../scene/shell";
@@ -44,22 +46,13 @@ export function onCeiling(room: Room, [x, y, z]: Vec3) {
 }
 
 /** What a version is mounted on, by what it looks like. */
-export function mountFor(option: LightOption): FixtureMount {
-  switch (option.form) {
-    case "pendant-cone":
-    case "pendant-globe":
-      return "pendant";
-    case "sconce":
-    case "picture":
-    case "step":
-      return "wall";
-    case "table-lamp":
-    case "floor-lamp":
-      return "floor";
-    default:
-      return "ceiling";
-  }
-}
+export const mountFor = ({ form }: Pick<LightOption, "form">): FixtureMount => FORMS[form].mount;
+
+/** What a light looks like, as far as its place depends on it. */
+export type Look = { family: LightFamily; option: LightOption };
+
+/** Room a light keeps to every side. */
+const roomFor = (look: Look | undefined) => ring(Math.max(EDGE, look ? reachOf(look) + 0.012 : 0));
 
 /** Surfaces a mount can sit on, judged by which way they face. */
 export function mountAccepts(mount: FixtureMount, normal: Vec3) {
@@ -106,6 +99,9 @@ function onGrid(room: Room, x: number, z: number): Point {
   return [mx + toGrid(x - mx), mz + toGrid(z - mz)];
 }
 
+/** Recessed lights and track heads start out aimed at the nearest wall. What hangs in the open starts straight down. */
+const AIMED_AT_FIRST: ReadonlyArray<LightOption["form"]> = ["adjustable", "track"];
+
 /** New fixture for a point someone clicked, or null when it can't mount there. */
 export function placeFixtureAt(
   document: StudioDocument,
@@ -117,30 +113,141 @@ export function placeFixtureAt(
   const mount = mountFor(option);
   if (!mountAccepts(mount, hit.normal)) return null;
   const { room } = document;
+  const look = { family, option };
   if (mount === "ceiling" || mount === "pendant") {
     const onCeiling = Math.abs(hit.point[1] - ceilingHeightAt(room, hit.point[0], hit.point[2])) < 0.02;
-    const [x, z] = holdInside(room, [hit.point[0], hit.point[2]], ring(EDGE));
+    const [x, z] = holdInside(room, [hit.point[0], hit.point[2]], roomFor(look));
     const [gridX, gridZ] = onGrid(room, x, z);
-    const snapped = onCeiling ? snapCeiling(document, x, z) : { x: gridX, z: gridZ, guides: [] };
+    const snapped = onCeiling ? offTheStep(room, look, snapCeiling(document, x, z)) : { x: gridX, z: gridZ, guides: [] };
     const y = onCeiling ? ceilingHeightAt(room, snapped.x, snapped.z) : hit.point[1];
     const wall = nearestWall(room, snapped.x, snapped.z);
     const toWall = wallNormal(room, wall.wall);
-    const start = option.form === "surface" ? 0 : Math.min(30, tiltLimit({ family, option }).degrees);
+    const start = AIMED_AT_FIRST.includes(option.form) ? Math.min(30, tiltLimit(look).degrees) : 0;
+    const position: Vec3 = [snapped.x, y, snapped.z];
+    const heading = FORMS[option.form].turns ? alongTheTable(document, position) : headingOf([-toWall[0], 0, -toWall[2]]);
     return {
       product,
       mount,
-      position: [snapped.x, y, snapped.z],
+      position,
       normal: [0, -1, 0],
-      heading: headingOf([-toWall[0], 0, -toWall[2]]),
-      tilt: option.distribution === "wall-wash" ? washTilt({ family, option }) : start,
+      heading,
+      tilt: option.distribution === "wall-wash" ? washTilt(look) : start,
+      ...(mount === "pendant" ? { drop: firstDrop(document, position, look, heading) } : {}),
       guides: snapped.guides,
     };
   }
   if (mount === "floor") {
-    const [x, z] = onGrid(room, hit.point[0], hit.point[2]);
-    return { product, mount, position: [x, hit.point[1], z], normal: [0, 1, 0], guides: [] };
+    const inFloor = option.form === "in-ground";
+    // Not in a table, and not in a rug.
+    if (inFloor && hit.point[1] > 0.004) return null;
+    const [x, z] = holdInside(room, onGrid(room, hit.point[0], hit.point[2]), roomFor(look));
+    const [nx, , nz] = wallNormal(room, nearestWall(room, x, z).wall);
+    const place = { product, mount, position: [x, hit.point[1], z] as Vec3, normal: [0, 1, 0] as Vec3, guides: [] };
+    return inFloor ? { ...place, inFloor, heading: headingOf([-nx, 0, -nz]) } : place;
   }
-  return { product, mount, position: onWall(room, hit.point, hit.normal), normal: flat(hit.normal), guides: [] };
+  const point: Vec3 = option.form === "step" ? [hit.point[0], stepHeight(document, hit), hit.point[2]] : hit.point;
+  return { product, mount, position: onWall(room, point, hit.normal, look), normal: flat(hit.normal), guides: [] };
+}
+
+/** Lights on a stair or a path sit about this high, metres. */
+const LOW = 0.3;
+
+/** A step light goes low on its wall, wherever on it someone clicks. On a stair, or on the wall beside one, it goes where the click is. */
+function stepHeight(document: StudioDocument, { point, normal }: { point: Vec3; normal: Vec3 }) {
+  const { room, elements } = document;
+  const wall = wallBehind(room, point, normal);
+  const onTheWall = wall !== null && Math.abs(nearestWall(room, point[0], point[2]).distance) < 0.02;
+  if (!onTheWall || point[1] < LOW * 1.6) return point[1];
+  const inTheWay = elements.some((piece) => !piece.ceiling && piece.kind !== "rug" && covers(room, piece, [point[0], point[2]], 0.05) && spanOf(room, piece)[1] > LOW);
+  return inTheWay ? point[1] : LOW;
+}
+
+/** What hangs down beside a step in the ceiling would be in its edge. */
+function offTheStep<T extends { x: number; z: number }>(room: Room, look: Look | undefined, at: T): T {
+  if (!look || FORMS[look.option.form].builtIn) return at;
+  const [x, z] = offStep(room, [at.x, at.z], roomFor(look));
+  return x === at.x && z === at.z ? at : { ...at, x, z, guides: [] };
+}
+
+// ---------------------------------------------------------------- pendants
+
+/** From the floor to the lower edge of a pendant where people walk under it, and from a table or an island up to it, metres. */
+const OVERHEAD = 2.1;
+const OVER_TABLE = 0.9;
+/** Tops this high; coffee tables are lower. */
+const TABLE: [number, number] = [0.65, 1.15];
+/** Air between a pendant and what is under it. */
+const AIR = 0.03;
+
+/** Whether a piece takes up a place on the floor, or comes closer to it than `reach`. */
+function covers(room: Room, piece: Element, [x, z]: Point, reach: number) {
+  const { width, depth } = elementSize(piece, room);
+  const { origin, x: right, z: front } = elementFrame(room, piece);
+  const from: Point = [x - origin[0], z - origin[2]];
+  const across = dot2(from, [right[0], right[2]]);
+  const out = dot2(from, [front[0], front[2]]) - (piece.wall ? depth / 2 : 0);
+  return Math.abs(across) < width / 2 + reach && Math.abs(out) < depth / 2 + reach;
+}
+
+/** Lowest and highest point of a piece. */
+function spanOf(room: Room, piece: Element): [number, number] {
+  const { height } = elementSize(piece, room);
+  return piece.wall || !piece.ceiling ? [piece.elevation, piece.elevation + height] : [0, 0];
+}
+
+const solid = ({ ceiling, kind }: Element) => !ceiling && kind !== "rug";
+
+/** Whether a piece is below some part of a pendant. */
+function isUnder(room: Room, piece: Element, [x, , z]: Vec3, look: Look, heading: number) {
+  if (!FORMS[look.option.form].turns) return covers(room, piece, [x, z], extentOf(look).radius);
+  const { length, thick } = barOf(look);
+  const [dx, , dz] = headingToVector(heading);
+  // Closer together than any piece is wide.
+  const steps = Math.ceil(length / 0.15);
+  return Array.from({ length: steps + 1 }, (_, i) => (i / steps - 0.5) * length).some((at) => covers(room, piece, [x + dx * at, z + dz * at], thick));
+}
+
+/** The least and the most that a pendant can hang down in its place: clear of the ceiling, and of what is under it. */
+export function dropRange(document: StudioDocument, position: Vec3, look: Look, heading = 0): [number, number] {
+  const { room, elements } = document;
+  const { below } = extentOf(look);
+  const least = shortestDrop(look);
+  const under = elements.filter((piece) => solid(piece) && isUnder(room, piece, position, look, heading)).map((piece) => spanOf(room, piece)[1]);
+  const highest = Math.max(0, ...under.filter((top) => top < position[1] - least));
+  return [least, Math.max(least, position[1] - highest - below - AIR)];
+}
+
+/** Tables, desks and islands, but no chair of the same height. */
+const isTable = ({ kind, modelId }: Element) => kind === "table" || kind === "island" || (modelId !== undefined && getFurniture(modelId)?.group === "Tables");
+
+/** Plates on a table and a bowl on an island are part of these pieces, but not what the height is measured from. */
+const bare = (piece: Element): Element => ({ ...piece, params: { ...piece.params, set: 0, styled: 0 } });
+
+/** How far down a new pendant hangs: over a table or an island as over a table, else so that people can walk under it. */
+export function firstDrop(document: StudioDocument, position: Vec3, look: Look, heading = 0): number {
+  const { room, elements } = document;
+  const [x, y, z] = position;
+  const below = elements.filter((piece) => isTable(piece) && covers(room, piece, [x, z], 0));
+  const table = Math.max(0, ...below.map((piece) => spanOf(room, bare(piece))[1]).filter((top) => top >= TABLE[0] && top <= TABLE[1]));
+  const edge = toGrid(table > 0 ? table + OVER_TABLE : OVERHEAD);
+  return clamp(y - edge - extentOf(look).below, ...dropRange(document, position, look, heading));
+}
+
+/** A long light starts out along the table or the island below it, else along its room. */
+function alongTheTable({ room, elements }: StudioDocument, [x, , z]: Vec3): number {
+  const table = elements.find((piece) => isTable(piece) && covers(room, piece, [x, z], 0));
+  if (table) {
+    const { width, depth } = elementSize(table, room);
+    const frame = elementFrame(room, table);
+    return Math.round(headingOf(width >= depth ? frame.x : frame.z)) % 360;
+  }
+  const { left, right, top, bottom } = boundsOf(spaceNear(room, x, z).outline);
+  return right - left >= bottom - top ? 90 : 0;
+}
+
+/** The drop with which a pendant stays as high above the floor in a new place, or as high as it can. */
+function dropAt(document: StudioDocument, { position, drop, heading }: Pick<Fixture, "position" | "drop" | "heading">, to: Vec3, look: Look): number {
+  return clamp(drop + to[1] - position[1], ...dropRange(document, to, look, heading));
 }
 
 const flat = (normal: Vec3): Vec3 => {
@@ -151,15 +258,42 @@ const flat = (normal: Vec3): Vec3 => {
 /** Along something upright, to the right as seen from in front of it. */
 const alongWall = (normal: Vec3): Point => [normal[2], -normal[0]];
 
+/** From the middle of a wall light to the next wall, at least. */
+const sideOf = (look?: Look) => Math.max(EDGE, look ? reachOf(look) + 0.012 : 0);
+
+/** Where someone drags a wall light to, but no farther than its wall goes. The pointer often leaves the room. */
+function alongItsWall(room: Room, { position, normal }: Pick<Fixture, "position" | "normal">, to: Vec3, look?: Look): Vec3 {
+  const from: Point = [position[0], position[2]];
+  const right = alongWall(flat(normal));
+  const wall = wallBehind(room, position, normal);
+  const face = wall ? faceOf(room, wall) : null;
+  const onTheWall = face && Math.abs(dot2(minus(from, face.a), face.normal)) < 0.02;
+  const ahead = (sign: 1 | -1) =>
+    onTheWall
+      ? Math.max(...[face.a, face.b].map((end) => dot2(minus(end, from), right) * sign))
+      : (wallAhead(room, from, [right[0] * sign, right[1] * sign])?.distance ?? Infinity);
+  const [back, on] = [ahead(-1), ahead(1)].map((room) => Math.max(0, room - sideOf(look)));
+  const step = clamp(dot2(minus([to[0], to[2]], from), right), -back, on);
+  return [from[0] + right[0] * step, to[1], from[1] + right[1] * step];
+}
+
 /** A place on a wall, or on the front or side of something that stands against one. Only the way along it is rounded, so a light stays on the surface. */
-function onWall(room: Room, [x, height, z]: Vec3, normal: Vec3): Vec3 {
+function onWall(room: Room, [x, height, z]: Vec3, normal: Vec3, look?: Look): Vec3 {
   const right = alongWall(flat(normal));
   const top = wallHeight(room, wallBehind(room, [x, height, z], normal));
+  const [low, high] = wallRange(top, look);
+  const side = sideOf(look);
   const { left, right: far, top: near, bottom } = boundsOf(spaceNear(room, x, z).outline);
   const from = dot2(minus([x, z], [(left + far) / 2, (near + bottom) / 2]), right);
-  const ahead = (sign: 1 | -1) => (wallAhead(room, [x, z], [right[0] * sign, right[1] * sign])?.distance ?? Infinity) - EDGE;
+  const ahead = (sign: 1 | -1) => (wallAhead(room, [x, z], [right[0] * sign, right[1] * sign])?.distance ?? Infinity) - side;
   const step = clamp(toGrid(from) - from, -ahead(-1), ahead(1));
-  return [x + right[0] * step, clamp(toGrid(height), 0.05, top - 0.05), z + right[1] * step];
+  return [x + right[0] * step, clamp(toGrid(height), low, high), z + right[1] * step];
+}
+
+/** How low and how high the middle of a light on a wall can be. */
+export function wallRange(top: number, look?: Look): [number, number] {
+  const low = Math.max(0.05, look ? halfHeightOf(look) + 0.01 : 0);
+  return [low, Math.max(low, top - low)];
 }
 
 /** Another spot for a light. One on the ceiling follows the ceiling, one under a cabinet or a shelf keeps its height. */
@@ -168,30 +302,35 @@ export function slideTo(room: Room, { position, normal }: Pick<Fixture, "positio
   return [x, attached ? ceilingHeightAt(room, x, z) : position[1], z];
 }
 
-/** Moves a fixture along the surface it is mounted on. */
-export function dragFixture(document: StudioDocument, fixture: Fixture, point: Vec3): { patch: Partial<Fixture>; guides: Guide[] } {
+/** A new place for a light. A pendant stays as high above the floor as it was, whatever the ceiling does. */
+export function movedTo(document: StudioDocument, fixture: Fixture, position: Vec3, look: Look | undefined): Partial<Fixture> {
+  return fixture.mount === "pendant" && look ? { position, drop: dropAt(document, fixture, position, look) } : { position };
+}
+
+/** Moves a fixture along the surface it is mounted on. `look` tells how much room it needs. */
+export function dragFixture(document: StudioDocument, fixture: Fixture, point: Vec3, look?: Look): { patch: Partial<Fixture>; guides: Guide[] } {
   const { room } = document;
   if (fixture.normal[1] < -0.7) {
-    const [x, z] = holdInside(room, [point[0], point[2]], ring(EDGE));
-    const snapped = snapCeiling(document, x, z, fixture.id);
-    return { patch: { position: slideTo(room, fixture, snapped.x, snapped.z) }, guides: snapped.guides };
+    const [x, z] = holdInside(room, [point[0], point[2]], roomFor(look));
+    const snapped = offTheStep(room, look, snapCeiling(document, x, z, fixture.id));
+    return { patch: movedTo(document, fixture, slideTo(room, fixture, snapped.x, snapped.z), look), guides: snapped.guides };
   }
   if (fixture.normal[1] > 0.7) {
-    const [x, z] = holdInside(room, onGrid(room, point[0], point[2]), ring(EDGE));
+    const [x, z] = holdInside(room, onGrid(room, point[0], point[2]), roomFor(look));
     return { patch: { position: [x, fixture.position[1], z] }, guides: [] };
   }
-  return { patch: { position: onWall(room, point, fixture.normal) }, guides: [] };
+  return { patch: { position: onWall(room, alongItsWall(room, fixture, point, look), fixture.normal, look) }, guides: [] };
 }
 
 /** Moves a light by exactly `delta` along its surface, without snapping, for the arrow keys. It stops where a drag does. */
-export function nudgeFixture(room: Room, { position, normal }: Pick<Fixture, "position" | "normal">, delta: Vec3): Vec3 {
+export function nudgeFixture(room: Room, { position, normal }: Pick<Fixture, "position" | "normal">, delta: Vec3, look?: Look): Vec3 {
   const off = dot(delta, normal);
   const [x, y, z] = position;
   // One that was typed closer to a wall than that stays there.
-  const [nx, nz] = holdInside(room, [x + delta[0] - normal[0] * off, z + delta[2] - normal[2] * off], ring(EDGE), [x, z]);
+  const [nx, nz] = holdInside(room, [x + delta[0] - normal[0] * off, z + delta[2] - normal[2] * off], roomFor(look), [x, z]);
   if (Math.abs(normal[1]) >= 0.7) return slideTo(room, { position, normal }, nx, nz);
-  const top = wallHeight(room, wallBehind(room, position, normal)) - 0.05;
-  return [nx, clamp(y + delta[1] - normal[1] * off, Math.min(0.05, y), Math.max(top, y)), nz];
+  const [low, high] = wallRange(wallHeight(room, wallBehind(room, position, normal)), look);
+  return [nx, clamp(y + delta[1] - normal[1] * off, Math.min(low, y), Math.max(high, y)), nz];
 }
 
 /** Metres from the middle of a channel to the surface it is on. */

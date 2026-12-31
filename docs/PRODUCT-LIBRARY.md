@@ -71,6 +71,32 @@ numbers exactly as printed. What a sheet doesn't print is left out.
 - A row that cites only a `photometric-file` source is a version the maker tested
   but doesn't print on the sheet.
 
+### Size and shape of a light
+
+Light Studio draws a light at the size its family lists. `physical.widthIn` is
+the width that shows (also the diameter of a ring and the length of a hanging
+bar) and `physical.heightIn` the height of the body. Pendants can also list
+`physical.shadeSizesIn`, `physical.housingWidthIn` (the housing above a shade),
+`physical.diffuserWidthIn` and `physical.suspensionLengthsIn` (the cables and
+stems they come with). A size that is left out is drawn as an everyday one and
+never shown as if the maker had printed it.
+
+Most pendants and wall lights are drawn as cylinders. Others are recognized by
+the label of their row:
+
+| `mounting` | The label says | Drawn as |
+| --- | --- | --- |
+| `pendant` | "wide shade", with the word used in `physical.shadeSizesIn` | Cylinder with that shade |
+| `pendant` | "ring" | Ring on three cables |
+| `pendant` | "glass ball" or "glass globe" | Glass ball |
+| `pendant` | Anything else, and the row has `lengthIn` | Bar on two cables that shines along its length |
+| `wall` | "up and down" | Box with a lens at each end; round if the description says so |
+| `wall` | "glass ball" or "glass globe" | Glass ball |
+| `wall` | "opal glass" | Glowing panel in a frame |
+
+"Up and down" on a wall light, and "half up and half down" on a ring, also mean
+that half of the lumens go each way. A label with "square" makes the body square.
+
 ### Ordering, dimming and placing a version
 
 A sheet says more about a light than its numbers. The fields below are optional.

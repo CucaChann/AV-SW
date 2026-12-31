@@ -6,8 +6,9 @@ import type { FloorPlan } from "../plan/types";
 import { shellOf } from "../scene/shell";
 import { startFromPlan } from "./fromPlan";
 import { parseStudioDocument, TEXT_LENGTH } from "./schema";
+import { addFixtures, defaultChoice } from "./operations";
 import { TEMPLATES } from "./templates";
-import type { CeilingSpec, Element, StudioDocument, Vec3 } from "./types";
+import type { CeilingSpec, Element, Fixture, StudioDocument, Vec3 } from "./types";
 
 const template = (id: string) => TEMPLATES.find((item) => item.id === id)!.build(createCatalog(GENERIC_FAMILIES));
 /** The room as it comes back from a file. */
@@ -72,6 +73,31 @@ describe("things on the ceiling", () => {
     expect("ceiling" in keypad).toBe(false);
     expect("ceiling" in rug).toBe(false);
     expect(() => reopened({ ...room, elements: [{ ...piece("speaker-ceiling", {}), ceiling: "yes" } as unknown as Element] })).toThrow(/elements.0.ceiling/);
+  });
+});
+
+describe("lights that came later", () => {
+  const room = template("empty");
+  const [zone] = room.zones;
+  const fixture = (extra: Partial<Fixture>): Fixture => {
+    const { document } = addFixtures({ ...room, fixtures: [] }, [{ product: defaultChoice(GENERIC_FAMILIES[0]), mount: "floor", position: [0, 0, 0], normal: [0, 1, 0], zoneId: zone.id }]);
+    return { ...document.fixtures[0], ...extra };
+  };
+
+  it("keep the light around a lamp and their place in the floor", () => {
+    const plain = fixture({});
+    const fixtures = [
+      plain,
+      fixture({ id: "f2", inFloor: true }),
+      fixture({ id: "f3", product: { ...plain.product, holder: { familyId: "generic-table-lamp", finish: "Brass" } } }),
+    ];
+    expect(reopened({ ...room, fixtures }).fixtures).toEqual(fixtures);
+  });
+
+  it("open as they were when the file knows nothing of either", () => {
+    const [opened] = reopened({ ...room, fixtures: [fixture({})] }).fixtures;
+    expect("inFloor" in opened).toBe(false);
+    expect("holder" in opened.product).toBe(false);
   });
 });
 

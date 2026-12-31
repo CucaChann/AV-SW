@@ -194,6 +194,7 @@ describe("Visual Comfort lights", () => {
     expect(without.map(({ id }) => id.replace("visual-comfort-", ""))).toEqual([
       "element-multiples-trimmed",
       ...["point-adjustable", "point-twist", "point-fixed", "track-adjustable", "rail-adjustable", "rail-fixed"].map((name) => `element-${name}`),
+      "exo-pendant",
       "tellium-head",
       "reflections",
       "reflections-remodel",

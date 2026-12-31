@@ -74,6 +74,9 @@ export function glowPeak(lens: Pick<Mesh, "geometry">) {
   return peak || 1;
 }
 
+/** An up-and-down light has a lens at each end, and the lens area is that of one. */
+const lensesOf = ({ option }: PlacedFixture["product"]) => (option.form === "wall-up-down" ? 2 : 1);
+
 /**
  * Brightness of a glowing part at full output, cd/m2, where it is brightest. A
  * lens spreads its lumens over pi times its area. A shade also lets light out
@@ -84,7 +87,7 @@ export function lensLuminance({ product }: PlacedFixture, { lens, lensArea }: Pi
   const average =
     product.option.distribution === "shade"
       ? (product.lumens * sampleTable(product.table, Math.PI / 2, 0) * Math.PI) / lensArea
-      : product.lumens / (Math.PI * lensArea);
+      : product.lumens / lensesOf(product) / (Math.PI * lensArea);
   return average * glowPeak(lens);
 }
 

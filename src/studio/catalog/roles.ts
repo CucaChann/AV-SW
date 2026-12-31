@@ -79,6 +79,8 @@ const across = ({ half }: MeasuredBeam) => half[0] + half[1];
 /** How far an option is from the job; null when it can't do it at all. Lower is better. */
 function misfit(role: RoleSpec, family: LightFamily, option: LightOption): number | null {
   if (!role.forms.includes(option.form) || !role.distributions.includes(option.distribution)) return null;
+  // A lamp needs someone else's light around it, and that is for a person to choose.
+  if (family.lamp) return null;
   // Track bars come in one length; built-in light has to follow the millwork.
   if (option.pieceLength) return null;
   if (role.aims && tiltLimit({ family, option }).degrees < 20) return null;

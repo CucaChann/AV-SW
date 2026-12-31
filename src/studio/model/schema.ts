@@ -97,6 +97,7 @@ const product = z.object({
   finish: label,
   iesId: id.optional(),
   generic: z.object({ beamDeg: number, lumens: number.nonnegative(), watts: number.nonnegative() }).optional(),
+  holder: z.object({ familyId: id, finish: label }).optional(),
 });
 
 const fixture = z.object({
@@ -109,6 +110,7 @@ const fixture = z.object({
   tilt: number,
   heading: number,
   drop: number.nonnegative().pipe(place),
+  inFloor: z.boolean().optional(),
   zoneId: id,
   notes: label,
 });

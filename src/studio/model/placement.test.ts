@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cylinderOf, extentOf, shortestDrop } from "../catalog/bodies";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog, type LightOption } from "../catalog/types";
 import { buildScene } from "../scene/build";
@@ -6,9 +7,9 @@ import { ELEMENTS } from "../scene/elements";
 import { ceilingHeightAt, elementFrame } from "../scene/frames";
 import { Draft } from "./draft";
 import { addElement, defaultChoice } from "./operations";
-import { dragElement, dragFixture, dragOnCeiling, elementSize, holdPiece, mountAccepts, nudgeElement, nudgeFixture, pieceRange, placeFixtureAt, planeHit, slideRun, slideTo, snapCeiling, wallDistances } from "./placement";
+import { dragElement, dragFixture, dragOnCeiling, dropRange, elementSize, holdPiece, mountAccepts, nudgeElement, nudgeFixture, pieceRange, placeFixtureAt, planeHit, slideRun, slideTo, snapCeiling, wallDistances } from "./placement";
 import { TEMPLATES } from "./templates";
-import type { CeilingSpec, Element, StudioDocument } from "./types";
+import type { CeilingSpec, Element, Fixture, StudioDocument } from "./types";
 import { inches } from "./units";
 
 const catalog = createCatalog(GENERIC_FAMILIES);
@@ -86,6 +87,122 @@ describe("placing fixtures", () => {
     const wall = dragFixture(doc, { ...base, mount: "wall", position: [0.3, 1.6, -depth / 2], normal: [0, 0, 1] }, [0.777, 1.51, -depth / 2]).patch.position!;
     expect(wall[2]).toBe(-depth / 2);
     expect(wall[0] / 0.0254).toBeCloseTo(Math.round(wall[0] / 0.0254), 6);
+  });
+});
+
+describe("lights that hang, and lights in a wall or in the floor", () => {
+  const look = (id: string) => ({ family: family(id), option: family(id).options[0] });
+  const put = (doc: StudioDocument, id: string, point: [number, number, number], normal: [number, number, number]) => {
+    const { family: light, option } = look(id);
+    return placeFixtureAt(doc, light, option, defaultChoice(light), { point, normal });
+  };
+  const down: [number, number, number] = [0, -1, 0];
+  const up: [number, number, number] = [0, 1, 0];
+  const PENDANTS = ["generic-pendant-globe", "generic-pendant-cone", "generic-pendant-cylinder"];
+  const edgeOf = (id: string, { position, drop }: { position: [number, number, number]; drop?: number }) => position[1] - drop! - extentOf(look(id)).below;
+  const piece = (kind: Element["kind"], params: Record<string, number>, at: Partial<Element> = {}): Omit<Element, "id"> => ({
+    kind, name: kind, wall: null, along: 0, x: 0, z: 0, rotation: 0, elevation: 0, params, finishes: {}, ...at,
+  });
+  const withTable = (at: Partial<Element> = {}) => addElement(empty(), piece("table", { width: 2, depth: 1, height: 0.75 }, at)).document;
+  const tableTop = 0.75;
+  const asFixture = (doc: StudioDocument, id: string, placed: NonNullable<ReturnType<typeof put>>): Fixture => {
+    const { guides: _guides, ...rest } = placed;
+    return { id: "p", tag: "P1", tilt: 0, heading: 0, drop: 0, zoneId: doc.zones[0].id, notes: "", ...rest };
+  };
+
+  it("hangs so that people can walk under it, and lower over a table", () => {
+    for (const id of PENDANTS) {
+      const open = empty();
+      expect(edgeOf(id, put(open, id, [0, open.room.height, 0], down)!), id).toBeCloseTo(2.1, 1);
+      const doc = withTable({ rotation: 90 });
+      const over = put(doc, id, [0.3, doc.room.height, 0.7], down)!;
+      expect(edgeOf(id, over), id).toBeCloseTo(tableTop + 0.9, 1);
+      // Beside the turned table it is out of the way again.
+      expect(edgeOf(id, put(doc, id, [0.8, doc.room.height, 0], down)!), id).toBeCloseTo(2.1, 1);
+    }
+  });
+
+  it("measures from the top itself, not from what is on it", () => {
+    const set = addElement(empty(), piece("table", { width: 2, depth: 1, height: 0.75, set: 1 })).document;
+    const both = addElement(set, piece("plinth", { width: 0.1, depth: 0.1, height: 0.3 }, { elevation: 0.75 })).document;
+    const seated = addElement(set, { ...piece("model", {}), modelId: "dining-chair-tufted" }).document;
+    for (const doc of [set, both, seated]) {
+      expect(edgeOf("generic-pendant-globe", put(doc, "generic-pendant-globe", [0, doc.room.height, 0], down)!)).toBeCloseTo(1.65, 1);
+    }
+    const styled = addElement(empty(), piece("island", { width: 2.4, depth: 1, styled: 1 })).document;
+    const { height } = elementSize({ ...styled.elements[styled.elements.length - 1], params: { width: 2.4, depth: 1, styled: 0 } }, styled.room);
+    const chair = addElement(empty(), { ...piece("model", {}), modelId: "bar-stool-barrel" }).document;
+    expect(edgeOf("generic-pendant-globe", put(chair, "generic-pendant-globe", [0, chair.room.height, 0], down)!)).toBeCloseTo(2.1, 1);
+    expect(edgeOf("generic-pendant-globe", put(styled, "generic-pendant-globe", [0, styled.room.height, 0], down)!)).toBeCloseTo(height + 0.9, 1);
+  });
+
+  it("turns a long bar along the table, and looks only at what is really below it", () => {
+    const id = "generic-pendant-bar";
+    const table = addElement(empty(), piece("table", { width: 2, depth: 1, height: 0.75 }, { rotation: 90 })).document;
+    const over = put(table, id, [0, table.room.height, 0], down)!;
+    expect(over.heading! % 180).toBe(0);
+    expect(edgeOf(id, over)).toBeCloseTo(1.65, 1);
+    // A tall cabinet beside the table, closer than the bar is long.
+    const beside = addElement(table, piece("plinth", { width: 0.4, depth: 0.4, height: 1.5 }, { x: 0.8 })).document;
+    const [, along] = dropRange(beside, over.position, look(id), 0);
+    const [, across] = dropRange(beside, over.position, look(id), 90);
+    expect(beside.room.height - along).toBeLessThan(0.85);
+    expect(beside.room.height - across).toBeGreaterThan(1.5);
+  });
+
+  it("hangs as low as it can under a ceiling that is too low for that, and never in what is under it", () => {
+    const doc = withTable();
+    const low: StudioDocument = { ...doc, room: { ...doc.room, height: 2.13 } };
+    for (const id of PENDANTS) {
+      const placed = put({ ...empty(), room: { ...doc.room, height: 2.13 } }, id, [1.4, 2.13, 1], down)!;
+      expect(placed.drop, id).toBeCloseTo(shortestDrop(look(id)), 6);
+      const [least, most] = dropRange(low, [0, 2.13, 0], look(id));
+      expect(least).toBeLessThan(most);
+      expect(2.13 - most - extentOf(look(id)).below, id).toBeGreaterThan(tableTop);
+    }
+  });
+
+  it("keeps its height when it is dragged under another ceiling or off the table", () => {
+    const tray: CeilingSpec = { type: "tray", border: 1, rise: 0.3, trough: 0, lip: 0 };
+    const flat = empty();
+    const doc: StudioDocument = { ...flat, room: { ...flat.room, ceiling: tray } };
+    const id = "generic-pendant-globe";
+    const { width, height } = doc.room;
+    const start = asFixture(doc, id, put(doc, id, [width / 2 - 0.5, height, 0], down)!);
+    const { patch } = dragFixture(doc, start, [0, height, 0], look(id));
+    expect(patch.position![1]).toBeCloseTo(height + 0.3, 6);
+    expect(edgeOf(id, { position: patch.position!, drop: patch.drop })).toBeCloseTo(edgeOf(id, start), 6);
+  });
+
+  it("puts a step light low on a wall, and in the floor what shines up", () => {
+    const doc = empty();
+    const { depth } = doc.room;
+    const step = put(doc, "generic-step", [0.4, 1.5, -depth / 2], [0, 0, 1])!;
+    expect([step.mount, step.position[2]]).toEqual(["wall", -depth / 2]);
+    expect(step.position[1]).toBeCloseTo(0.3, 2);
+    // Whoever clicks low means that height.
+    expect(put(doc, "generic-step", [0.4, 0.15, -depth / 2], [0, 0, 1])!.position[1]).toBeCloseTo(0.15, 1);
+    const buried = put(doc, "generic-in-ground", [0.4, 0, 0.6], up)!;
+    expect([buried.mount, buried.inFloor, buried.position[1]]).toEqual(["floor", true, 0]);
+    expect(put(doc, "generic-in-ground", [0.4, 0.75, 0.6], up)).toBeNull();
+    expect(put(doc, "generic-in-ground", [0.4, 1, -depth / 2], [0, 0, 1])).toBeNull();
+    // A lamp may stand on that table.
+    expect(put(doc, "generic-table-lamp", [0.4, 0.75, 0.6], up)!.inFloor).toBeUndefined();
+  });
+
+  it("keeps a wall light clear of the floor, the ceiling and the next wall", () => {
+    const doc = empty();
+    const { width, depth, height } = doc.room;
+    const id = "generic-wall-cylinder";
+    const { height: long } = cylinderOf(look(id));
+    const start = asFixture(doc, id, put(doc, id, [0.4, 1.6, -depth / 2], [0, 0, 1])!);
+    for (const [x, y] of [[99, 99], [-99, -99]]) {
+      const [px, py, pz] = dragFixture(doc, start, [x, y, -depth / 2], look(id)).patch.position!;
+      expect(pz).toBe(-depth / 2);
+      expect(width / 2 - Math.abs(px)).toBeGreaterThan(cylinderOf(look(id)).radius);
+      expect(py - long / 2).toBeGreaterThan(0);
+      expect(py + long / 2).toBeLessThan(height);
+    }
   });
 });
 

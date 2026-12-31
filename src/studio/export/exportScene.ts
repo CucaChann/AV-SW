@@ -32,11 +32,12 @@ import {
   type Material,
 } from "three";
 import { isArtwork, paintArtwork } from "../engine/artwork";
+import { shownFinish } from "../catalog/lamps";
 import { buildFixture, buildRun, disposeVisual, partNames } from "../engine/fixtureMeshes";
 import type { LightPlan, PlacedFixture, PlacedRun } from "../light/assemble";
 import { cross } from "../light/lights";
 import { activeScene } from "../model/operations";
-import type { Element, StudioDocument } from "../model/types";
+import type { Element, StudioDocument, Vec3 } from "../model/types";
 import { withZoneTitles } from "../model/zones";
 import { sampleTable, type DistributionTable } from "../photometry/distribution";
 import { getFinish, TEXTURE_DATA, type Finish } from "../scene/finishes";
@@ -165,7 +166,7 @@ export async function buildExportScene(input: ExportSceneInput): Promise<ExportS
 
     visual.group.updateMatrixWorld(true);
     for (const { material, geometry: body } of bodyParts(visual.group, visual.lens, group.position)) {
-      const mesh = new Mesh(made.keep(body), bodies.get(material, fixture.product.finish));
+      const mesh = new Mesh(made.keep(body), bodies.get(material, shownFinish(fixture.product)));
       mesh.name = `${short} ${partNames(material, "").part}`;
       mesh.userData = tags({ studio_kind: "body", ...about });
       group.add(mesh);
@@ -181,11 +182,18 @@ export async function buildExportScene(input: ExportSceneInput): Promise<ExportS
       group.add(lens);
     }
     if (product.lumens > 0) {
-      const light = fixtureLight(placed, color, level);
-      light.name = `${short} light`;
-      light.position.set(...placed.position).sub(group.position);
-      light.userData = tags({ studio_kind: "light", ...about, studio_lumens: round(product.lumens, 1), studio_level: round(level, 3) });
-      group.add(light);
+      const bothWays = product.option.bothWays && !product.measured;
+      const cones: Array<{ at: Vec3; end?: "down" | "up" }> = bothWays
+        ? [{ at: placed.position, end: "down" }, { at: placed.position, end: "up" }]
+        : alongBar(placed).map((at) => ({ at }));
+      for (const [i, { at, end }] of cones.entries()) {
+        // Each half of an up-and-down light already counts its own lumens.
+        const light = fixtureLight(placed, color, end ? level : level / cones.length, end);
+        light.name = `${short} light${end ? ` ${end}` : cones.length > 1 ? ` ${i + 1}` : ""}`;
+        light.position.set(...at).sub(group.position);
+        light.userData = tags({ studio_kind: "light", ...about, studio_lumens: round(product.lumens / cones.length, 1), studio_level: round(level, 3) });
+        group.add(light);
+      }
     }
     groups.get("Fixtures")?.add(group);
     disposeVisual(visual.group);
@@ -664,9 +672,32 @@ export function spotCone(candelaPerLumen: number): { inner: number; outer: numbe
   return { inner: Math.acos(Math.min(1, Math.max(0, 1.5 * (1 - share)))), outer: Math.PI / 2 };
 }
 
-export function fixtureLight(placed: PlacedFixture, tint: [number, number, number], level: number): SpotLight | PointLight {
+/** Where the lights of a fixture go: one in its middle, or a row of them in a long bar. */
+function alongBar({ position, ends }: PlacedFixture): Vec3[] {
+  if (!ends) return [position];
+  const [from, to] = ends;
+  const count = Math.max(1, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) / 0.35));
+  return Array.from({ length: count }, (_, i): Vec3 => {
+    const t = (i + 0.5) / count;
+    return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t];
+  });
+}
+
+/** `end` is for a light that shines both ways: glTF needs a cone for each. */
+export function fixtureLight(placed: PlacedFixture, tint: [number, number, number], level: number, end?: "down" | "up"): SpotLight | PointLight {
   const { product, axis, front } = placed;
   const { table, lumens } = product;
+  if (end) {
+    const peak = sampleTable(table, 0, 0);
+    const light = new SpotLight();
+    // Half of the lumens in each cone, so it is as wide as one with twice the candela for all of them.
+    const { inner, outer } = spotCone(peak * 2);
+    light.angle = outer;
+    light.penumbra = 1 - inner / outer;
+    dress(light, tint, peak * lumens * level);
+    aim(light, new Vector3(...axis).multiplyScalar(end === "up" ? -1 : 1));
+    return light;
+  }
   if (table.cutoff > (100 * Math.PI) / 180) {
     const light = new PointLight();
     dress(light, tint, (lumens * level) / (4 * Math.PI));

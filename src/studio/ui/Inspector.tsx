@@ -1,14 +1,16 @@
 /** Settings of whatever is selected, floating over the picture so the view doesn't move. */
 import { useState, type ReactNode } from "react";
+import { extentOf } from "../catalog/bodies";
 import { sameChange, sameVersion } from "../catalog/colors";
-import { resolveProduct } from "../catalog/resolve";
+import { FORMS } from "../catalog/forms";
+import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
 import { tiltLimit, type Catalog } from "../catalog/types";
 import { lightArt, lightEdges, productForJob, washWall } from "../layout/apply";
 import { landing } from "../layout/landing";
 import { ART_AIMING_DEG } from "../layout/rules";
-import { placeFixture } from "../light/assemble";
+import { dropOf, placeFixture } from "../light/assemble";
 import { anchorRuns, canReplace, duplicateSelection, moveElement, moveToWall, removeSelection, replaceProduct, updateElement, updateFixture, updateRun } from "../model/operations";
-import { elementSize, holdPiece, pieceRange, slideTo } from "../model/placement";
+import { dropRange, elementSize, holdPiece, movedTo, pieceRange, slideTo, wallRange } from "../model/placement";
 import { updateRoom } from "../model/roomChange";
 import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, Room, SurfaceId, Vec3, WallId } from "../model/types";
 import { formatAbout, formatIlluminance, formatLength, type UnitSystem } from "../model/units";
@@ -18,7 +20,8 @@ import type { Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ParamSpec } from "../scene/elements/builder";
 import { getFinish } from "../scene/finishes";
-import { ceilingHeightAt, faceOf, roomTop, wallBehind, wallLength } from "../scene/frames";
+import { capitalize } from "../report/format";
+import { ceilingHeightAt, faceOf, roomTop, wallBehind, wallHeight, wallLength } from "../scene/frames";
 import { getFurniture } from "../scene/furniture";
 import { finishOf, kindOfSurface, leadsTo, openSpace, painted, shellOf, surfacesOf, type Face } from "../scene/shell";
 import { surfaceName } from "../scene/surfaceNames";
@@ -168,6 +171,7 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
   const set = (patch: Partial<Fixture>, key?: string) => store.change((doc) => updateFixture(doc, fixture.id, patch), key ? { key: `${key}/${fixture.id}` } : {});
   const product = resolveProduct(catalog, fixture.product, document.ies);
   const limit = tiltLimit(product);
+  const { turns } = FORMS[product.option.form];
   const spot = landing(room, placeFixture(fixture, product, 0));
   const [x, y, z] = fixture.position;
   const vertical = Math.abs(fixture.normal[1]) < 0.7;
@@ -177,13 +181,14 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
   const freeZ = !vertical || acrossZ;
   const wall = vertical && !freeX && !freeZ ? wallBehind(room, fixture.position, fixture.normal) : null;
   const around = wallsAround(room, [x, z]);
-  const move = (nx: number, nz: number) => set({ position: slideTo(room, fixture, nx, nz) });
+  const [low, high] = wallRange(vertical ? wallHeight(room, wallBehind(room, fixture.position, fixture.normal)) : roomTop(room), product);
+  const move = (nx: number, nz: number) => set(movedTo(document, fixture, slideTo(room, fixture, nx, nz), product));
   return (
     <Shell kicker={fixture.tag} title={productTitle(catalog, fixture.product)} copies>
       <ProductSection item={fixture} />
       <ZoneField value={fixture.zoneId} onChange={(zoneId) => set({ zoneId })} />
-      {limit.degrees > 0 || product.option.distribution === "wall-wash" ? (
-        <Section title="Aim">
+      {limit.degrees > 0 || turns || product.option.distribution === "wall-wash" ? (
+        <Section title={turns ? "Direction" : "Aim"}>
           {limit.degrees > 0 ? (
             <div className="st-field">
               <span>
@@ -198,10 +203,12 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
             </span>
             <Slider value={fixture.heading} min={0} max={360} step={5} onChange={(heading) => set({ heading: heading % 360 }, "heading")} onSettle={() => store.settle()} label="Turn" valueText={`${Math.round(fixture.heading)} degrees`} />
           </div>
-          <p className="st-note">
-            {limit.degrees > 0 ? "Or drag the blue handle onto what it should light." : "Drag the handle in the picture to turn it."}
-            {limit.printed || limit.degrees === 0 ? "" : ` The sheet doesn't print a tilt limit, so ${limit.degrees}° is assumed.`}
-          </p>
+          {limit.degrees > 0 ? (
+            <p className="st-note">
+              Or drag the blue handle onto what it should light.
+              {limit.printed ? "" : ` The sheet doesn't print a tilt limit, so ${limit.degrees}° is assumed.`}
+            </p>
+          ) : null}
         </Section>
       ) : null}
       {spot ? (
@@ -235,18 +242,43 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
           {wall ? <AlongWall wall={faceOf(room, wall)} at={[x, z]} units={units} onMove={([nx, nz]) => move(nx, nz)} /> : null}
           {vertical ? (
             <Field label="Height">
-              <LengthInput value={y} units={units} min={0.05} max={roomTop(room) - 0.05} onCommit={(height) => set({ position: [x, height, z] })} />
-            </Field>
-          ) : null}
-          {fixture.mount === "pendant" ? (
-            <Field label="Hangs down">
-              <LengthInput value={fixture.drop} units={units} min={0.1} max={Math.max(0.2, y - 0.3)} onCommit={(drop) => set({ drop })} />
+              <LengthInput value={y} units={units} min={low} max={high} onCommit={(height) => set({ position: [x, height, z] })} />
             </Field>
           ) : null}
         </div>
+        {fixture.mount === "pendant" ? <PendantHeight fixture={fixture} product={product} onDrop={(drop) => set({ drop })} /> : null}
       </Section>
       <NotesField value={fixture.notes} onCommit={(notes) => set({ notes })} />
     </Shell>
+  );
+}
+
+/** How high a pendant hangs, both as people ask for it and as it is ordered. */
+function PendantHeight({ fixture, product, onDrop }: { fixture: Fixture; product: ResolvedProduct; onDrop(drop: number): void }) {
+  const { document } = useStudioState();
+  const { units } = document.view;
+  const { above, below } = extentOf(product);
+  const [least, most] = dropRange(document, fixture.position, product, fixture.heading);
+  const drop = dropOf(fixture, product);
+  const top = fixture.position[1];
+  const holds = product.option.hangsOn === "stem" ? "stem" : "cable";
+  const longest = product.family.longestDrop;
+  return (
+    <>
+      <div className="st-row">
+        <Field label="Lower edge above floor">
+          <LengthInput value={top - drop - below} units={units} min={top - most - below} max={top - least - below} onCommit={(edge) => onDrop(top - edge - below)} />
+        </Field>
+        <Field label={`${capitalize(holds)} length`}>
+          <LengthInput value={drop - above} units={units} min={least - above} max={most - above} onCommit={(length) => onDrop(length + above)} />
+        </Field>
+      </div>
+      {longest && drop - above > longest.length + 0.002 ? (
+        <p className="st-note is-warning">
+          The longest {holds} the maker lists is {formatLength(longest.length, units)}. Hang it higher, or ask for a longer one.
+        </p>
+      ) : null}
+    </>
   );
 }
 

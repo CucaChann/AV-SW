@@ -1,36 +1,14 @@
 /** Pendants, sconces, and table and floor lamps. */
 import { Group, Mesh, type BufferGeometry, type MeshBasicMaterial, Vector3 } from "three";
-import { LAMP_HEIGHT, type PlacedFixture } from "../light/assemble";
+import { GLOBE, globeOf } from "../catalog/bodies";
+import { shownFinish } from "../catalog/lamps";
+import { dropOf, LAMP_HEIGHT, type PlacedFixture } from "../light/assemble";
 import type { Vec3 } from "../model/types";
-import { MeshBuilder, roundCorners } from "../scene/meshBuilder";
-import { bodyMaterial, partMaterial, ReflectorMaterial, shadeMaterial, lensMaterial } from "./fixtureMaterials";
-import { add, type FixtureVisual, glowing, orient } from "./fixtureParts";
-import { geometryOf, type Profile, roundedBar, screw, shape, smoothed, turn } from "./fixtureShapes";
-
-const CORD = 0.0027;
-
-/** Ceiling plate with its set screws and the grip that holds the cord, below y = 0. */
-const canopyShape = () =>
-  shape("canopy", [], (b) => {
-    turn(b, [[0.0038, -0.036], [0.0058, -0.0345], [0.0064, -0.028], [0.0072, -0.0262], [0.034, -0.0248], [0.0505, -0.0225], [0.0535, -0.0195], [0.054, -0.016], [0.054, -0.0022], [0.0532, -0.0014], [0.047, -0.0014], [0.047, -0.0001]], { segments: 40 });
-    for (const side of [1, -1] as const) screw(b, [side * 0.0539, -0.0085, 0], "x", side, 0.0021, 0.0011);
-  });
-
-/** A cord hangs straight, but not like a ruler: it remembers the box it came in. */
-function cordShape(from: number, to: number, seed: string) {
-  let turnOf = 0;
-  for (const letter of seed) turnOf = (turnOf * 31 + letter.charCodeAt(0)) % 628;
-  const around = turnOf / 100;
-  const long = to - from;
-  const points = Math.max(6, Math.min(26, Math.round(long / 0.045)));
-  const sway = Math.min(0.0034, long * 0.006);
-  const path = Array.from({ length: points + 1 }, (_, i): Vec3 => {
-    const t = i / points;
-    const off = sway * Math.sin(t * Math.PI) * (0.7 + 0.6 * Math.sin(t * 9 + around));
-    return [Math.cos(around) * off, from + long * t, Math.sin(around) * off];
-  });
-  return geometryOf(new MeshBuilder().tube(path, CORD, { segments: 10 }));
-}
+import { roundCorners } from "../scene/meshBuilder";
+import { canopyShape } from "./fixtureCylinders";
+import { bodyMaterial, partMaterial, ReflectorMaterial, shadeMaterial } from "./fixtureMaterials";
+import { add, type FixtureVisual, frostedLens, glowing, orient } from "./fixtureParts";
+import { CORD, cordShape, type Profile, roundedBar, screw, shape, smoothed, turn } from "./fixtureShapes";
 
 /** Spun metal shade seen from outside, with the rim rolled around a wire. */
 const SPUN: Profile = [[0.1405, -0.0352], [0.1421, -0.036], [0.1431, -0.0346], [0.1428, -0.0326], [0.1412, -0.0312], [0.139, -0.0262], [0.126, -0.0045], [0.1, 0.0385], [0.074, 0.081], [0.0555, 0.1085], [0.042, 0.1265], [0.0325, 0.1375], [0.0262, 0.1445], [0.0228, 0.1515]];
@@ -39,15 +17,8 @@ const INSIDE: Profile = [[0.0545, 0.0625], [0.0545, 0.0598], [0.0605, 0.058], [0
 /** Cap over the socket, up to where the cord goes in. */
 const SOCKET: Profile = [[0.0228, 0.1515], [0.0218, 0.153], [0.0218, 0.1552], [0.0205, 0.156], [0.0205, 0.186], [0.0218, 0.1868], [0.0218, 0.1895], [0.0196, 0.1922], [0.011, 0.1962], [0.0064, 0.1985], [0.0056, 0.2045], [0.004, 0.2125], [0.0026, 0.213]];
 
-function lampDisc(radius: number) {
-  const rings = [0, 0.5, 0.82, 1];
-  const geometry = shape("lens", [radius, false], (b) => turn(b, rings.map((t): [number, number] => [radius * t, 0]), { segments: 40, glow: rings }));
-  return glowing(geometry, lensMaterial(), (t) => 1 - 0.32 * t ** 4);
-}
-
-/** Opal globe, a little dimmer near its neck, where the lamp holder is in the way. */
-const GLOBE = 0.115;
-function globeLens() {
+/** Opal globe of the size `GLOBE`, a little dimmer near its neck, where the lamp holder is in the way. */
+export function globeLens() {
   const geometry = shape("globe", [], (b) => {
     const rows = 26;
     const rim = Math.acos(0.108 / GLOBE);
@@ -63,8 +34,8 @@ function globeLens() {
 export function buildPendant(placed: PlacedFixture, group: Group): FixtureVisual {
   const { fixture, product } = placed;
   orient(group, placed.position, new Vector3(...fixture.normal).normalize(), new Vector3(0, 0, 1));
-  const drop = Math.max(0.1, fixture.drop);
-  const body = bodyMaterial(fixture.product.finish);
+  const drop = dropOf(fixture, product);
+  const body = bodyMaterial(shownFinish(fixture.product));
   add(group, canopyShape(), body).position.y = drop;
   if (product.option.form === "pendant-cone") {
     add(group, cordShape(0.21, Math.max(0.24, drop - 0.03), fixture.id), partMaterial("cord"));
@@ -74,7 +45,7 @@ export function buildPendant(placed: PlacedFixture, group: Group): FixtureVisual
       screw(b, [0.0204, 0.171, 0], "x", 1, 0.0019, 0.0009);
     });
     add(group, shade, body);
-    const lens = lampDisc(0.052);
+    const lens = frostedLens(0.052, false);
     lens.position.y = 0.06;
     const inside = shape("shade inside", [], (b) => {
       turn(b, INSIDE, { segments: 60, glow: [1, 0.9, 0.5, 0.3, 0.62, 0.5, 0.27, 0.17, 0.14] });
@@ -83,7 +54,9 @@ export function buildPendant(placed: PlacedFixture, group: Group): FixtureVisual
     group.add(lens);
     return { group, lens, lensArea: Math.PI * 0.052 ** 2, diffuse: false, hole: null };
   }
-  add(group, cordShape(0.178, Math.max(0.21, drop - 0.03), fixture.id), partMaterial("cord"));
+  const { radius } = globeOf(product);
+  const size = radius / GLOBE;
+  add(group, cordShape(0.178 * size, Math.max(0.21 * size, drop - 0.03), fixture.id), partMaterial("cord"));
   // The neck of the glass sits in a cup with three thumb screws.
   const holder = shape("globe holder", [], (b) => {
     turn(b, [[0.0375, 0.108], [0.0418, 0.1055], [0.0428, 0.1062], [0.0428, 0.1232], [0.0418, 0.1246], [0.0385, 0.1256], [0.0245, 0.1288], [0.0205, 0.1312], [0.0196, 0.1352], [0.0196, 0.1545], [0.0184, 0.1572], [0.0115, 0.1605], [0.0064, 0.1632], [0.0056, 0.17], [0.004, 0.1795], [0.0026, 0.18]], { segments: 44 });
@@ -93,10 +66,13 @@ export function buildPendant(placed: PlacedFixture, group: Group): FixtureVisual
       turn(thumb, [[0.0016, 0], [0.0016, 0.0032], [0.0036, 0.0036], [0.0039, 0.0044], [0.0039, 0.0078], [0.0033, 0.0085], [0, 0.0088]], { segments: 14 });
     }
   });
-  add(group, holder, body);
+  const ball = new Group();
+  ball.scale.setScalar(size);
+  add(ball, holder, body);
   const lens = globeLens();
-  group.add(lens);
-  return { group, lens, lensArea: 4 * Math.PI * GLOBE ** 2, diffuse: true, hole: null };
+  ball.add(lens);
+  group.add(ball);
+  return { group, lens, lensArea: 4 * Math.PI * radius ** 2, diffuse: true, hole: null };
 }
 
 type Shade = { top: number; bottom: number; height: number; bulb?: number };
@@ -185,7 +161,7 @@ export function buildSconce(placed: PlacedFixture, group: Group): FixtureVisual 
     const knuckle = b.placed({ origin: [0, 0, z], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] });
     turn(knuckle, [[0.0047, -0.09], [0.0085, -0.0885], [0.0098, -0.083], [0.0085, -0.0775], [0.0052, -0.076], [0.0052, -0.071], [0.0165, -0.066], [0.0185, -0.0625], [0.0155, -0.0615], [0.0142, -0.0585], [0.0142, -0.024], [0.0125, -0.022], [0, -0.0218]], { segments: 28 });
   });
-  add(group, body, bodyMaterial(fixture.product.finish));
+  add(group, body, bodyMaterial(shownFinish(fixture.product)));
   const top = new Group();
   top.position.set(0, y, z);
   add(top, tapeShape(shade), partMaterial("trimming"));
@@ -213,7 +189,7 @@ function harpShape(from: number, socket: number, hub: number) {
 
 const VASE: Profile = smoothed([[0.056, 0.0075], [0.0705, 0.0165], [0.0885, 0.047], [0.095, 0.087], [0.089, 0.133], [0.0685, 0.18], [0.0415, 0.222], [0.0242, 0.252], [0.0186, 0.2745], [0.0182, 0.284]], 3);
 
-/** Which way the nearest wall most likely is: lamps stand along the walls, and their cords leave on that side. */
+/** Which way the nearest wall most likely is, for a lamp that isn't in a room. */
 function behind([x, , z]: Vec3): [number, number] {
   return Math.abs(z) >= Math.abs(x) ? [0, z > 0 ? 1 : -1] : [x > 0 ? 1 : -1, 0];
 }
@@ -229,10 +205,10 @@ export function buildLamp(placed: PlacedFixture, group: Group): FixtureVisual {
   const form = product.option.form === "floor-lamp" ? "floor-lamp" : "table-lamp";
   orient(group, fixture.position, new Vector3(0, -1, 0), new Vector3(0, 0, 1));
   const { bulb, shade } = LAMPS[form];
-  const body = bodyMaterial(fixture.product.finish);
+  const body = bodyMaterial(shownFinish(fixture.product));
   const socket = bulb - 0.072;
   const hub = bulb + shade.height / 2 - 0.0125;
-  const [ox, oz] = behind(fixture.position);
+  const [ox, oz] = placed.cord ?? behind(fixture.position);
   if (form === "table-lamp") {
     add(group, shape("vase", [], (b) => void turn(b, VASE, { segments: 34 })), partMaterial("ceramic"));
     const mounts = shape("table lamp mounts", [], (b) => {

@@ -1,11 +1,12 @@
 /** Lighting products as the studio offers them. */
 import type { ControlType } from "../model/types";
 import type { MeasuredBeam } from "../photometry/distribution";
+import { FORMS } from "./forms";
 
 /** How light leaves the product. */
 export type Distribution = "spot" | "wall-wash" | "linear-diffuse" | "linear-optic" | "omni" | "shade";
 
-/** What the product looks like and where it can go. */
+/** What the product looks like and where it can go. `FORMS` says more about each. */
 export type FixtureForm =
   | "downlight"
   | "adjustable"
@@ -14,12 +15,31 @@ export type FixtureForm =
   | "track"
   | "pendant-cone"
   | "pendant-globe"
+  | "pendant-cylinder"
+  | "pendant-shade"
+  | "pendant-ring"
+  | "pendant-bar"
   | "sconce"
+  | "wall-cylinder"
+  | "wall-up-down"
+  | "wall-globe"
+  | "wall-panel"
   | "picture"
   | "step"
+  | "in-ground"
   | "table-lamp"
   | "floor-lamp"
   | "linear";
+
+/** Outside size of a light as its sheet prints it, metres. */
+export type PrintedSize = {
+  width?: number;
+  height?: number;
+  /** Width of the housing above a shade. */
+  housing?: number;
+  /** Width of an opal diffuser at the end of the housing. */
+  diffuser?: number;
+};
 
 /** Where a catalog number comes from, shown next to it in the interface. */
 export type Citation = {
@@ -68,7 +88,15 @@ export type LightOption = {
   /** Trim opening in metres, where it differs within the family. */
   aperture?: number;
   square?: boolean;
-  /** Whether a surface or track version can be aimed; for the others the form says it. */
+  /** The metal shade around the end of a pendant. */
+  shade?: { width: number; height: number };
+  /** Shines the same way up as down; the lumens are for both together. */
+  bothWays?: boolean;
+  /** What a pendant hangs on, as far as its name says it. */
+  hangsOn?: "cable" | "stem";
+  /** A lamp without a beam of its own shines the way the light around it does; this names that light. */
+  shapeOf?: string;
+  /** Whether a surface, track, pendant or wall version can be aimed; for the others the form says it. */
   aims?: boolean;
   /** Sold in one length, metres. */
   pieceLength?: number;
@@ -95,7 +123,7 @@ export type LightFamily = {
   manufacturer: string;
   name: string;
   description: string;
-  group: "Recessed" | "Track and surface" | "Linear" | "Wall and step" | "Decorative";
+  group: "Recessed" | "Track and surface" | "Pendants" | "Linear" | "Wall and step" | "In-ground" | "Screw-in lamps" | "Decorative";
   colorMode: ColorMode;
   /** Fixed color temperatures to choose from. */
   cctOptions: number[];
@@ -106,6 +134,12 @@ export type LightFamily = {
   square?: boolean;
   /** Largest tilt for adjustable versions, degrees. */
   maxTilt?: number;
+  /** Body of a light that isn't hidden in the ceiling. */
+  size?: PrintedSize;
+  /** Longest cable, cord or stem that the maker lists for a pendant, metres. */
+  longestDrop?: CitedText & { length: number };
+  /** A lamp that screws into the light of another maker. */
+  lamp?: boolean;
   /** Size of a linear profile, metres. */
   profile?: { width: number; height: number };
   /** Dimming the maker lists; empty when the sheet doesn't say. */
@@ -135,16 +169,11 @@ export const isLinear = (option: Pick<LightOption, "form">) => option.form === "
 
 type Version = { family: Pick<LightFamily, "maxTilt" | "aperture" | "square">; option: Pick<LightOption, "form" | "aims" | "aperture" | "square" | "wallWash"> };
 
-/** What to allow in the model when a sheet has no tilt limit for a light that aims. */
-const UNPRINTED_TILT = { adjustable: 30, track: 90, surface: 45 };
-
 /** How far a version tilts, degrees. Fixed trims and wall washers don't; `printed` is false when the sheet doesn't say. */
 export function tiltLimit({ family, option }: Version): { degrees: number; printed: boolean } {
-  const { form } = option;
-  if (form !== "adjustable" && form !== "track" && !(form === "surface" && option.aims)) return { degrees: 0, printed: true };
-  // A track head aims unless its sheet says it doesn't.
-  if (form === "track" && option.aims === false) return { degrees: 0, printed: true };
-  return family.maxTilt === undefined ? { degrees: UNPRINTED_TILT[form], printed: false } : { degrees: family.maxTilt, printed: true };
+  const { tilts } = FORMS[option.form];
+  if (tilts === undefined || !(option.aims ?? tilts.always)) return { degrees: 0, printed: true };
+  return family.maxTilt === undefined ? { degrees: tilts.unprinted, printed: false } : { degrees: family.maxTilt, printed: true };
 }
 
 /** How far to tilt a light with a wall-wash lens: what its sheet says, else straight down, because the lens throws to the side by itself. */

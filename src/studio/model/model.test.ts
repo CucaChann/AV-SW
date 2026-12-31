@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
+import { extentOf } from "../catalog/bodies";
 import { GENERIC_FAMILIES } from "../catalog/generic";
+import { resolveProduct } from "../catalog/resolve";
 import { createCatalog } from "../catalog/types";
 import { assembleLights, LayerTable } from "../light/assemble";
 import { studioReport } from "../report";
@@ -11,7 +13,7 @@ import { getElementDefinition } from "../scene/elements";
 import * as edit from "./operations";
 import { updateRoom } from "./roomChange";
 import { parseStudioDocument, StudioFileError } from "./schema";
-import { CHANNEL_LIFT, elementSize, placeFixtureAt, settleFurniture } from "./placement";
+import { CHANNEL_LIFT, elementSize, firstDrop, placeFixtureAt, settleFurniture } from "./placement";
 import { StudioStore } from "./store";
 import { TEMPLATES } from "./templates";
 import type { StudioDocument, Vec3 } from "./types";
@@ -424,18 +426,26 @@ describe("swapping a product", () => {
   const light = (document: StudioDocument, id = ceilingLight.id) => document.fixtures.find((item) => item.id === id)!;
 
   it("hangs a pendant where a downlight was, and puts a downlight back flush", () => {
-    const placed = edit.addFixtures(kitchen, [{ product: choice("generic-pendant-cone"), mount: "pendant", position: ceilingLight.position, normal: ceilingLight.normal }]);
     const swapped = swap(kitchen, ceilingLight.id, "generic-pendant-cone");
-    // Just like one that was placed there.
-    const { mount, drop } = light(placed.document, placed.ids[0]);
-    expect(light(swapped)).toMatchObject({ mount, drop, position: ceilingLight.position });
+    // Just like one that was placed there: high enough to walk under.
+    const look = resolveProduct(catalog, choice("generic-pendant-cone"));
+    const drop = firstDrop(kitchen, ceilingLight.position, look);
+    expect(light(swapped)).toMatchObject({ mount: "pendant", drop, position: ceilingLight.position });
+    expect(ceilingLight.position[1] - drop - extentOf(look).below).toBeCloseTo(2.1, 1);
     expect(light(swap(swapped, ceilingLight.id, "generic-downlight"))).toMatchObject({ mount: "ceiling", drop: 0 });
   });
 
   it("keeps the height of a pendant that becomes another pendant", () => {
     const pendant = kitchen.fixtures.find((item) => item.mount === "pendant")!;
     const lower = edit.updateFixture(kitchen, pendant.id, { drop: 1.35 });
-    expect(light(swap(lower, pendant.id, "generic-pendant-globe"), pendant.id)).toMatchObject({ mount: "pendant", drop: 1.35 });
+    const edge = (document: StudioDocument) => {
+      const item = light(document, pendant.id);
+      return item.position[1] - item.drop - extentOf(resolveProduct(catalog, item.product)).below;
+    };
+    const globe = swap(lower, pendant.id, "generic-pendant-globe");
+    expect(light(globe, pendant.id)).toMatchObject({ mount: "pendant", position: pendant.position });
+    // Its lower edge, which is what one sees from the island, stays where it was.
+    expect(edge(globe)).toBeCloseTo(edge(lower), 6);
   });
 
   it("leaves a light alone when the new product can't be mounted there", () => {

@@ -6,11 +6,11 @@ import { buildScene } from "../scene/build";
 import { ceilingHeightAt, elementFrame, faceOf } from "../scene/frames";
 import { isIn, shellOf } from "../scene/shell";
 import { openingsOf, startFromPlan } from "./fromPlan";
-import { addElement, addFixtures, addRun } from "./operations";
+import { addElement, addFixtures, addRun, defaultChoice } from "./operations";
 import { elementSize } from "./placement";
 import { updateEveryRoom, updatePlan, updatePlanRoom, updateRoom } from "./roomChange";
 import { TEMPLATES } from "./templates";
-import type { CeilingSpec, Room, StudioDocument, Vec3 } from "./types";
+import type { CeilingSpec, Fixture, Room, StudioDocument, Vec3 } from "./types";
 
 const catalog = studioCatalog();
 const great = TEMPLATES[0].build(catalog);
@@ -46,6 +46,21 @@ function furnished() {
   const home = addElement(hung, { ...piece, kind: "rug", name: "Rug", x: x + 1, z, params: { width: 1.5, depth: 1 } }).document;
   return { home, east };
 }
+
+describe("a ceiling that moves", () => {
+  it("leaves the light of a pendant where it was, on a longer or a shorter cable", () => {
+    const pendant = defaultChoice(catalog.get("generic-pendant-cylinder")!);
+    const { height } = great.room;
+    const { document } = addFixtures({ ...great, fixtures: [] }, [{ product: pendant, mount: "pendant", position: [0, ceilingHeightAt(great.room, 0, 0), 0], normal: [0, -1, 0], drop: 1 }]);
+    const [before] = document.fixtures;
+    const light = ({ position, drop }: Fixture) => position[1] - drop;
+    for (const change of [0.4, -0.3]) {
+      const [after] = updateRoom(document, { height: height + change }).fixtures;
+      expect(after.position[1]).toBeCloseTo(before.position[1] + change, 6);
+      expect(light(after)).toBeCloseTo(light(before), 6);
+    }
+  });
+});
 
 describe("a floor plan that changes", () => {
   it("stays the same when nothing changed", () => {

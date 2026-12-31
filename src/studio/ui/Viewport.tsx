@@ -1,5 +1,7 @@
 /** The 3D view with its camera, display and status controls. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { FORMS } from "../catalog/forms";
+import { chosenVersion } from "../catalog/resolve";
 import { HEAT_STOPS, heatPosition } from "../engine/materials";
 import type { CameraMode } from "../engine/cameraRig";
 import { StudioEngine, type DisplayMode, type EngineStatus, type Quality } from "../engine/studioEngine";
@@ -318,12 +320,11 @@ function Hint() {
   else if (tool.kind === "element") text = `Click ${PLACES[tool.mount]} to place the ${inSentence(tool.element.name)}`;
   else {
     const family = catalog.get(tool.product.familyId);
-    const option = family?.options.find((item) => item.id === tool.product.optionId);
+    const option = chosenVersion(catalog, tool.product)?.option;
     const name = family ? `${family.review === "generic" ? "" : `${family.brand} `}${family.name}` : "the light";
     if (tool.kind === "run") text = `${name}: click a blue edge, or click twice to draw your own run`;
     else {
-      const where = option?.form === "sconce" || option?.form === "picture" || option?.form === "step" ? "a wall" : option?.form === "table-lamp" || option?.form === "floor-lamp" ? "a table or the floor" : "the ceiling";
-      text = `${name}: click ${where} to place one, again for more`;
+      text = `${name}: click ${option ? FORMS[option.form].place : "the ceiling"} to place one, again for more`;
     }
   }
   return (

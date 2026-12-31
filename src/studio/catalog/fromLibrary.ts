@@ -11,7 +11,8 @@ import type { DIMMING_METHODS, LED_COLOR_MODES } from "../../library/specs";
 import type { ControlType } from "../model/types";
 import { inches } from "../model/units";
 import type { MeasuredBeam } from "../photometry/distribution";
-import type { Citation, CitedText, ColorMode, FixtureForm, LightFamily, LightOption } from "./types";
+import { FORMS } from "./forms";
+import type { Citation, CitedText, ColorMode, FixtureForm, LightFamily, LightOption, PrintedSize } from "./types";
 
 type LedMode = (typeof LED_COLOR_MODES)[number];
 type DimmingMethod = (typeof DIMMING_METHODS)[number];
@@ -39,9 +40,6 @@ const CONTROLS: Record<DimmingMethod, ControlType> = {
 };
 
 const controlTypes = (methods: readonly DimmingMethod[]) => [...new Set(methods.map((method) => CONTROLS[method]))];
-
-/** Mountings that can't be placed yet; the library may still list such lights. */
-const NOT_PLACED: ReadonlyArray<Family["mounting"]> = ["pendant", "wall", "step", "in-ground", "lamp"];
 
 /** A light source a line is sold with, and the outputs that describe it. */
 type Version = {
@@ -117,23 +115,78 @@ function versionsOf(library: Library, family: Family, rows: Photometry[]): Versi
   return [...versions.values()];
 }
 
-function formOf(family: Family, row: Photometry): FixtureForm {
-  if (family.category === "lighting.linear") return "linear";
-  if (family.mounting === "track") return "track";
-  if (family.mounting === "surface-ceiling") return "surface";
-  if (row.distribution === "wall-wash") return "wall-washer";
-  return row.aiming === "adjustable" ? "adjustable" : "downlight";
+type Mounting = NonNullable<Family["mounting"]>;
+
+const recessed = (row: Photometry): FixtureForm => (row.distribution === "wall-wash" ? "wall-washer" : row.aiming === "adjustable" ? "adjustable" : "downlight");
+
+/** What hangs or sits on a wall and isn't a plain cylinder says so in the name of its version. */
+const NAMED: Array<{ mounting: Mounting; name: RegExp; form: FixtureForm }> = [
+  { mounting: "pendant", name: /\bshade\b/i, form: "pendant-shade" },
+  { mounting: "pendant", name: /\bring\b/i, form: "pendant-ring" },
+  { mounting: "pendant", name: /\bglass (ball|globe)\b/i, form: "pendant-globe" },
+  { mounting: "wall", name: /\bup and down\b/i, form: "wall-up-down" },
+  { mounting: "wall", name: /\bglass (ball|globe)\b/i, form: "wall-globe" },
+  { mounting: "wall", name: /\bopal glass\b/i, form: "wall-panel" },
+];
+
+const named = (at: Mounting, { label, lengthIn }: Photometry): FixtureForm | undefined =>
+  // Only what hangs level has a length besides its height.
+  NAMED.find(({ mounting, name }) => mounting === at && name.test(label))?.form ?? (at === "pendant" && lengthIn ? "pendant-bar" : undefined);
+
+/** What a light looks like and where the panel lists it, by how it mounts. Linear light is a run whatever it is mounted on. */
+const MOUNTED: Record<Mounting, { form: (row: Photometry) => FixtureForm; group: LightFamily["group"] }> = {
+  "recessed-ceiling": { form: recessed, group: "Recessed" },
+  "surface-ceiling": { form: () => "surface", group: "Track and surface" },
+  track: { form: () => "track", group: "Track and surface" },
+  pendant: { form: (row) => named("pendant", row) ?? "pendant-cylinder", group: "Pendants" },
+  // One that lights the wall all around it is closer to an up-and-down light than to a spot.
+  wall: { form: (row) => named("wall", row) ?? (row.distribution === "omni" ? "wall-up-down" : "wall-cylinder"), group: "Wall and step" },
+  step: { form: () => "step", group: "Wall and step" },
+  "in-ground": { form: () => "in-ground", group: "In-ground" },
+  // Until someone says what it goes into, the usual: a shaded lamp, or a can in the ceiling for one with a beam.
+  lamp: { form: ({ beamAngleDeg }) => (beamAngleDeg ? "downlight" : "table-lamp"), group: "Screw-in lamps" },
+  "linear-recessed": { form: recessed, group: "Recessed" },
+  "linear-surface": { form: () => "surface", group: "Track and surface" },
+  cove: { form: () => "surface", group: "Track and surface" },
+};
+
+/** Shade of a version that is named after one of the sizes its sheet lists. */
+function shadeSize(family: Family, { label }: Photometry) {
+  for (const entry of textListSpec(family, "physical.shadeSizesIn")?.value ?? []) {
+    const [name, width, , height] = entry.split(" ");
+    if (new RegExp(`\\b${name} shade\\b`, "i").test(label)) return { width: inches(Number(width)), height: inches(Number(height)) };
+  }
+  return undefined;
 }
+
+const isRun = (family: Family) => family.category === "lighting.linear";
+
+const formOf = (family: Family, row: Photometry): FixtureForm => (isRun(family) || !family.mounting ? "linear" : MOUNTED[family.mounting].form(row));
+
+/** Half of its light goes up and half goes down. */
+const shinesBothWays = (form: FixtureForm, { label }: Photometry) => (form === "wall-up-down" || form === "pendant-ring") && /\bup and\b.*\bdown\b/i.test(label);
+
+/** Light that is only said to go everywhere leaves a flat glass, or an opening at each end, as an even spread. */
+const spreadOf = (form: FixtureForm, row: Photometry): LightOption["distribution"] =>
+  row.distribution === "omni" && (form === "wall-panel" || shinesBothWays(form, row)) ? "spot" : row.distribution;
+
+/** Labels name the shape where a line comes in both. Up-and-down lights are boxes unless they are said to be round. */
+const isSquareRow = ({ description = "" }: Family, form: FixtureForm, { label }: Photometry) =>
+  /\bsquare\b/i.test(label) || (form === "wall-up-down" && !/\b(round|cylinder)\b/i.test(description));
 
 /** Whether a version aims, where its form leaves that open. */
 function aimsOf(form: FixtureForm, { aiming }: Photometry) {
-  if (form === "surface") return aiming === "adjustable";
-  return form === "track" ? aiming !== "fixed" : undefined;
+  const { tilts } = FORMS[form];
+  if (!tilts || form === "adjustable") return undefined;
+  return tilts.always ? aiming !== "fixed" : aiming === "adjustable";
 }
 
-function groupOf(family: Family): LightFamily["group"] {
-  if (family.category === "lighting.linear") return "Linear";
-  return family.mounting === "recessed-ceiling" ? "Recessed" : "Track and surface";
+const groupOf = (family: Family): LightFamily["group"] => (isRun(family) || !family.mounting ? "Linear" : MOUNTED[family.mounting].group);
+
+/** What a pendant hangs on, where the name of the version or the line says it. Most hang on a cable. */
+function hangsOn({ description = "" }: Family, { label }: Photometry): "cable" | "stem" {
+  const said = [label, description].find((text) => /\b(cable|cord|rod|stem)\b/i.test(text)) ?? "";
+  return /\b(cable|cord)\b/i.test(said) ? "cable" : /\b(rod|stem)\b/i.test(said) ? "stem" : "cable";
 }
 
 const beamOf = ({ peakDeg, peakCdPerLumen, half, tenth, sideHalf, sideTenth }: MeasuredLight): MeasuredBeam => ({
@@ -183,7 +236,7 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
   return {
     id: row.id,
     label: borrowedFrom ? withoutLight(row.label) : row.label,
-    distribution: row.distribution,
+    distribution: spreadOf(form, row),
     form,
     beamDeg: row.beamAngleDeg,
     fieldDeg: row.fieldAngleDeg,
@@ -206,14 +259,33 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
       citation: cite(layout.source),
     },
     aperture: row.apertureIn && inches(row.apertureIn),
-    square: /\bsquare\b/i.test(row.label) || undefined,
+    square: isSquareRow(family, form, row) || undefined,
     aims: aimsOf(form, row),
+    hangsOn: FORMS[form].mount === "pendant" ? hangsOn(family, row) : undefined,
+    shade: form === "pendant-shade" ? shadeSize(family, row) : undefined,
+    bothWays: shinesBothWays(form, row) || undefined,
     pieceLength: pieceLength && inches(pieceLength),
     citation: cite(row.source),
     ...(row.measured ? { measured: beamOf(row.measured), measuredCitation: cite(row.measured.source) } : {}),
     assumptions: assumptions.length > 0 ? assumptions : undefined,
     notes: [row.notes, row.measured?.notes].filter(Boolean).join(" ") || undefined,
   };
+}
+
+function sizeOf(family: Family): PrintedSize {
+  const metres = (key: string) => {
+    const value = numberSpec(family, key)?.value;
+    return value && inches(value);
+  };
+  return { width: metres("physical.widthIn"), height: metres("physical.heightIn"), housing: metres("physical.housingWidthIn"), diffuser: metres("physical.diffuserWidthIn") };
+}
+
+/** The longest cable or stem a sheet lists. */
+function longestDrop(family: Family, cite: (ref: SourceRef) => Citation): LightFamily["longestDrop"] {
+  const listed = numberListSpec(family, "physical.suspensionLengthsIn");
+  if (!listed) return undefined;
+  const longest = Math.max(...listed.value);
+  return { length: inches(longest), text: `Up to ${longest} in`, citation: cite(listed.fact.source) };
 }
 
 /** Fixed whites to choose from, or the white a warm-dim light starts at. Tunable light is set scene by scene. */
@@ -237,7 +309,7 @@ export function libraryLights(library: Library): LightFamily[] {
 
   return library.families.flatMap((family) => {
     const rows = rowsOf.get(family.id);
-    if (!rows || !family.mounting || NOT_PLACED.includes(family.mounting)) return [];
+    if (!rows || !family.mounting) return [];
     const maker = makers.get(family.manufacturerId);
     const manufacturer = maker?.name ?? family.manufacturerId;
     const brand = family.brand ?? maker?.brands[0] ?? manufacturer;
@@ -260,7 +332,12 @@ export function libraryLights(library: Library): LightFamily[] {
       cctOptions: whitesOf(family, version),
       cctRange: bounds(version.range),
       aperture: aperture && inches(aperture),
+      // Labels name the shape where one line comes in both; a pendant that is always square says so in its description.
+      square: (family.mounting === "pendant" && /^square\b/i.test(family.description ?? "")) || undefined,
       maxTilt: number("optics.maxTiltDeg"),
+      size: groupOf(family) !== "Linear" && (width || height) ? sizeOf(family) : undefined,
+      longestDrop: longestDrop(family, cite),
+      lamp: family.mounting === "lamp" || undefined,
       // Tape is so thin that sheets often leave its height out.
       profile: groupOf(family) === "Linear" && width ? { width: inches(width), height: height ? inches(height) : 0.003 } : undefined,
       controls: controlTypes((version.led === "tunable-white" ? methods("dimming.tunableMethods") : undefined) ?? methods("dimming.methods") ?? []),

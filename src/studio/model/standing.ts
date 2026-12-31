@@ -127,6 +127,10 @@ export function holderFinder({ room, elements }: Pick<StudioDocument, "room" | "
   };
 }
 
+/** Whether something stands on the floor or a rug, and so goes up and down with the rug. */
+export const standsOnFloor = (item: Element | Fixture) =>
+  "mount" in item ? item.mount === "floor" && !item.inFloor && item.position[1] <= OFF_FLOOR : !item.wall && !item.ceiling && item.elevation <= OFF_FLOOR;
+
 /** Where something touches the floor, as seen from its middle: the feet of a model, else the corners of what it covers. */
 function feetOf(room: Room, item: Element | Fixture): ReadonlyArray<readonly [number, number]> {
   if ("mount" in item) return [[LAMP_BASE, 0], [-LAMP_BASE, 0], [0, LAMP_BASE], [0, -LAMP_BASE]];
