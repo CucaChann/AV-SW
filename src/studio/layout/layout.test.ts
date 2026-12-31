@@ -12,7 +12,7 @@ import { dot } from "../light/lights";
 import { ceilingHeightAt, elementFrame } from "../scene/frames";
 import { artLights, downlightGrid, tiltRange, wallWashRow, type Spot } from "./assist";
 import { autoLight } from "./autoLight";
-import { beamWidth, spacingCriterion } from "./spacing";
+import { beamFor, beamWidth, spacingCriterion } from "./spacing";
 
 const catalog = createCatalog(GENERIC_FAMILIES);
 const template = (id: string): StudioDocument => TEMPLATES.find((item) => item.id === id)!.build(catalog);
@@ -60,6 +60,22 @@ describe("spacing criterion", () => {
 
 it("works out how wide a beam lands", () => {
   expect(beamWidth(2, 40)).toBeCloseTo(1.456, 3);
+});
+
+describe("the beam for general light", () => {
+  const even = (beamDeg: number, mounting: number) => spacingCriterion(beamTable({ beamDeg })) * mounting;
+
+  it.each([2, 2.2, 2.5])("is just wide enough %s m above the table", (mounting) => {
+    const beamDeg = beamFor(1.68, mounting);
+    expect(even(beamDeg, mounting)).toBeGreaterThanOrEqual(1.68);
+    expect(even(beamDeg - 2, mounting)).toBeLessThan(1.68);
+  });
+
+  it("gets wider under a lower ceiling, within what general light comes in", () => {
+    const beams = [0.8, 1.6, 2, 2.3, 2.6, 5].map((mounting) => beamFor(1.68, mounting));
+    expect(beams).toEqual([...beams].sort((a, b) => b - a));
+    expect([beams[0], beams[beams.length - 1]]).toEqual([60, 36]);
+  });
 });
 
 describe("wall washers", () => {

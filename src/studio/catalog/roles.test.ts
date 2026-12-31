@@ -42,3 +42,50 @@ describe("the light source a room uses", () => {
     }
   });
 });
+
+describe("what a first layout starts from", () => {
+  const bundled = studioCatalog();
+  const pick = (role: LayoutRole, brand: string, color?: ColorMode, beamDeg?: number) => {
+    const choice = brandProduct(role, bundled, { recessed: brand, linear: brand, color }, { beamDeg })!;
+    const line = bundled.get(choice.familyId)!;
+    return { line, option: line.options.find(({ id }) => id === choice.optionId)! };
+  };
+
+  it("is the plain version of a downlight, round and for a new ceiling", () => {
+    const plain = family("plain", "static", [option({ id: "round", lumens: 900 })]);
+    const special: LightFamily[] = [
+      family("3 in Remodel Downlight", "static", [option({ id: "a" })]),
+      family("3 in Pinhole Downlight", "static", [option({ id: "b" })]),
+      { ...family("other", "static", [option({ id: "c" })]), description: "Non-IC housing for high ceilings" },
+      family("squares", "static", [option({ id: "d", square: true })]),
+    ];
+    for (const other of special) expect(brandProduct("general", createCatalog([other, plain]), { recessed: "Acme" })!.optionId, other.name).toBe("round");
+    // Better than nothing when a brand has no plain one.
+    expect(brandProduct("general", createCatalog(special), { recessed: "Acme" })).not.toBeNull();
+  });
+
+  it("spreads its light the same way in both directions", () => {
+    const measured = (sideHalf: number) => ({ peakDeg: 0, peakCdPerLumen: 1, half: [20, 20] as [number, number], tenth: [35, 35] as [number, number], sideHalf, sideTenth: 40 });
+    const lines = family("lines", "static", [option({ id: "oval", measured: measured(10) }), option({ id: "round", lumens: 1000, measured: measured(20) })]);
+    expect(brandProduct("general", createCatalog([lines]), { recessed: "Acme" })!.optionId).toBe("round");
+  });
+
+  it("is a common light of each brand", () => {
+    for (const brand of brandsFor(bundled, "recessed")) {
+      for (const beamDeg of [40, 58]) {
+        const { line, option: chosen } = pick("general", brand, undefined, beamDeg);
+        expect(`${line.name} ${chosen.label}`, brand).not.toMatch(/pinhole|hyperbolic|decorative|each|linear/i);
+        expect(chosen.square ?? false, `${brand}: ${chosen.label}`).toBe(false);
+      }
+    }
+  });
+
+  it("is a rigid profile with one flat lens on a shelf", () => {
+    for (const color of [undefined, "static", "warm-dim", "tunable"] as const) {
+      for (const role of ["cove", "shelf", "counter", "path"] as const) {
+        const { line } = pick(role, "QTL", color);
+        expect(line.description, `${role}, ${color}: ${line.name}`).not.toMatch(/flexible|three sides|two-sided|closet rod|bare/i);
+      }
+    }
+  });
+});

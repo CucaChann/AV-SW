@@ -165,12 +165,14 @@ export type Grid = {
   widest: number;
 };
 
+/** From the ceiling down to the surface that is lit, metres. */
+export const mountingHeight = ({ view }: StudioDocument, space: Space) => Math.max(0.5, ceilingOver(space, ...space.middle) - view.workPlane);
+
 /** Even grid of downlights for a whole room. One that isn't a rectangle gets a grid for each of its parts. */
 export function downlightGrid(document: StudioDocument, options: GridOptions): Grid {
-  const { room, view } = document;
+  const { room } = document;
   const space = options.space ?? shellOf(room).spaces[0];
-  const mounting = Math.max(0.5, ceilingOver(space, ...space.middle) - view.workPlane);
-  const widest = Math.max(0.6, options.criterion * mounting);
+  const widest = Math.max(0.6, options.criterion * mountingHeight(document, space));
   const offset = inches(DOWNLIGHT_WALL_OFFSET_IN.value);
   const axis = (length: number, wanted: number | undefined) => {
     const free = Math.max(0, length - offset * 2);

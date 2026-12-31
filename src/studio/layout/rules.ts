@@ -96,17 +96,22 @@ export const SPACING_CRITERION: LayoutRule<null> = {
   },
 };
 
+const PLACING_DOWNLIGHTS: Citation = {
+  title: "Visual Comfort, Recessed Lighting: The Modern Way to Brighten Your Home",
+  url: "https://www.visualcomfort.com/inspiration/recessed-lighting-the-modern-way-to-brighten-your-home/",
+  locator: "Guidelines for Placement and Spacing",
+  excerpt:
+    "A good starting point is to place one recessed light per every 4-6 feet of ceiling space, with 2-5 feet of space between them, while keeping the fixtures 24 inches from walls or cabinets.",
+};
+
+/** Distance between general downlights to choose the beam for, feet: near the wide end, because every light more is one more hole in the ceiling. */
+export const DOWNLIGHT_SPACING_FT: LayoutRule = { value: 5.5, text: "One general downlight every 4 to 6 ft", citation: PLACING_DOWNLIGHTS };
+
 /** Closest a general downlight sits to a wall, inches. */
 export const DOWNLIGHT_WALL_OFFSET_IN: LayoutRule = {
   value: 24,
   text: "Keep general downlights 24 in off the walls",
-  citation: {
-    title: "Visual Comfort, Recessed Lighting: The Modern Way to Brighten Your Home",
-    url: "https://www.visualcomfort.com/inspiration/recessed-lighting-the-modern-way-to-brighten-your-home/",
-    locator: "Guidelines for Placement and Spacing",
-    excerpt:
-      "A good starting point is to place one recessed light per every 4-6 feet of ceiling space, with 2-5 feet of space between them, while keeping the fixtures 24 inches from walls or cabinets.",
-  },
+  citation: PLACING_DOWNLIGHTS,
 };
 
 export const GENERAL_BEAM_DEG: LayoutRule = {

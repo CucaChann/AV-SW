@@ -1,6 +1,7 @@
 /** Picks a product for a job: the light a layout asks for, by what it has to do. */
 import type { ControlType, ProductChoice } from "../model/types";
 import { defaultChoice } from "../model/operations";
+import type { MeasuredBeam } from "../photometry/distribution";
 import { groupBy, wordList } from "../report/format";
 import { tiltLimit, type Catalog, type ColorMode, type FixtureForm, type LightFamily, type LightOption } from "./types";
 
@@ -49,11 +50,31 @@ const ROLES: Record<LayoutRole, RoleSpec> = {
   grazer: { brand: (brands) => brands.grazer || brands.linear, forms: ["linear"], distributions: ["linear-optic"], beamDeg: 30, output: 350, fallback: { familyId: "generic-grazer", beamDeg: 30, output: 350, watts: 5 } },
 };
 
+/**
+ * What a first layout doesn't start from while there is something plainer, by
+ * the words the library describes it with. All of it is still there to choose.
+ */
+const SPECIAL: ReadonlyArray<{ words: RegExp; cost: number }> = [
+  // Rooms here start from an open ceiling; versions for a finished one trade output for that.
+  { words: /\b(remodel|remodeler|retrofit|existing ceilings?)\b/i, cost: 0.2 },
+  // Housings that have to stay clear of insulation, trims with a look of their own, several heads in one frame.
+  { words: /\bnon-ic\b/i, cost: 0.3 },
+  { words: /\b(pinhole|hyperbolic|decorative)\b/i, cost: 0.3 },
+  { words: /\b(each head|each LED module|two adjustable)\b/i, cost: 0.8 },
+  // On a straight edge that people look at: a rigid profile with one flat lens, not a bending line, bare tape, or light to several sides.
+  { words: /\bflexible\b/i, cost: 0.4 },
+  { words: /\bbare LED strip\b|\bbare strip\b|\bcloset rod\b/i, cost: 0.4 },
+  { words: /\b(three sides|two-sided|corner profile|to one side)\b/i, cost: 0.4 },
+  { words: /\b(groove|mud-in)\b/i, cost: 0.2 },
+];
+
 /** Widest profile that still disappears under a shelf edge, metres. */
 const SLIM = 0.026;
 
 /** Distance between two quantities on a scale where doubling always counts the same. */
 const steps = (a: number, b: number) => Math.abs(Math.log2(a / b));
+
+const across = ({ half }: MeasuredBeam) => half[0] + half[1];
 
 /** How far an option is from the job; null when it can't do it at all. Lower is better. */
 function misfit(role: RoleSpec, family: LightFamily, option: LightOption): number | null {
@@ -71,8 +92,10 @@ function misfit(role: RoleSpec, family: LightFamily, option: LightOption): numbe
   // Aimable fixtures cost more; keep them for the jobs that need to aim.
   if (!role.aims && option.form === "adjustable") value += 0.15;
   if (role.slim && (family.profile?.width ?? 0) > SLIM) value += 0.5;
-  // Rooms here start from an open ceiling; remodel versions trade output for fitting a finished one.
-  if (/\bremodel/i.test(family.name)) value += 0.2;
+  for (const { words, cost } of SPECIAL) if (words.test(family.name) || words.test(family.description)) value += cost;
+  if (option.square) value += 0.3;
+  // An oval beam is for one direction, a grid of lights needs the same in both.
+  if (option.distribution === "spot" && option.measured) value += Math.max(0, steps(across(option.measured), 2 * option.measured.sideHalf) - 0.2);
   // Static white unless asked otherwise.
   if (family.colorMode !== "static") value += 0.35;
   return value;
@@ -121,14 +144,14 @@ function closest(spec: RoleSpec, lines: LightFamily[], target: LightTarget): Pro
 }
 
 /** Best match in the preferred brand, or a generic light with the numbers the job needs. */
-export function productFor(role: LayoutRole, catalog: Catalog, brands: BrandChoice = {}): ProductChoice {
-  const product = brandProduct(role, catalog, brands);
+export function productFor(role: LayoutRole, catalog: Catalog, brands: BrandChoice = {}, target: LightTarget = {}): ProductChoice {
+  const product = brandProduct(role, catalog, brands, target);
   if (product) return product;
   const { familyId, beamDeg, output, watts } = ROLES[role].fallback;
   const family = catalog.get(familyId);
   if (!family) throw new Error(`The catalog has no ${familyId}`);
   const choice = defaultChoice(family);
-  return { ...choice, generic: { beamDeg: beamDeg ?? choice.generic?.beamDeg ?? 120, lumens: output, watts } };
+  return { ...choice, generic: { beamDeg: target.beamDeg ?? beamDeg ?? choice.generic?.beamDeg ?? 120, lumens: output, watts } };
 }
 
 const LIGHT_SOURCES: Record<ColorMode, string> = { static: "static white", "warm-dim": "warm dim", tunable: "tunable white", "full-color": "full color" };

@@ -7,6 +7,7 @@ import { startFromPlan } from "../model/fromPlan";
 import { addElement, addFixtures, addZone, removeZone } from "../model/operations";
 import { parseStudioDocument } from "../model/schema";
 import type { Room, StudioDocument } from "../model/types";
+import { METERS_PER_FOOT } from "../model/units";
 import { zonesByRoom, zoneTitle } from "../model/zones";
 import { HOUSES } from "../plan/testing/houses";
 import { planOf, type Drawn } from "../plan/testing/planOf";
@@ -97,6 +98,19 @@ describe("light every room", () => {
     // Lamps hardly show at three in the afternoon.
     expect(sunAt(document.site, outdoorsOf(document)).altitude).toBeLessThan(SUNSET);
     expect(notes.map(({ text }) => text).join("\n")).toMatch(/Downlights: \d+ in \d+ rooms; up to .+ apart stays even[^]*7:15 PM outside/);
+  });
+
+  it("puts a downlight every 4 to 6 ft, whatever the brand", () => {
+    const start = home("villa");
+    for (const recessed of [undefined, "DMF", "Ketra", "Element"]) {
+      const { document } = autoLight(start, buildScene(start), catalog, { brands: { recessed } });
+      for (const space of shellOf(document.room).spaces.filter(({ size }) => size > 12)) {
+        // As if every light had a square of its own.
+        const each = Math.sqrt(space.size / lightsIn(document, space.id).length) / METERS_PER_FOOT;
+        expect(each, `${recessed ?? "Generic"} in ${space.name}`).toBeGreaterThan(4);
+        expect(each, `${recessed ?? "Generic"} in ${space.name}`).toBeLessThan(6.6);
+      }
+    }
   });
 
   it("keeps closets dark in the evening and a little light on the way to the bath", () => {

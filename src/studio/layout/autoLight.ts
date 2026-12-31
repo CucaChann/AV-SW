@@ -6,15 +6,15 @@ import { DEFAULT_OUTDOORS } from "../daylight/daylight";
 import { formatClock, sunAt, SUNSET } from "../daylight/sun";
 import { addFixtures, addRun, newId } from "../model/operations";
 import type { LightingScene, ProductChoice, StudioDocument, Zone } from "../model/types";
-import { formatAbout } from "../model/units";
+import { formatAbout, METERS_PER_FOOT } from "../model/units";
 import { isBlank } from "../model/zones";
 import { roomKind, type RoomKind } from "../plan/roomKind";
 import { roomOf, type Placed } from "../scene/roomOf";
 import { shellOf, type Space } from "../scene/shell";
 import type { SceneGeometry, SlotKind } from "../scene/types";
-import { artLights, downlightGrid, tiltRange, type Spot } from "./assist";
-import { ART_AIMING_DEG, LARGE_ART_TWO_LIGHTS, SPACING_CRITERION } from "./rules";
-import { spacingCriterion } from "./spacing";
+import { artLights, downlightGrid, mountingHeight, tiltRange, type Spot } from "./assist";
+import { ART_AIMING_DEG, DOWNLIGHT_SPACING_FT, LARGE_ART_TWO_LIGHTS, SPACING_CRITERION } from "./rules";
+import { beamFor, spacingCriterion } from "./spacing";
 
 /** One zone per layer in each room. Each holds a single product, because one dimmer can't mix dimming types. */
 type Layer = "Downlights" | "Accents" | "Grazing" | "Cove" | "Shelves" | "Counters" | "Glow" | "Low glow";
@@ -171,9 +171,19 @@ export function autoLight(
   if (halves > 0) notes.push({ text: `${plural(halves, "wide piece gets", "wide pieces get")} two lights, one for each half. Crossed beams would need more tilt` });
 
   if (downlights) {
-    const choice = product("general");
-    const criterion = spacingCriterion(resolveProduct(catalog, choice, document.ies).table);
+    // The lower the ceiling, the wider the beam has to be at the same distance from light to light.
+    const beams = new Map<number, { choice: ProductChoice; criterion: number }>();
+    const suited = (space: Space) => {
+      const beamDeg = beamFor(DOWNLIGHT_SPACING_FT.value * METERS_PER_FOOT, mountingHeight(document, space));
+      let own = beams.get(beamDeg);
+      if (!own) {
+        const choice = productFor("general", catalog, brands, { beamDeg });
+        beams.set(beamDeg, (own = { choice, criterion: spacingCriterion(resolveProduct(catalog, choice, document.ies).table) }));
+      }
+      return own;
+    };
     const grids = spaces.map((space) => {
+      const { choice, criterion } = suited(space);
       const grid = downlightGrid(document, { criterion, space });
       const clear = grid.spots.filter((spot) => next.fixtures.every((item) => Math.hypot(item.position[0] - spot.position[0], item.position[2] - spot.position[2]) > 0.35));
       if (clear.length > 0) place(space, clear, choice, "Downlights");
@@ -183,7 +193,7 @@ export function autoLight(
       const layout = grids.length === 1 ? `${grids[0].columns} by ${grids[0].rows} grid` : `${grids.reduce((sum, { count }) => sum + count, 0)} in ${plural(grids.filter(({ count }) => count > 0).length, "room")}`;
       // Under the lowest ceiling they have to be closest.
       const widest = Math.min(...grids.map((grid) => grid.widest));
-      notes.push({ text: `Downlights: ${layout}; up to ${formatAbout(widest, units, true)} apart stays even with this beam`, citation: SPACING_CRITERION.citation });
+      notes.push({ text: `Downlights: ${layout}; up to ${formatAbout(widest, units, true)} apart stays even with ${beams.size > 1 ? "these beams" : "this beam"}`, citation: SPACING_CRITERION.citation });
     }
   }
 
