@@ -180,12 +180,8 @@ function arrive(room: StudioDocument, fromFile: boolean): { room: StudioDocument
 /** Whether two copies hold the same design, whatever their ids and however they are shown. */
 export const sameWork = (a: StudioDocument, b: StudioDocument) => a === b || same(design(a), design(b));
 
-const design = (room: StudioDocument): StudioDocument => ({
-  ...pruneIes(room),
-  id: "",
-  activeSceneId: "",
-  view: { ...room.view, units: "imperial", exposure: 0, whiteBalanceK: null },
-});
+/** Of the view, only the height where light is judged is part of the design. */
+const design = (room: StudioDocument) => ({ ...pruneIes(room), id: "", activeSceneId: "", view: room.view.workPlane });
 
 /** Compares plain data. A field that is undefined counts as missing, as it would be in a file. */
 function same(a: unknown, b: unknown): boolean {

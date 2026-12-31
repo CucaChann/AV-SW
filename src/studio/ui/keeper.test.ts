@@ -337,7 +337,10 @@ describe("comparing two copies of a room", () => {
   it("sees every change to the design", () => {
     expect(sameWork(room, { ...room, name: "Library" })).toBe(false);
     expect(sameWork(room, { ...room, zones: room.zones.slice(1) })).toBe(false);
-    expect(sameWork(room, { ...room, view: { ...room.view, workPlane: 1 } })).toBe(false);
     expect(sameWork(room, { ...room, fixtures: room.fixtures.map((item, i) => (i === 3 ? { ...item, tilt: item.tilt + 1 } : item)) })).toBe(false);
+  });
+
+  it("doesn't mind how the room is shown, but the height where light is judged is part of the design", () => {
+    for (const key of Object.keys(room.view)) expect(sameWork(room, { ...room, view: { ...room.view, [key]: "changed" } }), key).toBe(key !== "workPlane");
   });
 });
