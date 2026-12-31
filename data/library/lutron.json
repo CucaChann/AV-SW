@@ -526,6 +526,105 @@
       "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape."
     },
     {
+      "id": "lutron-367-2708",
+      "kind": "spec-sheet",
+      "title": "Finiré Prime, LED Downlights",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/finir%C3%A9_prime_led_downlights_14w_non-ic_ic_round_and_square_adjustable.pdf",
+      "documentRevision": "P/N 367-2708 Rev N",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-367-2764",
+      "kind": "spec-sheet",
+      "title": "Finiré Prime, LED Downlights with Warm Dimming",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/finir%C3%A9_prime_with_warm_dimming_led_downlights_14_w_non-ic_ic_round_and_square_adjustable.pdf",
+      "documentRevision": "P/N 367-2764 Rev L",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-368-5999",
+      "kind": "spec-sheet",
+      "title": "Finiré Prime sell sheet",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/finire_prime_sell_sheet.pdf",
+      "documentRevision": "P/N 368-5999 Rev D",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-367-2569",
+      "kind": "spec-sheet",
+      "title": "Finiré 3\" LED Round Fixed Downlights",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/finir%C3%A9_3in_led_downlights_17w_29w_non-ic_ic_led_round_fixed_downlight.pdf",
+      "documentRevision": "P/N 367-2569 Rev O",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-367-2571",
+      "kind": "spec-sheet",
+      "title": "Finiré 3\" LED Round Adjustable Downlights",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/finir%C3%A9_3in_led_downlights_17w_29w_non-ic_ic_led_round_adjustable.pdf",
+      "documentRevision": "P/N 367-2571 Rev Q",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-367-2570",
+      "kind": "spec-sheet",
+      "title": "Finiré 3\" LED Square Fixed Downlights",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/finir%C3%A9_3in_led_downlights_17w_29w_non-ic_ic_led_square_fixed_downlight.pdf",
+      "documentRevision": "P/N 367-2570 Rev N",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-367-2801",
+      "kind": "spec-sheet",
+      "title": "Finiré 3\" LED Round Fixed Downlights with Warm Dimming",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/finir%C3%A9_3in_with_warm_dimming_led_downlights_17w_29w_non-ic_ic_led_round_fixed_downlight.pdf",
+      "documentRevision": "P/N 367-2801 Rev H",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-367-2803",
+      "kind": "spec-sheet",
+      "title": "Finiré 3\" LED Round Adjustable Downlights with Warm Dimming",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/finir%C3%A9_3in_with_warm_dimming_led_downlights_17w_29w_non-ic_ic_led_round_adjustable.pdf",
+      "documentRevision": "P/N 367-2803 Rev H",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-367-2802",
+      "kind": "spec-sheet",
+      "title": "Finiré 3\" LED Square Fixed Downlights with Warm Dimming",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/finir%C3%A9_3in_with_warm_dimming_led_downlights_17w_29w_non-ic_ic_led_square_fixed_downlight.pdf",
+      "documentRevision": "P/N 367-2802 Rev H",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-367-2804",
+      "kind": "spec-sheet",
+      "title": "Finiré 3\" LED Square Adjustable Downlights with Warm Dimming",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/finir%C3%A9_3in_with_warm_dimming_led_downlights_17w_29w_non-ic_ic_led_square_adjustable.pdf",
+      "documentRevision": "P/N 367-2804 Rev H",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3662374",
+      "kind": "spec-sheet",
+      "title": "Ketra D4 Retrofit Downlight (D4R)",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/d4r_spec_3662374.pdf",
+      "documentRevision": "P/N 3662374 Rev I",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
       "id": "lutron-3662369",
       "kind": "spec-sheet",
       "title": "Ketra D3 Fixed, Square",
@@ -5577,6 +5676,587 @@
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
         "notes": "The sheet gives lm/ft for bare tape only, so extrusion rows carry the printed light loss instead of net lm/ft. Cut points: page 1 draws 2.0 in, page 2 and the design guide (P/N 048872, p. 35) say 2.2 in. The extrusion kit codes (LU-SR1-K and so on) were put together by Claude from the three fields on p. 9. The eight beam files on the maker's site name no product; they were made in 2025 with simulation software. The file without an extrusion has 350 lm, the printed output of High Output tape, so they are linked here. Their light losses (51, 46, 31, 30, 29, 33 and 71% for SR1, SR2, SR3, 45S, 45T, RR1 and MI1) are not those of the sheet, so only the beam shapes are used. For Long Run tape they are the same extrusions with a brighter tape. Outdoors only under a covered patio at home. The design guide calls SR1 uniform with this tape, the sheet calls it semi-diffused."
+      }
+    },
+    {
+      "id": "lutron-finire-prime",
+      "manufacturerId": "lutron",
+      "name": "Finiré Prime",
+      "brand": "Finiré",
+      "category": "lighting.downlight",
+      "description": "Adjustable 3 in recessed downlight with static white or warm-dimming LEDs, round or square, in an IC, shallow IC or non-IC housing.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim"],
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 1, Features",
+            "excerpt": "Static White and Warm Dim Options"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "CRI (Ra) 90+ CRI"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [2700, 3000],
+          "unit": "K",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "CCT … 2700 K 27X … 3000 K 30X"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000", "1800-2700"],
+          "source": {
+            "sourceId": "lutron-367-2764",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "1800 - 2700 K W2X … 1800 - 3000 K W3X"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["IC, 14 W, 1000 lm", "Non-IC, 14 W, 1000 lm", "Shallow IC, 13 W, 850 lm"],
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 3, Ordering guide, Housing Type",
+            "excerpt": "14 W 1000 lumens* … Non-IC NX … 14 W 1000 lumens* … Shallow IC IS … 13 W 850 lumens*"
+          }
+        },
+        "dimming.methods": {
+          "value": ["forward-phase"],
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 7, Wiring diagrams",
+            "excerpt": "F1: 2-Wire Forward-Phase Control with Neutral (120 V~ ONLY)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1, 1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 1, Features",
+            "excerpt": "2-wire 1% or new HomeWorks 0.1% digital controllers"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["30°", "65°"],
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 3, Ordering guide, Beam Angle",
+            "excerpt": "30° (medium) 30 … 65° (wide flood) 65"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 25,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 2, Mechanical, Adjustability",
+            "excerpt": "Adjustability Luminaires offer 25° maximum tilt"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 360,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 2, Mechanical, Adjustability (round; square in steps of 90°)",
+            "excerpt": "offers 360° rotation and square offers … rotation in 90° increments"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 3,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-368-5999",
+            "locator": "p. 2, Housing Options, Dimensions",
+            "excerpt": "Dimensions: 3.0” W Aperture; 5.0” W Trim"
+          }
+        },
+        "physical.widthIn": {
+          "value": 5,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-368-5999",
+            "locator": "p. 2, Housing Options, Dimensions",
+            "excerpt": "Dimensions: 3.0” W Aperture; 5.0” W Trim"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 4.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 2, Dimensions, Ceiling Cutout",
+            "excerpt": "Ceiling Cutout ø 4.5 in (114 mm)"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 6,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 2, Dimensions, IC housing",
+            "excerpt": "IC: 18.9 in x 9.5 in x 6.0 in"
+          }
+        },
+        "environment.ratings": {
+          "value": ["indoor"],
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 2, Environmental, Location",
+            "excerpt": "Not for use … in outdoor applications"
+          }
+        },
+        "certification.listings": {
+          "value": ["Title 24 JA8"],
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 2, Certification",
+            "excerpt": "Title 24 [JA8] compliant"
+          }
+        },
+        "finish.options": {
+          "value": ["Matte White", "Black", "Silver", "Bronze"],
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 3, Ordering guide, Finish",
+            "excerpt": "Matte White MW … Black BL … Silver SI … Bronze BR"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 2, Electrical, Voltage",
+            "excerpt": "Voltage 120 V~ 60 Hz"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order two codes: the trim with its LED module, such as FPATR27X30MW, and the housing with its driver, such as FPHNXF1",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "pp. 3, 5, Ordering guide, and model number of the beam table",
+            "excerpt": "Trim (includes LED module) Housing (includes LED driver) … FPATR27X30MW-FPHNXF1"
+          }
+        },
+        {
+          "text": "F1 at the end of the housing code is a 2-wire driver for phase control, down to 1%. H0 is HomeWorks Digital, down to 0.1%",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "pp. 1, 3, Features, and ordering guide, Control System",
+            "excerpt": "2-wire 1% or new HomeWorks 0.1% digital controllers … 2-wire 120 V~ only F1 … 0.1% HomeWorks Digital 120 V~ H0"
+          }
+        },
+        {
+          "text": "With insulation around it, order the IC housing. The non-IC one is not allowed there",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 2, Mechanical, footnote 5",
+            "excerpt": "IC fixtures must be used in installations containing insulating materials. Non- IC fixtures cannot be … used in these types of applications."
+          }
+        },
+        {
+          "text": "In wet places order the trim FPDT. It does not tilt",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "pp. 2, 3, Location, and ordering guide",
+            "excerpt": "Wet location trim only available in … downlight (not adjustable) … Finiré Prime, Wet Location, FPDT"
+          }
+        }
+      ],
+      "source": { "sourceId": "lutron-367-2708", "locator": "pp. 1-7" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The sheets are from 2023 and the sell sheet from May 2024. Lutron's light warranty (effective 7/2024) still names Finiré next to Ketra, Rania and Lumaris, and no end-of-sale notice was found, but the current luxury brochure does not show it and Lutron's web page was not read: ask a dealer whether it is still sold. The library has no key for HomeWorks Digital (H0), so the dimming list only has the 2-wire driver. The sheet prints no candela; each row's note has the footcandles instead. The 65° beam is narrower in the footcandle table: 3.24 ft wide at 4 ft is about 44°. Page 5 says the beam data come from H0 fixtures, though two columns name the F1 driver. The sheet also has a wall-wash film for the 65° version (855.8 lm, 14.07 W); it is not a row yet, because a test fixes the number of Lutron wall-wash rows. Square 65° and round 30° at 3000 K have no table. Both 30° columns print the same footcandles although their lumens differ."
+      }
+    },
+    {
+      "id": "lutron-finire-3in",
+      "manufacturerId": "lutron",
+      "name": "Finiré 3 in",
+      "brand": "Finiré",
+      "category": "lighting.downlight",
+      "description": "Recessed downlight for HomeWorks with high-CRI static white or warm-dimming LEDs, fixed or adjustable, round or square, with or without a flange.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim"],
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 1, Features",
+            "excerpt": "Static White and Warm Dim Options"
+          }
+        },
+        "led.cri": {
+          "value": 95,
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 6, Photometric Data (static white: 97)",
+            "excerpt": "95 CRI / R9 = 85"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500],
+          "unit": "K",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27 … 3000 K 30 … 3500 K 35"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000", "1800-2700"],
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        "led.outputOptions": {
+          "value": [
+            "Standard, 17 W, 850 lm",
+            "Narrow Spot, 17 W, 650 lm",
+            "High Output, 17 W, 1100 lm",
+            "High Plus, 29 W, 1750 lm"
+          ],
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, Power Consumption (static white, typical)",
+            "excerpt": "17 W, 850 lm, 97 CRI … Narrow Spot NS … 17 W, 650 lm, 97 CRI … High Output HO … 17 W, 1100 lm, 97 CRI … High Plus HP … 29 W, 1750 lm, 97 CRI"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1, 1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 2, Optical Performance, Dimming Range",
+            "excerpt": "100% down to 1% or 0.1% of measured"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "30°", "40°", "55°"],
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, Beam Angle",
+            "excerpt": "15° (small) 15 … 30° (medium) 3 30 … 40° (flood) 3 40 … 55° (wide flood) 3 55"
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["Frosted", "Solite Glass", "Wall Wash"],
+          "source": {
+            "sourceId": "lutron-367-2571",
+            "locator": "p. 3, Ordering guide, Lens (wall wash only in the adjustable version)",
+            "excerpt": "Frosted … SoliteT Glass … Wall Wash 13, 14 WW"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 40,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-367-2571",
+            "locator": "p. 2, Mechanical, Adjustability",
+            "excerpt": "Adjustability 0° to 40° tilt in 5° increments and"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 362,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-367-2571",
+            "locator": "p. 2, Mechanical, Adjustability",
+            "excerpt": "362˚ rotation"
+          }
+        },
+        "physical.widthIn": {
+          "value": 5,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 5, Product Dimensions, trim (B)",
+            "excerpt": "5.0 in … (127 mm)"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 4.6,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 2, Dimensions, Ceiling Cutout (fixed)",
+            "excerpt": "Ceiling Cutout ø 4.6 in (ø 117 mm)"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 6,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 2, Dimensions, IC housing",
+            "excerpt": "Fixture Dimensions IC: … 18.9 in x 9.5 in x 6.0 in"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp", "wet"],
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 2, Environmental, Location (wet with a trim lens)",
+            "excerpt": "UL Damp Location, UL Wet Location … (shower) available with Trim Lens."
+          }
+        },
+        "finish.options": {
+          "value": [
+            "Matte White",
+            "Matte Black",
+            "Silver",
+            "Bronze",
+            "Clear Anodized / White",
+            "Clear Chrome / White",
+            "Silver / White",
+            "Black Chrome / White"
+          ],
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, Finish",
+            "excerpt": "Matte White MW … Matte Black BL … Silver 11 SI … Bronze … Clear Anodized / White 12 CA … Clear Chrome / White 12 CC … Silver / White 11, 12 SW … Black Chrome / White 9, 11 BC"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 2, Electrical, Voltage",
+            "excerpt": "Voltage 120 V~ 60 Hz"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order two codes: the base unit with housing and LED, such as FDT3RIWX2730H0XXXX, and the trim, such as RTDOOMWXXXX",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide",
+            "excerpt": "Base Unit Configuration Trim … Order code: FDT3RIWX2730H0XXXX Order code: … RTDOOMWXXXX"
+          }
+        },
+        {
+          "text": "It dims with HomeWorks Digital only: H0 goes down to 0.1%, H1 (the High Plus version) to 1%",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, Control System, footnotes 4 and 5",
+            "excerpt": "H0 … 1% HomeWorks Digital 120 V~ 5 H1 … Compatible with XX, NS, and HO LED Types. … Compatible only with HP LED Type."
+          }
+        },
+        {
+          "text": "With insulation around it, order the IC housing. The non-IC one is not allowed there",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 2, Mechanical, Housing",
+            "excerpt": "IC and Non-IC options. IC fixtures must … be used for installations containing … insulating materials. Non-IC fixtures … cannot be used in this type of"
+          }
+        },
+        {
+          "text": "A pinhole trim lets 75% of the lumens out, a frosted lens 87%, a Solite lens 96%",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 6, Trim / Lens Option Efficiency",
+            "excerpt": "No Lens SoliteTM Lens Frosted Lens Wall Wash Lens 1 Pinhole Trim … 100% 96% 87% 62% 75%"
+          }
+        },
+        {
+          "text": "In a shower the trim needs a lens",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 2, Environmental, Location",
+            "excerpt": "UL Wet Location … (shower) available with Trim Lens."
+          }
+        }
+      ],
+      "source": { "sourceId": "lutron-367-2569", "locator": "pp. 1-7" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Seven sheets of April 2024. Lutron's light warranty (effective 7/2024) still names Finiré, and no end-of-sale notice was found, but the current luxury brochure does not show it and Lutron's web page was not read: ask a dealer whether it is still sold. HomeWorks Digital has no key in the library, so the family lists no dimming method. The static sheets have tables for three of the pairs of output and beam; the others, High Plus (29 W, 1750 lm typical) among them, are only typical values in the ordering guide. No sheet for the static square adjustable version was found. The sheets print no candela; the notes have the footcandles. The 55° beam is narrower in the footcandle tables: 3.26 ft wide at 4 ft is about 44°. R9 is 95 for static white and 85 for warm dimming in the beam tables. The warm round adjustable sheet heads its standard page with 97 CRI / R9 = 95; the other warm sheets say 95 CRI / R9 = 85. Trim codes are printed with letters O and with zeros in turn (RTDOO, RTD0O, RTD00). The trim opening is 3.4 in in the drawing. The adjustable cutout is 4.1 in. A wall-wash lens for the adjustable version lets 62% out; there is no table for it."
+      }
+    },
+    {
+      "id": "lutron-ketra-d4r",
+      "manufacturerId": "lutron",
+      "name": "Ketra D4R",
+      "brand": "Ketra",
+      "category": "lighting.downlight",
+      "description": "Full-spectrum 4 in retrofit downlight with a Ketra S30 lamp in it, fixed and round, flush or set back 0.5, 1 or 2 in.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": ["full-spectrum"],
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 1, Features",
+            "excerpt": "covers a wide range of 16.7 million … colors, including pastels, saturated colors and high CRI … whites spanning from 1,400K to 10,000K."
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "CRI (Ra) 3 … >90 (R9 >90)"
+          }
+        },
+        "led.r9": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "CRI (Ra) 3 … >90 (R9 >90)"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1400-10000"],
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 1, Features",
+            "excerpt": "whites spanning from 1,400K to 10,000K."
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 3, Ordering guide, Control System",
+            "excerpt": "CCX (Clear Connect-Type X) GT"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "Dimming Range4 0.1-100%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°", "60°", "90°"],
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 3, Ordering guide, Beam Angle",
+            "excerpt": "Spot (15˚) 15 … Flood (25˚) 25 … Wide Flood (40˚) 40 … Very Wide Flood (60˚) 60 … Extra Wide Flood (90˚) 90"
+          }
+        },
+        "physical.widthIn": {
+          "value": 5.2,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 5, Product Dimensions, flange width",
+            "excerpt": "5.2 in (130.0 mm) … FLANGE WIDTH"
+          }
+        },
+        "physical.heightIn": {
+          "value": 5.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 5, Product Dimensions, height of the flush version",
+            "excerpt": "D4R HEIGHT FLUSH … 5.5 in (138.5 mm)"
+          }
+        },
+        "physical.weightLb": {
+          "value": 2.65,
+          "unit": "lb",
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 2, Mechanical, Fixture Weight",
+            "excerpt": "Fixture Weight 2.65 lbs (1200 g)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp", "indoor"],
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 2, Environmental, Location",
+            "excerpt": "UL Damp Location, IP20 … Not for use in outdoor applications"
+          }
+        },
+        "environment.ipRatings": {
+          "value": ["IP20"],
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 2, Environmental, Location",
+            "excerpt": "UL Damp Location, IP20"
+          }
+        },
+        "finish.options": {
+          "value": ["White", "Black"],
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 3, Ordering guide, Trim Finish",
+            "excerpt": "White WH … Black BK"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 3, Ordering guide, Region / Voltage",
+            "excerpt": "North America, 120 V~ 60 Hz 11"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The S30 lamp comes with it",
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 1, Product Description",
+            "excerpt": "integrating the Ketra S30 lamp (included)."
+          }
+        },
+        {
+          "text": "Choose how deep the lamp sits: flush without a baffle, or 0.5, 1 or 2 in back with a white or black one",
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 3, Ordering guide, Regress Depth and Baffle",
+            "excerpt": "No Baffle (0 in [0 mm]) 00 … Half Inch (0.5 in [12.7 mm]) 05 … One Inch (1 in [25.4 mm]) 10 … Two Inch (2 in [50.8 mm]) 20 … White Baffle … Black Baffle"
+          }
+        },
+        {
+          "text": "The full code adds depth, baffle, voltage, finish and housing rating, for example CM-D4RFXRD00NAGT1511WH08ICATSP for a flush white one with 15°",
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 3, Ordering guide",
+            "excerpt": "Order code: CM-D4RFXRD00NAGT1511WH08ICATSP"
+          }
+        },
+        {
+          "text": "Codes with HW- are for HomeWorks, codes with CM- for Athena",
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 3, Ordering guide, Product Line",
+            "excerpt": "Commercial CM- … (Athena compatible) … Residential HW- … (HomeWorks compatible)"
+          }
+        }
+      ],
+      "source": { "sourceId": "lutron-3662374", "locator": "pp. 1-5" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The sheet has one lumen value for all beams, measured 1 in back with a white baffle at 3000 K, and no candela and no beam table; the S30 lamp sheet has them for the bare lamp. 92.2 lm/W times 8.5 W is about 784 lm, close to the 800 lm printed. The sheet is of 2023-2024 and the file of June 2025; a web search still showed the D4R on Lutron's pages, which were not read. The hole size and what the light clips to are not in the sheet. The deeper versions are taller: 6.0 in at 0.5 in, 6.5 in at 1 in and 7.1 in at 2 in back."
       }
     }
   ],
@@ -16114,6 +16794,1300 @@
         "source": { "sourceId": "lutron-tape-mi1-ies", "locator": "extrusion - mi1 1.ies" },
         "notes": "Use the beam shape only: the file names no tape and gives 101.8 lm, where the tape without an extrusion gives 350."
       },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-prime-30",
+      "familyId": "lutron-finire-prime",
+      "label": "30° medium",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 937.3,
+      "inputPowerW": 14,
+      "cctK": 2700,
+      "cri": 91.5,
+      "packageCode": "27X30",
+      "orderingNotes": [
+        {
+          "text": "27X in the trim code is 2700 K, 30X is 3000 K",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27X … 3000 K 30X"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2708",
+        "locator": "p. 5, Photometric Data, left column",
+        "excerpt": "30° 30° … FPATR27X30MW-FPHNXF1 … LIGHT OUTPUT (lm) 937.3 1054 … 14 2 12.00 … COLOR ACCURACY (CRI) 91.5 91 … 2700 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 126 fc and a beam 2.05 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-prime-30-square",
+      "familyId": "lutron-finire-prime",
+      "label": "30° medium, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 1054,
+      "inputPowerW": 12.0,
+      "cctK": 3000,
+      "cri": 91,
+      "packageCode": "30X30",
+      "orderingNotes": [
+        {
+          "text": "27X in the trim code is 2700 K, 30X is 3000 K",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27X … 3000 K 30X"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2708",
+        "locator": "p. 5, Photometric Data, right column",
+        "excerpt": "30° 30° … FPATS30X30MW-FPHNXHO … LIGHT OUTPUT (lm) 937.3 1054 … 14 2 12.00 … COLOR ACCURACY (CRI) 91.5 91 … 2700 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 126 fc and a beam 2.05 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-prime-65",
+      "familyId": "lutron-finire-prime",
+      "label": "65° wide flood",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 65,
+      "lumens": 896.2,
+      "inputPowerW": 14,
+      "cctK": 2700,
+      "cri": 91.5,
+      "packageCode": "27X65",
+      "orderingNotes": [
+        {
+          "text": "27X in the trim code is 2700 K, 30X is 3000 K",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27X … 3000 K 30X"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2708",
+        "locator": "p. 6, Photometric Data, left column",
+        "excerpt": "65° 65° 65° … FPATR27X65MW-FPHNXF1 … LIGHT OUTPUT (lm) 896.2 860 855.8 … 14 2 10.23 14.07 2 … COLOR ACCURACY (CRI) 91.5 91.4 91.5 … 2700 K 2700 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 66.1 fc and a beam 3.24 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-prime-65-shallow",
+      "familyId": "lutron-finire-prime",
+      "label": "65° wide flood, shallow IC housing",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 65,
+      "lumens": 860,
+      "inputPowerW": 10.23,
+      "cctK": 2700,
+      "cri": 91.4,
+      "packageCode": "27X65",
+      "orderingNotes": [
+        {
+          "text": "27X in the trim code is 2700 K, 30X is 3000 K",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27X … 3000 K 30X"
+          }
+        },
+        {
+          "text": "The shallow IC housing has IS in its code and is 3.9 in high; the IC housing with IX is 6 in high",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "pp. 1, 3, IS and IX housing, and ordering guide, Housing Type",
+            "excerpt": "IS Housing 6.0 in … 3.9 in (152 mm) … IC IX … Shallow IC IS"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2708",
+        "locator": "p. 6, Photometric Data, middle column",
+        "excerpt": "65° 65° 65° … FPATR27X65MW-FPHISHO … LIGHT OUTPUT (lm) 896.2 860 855.8 … 14 2 10.23 14.07 2 … COLOR ACCURACY (CRI) 91.5 91.4 91.5 … 2700 K 2700 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 58.9 fc and a beam 3.25 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-prime-30-warm-dim",
+      "familyId": "lutron-finire-prime",
+      "label": "30° medium, warm dim",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 807,
+      "inputPowerW": 12.78,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.2,
+      "packageCode": "W3X30",
+      "orderingNotes": [
+        {
+          "text": "W3X in the trim code is warm dim from 3000 K. From 2700 K it is W2X",
+          "source": {
+            "sourceId": "lutron-367-2764",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "1800 - 2700 K W2X … 1800 - 3000 K W3X"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2764",
+        "locator": "p. 5, Photometric Data, right column",
+        "excerpt": "65° 30° … FPATRW3X30MW-FPIWHO … LIGHT OUTPUT (lm) 799 807 … 13.01 12.78 … COLOR ACCURACY (CRI) 96.7 97.2 … 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 121 fc and a beam 1.95 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-prime-65-warm-dim",
+      "familyId": "lutron-finire-prime",
+      "label": "65° flood, warm dim",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 65,
+      "lumens": 799,
+      "inputPowerW": 13.01,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 96.7,
+      "packageCode": "W3X65",
+      "orderingNotes": [
+        {
+          "text": "W3X in the trim code is warm dim from 3000 K. From 2700 K it is W2X",
+          "source": {
+            "sourceId": "lutron-367-2764",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "1800 - 2700 K W2X … 1800 - 3000 K W3X"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2764",
+        "locator": "p. 5, Photometric Data, left column",
+        "excerpt": "65° 30° … FPATRW3X65MW-FPIWHO … LIGHT OUTPUT (lm) 799 807 … 13.01 12.78 … COLOR ACCURACY (CRI) 96.7 97.2 … 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 63.2 fc and a beam 3.08 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-fixed-15",
+      "familyId": "lutron-finire-3in",
+      "label": "15° narrow spot, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 638,
+      "inputPowerW": 14.92,
+      "cctK": 3000,
+      "cri": 97.1,
+      "packageCode": "NS3015",
+      "orderingNotes": [
+        {
+          "text": "The two digits after the letters are the white: 27, 30 or 35",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27 … 3000 K 30 … 3500 K 35"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2569",
+        "locator": "p. 6, Photometric Data, left column",
+        "excerpt": "15° 40° 55° … FDT3RNNS3015HOXXXX- … 638 964 … 1220 … 14.92 16.33 15.66 … 97.1 97.4 96.7 … 3000 K 2700 K … 3500 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 275 fc and a beam 1.08 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-fixed-40",
+      "familyId": "lutron-finire-3in",
+      "label": "40° flood, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 964,
+      "inputPowerW": 16.33,
+      "cctK": 2700,
+      "cri": 97.4,
+      "packageCode": "XX2740",
+      "orderingNotes": [
+        {
+          "text": "The two digits after the letters are the white: 27, 30 or 35",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27 … 3000 K 30 … 3500 K 35"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2569",
+        "locator": "p. 6, Photometric Data, middle column",
+        "excerpt": "15° 40° 55° … FDT3RNXX2740H0XXXX- … 638 964 … 1220 … 14.92 16.33 15.66 … 97.1 97.4 96.7 … 3000 K 2700 K … 3500 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 118 fc and a beam 2.83 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-fixed-55-high-output",
+      "familyId": "lutron-finire-3in",
+      "label": "55° wide flood, high output, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 55,
+      "lumens": 1220,
+      "inputPowerW": 15.66,
+      "cctK": 3500,
+      "cri": 96.7,
+      "packageCode": "HO3555",
+      "orderingNotes": [
+        {
+          "text": "The two digits after the letters are the white: 27, 30 or 35",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27 … 3000 K 30 … 3500 K 35"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2569",
+        "locator": "p. 6, Photometric Data, right column",
+        "excerpt": "15° 40° 55° … FDT3RNHO3555HOXXXX- … 638 964 … 1220 … 14.92 16.33 15.66 … 97.1 97.4 96.7 … 3000 K 2700 K … 3500 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 91.1 fc and a beam 3.26 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-adjustable-15",
+      "familyId": "lutron-finire-3in",
+      "label": "15° narrow spot, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 584,
+      "inputPowerW": 15.82,
+      "cctK": 3000,
+      "cri": 96.5,
+      "packageCode": "NS3015",
+      "orderingNotes": [
+        {
+          "text": "The two digits after the letters are the white: 27, 30 or 35",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27 … 3000 K 30 … 3500 K 35"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2571",
+        "locator": "p. 7, Photometric Data, left column",
+        "excerpt": "15° 40° 55° … FAT3RNNS3015H0XXXX- … 584 879.8 … 1022 … 15.82 16.32 17.33 … 96.5 97.4 97 … 3000 K 2700 K … 3500 K"
+      },
+      "notes": "Measured at the full 40° tilt. Straight down the sheet prints 638 lm (p. 6).",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-adjustable-40",
+      "familyId": "lutron-finire-3in",
+      "label": "40° flood, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 879.8,
+      "inputPowerW": 16.32,
+      "cctK": 2700,
+      "cri": 97.4,
+      "packageCode": "XX2740",
+      "orderingNotes": [
+        {
+          "text": "The two digits after the letters are the white: 27, 30 or 35",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27 … 3000 K 30 … 3500 K 35"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2571",
+        "locator": "p. 7, Photometric Data, middle column",
+        "excerpt": "15° 40° 55° … FAT3RNXX2740H0XXXX- … 584 879.8 … 1022 … 15.82 16.32 17.33 … 96.5 97.4 97 … 3000 K 2700 K … 3500 K"
+      },
+      "notes": "Measured at the full 40° tilt. Straight down the sheet prints 964 lm (p. 6).",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-adjustable-55-high-output",
+      "familyId": "lutron-finire-3in",
+      "label": "55° wide flood, high output, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 55,
+      "lumens": 1022,
+      "inputPowerW": 17.33,
+      "cctK": 3500,
+      "cri": 97,
+      "packageCode": "HO3555",
+      "orderingNotes": [
+        {
+          "text": "The two digits after the letters are the white: 27, 30 or 35",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27 … 3000 K 30 … 3500 K 35"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2571",
+        "locator": "p. 7, Photometric Data, right column",
+        "excerpt": "15° 40° 55° … FAT3RNHO3555H0XXXX- … 584 879.8 … 1022 … 15.82 16.32 17.33 … 96.5 97.4 97 … 3000 K 2700 K … 3500 K"
+      },
+      "notes": "Measured at the full 40° tilt. Straight down the sheet prints 1220 lm (p. 6).",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-fixed-15-square",
+      "familyId": "lutron-finire-3in",
+      "label": "15° narrow spot, fixed, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 678.5,
+      "inputPowerW": 14.89,
+      "cctK": 3000,
+      "cri": 97,
+      "packageCode": "NS3015",
+      "orderingNotes": [
+        {
+          "text": "The two digits after the letters are the white: 27, 30 or 35",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27 … 3000 K 30 … 3500 K 35"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2570",
+        "locator": "p. 6, Photometric Data, left column",
+        "excerpt": "15° 40° 55° … FDT3SNNS3015HOXXXX- … 678.5 970 … 1129 … 14.89 16.32 15.39 … 97 97.4 96.6 … 3000 K 2700 K 3500 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 273 fc and a beam 1.08 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-fixed-40-square",
+      "familyId": "lutron-finire-3in",
+      "label": "40° flood, fixed, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 970,
+      "inputPowerW": 16.32,
+      "cctK": 2700,
+      "cri": 97.4,
+      "packageCode": "XX2740",
+      "orderingNotes": [
+        {
+          "text": "The two digits after the letters are the white: 27, 30 or 35",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27 … 3000 K 30 … 3500 K 35"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2570",
+        "locator": "p. 6, Photometric Data, middle column",
+        "excerpt": "15° 40° 55° … FDT3SNXX2740H0XXXX- … 678.5 970 … 1129 … 14.89 16.32 15.39 … 97 97.4 96.6 … 3000 K 2700 K 3500 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 118 fc and a beam 2.84 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-fixed-55-high-output-square",
+      "familyId": "lutron-finire-3in",
+      "label": "55° wide flood, high output, fixed, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 55,
+      "lumens": 1129,
+      "inputPowerW": 15.39,
+      "cctK": 3500,
+      "cri": 96.6,
+      "packageCode": "HO3555",
+      "orderingNotes": [
+        {
+          "text": "The two digits after the letters are the white: 27, 30 or 35",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K 27 … 3000 K 30 … 3500 K 35"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2570",
+        "locator": "p. 6, Photometric Data, right column",
+        "excerpt": "15° 40° 55° … FDT3SNHO3555HOXXXX- … 678.5 970 … 1129 … 14.89 16.32 15.39 … 97 97.4 96.6 … 3000 K 2700 K 3500 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 91.3 fc and a beam 3.26 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-fixed-30",
+      "familyId": "lutron-finire-3in",
+      "label": "30° medium, warm dim, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 874,
+      "inputPowerW": 14.35,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.5,
+      "packageCode": "WX3030",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2801",
+        "locator": "p. 6, Photometric Data, left column",
+        "excerpt": "30° 40° 55° … FDT3RNWX3030H0XXXX- … 874 919.9 … 844 … 14.35 14.35 15.88 … 97.5 97.5 97.4 … 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 138 fc and a beam 1.89 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-fixed-40",
+      "familyId": "lutron-finire-3in",
+      "label": "40° flood, warm dim, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 919.9,
+      "inputPowerW": 14.35,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.5,
+      "packageCode": "WX3040",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2801",
+        "locator": "p. 6, Photometric Data, middle column",
+        "excerpt": "30° 40° 55° … FDT3RNWX3040H0XXXX- … 874 919.9 … 844 … 14.35 14.35 15.88 … 97.5 97.5 97.4 … 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 93.5 fc and a beam 2.59 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-fixed-55",
+      "familyId": "lutron-finire-3in",
+      "label": "55° wide flood, warm dim, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 55,
+      "lumens": 844,
+      "inputPowerW": 15.88,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.4,
+      "packageCode": "WX3055",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2801",
+        "locator": "p. 6, Photometric Data, right column",
+        "excerpt": "30° 40° 55° … FDT3RNWX3055H0XXXX- … 874 919.9 … 844 … 14.35 14.35 15.88 … 97.5 97.5 97.4 … 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 66.1 fc and a beam 3.20 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-fixed-30-high-plus",
+      "familyId": "lutron-finire-3in",
+      "label": "30° medium, high plus, warm dim, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 1642,
+      "inputPowerW": 27.26,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.4,
+      "packageCode": "WH3030",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2803",
+        "locator": "p. 7, Photometric Data, left column",
+        "excerpt": "30° 40° 55° … FDT3RNWH3030H1XXXX- … 1642 1627 … 1379 … 27.26 27.36 26.93 … 97.4 97.3 97.3 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 203 fc and a beam 2.17 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-fixed-40-high-plus",
+      "familyId": "lutron-finire-3in",
+      "label": "40° flood, high plus, warm dim, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 1627,
+      "inputPowerW": 27.36,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.3,
+      "packageCode": "WH3040",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2803",
+        "locator": "p. 7, Photometric Data, middle column",
+        "excerpt": "30° 40° 55° … FDT3RNWH3040H1XXXX- … 1642 1627 … 1379 … 27.26 27.36 26.93 … 97.4 97.3 97.3 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 156 fc and a beam 2.60 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-30",
+      "familyId": "lutron-finire-3in",
+      "label": "30° medium, warm dim, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 874,
+      "inputPowerW": 14.35,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.5,
+      "packageCode": "WX3030",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2803",
+        "locator": "p. 6, Photometric Data, left column",
+        "excerpt": "30° 40° 55° … FDT3RNWX3030H0XXXX- … 874 920 … 774 … 14.35 14.35 14.37 … 97.5 97.5 97.4 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 138 fc and a beam 1.89 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-40",
+      "familyId": "lutron-finire-3in",
+      "label": "40° flood, warm dim, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 920,
+      "inputPowerW": 14.35,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.5,
+      "packageCode": "WX3040",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2803",
+        "locator": "p. 6, Photometric Data, middle column",
+        "excerpt": "30° 40° 55° … FDT3RNWX3040H0XXXX- … 874 920 … 774 … 14.35 14.35 14.37 … 97.5 97.5 97.4 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 93.5 fc and a beam 2.59 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-55",
+      "familyId": "lutron-finire-3in",
+      "label": "55° wide flood, warm dim, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 55,
+      "lumens": 774,
+      "inputPowerW": 14.37,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.4,
+      "packageCode": "WX3055",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2803",
+        "locator": "p. 6, Photometric Data, right column",
+        "excerpt": "30° 40° 55° … FAT3RNWX3055H0XXXX- … 874 920 … 774 … 14.35 14.35 14.37 … 97.5 97.5 97.4 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "The plot shows this light tilted; the tilt is not printed.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-30-high-plus",
+      "familyId": "lutron-finire-3in",
+      "label": "30° medium, high plus, warm dim, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 1642,
+      "inputPowerW": 27.26,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.4,
+      "packageCode": "WH3030",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2803",
+        "locator": "p. 7, Photometric Data, left column",
+        "excerpt": "30° 40° 55° … FDT3RNWH3030H1XXXX- … 1642 1627 … 1379 … 27.26 27.36 26.93 … 97.4 97.3 97.3 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 203 fc and a beam 2.17 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-40-high-plus",
+      "familyId": "lutron-finire-3in",
+      "label": "40° flood, high plus, warm dim, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 1627,
+      "inputPowerW": 27.36,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.3,
+      "packageCode": "WH3040",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2803",
+        "locator": "p. 7, Photometric Data, middle column",
+        "excerpt": "30° 40° 55° … FDT3RNWH3040H1XXXX- … 1642 1627 … 1379 … 27.26 27.36 26.93 … 97.4 97.3 97.3 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 156 fc and a beam 2.60 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-55-high-plus",
+      "familyId": "lutron-finire-3in",
+      "label": "55° wide flood, high plus, warm dim, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 55,
+      "lumens": 1379,
+      "inputPowerW": 26.93,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.3,
+      "packageCode": "WH3055",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2803",
+        "locator": "p. 7, Photometric Data, right column",
+        "excerpt": "30° 40° 55° … FAT3RNWH3055H1XXXX- … 1642 1627 … 1379 … 27.26 27.36 26.93 … 97.4 97.3 97.3 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "The plot shows this light tilted; the tilt is not printed.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-fixed-30-square",
+      "familyId": "lutron-finire-3in",
+      "label": "30° medium, warm dim, fixed, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 972,
+      "inputPowerW": 14.38,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.8,
+      "packageCode": "WX3030",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2802",
+        "locator": "p. 6, Photometric Data, left column",
+        "excerpt": "30° 40° 55° … FDT3SNWX3030H0XXXX- … 972 960 … 1666 … 14.38 14.38 27.07 … 97.8 97.8 97.8 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 205 fc and a beam 1.50 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-fixed-40-square",
+      "familyId": "lutron-finire-3in",
+      "label": "40° flood, warm dim, fixed, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 960,
+      "inputPowerW": 14.38,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.8,
+      "packageCode": "WX3040",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2802",
+        "locator": "p. 6, Photometric Data, middle column",
+        "excerpt": "30° 40° 55° … FDT3SNWX3040H0XXXX- … 972 960 … 1666 … 14.38 14.38 27.07 … 97.8 97.8 97.8 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 112 fc and a beam 2.19 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-fixed-55-high-plus-square",
+      "familyId": "lutron-finire-3in",
+      "label": "55° wide flood, high plus, warm dim, fixed, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 55,
+      "lumens": 1666,
+      "inputPowerW": 27.07,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.8,
+      "packageCode": "WH3055",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2802",
+        "locator": "p. 6, Photometric Data, right column",
+        "excerpt": "30° 40° 55° … FDT3SNWH3055H1XXXX- … 972 960 … 1666 … 14.38 14.38 27.07 … 97.8 97.8 97.8 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 111 fc and a beam 3.39 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-fixed-30-high-plus-square",
+      "familyId": "lutron-finire-3in",
+      "label": "30° medium, high plus, warm dim, fixed, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 1721,
+      "inputPowerW": 27.08,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.8,
+      "packageCode": "WH3030",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2804",
+        "locator": "p. 7, Photometric Data, left column",
+        "excerpt": "30° 40° 55° … FDT3SNWH3030H1XXXX- … 1721 1707 … 1420 … 27.08 27.1 27.0 … 97.8 97.8 97.5 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 217 fc and a beam 2.12 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-fixed-40-high-plus-square",
+      "familyId": "lutron-finire-3in",
+      "label": "40° flood, high plus, warm dim, fixed, square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 1707,
+      "inputPowerW": 27.1,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.8,
+      "packageCode": "WH3040",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2804",
+        "locator": "p. 7, Photometric Data, middle column",
+        "excerpt": "30° 40° 55° … FDT3SNWH3040H1XXXX- … 1721 1707 … 1420 … 27.08 27.1 27.0 … 97.8 97.8 97.5 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "The sheet prints no candela. At 4 ft it prints 156 fc and a beam 2.71 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-30-square",
+      "familyId": "lutron-finire-3in",
+      "label": "30° medium, warm dim, adjustable, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 972,
+      "inputPowerW": 14.38,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.8,
+      "packageCode": "WX3030",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2804",
+        "locator": "p. 6, Photometric Data, left column",
+        "excerpt": "30° 40° 55° … FDT3SNWX3030H0XXXX- … 972 960 … 784 … 14.38 14.38 … 14.41 … 97.8 97.8 97.4 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 205 fc and a beam 1.50 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-40-square",
+      "familyId": "lutron-finire-3in",
+      "label": "40° flood, warm dim, adjustable, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 960,
+      "inputPowerW": 14.38,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.8,
+      "packageCode": "WX3040",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2804",
+        "locator": "p. 6, Photometric Data, middle column",
+        "excerpt": "30° 40° 55° … FDT3SNWX3040H0XXXX- … 972 960 … 784 … 14.38 14.38 … 14.41 … 97.8 97.8 97.4 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 112 fc and a beam 2.19 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-55-square",
+      "familyId": "lutron-finire-3in",
+      "label": "55° wide flood, warm dim, adjustable, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 55,
+      "lumens": 784,
+      "inputPowerW": 14.41,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.4,
+      "packageCode": "WX3055",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2804",
+        "locator": "p. 6, Photometric Data, right column",
+        "excerpt": "30° 40° 55° … FAT3SNWX3055H0XXXX- … 972 960 … 784 … 14.38 14.38 … 14.41 … 97.8 97.8 97.4 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "The plot shows this light tilted; the tilt is not printed.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-30-high-plus-square",
+      "familyId": "lutron-finire-3in",
+      "label": "30° medium, high plus, warm dim, adjustable, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 1721,
+      "inputPowerW": 27.08,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.8,
+      "packageCode": "WH3030",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2804",
+        "locator": "p. 7, Photometric Data, left column",
+        "excerpt": "30° 40° 55° … FDT3SNWH3030H1XXXX- … 1721 1707 … 1420 … 27.08 27.1 27.0 … 97.8 97.8 97.5 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 217 fc and a beam 2.12 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-40-high-plus-square",
+      "familyId": "lutron-finire-3in",
+      "label": "40° flood, high plus, warm dim, adjustable, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 1707,
+      "inputPowerW": 27.1,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.8,
+      "packageCode": "WH3040",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2804",
+        "locator": "p. 7, Photometric Data, middle column",
+        "excerpt": "30° 40° 55° … FDT3SNWH3040H1XXXX- … 1721 1707 … 1420 … 27.08 27.1 27.0 … 97.8 97.8 97.5 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 156 fc and a beam 2.71 ft wide.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-finire-3in-warm-dim-adjustable-55-high-plus-square",
+      "familyId": "lutron-finire-3in",
+      "label": "55° wide flood, high plus, warm dim, adjustable, square",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 55,
+      "lumens": 1420,
+      "inputPowerW": 27.0,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 97.5,
+      "packageCode": "WH3055",
+      "orderingNotes": [
+        {
+          "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, CCT",
+            "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-367-2804",
+        "locator": "p. 7, Photometric Data, right column",
+        "excerpt": "30° 40° 55° … FAT3SNWH3055H1XXXX- … 1721 1707 … 1420 … 27.08 27.1 27.0 … 97.8 97.8 97.5 … 3000 K 3000 K 3000 K"
+      },
+      "notes": "The plot shows this light tilted; the tilt is not printed.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d4r-15",
+      "familyId": "lutron-ketra-d4r",
+      "label": "15° spot",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 15,
+      "lumens": 800,
+      "inputPowerW": 8.5,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "packageCode": "GT15",
+      "source": {
+        "sourceId": "lutron-3662374",
+        "locator": "pp. 2, 3, Specifications, and ordering guide",
+        "excerpt": "Delivered Lumens2 800 lm … Power Consumption 08.5 W … Spot (15˚) 15"
+      },
+      "notes": "One lumen value for all beams, measured 1 in back in the ceiling with a white baffle.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d4r-25",
+      "familyId": "lutron-ketra-d4r",
+      "label": "25° flood",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 25,
+      "lumens": 800,
+      "inputPowerW": 8.5,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "packageCode": "GT25",
+      "source": {
+        "sourceId": "lutron-3662374",
+        "locator": "pp. 2, 3, Specifications, and ordering guide",
+        "excerpt": "Delivered Lumens2 800 lm … Power Consumption 08.5 W … Flood (25˚) 25"
+      },
+      "notes": "One lumen value for all beams, measured 1 in back in the ceiling with a white baffle.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d4r-40",
+      "familyId": "lutron-ketra-d4r",
+      "label": "40° wide flood",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 800,
+      "inputPowerW": 8.5,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "packageCode": "GT40",
+      "source": {
+        "sourceId": "lutron-3662374",
+        "locator": "pp. 2, 3, Specifications, and ordering guide",
+        "excerpt": "Delivered Lumens2 800 lm … Power Consumption 08.5 W … Wide Flood (40˚) 40"
+      },
+      "notes": "One lumen value for all beams, measured 1 in back in the ceiling with a white baffle.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d4r-60",
+      "familyId": "lutron-ketra-d4r",
+      "label": "60° very wide flood",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 60,
+      "lumens": 800,
+      "inputPowerW": 8.5,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "packageCode": "GT60",
+      "source": {
+        "sourceId": "lutron-3662374",
+        "locator": "pp. 2, 3, Specifications, and ordering guide",
+        "excerpt": "Delivered Lumens2 800 lm … Power Consumption 08.5 W … Very Wide Flood (60˚) 60"
+      },
+      "notes": "One lumen value for all beams, measured 1 in back in the ceiling with a white baffle.",
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d4r-90",
+      "familyId": "lutron-ketra-d4r",
+      "label": "90° extra wide flood",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 90,
+      "lumens": 800,
+      "inputPowerW": 8.5,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "packageCode": "GT90",
+      "orderingNotes": [
+        {
+          "text": "For Title 24 in California choose another beam: the sheet names 15° to 60° for it, not 90°",
+          "source": {
+            "sourceId": "lutron-3662374",
+            "locator": "p. 2, Certification, Title 24",
+            "excerpt": "that can be used to comply with Title 24 … and JA8 when ordered with the Spot, … Flood, Wide Flood or Very Wide Flood … beam angles."
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-3662374",
+        "locator": "pp. 2, 3, Specifications, and ordering guide",
+        "excerpt": "Delivered Lumens2 800 lm … Power Consumption 08.5 W … Extra Wide Flood (90˚) 90"
+      },
+      "notes": "One lumen value for all beams, measured 1 in back in the ceiling with a white baffle.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     }
   ],
