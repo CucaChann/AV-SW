@@ -25,12 +25,23 @@ type Tab = "checks" | "fixtures" | "linear" | "drivers" | "loads";
 
 const SEVERITY: Record<Severity, string> = { problem: "Problem", check: "Check", info: "Note" };
 
+/** Saves a table where the person chooses, and says how that went; nothing when they stop. */
+export async function saveTable(room: string, table: ReportTable): Promise<{ done?: string; problem?: string }> {
+  try {
+    const saved = await saveFile(`${slug(room)}-${slug(table.title)}.csv`, new Blob([toCsv(table)], { type: "text/csv" }));
+    return saved ? { done: `${table.title} saved` } : {};
+  } catch {
+    return { problem: "The table couldn't be saved there. Close it in other programs or pick another name." };
+  }
+}
+
 export function ReportsDialog({ onClose }: { onClose(): void }) {
   const { store, catalog, notify } = useStudio();
   const { document } = useStudioState();
   const geometry = useGeometry();
   const [tab, setTab] = useState<Tab>("checks");
   const [lengthMode, setLengthMode] = useState<LengthMode>("exact");
+  const [problem, setProblem] = useState("");
   const report = useMemo(() => studioReport(document, geometry, catalog, { lengthMode }), [document, geometry, catalog, lengthMode]);
   const tables: Record<Tab, ReportTable> = {
     checks: findingsTable(report.checks),
@@ -43,8 +54,10 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
   const serious = report.checks.filter((finding) => finding.severity !== "info").length;
 
   const save = async () => {
-    const file = new Blob([toCsv(table)], { type: "text/csv" });
-    if (await saveFile(`${slug(document.name)}-${slug(table.title)}.csv`, file)) notify(`${table.title} saved`);
+    setProblem("");
+    const result = await saveTable(document.name, table);
+    if (result.done) notify(result.done);
+    if (result.problem) setProblem(result.problem);
   };
 
   return (
@@ -54,7 +67,13 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="st-note">Confirm every item with the maker before ordering.</span>
+          {problem ? (
+            <span className="st-note is-problem" role="alert">
+              {problem}
+            </span>
+          ) : (
+            <span className="st-note">Confirm every item with the maker before ordering.</span>
+          )}
           <Button icon="save" disabled={table.rows.length === 0} onClick={() => void save()}>
             Save as CSV
           </Button>
@@ -63,7 +82,10 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
     >
       <Segmented<Tab>
         value={tab}
-        onChange={setTab}
+        onChange={(value) => {
+          setTab(value);
+          setProblem("");
+        }}
         label="Report"
         options={[
           { value: "checks", label: serious > 0 ? `Checks (${serious})` : "Checks" },
