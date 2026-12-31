@@ -10,9 +10,14 @@ const TOP = 0.032;
 const EDGE = 0.014;
 /** How far the slope under the edge goes in. */
 const SLOPE = 0.062;
-/** Middle of a plate from the edge of the table, and the width one person needs. */
+/** Middle of a plate from the edge of the table, its radius, and the width one person needs. */
 const PLATE_IN = 0.17;
+const PLATE = 0.137;
 const SEAT = 0.62;
+/** Outer corner of the napkin beside a plate, from the middle of the plate. */
+const NAPKIN: [number, number] = [0.268, 0.108];
+/** From the middle of a plate to the far side of the glass. */
+const GLASS_IN = 0.224;
 /** Candles, the highest things on a set table. */
 const CANDLES = 0.36;
 
@@ -139,6 +144,8 @@ function dinner(b: ElementBuilder, round: boolean, w: number, d: number, h: numb
   };
   const random = seededRandom(`${b.element.id}|dinner`);
   for (const frame of round ? aroundCircle(w / 2, y) : alongSides(w, d, y)) placeSetting((name) => parts[name], frame, random);
+  // Only where the plates and glasses leave room in the middle.
+  if (round ? plateRing(w / 2) < PLATE + 0.1 : d / 2 - PLATE_IN - GLASS_IN < 0.07) return;
   const candles = b.part("candles", "paper", { cellSize: 0.12 });
   const spread = round ? 0.055 : Math.min(0.2, w * 0.08);
   [[-spread, 0.02, 0.105], [spread * 0.1, -0.03, 0.15], [spread, 0.015, 0.075]].forEach(([x, z, high]) => {
@@ -147,20 +154,23 @@ function dinner(b: ElementBuilder, round: boolean, w: number, d: number, h: numb
   });
 }
 
+/** How far the plates are from the middle of a round table. On a small one they move in, so the napkins stay on it. */
+const plateRing = (r: number) => Math.min(r - PLATE_IN, Math.sqrt(Math.max(0, (r - 0.008) ** 2 - NAPKIN[0] ** 2)) - NAPKIN[1]);
+
 /** Seats turned to the middle, each with their own +z toward the person. */
 function aroundCircle(r: number, y: number): Frame[] {
-  const from = r - PLATE_IN;
-  const seats = Math.min(14, Math.floor((from * Math.PI * 2) / (SEAT * 0.95)));
-  return Array.from({ length: Math.max(seats, 2) }, (_, i) => {
-    const degrees = (360 * i) / Math.max(seats, 2);
+  const from = Math.max(0, plateRing(r));
+  const seats = from < PLATE ? 1 : Math.max(2, Math.min(14, Math.floor((from * Math.PI * 2) / (SEAT * 0.95))));
+  return Array.from({ length: seats }, (_, i) => {
+    const degrees = (360 * i) / seats;
     const angle = (degrees * Math.PI) / 180;
     return turned([Math.sin(angle) * from, y, Math.cos(angle) * from], "y", degrees);
   });
 }
 
 function alongSides(w: number, d: number, y: number): Frame[] {
-  // Someone at each end needs the room of a plate and a half along the sides.
-  const ends = d >= 0.85 && w >= 1.7;
+  // Someone at each end needs the room of a plate and a half along the sides, and their glass must clear the napkins there.
+  const ends = d >= 1 && w >= 1.7;
   const long = w - (ends ? 0.56 : 0.1);
   const seats = Math.max(1, Math.floor(long / SEAT));
   // Across a narrow table there is only room on one side.
