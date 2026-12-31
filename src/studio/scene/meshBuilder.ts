@@ -7,6 +7,7 @@
  * wood, and boards, run along v.
  */
 import type { Vec3 } from "../model/types";
+import { Outline, type Loop } from "./cut";
 
 export type MeshData = {
   positions: Float32Array;
@@ -53,6 +54,8 @@ export type QuadOptions = {
   step?: number;
   /** Rectangles to leave out, in metres along u and v from the origin corner. */
   holes?: Rect[];
+  /** Draws only what is inside these outlines, for rooms of any shape. An outline inside another one cuts a hole. Measured like holes. */
+  inside?: readonly Loop[];
   /** Texture position of the origin corner, metres. */
   uv?: [number, number];
   /** Turns the texture a quarter turn: the grain runs along `u` instead of `v`. */
@@ -178,6 +181,7 @@ export class MeshBuilder {
     const width = Math.hypot(...side);
     const length = Math.hypot(...along);
     const base = options.uv?.[crossU ? 0 : 1] ?? 0;
+    const outline = options.inside && new Outline(options.inside);
     const count = joints.length;
     const spanOf = (list: number[], i: number) => (i + 1 < list.length ? list[i + 1] : list[0] + 1) - list[i];
     // One row before the start, as the quad can begin in the middle of it.
@@ -213,14 +217,17 @@ export class MeshBuilder {
           const sideways = side.map((value) => (value * (to - from)) / width) as Vec3;
           const onward = along.map((value) => (value * (end - begin)) / length) as Vec3;
           const [du, dv] = crossU ? [from, begin] : [begin, from];
+          const [lengthU, lengthV] = crossU ? [to - from, end - begin] : [end - begin, to - from];
+          at += long;
+          if (outline && !outline.touches(du, dv, du + lengthU, dv + lengthV)) continue;
           this.sheet(corner, crossU ? sideways : onward, crossU ? onward : sideways, {
             ...options,
             uv: crossU ? place : [place[1], place[0]],
             uvStep: crossU ? pace : [pace[1], pace[0]],
             holes: options.holes?.map((hole) => ({ u0: hole.u0 - du, u1: hole.u1 - du, v0: hole.v0 - dv, v1: hole.v1 - dv })),
+            inside: options.inside?.map((loop) => loop.map(([x, y]): [number, number] => [x - du, y - dv])),
           });
-        }
-        at += long;
+        } else at += long;
       }
     }
     return this;
@@ -237,34 +244,58 @@ export class MeshBuilder {
     const nz = u[0] * v[1] - u[1] * v[0];
     const nl = Math.hypot(nx, ny, nz);
     const normal: Vec3 = [nx / nl, ny / nl, nz / nl];
-    const linesU = gridLines(lengthU, step, holes.flatMap((h) => [h.u0, h.u1]));
-    const linesV = gridLines(lengthV, step, holes.flatMap((h) => [h.v0, h.v1]));
+    const outline = options.inside && new Outline(options.inside);
+    const through = outline?.linesThrough(0, 0, lengthU, lengthV) ?? { xs: [], ys: [] };
+    const linesU = gridLines(lengthU, step, [...holes.flatMap((h) => [h.u0, h.u1]), ...through.xs]);
+    const linesV = gridLines(lengthV, step, [...holes.flatMap((h) => [h.v0, h.v1]), ...through.ys]);
     const [baseU, baseV] = options.uv ?? [0, 0];
     const [stepU, stepV] = options.uvStep ?? [1, 1];
 
     const first = this.vertexCount;
-    for (const b of linesV) {
-      for (const a of linesU) {
-        const s = a / lengthU;
-        const t = b / lengthV;
-        this.vertex(
-          [origin[0] + u[0] * s + v[0] * t, origin[1] + u[1] * s + v[1] * t, origin[2] + u[2] * s + v[2] * t],
-          normal,
-          options.fitTexture ? s : options.turnGrain ? baseV + b * stepV : baseU + a * stepU,
-          options.fitTexture ? t : options.turnGrain ? baseU + a * stepU : baseV + b * stepV,
-        );
-      }
-    }
+    const place = (a: number, b: number) => {
+      const s = a / lengthU;
+      const t = b / lengthV;
+      return this.vertex(
+        [origin[0] + u[0] * s + v[0] * t, origin[1] + u[1] * s + v[1] * t, origin[2] + u[2] * s + v[2] * t],
+        normal,
+        options.fitTexture ? s : options.turnGrain ? baseV + b * stepV : baseU + a * stepU,
+        options.fitTexture ? t : options.turnGrain ? baseU + a * stepU : baseV + b * stepV,
+      );
+    };
     const row = linesU.length;
+    // Only corners that are drawn: every one of them has to be lit.
+    const places = new Map<number, number>();
+    const whole = holes.length === 0 && !outline;
+    if (whole) for (const b of linesV) for (const a of linesU) place(a, b);
+    const corner = (i: number, j: number) => {
+      const key = j * row + i;
+      if (whole) return first + key;
+      let index = places.get(key);
+      if (index === undefined) places.set(key, (index = place(linesU[i], linesV[j])));
+      return index;
+    };
+    const cells = outline?.sort(linesU, linesV);
     for (let j = 0; j + 1 < linesV.length; j += 1) {
       const midV = (linesV[j] + linesV[j + 1]) / 2;
       for (let i = 0; i + 1 < linesU.length; i += 1) {
         const midU = (linesU[i] + linesU[i + 1]) / 2;
         if (holes.some((h) => midU > h.u0 && midU < h.u1 && midV > h.v0 && midV < h.v1)) continue;
-        const a = first + j * row + i;
+        const cell = j * (row - 1) + i;
+        if (outline && cells?.cut[cell] === 1) {
+          for (const piece of outline.cutOut(linesU[i], linesV[j], linesU[i + 1], linesV[j + 1])) {
+            const [a, ...others] = piece.map(([x, y]) => {
+              const [atU, atV] = [linesU.indexOf(x, i), linesV.indexOf(y, j)];
+              return atU >= 0 && atU <= i + 1 && atV >= 0 && atV <= j + 1 ? corner(atU, atV) : place(x, y);
+            });
+            for (let k = 0; k + 1 < others.length; k += 1) this.indices.push(a, others[k], others[k + 1]);
+          }
+          continue;
+        }
+        if (cells && cells.inside[cell] === 0) continue;
+        const [a, b, c, d] = [corner(i, j), corner(i + 1, j), corner(i, j + 1), corner(i + 1, j + 1)];
         // Alternate the diagonal so gradients don't show a direction.
-        if ((i + j) % 2 === 0) this.indices.push(a, a + 1, a + row + 1, a, a + row + 1, a + row);
-        else this.indices.push(a, a + 1, a + row, a + 1, a + row + 1, a + row);
+        if ((i + j) % 2 === 0) this.indices.push(a, b, d, a, d, c);
+        else this.indices.push(a, b, c, b, d, c);
       }
     }
     return { first, columns: linesU.length, rows: linesV.length };
