@@ -243,7 +243,8 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
         last = part.end;
       }
     }
-    if (loop.closed) line(loop.start);
+    // Some programs close every path: back from the end of a single line is the same line again.
+    if (loop.closed && !(loop.parts.length === 1 && "line" in loop.parts[0])) line(loop.start);
   };
 
   const fillLoops = (loops: Loop[], evenOdd: boolean, number: number) => {

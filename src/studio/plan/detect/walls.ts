@@ -195,10 +195,22 @@ function settle(wall: Wall, bars: readonly Bar[]) {
   wall.proof = proof;
 }
 
+/** The part of a wall from one place to another. */
+const partOf = (wall: Wall, from: number, to: number): Wall => ({
+  ...wall,
+  from,
+  to,
+  spans: wall.spans.filter((span) => span.from > from - 0.01 && span.to < to + 0.01),
+  gaps: wall.gaps.filter((gap) => gap.from > from - 0.01 && gap.to < to + 0.01),
+  proof: (wall.proof * (to - from)) / Math.max(0.01, wall.to - wall.from),
+});
+
 /** Of walls that lie on each other only the surer one stays, as long as both together. */
 export function withoutDoubles(walls: Wall[]): Wall[] {
   const kept: Wall[] = [];
-  for (const wall of [...walls].sort((one, two) => two.proof - one.proof)) {
+  const queue = [...walls].sort((one, two) => two.proof - one.proof);
+  for (let i = 0; i < queue.length; i += 1) {
+    const wall = queue[i];
     const twin = kept.find((other) => {
       if (other.way !== wall.way || Math.abs(other.at - wall.at) > (other.thick + wall.thick) * 0.42) return false;
       const shared = Math.min(other.to, wall.to) - Math.max(other.from, wall.from);
@@ -210,14 +222,22 @@ export function withoutDoubles(walls: Wall[]): Wall[] {
     }
     // What sticks out goes on as the same wall when it is on the same line.
     if (Math.abs(twin.at - wall.at) > 0.07) continue;
-    const outside = [...leftOf(wall.from, wall.to, [[twin.from, twin.to]])];
-    if (outside.length === 0) continue;
-    const sticks = (from: number, to: number) => outside.some(([a, b]) => from < b && to > a);
-    twin.gaps.push(...wall.gaps.filter(({ from, to }) => sticks(from, to) && !(from < twin.to - 0.05 && to > twin.from + 0.05)));
-    twin.spans.push(...wall.spans.flatMap((span) => leftOf(span.from, span.to, [[twin.from, twin.to]]).map(([from, to]) => ({ from, to, made: span.made }))));
+    const { from: first, to: last } = twin;
+    for (const [start, stop] of leftOf(wall.from, wall.to, [[first, last]])) {
+      const edge = start >= last ? last : first;
+      const hole = wall.gaps.find(({ bare, from, to }) => bare && from < edge - 0.05 && to > edge + 0.05);
+      if (hole) {
+        // The surer wall ends in the open there: what comes after the hole is another wall.
+        const [from, to] = edge === last ? [hole.to, wall.to] : [wall.from, hole.from];
+        if (to - from > 0.1) queue.push(partOf(wall, from, to));
+        continue;
+      }
+      twin.gaps.push(...wall.gaps.filter(({ from, to }) => from < stop && to > start && !(from < last - 0.05 && to > first + 0.05)));
+      twin.spans.push(...wall.spans.flatMap(({ from, to, made }) => (Math.min(to, stop) - Math.max(from, start) > 1e-4 ? [{ from: Math.max(from, start), to: Math.min(to, stop), made }] : [])));
+      twin.from = Math.min(twin.from, start);
+      twin.to = Math.max(twin.to, stop);
+    }
     twin.spans.sort((one, two) => one.from - two.from);
-    twin.from = Math.min(twin.from, wall.from);
-    twin.to = Math.max(twin.to, wall.to);
   }
   return kept;
 }

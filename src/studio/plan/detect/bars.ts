@@ -2,7 +2,7 @@
 import { isInside, signedArea } from "../geometry";
 import type { Point } from "../types";
 import type { Grid } from "./grid";
-import { placeOn, type Ready, type Word } from "./ready";
+import { acrossOf, alongOf, placeOn, type Ready, type Word } from "./ready";
 import { edgesOf, lanesOf, type Run } from "./runs";
 
 /** A piece of wall without a break. */
@@ -25,10 +25,139 @@ const THICKEST = 0.52;
 /** Length of the lanes in which lines look for their other face, metres. */
 const LANE = 4;
 
-type Pair = { low: Run; high: Run; from: number; to: number; thick: number };
+type Pair = { low: Run; high: Run; from: number; to: number; thick: number; /** Two other lines around these are the faces of the wall. */ wrapped: boolean };
+
+/** How much heavier the pen of the faces is than that of what is drawn inside a wall. */
+const HEAVIER = 1.3;
+
+/** Tells whether a short line across joins two lines of a way within a stretch: the end of a wall, at its corner or beside a door. */
+type Capped = (way: number, low: number, high: number, from: number, to: number) => boolean;
+
+function capsOf(runs: readonly Run[], ways: Ready["ways"], blur: number): Capped {
+  const cells = new Map<string, Array<{ s: number; low: number; high: number }>>();
+  const short = runs.filter(({ from, to, pattern }) => !pattern && to - from > THINNEST && to - from < THICKEST + 0.02);
+  ways.forEach((way, index) => {
+    for (const run of short) {
+      const other = ways[run.way];
+      if (Math.abs(way.along[0] * other.along[0] + way.along[1] * other.along[1]) > 0.02) continue;
+      const [p, q] = [placeOn(other, run.from, run.at), placeOn(other, run.to, run.at)];
+      const [a, b] = [acrossOf(way, p), acrossOf(way, q)];
+      const s = alongOf(way, p);
+      const key = `${index} ${Math.floor(s)}`;
+      const cap = { s, low: Math.min(a, b), high: Math.max(a, b) };
+      const cell = cells.get(key);
+      if (cell) cell.push(cap);
+      else cells.set(key, [cap]);
+    }
+  });
+  const near = 0.008 + blur;
+  return (way, low, high, from, to) => {
+    const reach = 0.3;
+    for (let i = Math.floor(from - reach); i <= Math.floor(to + reach); i += 1) {
+      if (cells.get(`${way} ${i}`)?.some((cap) => cap.s > from - reach && cap.s < to + reach && Math.abs(cap.low - low) < near && Math.abs(cap.high - high) < near)) return true;
+    }
+    return false;
+  };
+}
+
+/** All that lies on one line: the face of a wall is broken where another one ends on it. */
+type Row = { at: number; runs: Run[] };
+/** The rows of each way, in order, and in which one a line is. */
+type Rows = { byWay: ReadonlyMap<number, Row[]>; place: ReadonlyMap<Run, number>; isCapped: Capped };
+
+function rowsOf(runs: readonly Run[], ready: Ready): Rows {
+  const byWay = new Map<number, Row[]>();
+  const place = new Map<Run, number>();
+  for (const run of [...runs].sort((one, two) => one.at - two.at)) {
+    let rows = byWay.get(run.way);
+    if (!rows) byWay.set(run.way, (rows = []));
+    const last = rows[rows.length - 1];
+    if (last && run.at - last.at < 0.004 + ready.blur / 2) last.runs.push(run);
+    else rows.push({ at: run.at, runs: [run] });
+    place.set(run, rows.length - 1);
+  }
+  for (const rows of byWay.values()) for (const row of rows) row.runs.sort((one, two) => one.from - two.from);
+  return { byWay, place, isCapped: capsOf(runs, ready.ways, ready.blur) };
+}
+
+/** What a row has beside a stretch: how much of it is drawn, with which pen, and how far it goes on. */
+function besideOf({ at, runs }: Row, from: number, to: number) {
+  let end = runs.length;
+  for (let start = 0; start < end; ) {
+    const middle = (start + end) >> 1;
+    if (runs[middle].from < to + 0.05) start = middle + 1;
+    else end = middle;
+  }
+  const near = runs.slice(Math.max(0, end - 24), end).filter((run) => run.to > from - 0.05);
+  let [covered, ink] = [0, 0];
+  for (const run of near) {
+    const shared = Math.min(run.to, to) - Math.max(run.from, from);
+    if (shared <= 0) continue;
+    covered += shared;
+    ink += penOf(run, from, to) * shared;
+  }
+  return {
+    at,
+    reaches: covered > (to - from) * 0.75,
+    pen: covered > 0 ? ink / covered : 0,
+    /** Goes on past both ends. */
+    passes: near.some((run) => run.from < from - 0.05) && near.some((run) => run.to > to + 0.05),
+    /** Begins and ends with it. */
+    together: near.every((run) => run.from > from - 0.27 && run.to < to + 0.27),
+    ofWall: near.some(({ parts }) => parts.some(({ sort }) => sort === "wall")),
+  };
+}
+
+/** So many lines side by side that begin and end together are the layers of one wall. */
+const LAYERS = 4;
+/** No layer is thicker, metres: the rod in a closet is no part of its back wall. */
+const CORE = 0.2;
+
+/**
+ * Whether a wall goes on around two lines: then these are the glass of a window
+ * in it, or its plaster and studs. Its faces run past both ends of what is in
+ * it, are drawn with a heavier pen, or are joined where the wall ends. Lines on
+ * the layer of the walls and many lines together are layers of one wall as well.
+ */
+function isWrapped({ byWay, place, isCapped }: Rows, low: Run, high: Run, from: number, to: number) {
+  const rows = byWay.get(low.way) ?? [];
+  const [i, j] = [place.get(low), place.get(high)];
+  if (i === undefined || j === undefined) return false;
+  const all = new Map<number, ReturnType<typeof besideOf>>();
+  const look = (k: number) => {
+    const known = all.get(k) ?? besideOf(rows[k], from, to);
+    all.set(k, known);
+    return known;
+  };
+  const [below, above] = [[i], [j]];
+  for (let k = i - 1; k >= Math.max(0, i - 24) && rows[j].at - rows[k].at <= THICKEST; k -= 1) if (look(k).reaches) below.push(k);
+  for (let k = j + 1; k < Math.min(rows.length, j + 24) && rows[k].at - rows[i].at <= THICKEST; k += 1) if (look(k).reaches) above.push(k);
+  if (below.length + above.length === 2) return false;
+  /** Whether so many lines lie from one row to another, and close enough, that they are the layers of one wall. */
+  const isLayered = (one: number, two: number) => {
+    const stack = Array.from({ length: Math.min(48, two - one + 1) }, (_, k) => one + k).filter((k) => look(k).reaches && look(k).together);
+    return stack.length >= LAYERS && stack[0] === one && stack[stack.length - 1] === two && stack.every((k, m) => m === 0 || rows[k].at - rows[stack[m - 1]].at < CORE);
+  };
+  for (const one of below) {
+    for (const two of above) {
+      if ((one === i && two === j) || rows[two].at - rows[one].at > THICKEST) continue;
+      const faces = [look(one), look(two)];
+      const own = [i, j].filter((k) => k !== one && k !== two).map(look);
+      const [outer, inner] = [Math.min(...faces.map(({ pen }) => pen)), Math.max(...own.map(({ pen }) => pen))];
+      if (outer > inner * HEAVIER) return true;
+      if (outer < inner * 0.75) continue;
+      const both = [...faces, ...own];
+      if (both.every(({ ofWall }) => ofWall)) return true;
+      if (to - from > 1 && isLayered(one, two)) return true;
+      if (faces.every(({ passes }) => passes) && !own.some(({ passes }) => passes)) return true;
+      if (isCapped(low.way, rows[one].at, rows[two].at, from, to) && !isCapped(low.way, rows[i].at, rows[j].at, from, to)) return true;
+    }
+  }
+  return false;
+}
 
 /** All lines that run alongside each other a wall's thickness apart. */
-function pairsOf(runs: readonly Run[], most = 40): Pair[] {
+function pairsOf(runs: readonly Run[], most = 40, rows: Rows | null = null): Pair[] {
   const pairs: Pair[] = [];
   for (const { index, lane } of lanesOf(runs, LANE)) {
     for (let i = 0; i < lane.length; i += 1) {
@@ -43,7 +172,7 @@ function pairsOf(runs: readonly Run[], most = 40): Pair[] {
         const to = Math.min(low.to, high.to);
         // Each pair once, in the first lane that has both.
         if (to - from < 0.1 || Math.floor(from / LANE) !== index) continue;
-        pairs.push({ low, high, from, to, thick });
+        pairs.push({ low, high, from, to, thick, wrapped: rows !== null && isWrapped(rows, low, high, from, to) });
       }
     }
   }
@@ -58,21 +187,31 @@ export function leftOf(from: number, to: number, taken: ReadonlyArray<readonly [
 }
 
 type Scored = Pair & { score: number; proof: number };
+type Chosen = Bar & Pick<Pair, "wrapped">;
 
-/** Takes the best pairs first. A line is the face of one wall only: what is used of it can't be the face of another. */
-function choose(pairs: Scored[], made: Bar["made"]): Bar[] {
+/** Takes the best pairs first. A line is the face of one wall only: what is used of it, or lies inside of a wall, can't be the face of another. */
+function choose(pairs: Scored[], made: Bar["made"]): Chosen[] {
   const taken = new Map<Run, Array<[number, number]>>();
-  const bars: Bar[] = [];
+  const solid = new Map<string, Scored[]>();
+  const bars: Chosen[] = [];
+  const insideOf = ({ way, at }: Run) => (solid.get(`${way} ${Math.floor(at)}`) ?? []).filter(({ low, high }) => at > low.at + 0.004 && at < high.at - 0.004).map(({ from, to }): [number, number] => [from, to]);
   for (const pair of pairs.sort((one, two) => two.score - one.score)) {
-    const used = [...(taken.get(pair.low) ?? []), ...(taken.get(pair.high) ?? [])];
+    const used = [...(taken.get(pair.low) ?? []), ...(taken.get(pair.high) ?? []), ...insideOf(pair.low), ...insideOf(pair.high)];
     for (const [from, to] of leftOf(pair.from, pair.to, used)) {
       if (to - from < Math.min(0.1, pair.to - pair.from)) continue;
-      const { low, high, thick, proof } = pair;
-      bars.push({ way: low.way, at: (low.at + high.at) / 2, from, to, thick, made, proof });
+      const { low, high, thick, proof, wrapped } = pair;
+      bars.push({ way: low.way, at: (low.at + high.at) / 2, from, to, thick, made, proof, wrapped });
       for (const run of [pair.low, pair.high]) {
         const list = taken.get(run);
         if (list) list.push([from, to]);
         else taken.set(run, [[from, to]]);
+      }
+      if (made === "fill" || wrapped) continue;
+      for (const cell of new Set([Math.floor(low.at), Math.floor(high.at)])) {
+        const key = `${low.way} ${cell}`;
+        const list = solid.get(key);
+        if (list) list.push({ ...pair, from, to });
+        else solid.set(key, [{ ...pair, from, to }]);
       }
     }
   }
@@ -105,8 +244,10 @@ const penOf = ({ parts }: Run, from: number, to: number) => {
 
 /** Pieces of wall drawn as two lines. */
 export function barsOfLines(runs: readonly Run[], ready: Ready, words: Grid<Word>, heavy: number): Bar[] {
-  const pairs = pairsOf(runs.filter(({ pattern }) => !pattern));
-  const common = tally(pairs);
+  const plain = runs.filter(({ pattern }) => !pattern);
+  // The last line of a row of tiles or boards is no layer of the wall beside it.
+  const pairs = pairsOf(plain, 40, rowsOf(plain.filter(({ edge }) => !edge), ready));
+  const common = tally(pairs.filter(({ wrapped }) => !wrapped));
   const scored = pairs.flatMap((pair) => {
     const { low, high, from, to, thick } = pair;
     const length = to - from;
@@ -124,10 +265,17 @@ export function barsOfLines(runs: readonly Run[], ready: Ready, words: Grid<Word
     const walls = [low, high].filter(({ parts }) => parts.some(({ sort }) => sort === "wall")).length;
     const pen = heavy > 0 ? Math.min(penOf(low, from, to), penOf(high, from, to)) / heavy : 1;
     const stubby = length < thick ? 0.5 : 1;
-    const proof = usual(thick) * (0.25 + 0.75 * common(thick)) * (walls === 2 ? 2 : 1) * (pen >= 0.75 ? 1 : 0.6) * stubby;
+    const proof = usual(thick) * (0.25 + 0.75 * common(thick)) * (walls === 2 ? 2 : 1) * (pen >= 0.75 ? 1 : 0.6) * stubby * (pair.wrapped ? 0.2 : 1) * (low.edge || high.edge ? 0.7 : 1);
     return [{ ...pair, score: proof * Math.min(4, length), proof }];
   });
-  return choose(scored, "pair");
+  return withoutWrapped(choose(scored, "pair"));
+}
+
+/** Without what lies inside of a wall that was found around it. */
+function withoutWrapped(bars: Chosen[]): Bar[] {
+  const walls = new Map<number, Chosen[]>();
+  for (const bar of bars) if (!bar.wrapped) walls.set(bar.way, [...(walls.get(bar.way) ?? []), bar]);
+  return bars.filter(({ wrapped, way, at, from, to }) => !wrapped || !walls.get(way)?.some((wall) => Math.abs(wall.at - at) < wall.thick / 2 && Math.min(wall.to, to) - Math.max(wall.from, from) > (to - from) * 0.3));
 }
 
 /** The outline without the cuts that open its holes: there and back along the same line. */
@@ -166,7 +314,14 @@ export function barsOfFills(ready: Ready, uses: (shape: Ready["shapes"][number])
 /** Pieces of wall drawn with one thick pen. */
 export function barsOfPens(runs: readonly Run[], least: number): Bar[] {
   return runs.flatMap((run) => {
-    const pen = penOf(run, run.from, run.to);
-    return !run.pattern && pen >= least && pen <= THICKEST && run.to - run.from > pen * 0.8 ? [{ way: run.way, at: run.at, from: run.from, to: run.to, thick: pen, made: "fill" as const, proof: 2 }] : [];
+    if (run.pattern) return [];
+    // A thick wall can go on as a thin one on the same line.
+    const pieces: Array<{ from: number; to: number; pen: number }> = [];
+    for (const { from, to, pen } of [...run.parts].sort((one, two) => one.from - two.from)) {
+      const last = pieces[pieces.length - 1];
+      if (last && Math.abs(last.pen - pen) < 0.02 + pen * 0.1) last.to = Math.max(last.to, to);
+      else pieces.push({ from, to, pen });
+    }
+    return pieces.filter(({ from, to, pen }) => pen >= least && pen <= THICKEST && to - from > pen * 0.8).map(({ from, to, pen }) => ({ way: run.way, at: run.at, from, to, thick: pen, made: "fill" as const, proof: 2 }));
   });
 }

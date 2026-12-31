@@ -182,6 +182,8 @@ export function glassAt(evidence: Evidence, spot: Spot): Sighting | null {
     reached = Math.max(reached, pane.to);
   }
   if (covered < width * 0.7) return null;
+  // One line in the face of the wall is none: dimensions are drawn out from there, often to the next building.
+  if (width > 1.2 && thick > 0.1 && more === 0 && panes.every((pane) => Math.abs(pane.at - panes[0].at) < 0.01 + blur) && Math.abs(panes[0].at - at) > thick / 2 - 0.02 - blur) return null;
   const half = (pane: { from: number; to: number }) => (pane.to - pane.from > width * 0.68 ? "whole" : (pane.from + pane.to) / 2 < (from + to) / 2 ? "from" : "to");
   const halves = panes.filter((pane) => half(pane) !== "whole" && pane.to - pane.from > width * 0.3);
   const slides = width > 1.1 && halves.some((one) => half(one) === "from" && halves.some((two) => half(two) === "to" && Math.abs(two.at - one.at) > 0.008));

@@ -12,7 +12,7 @@ const MOST = 1500;
 
 export function dimensionsOf(sheet: Sheet): Dimension[] {
   const written = sheet.texts.flatMap((text) => {
-    const says = measuresOf(text.text);
+    const says = measuresOf(text.text).filter(({ meters }) => meters > 0);
     return says.length > 0 && text.height > 0 ? [{ text, says }] : [];
   });
   if (written.length === 0) return [];
@@ -21,6 +21,51 @@ export function dimensionsOf(sheet: Sheet): Dimension[] {
   const grid = new Grid<SheetLine>(usual * 6);
   for (const line of sheet.lines) grid.addLine(line, line.a, line.b);
   return written.slice(0, MOST).flatMap(({ text, says }) => measured(text, says, grid) ?? []);
+}
+
+/** How far a dimension may be from the scale: they are rounded, and measured to the face or the middle of a wall. */
+const FITS = 0.1;
+
+/**
+ * The lines that belong to dimensions and not to the building. A room number in
+ * its box looks like a dimension too, so only those count that agree with the
+ * scale of the drawing or, when that is wrong, with most of the others.
+ */
+export function measuredLines(sheet: Sheet, meters: number): Set<SheetLine> {
+  const read = dimensionsOf(sheet);
+  const fitting = (scale: number) => read.filter(({ says, length }) => says.some((say) => Math.abs(Math.log(say.meters / length / scale)) < FITS));
+  let best = fitting(meters);
+  if (best.length < read.length / 2) {
+    for (const { says, length } of read.slice(0, 200)) {
+      for (const say of says) {
+        const others = fitting(say.meters / length);
+        if (others.length > Math.max(2, best.length)) best = others;
+      }
+    }
+  }
+  return withTwins(new Set(best.flatMap(({ line, helpers }) => [line, ...helpers])), sheet.lines);
+}
+
+/** Many programs draw a line twice, there and back. */
+function withTwins(lines: Set<SheetLine>, all: readonly SheetLine[]): Set<SheetLine> {
+  if (lines.size === 0) return lines;
+  const { least, size } = [...lines].reduce((so, { a, b }) => ({ least: Math.min(so.least, distance(a, b)), size: Math.max(so.size, ...a.map(Math.abs), ...b.map(Math.abs)) }), { least: Infinity, size: 0 });
+  const near = Math.max(least * 0.02, size * 1e-7);
+  // The same for a line and its way back.
+  const keys = ({ a, b }: SheetLine) => [Math.round((a[0] + b[0]) / near / 4), Math.round((a[1] + b[1]) / near / 4)];
+  const known = new Map<string, SheetLine[]>();
+  for (const line of lines) {
+    const [x, y] = keys(line);
+    for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) known.set(`${x + i} ${y + j}`, [...(known.get(`${x + i} ${y + j}`) ?? []), line]);
+  }
+  const columns = new Set([...known.keys()].map((key) => Number(key.split(" ")[0])));
+  const isTwin = (one: SheetLine, two: SheetLine) => Math.min(distance(one.a, two.a) + distance(one.b, two.b), distance(one.a, two.b) + distance(one.b, two.a)) < near * 2;
+  const found = new Set(lines);
+  for (const line of all) {
+    const [x, y] = keys(line);
+    if (columns.has(x) && known.get(`${x} ${y}`)?.some((other) => isTwin(line, other))) found.add(line);
+  }
+  return found;
 }
 
 function measured(text: SheetText, says: Measure[], grid: Grid<SheetLine>): Dimension | null {

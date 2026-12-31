@@ -2,7 +2,7 @@
 import type { Word } from "./ready";
 
 /** Words that tell a room and not a thing in it. */
-const ROOM = /room|bed|bath|kitchen|living|dining|hall|foyer|entry|vestibule|closet|clo\b|wic\b|w\.?i\.?c\b|pantry|laundry|garage|office|study|library|den\b|powder|pwdr|toilet|wc\b|shower|suite|lounge|nook|mud|util|mech|stor|stair|porch|patio|deck|terrace|balcon|loggia|lanai|veranda|gym|media|theat|bar\b|wine|play|guest|nursery|attic|basement|cellar|work|elev|lobby|gallery|corridor|landing|sauna|spa\b|pool|linen|dressing|shaft|küche|bad\b|zimmer|flur|diele|garderobe|abstell|cuisine|salon|chambre|cocina|salón|baño|dormitorio|comedor|pasillo|sala\b/i;
+const ROOM = /room|bed|bath|kitchen|living|dining|hall|foyer|entry|vestibule|closet|clo\b|wic\b|w\.?i\.?c\b|pantry|laundry|garage|office|study|library|den\b|powder|pwdr|toilet|wc\b|shower|w\.\s?c\b|suite|lounge|nook|mud|util|mech|stor|stair|porch|patio|deck|terrace|balcon|loggia|lanai|veranda|gym|media|theat|bar\b|wine|play|guest|nursery|basement|cellar|work|elev|lobby|gallery|corridor|landing|sauna|spa\b|pool|linen|dressing|shaft|küche|bad\b|zimmer|flur|diele|garderobe|abstell|cuisine|salon|chambre|cocina|salón|baño|dormitorio|comedor|pasillo|sala\b/i;
 /** Sizes, areas, heights, numbers, and notes that stand in rooms without naming them. */
 const NO_NAME = [
   /\d\s*['’′"”″]/,
@@ -14,8 +14,13 @@ const NO_NAME = [
   /\b(clg|ceil(ing)?|c\.?h\.?|a\.?f\.?f|typ|sim|ref|dw|d\/w|w\/d|up|dn|down|ov|oven|sink|vanity|tub|island|shelf|shelves|rod|r&s|lin\b|fp|fireplace|tv|see|note|scale|existing|new|demo|align|beam|header|above|below|open|verify|v\.?i\.?f|slope|conc|tile|wood|carpet|hardwood|floor(ing)?|plan|north|section|elevation|detail)\b/i,
 ];
 
+/** Lines of notes that have a room in them: "WALL BETWEEN GARAGE AND HOUSE", "ATTIC ACCESS". */
+const NOTE = /\b(for|with|from|between|per|all|shall|provide|also|min|max|equal|bearing|walls?|doors?|windows?|panels?|access|hatch|in attic)\b|@/i;
+/** "W.I.C." has no two letters beside each other. */
+const LETTERS = /[a-zà-ÿ]{2}|^\W*w\.\s?(i\.\s?)?c\b/i;
+
 const clean = (text: string) => text.replace(/\\P|\s+/g, " ").replace(/[{}]/g, "").trim();
-export const isName = (text: string) => /[a-zà-ÿ]{2}/i.test(text) && (ROOM.test(text) ? !/\d\s*['’′"”″]|\d\s*[x×]\s*\d/i.test(text) && !/ceiling|clg|floor plan/i.test(text) : !NO_NAME.some((pattern) => pattern.test(text)));
+export const isName = (text: string) => LETTERS.test(text) && !NOTE.test(text) && (ROOM.test(text) ? !/\d\s*['’′"”″]|\d\s*[x×]\s*\d/i.test(text) && !/ceiling|clg|floor plan/i.test(text) : !NO_NAME.some((pattern) => pattern.test(text)));
 
 /** What is left of a line of text without sizes and areas: "BEDROOM 1 12'-0" x 11'-6"" is "BEDROOM 1". */
 export const withoutSizes = (text: string) =>

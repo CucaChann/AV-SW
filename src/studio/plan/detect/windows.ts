@@ -28,6 +28,30 @@ function withoutBars(windows: Sighting[]): Sighting[] {
   return joined;
 }
 
+/** A panel that is drawn half open leaves a gap: what begins at a jamb goes on to the next one. */
+function toJambs(from: number, to: number, jambs: readonly number[]): Cut {
+  const reach = (to - from) * 0.6;
+  const isAt = (s: number) => jambs.some((jamb) => Math.abs(jamb - s) < 0.04);
+  if (isAt(from) && !isAt(to)) return { from, to: Math.min(...jambs.filter((jamb) => jamb > to && jamb < to + reach), Infinity) };
+  if (isAt(to) && !isAt(from)) return { from: Math.max(...jambs.filter((jamb) => jamb < from && jamb > from - reach), -Infinity), to };
+  return { from, to };
+}
+
+/** Panes that begin where others end are one opening; behind each other they are the panels of a sliding door. */
+function besideEachOther(panes: readonly Run[]) {
+  const joined: Array<{ from: number; to: number; at: number; slides: boolean }> = [];
+  for (const { from, to, at } of [...panes].sort((one, two) => one.from - two.from)) {
+    const last = joined[joined.length - 1];
+    if (!last || from > last.to + 0.03) {
+      joined.push({ from, to, at, slides: false });
+      continue;
+    }
+    if (to > last.to + 0.3 && Math.abs(at - last.at) > 0.008) [last.slides, last.at] = [true, at];
+    last.to = Math.max(last.to, to);
+  }
+  return joined;
+}
+
 export const windowsIn = (wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] => withoutBars(panesIn(wall, pieces, evidence));
 
 function panesIn(wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] {
@@ -45,6 +69,7 @@ function panesIn(wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] {
     const inner: Run[] = [];
     const faces: Run[] = [];
     const across: number[] = [];
+    const jambs: number[] = [];
     for (const run of runs) {
       const other = ways[run.way];
       if (run.way === wall.way) {
@@ -57,6 +82,7 @@ function panesIn(wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] {
       const [p, q] = [placeOn(other, run.from, run.at), placeOn(other, run.to, run.at)];
       const [low, high] = [acrossOf(way, p) - wall.at, acrossOf(way, q) - wall.at].sort((a, b) => a - b);
       const s = (alongOf(way, p) + alongOf(way, q)) / 2;
+      if (Math.min(high, half) - Math.max(low, -half) > half && high - low < wall.thick + 0.1) jambs.push(s);
       if (Math.abs(low + half) < near && Math.abs(high - half) < near && s > span.from + 0.05 && s < span.to - 0.05 && !isJoint(s)) across.push(s);
     }
     const cuts: Cut[] = [];
@@ -69,7 +95,10 @@ function panesIn(wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] {
     const between = cuts.slice(1).map((cut, i) => ({ from: cuts[i].from, to: cut.to })).filter(({ from, to }) => to - from > SMALLEST && to - from < WIDEST);
     const glazed = between.filter(({ from, to }) => covered(from, to) > 0.68);
     if (glazed.length > 0) {
-      found.push(...glazed.map((cut): Sighting => ({ kind: "window", ...cut })));
+      // Between two windows the wall has its layers, the same as at its ends: they are no glass.
+      const layers = inner.filter((run) => run.to < cuts[0].from + 0.05 || run.from > cuts[cuts.length - 1].to - 0.05);
+      const panes = glazed.filter(({ from, to }) => inner.some((run) => Math.min(run.to, to) - Math.max(run.from, from) > (to - from) * 0.68 && !layers.some(({ at }) => Math.abs(at - run.at) < 0.008 + blur)));
+      found.push(...(panes.length > 0 ? panes : glazed).map((cut): Sighting => ({ kind: "window", ...cut })));
       continue;
     }
     if (cuts.length > 1) {
@@ -85,9 +114,11 @@ function panesIn(wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] {
       continue;
     }
     // Only panes, without lines across. Lines that run the whole wall are its inside: insulation, studs.
-    for (const { from, to } of inner) {
-      if (to - from < SMALLEST || to - from > WIDEST || from < span.from + 0.1 || to > span.to - 0.1 || isJoint(from) || isJoint(to)) continue;
-      if (!found.some((other) => other.from < to && other.to > from)) found.push({ kind: "window", from, to });
+    const panes = inner.filter(({ from, to }) => to - from >= SMALLEST && to - from <= WIDEST && from >= span.from + 0.1 && to <= span.to - 0.1 && !isJoint(from) && !isJoint(to));
+    for (const { slides, ...pane } of besideEachOther(panes)) {
+      const wide = toJambs(pane.from, pane.to, jambs);
+      const [from, to] = [wide.from, wide.to].every(Number.isFinite) ? [wide.from, wide.to] : [pane.from, pane.to];
+      if (to - from <= WIDEST && !found.some((other) => other.from < to && other.to > from)) found.push({ kind: slides ? "sliding-door" : "window", from, to });
     }
   }
   return found;

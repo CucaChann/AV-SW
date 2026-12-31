@@ -21,11 +21,19 @@ describe("names of rooms", () => {
     [["12'-0\" x 11'-6\"", "+0'-0\""], []],
     [["SCALE: 1/4\" = 1'-0\""], []],
     [["VAULT"], ["Vault"]],
+    [["W.I.C.", "8'1 x 3'4"], ["W.I.C."]],
+    [["2 CAR GARAGE", "WALL BETWEEN GARAGE AND", "HOUSE, ALSO ON BEARING WALLS"], ["2 car garage"]],
   ])("%s", (texts, names) => expect(namesOf(lines(...texts))).toEqual(names));
 
   it("are two where two labels stand apart", () => {
     const [kitchen] = lines("KITCHEN");
     expect(namesOf([kitchen, { ...lines("LIVING", "ROOM")[0], at: [4, 0] }, { ...lines("LIVING", "ROOM")[1], at: [4, 0.3] }])).toEqual(["Kitchen", "Living room"]);
+  });
+
+  it("don't come from what is written about the attic", () => {
+    const [hall] = lines("HALL");
+    expect(namesOf([hall, ...lines("GAS FURNACE IN", "ATTIC").map((line): Word => ({ ...line, at: [0, line.at[1] + 2] }))])).toEqual(["Hall"]);
+    expect(["ATTIC ACCESS", "PROVIDE 20 MIN. DOOR"].filter(isName)).toEqual([]);
   });
 
   it("are written in small letters, except for short forms", () => {

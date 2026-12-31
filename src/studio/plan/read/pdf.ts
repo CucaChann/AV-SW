@@ -155,6 +155,7 @@ export async function openPdf(file: File): Promise<Drawing> {
   const close = () => void task.destroy().catch(() => undefined);
   try {
     const pdf = await task.promise;
+    if (pdf.numPages < 1) throw new DrawingError(`${file.name} has no pages. Save the drawing again as a PDF and open the new file.`);
     const labels = await pdf.getPageLabels().catch(() => null);
     const pages: SheetPage[] = [];
     for (let i = 0; i < pdf.numPages; i += 1) {

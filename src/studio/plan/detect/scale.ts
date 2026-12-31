@@ -55,6 +55,7 @@ function byDimensions(sheet: Sheet): Hint | null {
   const share = agreeing.length / read.length;
   const trust = ([0, 0.55, 0.75, 0.88, 0.94][agreeing.length] ?? 0.97) * (share > 0.6 ? 1 : 0.6 + share * 0.6);
   // The longest one was measured best.
+  if (agreeing.length === 0) return null;
   const longest = agreeing.reduce((one, two) => (two.length > one.length ? two : one));
   const measured = longest.says.find(({ meters }) => isSame(meters / longest.length, best.value, 0.012))!.meters / longest.length;
   const { paper } = sheet;

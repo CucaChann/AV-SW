@@ -2,17 +2,18 @@
 import { along, boundsOf, depthInside, distance, distanceToSegment, dot2, inward, minus, signedArea, toward } from "../geometry";
 import { toSheet } from "../lay";
 import { OPENINGS } from "../openings";
-import { outlineOf } from "../outline";
-import { placeRooms, pointsOf, type PlacedRoom } from "../rooms";
+import { outlineOf, type Area } from "../outline";
+import { placeRooms, pointsOf, SMALLEST_ROOM, type PlacedRoom } from "../rooms";
 import { tidyDraft } from "../tidy";
 import type { Sheet } from "../read/types";
 import type { OpeningKind, PlanDraft, PlanOpening, PlanWall, Point } from "../types";
 import { barsOfFills, barsOfLines, barsOfPens, type Bar } from "./bars";
 import { apartBy, groupsOf, joinEnds, type Group, type Joined } from "./build";
-import { dimensionsOf } from "./dimensions";
+import { measuredLines } from "./dimensions";
 import { gatherEvidence, swingAt, type Evidence, type Sighting } from "./evidence";
 import { Grid } from "./grid";
 import type { LayerSort } from "./layers";
+import { withMarks } from "./marks";
 import { isName, namesOf, withoutSizes } from "./names";
 import { acrossOf, alongOf, makeReady, placeOn, type Ready, type Word } from "./ready";
 import { lanesOf, markPatterns, runsOf, THICK_PEN, type Run } from "./runs";
@@ -25,11 +26,11 @@ const ONE_LINE = { outside: 0.15, inside: 0.11 };
 /** One way to read the drawing: what in it stands for walls. */
 type Reading = { name: string; bars: Bar[]; /** Lines alone prove little: two lines or a filled area for each wall are believed first. */ trust: number; /** Only when the others leave everything in one room. */ spare?: boolean };
 
-type Result = { walls: Joined[]; openings: Array<Sighting & { wall: Joined }>; others: Group[]; worth: number; draft: PlanDraft; rooms: PlacedRoom[]; /** Openings in which nothing is drawn, by id. */ guessed: ReadonlySet<string>; /** Names too many for the rooms they are in. */ crowd: number };
+type Result = { walls: Joined[]; openings: Array<Sighting & { wall: Joined }>; others: Group[]; worth: number; draft: PlanDraft; rooms: PlacedRoom[]; /** Closed spaces too small for a room. */ nooks: Area[]; /** Openings in which nothing is drawn, by id. */ guessed: ReadonlySet<string>; /** Names too many for the rooms they are in. */ crowd: number };
 
 /** `tell` hears what each reading of the drawing came to, for those who work on this. */
 export function findPlan(sheet: Sheet, options: FindOptions, tell?: (line: string) => void): Found {
-  const ready = makeReady(sheet, options, new Set(dimensionsOf(sheet).flatMap(({ line, helpers }) => [line, ...helpers])));
+  const ready = makeReady(sheet, options, measuredLines(sheet, options.meters));
   const words = new Grid<Word>(1);
   for (const word of ready.words) words.addAt(word, word.at);
 
@@ -77,7 +78,7 @@ function readingsOf(ready: Ready, all: readonly Run[], words: Grid<Word>): Readi
     return runs;
   };
   const loose = only(["wall", "unknown"]);
-  const fills = [...barsOfFills(ready, ({ sort }) => sort !== "other"), ...barsOfPens(loose, Math.max(THICK_PEN, heavy * 0.7))];
+  const fills = [...barsOfFills(ready, ({ sort }) => sort !== "other"), ...barsOfPens(loose, THICK_PEN)];
   const readings: Reading[] = [];
   if (isWallLayer) {
     const strict = only(["wall"]);
@@ -89,6 +90,8 @@ function readingsOf(ready: Ready, all: readonly Run[], words: Grid<Word>): Readi
   const pairs = barsOfLines(loose, ready, words, heavy);
   readings.push({ name: "pairs", bars: pairs, trust: 1 });
   if (fills.length > 0) readings.push({ name: "both", bars: [...fills, ...pairs], trust: 1 });
+  // What is cut through is drawn with the heaviest pen: walls, but no furniture, tiles or plaster.
+  if (heavy > 0) readings.push({ name: "heavy pairs", bars: barsOfLines(only(["wall", "unknown"], heavy * 0.75), ready, words, heavy), trust: 1.1 });
   if (!isWallLayer) {
     const spare = isPaired(pairs, loose);
     readings.push({ name: "lines", bars: singleBars(loose), trust: 0.5, spare });
@@ -177,16 +180,20 @@ function settle(walls: Wall[], others: Group[], evidence: Evidence, alone: boole
 
 /** Spaces smaller than this that nobody can enter are furniture or a shaft, square metres. */
 const NO_ROOM = 1.5;
+/** Pillows on a bed, and the strip between a headboard or a counter and the wall behind it. */
+const FURNITURE = { size: 0.6, deep: 0.65 };
+/** Proof for a metre of wall: filled areas and lines on the layer of the walls have more than this, other lines less. */
+const SURE = 1.25;
 
 /**
  * The walls without those that only make spaces nobody can enter, and without
  * passages that part nothing. Null when all can stay.
  */
-function withoutDoubtful({ walls, draft, rooms }: Result, { ready }: Evidence, alone: boolean): Wall[] | null {
+function withoutDoubtful({ walls, draft, rooms, nooks }: Result, { ready }: Evidence, alone: boolean): Wall[] | null {
   const names = ready.words.filter(({ text }) => isName(withoutSizes(text)));
   const places = new Map(draft.plan.corners.map(({ id, x, z }) => [id, [x, z] as Point]));
   const byId = new Map(draft.plan.walls.map((wall) => [wall.id, wall]));
-  const isIn = ({ area }: PlacedRoom, p: Point) => depthInside(pointsOf(area.sides), area.holes.map(pointsOf), p) > 0;
+  const isIn = ({ area }: Pick<PlacedRoom, "area">, p: Point) => depthInside(pointsOf(area.sides), area.holes.map(pointsOf), p) > 0;
   const beside = (wallId: string, at: number): Point[] => {
     const wall = byId.get(wallId);
     const [a, b] = [places.get(wall?.from ?? ""), places.get(wall?.to ?? "")];
@@ -196,27 +203,34 @@ function withoutDoubtful({ walls, draft, rooms }: Result, { ready }: Evidence, a
   };
   const named = new Set(rooms.filter((room) => names.some(({ at }) => isIn(room, at))));
   const entered = new Set<PlacedRoom>();
+  const spaces: Array<Pick<PlacedRoom, "area">> = [...rooms, ...nooks.map((area) => ({ area }))];
   // A window above a counter is no way in.
   for (const { wallId, at, kind } of draft.openings) if (kind !== "window") for (const p of beside(wallId, at)) for (const room of rooms) if (isIn(room, p)) entered.add(room);
 
   const drop = new Set<Joined>();
-  for (const room of rooms) {
-    if (named.has(room) || entered.has(room)) continue;
-    const { sides, size, holes } = room.area;
+  const known = new Set<Area>([...named, ...entered].map(({ area }) => area));
+  for (const { area } of spaces) {
+    if (known.has(area)) continue;
+    const { sides, size, holes } = area;
     const around = sides.reduce((sum, { a, b }) => sum + distance(a, b), 0);
     // The strip behind a counter is long, but as narrow as the counter is deep.
-    const tight = size < NO_ROOM || (alone && size / (around / 2) < 0.8);
+    const deep = around / 4 - Math.sqrt(Math.max(0, (around * around) / 16 - size));
+    const slight = size < FURNITURE.size || deep < FURNITURE.deep;
+    const tight = size < NO_ROOM || slight || (alone && size / (around / 2) < 0.8);
     if (!tight || holes.length > 0) continue;
     for (const side of sides) {
       for (const id of side.walls) {
         const wall = walls[Number(id.slice(5)) - 1];
         if (!wall || wall.gaps.length > 0 || distance(wall.a, wall.b) > distance(side.a, side.b) + 0.5) continue;
-        if (!alone && wall.proof / Math.max(0.1, wall.to - wall.from) > 0.7) continue;
-        const middle = distance(wall.a, wall.b) / 2;
-        if (beside(id, middle).every((p) => rooms.some((other) => isIn(other, p)))) drop.add(wall);
+        // Filled areas and lines on the layer of the walls are walls, however little is behind them.
+        if (!alone && wall.proof / Math.max(0.1, wall.to - wall.from) > (slight ? SURE : 0.7)) continue;
+        // Not in the middle alone: another piece can end on it there.
+        const inside = [0.5, 0.25, 0.75].some((part) => beside(id, distance(wall.a, wall.b) * part).every((p) => spaces.some((other) => isIn(other, p))));
+        if (inside) drop.add(wall);
       }
     }
   }
+  if (!alone) dropFurniture(walls, drop);
   let changed = drop.size > 0;
   const kept = walls.filter((wall) => !drop.has(wall)).map((wall): Wall => {
     const gaps = wall.gaps.filter((gap) => {
@@ -234,6 +248,37 @@ function withoutDoubtful({ walls, draft, rooms }: Result, { ready }: Evidence, a
     return { ...wall, gaps, from, to };
   });
   return changed ? kept : null;
+}
+
+/** Adds pieces that run along a wall and end in the open, and those that only stood on what is dropped. */
+function dropFurniture(walls: readonly Joined[], drop: Set<Joined>) {
+  const slight = walls.filter((wall) => wall.gaps.length === 0 && wall.proof / Math.max(0.1, wall.to - wall.from) <= SURE);
+  // A wall alongside doesn't hold the end of a piece.
+  const isBeside = (one: Joined, two: Joined) => one.way === two.way && Math.abs(one.at - two.at) > 0.05;
+  const near = (wall: Joined, p: Point) => walls.filter((other) => other !== wall && !isBeside(wall, other) && distanceToSegment(other.a, other.b, p) < (other.thick + wall.thick) / 2 + 0.05);
+  const ends = new Map(slight.map((wall) => [wall, [near(wall, wall.a), near(wall, wall.b)]]));
+  for (const wall of slight) {
+    const met = ends.get(wall) ?? [];
+    // Nightstands on both sides hold a headboard no better than nothing does.
+    const deepest = met.some((list) => list.length === 0) ? FURNITURE.deep : met.every((list) => list.every(({ a, b }) => distance(a, b) < 0.7)) ? 0.2 : 0;
+    const behind = walls.some((other) => {
+      if (other === wall || other.way !== wall.way || other.proof < wall.proof) return false;
+      const space = Math.abs(other.at - wall.at) - (other.thick + wall.thick) / 2;
+      return space > 0 && space < deepest && Math.min(other.to, wall.to) - Math.max(other.from, wall.from) > (wall.to - wall.from) * 0.8;
+    });
+    if (behind) drop.add(wall);
+  }
+  // A piece as thick as it is long that stands at a wall: a nightstand, a chest.
+  for (const wall of slight) if (wall.thick > 0.3 && distance(wall.a, wall.b) < wall.thick * 1.2 && ends.get(wall)?.some((list) => list.length === 0)) drop.add(wall);
+  for (let before = -1; before < drop.size; ) {
+    before = drop.size;
+    for (const wall of slight) {
+      if (drop.has(wall)) continue;
+      const states = (ends.get(wall) ?? []).map((list) => (list.length === 0 ? "free" : list.every((other) => drop.has(other)) ? "gone" : "held"));
+      const length = distance(wall.a, wall.b);
+      if (states.includes("gone") && length < (states.includes("held") ? 1.2 : 2.4)) drop.add(wall);
+    }
+  }
 }
 
 /** Tells whether a stretch of a line is the face of a wall that is sure enough. */
@@ -294,6 +339,8 @@ function doorsIn(wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] {
   return found;
 }
 
+/** Strokes of large letters are as broad as thin walls, but not as long, metres. */
+const LONGEST_STROKE = 1.2;
 /** Less wall than this is no building, metres. */
 const LEAST_BUILDING = 8;
 
@@ -314,8 +361,8 @@ function belonging(main: Group, rest: Group[], alone: boolean): { kept: Joined[]
       const { left, right, top, bottom } = group.box;
       const inside = left > main.box.left - 0.3 && right < main.box.right + 0.3 && top > main.box.top - 0.3 && bottom < main.box.bottom + 0.3;
       if (inside && group.walls.length > 1 && Math.hypot(right - left, bottom - top) > 3.2 && group.walls.some(({ meets }) => meets.some((list) => list.length === 0))) kept.push(...group.walls);
-    } else if (group.length > 0.6 && group.walls.some(({ spans }) => spans.some(({ made }) => made === "fill"))) kept.push(...group.walls);
-    else if (group.length > 2.5 && proof > 0.6 && group.walls.length > 1) kept.push(...group.walls);
+    } else if (group.walls.some((wall) => wall.spans.some(({ made }) => made === "fill") && distance(wall.a, wall.b) > (wall.thick < 0.1 ? LONGEST_STROKE : 0.6))) kept.push(...group.walls);
+    else if (group.length > 2.5 && proof > 0.6 && group.walls.length > 1 && group.walls.some(({ a, b }) => distance(a, b) > LONGEST_STROKE)) kept.push(...group.walls);
   }
   return { kept, others };
 }
@@ -375,7 +422,8 @@ const kindDefaults = (kind: OpeningKind) => ({ sill: OPENINGS[kind].sill, head: 
 const MOST_NAMES = 3;
 
 /** The border of a sheet looks like a room around the whole building, but one without windows and doors to the outside. */
-function isFrame({ area }: PlacedRoom, rooms: readonly PlacedRoom[], openings: readonly PlanOpening[]) {
+function isFrame({ area }: PlacedRoom, rooms: readonly PlacedRoom[], openings: readonly PlanOpening[], names: number) {
+  if (names > 1 && rooms.length === 1 && openings.length === 0) return true;
   const inner = area.holes.map((hole) => pointsOf(hole).reverse());
   const inside = rooms.filter(({ room, area: other }) => other !== area && inner.some((hole) => depthInside(hole, [], [room.x, room.z]) > 0)).length;
   if (inside === 0) return false;
@@ -403,19 +451,20 @@ function judge(walls: Joined[], openings: Array<Sighting & { wall: Joined }>, ot
   const tidied = tidyDraft({ plan: { corners, walls: planWalls, rooms: [] }, openings: found });
   const placed = placeRooms(tidied.plan, outlineOf(tidied.plan));
   const bare = new Set(seen.flatMap((sighting, i) => (sighting.bare ? [`opening-${i + 1}`] : [])));
-  const draft = { ...tidied, openings: nameGaps(tidied, placed.rooms, bare, blur) };
+  const named = { ...tidied, openings: nameGaps(tidied, placed.rooms, bare, blur) };
+  const draft = { ...named, openings: withMarks(named, placed.rooms, words) };
   const loose = walls.reduce((sum, { meets }) => sum + meets.filter((list) => list.length === 0).length, 0);
   const names = words.filter(({ text }) => isName(withoutSizes(text)));
   const labels = placed.rooms.map((room) => namesOf(names.filter(({ at }) => isInRoom(room, at))).length);
   const crowd = labels.reduce((sum, many) => sum + Math.max(0, many - MOST_NAMES), 0);
-  const frames = placed.rooms.filter((room) => isFrame(room, placed.rooms, draft.openings)).length;
+  const frames = placed.rooms.filter((room, i) => isFrame(room, placed.rooms, draft.openings, labels[i])).length;
   const rated = -frames * 60 + placed.rooms.reduce((sum, { area }) => sum + (area.size < 1 ? -0.3 : Math.min(area.size, 30) ** 0.5), 0) + labels.filter((many) => many > 0).length * 1.5 - crowd * 1.5 - loose * 0.5;
   // Sure walls that enclose nothing yet are worth more than a bed that looks like a room.
   const proven = walls.reduce((sum, wall) => sum + (wall.alone ? 0 : distance(wall.a, wall.b)), 0);
   const box = boundsOf(walls.flatMap(({ a, b }) => [a, b]));
   const isSmall = Math.max(box.right - box.left, box.bottom - box.top) < LIKELY_SIZE.least;
   const worth = placed.rooms.length === 0 ? Math.min(2, proven * 0.04) : rated * (isSmall ? 0.1 : 1);
-  return { walls, openings, others, worth: Math.max(0.001, worth), draft: { ...draft, plan: placed.plan }, rooms: placed.rooms, guessed: bare, crowd };
+  return { walls, openings, others, worth: Math.max(0.001, worth), draft: { ...draft, plan: placed.plan }, rooms: placed.rooms, nooks: placed.outline.areas.filter(({ size }) => size < SMALLEST_ROOM), guessed: bare, crowd };
 }
 
 /** Below this a building is a detail or its scale is wrong, above it a campus. Longest side, metres. */

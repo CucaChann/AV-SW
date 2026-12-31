@@ -9,7 +9,7 @@ import type { FindOptions } from "./types";
 /** A direction that lines of the drawing share. Places are told as `s` along it and `at` across it. */
 export type Way = { along: Point; across: Point; degrees: number };
 
-export type Stroke = { a: Point; b: Point; pen: number; sort: LayerSort; way: number; dashed: boolean; /** The open leaf of a door. */ leaf?: boolean; /** One of many short lines side by side. */ hatch?: boolean };
+export type Stroke = { a: Point; b: Point; pen: number; sort: LayerSort; /** Its place in the layers of the sheet. */ layer?: number; way: number; dashed: boolean; /** The open leaf of a door. */ leaf?: boolean; /** One of many short lines side by side. */ hatch?: boolean };
 export type Round = { center: Point; radius: number; from: number; to: number; pen: number; sort: LayerSort };
 export type Shape = { outline: Point[]; shade: number; sort: LayerSort };
 export type Word = { text: string; at: Point; width: number; height: number; turn: number };
@@ -133,7 +133,7 @@ export function makeReady(sheet: Sheet, { meters, within, layers }: FindOptions,
   const put = toPlan(laid);
   const arcs = sheet.arcs.filter(({ layer, center }) => uses(layer) && (!within || isIn(center, box))).map(({ center, radius, from, to, pen, layer }): Round => ({ center: put(center), radius: radius * meters, from: from + turn, to: to + turn, pen: pen * meters, sort: sorts[layer] ?? "unknown" }));
   const round = roundWalls(arcs);
-  const strokes = [...lines.map(({ a, b, pen, sort, dashed }): Stroke => ({ a: put(a), b: put(b), pen: pen * meters, sort, way: -1, dashed: dashed ?? false })), ...round.strokes];
+  const strokes = [...lines.map(({ a, b, pen, sort, layer, dashed }): Stroke => ({ a: put(a), b: put(b), pen: pen * meters, sort, layer, way: -1, dashed: dashed ?? false })), ...round.strokes];
   const shapes = fills.map(({ outline, shade, layer }): Shape => ({ outline: outline.map(put), shade, sort: sorts[layer] ?? "unknown" }));
   const edges = shapes.flatMap(({ outline }) => outline.map((p, i) => ({ a: p, b: outline[(i + 1) % outline.length] })));
   const ways = waysOf([...strokes.filter(({ dashed }) => !dashed), ...edges], blur);

@@ -134,9 +134,63 @@ function markCrowds(runs: Run[]) {
   }
 }
 
+/** Lines of tiles, planks and treads begin and end together, this close. */
+const TOGETHER = 0.05;
+
+const finest = ({ parts }: Run) => Math.min(...parts.map(({ pen }) => pen));
+/** The lines of one pattern are drawn with one pen on one layer. */
+const isAlike = (one: Run, two: Run) => {
+  const [p, q] = [finest(one), finest(two)];
+  return Math.abs(p - q) <= Math.max(p, q) * 0.2 && one.parts.some(({ stroke }) => two.parts.some((other) => other.stroke?.layer === stroke?.layer));
+};
+
+/**
+ * Marks lines that begin and end together at even distances, whatever else is
+ * drawn between them: a tub on the tiles doesn't hide that they are tiles.
+ */
+function markRows(runs: Run[]) {
+  const rows = new Map<string, Run[]>();
+  for (const run of runs) {
+    if (run.pattern || run.side !== 0) continue;
+    // In cells and once more between them, so that no row is torn apart where two cells meet.
+    for (const shift of [0, 0.5]) {
+      const key = `${run.way} ${shift} ${Math.floor(run.from / TOGETHER / 2 + shift)} ${Math.floor(run.to / TOGETHER / 2 + shift)}`;
+      const row = rows.get(key);
+      if (row) row.push(run);
+      else rows.set(key, [run]);
+    }
+  }
+  for (const row of rows.values()) {
+    if (row.length < 5) continue;
+    row.sort((one, two) => one.at - two.at);
+    const seen = new Set<Run>();
+    row.forEach((first, i) => {
+      if (seen.has(first)) return;
+      for (let j = i + 1; j < Math.min(row.length, i + 5) && row[j].at - first.at <= PATTERN_STEP; j += 1) {
+        const step = row[j].at - first.at;
+        if (step < 0.02 || !isAlike(first, row[j])) continue;
+        const near = Math.max(0.008, step * 0.04);
+        const chain = [first, row[j]];
+        for (let k = j + 1; k < row.length && row[k].at - chain[chain.length - 1].at < step + near; k += 1) if (Math.abs(row[k].at - chain[chain.length - 1].at - step) <= near && isAlike(first, row[k])) chain.push(row[k]);
+        if (chain.length < 5) continue;
+        chain.forEach((run) => seen.add(run));
+        const pen = finest(chain[chain.length >> 1]);
+        for (const run of chain.slice(1, -1)) run.pattern = true;
+        // The first and the last one can be the face of the wall that the tiles end on.
+        for (const run of [chain[0], chain[chain.length - 1]]) {
+          run.edge = true;
+          if (pen > 0 && finest(run) < pen * 1.2) run.pattern = true;
+        }
+        return;
+      }
+    });
+  }
+}
+
 /** Marks lines that repeat at the same distance. The outermost ones stay: they can be the faces of walls. */
 export function markPatterns(runs: Run[]) {
   markCrowds(runs);
+  markRows(runs);
   const above = new Map<Run, { run: Run; gap: number }>();
   for (const { index, lane } of lanesOf(runs, 2)) {
     lane.forEach((run, i) => {
@@ -144,7 +198,7 @@ export function markPatterns(runs: Run[]) {
       if (Math.floor(middle / 2) !== index) return;
       for (let j = i + 1; j < lane.length && lane[j].at - run.at <= PATTERN_STEP; j += 1) {
         const other = lane[j];
-        if (other.at - run.at < 0.006 || other.side !== run.side) continue;
+        if (other.at - run.at < 0.006 || other.side !== run.side || !isAlike(run, other)) continue;
         const shared = Math.min(run.to, other.to) - Math.max(run.from, other.from);
         if (shared < 0.45 * Math.min(run.to - run.from, other.to - other.from)) continue;
         above.set(run, { run: other, gap: other.at - run.at });

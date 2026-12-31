@@ -4,6 +4,7 @@ import type { Sheet, SheetText } from "../read/types";
 import { placeRooms, pointsOf } from "../rooms";
 import { drawPlan, PLAIN, sheetOf, type Style } from "../testing/draw";
 import { FLAT, VILLA } from "../testing/houses";
+import { measuredLines } from "./dimensions";
 import { guessScale } from "./index";
 import { measuresOf, scaleNoteOf, sidesOf } from "./measures";
 
@@ -120,5 +121,31 @@ describe("the size of a drawing", () => {
     const sheet = page({ dimensions: "none", doors: "gap", labels: false, titleBlock: false });
     expect(guessScale(sheet)).toEqual([{ meters: expect.any(Number), because: "Size of an ordinary home", trust: 0.1 }]);
     expect(guessScale({ ...sheet, lines: [], arcs: [], fills: [], texts: [], bounds: { left: 0, right: 0, top: 0, bottom: 0 } })).toEqual([]);
+  });
+});
+
+describe("the lines of dimensions", () => {
+  const sheet = (lines: number[][], texts: Array<[text: string, x: number, y: number]>): Sheet => ({
+    name: "test", source: "dxf", bounds: { left: -50, top: -50, right: 450, bottom: 300 }, arcs: [], fills: [], layers: [""], unit: null, paper: null, picture: null,
+    lines: lines.map(([x0, y0, x1, y1]) => ({ a: [x0, y0], b: [x1, y1], pen: 0, layer: 0 })),
+    texts: texts.map(([text, x, y]): SheetText => ({ text, at: [x, y], width: text.length * 5, height: 8, turn: 0, layer: 0 })),
+  });
+
+  it("are known both times when they are drawn there and back", () => {
+    const lines = [[0, -30, 300, -30], [300, -30, 0, -30], [0, -36, 0, -4], [300, -36, 300, -4], [0, 0, 300, 0]];
+    const drawing = sheet(lines, [["25'-0\"", 150, -36]]);
+    expect(measuredLines(drawing, 0.0254)).toEqual(new Set(drawing.lines.slice(0, 4)));
+  });
+
+  it("aren't those of the box around the number of a room", () => {
+    const boxed = [[100, 100, 124, 100], [124, 100, 124, 112], [124, 112, 100, 112], [100, 112, 100, 100]];
+    expect(measuredLines(sheet([...boxed, [0, 0, 300, 0], [0, 6, 300, 6]], [["102", 112, 106]]), 0.0254).size).toBe(0);
+  });
+
+  it("tell nothing where a table is full of zeros", () => {
+    const rows = [0, 20, 40, 60].map((y) => [0, y, 300, y]);
+    const table = sheet(rows, rows.map(([, y]) => ["0.00", 150, y - 6]));
+    expect(guessScale(table).every(({ meters }) => meters > 0 && Number.isFinite(meters))).toBe(true);
+    expect(measuredLines(table, 0.0254).size).toBe(0);
   });
 });

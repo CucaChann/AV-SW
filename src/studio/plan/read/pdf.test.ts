@@ -103,6 +103,12 @@ describe("paths on a page", () => {
     ]);
   });
 
+  it("come once when the program closed a path of one line", async () => {
+    const sheet = await read({ content: "10 10 m 100 10 l h S 10 50 m 100 50 l 100 90 l h S" });
+    expect(sheet.lines).toHaveLength(4);
+    expect(sheet.lines[0]).toMatchObject({ a: close([10, 390]), b: close([100, 390]) });
+  });
+
   it("turn with the page, start at its crop box and grow with its unit", async () => {
     const content = "100 100 m 200 100 l S";
     expect((await read({ content, more: "/Rotate 90" })).lines[0]).toMatchObject({ a: close([100, 100]), b: close([100, 200]) });
@@ -341,6 +347,7 @@ describe("a PDF file", () => {
     expect(await says(text("%PDF-1.7\nnothing else"))).toMatch(/damaged or no PDF/);
     expect(await says(text("not a pdf"))).toMatch(/isn't a PDF/);
     expect(await says(new Uint8Array(0))).toMatch(/is empty/);
+    expect(await says(writePdf([]))).toMatch(/has no pages/);
     expect(await says(Uint8Array.from(atob(LOCKED), (c) => c.charCodeAt(0)))).toMatch(/locked with a password/);
   });
 });
