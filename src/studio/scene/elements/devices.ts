@@ -619,19 +619,22 @@ const airDiffuserElement: ElementDefinition = {
     const [x, slots] = [b.p("length") / 2, b.p("slots")];
     const y = slotWidth(slots) / 2;
     const t = 0.0045;
-    // Slots are black all the way in. Close behind the front they stay dark lines when seen from the side, too.
-    const dark = t - 0.0018;
+    // Slots are black all the way in. Close behind the front they stay dark when seen from the side, too.
+    const dark = t - 0.0012;
     const frame = b.part("plate", "plate", THIN).placed(OVERHEAD);
     // On a long one the light doesn't change much from hand to hand.
     const step = Math.max(0.15, x / 7);
     rim(frame, x * 2, y * 2, frameSection(FLANGE, t, dark - 0.0005), step);
     b.part("recess", "device-recess", THIN).placed(OVERHEAD).quad([-x + 0.002, -y + 0.002, dark], [x * 2 - 0.004, 0, 0], [0, y * 2 - 0.004, 0], { step: step * 2 });
+    // What is between the slots is black, too: white bars would break the line into dashes from across the room.
     const blades = b.part("blades", "metal-black", THIN).placed(OVERHEAD);
+    const blade = (from: number, wide: number, front: number) =>
+      blades.box([-x + FLANGE, from, dark - 0.0005], [x - FLANGE, from + wide, front], { step: step * 2, bevel: 0.0003, skip: ["-z", "-x", "+x"] });
     for (let i = 0; i < slots; i += 1) {
       const from = -y + FLANGE + i * (SLOT + BAR);
-      if (i > 0) frame.box([-x + FLANGE, from - BAR, dark - 0.0005], [x - FLANGE, from, t - 0.0004], { step, bevel: 0.0006, skip: ["-z", "-x", "+x"] });
-      // The blade that steers the air shows as a faint line in the dark.
-      blades.box([-x + FLANGE, from + SLOT * 0.4, dark - 0.0005], [x - FLANGE, from + SLOT * 0.4 + 0.0016, dark + 0.0009], { step: step * 2, bevel: 0.0003, skip: ["-z", "-x", "+x"] });
+      if (i > 0) blade(from - BAR, BAR, t - 0.0004);
+      // It steers the air, and shows as a faint line in the dark.
+      blade(from + SLOT * 0.4, 0.0016, t - 0.0006);
     }
   },
 };
