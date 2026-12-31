@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { resolveProduct } from "../catalog/resolve";
 import { createCatalog, type LightFamily } from "../catalog/types";
-import type { Fixture, LightingScene, LinearRun, StudioDocument, Vec3 } from "../model/types";
+import type { Fixture, FixtureMount, LightingScene, LinearRun, StudioDocument, Vec3 } from "../model/types";
 import { TEMPLATES } from "../model/templates";
 import { buildScene } from "../scene/build";
 import { aimAt, needsFlip } from "./aiming";
 import { assembleLights, automaticWhiteBalance, fixtureAxes, layerCct, layerMix, LayerTable, placeRun, warmDimCct } from "./assemble";
+import { buildBvh } from "./bvh";
+import { directLight } from "./lights";
 
 const tunable: LightFamily = {
   ...GENERIC_FAMILIES[0],
@@ -122,6 +124,106 @@ const fixture = (id: string, zoneId: string, familyId: string, cctK = 3000): Fix
   drop: 0,
   zoneId,
   notes: "",
+});
+
+type Candela = (degrees: number, around: number) => number;
+
+/** An IES file with this candela at each angle from straight down, and around from the 0 plane. */
+function iesText(candela: Candela) {
+  const down = Array.from({ length: 73 }, (_, i) => i * 2.5);
+  const around = [0, 90, 180, 270, 360];
+  const rows = around.map((c) => down.map((g) => candela(g, c).toFixed(2)).join(" "));
+  return ["IESNA:LM-63-2002", "TILT=NONE", `1 -1 1 ${down.length} ${around.length} 1 2 0 0 0`, "1 1 10", down.join(" "), around.join(" "), ...rows, ""].join("\n");
+}
+
+describe("lights on walls, tables and floors", () => {
+  const room = TEMPLATES.find((item) => item.id === "empty")!.build(catalog);
+  const { width, depth, height } = room.room;
+  const north = -depth / 2;
+  const into: Vec3 = [0, 0, 1];
+  const up: Vec3 = [0, 1, 0];
+  const down: Vec3 = [0, -1, 0];
+
+  /** Lux from one light alone at any point, with nothing in the way; `candela` stands for an IES file that is loaded for it. */
+  function lit(form: string, mount: FixtureMount, position: Vec3, normal: Vec3, candela?: Candela) {
+    const light: Fixture = {
+      ...fixture("1", room.zones[0].id, `generic-${form}`),
+      mount,
+      position,
+      normal,
+      drop: mount === "pendant" ? 0.9 : 0,
+    };
+    if (candela) light.product.iesId = "file";
+    const document: StudioDocument = { ...room, fixtures: [light], ies: candela ? [{ id: "file", name: "test.ies", text: iesText(candela) }] : [] };
+    const source = assembleLights(document, buildScene(document), catalog, new LayerTable()).lights.find((item) => item.id === "fixture/1")!;
+    const nothing = buildBvh(new Float32Array(0), new Uint32Array(0));
+    return (point: Vec3, facing: Vec3) => {
+      const out = new Float32Array(1);
+      directLight(nothing, { samples: new Float32Array(point), normals: new Float32Array(facing) }, source, 0, 1, out);
+      return out[0] * source.output;
+    };
+  }
+
+  it("throws a picture light's beam on the wall below it", () => {
+    const at = lit("picture", "wall", [0, 2, north], into);
+    const [near, middle, far] = [0.1, 0.5, 1].map((drop) => at([0, 2 - drop, north], into));
+    expect(near).toBeGreaterThan(middle);
+    expect(middle).toBeGreaterThan(150);
+    expect(far).toBeGreaterThan(20);
+    // Nothing on the ceiling, and next to nothing in the eyes of someone who looks at the picture.
+    expect(at([0, height, north + 0.3], down)).toBe(0);
+    expect(at([0, 1.6, north + 1.5], [0, 0, -1])).toBeLessThan(middle * 0.02);
+
+    let lumens = 0;
+    for (let x = 0.01 - width / 2; x < width / 2; x += 0.02) for (let y = 0.01; y < height; y += 0.02) lumens += at([x, y, north], into) * 0.02 ** 2;
+    expect(lumens / 350).toBeGreaterThan(0.6);
+  });
+
+  it("lets a sconce glow up and down", () => {
+    const at = lit("sconce", "wall", [0, 1.7, north], into);
+    // Candela: lux times the distance squared.
+    const [floor, ceiling] = [at([0, 0, north + 0.11], up) * 1.7 ** 2, at([0, height, north + 0.11], down) * (height - 1.7) ** 2];
+    expect(floor).toBeCloseTo(ceiling, 1);
+    expect(floor).toBeGreaterThan(at([0, 1.7, north + 1.11], [0, 0, -1]) * 3);
+  });
+
+  it("reads 0 degrees of a maker's IES file as straight down on every mount", () => {
+    const upward: Candela = (degrees) => (degrees > 90 ? 1000 * Math.cos((degrees * Math.PI) / 180) ** 2 : 0);
+    const downward: Candela = (degrees) => upward(180 - degrees, 0);
+    const both: Candela = (degrees) => 0.6 * (upward(degrees, 0) + downward(degrees, 0));
+
+    const sconce = lit("sconce", "wall", [0, 1.5, north], into, both);
+    expect(sconce([0, 0, north + 0.11], up)).toBeCloseTo(600 / 1.5 ** 2, 0);
+    expect(sconce([0, height, north + 0.11], down)).toBeCloseTo(600 / (height - 1.5) ** 2, 0);
+    expect(sconce([0, 1.5, -north], [0, 0, -1])).toBeLessThan(0.1);
+
+    // A torchiere lights the ceiling above its bulb, 1.48 m up.
+    const torchiere = lit("floor-lamp", "floor", [1, 0, 0], up, upward);
+    expect(torchiere([1, height, 0], down)).toBeCloseTo(1000 / (height - 1.48) ** 2, 0);
+    expect(torchiere([1.2, 0, 0], up)).toBe(0);
+
+    const straightDown: Array<{ form: string; mount: FixtureMount; from: Vec3; normal: Vec3; bulb: Vec3 }> = [
+      { form: "table-lamp", mount: "floor", from: [1, 0.6, 0], normal: up, bulb: [1, 1.03, 0] },
+      { form: "step", mount: "wall", from: [0, 1.2, north], normal: into, bulb: [0, 1.2, north + 0.008] },
+      { form: "picture", mount: "wall", from: [0, 2, north], normal: into, bulb: [0, 2, north + 0.17] },
+      { form: "downlight", mount: "ceiling", from: [0, height, 0], normal: down, bulb: [0, height - 0.008, 0] },
+      { form: "pendant-globe", mount: "pendant", from: [0, height, 0], normal: down, bulb: [0, height - 0.9, 0] },
+    ];
+    for (const { form, mount, from, normal, bulb: [x, y, z] } of straightDown) {
+      const at = lit(form, mount, from, normal, downward);
+      expect(at([x, 0, z], up), form).toBeCloseTo(1000 / y ** 2, 0);
+      expect(at([x, height, z], down), form).toBe(0);
+    }
+  });
+
+  it("turns the side an IES file throws to into the room, but to the picture for a picture light", () => {
+    const oneSided: Candela = (degrees, around) => (degrees < 90 && around % 360 === 0 ? 1000 : 0);
+    for (const [form, side] of [["sconce", 1], ["step", 1], ["picture", -1]] as const) {
+      const at = lit(form, "wall", [0, 2, north], into, oneSided);
+      const [toward, away] = [side, -side].map((way) => at([0, 0, north + way * 1.2], up));
+      expect(toward, form).toBeGreaterThan(away * 5);
+    }
+  });
 });
 
 const scene = (zones: LightingScene["zones"]): LightingScene => ({ id: "s", name: "S", zones });

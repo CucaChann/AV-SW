@@ -122,6 +122,13 @@ describe("direct light", () => {
     expect(luxAt(downlight(), [0, 3.5, 0], [0, -1, 0])).toBe(0);
   });
 
+  it("reaches the spot right above a light that shines all around", () => {
+    const globe = downlight({ position: [0.3, 0, -0.2], table: omniTable() });
+    for (let height = 0.5; height < 3; height += 0.13) {
+      expect(luxAt(globe, [0.3, height, -0.2], [0, -1, 0])).toBeCloseTo(1000 / (4 * Math.PI) / height ** 2, 1);
+    }
+  });
+
   it("matches the exact solution for a diffuse strip light", () => {
     // 2 m strip, 1000 lm/m, 1 m above the point, lens down.
     // E = I' [ (L/2) / (h^2 + (L/2)^2) + (1/h) atan(L / 2h) ] with I' = lm per metre / pi.
