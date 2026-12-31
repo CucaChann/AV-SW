@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
+import { buildScene } from "../scene/build";
+import { ELEMENTS } from "../scene/elements";
 import { elementFrame } from "../scene/frames";
-import { defaultChoice } from "./operations";
-import { dragElement, dragFixture, mountAccepts, placeFixtureAt, planeHit, snapCeiling, wallDistances } from "./placement";
+import { addElement, defaultChoice } from "./operations";
+import { dragElement, dragFixture, elementSize, mountAccepts, placeFixtureAt, planeHit, snapCeiling, wallDistances } from "./placement";
 import { TEMPLATES } from "./templates";
 import type { Element, StudioDocument } from "./types";
 
@@ -113,4 +115,21 @@ it("measures to the closest walls", () => {
   expect(a.distance).toBeCloseTo(0.6, 9);
   expect(b.wall).toBe("north");
   expect(b.distance).toBeCloseTo(0.9, 9);
+});
+
+describe("new pieces", () => {
+  const room = empty();
+  // What the Furnish panel hands over: a kind and nothing else.
+  it.each(ELEMENTS.map((definition) => [definition.label, definition] as const))("places a %s with its default sizes", (_label, definition) => {
+    const wall = definition.mount === "wall" ? ("north" as const) : null;
+    const blank = { kind: definition.kind, name: definition.label, along: 0, x: 0, z: 0, rotation: 0, elevation: definition.defaultElevation ?? 0, params: {}, finishes: {}, wall };
+    const size = elementSize({ ...blank, id: "new" }, room.room);
+    for (const value of Object.values(size)) expect(value).toBeGreaterThan(0);
+    expect(Object.keys(size).sort()).toEqual(["depth", "height", "width"]);
+    const move = dragElement(room.room, { ...blank, id: "new" }, [0.4, 0, 0.3], size);
+    const { meshes } = buildScene(addElement(room, { ...blank, ...move }).document);
+    const own = meshes.filter((mesh) => mesh.owner.kind === "element");
+    expect(own.length).toBeGreaterThan(0);
+    for (const { id, positions } of own) expect(positions.every(Number.isFinite), id).toBe(true);
+  });
 });

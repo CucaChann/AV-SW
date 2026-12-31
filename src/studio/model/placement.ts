@@ -2,6 +2,7 @@
 import { tiltLimit, type LightFamily, type LightOption } from "../catalog/types";
 import { ceilingHeightAt, headingOf, nearestWall, wallHeight, wallLength, wallNormal } from "../scene/frames";
 import { getElementDefinition } from "../scene/elements";
+import { paramValue } from "../scene/elements/builder";
 import { getFurniture } from "../scene/furniture";
 import { cross, normalize } from "../light/lights";
 import { mountFor, type NewFixture } from "./operations";
@@ -134,7 +135,11 @@ export function dragFixture(document: StudioDocument, fixture: Fixture, point: V
 /** Footprint and height of an element, from its kind or its furniture model. */
 export function elementSize(element: Element, room: Room, modelSize?: Vec3) {
   const definition = getElementDefinition(element.kind);
-  if (definition) return definition.size(element.params, room);
+  if (definition) {
+    // Settings that were never touched keep their defaults.
+    const params = Object.fromEntries(definition.params.map(({ key }) => [key, paramValue(definition, element, key)]));
+    return definition.size(params, room);
+  }
   const scale = element.params.scale > 0 ? element.params.scale : 1;
   const [width, height, depth] = modelSize ?? getFurniture(element.modelId)?.size ?? [0.8, 0.8, 0.8];
   return { width: width * scale, height: height * scale, depth: depth * scale };

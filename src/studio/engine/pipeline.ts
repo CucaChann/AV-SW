@@ -70,19 +70,22 @@ uniform mat4 inverseProjection;
 uniform mat4 projection;
 uniform vec2 texel;
 uniform float radius;
-vec3 viewAt(vec2 uv) {
-  float depth = texture2D(tDepth, uv).x;
-  vec4 p = inverseProjection * vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
+// Depth belongs to the middle of its pixel. Placed anywhere else, a flat wall
+// seen at a shallow angle seems to shade itself in stripes.
+vec3 viewAt(ivec2 pixel) {
+  float depth = texelFetch(tDepth, pixel, 0).x;
+  vec4 p = inverseProjection * vec4(vec3((vec2(pixel) + 0.5) * texel, depth) * 2.0 - 1.0, 1.0);
   return p.xyz / p.w;
 }
 void main() {
-  float depth = texture2D(tDepth, vUv).x;
-  if (depth >= 0.99999) { gl_FragColor = vec4(1.0); return; }
-  vec3 p = viewAt(vUv);
-  vec3 left = p - viewAt(vUv - vec2(texel.x, 0.0)), right = viewAt(vUv + vec2(texel.x, 0.0)) - p;
-  vec3 down = p - viewAt(vUv - vec2(0.0, texel.y)), up = viewAt(vUv + vec2(0.0, texel.y)) - p;
-  vec3 dx = abs(left.z) < abs(right.z) ? left : right;
-  vec3 dy = abs(down.z) < abs(up.z) ? down : up;
+  // This pass has half the resolution: its pixels lie between four of the picture's.
+  ivec2 own = ivec2(vUv / texel - 0.49);
+  if (texelFetch(tDepth, own, 0).x >= 0.99999) { gl_FragColor = vec4(1.0); return; }
+  vec3 p = viewAt(own);
+  vec3 left = p - viewAt(max(own - ivec2(1, 0), 0)), right = viewAt(own + ivec2(1, 0)) - p;
+  vec3 down = p - viewAt(max(own - ivec2(0, 1), 0)), up = viewAt(own + ivec2(0, 1)) - p;
+  vec3 dx = own.x > 0 && abs(left.z) < abs(right.z) ? left : right;
+  vec3 dy = own.y > 0 && abs(down.z) < abs(up.z) ? down : up;
   vec3 n = normalize(cross(dx, dy));
   // Interleaved gradient noise: neighbouring pixels sample different directions.
   float spin = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
@@ -95,9 +98,9 @@ void main() {
     float a = float(i) * 2.3999632 + spin;
     vec2 at = vUv + vec2(cos(a) * texel.x / texel.y, sin(a)) * sqrt(t) * reach;
     // Nothing is known beyond the edge of the picture.
-    if (at != clamp(at, 0.0, 1.0)) continue;
+    if (at.x < 0.0 || at.y < 0.0 || at.x >= 1.0 || at.y >= 1.0) continue;
     count += 1.0;
-    vec3 v = viewAt(at) - p;
+    vec3 v = viewAt(ivec2(at / texel)) - p;
     float d2 = dot(v, v);
     float falloff = max(0.0, 1.0 - d2 / (radius * radius));
     sum += falloff * max(0.0, dot(v, n) / sqrt(d2 + 1e-6) - 0.12);
