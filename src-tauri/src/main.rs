@@ -48,6 +48,8 @@ fn main() {
         ])
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        // Its script opens links to outside pages in the normal browser; the window itself would drop them.
+        .plugin(tauri_plugin_opener::init())
         .plugin(
             tauri_plugin_sql::Builder::default()
                 .add_migrations("sqlite:av-sw.db", migrations)
