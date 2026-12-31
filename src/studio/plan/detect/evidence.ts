@@ -25,6 +25,8 @@ export type Sighting = {
   leaves?: Run[];
   /** Nothing is drawn there. */
   bare?: boolean;
+  /** Between the end of a wall and the next one across. */
+  aside?: "from" | "to";
 };
 
 export type Evidence = {
@@ -33,7 +35,7 @@ export type Evidence = {
   runGrid: Grid<Run>;
   ready: Ready;
   /** Whether a line is the face of a wall, as far as walls are known: then it can't be the leaf of a door. */
-  isFace: (run: Run) => boolean;
+  isFace: (run: Run, from: number, to: number) => boolean;
 };
 
 export function gatherEvidence(ready: Ready, runs: readonly Run[]): Evidence {
@@ -134,7 +136,7 @@ export function leafAt(evidence: Evidence, spot: Spot): Sighting | null {
     if (run.to - run.from < 0.38 || run.to - run.from > 1.9) continue;
     const other = ways[run.way];
     const slant = Math.abs(cross2(other.along, way.along));
-    if (slant < 0.34 || evidence.isFace(run)) continue;
+    if (slant < 0.34 || evidence.isFace(run, run.from, run.to)) continue;
     const [p, q] = [placeOn(other, run.from, run.at), placeOn(other, run.to, run.at)];
     for (const [foot, tip] of [[p, q], [q, p]]) {
       const off = acrossOf(way, foot) - at;
@@ -166,7 +168,7 @@ export function glassAt(evidence: Evidence, spot: Spot): Sighting | null {
   for (const run of runsAround(evidence, spot, thick / 2 + reach)) {
     if (ways[run.way] !== way || Math.abs(run.at - at) > thick / 2 + reach + blur) continue;
     const [start, stop] = [Math.max(run.from, from), Math.min(run.to, to)];
-    if (stop - start > width * 0.2) panes.push({ from: start, to: stop, at: run.at });
+    if (stop - start > width * 0.2 && !evidence.isFace(run, start, stop)) panes.push({ from: start, to: stop, at: run.at });
   }
   // Beside a wall that is one line, panes come on both sides of it, or in its place.
   if (panes.length === 0 || (more > 0 && !panes.some((pane) => Math.abs(pane.at - at) < 0.04) && !(panes.some((pane) => pane.at < at) && panes.some((pane) => pane.at > at)))) return null;

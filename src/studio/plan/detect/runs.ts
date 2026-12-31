@@ -16,6 +16,8 @@ export type Run = {
   side: -1 | 0 | 1;
   /** One of many lines at the same distance from each other: stairs, tiles, hatching, planks. */
   pattern: boolean;
+  /** The first or last line of a pattern. */
+  edge?: boolean;
 };
 
 /** Ends closer than this to the next piece belong together, metres. */
@@ -157,6 +159,7 @@ export function markPatterns(runs: Run[]) {
     for (const run of chain) done.add(run);
     for (const run of chain.slice(1, -1)) run.pattern = true;
     // Of short lines also the first and last one: treads and hatching, not faces.
+    for (const run of [chain[0], chain[chain.length - 1]]) run.edge = true;
     for (const run of [chain[0], chain[chain.length - 1]]) if (run.to - run.from < 1.4 && same >= chain.length - 1) run.pattern = true;
   }
 }

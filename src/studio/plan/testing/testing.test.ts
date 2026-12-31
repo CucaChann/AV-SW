@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { distance } from "../geometry";
 import { placeRooms } from "../rooms";
 import { drawPlan, PLAIN, sheetOf } from "./draw";
-import { BAY, FLAT, HOUSES, VILLA } from "./houses";
+import { BAY, FLAT, HOUSES } from "./houses";
 import { scorePlan } from "./score";
 
 const inked = (lines: Array<{ a: [number, number]; b: [number, number]; layer?: unknown }>) => lines.reduce((sum, { a, b }) => sum + distance(a, b), 0);
@@ -13,13 +13,15 @@ describe("the made-up homes", () => {
       ["Living room", "Kitchen", "Hall", "Bedroom 1", "Bath", "Bedroom 2"],
       ["Great room", "Kitchen", "Pantry", "Powder", "Closet", "Primary bath", "Primary bedroom", "Hall", "Study", "Bedroom 2", "Bath 2", "Laundry"],
       ["Bedroom", "Kitchen", "Living room"],
+      ["Bedroom 1", "Closet", "Closet 2", "Bedroom 2", "Bath", "Great room", "Foyer", "Kitchen", "Pantry", "Garage"],
+      ["Primary bedroom", "Living room", "Room 1"],
     ]);
     // 5.84 by 3.74 m between the walls, and 5 cm more where the kitchen is open to it.
     expect(placeRooms(FLAT.plan).rooms[0].area.size).toBeCloseTo(5.84 * 3.74 + 3.24 * 0.05, 6);
   });
 
   it("get the same score as themselves, and less with a wall or a door gone", () => {
-    for (const home of [FLAT, VILLA, BAY]) expect(scorePlan(home, home)).toMatchObject({ walls: { found: 1, right: 1 }, rooms: { found: 1, right: 1 }, openings: { found: 1, right: 1 }, missed: [], extra: [] });
+    for (const home of Object.values(HOUSES)) expect(scorePlan(home, home)).toMatchObject({ walls: { found: 1, right: 1 }, rooms: { found: 1, right: 1 }, openings: { found: 1, right: 1 }, missed: [], extra: [] });
     const less = { plan: { ...FLAT.plan, walls: FLAT.plan.walls.slice(0, -1) }, openings: FLAT.openings.slice(1) };
     const score = scorePlan(less, FLAT);
     expect(score.walls.found).toBeLessThan(1);

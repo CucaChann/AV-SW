@@ -20,7 +20,7 @@ export type Wall = {
 };
 
 /** Nobody leaves a wider hole in a wall without a door or a window in it, metres. */
-const WIDEST_PASSAGE = 4.5;
+const WIDEST_PASSAGE = 5.2;
 /** From the end of a wall to the next one across: a passage too, when it isn't wider than this. */
 const SIDE_PASSAGE = 1.6;
 const NARROWEST = 0.45;
@@ -44,7 +44,7 @@ function axesOf(bars: readonly Bar[], blur: number): Axis[] {
         const off = Math.abs(axis.at - bar.at);
         // Short pieces between a door and a corner are drawn less exactly.
         if (off > 0.02 + blur || Math.abs(axis.thick - bar.thick) > 0.025 + blur * 1.5 + axis.thick * 0.1) continue;
-        if (bar.from > axis.to + FAR || bar.to < axis.from - FAR || off >= least) continue;
+        if (off >= least) continue;
         [home, least] = [axis, off];
       }
     }
@@ -222,7 +222,7 @@ export function reachAcross(walls: Wall[], evidence: Evidence) {
       const seen = judge(wall, Math.min(place, next), Math.max(place, next), hangs ? 1 : 0, true);
       if (!seen || (!hangs && !seen.swings)) continue;
       use([seen]);
-      wall.gaps.push(seen);
+      wall.gaps.push({ ...seen, aside: end });
       wall[end] = next;
     }
   }

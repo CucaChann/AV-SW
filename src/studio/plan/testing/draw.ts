@@ -35,7 +35,8 @@ const THIN = 0.009;
 const THICK = 0.035;
 const degrees = ([x, z]: Point) => (Math.atan2(z, x) * 180) / Math.PI;
 
-export function drawPlan({ plan, openings }: PlanDraft, style: Style): Strokes {
+/** `things` are lines of what else stands in the house: x and z of both ends. */
+export function drawPlan({ plan, openings }: PlanDraft, style: Style, things: ReadonlyArray<readonly [number, number, number, number]> = []): Strokes {
   const out: Strokes = { lines: [], arcs: [], fills: [], texts: [] };
   const line = (a: Point, b: Point, layer: string, pen = THIN) => out.lines.push({ a, b, pen, layer });
   const loop = (points: Point[], layer: string, pen = THIN) => points.forEach((p, i) => line(p, points[(i + 1) % points.length], layer, pen));
@@ -127,7 +128,8 @@ export function drawPlan({ plan, openings }: PlanDraft, style: Style): Strokes {
     }
   }
 
-  if (style.furniture) furnish(plan, box, line, out);
+  if (style.furniture && things.length > 0) for (const [x0, z0, x1, z1] of things) line([x0, z0], [x1, z1], "A-FURN");
+  else if (style.furniture) furnish(plan, box, line, out);
   if (style.labels) {
     for (const { name, x, z } of plan.rooms) {
       out.texts.push({ text: name.toUpperCase(), at: [x, z], height: 0.18, turn: 0, layer: "A-ANNO-TEXT" });

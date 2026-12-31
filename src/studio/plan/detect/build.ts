@@ -1,6 +1,7 @@
 /** Makes a plan of the walls that were found: which of them belong to the building, where they meet, what is in them. */
-import { boundsOf, cross2, distance, toward, type Bounds } from "../geometry";
+import { boundsOf, cross2, distance, dot2, meetingPoint, toward, type Bounds } from "../geometry";
 import type { Bar } from "./bars";
+import { Grid } from "./grid";
 import { alongOf, placeOn, type Way } from "./ready";
 import { crossingsOf, wholeBar, type Wall } from "./walls";
 import type { Point } from "../types";
@@ -9,18 +10,57 @@ export type Joined = Wall & { a: Point; b: Point; /** What each end meets: nothi
 
 const END = ["from", "to"] as const;
 
+/** Ends that go on in the end of another wall at a small angle, as round walls do piece by piece. By twice the number of the wall, plus 1 for its second end. */
+function bendsOf(walls: readonly Wall[], ways: readonly Way[], blur: number) {
+  const ends = walls.flatMap((wall, i) => END.map((end, side) => ({ i, side, wall, point: placeOn(ways[wall.way], wall[end], wall.at) })));
+  const grid = new Grid<(typeof ends)[number]>(0.5);
+  for (const end of ends) grid.addAt(end, end.point);
+  const bends = new Map<number, { point: Point; other: number }>();
+  for (const one of ends) {
+    if (bends.has(one.i * 2 + one.side)) continue;
+    const [d, p] = [ways[one.wall.way].along, one.point];
+    let best: (typeof ends)[number] | null = null;
+    let least = Math.max(0.09, one.wall.thick * 0.6) + blur * 1.5;
+    for (const two of grid.near(p, least)) {
+      const off = distance(p, two.point);
+      const sine = Math.abs(cross2(d, ways[two.wall.way].along));
+      if (two.i === one.i || two.wall.way === one.wall.way || off > least || sine > 0.45 || bends.has(two.i * 2 + two.side)) continue;
+      // Going on, not folding back.
+      const away = (end: typeof one) => (end.side === 0 ? ways[end.wall.way].along : ([-ways[end.wall.way].along[0], -ways[end.wall.way].along[1]] as Point));
+      if (dot2(away(one), away(two)) > 0) continue;
+      [best, least] = [two, off];
+    }
+    if (!best) continue;
+    const e = ways[best.wall.way].along;
+    const meeting = meetingPoint(p, d, best.point, e);
+    const middle: Point = [(p[0] + best.point[0]) / 2, (p[1] + best.point[1]) / 2];
+    const point = meeting && distance(meeting, middle) < 0.15 ? meeting : middle;
+    bends.set(one.i * 2 + one.side, { point, other: best.i });
+    bends.set(best.i * 2 + best.side, { point, other: one.i });
+  }
+  return bends;
+}
+
 /** Moves the ends of walls to where their middle lines meet those of others. */
 export function joinEnds(walls: readonly Wall[], ways: readonly Way[], blur: number): Joined[] {
   const pieces: Bar[] = walls.map(wholeBar);
   const index = new Map(pieces.map((piece, i) => [piece, i]));
-  const joined = walls.map((wall): Joined => {
+  const bends = bendsOf(walls, ways, blur);
+  const joined = walls.map((wall, i): Joined => {
     const way = ways[wall.way];
     const crossings = crossingsOf(ways, wall, pieces, blur);
-    const ends = END.map((end) => {
+    const ends = END.map((end, side) => {
+      const bend = bends.get(i * 2 + side);
+      if (bend) return { point: bend.point, meets: [bend.other] };
       const sign = end === "to" ? 1 : -1;
       const near = crossings.filter(({ from, to }) => wall[end] > from - 0.09 - blur * 1.5 && wall[end] < to + 0.09 + blur * 1.5);
       if (near.length === 0) return { point: placeOn(way, wall[end], wall.at), meets: [] as number[] };
-      const best = near.reduce((one, two) => (Math.abs(two.s - wall[end]) < Math.abs(one.s - wall[end]) - 1e-6 ? two : one));
+      // Of several the farthest one it still touches: a wall goes on through what stands in front of the next one.
+      const touched = near.filter(({ from, to }) => (sign > 0 ? from - wall[end] : wall[end] - to) < 0.05 + blur);
+      const best = (touched.length > 0 ? touched : near).reduce((one, two) => {
+        const [near1, near2] = [Math.abs(one.s - wall[end]), Math.abs(two.s - wall[end])];
+        return (touched.length > 0 ? (two.s - one.s) * sign > 1e-6 : near2 < near1 - 1e-6) ? two : one;
+      });
       // Never so far back that the wall turns around.
       const s = sign > 0 ? Math.max(best.s, wall.from + 0.02) : Math.min(best.s, wall.to - 0.02);
       return { point: placeOn(way, s, wall.at), meets: near.map(({ piece }) => index.get(piece)!) };

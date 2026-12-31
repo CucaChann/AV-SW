@@ -18,7 +18,20 @@ const penAt = (runs: readonly Run[], s: number) => {
   return pens.length > 0 ? Math.max(...pens) : 0;
 };
 
-export function windowsIn(wall: Wall, pieces: readonly Bar[], evidence: Evidence): Sighting[] {
+/** Panes with only a bar between them are one window. */
+function withoutBars(windows: Sighting[]): Sighting[] {
+  const joined: Sighting[] = [];
+  for (const one of [...windows].sort((a, b) => a.from - b.from)) {
+    const last = joined[joined.length - 1];
+    if (last && one.from - last.to < FRAME) last.to = Math.max(last.to, one.to);
+    else joined.push({ ...one });
+  }
+  return joined;
+}
+
+export const windowsIn = (wall: Wall, pieces: readonly Bar[], evidence: Evidence): Sighting[] => withoutBars(panesIn(wall, pieces, evidence));
+
+function panesIn(wall: Wall, pieces: readonly Bar[], evidence: Evidence): Sighting[] {
   const { ways, blur } = evidence.ready;
   const way = ways[wall.way];
   const half = wall.thick / 2;
@@ -65,8 +78,10 @@ export function windowsIn(wall: Wall, pieces: readonly Bar[], evidence: Evidence
       const pens = [penAt(faces, (span.from + cuts[0].from) / 2), penAt(faces, (span.to + cuts[cuts.length - 1].to) / 2)];
       const heavy = Math.max(...pens);
       const fine = heavy > 0 ? between.filter(({ from, to }) => penAt(faces, (from + to) / 2) < heavy * 0.75) : [];
-      // Without that, wall and window take turns, beginning with wall at the corners.
-      const turns = cuts.length % 2 === 0 ? cuts.filter((_, i) => i % 2 === 0).map((cut, i) => ({ from: cut.from, to: cuts[i * 2 + 1].to })) : [];
+      const steps = between.map(({ from, to }) => to - from);
+      const even = cuts.length > 3 && steps.length === cuts.length - 1 && Math.max(...steps) < Math.min(...steps) * 1.12;
+      // Without that, wall and window take turns, beginning with wall at the corners. Lines at even distances are the bars of one long window.
+      const turns = even ? [{ from: cuts[0].from, to: cuts[cuts.length - 1].to }] : cuts.length % 2 === 0 ? cuts.filter((_, i) => i % 2 === 0).map((cut, i) => ({ from: cut.from, to: cuts[i * 2 + 1].to })) : [];
       found.push(...(fine.length > 0 ? fine : turns).filter(({ from, to }) => to - from > SMALLEST && to - from < WIDEST).map((cut): Sighting => ({ kind: "window", ...cut })));
       continue;
     }
