@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { beamTable, lambertTable, omniTable } from "../photometry/distribution";
 import { buildBvh, closestHit, HIT, isBlocked } from "./bvh";
-import { directLight, type Light, type LineLight, type PointLight } from "./lights";
+import { directLight, type Light, type LineLight, type PointLight, type Vec3 } from "./lights";
 import { LightField, LightSolver, RAY_BATCH } from "./solver";
 import { buildSurfaces, type SolverMesh } from "./surfaces";
 import { boxRoom, join, patch } from "./testScene";
@@ -196,6 +196,56 @@ describe("direct light", () => {
     expect(at(-0.001)).toBe(1);
     // In the corner the square reaches past the wall into the sun.
     expect(at(0.97, small)).toBe(0);
+  });
+
+  describe("at the edge of a shadow", () => {
+    /** A floor with a board over it, turned so that its edges run across the grid at an angle, and a box that stands on the floor. */
+    const turned = (angle: number): [Vec3, Vec3] => [[1.2 * Math.cos(angle), 0, 1.2 * Math.sin(angle)], [-0.8 * Math.sin(angle), 0, 0.8 * Math.cos(angle)]];
+    const [u, v] = turned(0.4);
+    const floor = patch([-1.5, 0, 1.5], [3, 0, 0], [0, 0, -3], 0.05);
+    const board = patch([-u[0] / 2 - v[0] / 2, 0.4, -u[2] / 2 - v[2] / 2], u, v, 0.4, 0.5, { receives: false });
+    const surfaces = buildSurfaces([floor, board]);
+    const light = downlight({ position: [0.3, 2.7, 0.2] });
+    const solve = (net: boolean, cuts: number[] = []) => {
+      const out = new Float32Array(surfaces.sampleCount);
+      [0, ...cuts].forEach((from, k) => directLight(surfaces.bvh, net ? surfaces : { ...surfaces, net: undefined }, light, from, cuts[k] ?? surfaces.sampleCount, out.subarray(from)));
+      return out;
+    };
+    /** Light around a sample, averaged over the triangles that meet there: what a floor of far smaller triangles would show. */
+    const truth = (i: number) => {
+      const [x, z] = [surfaces.samples[i * 3], surfaces.samples[i * 3 + 2]];
+      const at = Array.from({ length: 400 }, (_, k) => [x + (((k % 20) + 0.5) / 20 - 0.5) * 0.11, 0.002, z + ((Math.floor(k / 20) + 0.5) / 20 - 0.5) * 0.11]);
+      const out = new Float32Array(400);
+      directLight(surfaces.bvh, { samples: Float32Array.from(at.flat()), normals: Float32Array.from(at.flatMap(() => [0, 1, 0])) }, light, 0, 400, out);
+      return out.reduce((sum, lux) => sum + lux, 0) / 400;
+    };
+
+    it("follows how much of the surface around a point is in the light", () => {
+      const [smooth, plain] = [solve(true), solve(false)];
+      const edge = [...smooth.keys()].filter((i) => smooth[i] !== plain[i]);
+      expect(edge.length).toBeGreaterThan(80);
+      const error = (values: Float32Array) => edge.reduce((sum, i) => sum + Math.abs(values[i] - truth(i)), 0) / edge.length;
+      expect(error(smooth)).toBeLessThan(error(plain) / 3);
+    });
+
+    it("gives the same light however the work is shared out", () => {
+      expect(solve(true, [700, 1501, 2222])).toEqual(solve(true));
+    });
+  });
+
+  it("keeps the light on the floor right beside something that stands on it", () => {
+    const side = (from: Vec3, along: Vec3) => patch(from, along, [0, 0.5, 0], 0.05);
+    const box = join([side([-0.31, 0, 0.29], [0.6, 0, 0]), side([0.29, 0, 0.29], [0, 0, -0.6]), side([0.29, 0, -0.31], [-0.6, 0, 0]), side([-0.31, 0, -0.31], [0, 0, 0.6]), patch([-0.31, 0.5, 0.29], [0.6, 0, 0], [0, 0, -0.6], 0.05)]);
+    const surfaces = buildSurfaces([patch([-1.5, 0, 1.5], [3, 0, 0], [0, 0, -3], 0.05), box]);
+    const light = downlight({ position: [1.2, 2.7, 0] });
+    const [out, plain] = [new Float32Array(surfaces.sampleCount), new Float32Array(surfaces.sampleCount)];
+    directLight(surfaces.bvh, surfaces, light, 0, surfaces.sampleCount, out);
+    directLight(surfaces.bvh, { ...surfaces, net: undefined }, light, 0, surfaces.sampleCount, plain);
+    // On the side of the light, up to the box.
+    const beside = [...out.keys()].slice(0, surfaces.meshOffset[1]).filter((i) => surfaces.samples[i * 3] > 0.29 && surfaces.samples[i * 3] < 0.4 && Math.abs(surfaces.samples[i * 3 + 2]) < 0.2);
+    expect(beside.length).toBeGreaterThan(10);
+    for (const i of beside) expect(out[i]).toBeCloseTo(plain[i], 9);
+    for (const i of beside) expect(plain[i]).toBeGreaterThan(0);
   });
 
   it("casts shadows", () => {

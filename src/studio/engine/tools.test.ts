@@ -220,13 +220,13 @@ describe("dragging a piece", () => {
   it("takes along what stands on it, in one undo step", () => {
     const { store, named, select, drag } = studio(template("great-room"));
     const before = store.document;
-    const [table, bowl, sofa] = [named("Coffee table"), named("Bowl"), named("Sofa, left")];
+    const [table, tray, sofa] = [named("Coffee table"), named("Tray"), named("Sofa, left")];
     select(table.id);
     drag(table.id, [0, 0, 0.4], [0.5, 0, 1]);
     const shift = [named("Coffee table").x - table.x, named("Coffee table").z - table.z];
     expect(Math.hypot(...shift)).toBeGreaterThan(0.5);
-    expect(named("Bowl").x).toBeCloseTo(bowl.x + shift[0], 9);
-    expect(named("Bowl").z).toBeCloseTo(bowl.z + shift[1], 9);
+    expect(named("Tray").x).toBeCloseTo(tray.x + shift[0], 9);
+    expect(named("Tray").z).toBeCloseTo(tray.z + shift[1], 9);
     expect(named("Sofa, left")).toBe(sofa);
     store.undo();
     expect(store.document.elements).toEqual(before.elements);
@@ -235,15 +235,15 @@ describe("dragging a piece", () => {
 
   it("turns what stands on it around its middle", () => {
     const { named, select, drag } = studio(template("great-room"));
-    const [table, bowl] = [named("Coffee table"), named("Bowl")];
+    const [table, tray] = [named("Coffee table"), named("Tray")];
     select(table.id);
     // The handle starts in front of the table, on its south side, and goes round to the east.
     drag(table.id, [table.x, 0, table.z + 1], [table.x + 1, 0, table.z], "turn");
     expect(named("Coffee table").rotation).toBe(90);
     // South of the middle becomes east of it, and east becomes north.
-    expect(named("Bowl").x).toBeCloseTo(table.x + (bowl.z - table.z));
-    expect(named("Bowl").z).toBeCloseTo(table.z - (bowl.x - table.x));
-    expect(named("Bowl").rotation).toBe((bowl.rotation + 90) % 360);
+    expect(named("Tray").x).toBeCloseTo(table.x + (tray.z - table.z));
+    expect(named("Tray").z).toBeCloseTo(table.z - (tray.x - table.x));
+    expect(named("Tray").rotation).toBe((tray.rotation + 90) % 360);
   });
 });
 

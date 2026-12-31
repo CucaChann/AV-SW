@@ -1,6 +1,6 @@
 /**
  * From scene to finished picture: an HDR render, contact shadows, glare around
- * bright lights, then a film-like tone curve.
+ * bright lights, a film-like tone curve, and smooth edges.
  */
 import {
   AdditiveBlending,
@@ -22,6 +22,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
+import { EDGES_GLSL } from "./edges";
 import { FILM_GLSL } from "./film";
 
 const VERTEX = `varying vec2 vUv;
@@ -168,14 +169,17 @@ export type PipelineSettings = {
   contactShadows: boolean;
   /** Skip the photographic look (false-color view). */
   flat: boolean;
+  /** Smooth the edges of the finished picture. Not needed where many shifted pictures are added up. */
+  smoothEdges: boolean;
 };
 
 export class Pipeline {
-  readonly settings: PipelineSettings = { exposure: 1, glare: 0.012, contactShadows: true, flat: false };
+  readonly settings: PipelineSettings = { exposure: 1, glare: 0.012, contactShadows: true, flat: false, smoothEdges: true };
   private main: WebGLRenderTarget;
   private levels: WebGLRenderTarget[] = [];
   private shadeA: WebGLRenderTarget;
   private shadeB: WebGLRenderTarget;
+  private developed: WebGLRenderTarget;
   private quad = new FullScreenQuad();
   private down = material(DOWN, { tInput: { value: null }, texel: { value: new Vector2() }, first: { value: 0 } });
   private up = material(UP, { tInput: { value: null }, texel: { value: new Vector2() }, gain: { value: 1 } }, { blending: AdditiveBlending, transparent: true });
@@ -200,6 +204,7 @@ export class Pipeline {
     vignette: { value: 0.18 },
     aspect: { value: 1 },
   });
+  private edges = material(EDGES_GLSL, { tInput: { value: null }, texel: { value: new Vector2() } });
   private width = 1;
   private height = 1;
   private shaded = false;
@@ -213,6 +218,7 @@ export class Pipeline {
     for (let i = 0; i < LEVELS; i += 1) this.levels.push(new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false }));
     this.shadeA = new WebGLRenderTarget(1, 1, { depthBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter });
     this.shadeB = new WebGLRenderTarget(1, 1, { depthBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter });
+    this.developed = new WebGLRenderTarget(1, 1, { depthBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter });
     depthTexture.minFilter = NearestFilter;
     depthTexture.magFilter = NearestFilter;
   }
@@ -227,6 +233,7 @@ export class Pipeline {
     this.levels.forEach((level, index) => level.setSize(Math.max(1, w >> (index + 1)), Math.max(1, h >> (index + 1))));
     this.shadeA.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
     this.shadeB.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
+    this.developed.setSize(w, h);
   }
 
   private pass(shader: ShaderMaterial, target: WebGLRenderTarget | null) {
@@ -270,7 +277,15 @@ export class Pipeline {
     u.shade.value = this.shaded ? 0.85 : 0;
     u.flatColor.value = settings.flat ? 1 : 0;
     u.aspect.value = this.width / this.height;
-    this.pass(this.finish, target);
+    // The colors of a false-color view have to stay exactly those of its legend.
+    const smooth = settings.smoothEdges && !settings.flat;
+    this.pass(this.finish, smooth ? this.developed : target);
+    if (smooth) {
+      const e = this.edges.uniforms;
+      e.tInput.value = this.developed.texture;
+      (e.texel.value as Vector2).set(1 / this.width, 1 / this.height);
+      this.pass(this.edges, target);
+    }
     this.renderer.setRenderTarget(null);
   }
 
@@ -322,8 +337,8 @@ export class Pipeline {
 
   dispose() {
     this.main.depthTexture?.dispose();
-    for (const target of [this.main, ...this.levels, this.shadeA, this.shadeB]) target.dispose();
-    for (const shader of [this.down, this.up, this.occlusion, this.soften, this.finish]) shader.dispose();
+    for (const target of [this.main, ...this.levels, this.shadeA, this.shadeB, this.developed]) target.dispose();
+    for (const shader of [this.down, this.up, this.occlusion, this.soften, this.finish, this.edges]) shader.dispose();
     this.quad.dispose();
   }
 }

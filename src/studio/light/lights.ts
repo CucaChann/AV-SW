@@ -98,7 +98,17 @@ export type Receivers = {
   twoSided?: Uint8Array;
   /** Surface around each point, m2. */
   area?: Float32Array;
+  /** Which points lie next to each other. With it, the edges of shadows come out smooth. */
+  net?: Net;
 };
+
+export type Net = {
+  /** The points at the three corners of each triangle. */
+  corners: Uint32Array;
+  /** The lowest and the highest point in every run of NET_RUN triangles. */
+  spans: Uint32Array;
+};
+export const NET_RUN = 64;
 
 export function cross(a: Vec3, b: Vec3): Vec3 {
   return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -158,15 +168,37 @@ export function directLight(bvh: Bvh, receivers: Receivers, light: Light, from: 
   }
 }
 
-function pointDirect(
-  bvh: Bvh,
-  { samples, normals, twoSided }: Receivers,
-  light: PointLight,
-  from: number,
-  to: number,
-  out: Float32Array,
-  threshold: number,
-) {
+function pointDirect(bvh: Bvh, receivers: Receivers, light: PointLight, from: number, to: number, out: Float32Array, threshold: number) {
+  const { samples, net } = receivers;
+  const [lx, ly, lz] = light.position;
+  const luxAt = pointLux(receivers, light, threshold);
+  const open = (x: number, y: number, z: number) => !isBlocked(bvh, x, y, z, lx, ly, lz);
+  /** 1 in the light, -1 in shadow, 0 where this light doesn't reach. */
+  const state = new Int8Array(to - from);
+  for (let i = from; i < to; i += 1) {
+    const lux = luxAt(i);
+    if (lux === 0) continue;
+    const o = i * 3;
+    state[i - from] = open(samples[o], samples[o + 1], samples[o + 2]) ? 1 : -1;
+    if (state[i - from] === 1) out[i - from] = lux;
+  }
+  if (!net) return;
+  const beyond = new Map<number, number>();
+  const stateOf = (i: number) => {
+    if (i >= from && i < to) return state[i - from];
+    let known = beyond.get(i);
+    if (known === undefined) {
+      const o = i * 3;
+      known = luxAt(i) === 0 ? 0 : open(samples[o], samples[o + 1], samples[o + 2]) ? 1 : -1;
+      beyond.set(i, known);
+    }
+    return known;
+  };
+  for (const i of shadowEdges(net, stateOf, from, to)) out[i - from] = luxAt(i) * openShare(bvh, receivers, i, open);
+}
+
+/** Lux that a point gets from a light when nothing is in the way, or 0 where that isn't worth a shadow ray. */
+function pointLux({ samples, normals, twoSided }: Receivers, light: PointLight, threshold: number) {
   const [lx, ly, lz] = light.position;
   const [ax, ay, az] = light.axis;
   const [fx, fy, fz] = light.front;
@@ -175,29 +207,73 @@ function pointDirect(
   // A hair less, or a point right behind a light that shines all around would stay dark.
   const cosCutoff = Math.cos(table.cutoff) - 1e-9;
   const symmetric = table.cPlanes === 1;
-
-  for (let i = from; i < to; i += 1) {
+  return (i: number) => {
     const o = i * 3;
     const dx = samples[o] - lx;
     const dy = samples[o + 1] - ly;
     const dz = samples[o + 2] - lz;
     const distanceSq = Math.max(MIN_DISTANCE_SQ, dx * dx + dy * dy + dz * dz);
-    if (table.peak < threshold * distanceSq) continue;
+    if (table.peak < threshold * distanceSq) return 0;
     const inverse = 1 / Math.sqrt(distanceSq);
     let facing = -(dx * normals[o] + dy * normals[o + 1] + dz * normals[o + 2]) * inverse;
     if (facing <= 0) {
-      if (!twoSided || twoSided[i] === 0) continue;
+      if (!twoSided || twoSided[i] === 0) return 0;
       facing *= -TRANSLUCENCY;
     }
     const cosGamma = (dx * ax + dy * ay + dz * az) * inverse;
-    if (cosGamma <= cosCutoff) continue;
+    if (cosGamma <= cosCutoff) return 0;
     const gamma = Math.acos(Math.min(1, Math.max(-1, cosGamma)));
     const c = symmetric ? 0 : Math.atan2(dx * sx + dy * sy + dz * sz, dx * fx + dy * fy + dz * fz);
     const lux = (sampleTable(table, gamma, c) * facing) / distanceSq;
-    if (lux < threshold) continue;
-    if (isBlocked(bvh, samples[o], samples[o + 1], samples[o + 2], lx, ly, lz)) continue;
-    out[i - from] = lux;
+    return lux < threshold ? 0 : lux;
+  };
+}
+
+/** The points from `from` to `to` that have a neighbor on the other side of a shadow's edge. */
+function shadowEdges({ corners, spans }: Net, stateOf: (i: number) => number, from: number, to: number) {
+  const found = new Set<number>();
+  for (let run = 0; run < spans.length / 2; run += 1) {
+    if (spans[run * 2] >= to || spans[run * 2 + 1] < from) continue;
+    const end = Math.min(corners.length, (run + 1) * NET_RUN * 3);
+    for (let t = run * NET_RUN * 3; t < end; t += 3) {
+      const a = corners[t];
+      const b = corners[t + 1];
+      const c = corners[t + 2];
+      if (Math.max(a, b, c) < from || Math.min(a, b, c) >= to) continue;
+      const [sa, sb, sc] = [stateOf(a), stateOf(b), stateOf(c)];
+      if (Math.max(sa, sb, sc) < 1 || Math.min(sa, sb, sc) > -1) continue;
+      if (sa !== 0 && a >= from && a < to) found.add(a);
+      if (sb !== 0 && b >= from && b < to) found.add(b);
+      if (sc !== 0 && c >= from && c < to) found.add(c);
+    }
   }
+  return found;
+}
+
+/** Side of the square around a point that light at the edge of a shadow is averaged over, as a multiple of the distance between points. */
+const EDGE_BLUR = 2.2;
+/** Where in an 8 by 8 square the rays start, one in each column and each row: an edge that crosses it in any direction meets them one by one. */
+const EDGE_RAYS = [3, 6, 2, 7, 1, 4, 0, 5].map((row, column) => [(column + 0.5) / 8 - 0.5, (row + 0.5) / 8 - 0.5]);
+
+/** Share of the surface around a point that a light reaches. One ray for each point would give shadows the outline of the triangles. */
+function openShare(bvh: Bvh, { samples, normals, area }: Receivers, i: number, open: (x: number, y: number, z: number) => boolean) {
+  const o = i * 3;
+  const [x, y, z] = [samples[o], samples[o + 1], samples[o + 2]];
+  const normal: Vec3 = [normals[o], normals[o + 1], normals[o + 2]];
+  const u = perpendicular(normal, [1, 0, 0]);
+  const v = cross(normal, u);
+  const side = Math.sqrt(area?.[i] ?? 0) * EDGE_BLUR;
+  let reached = 0;
+  let count = 0;
+  for (const [a, b] of EDGE_RAYS) {
+    const [s, t] = [a * side, b * side];
+    const [px, py, pz] = [x + u[0] * s + v[0] * t, y + u[1] * s + v[1] * t, z + u[2] * s + v[2] * t];
+    // Beside a wall or a table leg the square reaches into it, and what is there doesn't count.
+    if (isBlocked(bvh, x, y, z, px, py, pz)) continue;
+    count += 1;
+    if (open(px, py, pz)) reached += 1;
+  }
+  return count > 0 ? reached / count : 0;
 }
 
 /** Fewest pieces of a run: the shadow of something in front of it fades in at least this many steps. */

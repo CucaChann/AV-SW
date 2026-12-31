@@ -7,6 +7,7 @@
  * - a smooth interpolation from cells back to samples.
  */
 import { buildBvh, type Bvh } from "./bvh";
+import { NET_RUN, type Net } from "./lights";
 
 export type SolverMesh = {
   /** World-space metres. */
@@ -33,6 +34,8 @@ export type Surfaces = {
   twoSided: Uint8Array;
   /** Surface area each sample stands for, m2. */
   area: Float32Array;
+  /** Neighboring samples, on surfaces coarse enough to show where a shadow falls between them. */
+  net: Net;
   /** First sample of every receiving mesh, in input order; -1 for meshes that aren't lit. */
   meshOffset: Int32Array;
 
@@ -317,6 +320,7 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
     normals,
     twoSided,
     area,
+    net: buildNet(meshes, meshOffset, area),
     meshOffset,
     cellCount,
     cellPosition,
@@ -329,6 +333,35 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
     bvh: buildBvh(positions, indices),
     cornerCell,
   };
+}
+
+/** Samples closer than this need no net: the edge of a shadow is as fine as they are. */
+const FINE = 0.012;
+
+/** Leaves and drapery are left out: in a tree every leaf has a shadow's edge on it. */
+function buildNet(meshes: SolverMesh[], meshOffset: Int32Array, area: Float32Array): Net {
+  const corners: number[] = [];
+  meshes.forEach(({ receives, twoSided, indices }, index) => {
+    if (!receives || twoSided) return;
+    const offset = meshOffset[index];
+    for (let t = 0; t < indices.length; t += 3) {
+      const [a, b, c] = [offset + indices[t], offset + indices[t + 1], offset + indices[t + 2]];
+      if (Math.max(area[a], area[b], area[c]) > FINE * FINE) corners.push(a, b, c);
+    }
+  });
+  const runs = Math.ceil(corners.length / 3 / NET_RUN);
+  const spans = new Uint32Array(runs * 2);
+  for (let run = 0; run < runs; run += 1) {
+    let low = Infinity;
+    let high = 0;
+    for (let k = run * NET_RUN * 3; k < Math.min(corners.length, (run + 1) * NET_RUN * 3); k += 1) {
+      low = Math.min(low, corners[k]);
+      high = Math.max(high, corners[k]);
+    }
+    spans[run * 2] = low;
+    spans[run * 2 + 1] = high;
+  }
+  return { corners: Uint32Array.from(corners), spans };
 }
 
 function buildBlend(input: {

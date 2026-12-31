@@ -1303,6 +1303,7 @@ export class StudioEngine {
     const { renderer, rig } = this;
     // Many shifted pictures smooth the edges, so each one can do without.
     const pipeline = new Pipeline(renderer, 0);
+    pipeline.settings.smoothEdges = rays > 0;
     const film = new PhotoFilm(renderer, width, height);
     const screen = this.pipeline;
     const pose = rig.pose();
