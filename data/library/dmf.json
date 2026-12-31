@@ -360,7 +360,15 @@
           }
         },
         {
-          "text": "The last letter of the module code is the dimming: O for 0-10V, T for TRIAC/ELV, D for DALI-2",
+          "text": "In the module code the color stands right before the beam: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-x-dl-v122425",
+            "locator": "p. 2, Module table, CCT and Beam Spread columns",
+            "excerpt": "27 2700K … 30 3000K … 3W Warm Dim … T1 Tunable White … T2 Tunable White"
+          }
+        },
+        {
+          "text": "The module code needs one more letter for the dimming: T for TRIAC/ELV, O for 0-10V, D for DALI-2",
           "source": {
             "sourceId": "dmf-x-dl-v122425",
             "locator": "p. 2, Module table, Dimming column",
@@ -376,7 +384,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Sheet says 2 inch; dmflighting.com now labels the same hardware 3 inch. Standard trim is 3.5 in outside with a 0.2 in flange, so about 3.1 in open at the ceiling; the 1.7 in on the drawing is the inner opening of the cone. Flangeless trim is 3.2 in across (p. 10). 2400K only at 750 and 1000 lm; 500 lm only with the 10° optic; warm dim and tunable white only at 1000 lm, never with Narrow Spot; tunable white dims by DALI-2 only, and DALI-2 is otherwise offered only on 1250 lm static and 1000 lm warm dim (p. 2). Wet location only with flanged trims under covered areas (p. 1). Remodel housings are Non-IC and need 4.75 in of plenum, 5.25 in for DALI-2 (pp. 8-9). Lutron Athena node: coming soon (p. 1). tunableMinK and tunableMaxK list T1 then T2. Rows: 93 CRI 3000K module, white trim X2TRDSWHMF (p. 5)."
+        "notes": "Sheet says 2 inch; dmflighting.com now labels the same hardware 3 inch. Standard trim is 3.5 in outside with a 0.2 in flange, so about 3.1 in open at the ceiling; the 1.7 in on the drawing is the inner opening of the cone. Flangeless trim is 3.2 in across (p. 10). 2400K only at 750 and 1000 lm; 500 lm only with the 10° optic; warm dim and tunable white only at 1000 lm, never with Narrow Spot; tunable white dims by DALI-2 only, and DALI-2 is otherwise offered only on 1250 lm static and 1000 lm warm dim (p. 2). Wet location only with flanged trims under covered areas (p. 1). Remodel housings are Non-IC and need 4.75 in of plenum, 5.25 in for DALI-2 (pp. 8-9). Lutron Athena node: coming soon (p. 1). tunableMinK and tunableMaxK list T1 then T2. Rows: 93 CRI 3000K module, white trim X2TRDSWHMF (p. 5). The IES files scale the colors a little differently from the sheet: 0.94 at 2700K, 1.03 at 3500K and 1.05 at 4000K. Packages were put together by Claude from the module table (p. 2): product, lumens, CRI, color, beam. The dimming letter is left out, because it depends on the zone."
       }
     },
     {
@@ -438,6 +446,14 @@
             "sourceId": "dmf-x-adj-v122425",
             "locator": "p. 1, Power & Controls, Dimming",
             "excerpt": "0-10V (1%), TRIAC/ ELV (1%), DALI-2 (0.1%)"
+          }
+        },
+        "dimming.tunableMethods": {
+          "value": ["dali-2"],
+          "source": {
+            "sourceId": "dmf-x-adj-v122425",
+            "locator": "p. 2, footnote 8 (Tunable White)",
+            "excerpt": "Only available in 750 lm; DALI-2 dimming; Not available with Narrow Spot Beam Spread. Not compatible with AWN option."
           }
         },
         "dimming.minLevelsPct": {
@@ -569,6 +585,47 @@
           }
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.9 },
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-x-adj-v122425",
+          "locator": "p. 5, CCT Multiplier table, Static columns",
+          "excerpt": "CCT 2400K 2700K 3000K 3500K 4000K … MULTIPLIER 0.9 0.93 1 1.05 1.07"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-x-adj-v122425",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "HOUSING … MODULE … TRIM"
+          }
+        },
+        {
+          "text": "In the module code the color stands right before the beam: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-x-adj-v122425",
+            "locator": "p. 2, Module table, CCT and Beam Spread columns",
+            "excerpt": "27 2700K … 30 3000K … 3W Warm Dim … T1 Tunable White … T2 Tunable White"
+          }
+        },
+        {
+          "text": "The module code needs one more letter for the dimming: T for TRIAC/ELV, O for 0-10V, D for DALI-2",
+          "source": {
+            "sourceId": "dmf-x-adj-v122425",
+            "locator": "p. 2, Module table, Dimming column",
+            "excerpt": "O 0-10V … T TRIAC/ELV … D DALI-2"
+          }
+        }
+      ],
       "source": {
         "sourceId": "dmf-x-adj-v122425",
         "locator": "pp. 1-5, spec sheet; pp. 12-14, photometry; friction-locking tilt from dmf-x-adjustable-page, Overview"
@@ -577,7 +634,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Sheet says 2 inch; dmflighting.com now labels the same hardware 3 inch. Standard trim is 3.5 in outside with a 0.2 in flange, so about 3.1 in open at the ceiling; the 1.7 in on the drawing is the inner opening. The pinhole trim is open 1.5 in at the ceiling (p. 10). 2400K not at 500 lm; 500 lm only with the 10° optic; warm dim only at 1000 lm and tunable white only at 750 lm, never with Narrow Spot; tunable white dims by DALI-2 only, and DALI-2 is otherwise offered only on 1000 lm static and warm dim (p. 2). Remodel housings are Non-IC and need 5.6 in of plenum, 5.8 in for DALI-2 (pp. 8-9). Rows: 93 CRI 3000K module, white trim X2TRASWHMF (p. 5). Center beam candela on p. 5 runs about 11% below the 0° values on pp. 12-13 for the same modules (about 3% for Linear Spread, p. 14); rows use p. 5."
+        "notes": "Sheet says 2 inch; dmflighting.com now labels the same hardware 3 inch. Standard trim is 3.5 in outside with a 0.2 in flange, so about 3.1 in open at the ceiling; the 1.7 in on the drawing is the inner opening. The pinhole trim is open 1.5 in at the ceiling (p. 10). 2400K not at 500 lm; 500 lm only with the 10° optic; warm dim only at 1000 lm and tunable white only at 750 lm, never with Narrow Spot; tunable white dims by DALI-2 only, and DALI-2 is otherwise offered only on 1000 lm static and warm dim (p. 2). Remodel housings are Non-IC and need 5.6 in of plenum, 5.8 in for DALI-2 (pp. 8-9). Rows: 93 CRI 3000K module, white trim X2TRASWHMF (p. 5). Center beam candela on p. 5 runs about 11% below the 0° values on pp. 12-13 for the same modules (about 3% for Linear Spread, p. 14); rows use p. 5. Packages were put together by Claude from the module table (p. 2), without the dimming letter."
       }
     },
     {
@@ -662,6 +719,56 @@
           }
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.9 },
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 5, CCT Multiplier table, Static columns",
+          "excerpt": "CCT 2400K 2700K 3000K 3500K 4000K … MULTIPLIER 0.9 0.93 1 1.05 1.07"
+        },
+        "notes": "The table is for the LED modules, which this trim shares with the downlight."
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-x-dl-v122425",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "HOUSING … MODULE … TRIM"
+          }
+        },
+        {
+          "text": "The trim makes it a wall washer. Its code starts with X2TRDW",
+          "source": {
+            "sourceId": "dmf-x-dl-v122425",
+            "locator": "p. 2, Trim table",
+            "excerpt": "X2TRDW 2\" Wall Wash"
+          }
+        },
+        {
+          "text": "In the module code the color stands right before the beam: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-x-dl-v122425",
+            "locator": "p. 2, Module table, CCT and Beam Spread columns",
+            "excerpt": "27 2700K … 30 3000K … 3W Warm Dim … T1 Tunable White … T2 Tunable White"
+          }
+        },
+        {
+          "text": "The module code needs one more letter for the dimming: T for TRIAC/ELV, O for 0-10V, D for DALI-2",
+          "source": {
+            "sourceId": "dmf-x-dl-v122425",
+            "locator": "p. 2, Module table, Dimming column",
+            "excerpt": "O 0-10V … T TRIAC/ELV … D DALI-2"
+          }
+        }
+      ],
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 2, Trim table, code X2TRDW; p. 10, trim drawings; asymmetric distribution from dmf-x-wall-wash-page, Overview"
@@ -670,7 +777,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Current product: DMF retired its older 2 inch Round Wall Wash and names this as the closest alternative. Takes the XMD modules of dmf-x-series-downlight, so watts, dimming and voltage match. Micro flange trim is 3.5 in outside with a 0.2 in flange, so about 3.1 in open at the ceiling; the 2.2 in on the drawing is the inner opening. Flangeless trim is 3.2 in across (p. 10). Remodel housings need 4.9 in of plenum, 5.4 in for DALI-2 (pp. 8-9), and take the micro flange trim only. Not in bronze or metalized finishes (p. 2). No lumens, candela or beam angle are printed for this trim."
+        "notes": "Current product: DMF retired its older 2 inch Round Wall Wash and names this as the closest alternative. Takes the XMD modules of dmf-x-series-downlight, so watts, dimming and voltage match. Micro flange trim is 3.5 in outside with a 0.2 in flange, so about 3.1 in open at the ceiling; the 2.2 in on the drawing is the inner opening. Flangeless trim is 3.2 in across (p. 10). Remodel housings need 4.9 in of plenum, 5.4 in for DALI-2 (pp. 8-9), and take the micro flange trim only. Not in bronze or metalized finishes (p. 2). No lumens, candela or beam angle are printed for this trim. The sheet gives no distance from the wall or between lights, and DMF's Wall Wash Application Guide could not be opened here. Packages were put together by Claude from the module table (p. 2), without the dimming letter."
       }
     },
     {
@@ -732,6 +839,14 @@
             "sourceId": "dmf-m-dl-v100325",
             "locator": "p. 1, Power & Controls, Dimming",
             "excerpt": "0-10V (1%), DALI-2 (0.1%), TRIAC/ELV (1%),"
+          }
+        },
+        "dimming.tunableMethods": {
+          "value": ["dali-2"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, footnote 9 (Tunable White)",
+            "excerpt": "Only available in 1000 lm, DALI-2 dimming"
           }
         },
         "dimming.minLevelsPct": {
@@ -845,6 +960,47 @@
           }
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.8 },
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 7, CCT Multiplier table, Static columns",
+          "excerpt": "CCT 2400K 2700K 3000K 3500K 4000K … MULTIPLIER 0.80 0.93 1 1.05 1.07"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "M SERIES HOUSING … DRD MODULE … M SERIES TRIM"
+          }
+        },
+        {
+          "text": "In the module code the color stands right before the beam: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, DRD Module table, CCT and Beam Spread columns",
+            "excerpt": "27 2700K … 30 3000K … 3W Warm Dim … T1 Tunable White … T2 Tunable White"
+          }
+        },
+        {
+          "text": "The module code needs one more letter for the dimming: T for TRIAC/ELV, O for 0-10V, D for DALI-2",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, DRD Module table, Dimming column",
+            "excerpt": "T TRIAC/ELV … O 0-10V … D DALI-2"
+          }
+        }
+      ],
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "pp. 1-9, spec sheet; pp. 17-19, photometry"
@@ -853,7 +1009,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "DRD2M is the current DRD2 module, sold as M Series IC-Rated, so this overlaps the library family dmf-drd2. Standard trim is 5 in outside with a 0.5 in flange, so about 4 in open at the ceiling; the 2.5 in on the drawing is the inner opening of the cone. Flangeless trim is 4.2 in across (p. 14). Remodel cutout 4 3/8 in, or 4 1/2 in fire rated (p. 12). 2400K is marked coming soon on p. 2, for 750 and 1000 lm only, but listed on the web page. Warm dim and tunable white only at 1000 lm, never with Narrow Spot; tunable white dims by DALI-2 only, and DALI-2 is otherwise offered only on 1250 lm static and 1000 lm warm dim (p. 2). TRIAC/ELV dims at 120V only (p. 6). Wet location only with flanged trims under covered areas (p. 1); IP66 only with the Coastal Marine Grade trim option (p. 2). Lutron Athena node: coming soon (p. 1). Rows: 93 CRI 3000K module, white trim M4TRSWH (p. 7). Measured beams come from pp. 17-19, which state no trim and print about 15% more lumens. Order codes there omit the dimming suffix (T, O or D)."
+        "notes": "DRD2M is the current DRD2 module, sold as M Series IC-Rated, so this overlaps the library family dmf-drd2. Standard trim is 5 in outside with a 0.5 in flange, so about 4 in open at the ceiling; the 2.5 in on the drawing is the inner opening of the cone. Flangeless trim is 4.2 in across (p. 14). Remodel cutout 4 3/8 in, or 4 1/2 in fire rated (p. 12). 2400K is marked coming soon on p. 2, for 750 and 1000 lm only, but listed on the web page. Warm dim and tunable white only at 1000 lm, never with Narrow Spot; tunable white dims by DALI-2 only, and DALI-2 is otherwise offered only on 1250 lm static and 1000 lm warm dim (p. 2). TRIAC/ELV dims at 120V only (p. 6). Wet location only with flanged trims under covered areas (p. 1); IP66 only with the Coastal Marine Grade trim option (p. 2). Lutron Athena node: coming soon (p. 1). Rows: 93 CRI 3000K module, white trim M4TRSWH (p. 7). Measured beams come from pp. 17-19, which state no trim and print about 15% more lumens. Order codes there omit the dimming suffix (T, O or D). The IES files scale the colors a little differently from the sheet: 0.94 at 2700K, 1.03 at 3500K and 1.05 at 4000K. Packages were put together by Claude from the module table (p. 2), without the dimming letter."
       }
     },
     {
@@ -916,6 +1072,14 @@
             "sourceId": "dmf-m-adj-v032125",
             "locator": "p. 1, Power & Controls, Dimming",
             "excerpt": "0-10V (1%), DALI-2 (0.1%), TRIAC/ELV (1%),"
+          }
+        },
+        "dimming.tunableMethods": {
+          "value": ["dali-2"],
+          "source": {
+            "sourceId": "dmf-m-adj-v032125",
+            "locator": "p. 2, footnote 6 (Tunable White)",
+            "excerpt": "Only available in 750 lm DALI-2 dimming"
           }
         },
         "dimming.minLevelsPct": {
@@ -1038,6 +1202,46 @@
           }
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-m-adj-v032125",
+          "locator": "p. 7, CCT Multiplier table, Static columns",
+          "excerpt": "CCT 2700K 3000K 3500K 4000K … MULTIPLIER 0.93 1 1.05 1.07"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-m-adj-v032125",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "M SERIES HOUSING … DRD MODULE … M SERIES TRIM"
+          }
+        },
+        {
+          "text": "In the module code the color stands right before the beam: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-m-adj-v032125",
+            "locator": "p. 2, DRD Module table, CCT and Beam Spread columns",
+            "excerpt": "27 2700K … 30 3000K … 3W Warm Dim … T1 Tunable White … T2 Tunable White"
+          }
+        },
+        {
+          "text": "Add to the module code: W for a white module (black has no letter), then the dimming: T for TRIAC/ELV, O for 0-10V, D for DALI-2",
+          "source": {
+            "sourceId": "dmf-m-adj-v032125",
+            "locator": "p. 2, DRD Module table, Finish and Dimming columns",
+            "excerpt": "[Blank] Black T TRIAC/ELV … W White O 0-10V … D DALI-2"
+          }
+        }
+      ],
       "source": {
         "sourceId": "dmf-m-adj-v032125",
         "locator": "pp. 1-9, spec sheet; pp. 16-17, photometry"
@@ -1046,7 +1250,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Older sheet than the downlight: it lists 2700K to 4000K only, while the web page also lists 2400K. Standard trim is 4.96 in outside and open about 4 in at the ceiling (p. 1 prints aperture 4 in); the 2.52 in on the drawing is the inner opening of the cone. Flangeless trim is 4.21 in across (p. 14). Remodel cutout 4 3/8 in, or 4 1/2 in fire rated (p. 12). Warm dim only at 1000 lm and tunable white only at 750 lm, never with Narrow Spot; tunable white dims by DALI-2 only, and DALI-2 is otherwise offered only on 1000 lm static and warm dim (p. 2). TRIAC/ELV dims at 120V only (p. 6). Rows: 93 CRI 3000K module, white trim M4TRSWH (p. 7). Measured beams come from pp. 16-17, which state no trim and print about 12% more lumens. Order codes there omit the dimming suffix (T, O or D)."
+        "notes": "Older sheet than the downlight: it lists 2700K to 4000K only, while the web page also lists 2400K. Standard trim is 4.96 in outside and open about 4 in at the ceiling (p. 1 prints aperture 4 in); the 2.52 in on the drawing is the inner opening of the cone. Flangeless trim is 4.21 in across (p. 14). Remodel cutout 4 3/8 in, or 4 1/2 in fire rated (p. 12). Warm dim only at 1000 lm and tunable white only at 750 lm, never with Narrow Spot; tunable white dims by DALI-2 only, and DALI-2 is otherwise offered only on 1000 lm static and warm dim (p. 2). TRIAC/ELV dims at 120V only (p. 6). Rows: 93 CRI 3000K module, white trim M4TRSWH (p. 7). Measured beams come from pp. 16-17, which state no trim and print about 12% more lumens. Order codes there omit the dimming suffix (T, O or D). Packages were put together by Claude from the module table (p. 2), without the dimming letter and the finish."
       }
     },
     {
@@ -1139,6 +1343,56 @@
           }
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.8 },
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 7, CCT Multiplier table, Static columns",
+          "excerpt": "CCT 2400K 2700K 3000K 3500K 4000K … MULTIPLIER 0.80 0.93 1 1.05 1.07"
+        },
+        "notes": "The table is for the LED modules, which this trim shares with the downlight."
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "M SERIES HOUSING … DRD MODULE … M SERIES TRIM"
+          }
+        },
+        {
+          "text": "The trim makes it a wall washer. Its code starts with M4TRL",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, M Series Trim table",
+            "excerpt": "M4TRL Wall Wash/Sloped Ceiling"
+          }
+        },
+        {
+          "text": "In the module code the color stands right before the beam: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, DRD Module table, CCT and Beam Spread columns",
+            "excerpt": "27 2700K … 30 3000K … 3W Warm Dim … T1 Tunable White … T2 Tunable White"
+          }
+        },
+        {
+          "text": "The module code needs one more letter for the dimming: T for TRIAC/ELV, O for 0-10V, D for DALI-2",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, DRD Module table, Dimming column",
+            "excerpt": "T TRIAC/ELV … O 0-10V … D DALI-2"
+          }
+        }
+      ],
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "p. 2, M Series Trim table, code M4TRL; p. 14, trim drawings"
@@ -1147,7 +1401,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Takes the DRD2M modules of dmf-m-series-downlight, so watts, dimming and voltage match. Trim M4TRLWH is 5 in outside with a 0.5 in flange, so about 4 in open at the ceiling. The inner opening is printed as 3.3 in (78 mm), but 78 mm is 3.1 in; the drawing scales to about 78 mm. Flangeless trim M4TRLWHFL is 4.2 in across (p. 14). 2400K is marked coming soon (p. 2). Not in bronze (p. 2). No lumens, candela or beam angle are printed for this trim. DMF also publishes a Wall Wash Application Guide, on a host that was not reachable."
+        "notes": "Takes the DRD2M modules of dmf-m-series-downlight, so watts, dimming and voltage match. Trim M4TRLWH is 5 in outside with a 0.5 in flange, so about 4 in open at the ceiling. The inner opening is printed as 3.3 in (78 mm), but 78 mm is 3.1 in; the drawing scales to about 78 mm. Flangeless trim M4TRLWHFL is 4.2 in across (p. 14). 2400K is marked coming soon (p. 2). Not in bronze (p. 2). No lumens, candela or beam angle are printed for this trim. DMF also publishes a Wall Wash Application Guide, on a host that was not reachable. DMF's wall washing page only says the trim allows a setback to spacing of up to 1:2 or even 1:3, so no distance from the wall is entered. Packages were put together by Claude from the module table (p. 2), without the dimming letter."
       }
     }
   ],
@@ -1165,6 +1419,7 @@
       "cctK": 3000,
       "centerBeamCd": 7610,
       "cri": 93,
+      "packageCode": "XMD05930UN",
       "notes": "Nominal beam (p. 2); no measured angle is printed.",
       "dimmingMethods": {
         "value": ["0-10v", "forward-phase", "reverse-phase"],
@@ -1215,6 +1470,7 @@
       "cctK": 3000,
       "centerBeamCd": 4005,
       "cri": 93,
+      "packageCode": "XMD07930NS",
       "notes": "Nominal beam (p. 2).",
       "dimmingMethods": {
         "value": ["0-10v", "forward-phase", "reverse-phase"],
@@ -1258,8 +1514,8 @@
       "cctK": 3000,
       "centerBeamCd": 2730,
       "cri": 93,
-      "orderCode": "XMD07930SPT",
-      "notes": "Nominal beam (p. 2). Order code from the light distribution article.",
+      "packageCode": "XMD07930SP",
+      "notes": "Nominal beam (p. 2).",
       "dimmingMethods": {
         "value": ["0-10v", "forward-phase", "reverse-phase"],
         "source": {
@@ -1287,7 +1543,12 @@
         },
         "notes": "For the same lumens the sheet prints a center 9% brighter than this file."
       },
-      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The light distribution article names this module with TRIAC/ELV dimming, XMD07930SPT."
+      }
     },
     {
       "id": "dmf-x-dl-750lm-flood",
@@ -1302,8 +1563,8 @@
       "cctK": 3000,
       "centerBeamCd": 1755,
       "cri": 93,
-      "orderCode": "XMD07930FLT",
-      "notes": "Nominal beam (p. 2). Order code from the light distribution article.",
+      "packageCode": "XMD07930FL",
+      "notes": "Nominal beam (p. 2).",
       "dimmingMethods": {
         "value": ["0-10v", "forward-phase", "reverse-phase"],
         "source": {
@@ -1331,7 +1592,12 @@
         },
         "notes": "For the same lumens the sheet prints a center 10% brighter than this file."
       },
-      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The light distribution article names this module with TRIAC/ELV dimming, XMD07930FLT."
+      }
     },
     {
       "id": "dmf-x-dl-750lm-wide-flood",
@@ -1346,6 +1612,7 @@
       "cctK": 3000,
       "centerBeamCd": 1120,
       "cri": 93,
+      "packageCode": "XMD07930WF",
       "notes": "Nominal beam (p. 2).",
       "dimmingMethods": {
         "value": ["0-10v", "forward-phase", "reverse-phase"],
@@ -1389,7 +1656,7 @@
       "cctK": 3000,
       "centerBeamCd": 5224,
       "cri": 93,
-      "orderCode": "XMD10930NST",
+      "packageCode": "XMD10930NS",
       "notes": "Measured beam 21° (p. 14; prints 1098 lm, 5224 cd). Footcandles / beam diameter: 3 ft 580.4 / 1.1 ft, 6 ft 145.1 / 2.3 ft, 9 ft 64.5 / 3.4 ft, 12 ft 36.3 / 4.5 ft.",
       "dimmingMethods": {
         "value": ["0-10v", "forward-phase", "reverse-phase"],
@@ -1433,7 +1700,7 @@
       "cctK": 3000,
       "centerBeamCd": 3560,
       "cri": 93,
-      "orderCode": "XMD10930SPT",
+      "packageCode": "XMD10930SP",
       "notes": "Measured beam 27° x 28°, wider plane recorded (p. 14; prints 1044 lm, 3560 cd). Footcandles / beam diameter: 3 ft 395.6 / 1.5 ft, 6 ft 98.9 / 2.9 ft, 9 ft 44.0 / 4.4 ft, 12 ft 24.7 / 5.9 ft.",
       "dimmingMethods": {
         "value": ["0-10v", "forward-phase", "reverse-phase"],
@@ -1477,7 +1744,7 @@
       "cctK": 3000,
       "centerBeamCd": 2289,
       "cri": 93,
-      "orderCode": "XMD10930FLT",
+      "packageCode": "XMD10930FL",
       "notes": "Measured beam 38° x 39°, wider plane recorded (p. 15; prints 1061 lm, 2289 cd). Footcandles / beam diameter: 3 ft 254.3 / 2.1 ft, 6 ft 63.6 / 4.2 ft, 9 ft 28.3 / 6.3 ft, 12 ft 15.9 / 8.4 ft. Zonal table totals 1048 lm.",
       "dimmingMethods": {
         "value": ["0-10v", "forward-phase", "reverse-phase"],
@@ -1521,7 +1788,7 @@
       "cctK": 3000,
       "centerBeamCd": 1461,
       "cri": 93,
-      "orderCode": "XMD10930WFT",
+      "packageCode": "XMD10930WF",
       "notes": "Measured beam 54° x 54° (p. 15; prints 1052 lm, 1447 cd). Footcandles / beam diameter: 3 ft 160.8 / 3.1 ft, 6 ft 40.2 / 6.2 ft, 9 ft 17.9 / 9.2 ft, 12 ft 10.1 / 12.3 ft.",
       "dimmingMethods": {
         "value": ["0-10v", "forward-phase", "reverse-phase"],
@@ -1565,7 +1832,7 @@
       "cctK": 3000,
       "centerBeamCd": 1751,
       "cri": 93,
-      "orderCode": "XMD10930LST",
+      "packageCode": "XMD10930LS",
       "notes": "Measured beam 53° x 29°, wider plane recorded (p. 16; prints 1003 lm, 1751 cd, 12.5 W). Footcandles / beam diameter: 3 ft 194.6 / 3.0 ft, 6 ft 48.6 / 6.0 ft, 9 ft 21.6 / 9.0 ft, 12 ft 12.2 / 12.0 ft. Diameters are for the 53° plane.",
       "dimmingMethods": {
         "value": ["0-10v", "forward-phase", "reverse-phase"],
@@ -1596,6 +1863,245 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "dmf-x-dl-1250lm-narrow-spot",
+      "familyId": "dmf-x-series-downlight",
+      "label": "1250 lm Narrow Spot (20°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 1221,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 5804,
+      "cri": 93,
+      "packageCode": "XMD12930NS",
+      "notes": "Nominal beam (p. 2). The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 4, footnote 2).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-dl-v122425",
+        "locator": "p. 5, Module Performance, NS rows, PN 12 static column (14.3W)",
+        "excerpt": "Lumens 843 1099 1221 1418 LPW 88.7 87.9 85.4 99.2 NS N/A CBCP 4005 5224 5804 6738"
+      },
+      "measured": {
+        "lumens": 1201,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.343,
+        "half": [10.9, 10.9],
+        "tenth": [23.8, 23.8],
+        "sideHalf": 10.9,
+        "sideTenth": 23.8,
+        "source": {
+          "sourceId": "dmf-x-series-downlight-ies",
+          "locator": "Round Standard Trim/3000K/-(20 deg) Narrow Spot/DMF_X2-(X)_XMD-12-930-NS_X2TRDS-WH-(X).ies"
+        },
+        "notes": "For the same lumens the sheet prints a center 9% brighter than this file."
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "dmf-x-dl-1250lm-spot",
+      "familyId": "dmf-x-series-downlight",
+      "label": "1250 lm Spot (30°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 1161,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 3956,
+      "cri": 93,
+      "packageCode": "XMD12930SP",
+      "notes": "Nominal beam (p. 2). The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 4, footnote 2).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-dl-v122425",
+        "locator": "p. 5, Module Performance, SP rows, PN 12 static column (14.3W)",
+        "excerpt": "Lumens 801 1045 1161 1348 857 840 991 LPW 84.3 83.6 81.2 94.3 68.6 57.9 68.3 SP N/A CBCP 2730 3560 3956 4593 2520 2053 2422"
+      },
+      "measured": {
+        "lumens": 1148,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.121,
+        "half": [13.8, 13.8],
+        "tenth": [27.5, 27.5],
+        "sideHalf": 13.8,
+        "sideTenth": 27.5,
+        "source": {
+          "sourceId": "dmf-x-series-downlight-ies",
+          "locator": "Round Standard Trim/3000K/-(30 deg) Spot/DMF_X2-(X)_XMD-12-930-SP_X2TRDS-WH-(X).ies"
+        },
+        "notes": "For the same lumens the sheet prints a center 9% brighter than this file."
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "dmf-x-dl-1250lm-flood",
+      "familyId": "dmf-x-series-downlight",
+      "label": "1250 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 1179,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 2543,
+      "cri": 93,
+      "packageCode": "XMD12930FL",
+      "notes": "Nominal beam (p. 2). The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 4, footnote 2).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-dl-v122425",
+        "locator": "p. 5, Module Performance, FL rows, PN 12 static column (14.3W)",
+        "excerpt": "Lumens 813 1061 1179 1369 870 842 994 LPW 85.6 84.9 82.4 95.7 69.6 58.1 68.6 FL N/A CBCP 1755 2289 2543 2953 1877 1587 1873"
+      },
+      "measured": {
+        "lumens": 1171,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.954,
+        "half": [19.5, 19.5],
+        "tenth": [34, 34],
+        "sideHalf": 19.5,
+        "sideTenth": 34,
+        "source": {
+          "sourceId": "dmf-x-series-downlight-ies",
+          "locator": "Round Standard Trim/3000K/-(40 deg) Flood/DMF_X2-(X)_XMD-12-930-FL_X2TRDS-WH-(X).ies"
+        },
+        "notes": "For the same lumens the sheet prints a center 10% brighter than this file."
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "dmf-x-dl-1250lm-wide-flood",
+      "familyId": "dmf-x-series-downlight",
+      "label": "1250 lm Wide Flood (50°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1169,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 1623,
+      "cri": 93,
+      "packageCode": "XMD12930WF",
+      "notes": "Nominal beam (p. 2). The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 4, footnote 2).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-dl-v122425",
+        "locator": "p. 5, Module Performance, WF rows, PN 12 static column (14.3W)",
+        "excerpt": "Lumens 807 1052 1169 1357 863 825 974 LPW 84.9 84.2 81.7 94.9 69 56.9 67.1 WF N/A CBCP 1120 1461 1623 1885 1198 1296 1529"
+      },
+      "measured": {
+        "lumens": 1164,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.245,
+        "half": [27.2, 27.2],
+        "tenth": [39.5, 39.5],
+        "sideHalf": 27.2,
+        "sideTenth": 39.5,
+        "source": {
+          "sourceId": "dmf-x-series-downlight-ies",
+          "locator": "Round Standard Trim/3000K/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-12-930-WF_X2TRDS-WH-(X).ies"
+        },
+        "notes": "For the same lumens the sheet prints a center 13% brighter than this file."
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "dmf-x-dl-1250lm-linear-spread",
+      "familyId": "dmf-x-series-downlight",
+      "label": "1250 lm Linear Spread (50°x30°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1146,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 1946,
+      "cri": 93,
+      "packageCode": "XMD12930LS",
+      "notes": "Nominal beam (p. 2). The wider plane is recorded. The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 4, footnote 2).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-dl-v122425",
+        "locator": "p. 5, Module Performance, LS rows, PN 12 static column (14.3W)",
+        "excerpt": "Lumens 769 1003 1146 1294 822 802 946 LPW 80.9 80.2 80.1 90.6 65.8 55.3 65.2 LS N/A CBCP 1343 1751 1946 2259 1436 1135 1339"
+      },
+      "measured": {
+        "lumens": 1108,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.716,
+        "half": [14.6, 14.6],
+        "tenth": [33, 33],
+        "sideHalf": 26.7,
+        "sideTenth": 42.8,
+        "source": {
+          "sourceId": "dmf-x-series-downlight-ies",
+          "locator": "Round Standard Trim/3000K/Linear Spread/DMF_X2-(X)_XMD-12-930-LS_X2TRDS-WH-(X).ies"
+        }
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
       "id": "dmf-x-dl-1500lm-flood",
       "familyId": "dmf-x-series-downlight",
       "label": "1500 lm Flood (40°)",
@@ -1608,6 +2114,7 @@
       "cctK": 3000,
       "centerBeamCd": 2953,
       "cri": 93,
+      "packageCode": "XMD15930FL",
       "notes": "Nominal beam (p. 2).",
       "dimmingMethods": {
         "value": ["0-10v", "forward-phase", "reverse-phase"],
@@ -1660,6 +2167,7 @@
       "cctRangeK": "1800-3000",
       "centerBeamCd": 2520,
       "cri": 93,
+      "packageCode": "XMD1093WSP",
       "notes": "Nominal beam (p. 2). p. 5 prints 2520 cd, which may be a misprint: the other warm dim optics keep the static modules' candela per lumen, and that ratio gives about 2920 cd here. Check against the IES file.",
       "source": {
         "sourceId": "dmf-x-dl-v122425",
@@ -1695,6 +2203,7 @@
       "cctRangeK": "1800-3000",
       "centerBeamCd": 1877,
       "cri": 93,
+      "packageCode": "XMD1093WFL",
       "notes": "Nominal beam (p. 2).",
       "source": {
         "sourceId": "dmf-x-dl-v122425",
@@ -1731,6 +2240,7 @@
       "cctRangeK": "1800-4000",
       "centerBeamCd": 1587,
       "cri": 93,
+      "packageCode": "XMD109T1FL",
       "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
         "sourceId": "dmf-x-dl-v122425",
@@ -1761,12 +2271,18 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 30,
+      "lumens": 840,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 2053,
+      "cri": 93,
+      "packageCode": "XMD109T1SP",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-x-series-downlight-ies",
-        "locator": "Round Standard Trim/Tunable, (40K - 18K)/-(30 deg) Spot/DMF_X2-(X)_XMD-10-9T1-SP_X2TRDS-WH-(X).ies"
+        "sourceId": "dmf-x-dl-v122425",
+        "locator": "p. 5, Module Performance, SP rows, PN 10 T1 column (14.5W)",
+        "excerpt": "Lumens 801 1045 1161 1348 857 840 991 LPW 84.3 83.6 81.2 94.3 68.6 57.9 68.3 SP N/A CBCP 2730 3560 3956 4593 2520 2053 2422"
       },
       "measured": {
         "lumens": 833.1,
@@ -1779,7 +2295,8 @@
         "source": {
           "sourceId": "dmf-x-series-downlight-ies",
           "locator": "Round Standard Trim/Tunable, (40K - 18K)/-(30 deg) Spot/DMF_X2-(X)_XMD-10-9T1-SP_X2TRDS-WH-(X).ies"
-        }
+        },
+        "notes": "For the same lumens the sheet prints a center 8% brighter than this file."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -1791,12 +2308,18 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 30,
+      "lumens": 991,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "2700-6500",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 2422,
+      "cri": 93,
+      "packageCode": "XMD109T2SP",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-x-series-downlight-ies",
-        "locator": "Round Standard Trim/Tunable, (65K - 27K)/-(30 deg) Spot/DMF_X2-(X)_XMD-10-9T2-SP_X2TRDS-WH-(X).ies"
+        "sourceId": "dmf-x-dl-v122425",
+        "locator": "p. 5, Module Performance, SP rows, PN 10 T2 column (14.5W)",
+        "excerpt": "Lumens 801 1045 1161 1348 857 840 991 LPW 84.3 83.6 81.2 94.3 68.6 57.9 68.3 SP N/A CBCP 2730 3560 3956 4593 2520 2053 2422"
       },
       "measured": {
         "lumens": 983,
@@ -1809,7 +2332,8 @@
         "source": {
           "sourceId": "dmf-x-series-downlight-ies",
           "locator": "Round Standard Trim/Tunable, (65K - 27K)/-(30 deg) Spot/DMF_X2-(X)_XMD-10-9T2-SP_X2TRDS-WH-(X).ies"
-        }
+        },
+        "notes": "For the same lumens the sheet prints a center 8% brighter than this file."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -1821,12 +2345,18 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 40,
+      "lumens": 994,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "2700-6500",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 1873,
+      "cri": 93,
+      "packageCode": "XMD109T2FL",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-x-series-downlight-ies",
-        "locator": "Round Standard Trim/Tunable, (65K - 27K)/-(40 deg) Flood/DMF_X2-(X)_XMD-10-9T2-FL_X2TRDS-WH-(X).ies"
+        "sourceId": "dmf-x-dl-v122425",
+        "locator": "p. 5, Module Performance, FL rows, PN 10 T2 column (14.5W)",
+        "excerpt": "Lumens 813 1061 1179 1369 870 842 994 LPW 85.6 84.9 82.4 95.7 69.6 58.1 68.6 FL N/A CBCP 1755 2289 2543 2953 1877 1587 1873"
       },
       "measured": {
         "lumens": 987.4,
@@ -1839,7 +2369,8 @@
         "source": {
           "sourceId": "dmf-x-series-downlight-ies",
           "locator": "Round Standard Trim/Tunable, (65K - 27K)/-(40 deg) Flood/DMF_X2-(X)_XMD-10-9T2-FL_X2TRDS-WH-(X).ies"
-        }
+        },
+        "notes": "For the same lumens the sheet prints a center 9% brighter than this file."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -1851,12 +2382,18 @@
       "aiming": "fixed",
       "colorMode": "warm-dim",
       "beamAngleDeg": 50,
+      "lumens": 863,
       "inputPowerW": 12.5,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 1198,
+      "cri": 93,
+      "packageCode": "XMD1093WWF",
+      "notes": "Nominal beam (p. 2).",
       "source": {
-        "sourceId": "dmf-x-series-downlight-ies",
-        "locator": "Round Standard Trim/Warm Dim/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-10-93W-WF_X2TRDS-WH-(X).ies"
+        "sourceId": "dmf-x-dl-v122425",
+        "locator": "p. 5, Module Performance, WF rows, PN 10 Warm Dim column (12.5W)",
+        "excerpt": "Lumens 807 1052 1169 1357 863 825 974 LPW 84.9 84.2 81.7 94.9 69 56.9 67.1 WF N/A CBCP 1120 1461 1623 1885 1198 1296 1529"
       },
       "measured": {
         "lumens": 859,
@@ -1869,7 +2406,8 @@
         "source": {
           "sourceId": "dmf-x-series-downlight-ies",
           "locator": "Round Standard Trim/Warm Dim/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-10-93W-WF_X2TRDS-WH-(X).ies"
-        }
+        },
+        "notes": "For the same lumens the sheet prints a center 13% brighter than this file."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -1881,12 +2419,18 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 50,
+      "lumens": 825,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 1296,
+      "cri": 93,
+      "packageCode": "XMD109T1WF",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-x-series-downlight-ies",
-        "locator": "Round Standard Trim/Tunable, (40K - 18K)/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-10-9T1-WF_X2TRDS-WH-(X).ies"
+        "sourceId": "dmf-x-dl-v122425",
+        "locator": "p. 5, Module Performance, WF rows, PN 10 T1 column (14.5W)",
+        "excerpt": "Lumens 807 1052 1169 1357 863 825 974 LPW 84.9 84.2 81.7 94.9 69 56.9 67.1 WF N/A CBCP 1120 1461 1623 1885 1198 1296 1529"
       },
       "measured": {
         "lumens": 820.8,
@@ -1899,7 +2443,8 @@
         "source": {
           "sourceId": "dmf-x-series-downlight-ies",
           "locator": "Round Standard Trim/Tunable, (40K - 18K)/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-10-9T1-WF_X2TRDS-WH-(X).ies"
-        }
+        },
+        "notes": "For the same lumens the sheet prints a center 10% brighter than this file."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -1911,12 +2456,18 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 50,
+      "lumens": 974,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "2700-6500",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 1529,
+      "cri": 93,
+      "packageCode": "XMD109T2WF",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-x-series-downlight-ies",
-        "locator": "Round Standard Trim/Tunable, (65K - 27K)/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-10-9T2-WF_X2TRDS-WH-(X).ies"
+        "sourceId": "dmf-x-dl-v122425",
+        "locator": "p. 5, Module Performance, WF rows, PN 10 T2 column (14.5W)",
+        "excerpt": "Lumens 807 1052 1169 1357 863 825 974 LPW 84.9 84.2 81.7 94.9 69 56.9 67.1 WF N/A CBCP 1120 1461 1623 1885 1198 1296 1529"
       },
       "measured": {
         "lumens": 968.6,
@@ -1929,14 +2480,15 @@
         "source": {
           "sourceId": "dmf-x-series-downlight-ies",
           "locator": "Round Standard Trim/Tunable, (65K - 27K)/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-10-9T2-WF_X2TRDS-WH-(X).ies"
-        }
+        },
+        "notes": "For the same lumens the sheet prints a center 10% brighter than this file."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
       "id": "dmf-x-adj-500lm-ultra-narrow-spot",
       "familyId": "dmf-x-series-adjustable",
-      "label": "500 lm Ultra Narrow Spot (10°), 3000K",
+      "label": "500 lm Ultra Narrow Spot (10°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -1946,7 +2498,24 @@
       "cctK": 3000,
       "centerBeamCd": 6217,
       "cri": 93,
+      "packageCode": "XMA05930UN",
       "notes": "Nominal beam (p. 2); no measured angle is printed.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-adj-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 750 lm with Tunable White CCT, 1000 lm Warm Dim or 1000 lm with static CCT."
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-adj-v122425",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500lm"
+        }
+      },
       "source": {
         "sourceId": "dmf-x-adj-v122425",
         "locator": "p. 5, Module Performance, UN rows, PN 05 static column (9.5W)",
@@ -1971,7 +2540,7 @@
     {
       "id": "dmf-x-adj-750lm-narrow-spot",
       "familyId": "dmf-x-series-adjustable",
-      "label": "750 lm Narrow Spot (20°), 3000K",
+      "label": "750 lm Narrow Spot (20°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -1981,8 +2550,16 @@
       "cctK": 3000,
       "centerBeamCd": 3631,
       "cri": 93,
-      "orderCode": "XMA07930NST",
-      "notes": "Nominal beam (p. 2). Order code from the light distribution article.",
+      "packageCode": "XMA07930NS",
+      "notes": "Nominal beam (p. 2).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-adj-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 750 lm with Tunable White CCT, 1000 lm Warm Dim or 1000 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-adj-v122425",
         "locator": "p. 5, Module Performance, NS rows, PN 07 static column (9.5W)",
@@ -2001,12 +2578,17 @@
           "locator": "X series 2-in Adjustable_Round trims_240515/Round Beveled Trim/3000K/-(20 deg) Narrow Spot/DMF_X2-(X)_XMA-07-930-NS_X2TRAS-WH-(X).ies"
         }
       },
-      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The light distribution article names this module with TRIAC/ELV dimming, XMA07930NST."
+      }
     },
     {
       "id": "dmf-x-adj-750lm-spot",
       "familyId": "dmf-x-series-adjustable",
-      "label": "750 lm Spot (30°), 3000K",
+      "label": "750 lm Spot (30°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -2016,7 +2598,16 @@
       "cctK": 3000,
       "centerBeamCd": 2560,
       "cri": 93,
+      "packageCode": "XMA07930SP",
       "notes": "Nominal beam (p. 2).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-adj-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 750 lm with Tunable White CCT, 1000 lm Warm Dim or 1000 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-adj-v122425",
         "locator": "p. 5, Module Performance, SP rows, PN 07 static column (9.5W)",
@@ -2040,7 +2631,7 @@
     {
       "id": "dmf-x-adj-750lm-flood",
       "familyId": "dmf-x-series-adjustable",
-      "label": "750 lm Flood (40°), 3000K",
+      "label": "750 lm Flood (40°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -2050,7 +2641,16 @@
       "cctK": 3000,
       "centerBeamCd": 1564,
       "cri": 93,
+      "packageCode": "XMA07930FL",
       "notes": "Nominal beam (p. 2).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-adj-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 750 lm with Tunable White CCT, 1000 lm Warm Dim or 1000 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-adj-v122425",
         "locator": "p. 5, Module Performance, FL rows, PN 07 static column (9.5W)",
@@ -2074,7 +2674,7 @@
     {
       "id": "dmf-x-adj-1000lm-narrow-spot",
       "familyId": "dmf-x-series-adjustable",
-      "label": "1000 lm Narrow Spot (20°), 3000K",
+      "label": "1000 lm Narrow Spot (20°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -2084,7 +2684,7 @@
       "cctK": 3000,
       "centerBeamCd": 4778,
       "cri": 93,
-      "orderCode": "XMA10930NST",
+      "packageCode": "XMA10930NS",
       "notes": "Measured beam 21° x 20°, wider plane recorded (p. 12; prints 994 lm, 5411 cd). Footcandles / beam diameter: 3 ft 601.2 / 1.1 ft, 6 ft 150.3 / 2.2 ft, 9 ft 66.8 / 3.3 ft, 12 ft 37.6 / 4.4 ft.",
       "source": {
         "sourceId": "dmf-x-adj-v122425",
@@ -2109,7 +2709,7 @@
     {
       "id": "dmf-x-adj-1000lm-spot",
       "familyId": "dmf-x-series-adjustable",
-      "label": "1000 lm Spot (30°), 3000K",
+      "label": "1000 lm Spot (30°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -2119,7 +2719,7 @@
       "cctK": 3000,
       "centerBeamCd": 3368,
       "cri": 93,
-      "orderCode": "XMA10930SPT",
+      "packageCode": "XMA10930SP",
       "notes": "Measured beam 27° x 27° (p. 12; prints 967 lm, 3782 cd). Footcandles / beam diameter: 3 ft 420.2 / 1.4 ft, 6 ft 105.0 / 2.8 ft, 9 ft 46.7 / 4.2 ft, 12 ft 26.3 / 5.7 ft.",
       "source": {
         "sourceId": "dmf-x-adj-v122425",
@@ -2144,7 +2744,7 @@
     {
       "id": "dmf-x-adj-1000lm-flood",
       "familyId": "dmf-x-series-adjustable",
-      "label": "1000 lm Flood (40°), 3000K",
+      "label": "1000 lm Flood (40°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -2154,7 +2754,7 @@
       "cctK": 3000,
       "centerBeamCd": 2058,
       "cri": 93,
-      "orderCode": "XMA10930FLT",
+      "packageCode": "XMA10930FL",
       "notes": "Measured beam 38° x 38° (p. 13; prints 977 lm, 2326 cd). Footcandles / beam diameter: 3 ft 258.5 / 2.1 ft, 6 ft 64.6 / 4.1 ft, 9 ft 28.7 / 6.2 ft, 12 ft 16.2 / 8.3 ft.",
       "source": {
         "sourceId": "dmf-x-adj-v122425",
@@ -2179,7 +2779,7 @@
     {
       "id": "dmf-x-adj-1000lm-wide-flood",
       "familyId": "dmf-x-series-adjustable",
-      "label": "1000 lm Wide Flood (50°), 3000K",
+      "label": "1000 lm Wide Flood (50°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -2189,7 +2789,7 @@
       "cctK": 3000,
       "centerBeamCd": 1326,
       "cri": 93,
-      "orderCode": "XMA10930WFT",
+      "packageCode": "XMA10930WF",
       "notes": "Measured beam 52° x 53°, wider plane recorded (p. 13; prints 976 lm, 1493 cd). Footcandles / beam diameter: 3 ft 165.9 / 3.0 ft, 6 ft 41.5 / 5.9 ft, 9 ft 18.4 / 8.9 ft, 12 ft 10.4 / 11.8 ft.",
       "source": {
         "sourceId": "dmf-x-adj-v122425",
@@ -2214,7 +2814,7 @@
     {
       "id": "dmf-x-adj-1000lm-linear-spread",
       "familyId": "dmf-x-series-adjustable",
-      "label": "1000 lm Linear Spread (50° x 30°), 3000K",
+      "label": "1000 lm Linear Spread (50° x 30°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -2224,7 +2824,7 @@
       "cctK": 3000,
       "centerBeamCd": 1889,
       "cri": 93,
-      "orderCode": "XMA10930LST",
+      "packageCode": "XMA10930LS",
       "notes": "Measured beam 26° x 50°, wider plane recorded (p. 14; prints 931 lm, 1941 cd, 12.5 W). Footcandles / beam diameter: 3 ft 215.7 / 1.4 ft, 6 ft 53.9 / 2.8 ft, 9 ft 24.0 / 4.2 ft, 12 ft 13.5 / 5.6 ft. Diameters are for the 26° plane.",
       "source": {
         "sourceId": "dmf-x-adj-v122425",
@@ -2260,6 +2860,7 @@
       "cctRangeK": "1800-3000",
       "centerBeamCd": 2897,
       "cri": 93,
+      "packageCode": "XMA1093WSP",
       "notes": "Nominal beam (p. 2).",
       "source": {
         "sourceId": "dmf-x-adj-v122425",
@@ -2295,6 +2896,7 @@
       "cctRangeK": "1800-3000",
       "centerBeamCd": 1770,
       "cri": 93,
+      "packageCode": "XMA1093WFL",
       "notes": "Nominal beam (p. 2).",
       "source": {
         "sourceId": "dmf-x-adj-v122425",
@@ -2330,6 +2932,7 @@
       "cctRangeK": "1800-4000",
       "centerBeamCd": 1879,
       "cri": 93,
+      "packageCode": "XMA079T1SP",
       "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
         "sourceId": "dmf-x-adj-v122425",
@@ -2359,12 +2962,18 @@
       "aiming": "adjustable",
       "colorMode": "tunable-white",
       "beamAngleDeg": 40,
+      "lumens": 546,
       "inputPowerW": 12.5,
+      "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 1148,
+      "cri": 93,
+      "packageCode": "XMA079T1FL",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-x-series-adjustable-ies",
-        "locator": "X series 2-in Adjustable_Round trims_240515/Round Beveled Trim/Tunable, (40K - 18K)/-(40 deg) Flood/DMF_X2-(X)_XMA-07-9T1-FL_X2TRAS-WH-(X).ies"
+        "sourceId": "dmf-x-adj-v122425",
+        "locator": "p. 5, Module Performance, FL rows, PN 07 T1 column (12.5W)",
+        "excerpt": "Lumens 743 978 841 546 540 LPW 78.2 78.2 67.3 43.7 43.2 FL N/A CBCP 1564 2058 1770 1148 1136"
       },
       "measured": {
         "lumens": 541.3,
@@ -2389,12 +2998,18 @@
       "aiming": "adjustable",
       "colorMode": "tunable-white",
       "beamAngleDeg": 30,
+      "lumens": 534,
       "inputPowerW": 12.5,
+      "cctK": 3000,
       "cctRangeK": "2700-6500",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 1858,
+      "cri": 93,
+      "packageCode": "XMA079T2SP",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-x-series-adjustable-ies",
-        "locator": "X series 2-in Adjustable_Round trims_240515/Round Beveled Trim/Tunable, (65K - 27K)/-(30 deg) Spot/DMF_X2-(X)_XMA-07-9T2-SP_X2TRAS-WH-(X).ies"
+        "sourceId": "dmf-x-adj-v122425",
+        "locator": "p. 5, Module Performance, SP rows, PN 07 T2 column (12.5W)",
+        "excerpt": "Lumens 736 968 832 540 534 LPW 77.5 77.4 66.6 43.2 42.7 SP N/A CBCP 2560 3368 2897 1879 1858"
       },
       "measured": {
         "lumens": 527,
@@ -2419,12 +3034,18 @@
       "aiming": "adjustable",
       "colorMode": "tunable-white",
       "beamAngleDeg": 40,
+      "lumens": 540,
       "inputPowerW": 12.5,
+      "cctK": 3000,
       "cctRangeK": "2700-6500",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 1136,
+      "cri": 93,
+      "packageCode": "XMA079T2FL",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-x-series-adjustable-ies",
-        "locator": "X series 2-in Adjustable_Round trims_240515/Round Beveled Trim/Tunable, (65K - 27K)/-(40 deg) Flood/DMF_X2-(X)_XMA-07-9T2-FL_X2TRAS-WH-(X).ies"
+        "sourceId": "dmf-x-adj-v122425",
+        "locator": "p. 5, Module Performance, FL rows, PN 07 T2 column (12.5W)",
+        "excerpt": "Lumens 743 978 841 546 540 LPW 78.2 78.2 67.3 43.7 43.2 FL N/A CBCP 1564 2058 1770 1148 1136"
       },
       "measured": {
         "lumens": 535.4,
@@ -2444,13 +3065,22 @@
     {
       "id": "dmf-x-ww-1000lm-wide-flood",
       "familyId": "dmf-x-series-wall-wash",
-      "label": "1000 lm Wide Flood module in wall wash trim, 3000K",
+      "label": "1000 lm Wide Flood module in wall wash trim",
       "distribution": "wall-wash",
       "colorMode": "static-white",
       "inputPowerW": 12.5,
+      "cctK": 3000,
       "cri": 93,
-      "orderCode": "XMD10930WFT",
+      "packageCode": "XMD10930WF",
       "notes": "The sheet prints no lumens, candela or beam angle for this trim. The 1052 lm printed for this module in standard trim does not apply. Watts from dmf-x-dl-v122425 p. 15: \"Input Watts: 12.5 W\". CCT and CRI from the module code (p. 2). Full trim code adds MF or FL.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-light-distribution-article",
         "locator": "Corporate Brand Wall example, fixture D2",
@@ -2472,14 +3102,64 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "dmf-x-ww-1250lm-wide-flood",
+      "familyId": "dmf-x-series-wall-wash",
+      "label": "1250 lm Wide Flood module in wall wash trim",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "packageCode": "XMD12930WF",
+      "notes": "From the maker's IES file; the sheet doesn't print this version. The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 4, footnote 2).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-series-downlight-ies",
+        "locator": "Round Wall-wash Trim/3000K/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-12-930-WF_X2TRDW-WH-(X).ies"
+      },
+      "measured": {
+        "lumens": 1020,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.5939,
+        "half": [34.9, 34.9],
+        "tenth": [63.7, 63.7],
+        "sideHalf": 42.4,
+        "sideTenth": 66.1,
+        "source": {
+          "sourceId": "dmf-x-series-downlight-ies",
+          "locator": "Round Wall-wash Trim/3000K/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-12-930-WF_X2TRDW-WH-(X).ies"
+        }
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
       "id": "dmf-x-ww-750lm-wide-flood",
       "familyId": "dmf-x-series-wall-wash",
-      "label": "750 lm Wide Flood module in wall wash trim, 3000K",
+      "label": "750 lm Wide Flood module in wall wash trim",
       "distribution": "wall-wash",
       "colorMode": "static-white",
       "inputPowerW": 9.5,
       "cctK": 3000,
+      "packageCode": "XMD07930WF",
       "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-series-downlight-ies",
         "locator": "Round Wall-wash Trim/3000K/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-07-930-WF_X2TRDW-WH-(X).ies"
@@ -2502,12 +3182,29 @@
     {
       "id": "dmf-x-ww-1500lm-wide-flood",
       "familyId": "dmf-x-series-wall-wash",
-      "label": "1500 lm Wide Flood module in wall wash trim, 3000K",
+      "label": "1500 lm Wide Flood module in wall wash trim",
       "distribution": "wall-wash",
       "colorMode": "static-white",
       "inputPowerW": 14.3,
       "cctK": 3000,
+      "packageCode": "XMD15930WF",
       "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
       "source": {
         "sourceId": "dmf-x-series-downlight-ies",
         "locator": "Round Wall-wash Trim/3000K/-(50 deg) Wide Flood/DMF_X2-(X)_XMD-15-930-WF_X2TRDW-WH-(X).ies"
@@ -2530,7 +3227,7 @@
     {
       "id": "dmf-m-dl-750lm-spot",
       "familyId": "dmf-m-series-downlight",
-      "label": "750 lm Spot (25°), 3000K",
+      "label": "750 lm Spot (25°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -2540,7 +3237,16 @@
       "cctK": 3000,
       "centerBeamCd": 2131,
       "cri": 93,
+      "packageCode": "DRD2M07930SP",
       "notes": "Nominal beam (p. 2).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "p. 7, Module Performance, SP rows, PN 07 static column (9.5W)",
@@ -2564,7 +3270,7 @@
     {
       "id": "dmf-m-dl-750lm-flood",
       "familyId": "dmf-m-series-downlight",
-      "label": "750 lm Flood (40°), 3000K",
+      "label": "750 lm Flood (40°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -2574,7 +3280,16 @@
       "cctK": 3000,
       "centerBeamCd": 1196,
       "cri": 93,
+      "packageCode": "DRD2M07930FL",
       "notes": "Nominal beam (p. 2).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "p. 7, Module Performance, FL rows, PN 07 static column (9.5W)",
@@ -2598,7 +3313,7 @@
     {
       "id": "dmf-m-dl-750lm-general-ambient",
       "familyId": "dmf-m-series-downlight",
-      "label": "750 lm General Ambient (90°+), 3000K",
+      "label": "750 lm General Ambient (90°+)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -2608,7 +3323,16 @@
       "cctK": 3000,
       "centerBeamCd": 264,
       "cri": 93,
+      "packageCode": "DRD2M07930GA",
       "notes": "Nominal beam printed as 90°+ (p. 2).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "p. 7, Module Performance, GA rows, PN 07 static column (9.5W)",
@@ -2632,7 +3356,7 @@
     {
       "id": "dmf-m-dl-1000lm-narrow-spot",
       "familyId": "dmf-m-series-downlight",
-      "label": "1000 lm Narrow Spot (15°), 3000K",
+      "label": "1000 lm Narrow Spot (15°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -2642,8 +3366,16 @@
       "cctK": 3000,
       "centerBeamCd": 8530,
       "cri": 93,
-      "orderCode": "DRD2M10930NS",
+      "packageCode": "DRD2M10930NS",
       "notes": "Measured beam 14° (p. 17, no trim stated; prints 1132 lm, 9823 cd). Footcandles / beam diameter: 3 ft 1091 / 0.7 ft, 6 ft 273 / 1.5 ft, 9 ft 121 / 2.2 ft, 12 ft 68 / 2.9 ft.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "p. 7, Module Performance, NS rows, PN 10 static column (12.5W)",
@@ -2668,7 +3400,7 @@
     {
       "id": "dmf-m-dl-1000lm-spot",
       "familyId": "dmf-m-series-downlight",
-      "label": "1000 lm Spot (25°), 3000K",
+      "label": "1000 lm Spot (25°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -2678,8 +3410,16 @@
       "cctK": 3000,
       "centerBeamCd": 2919,
       "cri": 93,
-      "orderCode": "DRD2M10930SP",
+      "packageCode": "DRD2M10930SP",
       "notes": "Measured beam 26° (p. 18, no trim stated; prints 1099 lm, 3366 cd). Footcandles / beam diameter: 3 ft 374 / 1.4 ft, 6 ft 93 / 2.8 ft, 9 ft 42 / 4.2 ft, 12 ft 23 / 5.6 ft.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "p. 7, Module Performance, SP rows, PN 10 static column (12.5W)",
@@ -2703,7 +3443,7 @@
     {
       "id": "dmf-m-dl-1000lm-flood",
       "familyId": "dmf-m-series-downlight",
-      "label": "1000 lm Flood (40°), 3000K",
+      "label": "1000 lm Flood (40°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -2713,8 +3453,16 @@
       "cctK": 3000,
       "centerBeamCd": 1638,
       "cri": 93,
-      "orderCode": "DRD2M10930FL",
+      "packageCode": "DRD2M10930FL",
       "notes": "Measured beam 37° (p. 18, no trim stated; prints 1083 lm, 1890 cd). Footcandles / beam diameter: 3 ft 210 / 2.0 ft, 6 ft 52 / 4.0 ft, 9 ft 23 / 6.0 ft, 12 ft 13 / 8.0 ft.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "p. 7, Module Performance, FL rows, PN 10 static column (12.5W)",
@@ -2738,7 +3486,7 @@
     {
       "id": "dmf-m-dl-1000lm-wide-flood",
       "familyId": "dmf-m-series-downlight",
-      "label": "1000 lm Wide Flood (60°), 3000K",
+      "label": "1000 lm Wide Flood (60°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -2748,8 +3496,16 @@
       "cctK": 3000,
       "centerBeamCd": 953,
       "cri": 93,
-      "orderCode": "DRD2M10930WF",
+      "packageCode": "DRD2M10930WF",
       "notes": "Measured beam 55° (p. 19, no trim stated; prints 1071 lm, 1100 cd). Footcandles / beam diameter: 3 ft 122 / 3.1 ft, 6 ft 31 / 6.2 ft, 9 ft 14 / 9.3 ft, 12 ft 8 / 12.3 ft.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "p. 7, Module Performance, WF rows, PN 10 static column (12.5W)",
@@ -2773,7 +3529,7 @@
     {
       "id": "dmf-m-dl-1000lm-general-ambient",
       "familyId": "dmf-m-series-downlight",
-      "label": "1000 lm General Ambient (90°+), 3000K",
+      "label": "1000 lm General Ambient (90°+)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -2783,8 +3539,16 @@
       "cctK": 3000,
       "centerBeamCd": 362,
       "cri": 93,
-      "orderCode": "DRD2M10930GA",
+      "packageCode": "DRD2M10930GA",
       "notes": "Measured beam 100° (p. 17, no trim stated; prints 1032 lm, 416 cd). Footcandles / beam diameter: 3 ft 46 / 7.8 ft, 6 ft 12 / 15.5 ft, 9 ft 5 / 23.3 ft, 12 ft 3 / 31.1 ft.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "p. 7, Module Performance, GA rows, PN 10 static column (12.5W)",
@@ -2806,9 +3570,245 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "dmf-m-dl-1250lm-narrow-spot",
+      "familyId": "dmf-m-series-downlight",
+      "label": "1250 lm Narrow Spot (15°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 1111,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 9639,
+      "cri": 93,
+      "packageCode": "DRD2M12930NS",
+      "notes": "Nominal beam (p. 2). The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 6, footnote 3).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, NS rows, PN 12 static column (14.3W)",
+        "excerpt": "Lumens 718 983 1111 1278 LPW 1 75.6 78.6 77.7 89.3 NS N/A CBCP 2 6227 8530 9639 11089"
+      },
+      "measured": {
+        "lumens": 1073,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.982,
+        "half": [7, 7],
+        "tenth": [14.3, 14.3],
+        "sideHalf": 7,
+        "sideTenth": 14.3,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/3000K/DMF_DRD2M-12-9-30-NS-(X)_M4TRSWH-(X).ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1073 lm."
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "dmf-m-dl-1250lm-spot",
+      "familyId": "dmf-m-series-downlight",
+      "label": "1250 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 1077,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 3298,
+      "cri": 93,
+      "packageCode": "DRD2M12930SP",
+      "notes": "Nominal beam (p. 2). The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 6, footnote 3).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, SP rows, PN 12 static column (14.3W)",
+        "excerpt": "Lumens 696 953 1077 1239 848 994 1094 LPW 73.3 76.2 75.3 86.6 67.9 68.6 75.4 SP CBCP 2131 2919 3298 3795 2598 2254 2479"
+      },
+      "measured": {
+        "lumens": 1064,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.099,
+        "half": [13.3, 13.3],
+        "tenth": [27.4, 27.4],
+        "sideHalf": 13.3,
+        "sideTenth": 27.4,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/3000K/DMF_DRD2M-12-9-30-SP-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "dmf-m-dl-1250lm-flood",
+      "familyId": "dmf-m-series-downlight",
+      "label": "1250 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 1061,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 1851,
+      "cri": 93,
+      "packageCode": "DRD2M12930FL",
+      "notes": "Nominal beam (p. 2). The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 6, footnote 3).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, FL rows, PN 12 static column (14.3W)",
+        "excerpt": "Lumens 685 939 1061 1221 836 981 1079 LPW 72.1 75.1 74.2 85.4 66.9 67.7 74.4 FL CBCP 1196 1638 1851 2130 1458 1257 1382"
+      },
+      "measured": {
+        "lumens": 1054,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.756,
+        "half": [18.5, 18.5],
+        "tenth": [38.6, 38.6],
+        "sideHalf": 18.5,
+        "sideTenth": 38.6,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/3000K/DMF_DRD2M-12-9-30-FL-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "dmf-m-dl-1250lm-wide-flood",
+      "familyId": "dmf-m-series-downlight",
+      "label": "1250 lm Wide Flood (60°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 1049,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 1077,
+      "cri": 93,
+      "packageCode": "DRD2M12930WF",
+      "notes": "Nominal beam (p. 2). The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 6, footnote 3).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, WF rows, PN 12 static column (14.3W)",
+        "excerpt": "Lumens 677 928 1049 1206 826 956 1052 LPW 71.3 74.2 73.3 84.3 66.1 66 72.6 WF CBCP 696 953 1077 1239 848 1090 1199"
+      },
+      "measured": {
+        "lumens": 1045,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.03,
+        "half": [27.3, 27.3],
+        "tenth": [49.4, 49.4],
+        "sideHalf": 27.3,
+        "sideTenth": 49.4,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/3000K/DMF_DRD2M-12-9-30-WF-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "dmf-m-dl-1250lm-general-ambient",
+      "familyId": "dmf-m-series-downlight",
+      "label": "1250 lm General Ambient (90°+)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "lumens": 1012,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 409,
+      "cri": 93,
+      "packageCode": "DRD2M12930GA",
+      "notes": "Nominal beam printed as 90°+ (p. 2). The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 6, footnote 3).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, GA rows, PN 12 static column (14.3W)",
+        "excerpt": "Lumens 654 896 1012 1165 797 1031 1134 LPW 68.8 71.7 70.8 81.5 63.8 71.1 78.2 GA CBCP 264 362 409 470 322 595 655"
+      },
+      "measured": {
+        "lumens": 1011,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.404,
+        "half": [52.3, 52.3],
+        "tenth": [67.9, 67.9],
+        "sideHalf": 52.3,
+        "sideTenth": 67.9,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/3000K/DMF_DRD2M-12-9-30-GA-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
       "id": "dmf-m-dl-1500lm-flood",
       "familyId": "dmf-m-series-downlight",
-      "label": "1500 lm Flood (40°), 3000K",
+      "label": "1500 lm Flood (40°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -2818,7 +3818,24 @@
       "cctK": 3000,
       "centerBeamCd": 2130,
       "cri": 93,
+      "packageCode": "DRD2M15930FL",
       "notes": "Nominal beam (p. 2).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "p. 7, Module Performance, FL rows, PN 15 static column (14.3W)",
@@ -2853,6 +3870,7 @@
       "cctRangeK": "1800-3000",
       "centerBeamCd": 1458,
       "cri": 93,
+      "packageCode": "DRD2M1093WFL",
       "notes": "Nominal beam (p. 2).",
       "source": {
         "sourceId": "dmf-m-dl-v100325",
@@ -2888,6 +3906,7 @@
       "cctRangeK": "1800-3000",
       "centerBeamCd": 322,
       "cri": 93,
+      "packageCode": "DRD2M1093WGA",
       "notes": "Nominal beam printed as 90°+ (p. 2).",
       "source": {
         "sourceId": "dmf-m-dl-v100325",
@@ -2923,6 +3942,7 @@
       "cctRangeK": "1800-4000",
       "centerBeamCd": 595,
       "cri": 93,
+      "packageCode": "DRD2M109T1GA",
       "notes": "Nominal beam printed as 90°+ (p. 2). DALI-2 only.",
       "source": {
         "sourceId": "dmf-m-dl-v100325",
@@ -2952,12 +3972,18 @@
       "aiming": "fixed",
       "colorMode": "warm-dim",
       "beamAngleDeg": 25,
+      "lumens": 848,
       "inputPowerW": 12.5,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 2598,
+      "cri": 93,
+      "packageCode": "DRD2M1093WSP",
+      "notes": "Nominal beam (p. 2).",
       "source": {
-        "sourceId": "dmf-m-series-downlight-ies",
-        "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/Warm Dim/DMF_DRD2M-10-9-3W-SP-(X)_M4TRSWH-(X).ies"
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, SP rows, PN 10 Warm Dim column (12.5W)",
+        "excerpt": "Lumens 696 953 1077 1239 848 994 1094 LPW 73.3 76.2 75.3 86.6 67.9 68.6 75.4 SP CBCP 2131 2919 3298 3795 2598 2254 2479"
       },
       "measured": {
         "lumens": 838.4,
@@ -2982,12 +4008,18 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 25,
+      "lumens": 994,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 2254,
+      "cri": 93,
+      "packageCode": "DRD2M109T1SP",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-m-series-downlight-ies",
-        "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/DALI Tunable (40K - 18K)/DMF_DRD2M-10-9-T1-SP-D_M4TRSWH-(X).ies"
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, SP rows, PN 10 T1 column (14.5W)",
+        "excerpt": "Lumens 696 953 1077 1239 848 994 1094 LPW 73.3 76.2 75.3 86.6 67.9 68.6 75.4 SP CBCP 2131 2919 3298 3795 2598 2254 2479"
       },
       "measured": {
         "lumens": 992.4,
@@ -3012,12 +4044,18 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 25,
+      "lumens": 1094,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "2700-6500",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 2479,
+      "cri": 93,
+      "packageCode": "DRD2M109T2SP",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-m-series-downlight-ies",
-        "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/DALI Tunable (65K - 27K)/DMF_DRD2M-10-9-T2-SP-D_M4TRSWH-(X).ies"
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, SP rows, PN 10 T2 column (14.5W)",
+        "excerpt": "Lumens 696 953 1077 1239 848 994 1094 LPW 73.3 76.2 75.3 86.6 67.9 68.6 75.4 SP CBCP 2131 2919 3298 3795 2598 2254 2479"
       },
       "measured": {
         "lumens": 1092,
@@ -3042,12 +4080,18 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 40,
+      "lumens": 981,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 1257,
+      "cri": 93,
+      "packageCode": "DRD2M109T1FL",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-m-series-downlight-ies",
-        "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/DALI Tunable (40K - 18K)/DMF_DRD2M-10-9-T1-FL-D_M4TRSWH-(X).ies"
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, FL rows, PN 10 T1 column (14.5W)",
+        "excerpt": "Lumens 685 939 1061 1221 836 981 1079 LPW 72.1 75.1 74.2 85.4 66.9 67.7 74.4 FL CBCP 1196 1638 1851 2130 1458 1257 1382"
       },
       "measured": {
         "lumens": 979.9,
@@ -3072,12 +4116,18 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 40,
+      "lumens": 1079,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "2700-6500",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 1382,
+      "cri": 93,
+      "packageCode": "DRD2M109T2FL",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-m-series-downlight-ies",
-        "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/DALI Tunable (65K - 27K)/DMF_DRD2M-10-9-T2-FL-D_M4TRSWH-(X).ies"
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, FL rows, PN 10 T2 column (14.5W)",
+        "excerpt": "Lumens 685 939 1061 1221 836 981 1079 LPW 72.1 75.1 74.2 85.4 66.9 67.7 74.4 FL CBCP 1196 1638 1851 2130 1458 1257 1382"
       },
       "measured": {
         "lumens": 1078,
@@ -3097,17 +4147,23 @@
     {
       "id": "dmf-m-dl-1000lm-wide-flood-warm-dim",
       "familyId": "dmf-m-series-downlight",
-      "label": "1000 lm Wide Flood (55°), warm dim 3000K-1800K",
+      "label": "1000 lm Wide Flood (60°), warm dim 3000K-1800K",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "warm-dim",
-      "beamAngleDeg": 55,
+      "beamAngleDeg": 60,
+      "lumens": 826,
       "inputPowerW": 12.5,
+      "cctK": 3000,
       "cctRangeK": "1800-3000",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 848,
+      "cri": 93,
+      "packageCode": "DRD2M1093WWF",
+      "notes": "Nominal beam (p. 2).",
       "source": {
-        "sourceId": "dmf-m-series-downlight-ies",
-        "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/Warm Dim/DMF_DRD2M-10-9-3W-WF-(X)_M4TRSWH-(X).ies"
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, WF rows, PN 10 Warm Dim column (12.5W)",
+        "excerpt": "Lumens 677 928 1049 1206 826 956 1052 LPW 71.3 74.2 73.3 84.3 66.1 66 72.6 WF CBCP 696 953 1077 1239 848 1090 1199"
       },
       "measured": {
         "lumens": 823.1,
@@ -3127,17 +4183,23 @@
     {
       "id": "dmf-m-dl-1000lm-wide-flood-tunable-t1",
       "familyId": "dmf-m-series-downlight",
-      "label": "1000 lm Wide Flood (55°), tunable 4000K-1800K",
+      "label": "1000 lm Wide Flood (60°), tunable 4000K-1800K",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "tunable-white",
-      "beamAngleDeg": 55,
+      "beamAngleDeg": 60,
+      "lumens": 956,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "1800-4000",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 1090,
+      "cri": 93,
+      "packageCode": "DRD2M109T1WF",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-m-series-downlight-ies",
-        "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/DALI Tunable (40K - 18K)/DMF_DRD2M-10-9-T1-WF-D_M4TRSWH-(X).ies"
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, WF rows, PN 10 T1 column (14.5W)",
+        "excerpt": "Lumens 677 928 1049 1206 826 956 1052 LPW 71.3 74.2 73.3 84.3 66.1 66 72.6 WF CBCP 696 953 1077 1239 848 1090 1199"
       },
       "measured": {
         "lumens": 955.5,
@@ -3157,17 +4219,23 @@
     {
       "id": "dmf-m-dl-1000lm-wide-flood-tunable-t2",
       "familyId": "dmf-m-series-downlight",
-      "label": "1000 lm Wide Flood (55°), tunable 6500K-2700K",
+      "label": "1000 lm Wide Flood (60°), tunable 6500K-2700K",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "tunable-white",
-      "beamAngleDeg": 55,
+      "beamAngleDeg": 60,
+      "lumens": 1052,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "2700-6500",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 1199,
+      "cri": 93,
+      "packageCode": "DRD2M109T2WF",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-m-series-downlight-ies",
-        "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/DALI Tunable (65K - 27K)/DMF_DRD2M-10-9-T2-WF-D_M4TRSWH-(X).ies"
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, WF rows, PN 10 T2 column (14.5W)",
+        "excerpt": "Lumens 677 928 1049 1206 826 956 1052 LPW 71.3 74.2 73.3 84.3 66.1 66 72.6 WF CBCP 696 953 1077 1239 848 1090 1199"
       },
       "measured": {
         "lumens": 1051,
@@ -3192,12 +4260,18 @@
       "aiming": "fixed",
       "colorMode": "tunable-white",
       "beamAngleDeg": 90,
+      "lumens": 1134,
       "inputPowerW": 14.5,
+      "cctK": 3000,
       "cctRangeK": "2700-6500",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "centerBeamCd": 655,
+      "cri": 93,
+      "packageCode": "DRD2M109T2GA",
+      "notes": "Nominal beam printed as 90°+ (p. 2). DALI-2 only.",
       "source": {
-        "sourceId": "dmf-m-series-downlight-ies",
-        "locator": "M series Residential Round Downlight_(2025-04-17)/Beveled Trim/White/DALI Tunable (65K - 27K)/DMF_DRD2M-10-9-T2-GA-D_M4TRSWH-(X).ies"
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, GA rows, PN 10 T2 column (14.5W)",
+        "excerpt": "Lumens 654 896 1012 1165 797 1031 1134 LPW 68.8 71.7 70.8 81.5 63.8 71.1 78.2 GA CBCP 264 362 409 470 322 595 655"
       },
       "measured": {
         "lumens": 1134,
@@ -3217,7 +4291,7 @@
     {
       "id": "dmf-m-adj-750lm-narrow-spot",
       "familyId": "dmf-m-series-adjustable",
-      "label": "750 lm Narrow Spot (15°), 3000K",
+      "label": "750 lm Narrow Spot (15°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -3227,8 +4301,16 @@
       "cctK": 3000,
       "centerBeamCd": 5264,
       "cri": 93,
-      "orderCode": "DRD4M07930NS",
+      "packageCode": "DRD4M07930NS",
       "notes": "Measured beam 16° (p. 16, no trim stated; prints 817 lm, 5897 cd). Footcandles / beam diameter: 3 ft 655 / 0.8 ft, 6 ft 164 / 1.7 ft, 9 ft 73 / 2.5 ft, 12 ft 41 / 3.3 ft.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-adj-v032125",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 750 lm Tunable White, 1000 lm Warm Dimming or 1000 lm Static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-adj-v032125",
         "locator": "p. 7, Module Performance, NS rows, PN 07 static column (9.5W)",
@@ -3253,7 +4335,7 @@
     {
       "id": "dmf-m-adj-750lm-spot",
       "familyId": "dmf-m-series-adjustable",
-      "label": "750 lm Spot (25°), 3000K",
+      "label": "750 lm Spot (25°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -3263,8 +4345,16 @@
       "cctK": 3000,
       "centerBeamCd": 1876,
       "cri": 93,
-      "orderCode": "DRD4M07930SP",
+      "packageCode": "DRD4M07930SP",
       "notes": "Measured beam 28° (p. 16, no trim stated; prints 808 lm, 2105 cd). Footcandles / beam diameter: 3 ft 234 / 1.3 ft, 6 ft 58 / 2.6 ft, 9 ft 26 / 3.9 ft, 12 ft 15 / 5.2 ft.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-adj-v032125",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 750 lm Tunable White, 1000 lm Warm Dimming or 1000 lm Static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-adj-v032125",
         "locator": "p. 7, Module Performance, SP rows, PN 07 static column (9.5W)",
@@ -3289,7 +4379,7 @@
     {
       "id": "dmf-m-adj-750lm-flood",
       "familyId": "dmf-m-series-adjustable",
-      "label": "750 lm Flood (40°), 3000K",
+      "label": "750 lm Flood (40°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -3299,8 +4389,16 @@
       "cctK": 3000,
       "centerBeamCd": 1032,
       "cri": 93,
-      "orderCode": "DRD4M07930FL",
+      "packageCode": "DRD4M07930FL",
       "notes": "Measured beam 41° (p. 17, no trim stated; prints 829 lm, 1158 cd). Footcandles / beam diameter: 3 ft 129 / 2.2 ft, 6 ft 32 / 4.5 ft, 9 ft 14 / 6.7 ft, 12 ft 8 / 9.0 ft.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-adj-v032125",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 750 lm Tunable White, 1000 lm Warm Dimming or 1000 lm Static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-adj-v032125",
         "locator": "p. 7, Module Performance, FL rows, PN 07 static column (9.5W)",
@@ -3325,7 +4423,7 @@
     {
       "id": "dmf-m-adj-1000lm-narrow-spot",
       "familyId": "dmf-m-series-adjustable",
-      "label": "1000 lm Narrow Spot (15°), 3000K",
+      "label": "1000 lm Narrow Spot (15°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -3335,6 +4433,7 @@
       "cctK": 3000,
       "centerBeamCd": 7106,
       "cri": 93,
+      "packageCode": "DRD4M10930NS",
       "notes": "Nominal beam (p. 2).",
       "source": {
         "sourceId": "dmf-m-adj-v032125",
@@ -3360,7 +4459,7 @@
     {
       "id": "dmf-m-adj-1000lm-spot",
       "familyId": "dmf-m-series-adjustable",
-      "label": "1000 lm Spot (25°), 3000K",
+      "label": "1000 lm Spot (25°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -3370,6 +4469,7 @@
       "cctK": 3000,
       "centerBeamCd": 2532,
       "cri": 93,
+      "packageCode": "DRD4M10930SP",
       "notes": "Nominal beam (p. 2).",
       "source": {
         "sourceId": "dmf-m-adj-v032125",
@@ -3395,7 +4495,7 @@
     {
       "id": "dmf-m-adj-1000lm-flood",
       "familyId": "dmf-m-series-adjustable",
-      "label": "1000 lm Flood (40°), 3000K",
+      "label": "1000 lm Flood (40°)",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -3405,6 +4505,7 @@
       "cctK": 3000,
       "centerBeamCd": 1394,
       "cri": 93,
+      "packageCode": "DRD4M10930FL",
       "notes": "Nominal beam (p. 2).",
       "source": {
         "sourceId": "dmf-m-adj-v032125",
@@ -3441,6 +4542,7 @@
       "cctRangeK": "1800-3000",
       "centerBeamCd": 2385,
       "cri": 93,
+      "packageCode": "DRD4M1093WSP",
       "notes": "Nominal beam (p. 2).",
       "source": {
         "sourceId": "dmf-m-adj-v032125",
@@ -3477,6 +4579,7 @@
       "cctRangeK": "1800-3000",
       "centerBeamCd": 1312,
       "cri": 93,
+      "packageCode": "DRD4M1093WFL",
       "notes": "Nominal beam (p. 2).",
       "source": {
         "sourceId": "dmf-m-adj-v032125",
@@ -3513,6 +4616,7 @@
       "cctRangeK": "1800-4000",
       "centerBeamCd": 2164,
       "cri": 93,
+      "packageCode": "DRD4M079T1SP",
       "notes": "Nominal beam (p. 2). DALI-2 only.",
       "source": {
         "sourceId": "dmf-m-adj-v032125",
@@ -3536,15 +4640,147 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "dmf-m-adj-750lm-flood-tunable-t1",
+      "familyId": "dmf-m-series-adjustable",
+      "label": "750 lm Flood (40°), tunable 4000K-1800K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 853,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1191,
+      "cri": 93,
+      "packageCode": "DRD4M079T1FL",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-m-adj-v032125",
+        "locator": "p. 7, Module Performance, FL rows, PN 07 T1 column (12.5W)",
+        "excerpt": "Lumens 739 998 939 853 876 LPW 77.8 79.8 75.1 68.2 70.1 FL CBCP 1032 1394 1312 1191 1224"
+      },
+      "measured": {
+        "lumens": 582.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.404,
+        "half": [20.3, 20.3],
+        "tenth": [42.2, 42.2],
+        "sideHalf": 20.3,
+        "sideTenth": 42.2,
+        "source": {
+          "sourceId": "dmf-m-series-adjustable-ies",
+          "locator": "DRD4M-750 lm/DRD4M-07-3000K/DRD4M-07-30-Flood (40)/DRD4M-07-30-FL-Beveled/DRD4M-07-30-FL-S/DRD4M07930FL-M4TRSWH.ies"
+        },
+        "notes": "Use the beam shape only: this file is the static 3000K module's and tests 582.3 lm."
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "dmf-m-adj-750lm-spot-tunable-t2",
+      "familyId": "dmf-m-series-adjustable",
+      "label": "750 lm Spot (25°), tunable 6500K-2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 854,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "2700-6500",
+      "centerBeamCd": 2224,
+      "cri": 93,
+      "packageCode": "DRD4M079T2SP",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-m-adj-v032125",
+        "locator": "p. 7, Module Performance, SP rows, PN 07 T2 column (12.5W)",
+        "excerpt": "Lumens 720 972 915 831 854 LPW 75.8 77.8 73.2 66.5 68.3 SP CBCP 1876 2532 2385 2164 2224"
+      },
+      "measured": {
+        "lumens": 565,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.631,
+        "half": [14, 14],
+        "tenth": [31.1, 31.1],
+        "sideHalf": 12.4,
+        "sideTenth": 29.6,
+        "source": {
+          "sourceId": "dmf-m-series-adjustable-ies",
+          "locator": "DRD4M-750 lm/DRD4M-07-3000K/DRD4M-07-30-Spot (25)/DRD4M-07-30-SP-Beveled/DRD4M-07-30-SP-S/DRD4M07930SP-M4TRSWH.ies"
+        },
+        "notes": "Use the beam shape only: this file is the static 3000K module's and tests 565 lm."
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "dmf-m-adj-750lm-flood-tunable-t2",
+      "familyId": "dmf-m-series-adjustable",
+      "label": "750 lm Flood (40°), tunable 6500K-2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 876,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "2700-6500",
+      "centerBeamCd": 1224,
+      "cri": 93,
+      "packageCode": "DRD4M079T2FL",
+      "notes": "Nominal beam (p. 2). DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-m-adj-v032125",
+        "locator": "p. 7, Module Performance, FL rows, PN 07 T2 column (12.5W)",
+        "excerpt": "Lumens 739 998 939 853 876 LPW 77.8 79.8 75.1 68.2 70.1 FL CBCP 1032 1394 1312 1191 1224"
+      },
+      "measured": {
+        "lumens": 582.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.404,
+        "half": [20.3, 20.3],
+        "tenth": [42.2, 42.2],
+        "sideHalf": 20.3,
+        "sideTenth": 42.2,
+        "source": {
+          "sourceId": "dmf-m-series-adjustable-ies",
+          "locator": "DRD4M-750 lm/DRD4M-07-3000K/DRD4M-07-30-Flood (40)/DRD4M-07-30-FL-Beveled/DRD4M-07-30-FL-S/DRD4M07930FL-M4TRSWH.ies"
+        },
+        "notes": "Use the beam shape only: this file is the static 3000K module's and tests 582.3 lm."
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
       "id": "dmf-m-ww-1000lm-general-ambient",
       "familyId": "dmf-m-series-wall-wash",
-      "label": "1000 lm General Ambient module in wall wash trim, 3000K",
+      "label": "1000 lm General Ambient module in wall wash trim",
       "distribution": "wall-wash",
       "colorMode": "static-white",
       "inputPowerW": 12.5,
+      "cctK": 3000,
       "cri": 93,
-      "orderCode": "DRD2M10930GA",
+      "packageCode": "DRD2M10930GA",
       "notes": "The sheet prints no lumens, candela or beam angle for this trim. Module code from p. 17, 12.5W from p. 7 (PN 10), CCT and CRI from the module code (p. 2), trim M4TRLWH or M4TRLWHFL from p. 14.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-dl-v100325",
         "locator": "p. 2, M Series Trim table, footnote 13 on M4TRL",
@@ -3566,14 +4802,64 @@
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
+      "id": "dmf-m-ww-1250lm-general-ambient",
+      "familyId": "dmf-m-series-wall-wash",
+      "label": "1250 lm General Ambient module in wall wash trim",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "packageCode": "DRD2M12930GA",
+      "notes": "From the maker's IES file; the sheet doesn't print this version. The static package that takes DALI-2; with it the sheet gives 14.5 W (p. 6, footnote 3).",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-series-downlight-ies",
+        "locator": "M series Residential Round Downlight_(2025-04-17)/Wall wash Sloped Ceiling/White/3000K/DMF_DRD2M-12-9-30-GA-(X)_M4TRLWH-(X).ies.ies"
+      },
+      "measured": {
+        "lumens": 869.4,
+        "peakDeg": 24.5,
+        "peakCdPerLumen": 0.4207,
+        "half": [73.8, 31.8],
+        "tenth": [96, 51.6],
+        "sideHalf": 53.1,
+        "sideTenth": 73.9,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Wall wash Sloped Ceiling/White/3000K/DMF_DRD2M-12-9-30-GA-(X)_M4TRLWH-(X).ies.ies"
+        }
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
       "id": "dmf-m-ww-750lm-general-ambient",
       "familyId": "dmf-m-series-wall-wash",
-      "label": "750 lm General Ambient module in wall wash trim, 3000K",
+      "label": "750 lm General Ambient module in wall wash trim",
       "distribution": "wall-wash",
       "colorMode": "static-white",
       "inputPowerW": 9.5,
       "cctK": 3000,
+      "packageCode": "DRD2M07930GA",
       "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-series-downlight-ies",
         "locator": "M series Residential Round Downlight_(2025-04-17)/Wall wash Sloped Ceiling/White/3000K/DMF_DRD2M-07-9-30-GA-(X)_M4TRLWH-(X).ies.ies"
@@ -3596,12 +4882,29 @@
     {
       "id": "dmf-m-ww-1500lm-general-ambient",
       "familyId": "dmf-m-series-wall-wash",
-      "label": "1500 lm General Ambient module in wall wash trim, 3000K",
+      "label": "1500 lm General Ambient module in wall wash trim",
       "distribution": "wall-wash",
       "colorMode": "static-white",
       "inputPowerW": 14.3,
       "cctK": 3000,
+      "packageCode": "DRD2M15930GA",
       "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
       "source": {
         "sourceId": "dmf-m-series-downlight-ies",
         "locator": "M series Residential Round Downlight_(2025-04-17)/Wall wash Sloped Ceiling/White/3000K/DMF_DRD2M-15-9-30-GA-(X)_M4TRLWH-(X).ies.ies"
@@ -3629,6 +4932,7 @@
       "colorMode": "warm-dim",
       "inputPowerW": 12.5,
       "cctRangeK": "1800-3000",
+      "packageCode": "DRD2M1093WGA",
       "notes": "From the maker's IES file; the sheet doesn't print this version.",
       "source": {
         "sourceId": "dmf-m-series-downlight-ies",

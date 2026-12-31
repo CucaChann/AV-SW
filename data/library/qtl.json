@@ -409,6 +409,15 @@
       "notes": "Read by Claude in December 2026."
     },
     {
+      "id": "qtl-thin-01-he-spec",
+      "kind": "spec-sheet",
+      "title": "ESSENTIALS THIN-FLAT (01) SW-HE sheet",
+      "publisher": "qtl",
+      "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/QTL_THIN-FLAT__01__STATIC_WHITE_HIGH_EFFICACY.pdf",
+      "documentRevision": "Rev-12-11-26",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
       "id": "qtl-thin-01-report",
       "kind": "spec-sheet",
       "title": "THIN-01-SW photometric reports",
@@ -539,6 +548,50 @@
       "title": "SW24 LED strip static white sheet (5.0 W/ft)",
       "publisher": "qtl",
       "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/QTL_SW24_5_0.pdf",
+      "documentRevision": "Rev-08-07-26",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "qtl-sw24-multiplier",
+      "kind": "spec-sheet",
+      "title": "SW24 LED strip lumen multiplier guide (1.5 to 5.0 W/ft)",
+      "publisher": "qtl",
+      "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/RSC-STR-MULTIPLIER-SW1_5-5_0_QTL.pdf",
+      "documentRevision": "Rev-02-28-24",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "qtl-sw-he24-multiplier",
+      "kind": "spec-sheet",
+      "title": "SW-HE24 LED strip lumen multiplier guide (1.5 to 9.0 W/ft)",
+      "publisher": "qtl",
+      "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/RSC-STR-MULTIPLIER-SWHE-1_5-5_0_QTL.pdf",
+      "documentRevision": "Rev-02-28-24",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "qtl-sw-he24-3-0-report",
+      "kind": "spec-sheet",
+      "title": "SW-HE24/3.0 photometric reports",
+      "publisher": "qtl",
+      "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/sw-he2430-ies-files-pdf-1.pdf",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "qtl-sw-he24-6-0-spec",
+      "kind": "spec-sheet",
+      "title": "SW-HE24 LED strip static white sheet (6.0 W/ft)",
+      "publisher": "qtl",
+      "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/QTL_SW-HE24_6_0.pdf",
+      "documentRevision": "Rev-08-07-26",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "qtl-sw-he24-9-0-spec",
+      "kind": "spec-sheet",
+      "title": "SW-HE24 LED strip static white sheet (9.0 W/ft)",
+      "publisher": "qtl",
+      "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/QTL_SW-HE24_9_0.pdf",
       "documentRevision": "Rev-08-07-26",
       "notes": "Read by Claude in December 2026."
     },
@@ -852,6 +905,32 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, end caps and length, for example KURV-SW-PPS-2-DRY-30-5.0-ENC/TL-P1-BW-BW-N/A-48\"-E",
+          "source": {
+            "sourceId": "qtl-kurv-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: KURV-SW-PPS-2-DRY-30-5.0-ENC/TL-P1-BW-BW-N/A-48\"-E"
+          }
+        },
+        {
+          "text": "The code is for the white snug clip (WSC), which is only for indirect coves. Choose another mounting for any other place",
+          "source": {
+            "sourceId": "qtl-kurv-spec",
+            "locator": "p.1, field A2, Mounting",
+            "excerpt": "White snug clip only for indirect cove use, not intended for hanging fixtures upside down."
+          }
+        },
+        {
+          "text": "It can't be cut on site, so order the exact length. For dry places QTL also sells a field cuttable 4 ft piece",
+          "source": {
+            "sourceId": "qtl-kurv-spec",
+            "locator": "p.1, Features and Ordering process",
+            "excerpt": "Do not cut Non-Field Cuttable Q-CAP flexible fixtures … (Optional) Specify field cuttable 4’ piece - used to adjust total run length in the field (dry applications only)"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-kurv-web"
       },
@@ -859,7 +938,7 @@
         "status": "proposed",
         "proposedBy": "chatgpt",
         "proposedOn": "2026-09-25",
-        "notes": "Min/max and the SW/SW-HE ordering increments were read from QTL's current product page. Other light-engine ordering increments remain unknown. Claude added on 2026-12-31: mounting, links and these specs: led.outputOptions, led.cctOptionsK, physical.widthIn, physical.heightIn, optics.lensOptions, dimming.methods. Standard versions come in 1\" steps and HE versions in 2\" steps. HE is not offered submersible."
+        "notes": "Min/max and the SW/SW-HE ordering increments were read from QTL's current product page. Other light-engine ordering increments remain unknown. Claude added on 2026-12-31: mounting, links and these specs: led.outputOptions, led.cctOptionsK, physical.widthIn, physical.heightIn, optics.lensOptions, dimming.methods. Standard versions come in 1\" steps and HE versions in 2\" steps. HE is not offered submersible. Claude also added the ordering notes on 2026-12-31. The order codes hold the fields the sheet asks for on a lighting schedule; the rest is asked for when ordering. The color tables come from the report; 2200 K was not tested (** on sheet p.4)."
       }
     },
     {
@@ -995,6 +1074,24 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example VERS-02-SW-5.0-30-DRY-DF-L1-BK-P1-BW-BW-BK-CL2-CC-BK-48”-E",
+          "source": {
+            "sourceId": "qtl-vers-02-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: VERS-02-SW-5.0-30-DRY-DF-L1-BK-P1-BW-BW-BK-CL2-CC-BK-48”-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-vers-02-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-vers-flush-02-web"
       },
@@ -1002,7 +1099,7 @@
         "status": "proposed",
         "proposedBy": "chatgpt",
         "proposedOn": "2026-09-25",
-        "notes": "Current product page publishes min/max length but not a simple universal ordering increment; the engine must not invent one. Claude added on 2026-12-31: mounting, links and these specs: led.outputOptions, led.cctOptionsK, physical.widthIn, physical.heightIn, optics.lensOptions, finish.options, dimming.methods. All VERS static-white sheets list 1.5, 3.0, 4.0, 5.0, 1.5HE, 3.0HE, 6.0HE and 9.0HE. 9.0HE is DRY only."
+        "notes": "Current product page publishes min/max length but not a simple universal ordering increment; the engine must not invent one. Claude added on 2026-12-31: mounting, links and these specs: led.outputOptions, led.cctOptionsK, physical.widthIn, physical.heightIn, optics.lensOptions, finish.options, dimming.methods. All VERS static-white sheets list 1.5, 3.0, 4.0, 5.0, 1.5HE, 3.0HE, 6.0HE and 9.0HE. 9.0HE is DRY only. Claude also added the ordering notes on 2026-12-31. The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K. The color tables are the bare strip's, because QTL's lumen multiplier guides work a profile out as the strip's lumens times one value for each extrusion, finish and lens. The printed lumens at 3000 K fit those values within QTL's 5%. The tables of the 6.0HE and 9.0HE strips are pictures in their sheets and were read by eye. At 3000 K the 6.0HE sheet prints 771 lm/ft and the strip's test report 781; the profiles fit the 771."
       }
     },
     {
@@ -1259,13 +1356,32 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example ALTA-01-SW-1.0-30-DRY-FR-S1-BW-CLS-WH-CL2-SST-ST-48\"-E",
+          "source": {
+            "sourceId": "qtl-alta-01-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: ALTA-01-SW-1.0-30-DRY-FR-S1-BW-CLS-WH-CL2-SST-ST-48\"-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-alta-01-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-alta-01-spec"
       },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
-        "proposedOn": "2026-12-31"
+        "proposedOn": "2026-12-31",
+        "notes": "The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K, so there is no table for other colors."
       }
     },
     {
@@ -1396,13 +1512,32 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example ALTA-02-SW-1.0-30-DRY-30D-L1-WH-S1-BW-CLS-WH-CL2-SST-ST-48\"-E",
+          "source": {
+            "sourceId": "qtl-alta-02-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: ALTA-02-SW-1.0-30-DRY-30D-L1-WH-S1-BW-CLS-WH-CL2-SST-ST-48\"-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-alta-02-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-alta-02-spec"
       },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
-        "proposedOn": "2026-12-31"
+        "proposedOn": "2026-12-31",
+        "notes": "The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K, so there is no table for other colors."
       }
     },
     {
@@ -1536,6 +1671,32 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example POP-01-SW-4.0-30-DRY-DF-S1A-BW-CLS-WH-CL2-MG-ST-48\"-E",
+          "source": {
+            "sourceId": "qtl-pop-01-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: POP-01-SW-4.0-30-DRY-DF-S1A-BW-CLS-WH-CL2-MG-ST-48\"-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-pop-01-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        },
+        {
+          "text": "The light leans to one side, so every wire feed comes in an A and a B version. Choose with the drawings on p.4 of the sheet",
+          "source": {
+            "sourceId": "qtl-pop-01-spec",
+            "locator": "p.1, Wire input/output",
+            "excerpt": "S1A End Feed S1B End Feed S2A Bottom Feed S2B Bottom Feed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-pop-01-spec"
       },
@@ -1543,7 +1704,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Aimed beam, sheet p.1: \"Asymmetric fixture with an 80° focused beam 20° off-nadir\"."
+        "notes": "Aimed beam, sheet p.1: \"Asymmetric fixture with an 80° focused beam 20° off-nadir\". The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. Only the 4.0 W/ft versions were tested in other colors, without 1800 K. The 1.0 and 2.0 W/ft lumens are for 3000 K."
       }
     },
     {
@@ -1675,13 +1836,32 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example TILT-01-SW-4.0-30-DRY-FR-S1-BW-CLS-WH-CL2-SST-ST-48\"-E",
+          "source": {
+            "sourceId": "qtl-tilt-01-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: TILT-01-SW-4.0-30-DRY-FR-S1-BW-CLS-WH-CL2-SST-ST-48\"-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-tilt-01-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-tilt-01-spec"
       },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
-        "proposedOn": "2026-12-31"
+        "proposedOn": "2026-12-31",
+        "notes": "The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K, so there is no table for other colors."
       }
     },
     {
@@ -1811,6 +1991,24 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example SLITE-01-SW-4.0-30-DRY-DF-S1-BW-CLS-WH-CL2-SC-ST-48\"-E",
+          "source": {
+            "sourceId": "qtl-slite-01-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: SLITE-01-SW-4.0-30-DRY-DF-S1-BW-CLS-WH-CL2-SC-ST-48\"-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-slite-01-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-slite-01-spec"
       },
@@ -1818,7 +2016,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Width includes the mud-in wings. Sheet p.3 draws a 0.46\" channel and a 0.43\" wide snap-in fixture."
+        "notes": "Width includes the mud-in wings. Sheet p.3 draws a 0.46\" channel and a 0.43\" wide snap-in fixture. The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K, so there is no table for other colors."
       }
     },
     {
@@ -1949,6 +2147,32 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example KCKR-01-SW-4.0-30-DRY-DF-S1A-BW-CLS-WH-CL2-832-ST-48\"-E",
+          "source": {
+            "sourceId": "qtl-kicker-01-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: KCKR-01-SW-4.0-30-DRY-DF-S1A-BW-CLS-WH-CL2-832-ST-48\"-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-kicker-01-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        },
+        {
+          "text": "The light leans to one side, so every wire feed comes in an A and a B version. Choose with the drawings on p.4 of the sheet",
+          "source": {
+            "sourceId": "qtl-kicker-01-spec",
+            "locator": "p.1, Wire input/output",
+            "excerpt": "S1A End Feed S1B End Feed S2A Bottom Feed S2B Bottom Feed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-kicker-01-spec"
       },
@@ -1956,7 +2180,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Aimed beam, sheet p.1: \"Asymmetrical fixture with 110° focused beam 30° off-nadir\"."
+        "notes": "Aimed beam, sheet p.1: \"Asymmetrical fixture with 110° focused beam 30° off-nadir\". The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K, so there is no table for other colors."
       }
     },
     {
@@ -2096,6 +2320,24 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example VERS-04-SW-5.0-30-DRY-GZR-L1-BK-P1-BW-BW-BK-CL2-CC-BK-48”-E",
+          "source": {
+            "sourceId": "qtl-vers-04-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: VERS-04-SW-5.0-30-DRY-GZR-L1-BK-P1-BW-BW-BK-CL2-CC-BK-48”-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-vers-04-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-vers-04-spec"
       },
@@ -2103,7 +2345,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Height is with the Grazer lens; sheet p.2 draws the 25° version 0.80\" high. WET stops at 5.0 W/ft and 9.0HE is DRY only."
+        "notes": "Height is with the Grazer lens; sheet p.2 draws the 25° version 0.80\" high. WET stops at 5.0 W/ft and 9.0HE is DRY only. The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K. The color tables are the bare strip's, because QTL's lumen multiplier guides work a profile out as the strip's lumens times one value for each extrusion, finish and lens. The printed lumens at 3000 K fit those values within QTL's 5%. The tables of the 6.0HE and 9.0HE strips are pictures in their sheets and were read by eye. At 3000 K the 6.0HE sheet prints 771 lm/ft and the strip's test report 781; the profiles fit the 771."
       }
     },
     {
@@ -2242,13 +2484,32 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example VERS-05-SW-5.0-30-DRY-40D-L1-BK-P1-BW-BW-BK-CL2-CC-BK-48”-E",
+          "source": {
+            "sourceId": "qtl-vers-05-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: VERS-05-SW-5.0-30-DRY-40D-L1-BK-P1-BW-BW-BK-CL2-CC-BK-48”-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-vers-05-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-vers-05-spec"
       },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
-        "proposedOn": "2026-12-31"
+        "proposedOn": "2026-12-31",
+        "notes": "The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K. The color tables are the bare strip's, because QTL's lumen multiplier guides work a profile out as the strip's lumens times one value for each extrusion, finish and lens. The printed lumens at 3000 K fit those values within QTL's 5%. The table of the 6.0HE strip is a picture in its sheet and was read by eye. At 3000 K the 6.0HE sheet prints 771 lm/ft and the strip's test report 781; the profiles fit the 771."
       }
     },
     {
@@ -2386,6 +2647,32 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example VERS-09-SW-5.0-30-DRY-ASYM-N/A-P1A-BW-BW-BK-CL2-CC-BK-48”-E",
+          "source": {
+            "sourceId": "qtl-vers-09-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: VERS-09-SW-5.0-30-DRY-ASYM-N/A-P1A-BW-BW-BK-CL2-CC-BK-48”-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-vers-09-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        },
+        {
+          "text": "The light leans to one side, so every wire feed comes in an A and a B version. Choose with the drawings on p.4 of the sheet",
+          "source": {
+            "sourceId": "qtl-vers-09-spec",
+            "locator": "p.1, Wire input/output",
+            "excerpt": "S1A End Feed S1B End Feed S2A Bottom Feed S2B Bottom Feed"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-vers-09-spec"
       },
@@ -2393,7 +2680,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Aimed beam, sheet p.1: \"The lens focuses light into a tight 45° beam shifted 30° off center.\""
+        "notes": "Aimed beam, sheet p.1: \"The lens focuses light into a tight 45° beam shifted 30° off center.\" The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K. The color tables are the bare strip's, because QTL's lumen multiplier guides work a profile out as the strip's lumens times one value for each extrusion, finish and lens. The printed lumens at 3000 K fit those values within QTL's 5%; only the 9.0HE version is lower (882 lm/ft, where the guide gives 950). The tables of the 6.0HE and 9.0HE strips are pictures in their sheets and were read by eye. At 3000 K the 6.0HE sheet prints 771 lm/ft and the strip's test report 781; the profiles fit the 771."
       }
     },
     {
@@ -2529,13 +2816,40 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, end caps and length, for example WALA-SW-WSC-DRY-30-4.0-ENC/TL-P1-BW-BW-N/A-48\"-E",
+          "source": {
+            "sourceId": "qtl-wala-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: WALA-SW-WSC-DRY-30-4.0-ENC/TL-P1-BW-BW-N/A-48\"-E"
+          }
+        },
+        {
+          "text": "The code is for the white snug clip (WSC), which is only for indirect coves. Choose another mounting for any other place",
+          "source": {
+            "sourceId": "qtl-wala-spec",
+            "locator": "p.1, field A2, Mounting",
+            "excerpt": "White snug clip only for indirect cove use, not intended for hanging fixtures upside down."
+          }
+        },
+        {
+          "text": "It can't be cut on site, so order the exact length. For dry places QTL also sells a field cuttable 4 ft piece",
+          "source": {
+            "sourceId": "qtl-wala-spec",
+            "locator": "p.1, Features and Ordering process",
+            "excerpt": "Do not cut Non-Field Cuttable Q-CAP flexible fixtures … (Optional) Specify field cuttable 4’ piece - used to adjust total run length in the field (dry applications only)"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-wala-spec"
       },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
-        "proposedOn": "2026-12-31"
+        "proposedOn": "2026-12-31",
+        "notes": "The order codes hold the fields the sheet asks for on a lighting schedule; the rest is asked for when ordering. The color tables come from the report; 2200 K was not tested (** on sheet p.4)."
       }
     },
     {
@@ -2671,6 +2985,24 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example AK1SW-5.0-30-DRY-STD-DF-P1-BW-BW-BK-CL2-SST-BK-48”-E",
+          "source": {
+            "sourceId": "qtl-arka-01-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: AK1SW-5.0-30-DRY-STD-DF-P1-BW-BW-BK-CL2-SST-BK-48”-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-arka-01-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-arka-01-spec"
       },
@@ -2678,7 +3010,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Its product page still prints max 98.43\". Rows are for the standard (STD) body; the sheet also prints a slightly brighter White Optics (WO) table."
+        "notes": "Its product page still prints max 98.43\". Rows are for the standard (STD) body; the sheet also prints a slightly brighter White Optics (WO) table. The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K. The color tables are the bare strip's, because QTL's lumen multiplier guides work a profile out as the strip's lumens times one value for each extrusion, finish and lens. The printed lumens at 3000 K fit those values within QTL's 5%. The 1.5, 3.0 and 4.0 W/ft versions are from the sheet. The report has no 1.5 or 3.0 W/ft page, and its 4.0 W/ft page (p.1) measured 288 lm/ft at 3.1 W/ft where the sheet prints 295 lm/ft."
       }
     },
     {
@@ -2815,6 +3147,32 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example TH1SW-5.0-30-DRY-STD-DF-P1-BW-BW-BK-CL2-SST-BK-48\"-E",
+          "source": {
+            "sourceId": "qtl-thin-01-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: TH1SW-5.0-30-DRY-STD-DF-P1-BW-BW-BK-CL2-SST-BK-48\"-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-thin-01-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        },
+        {
+          "text": "The wet rated (WET) version only comes without a lens",
+          "source": {
+            "sourceId": "qtl-thin-01-spec",
+            "locator": "p.1, field 5, Rated",
+            "excerpt": "WET rated strips are only compatible without a lens"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-thin-01-spec"
       },
@@ -2822,7 +3180,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Its product page still prints max 98.43\". Wet-rated strips come without a lens. 1.5HE, 3.0HE and 6.0HE are ordered from a separate High Efficacy sheet, also Rev-12-11-26."
+        "notes": "Its product page still prints max 98.43\". Wet-rated strips come without a lens. 1.5HE, 3.0HE and 6.0HE are ordered from a separate High Efficacy sheet, also Rev-12-11-26. The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K. The color tables are the bare strip's, because QTL's lumen multiplier guides work a profile out as the strip's lumens times one value for each extrusion, finish and lens. The printed lumens at 3000 K fit those values within QTL's 5%. The table of the 6.0HE strip is a picture in its sheet and was read by eye. At 3000 K the 6.0HE sheet prints 771 lm/ft and the strip's test report 781; the profiles fit the 771."
       }
     },
     {
@@ -2965,6 +3323,24 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example VV1SW-3.0HE-30-DRY-STD-DF-P1-BW-BW-BK-CL2-SST-BK-48\"-E",
+          "source": {
+            "sourceId": "qtl-veve-01-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: VV1SW-3.0HE-30-DRY-STD-DF-P1-BW-BW-BK-CL2-SST-BK-48\"-E"
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-veve-01-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-veve-01-spec"
       },
@@ -2972,7 +3348,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Its product page still prints max 98.43\". Static white is 1.5-5.0 plus 1.5HE, 3.0HE, 6.0HE and 9.0HE (98 CRI) and 3.0HE+ and 6.0HE+ (92 CRI). WET stops at 5.0."
+        "notes": "Its product page still prints max 98.43\". Static white is 1.5-5.0 plus 1.5HE, 3.0HE, 6.0HE and 9.0HE (98 CRI) and 3.0HE+ and 6.0HE+ (92 CRI). WET stops at 5.0. The order codes were put together by Claude from the order table on p.1, up to the last field the sheet asks for on a lighting schedule. QTL's reports name the tested samples with the finish in that place (…-ST), which is not how they are ordered. The sheet and the reports only have lumens at 3000 K. The color tables are the bare strip's, because QTL's lumen multiplier guides work a profile out as the strip's lumens times one value for each extrusion, finish and lens. The printed lumens at 3000 K fit those values within QTL's 5%. The table of the 6.0HE strip is a picture in its sheet and was read by eye. At 3000 K the 6.0HE sheet prints 771 lm/ft and the strip's test report 781; the profiles fit the 771. The report only has the 6.0HE versions."
       }
     },
     {
@@ -3081,6 +3457,24 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds connectors, wires and length, for example SW24/1.5-DRY-30-BW-BW-WH-CL2-48\"",
+          "source": {
+            "sourceId": "qtl-sw24-1-5-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: SW24/1.5-DRY-30-BW-BW-WH-CL2-48\""
+          }
+        },
+        {
+          "text": "Use QTL power supplies; the warranty is only valid with them",
+          "source": {
+            "sourceId": "qtl-sw24-1-5-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Warranty only valid with QTL power supplies"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-sw24-spec"
       },
@@ -3088,7 +3482,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Facts are from the 3.0 W/ft page and sheet. The longest DRY strip depends on output: 768\" at 1.5, 384\" at 3.0, 288\" at 4.0 and 228\" at 5.0 W/ft. Wet strip is 0.39\" x 0.21\"."
+        "notes": "Facts are from the 3.0 W/ft page and sheet. The longest DRY strip depends on output: 768\" at 1.5, 384\" at 3.0, 288\" at 4.0 and 228\" at 5.0 W/ft. Wet strip is 0.39\" x 0.21\". The order codes hold the first three fields of the order table: strip, rating and color temperature. The color tables come from the reports; 1800 K was not tested (** on sheet p.2)."
       }
     },
     {
@@ -3226,6 +3620,58 @@
           "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds wiring, mounting, finish and length, for example QV-P-STAND-SW-9.0HE-30-DRY-ASYM-N/A-S4B-CON6-CLS-CL2-PLC-ST-36.16”",
+          "source": {
+            "sourceId": "qtl-quova-spec",
+            "locator": "p.1, Sample Part Number",
+            "excerpt": "Sample Part Number: QV-P-STAND-SW-9.0HE-30-DRY-ASYM-N/A-S4B-CON6-CLS-CL2-PLC-ST-36.16”"
+          }
+        },
+        {
+          "text": "The wire comes in on the left (S4A) or on the right (S4B). Choose with the drawings on p.3 of the sheet",
+          "source": {
+            "sourceId": "qtl-quova-spec",
+            "locator": "p.1, field 7, Wire input/output",
+            "excerpt": "S4A Single (Input only) - Front Feed-Left Side … S4B Single (Input only) - Front Feed-Right Side"
+          }
+        },
+        {
+          "text": "The aim is not part of the code. It is set on the light, which has three positions",
+          "source": {
+            "sourceId": "qtl-quova-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Fine-tune the light direction with three aiming positions"
+          }
+        },
+        {
+          "text": "QTL suggests at least 6 in from the light to the ceiling",
+          "source": {
+            "sourceId": "qtl-quova-spec",
+            "locator": "p.5, QTL recommendations",
+            "excerpt": "For optimal lighting we suggest installing fixture 6\"MIN from the height of the ceiling"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2000, "value": 0.87, "cri": 90 },
+          { "cctK": 2200, "value": 0.88, "cri": 95 },
+          { "cctK": 2400, "value": 0.93, "cri": 95 },
+          { "cctK": 2700, "value": 0.99, "cri": 95 },
+          { "cctK": 3000, "value": 1, "cri": 95 },
+          { "cctK": 3500, "value": 1.08, "cri": 95 },
+          { "cctK": 4000, "value": 1.09, "cri": 95 }
+        ],
+        "source": {
+          "sourceId": "qtl-quova-spec",
+          "locator": "p.4, SW-HE CCT Multiplier",
+          "excerpt": "SW-HE CCT Multiplier … 2000K 0.87 2200K 0.88 2400K 0.93 2700K 0.99 3000K 1.00 3500K 1.08 4000K 1.09"
+        },
+        "notes": "CRI from p.1: \"95+ CRI on 22-40K CCTs\" and \"90+ CRI on 20K CCT\". No factor is printed for 1800 K."
+      },
       "source": {
         "sourceId": "qtl-quova-spec"
       },
@@ -3233,7 +3679,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "It is asymmetric toward the ceiling, so its rows use wall-wash. They are without the optional frosted dust cover, which lowers 6.0HE at 24° to 523 lm/ft (sheet p.4)."
+        "notes": "It is asymmetric toward the ceiling, so its rows use wall-wash. They are without the optional frosted dust cover, which lowers 6.0HE at 24° to 523 lm/ft (sheet p.4). The order codes were put together by Claude from the order table on p.1, up to the secondary optic. QTL's reports name the tested samples with the finish and the aim after it (…-NA-ST-24°), which is not how they are ordered."
       }
     }
   ],
@@ -3250,7 +3696,7 @@
       "cctK": 3000,
       "cri": 97.9,
       "lens": "Diffused",
-      "orderCode": "ALTA-01-SW-1.0-30-DRY-DF-ST",
+      "orderCode": "ALTA-01-SW-1.0-30-DRY-DF",
       "source": {
         "sourceId": "qtl-alta-01-report",
         "locator": "p.1",
@@ -3293,7 +3739,7 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Diffused",
-      "orderCode": "ALTA-01-SW-2.0-30-DRY-DF-ST",
+      "orderCode": "ALTA-01-SW-2.0-30-DRY-DF",
       "source": {
         "sourceId": "qtl-alta-01-report",
         "locator": "p.9",
@@ -3336,7 +3782,17 @@
       "cctK": 3000,
       "cri": 97.7,
       "lens": "Diffused",
-      "orderCode": "ALTA-01-SW-4.0-30-DRY-DF-ST",
+      "orderCode": "ALTA-01-SW-4.0-30-DRY-DF",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 2.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-alta-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 2.0 watts or less per foot per NEC regulations"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-alta-01-report",
         "locator": "p.17",
@@ -3379,7 +3835,7 @@
       "cctK": 3000,
       "cri": 97.1,
       "lens": "Frosted",
-      "orderCode": "ALTA-01-SW-1.0-30-DRY-FR-ST",
+      "orderCode": "ALTA-01-SW-1.0-30-DRY-FR",
       "notes": "84.2° is as printed. By the report's p.8 intensity table the beam is about 59° across the run and 110° along it.",
       "source": {
         "sourceId": "qtl-alta-01-report",
@@ -3423,7 +3879,7 @@
       "cctK": 3000,
       "cri": 97.9,
       "lens": "Frosted",
-      "orderCode": "ALTA-01-SW-2.0-30-DRY-FR-ST",
+      "orderCode": "ALTA-01-SW-2.0-30-DRY-FR",
       "notes": "83.7° is as printed. By the report's p.16 intensity table the beam is about 58° across the run and 109° along it.",
       "source": {
         "sourceId": "qtl-alta-01-report",
@@ -3467,8 +3923,18 @@
       "cctK": 3000,
       "cri": 98.3,
       "lens": "Frosted",
-      "orderCode": "ALTA-01-SW-4.0-30-DRY-FR-ST",
+      "orderCode": "ALTA-01-SW-4.0-30-DRY-FR",
       "notes": "84.1° is as printed. By the report's p.24 intensity table the beam is about 59° across the run and 110° along it.",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 2.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-alta-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 2.0 watts or less per foot per NEC regulations"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-alta-01-report",
         "locator": "p.21",
@@ -3511,7 +3977,7 @@
       "cctK": 3000,
       "cri": 97.5,
       "lens": "Optical 30°",
-      "orderCode": "ALTA-02-SW-1.0-30-DRY-30D-ST",
+      "orderCode": "ALTA-02-SW-1.0-30-DRY-30D-N/A",
       "source": {
         "sourceId": "qtl-alta-02-report",
         "locator": "p.1",
@@ -3554,7 +4020,7 @@
       "cctK": 3000,
       "cri": 97.5,
       "lens": "Optical 30°",
-      "orderCode": "ALTA-02-SW-2.0-30-DRY-30D-ST",
+      "orderCode": "ALTA-02-SW-2.0-30-DRY-30D-N/A",
       "source": {
         "sourceId": "qtl-alta-02-report",
         "locator": "p.5",
@@ -3597,7 +4063,17 @@
       "cctK": 3000,
       "cri": 97.9,
       "lens": "Optical 30°",
-      "orderCode": "ALTA-02-SW-4.0-30-DRY-30D-ST",
+      "orderCode": "ALTA-02-SW-4.0-30-DRY-30D-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 2.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-alta-02-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 2.0 watts or less per foot per NEC regulations"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-alta-02-report",
         "locator": "p.9",
@@ -3640,7 +4116,7 @@
       "cctK": 3000,
       "cri": 97.1,
       "lens": "Diffused",
-      "orderCode": "POP-01-SW-1.0-30-DRY-DF-ST",
+      "orderCode": "POP-01-SW-1.0-30-DRY-DF",
       "source": {
         "sourceId": "qtl-pop-01-report",
         "locator": "p.1",
@@ -3683,7 +4159,7 @@
       "cctK": 3000,
       "cri": 97.8,
       "lens": "Diffused",
-      "orderCode": "POP-01-SW-2.0-30-DRY-DF-ST",
+      "orderCode": "POP-01-SW-2.0-30-DRY-DF",
       "source": {
         "sourceId": "qtl-pop-01-report",
         "locator": "p.9",
@@ -3726,7 +4202,34 @@
       "cctK": 3000,
       "cri": 98.2,
       "lens": "Diffused",
-      "orderCode": "POP-01-SW-4.0-30-DRY-DF-ST",
+      "orderCode": "POP-01-SW-4.0-30-DRY-DF",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 2.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-pop-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 2.0 watts or less per foot and ordered as a factory assembled fixture per NEC regulations"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 152, "cri": 92.6 },
+          { "cctK": 2200, "value": 151, "cri": 96.3 },
+          { "cctK": 2400, "value": 152, "cri": 96.6 },
+          { "cctK": 2700, "value": 171, "cri": 97.6 },
+          { "cctK": 3000, "value": 178, "cri": 98.2 },
+          { "cctK": 3500, "value": 185, "cri": 98.1 },
+          { "cctK": 4000, "value": 187, "cri": 97.4 }
+        ],
+        "source": {
+          "sourceId": "qtl-pop-01-report",
+          "locator": "p.17, 25, 33, 41, 49, 57, 65",
+          "excerpt": "Output: 152 lm/ft … CRI: 92.6 … Output: 151 lm/ft … CRI: 96.3 … Output: 152 lm/ft … CRI: 96.6 … Output: 171 lm/ft … CRI: 97.6 … Output: 178 lm/ft … CRI: 98.2 … Output: 185 lm/ft … CRI: 98.1 … Output: 187 lm/ft … CRI: 97.4"
+        }
+      },
       "source": {
         "sourceId": "qtl-pop-01-report",
         "locator": "p.49",
@@ -3769,7 +4272,34 @@
       "cctK": 3000,
       "cri": 98.3,
       "lens": "Polar",
-      "orderCode": "POP-01-SW-4.0-30-DRY-PR-ST",
+      "orderCode": "POP-01-SW-4.0-30-DRY-PR",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 2.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-pop-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 2.0 watts or less per foot and ordered as a factory assembled fixture per NEC regulations"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 171, "cri": 92.5 },
+          { "cctK": 2200, "value": 166, "cri": 96.3 },
+          { "cctK": 2400, "value": 167, "cri": 96.6 },
+          { "cctK": 2700, "value": 191, "cri": 97.6 },
+          { "cctK": 3000, "value": 198, "cri": 98.3 },
+          { "cctK": 3500, "value": 206, "cri": 98.1 },
+          { "cctK": 4000, "value": 208, "cri": 97.4 }
+        ],
+        "source": {
+          "sourceId": "qtl-pop-01-report",
+          "locator": "p.21, 29, 37, 45, 53, 61, 69",
+          "excerpt": "Output: 171 lm/ft … CRI: 92.5 … Output: 166 lm/ft … CRI: 96.3 … Output: 167 lm/ft … CRI: 96.6 … Output: 191 lm/ft … CRI: 97.6 … Output: 198 lm/ft … CRI: 98.3 … Output: 206 lm/ft … CRI: 98.1 … Output: 208 lm/ft … CRI: 97.4"
+        }
+      },
       "source": {
         "sourceId": "qtl-pop-01-report",
         "locator": "p.53",
@@ -3812,7 +4342,7 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Diffused",
-      "orderCode": "TILT-01-SW-1.0-30-DRY-DF-ST",
+      "orderCode": "TILT-01-SW-1.0-30-DRY-DF",
       "source": {
         "sourceId": "qtl-tilt-01-report",
         "locator": "p.1",
@@ -3855,7 +4385,7 @@
       "cctK": 3000,
       "cri": 98.3,
       "lens": "Diffused",
-      "orderCode": "TILT-01-SW-2.0-30-DRY-DF-ST",
+      "orderCode": "TILT-01-SW-2.0-30-DRY-DF",
       "source": {
         "sourceId": "qtl-tilt-01-report",
         "locator": "p.9",
@@ -3898,7 +4428,17 @@
       "cctK": 3000,
       "cri": 97.7,
       "lens": "Diffused",
-      "orderCode": "TILT-01-SW-4.0-30-DRY-DF-ST",
+      "orderCode": "TILT-01-SW-4.0-30-DRY-DF",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 2.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-tilt-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 2.0 watts or less per foot and ordered as a factory assembled fixture per NEC regulations"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-tilt-01-report",
         "locator": "p.17",
@@ -3941,8 +4481,18 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Frosted",
-      "orderCode": "TILT-01-SW-4.0-30-DRY-FR-ST",
+      "orderCode": "TILT-01-SW-4.0-30-DRY-FR",
       "notes": "86.1° is as printed. By the report's p.24 intensity table the beam is about 64° across the run and 109° along it.",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 2.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-tilt-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 2.0 watts or less per foot and ordered as a factory assembled fixture per NEC regulations"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-tilt-01-report",
         "locator": "p.21",
@@ -3985,7 +4535,7 @@
       "cctK": 3000,
       "cri": 97.9,
       "lens": "Diffused",
-      "orderCode": "SLITE-01-SW-1.0-30-DRY-DF-ST",
+      "orderCode": "SLITE-01-SW-1.0-30-DRY-DF",
       "source": {
         "sourceId": "qtl-slite-01-report",
         "locator": "p.1",
@@ -4028,7 +4578,7 @@
       "cctK": 3000,
       "cri": 97.9,
       "lens": "Diffused",
-      "orderCode": "SLITE-01-SW-2.0-30-DRY-DF-ST",
+      "orderCode": "SLITE-01-SW-2.0-30-DRY-DF",
       "source": {
         "sourceId": "qtl-slite-01-report",
         "locator": "p.5",
@@ -4071,7 +4621,17 @@
       "cctK": 3000,
       "cri": 97.7,
       "lens": "Diffused",
-      "orderCode": "SLITE-01-SW-4.0-30-DRY-DF-ST",
+      "orderCode": "SLITE-01-SW-4.0-30-DRY-DF",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 2.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-slite-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 2.0 watts or less per foot and ordered as a factory assembled fixture per NEC regulations"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-slite-01-report",
         "locator": "p.9",
@@ -4114,7 +4674,7 @@
       "cctK": 3000,
       "cri": 97.1,
       "lens": "Diffused",
-      "orderCode": "KCKR-01-SW-1.0-30-DRY-DF-ST",
+      "orderCode": "KCKR-01-SW-1.0-30-DRY-DF",
       "source": {
         "sourceId": "qtl-kicker-01-report",
         "locator": "p.1",
@@ -4157,7 +4717,7 @@
       "cctK": 3000,
       "cri": 97.5,
       "lens": "Diffused",
-      "orderCode": "KCKR-01-SW-2.0-30-DRY-DF-ST",
+      "orderCode": "KCKR-01-SW-2.0-30-DRY-DF",
       "source": {
         "sourceId": "qtl-kicker-01-report",
         "locator": "p.5",
@@ -4200,7 +4760,17 @@
       "cctK": 3000,
       "cri": 97.7,
       "lens": "Diffused",
-      "orderCode": "KCKR-01-SW-4.0-30-DRY-DF-ST",
+      "orderCode": "KCKR-01-SW-4.0-30-DRY-DF",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 2.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-kicker-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 2.0 watts or less per foot and ordered as a factory assembled fixture per NEC regulations"
+          }
+        }
+      ],
       "source": {
         "sourceId": "qtl-kicker-01-report",
         "locator": "p.9",
@@ -4243,7 +4813,43 @@
       "cctK": 3000,
       "cri": 97.5,
       "lens": "Diffused",
-      "orderCode": "VERS-02-SW-1.5-30-DRY-DF-ST",
+      "orderCode": "VERS-02-SW-1.5-30-DRY-DF-N/A",
+      "orderingNotes": [
+        {
+          "text": "Sold as 1.5 W/ft, but the test report measured 1.7 W/ft. Ask QTL which one to size the power supply with",
+          "source": {
+            "sourceId": "qtl-vers-02-spec",
+            "locator": "p.1, field 2, Watts/ft",
+            "excerpt": "1.5 1.5W/ft"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 02 DF 0.86 0.79 0.79"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 144, "cri": 93.8 },
+          { "cctK": 2200, "value": 149, "cri": 95.3 },
+          { "cctK": 2400, "value": 154, "cri": 96.2 },
+          { "cctK": 2700, "value": 163, "cri": 96.8 },
+          { "cctK": 3000, "value": 172, "cri": 97.5 },
+          { "cctK": 3500, "value": 179, "cri": 97.6 },
+          { "cctK": 4000, "value": 173, "cri": 94.8 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-1-5-report",
+          "locator": "p.1, 5, 9, 13, 17, 21, 25",
+          "excerpt": "Output: 144 lm/ft … CRI: 93.8 … Output: 149 lm/ft … CRI: 95.3 … Output: 154 lm/ft … CRI: 96.2 … Output: 163 lm/ft … CRI: 96.8 … Output: 172 lm/ft … CRI: 97.5 … Output: 179 lm/ft … CRI: 97.6 … Output: 173 lm/ft … CRI: 94.8"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-02-report",
         "locator": "p.1",
@@ -4286,7 +4892,35 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Diffused",
-      "orderCode": "VERS-02-SW-3.0-30-DRY-DF-ST",
+      "orderCode": "VERS-02-SW-3.0-30-DRY-DF-N/A",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 02 DF 0.86 0.79 0.79"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 255, "cri": 92.9 },
+          { "cctK": 2200, "value": 254, "cri": 95.6 },
+          { "cctK": 2400, "value": 245, "cri": 93.8 },
+          { "cctK": 2700, "value": 287, "cri": 97 },
+          { "cctK": 3000, "value": 300, "cri": 97.8 },
+          { "cctK": 3500, "value": 317, "cri": 97.7 },
+          { "cctK": 4000, "value": 300, "cri": 95.5 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-3-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 255 lm/ft … CRI: 92.9 … Output: 254 lm/ft … CRI: 95.6 … Output: 245 lm/ft … CRI: 93.8 … Output: 287 lm/ft … CRI: 97.0 … Output: 300 lm/ft … CRI: 97.8 … Output: 317 lm/ft … CRI: 97.7 … Output: 300 lm/ft … CRI: 95.5"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-02-report",
         "locator": "p.17",
@@ -4329,7 +4963,35 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Diffused",
-      "orderCode": "VERS-02-SW-4.0-30-DRY-DF-ST",
+      "orderCode": "VERS-02-SW-4.0-30-DRY-DF-N/A",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 02 DF 0.86 0.79 0.79"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-02-report",
         "locator": "p.33",
@@ -4372,7 +5034,43 @@
       "cctK": 3000,
       "cri": 98.3,
       "lens": "Diffused",
-      "orderCode": "VERS-02-SW-5.0-30-DRY-DF-ST",
+      "orderCode": "VERS-02-SW-5.0-30-DRY-DF-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-02-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when using wattage of 4.0W/ft or less"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 02 DF 0.86 0.79 0.79"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 377, "cri": 92.7 },
+          { "cctK": 2200, "value": 380, "cri": 95.6 },
+          { "cctK": 2400, "value": 405, "cri": 96.4 },
+          { "cctK": 2700, "value": 423, "cri": 97 },
+          { "cctK": 3000, "value": 454, "cri": 97.8 },
+          { "cctK": 3500, "value": 468, "cri": 97.8 },
+          { "cctK": 4000, "value": 442, "cri": 96.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-5-0-report",
+          "locator": "p.4, 8, 12, 16, 20, 24, 1",
+          "excerpt": "Output: 377 lm/ft … CRI: 92.7 … Output: 380 lm/ft … CRI: 95.6 … Output: 405 lm/ft … CRI: 96.4 … Output: 423 lm/ft … CRI: 97.0 … Output: 454 lm/ft … CRI: 97.8 … Output: 468 lm/ft … CRI: 97.8 … Output: 442 lm/ft … CRI: 96.2"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-02-report",
         "locator": "p.41",
@@ -4415,7 +5113,35 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Diffused",
-      "orderCode": "VERS-02-SW-3.0HE-30-DRY-DF-ST",
+      "orderCode": "VERS-02-SW-3.0HE-30-DRY-DF-N/A",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 7% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 02 DF 0.86 0.80 0.80"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 362, "cri": 93 },
+          { "cctK": 2200, "value": 377, "cri": 96.3 },
+          { "cctK": 2400, "value": 391, "cri": 96.5 },
+          { "cctK": 2700, "value": 398, "cri": 97.1 },
+          { "cctK": 3000, "value": 407, "cri": 97.8 },
+          { "cctK": 3500, "value": 468, "cri": 97.2 },
+          { "cctK": 4000, "value": 462, "cri": 96.8 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-3-0-report",
+          "locator": "p.5, 9, 13, 17, 21, 25, 1",
+          "excerpt": "Output: 362 lm/ft … CRI: 93.0 … Output: 377 lm/ft … CRI: 96.3 … Output: 391 lm/ft … CRI: 96.5 … Output: 398 lm/ft … CRI: 97.1 … Output: 407 lm/ft … CRI: 97.8 … Output: 468 lm/ft … CRI: 97.2 … Output: 462 lm/ft … CRI: 96.8"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-02-report",
         "locator": "p.25",
@@ -4458,7 +5184,43 @@
       "cctK": 3000,
       "cri": 97.9,
       "lens": "Diffused",
-      "orderCode": "VERS-02-SW-6.0HE-30-DRY-DF-ST",
+      "orderCode": "VERS-02-SW-6.0HE-30-DRY-DF-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-02-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when using wattage of 4.0W/ft or less"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 7% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 02 DF 0.86 0.80 0.80"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 693, "cri": 93 },
+          { "cctK": 2200, "value": 685, "cri": 96 },
+          { "cctK": 2400, "value": 703, "cri": 96 },
+          { "cctK": 2700, "value": 710, "cri": 97 },
+          { "cctK": 3000, "value": 771, "cri": 98 },
+          { "cctK": 3500, "value": 794, "cri": 98 },
+          { "cctK": 4000, "value": 779, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-6-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 693 111 Lm/W 93 … 2200K 685 114 Lm/W 96 … 2400K 703 117 Lm/W 96 … 2700K 710 118 Lm/W 97 … 3000K 771 128 Lm/W 98 … 3500K 794 132 Lm/W 98 … 4000K 779 130 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-02-report",
         "locator": "p.49",
@@ -4501,7 +5263,51 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Diffused",
-      "orderCode": "VERS-02-SW-9.0HE-30-DRY-DF-ST",
+      "orderCode": "VERS-02-SW-9.0HE-30-DRY-DF-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-02-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when using wattage of 4.0W/ft or less"
+          }
+        },
+        {
+          "text": "Only sold for dry places (DRY)",
+          "source": {
+            "sourceId": "qtl-vers-02-spec",
+            "locator": "p.1, fields 2 to 4",
+            "excerpt": "9.0HE … 9.0W/ft HE … 4000K DRY … 6.0HE … 6.0W/ft HE … 4000K DMP"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 7% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 02 DF 0.86 0.80 0.80"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 907, "cri": 92 },
+          { "cctK": 2200, "value": 909, "cri": 96 },
+          { "cctK": 2400, "value": 924, "cri": 96 },
+          { "cctK": 2700, "value": 1101, "cri": 97 },
+          { "cctK": 3000, "value": 1159, "cri": 97 },
+          { "cctK": 3500, "value": 1150, "cri": 98 },
+          { "cctK": 4000, "value": 1192, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-9-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 907 105 Lm/W 92 … 2200K 909 105 Lm/W 96 … 2400K 924 107 Lm/W 96 … 2700K 1101 126 Lm/W 97 … 3000K 1159 133 Lm/W 97 … 3500K 1150 132 Lm/W 98 … 4000K 1192 136 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-02-report",
         "locator": "p.57",
@@ -4544,7 +5350,35 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Polar",
-      "orderCode": "VERS-02-SW-4.0-30-DRY-PR-ST",
+      "orderCode": "VERS-02-SW-4.0-30-DRY-PR-N/A",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 9% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 02 PR 0.92 0.84 0.84"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-02-report",
         "locator": "p.37",
@@ -4587,7 +5421,43 @@
       "cctK": 3000,
       "cri": 97.8,
       "lens": "Grazer",
-      "orderCode": "VERS-04-SW-1.5-30-DRY-GZR-ST",
+      "orderCode": "VERS-04-SW-1.5-30-DRY-GZR-N/A",
+      "orderingNotes": [
+        {
+          "text": "Sold as 1.5 W/ft, but the test report measured 1.7 W/ft. Ask QTL which one to size the power supply with",
+          "source": {
+            "sourceId": "qtl-vers-04-spec",
+            "locator": "p.1, field 2, Watts/ft",
+            "excerpt": "1.5 1.5W/ft"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 04 GZR 0.98 0.90 0.90"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 144, "cri": 93.8 },
+          { "cctK": 2200, "value": 149, "cri": 95.3 },
+          { "cctK": 2400, "value": 154, "cri": 96.2 },
+          { "cctK": 2700, "value": 163, "cri": 96.8 },
+          { "cctK": 3000, "value": 172, "cri": 97.5 },
+          { "cctK": 3500, "value": 179, "cri": 97.6 },
+          { "cctK": 4000, "value": 173, "cri": 94.8 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-1-5-report",
+          "locator": "p.1, 5, 9, 13, 17, 21, 25",
+          "excerpt": "Output: 144 lm/ft … CRI: 93.8 … Output: 149 lm/ft … CRI: 95.3 … Output: 154 lm/ft … CRI: 96.2 … Output: 163 lm/ft … CRI: 96.8 … Output: 172 lm/ft … CRI: 97.5 … Output: 179 lm/ft … CRI: 97.6 … Output: 173 lm/ft … CRI: 94.8"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-04-report",
         "locator": "p.5",
@@ -4630,7 +5500,35 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Grazer",
-      "orderCode": "VERS-04-SW-3.0-30-DRY-GZR-ST",
+      "orderCode": "VERS-04-SW-3.0-30-DRY-GZR-N/A",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 04 GZR 0.98 0.90 0.90"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 255, "cri": 92.9 },
+          { "cctK": 2200, "value": 254, "cri": 95.6 },
+          { "cctK": 2400, "value": 245, "cri": 93.8 },
+          { "cctK": 2700, "value": 287, "cri": 97 },
+          { "cctK": 3000, "value": 300, "cri": 97.8 },
+          { "cctK": 3500, "value": 317, "cri": 97.7 },
+          { "cctK": 4000, "value": 300, "cri": 95.5 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-3-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 255 lm/ft … CRI: 92.9 … Output: 254 lm/ft … CRI: 95.6 … Output: 245 lm/ft … CRI: 93.8 … Output: 287 lm/ft … CRI: 97.0 … Output: 300 lm/ft … CRI: 97.8 … Output: 317 lm/ft … CRI: 97.7 … Output: 300 lm/ft … CRI: 95.5"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-04-report",
         "locator": "p.21",
@@ -4673,7 +5571,35 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Grazer",
-      "orderCode": "VERS-04-SW-4.0-30-DRY-GZR-ST",
+      "orderCode": "VERS-04-SW-4.0-30-DRY-GZR-N/A",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 04 GZR 0.98 0.90 0.90"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-04-report",
         "locator": "p.37",
@@ -4716,7 +5642,43 @@
       "cctK": 3000,
       "cri": 98.2,
       "lens": "Grazer",
-      "orderCode": "VERS-04-SW-5.0-30-DRY-GZR-ST",
+      "orderCode": "VERS-04-SW-5.0-30-DRY-GZR-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-04-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when using wattage of 4.0W/ft or less"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 04 GZR 0.98 0.90 0.90"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 377, "cri": 92.7 },
+          { "cctK": 2200, "value": 380, "cri": 95.6 },
+          { "cctK": 2400, "value": 405, "cri": 96.4 },
+          { "cctK": 2700, "value": 423, "cri": 97 },
+          { "cctK": 3000, "value": 454, "cri": 97.8 },
+          { "cctK": 3500, "value": 468, "cri": 97.8 },
+          { "cctK": 4000, "value": 442, "cri": 96.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-5-0-report",
+          "locator": "p.4, 8, 12, 16, 20, 24, 1",
+          "excerpt": "Output: 377 lm/ft … CRI: 92.7 … Output: 380 lm/ft … CRI: 95.6 … Output: 405 lm/ft … CRI: 96.4 … Output: 423 lm/ft … CRI: 97.0 … Output: 454 lm/ft … CRI: 97.8 … Output: 468 lm/ft … CRI: 97.8 … Output: 442 lm/ft … CRI: 96.2"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-04-report",
         "locator": "p.45",
@@ -4759,7 +5721,51 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Grazer",
-      "orderCode": "VERS-04-SW-6.0HE-30-DRY-GZR-ST",
+      "orderCode": "VERS-04-SW-6.0HE-30-DRY-GZR-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-04-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when using wattage of 4.0W/ft or less"
+          }
+        },
+        {
+          "text": "Not sold as WET. Its IP67 version is PENC (partially encapsulated)",
+          "source": {
+            "sourceId": "qtl-vers-04-spec",
+            "locator": "p.1, fields 2 to 4",
+            "excerpt": "1.5 3.0 4.0 5.0 1.5W/ft 3.0W/ft 4.0W/ft 5.0W/ft … 4000K WET … PENC-partially encapsulated"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 6% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 04 GZR 0.97 0.91 0.91"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 693, "cri": 93 },
+          { "cctK": 2200, "value": 685, "cri": 96 },
+          { "cctK": 2400, "value": 703, "cri": 96 },
+          { "cctK": 2700, "value": 710, "cri": 97 },
+          { "cctK": 3000, "value": 771, "cri": 98 },
+          { "cctK": 3500, "value": 794, "cri": 98 },
+          { "cctK": 4000, "value": 779, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-6-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 693 111 Lm/W 93 … 2200K 685 114 Lm/W 96 … 2400K 703 117 Lm/W 96 … 2700K 710 118 Lm/W 97 … 3000K 771 128 Lm/W 98 … 3500K 794 132 Lm/W 98 … 4000K 779 130 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-04-report",
         "locator": "p.53",
@@ -4802,7 +5808,51 @@
       "cctK": 3000,
       "cri": 97.9,
       "lens": "Grazer",
-      "orderCode": "VERS-04-SW-9.0HE-30-DRY-GZR-ST",
+      "orderCode": "VERS-04-SW-9.0HE-30-DRY-GZR-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-04-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when using wattage of 4.0W/ft or less"
+          }
+        },
+        {
+          "text": "Only sold for dry places (DRY)",
+          "source": {
+            "sourceId": "qtl-vers-04-spec",
+            "locator": "p.1, fields 2 to 4",
+            "excerpt": "9.0HE … 9.0W/ft HE … 4000K DRY … 6.0HE … 6.0W/ft HE … 4000K DMP"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 6% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 04 GZR 0.97 0.91 0.91"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 907, "cri": 92 },
+          { "cctK": 2200, "value": 909, "cri": 96 },
+          { "cctK": 2400, "value": 924, "cri": 96 },
+          { "cctK": 2700, "value": 1101, "cri": 97 },
+          { "cctK": 3000, "value": 1159, "cri": 97 },
+          { "cctK": 3500, "value": 1150, "cri": 98 },
+          { "cctK": 4000, "value": 1192, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-9-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 907 105 Lm/W 92 … 2200K 909 105 Lm/W 96 … 2400K 924 107 Lm/W 96 … 2700K 1101 126 Lm/W 97 … 3000K 1159 133 Lm/W 97 … 3500K 1150 132 Lm/W 98 … 4000K 1192 136 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-04-report",
         "locator": "p.61",
@@ -4845,7 +5895,35 @@
       "cctK": 3000,
       "cri": 98.2,
       "lens": "Optical 25°",
-      "orderCode": "VERS-04-SW-4.0-30-DRY-25D-ST",
+      "orderCode": "VERS-04-SW-4.0-30-DRY-25D-N/A",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 9% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 04 25° 0.93 0.85 0.85"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-04-report",
         "locator": "p.33",
@@ -4888,7 +5966,51 @@
       "cctK": 3000,
       "cri": 97.9,
       "lens": "Optical 25°",
-      "orderCode": "VERS-04-SW-6.0HE-30-DRY-25D-ST",
+      "orderCode": "VERS-04-SW-6.0HE-30-DRY-25D-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-04-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when using wattage of 4.0W/ft or less"
+          }
+        },
+        {
+          "text": "Not sold as WET. Its IP67 version is PENC (partially encapsulated)",
+          "source": {
+            "sourceId": "qtl-vers-04-spec",
+            "locator": "p.1, fields 2 to 4",
+            "excerpt": "1.5 3.0 4.0 5.0 1.5W/ft 3.0W/ft 4.0W/ft 5.0W/ft … 4000K WET … PENC-partially encapsulated"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 3% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 04 25° 0.91 0.88 0.88"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 693, "cri": 93 },
+          { "cctK": 2200, "value": 685, "cri": 96 },
+          { "cctK": 2400, "value": 703, "cri": 96 },
+          { "cctK": 2700, "value": 710, "cri": 97 },
+          { "cctK": 3000, "value": 771, "cri": 98 },
+          { "cctK": 3500, "value": 794, "cri": 98 },
+          { "cctK": 4000, "value": 779, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-6-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 693 111 Lm/W 93 … 2200K 685 114 Lm/W 96 … 2400K 703 117 Lm/W 96 … 2700K 710 118 Lm/W 97 … 3000K 771 128 Lm/W 98 … 3500K 794 132 Lm/W 98 … 4000K 779 130 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-04-report",
         "locator": "p.49",
@@ -4931,7 +6053,35 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Optical 40°",
-      "orderCode": "VERS-05-SW-4.0-30-DRY-40D-ST",
+      "orderCode": "VERS-05-SW-4.0-30-DRY-40D-N/A",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 05 40° 0.88 0.81 0.81"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-05-report",
         "locator": "p.33",
@@ -4974,7 +6124,43 @@
       "cctK": 3000,
       "cri": 97.8,
       "lens": "Optical 40°",
-      "orderCode": "VERS-05-SW-6.0HE-30-DRY-40D-ST",
+      "orderCode": "VERS-05-SW-6.0HE-30-DRY-40D-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-05-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when using wattage of 4.0W/ft or less"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 4% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 05 40° 0.81 0.78 0.78"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 693, "cri": 93 },
+          { "cctK": 2200, "value": 685, "cri": 96 },
+          { "cctK": 2400, "value": 703, "cri": 96 },
+          { "cctK": 2700, "value": 710, "cri": 97 },
+          { "cctK": 3000, "value": 771, "cri": 98 },
+          { "cctK": 3500, "value": 794, "cri": 98 },
+          { "cctK": 4000, "value": 779, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-6-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 693 111 Lm/W 93 … 2200K 685 114 Lm/W 96 … 2400K 703 117 Lm/W 96 … 2700K 710 118 Lm/W 97 … 3000K 771 128 Lm/W 98 … 3500K 794 132 Lm/W 98 … 4000K 779 130 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-05-report",
         "locator": "p.49",
@@ -5017,7 +6203,35 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Optical 50°",
-      "orderCode": "VERS-05-SW-4.0-30-DRY-50D-ST",
+      "orderCode": "VERS-05-SW-4.0-30-DRY-50D-N/A",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 9% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 05 50° 0.94 0.86 0.86"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-05-report",
         "locator": "p.37",
@@ -5060,7 +6274,43 @@
       "cctK": 3000,
       "cri": 97.9,
       "lens": "Optical 50°",
-      "orderCode": "VERS-05-SW-6.0HE-30-DRY-50D-ST",
+      "orderCode": "VERS-05-SW-6.0HE-30-DRY-50D-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-05-spec",
+            "locator": "p.1, last line",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when using wattage of 4.0W/ft or less"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 3% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 05 50° 0.92 0.89 0.89"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 693, "cri": 93 },
+          { "cctK": 2200, "value": 685, "cri": 96 },
+          { "cctK": 2400, "value": 703, "cri": 96 },
+          { "cctK": 2700, "value": 710, "cri": 97 },
+          { "cctK": 3000, "value": 771, "cri": 98 },
+          { "cctK": 3500, "value": 794, "cri": 98 },
+          { "cctK": 4000, "value": 779, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-6-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 693 111 Lm/W 93 … 2200K 685 114 Lm/W 96 … 2400K 703 117 Lm/W 96 … 2700K 710 118 Lm/W 97 … 3000K 771 128 Lm/W 98 … 3500K 794 132 Lm/W 98 … 4000K 779 130 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-05-report",
         "locator": "p.53",
@@ -5103,7 +6353,43 @@
       "cctK": 3000,
       "cri": 97.8,
       "lens": "Asymmetric",
-      "orderCode": "VERS-09-SW-1.5-30-DRY-ASYM-ST",
+      "orderCode": "VERS-09-SW-1.5-30-DRY-ASYM-N/A",
+      "orderingNotes": [
+        {
+          "text": "Sold as 1.5 W/ft, but the test report measured 1.7 W/ft. Ask QTL which one to size the power supply with",
+          "source": {
+            "sourceId": "qtl-vers-09-spec",
+            "locator": "p.1, field 2, Watts/ft",
+            "excerpt": "1.5 1.5W/ft"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 09 ASYM 0.84 0.77 0.77"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 144, "cri": 93.8 },
+          { "cctK": 2200, "value": 149, "cri": 95.3 },
+          { "cctK": 2400, "value": 154, "cri": 96.2 },
+          { "cctK": 2700, "value": 163, "cri": 96.8 },
+          { "cctK": 3000, "value": 172, "cri": 97.5 },
+          { "cctK": 3500, "value": 179, "cri": 97.6 },
+          { "cctK": 4000, "value": 173, "cri": 94.8 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-1-5-report",
+          "locator": "p.1, 5, 9, 13, 17, 21, 25",
+          "excerpt": "Output: 144 lm/ft … CRI: 93.8 … Output: 149 lm/ft … CRI: 95.3 … Output: 154 lm/ft … CRI: 96.2 … Output: 163 lm/ft … CRI: 96.8 … Output: 172 lm/ft … CRI: 97.5 … Output: 179 lm/ft … CRI: 97.6 … Output: 173 lm/ft … CRI: 94.8"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-09-report",
         "locator": "p.1",
@@ -5146,7 +6432,35 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Asymmetric",
-      "orderCode": "VERS-09-SW-3.0-30-DRY-ASYM-ST",
+      "orderCode": "VERS-09-SW-3.0-30-DRY-ASYM-N/A",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 09 ASYM 0.84 0.77 0.77"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 255, "cri": 92.9 },
+          { "cctK": 2200, "value": 254, "cri": 95.6 },
+          { "cctK": 2400, "value": 245, "cri": 93.8 },
+          { "cctK": 2700, "value": 287, "cri": 97 },
+          { "cctK": 3000, "value": 300, "cri": 97.8 },
+          { "cctK": 3500, "value": 317, "cri": 97.7 },
+          { "cctK": 4000, "value": 300, "cri": 95.5 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-3-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 255 lm/ft … CRI: 92.9 … Output: 254 lm/ft … CRI: 95.6 … Output: 245 lm/ft … CRI: 93.8 … Output: 287 lm/ft … CRI: 97.0 … Output: 300 lm/ft … CRI: 97.8 … Output: 317 lm/ft … CRI: 97.7 … Output: 300 lm/ft … CRI: 95.5"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-09-report",
         "locator": "p.9",
@@ -5189,7 +6503,35 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Asymmetric",
-      "orderCode": "VERS-09-SW-4.0-30-DRY-ASYM-ST",
+      "orderCode": "VERS-09-SW-4.0-30-DRY-ASYM-N/A",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 09 ASYM 0.84 0.77 0.77"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-09-report",
         "locator": "p.17",
@@ -5232,7 +6574,43 @@
       "cctK": 3000,
       "cri": 98.4,
       "lens": "Asymmetric",
-      "orderCode": "VERS-09-SW-5.0-30-DRY-ASYM-ST",
+      "orderCode": "VERS-09-SW-5.0-30-DRY-ASYM-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-09-spec",
+            "locator": "p.1, NEC badge (image)",
+            "excerpt": "410.2 & 410.16 Closet Rated up to 4.0W/ft"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 8% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 09 ASYM 0.84 0.77 0.77"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 377, "cri": 92.7 },
+          { "cctK": 2200, "value": 380, "cri": 95.6 },
+          { "cctK": 2400, "value": 405, "cri": 96.4 },
+          { "cctK": 2700, "value": 423, "cri": 97 },
+          { "cctK": 3000, "value": 454, "cri": 97.8 },
+          { "cctK": 3500, "value": 468, "cri": 97.8 },
+          { "cctK": 4000, "value": 442, "cri": 96.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-5-0-report",
+          "locator": "p.4, 8, 12, 16, 20, 24, 1",
+          "excerpt": "Output: 377 lm/ft … CRI: 92.7 … Output: 380 lm/ft … CRI: 95.6 … Output: 405 lm/ft … CRI: 96.4 … Output: 423 lm/ft … CRI: 97.0 … Output: 454 lm/ft … CRI: 97.8 … Output: 468 lm/ft … CRI: 97.8 … Output: 442 lm/ft … CRI: 96.2"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-09-report",
         "locator": "p.21",
@@ -5275,7 +6653,43 @@
       "cctK": 3000,
       "cri": 97.9,
       "lens": "Asymmetric",
-      "orderCode": "VERS-09-SW-6.0HE-30-DRY-ASYM-ST",
+      "orderCode": "VERS-09-SW-6.0HE-30-DRY-ASYM-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-09-spec",
+            "locator": "p.1, NEC badge (image)",
+            "excerpt": "410.2 & 410.16 Closet Rated up to 4.0W/ft"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 4% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 09 ASYM 0.82 0.79 0.79"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 693, "cri": 93 },
+          { "cctK": 2200, "value": 685, "cri": 96 },
+          { "cctK": 2400, "value": 703, "cri": 96 },
+          { "cctK": 2700, "value": 710, "cri": 97 },
+          { "cctK": 3000, "value": 771, "cri": 98 },
+          { "cctK": 3500, "value": 794, "cri": 98 },
+          { "cctK": 4000, "value": 779, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-6-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 693 111 Lm/W 93 … 2200K 685 114 Lm/W 96 … 2400K 703 117 Lm/W 96 … 2700K 710 118 Lm/W 97 … 3000K 771 128 Lm/W 98 … 3500K 794 132 Lm/W 98 … 4000K 779 130 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-09-report",
         "locator": "p.25",
@@ -5318,7 +6732,51 @@
       "cctK": 3000,
       "cri": 98.2,
       "lens": "Asymmetric",
-      "orderCode": "VERS-09-SW-9.0HE-30-DRY-ASYM-ST",
+      "orderCode": "VERS-09-SW-9.0HE-30-DRY-ASYM-N/A",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-vers-09-spec",
+            "locator": "p.1, NEC badge (image)",
+            "excerpt": "410.2 & 410.16 Closet Rated up to 4.0W/ft"
+          }
+        },
+        {
+          "text": "Only sold for dry places (DRY)",
+          "source": {
+            "sourceId": "qtl-vers-09-spec",
+            "locator": "p.1, fields 2 to 4",
+            "excerpt": "9.0HE … 9.0W/ft HE … 4000K DRY … 6.0HE … 6.0W/ft HE … 4000K DMP"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 4% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VERS",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VERS 09 ASYM 0.82 0.79 0.79"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 907, "cri": 92 },
+          { "cctK": 2200, "value": 909, "cri": 96 },
+          { "cctK": 2400, "value": 924, "cri": 96 },
+          { "cctK": 2700, "value": 1101, "cri": 97 },
+          { "cctK": 3000, "value": 1159, "cri": 97 },
+          { "cctK": 3500, "value": 1150, "cri": 98 },
+          { "cctK": 4000, "value": 1192, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-9-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 907 105 Lm/W 92 … 2200K 909 105 Lm/W 96 … 2400K 924 107 Lm/W 96 … 2700K 1101 126 Lm/W 97 … 3000K 1159 133 Lm/W 97 … 3500K 1150 132 Lm/W 98 … 4000K 1192 136 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-vers-09-report",
         "locator": "p.29",
@@ -5362,7 +6820,32 @@
       "cri": 97.8,
       "lens": "Encapsulated Translucent",
       "orderCode": "KURV-SW-WSC-DRY-30-1.5-ENC/TL",
-      "notes": "Tested as KURV-SW-WSC-DRY-30-SO-ENC-TL-END-BRL-CLS-NA. White snug clip (WSC) is the mounting it was tested with; the sheet limits WSC to indirect cove use.",
+      "notes": "Tested as KURV-SW-WSC-DRY-30-SO-ENC-TL-END-BRL-CLS-NA.",
+      "orderingNotes": [
+        {
+          "text": "Sold as 1.5 W/ft, but the test report measured 1.7 W/ft. Ask QTL which one to size the power supply with",
+          "source": {
+            "sourceId": "qtl-kurv-spec",
+            "locator": "p.1, field A5, Wattage",
+            "excerpt": "1.5 1.5W-SO"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 103, "cri": 94.2 },
+          { "cctK": 2700, "value": 103, "cri": 97 },
+          { "cctK": 3000, "value": 109, "cri": 97.8 },
+          { "cctK": 3500, "value": 115, "cri": 94.3 },
+          { "cctK": 4000, "value": 121, "cri": 95.8 }
+        ],
+        "source": {
+          "sourceId": "qtl-kurv-report",
+          "locator": "p.130, 148, 166, 184, 202",
+          "excerpt": "Output: 103 lm/ft … CRI: 94.2 … Output: 103 lm/ft … CRI: 97.0 … Output: 109 lm/ft … CRI: 97.8 … Output: 115 lm/ft … CRI: 94.3 … Output: 121 lm/ft … CRI: 95.8"
+        }
+      },
       "source": {
         "sourceId": "qtl-kurv-report",
         "locator": "p.166",
@@ -5406,7 +6889,22 @@
       "cri": 97.1,
       "lens": "Encapsulated Translucent",
       "orderCode": "KURV-SW-WSC-DRY-30-3.0-ENC/TL",
-      "notes": "Tested as KURV-SW-WSC-DRY-30-HO-ENC-TL-END-BRL-CLS-NA. White snug clip (WSC) is the mounting it was tested with; the sheet limits WSC to indirect cove use.",
+      "notes": "Tested as KURV-SW-WSC-DRY-30-HO-ENC-TL-END-BRL-CLS-NA.",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 182, "cri": 93 },
+          { "cctK": 2700, "value": 195, "cri": 97.4 },
+          { "cctK": 3000, "value": 198, "cri": 97.1 },
+          { "cctK": 3500, "value": 203, "cri": 96.7 },
+          { "cctK": 4000, "value": 213, "cri": 96.5 }
+        ],
+        "source": {
+          "sourceId": "qtl-kurv-report",
+          "locator": "p.124, 142, 160, 178, 196",
+          "excerpt": "Output: 182 lm/ft … CRI: 93.0 … Output: 195 lm/ft … CRI: 97.4 … Output: 198 lm/ft … CRI: 97.1 … Output: 203 lm/ft … CRI: 96.7 … Output: 213 lm/ft … CRI: 96.5"
+        }
+      },
       "source": {
         "sourceId": "qtl-kurv-report",
         "locator": "p.160",
@@ -5450,7 +6948,22 @@
       "cri": 96.4,
       "lens": "Encapsulated Translucent",
       "orderCode": "KURV-SW-WSC-DRY-30-5.0-ENC/TL",
-      "notes": "Tested as KURV-SW-WSC-DRY-30-VHO-ENC-TL-END-BRL-CLS-NA. White snug clip (WSC) is the mounting it was tested with; the sheet limits WSC to indirect cove use.",
+      "notes": "Tested as KURV-SW-WSC-DRY-30-VHO-ENC-TL-END-BRL-CLS-NA.",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 261, "cri": 93.2 },
+          { "cctK": 2700, "value": 247, "cri": 98.1 },
+          { "cctK": 3000, "value": 277, "cri": 96.4 },
+          { "cctK": 3500, "value": 295, "cri": 96.5 },
+          { "cctK": 4000, "value": 284, "cri": 96.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-kurv-report",
+          "locator": "p.136, 154, 172, 190, 208",
+          "excerpt": "Output: 261 lm/ft … CRI: 93.2 … Output: 247 lm/ft … CRI: 98.1 … Output: 277 lm/ft … CRI: 96.4 … Output: 295 lm/ft … CRI: 96.5 … Output: 284 lm/ft … CRI: 96.9"
+        }
+      },
       "source": {
         "sourceId": "qtl-kurv-report",
         "locator": "p.172",
@@ -5494,7 +7007,32 @@
       "cri": 96.3,
       "lens": "Encapsulated Translucent",
       "orderCode": "KURV-SW-WSC-DRY-30-1.5HE-ENC/TL",
-      "notes": "Tested as KURV-SW-HE-WSC-DRY-30-SO-ENC-TL. White snug clip (WSC) is the mounting it was tested with; the sheet limits WSC to indirect cove use.",
+      "notes": "Tested as KURV-SW-HE-WSC-DRY-30-SO-ENC-TL.",
+      "orderingNotes": [
+        {
+          "text": "Not sold for use under water (SBM)",
+          "source": {
+            "sourceId": "qtl-kurv-spec",
+            "locator": "p.1, field A5, Wattage",
+            "excerpt": "SBM available only in 1.5, 3.0, & 5.0 (no HE)"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 133, "cri": 92 },
+          { "cctK": 2700, "value": 146, "cri": 94.6 },
+          { "cctK": 3000, "value": 163, "cri": 96.3 },
+          { "cctK": 3500, "value": 144, "cri": 98.1 },
+          { "cctK": 4000, "value": 127, "cri": 97.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-kurv-report",
+          "locator": "p.13, 37, 61, 85, 109",
+          "excerpt": "Output: 133 lm/ft … CRI: 92.0 … Output: 146 lm/ft … CRI: 94.6 … Output: 163 lm/ft … CRI: 96.3 … Output: 144 lm/ft … CRI: 98.1 … Output: 127 lm/ft … CRI: 97.2"
+        }
+      },
       "source": {
         "sourceId": "qtl-kurv-report",
         "locator": "p.61",
@@ -5538,7 +7076,32 @@
       "cri": 96.4,
       "lens": "Encapsulated Translucent",
       "orderCode": "KURV-SW-WSC-DRY-30-3.0HE-ENC/TL",
-      "notes": "Tested as KURV-SW-HE-WSC-DRY-30-HO-ENC-TL. White snug clip (WSC) is the mounting it was tested with; the sheet limits WSC to indirect cove use.",
+      "notes": "Tested as KURV-SW-HE-WSC-DRY-30-HO-ENC-TL.",
+      "orderingNotes": [
+        {
+          "text": "Not sold for use under water (SBM)",
+          "source": {
+            "sourceId": "qtl-kurv-spec",
+            "locator": "p.1, field A5, Wattage",
+            "excerpt": "SBM available only in 1.5, 3.0, & 5.0 (no HE)"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 270, "cri": 92.2 },
+          { "cctK": 2700, "value": 264, "cri": 95.6 },
+          { "cctK": 3000, "value": 295, "cri": 96.4 },
+          { "cctK": 3500, "value": 295, "cri": 98 },
+          { "cctK": 4000, "value": 258, "cri": 97.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-kurv-report",
+          "locator": "p.5, 29, 53, 77, 101",
+          "excerpt": "Output: 270 lm/ft … CRI: 92.2 … Output: 264 lm/ft … CRI: 95.6 … Output: 295 lm/ft … CRI: 96.4 … Output: 295 lm/ft … CRI: 98.0 … Output: 258 lm/ft … CRI: 97.2"
+        }
+      },
       "source": {
         "sourceId": "qtl-kurv-report",
         "locator": "p.53",
@@ -5582,7 +7145,32 @@
       "cri": 95.9,
       "lens": "Encapsulated Translucent",
       "orderCode": "KURV-SW-WSC-DRY-30-6.0HE-ENC/TL",
-      "notes": "Tested as KURV-SW-HE-WSC-DRY-30-VHO-ENC-TL. White snug clip (WSC) is the mounting it was tested with; the sheet limits WSC to indirect cove use.",
+      "notes": "Tested as KURV-SW-HE-WSC-DRY-30-VHO-ENC-TL.",
+      "orderingNotes": [
+        {
+          "text": "Not sold for use under water (SBM)",
+          "source": {
+            "sourceId": "qtl-kurv-spec",
+            "locator": "p.1, field A5, Wattage",
+            "excerpt": "SBM available only in 1.5, 3.0, & 5.0 (no HE)"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 460, "cri": 92.4 },
+          { "cctK": 2700, "value": 468, "cri": 96 },
+          { "cctK": 3000, "value": 515, "cri": 95.9 },
+          { "cctK": 3500, "value": 486, "cri": 98 },
+          { "cctK": 4000, "value": 445, "cri": 97.1 }
+        ],
+        "source": {
+          "sourceId": "qtl-kurv-report",
+          "locator": "p.21, 45, 69, 93, 117",
+          "excerpt": "Output: 460 lm/ft … CRI: 92.4 … Output: 468 lm/ft … CRI: 96.0 … Output: 515 lm/ft … CRI: 95.9 … Output: 486 lm/ft … CRI: 98.0 … Output: 445 lm/ft … CRI: 97.1"
+        }
+      },
       "source": {
         "sourceId": "qtl-kurv-report",
         "locator": "p.69",
@@ -5626,7 +7214,22 @@
       "cri": 97.2,
       "lens": "Encapsulated Clear",
       "orderCode": "KURV-SW-WSC-DRY-30-3.0-ENC/CL",
-      "notes": "Tested as KURV-SW-WSC-DRY-30-HO-ENC-CL-END-BRL-CLS-NA. White snug clip (WSC) is the mounting it was tested with; the sheet limits WSC to indirect cove use.",
+      "notes": "Tested as KURV-SW-WSC-DRY-30-HO-ENC-CL-END-BRL-CLS-NA.",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 197, "cri": 92.6 },
+          { "cctK": 2700, "value": 208, "cri": 97.2 },
+          { "cctK": 3000, "value": 213, "cri": 97.2 },
+          { "cctK": 3500, "value": 213, "cri": 95.6 },
+          { "cctK": 4000, "value": 229, "cri": 96.3 }
+        ],
+        "source": {
+          "sourceId": "qtl-kurv-report",
+          "locator": "p.121, 139, 157, 175, 193",
+          "excerpt": "Output: 197 lm/ft … CRI: 92.6 … Output: 208 lm/ft … CRI: 97.2 … Output: 213 lm/ft … CRI: 97.2 … Output: 213 lm/ft … CRI: 95.6 … Output: 229 lm/ft … CRI: 96.3"
+        }
+      },
       "source": {
         "sourceId": "qtl-kurv-report",
         "locator": "p.157",
@@ -5670,7 +7273,22 @@
       "cri": 95.5,
       "lens": "Encapsulated Translucent",
       "orderCode": "WALA-SW-WSC-DRY-30-1.0-ENC/TL",
-      "notes": "Tested as WALA-SW-WSC-DRY-30-SO-ENC-TL. White snug clip (WSC) is the mounting it was tested with; the sheet limits WSC to indirect cove use.",
+      "notes": "Tested as WALA-SW-WSC-DRY-30-SO-ENC-TL.",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 37.6, "cri": 92.8 },
+          { "cctK": 2700, "value": 35.1, "cri": 95.6 },
+          { "cctK": 3000, "value": 39.1, "cri": 95.5 },
+          { "cctK": 3500, "value": 38.7, "cri": 98.4 },
+          { "cctK": 4000, "value": 42.1, "cri": 97.5 }
+        ],
+        "source": {
+          "sourceId": "qtl-wala-report",
+          "locator": "p.13, 37, 61, 85, 109",
+          "excerpt": "Output: 37.6 lm/ft … CRI: 92.8 … Output: 35.1 lm/ft … CRI: 95.6 … Output: 39.1 lm/ft … CRI: 95.5 … Output: 38.7 lm/ft … CRI: 98.4 … Output: 42.1 lm/ft … CRI: 97.5"
+        }
+      },
       "source": {
         "sourceId": "qtl-wala-report",
         "locator": "p.61",
@@ -5714,7 +7332,22 @@
       "cri": 95.8,
       "lens": "Encapsulated Translucent",
       "orderCode": "WALA-SW-WSC-DRY-30-2.0-ENC/TL",
-      "notes": "Tested as WALA-SW-WSC-DRY-30-HO-ENC-TL. White snug clip (WSC) is the mounting it was tested with; the sheet limits WSC to indirect cove use.",
+      "notes": "Tested as WALA-SW-WSC-DRY-30-HO-ENC-TL.",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 96.6, "cri": 92 },
+          { "cctK": 2700, "value": 91.6, "cri": 95.3 },
+          { "cctK": 3000, "value": 103, "cri": 95.8 },
+          { "cctK": 3500, "value": 102, "cri": 98.2 },
+          { "cctK": 4000, "value": 111, "cri": 97.6 }
+        ],
+        "source": {
+          "sourceId": "qtl-wala-report",
+          "locator": "p.5, 29, 53, 77, 101",
+          "excerpt": "Output: 96.6 lm/ft … CRI: 92.0 … Output: 91.6 lm/ft … CRI: 95.3 … Output: 103 lm/ft … CRI: 95.8 … Output: 102 lm/ft … CRI: 98.2 … Output: 111 lm/ft … CRI: 97.6"
+        }
+      },
       "source": {
         "sourceId": "qtl-wala-report",
         "locator": "p.53",
@@ -5758,7 +7391,22 @@
       "cri": 96.2,
       "lens": "Encapsulated Translucent",
       "orderCode": "WALA-SW-WSC-DRY-30-4.0-ENC/TL",
-      "notes": "Tested as WALA-SW-WSC-DRY-30-VHO-ENC-TL. White snug clip (WSC) is the mounting it was tested with; the sheet limits WSC to indirect cove use.",
+      "notes": "Tested as WALA-SW-WSC-DRY-30-VHO-ENC-TL.",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 246, "cri": 92.7 },
+          { "cctK": 2700, "value": 239, "cri": 95.8 },
+          { "cctK": 3000, "value": 266, "cri": 96.2 },
+          { "cctK": 3500, "value": 263, "cri": 97.9 },
+          { "cctK": 4000, "value": 285, "cri": 97.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-wala-report",
+          "locator": "p.21, 45, 69, 93, 117",
+          "excerpt": "Output: 246 lm/ft … CRI: 92.7 … Output: 239 lm/ft … CRI: 95.8 … Output: 266 lm/ft … CRI: 96.2 … Output: 263 lm/ft … CRI: 97.9 … Output: 285 lm/ft … CRI: 97.2"
+        }
+      },
       "source": {
         "sourceId": "qtl-wala-report",
         "locator": "p.69",
@@ -5802,7 +7450,22 @@
       "cri": 96.5,
       "lens": "Encapsulated Clear",
       "orderCode": "WALA-SW-WSC-DRY-30-4.0-ENC/CL",
-      "notes": "Tested as WALA-SW-WSC-DRY-30-VHO-ENC-CL. White snug clip (WSC) is the mounting it was tested with; the sheet limits WSC to indirect cove use.",
+      "notes": "Tested as WALA-SW-WSC-DRY-30-VHO-ENC-CL.",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 259, "cri": 92.8 },
+          { "cctK": 2700, "value": 263, "cri": 93.7 },
+          { "cctK": 3000, "value": 271, "cri": 96.5 },
+          { "cctK": 3500, "value": 268, "cri": 97.8 },
+          { "cctK": 4000, "value": 289, "cri": 97.3 }
+        ],
+        "source": {
+          "sourceId": "qtl-wala-report",
+          "locator": "p.17, 41, 65, 89, 113",
+          "excerpt": "Output: 259 lm/ft … CRI: 92.8 … Output: 263 lm/ft … CRI: 93.7 … Output: 271 lm/ft … CRI: 96.5 … Output: 268 lm/ft … CRI: 97.8 … Output: 289 lm/ft … CRI: 97.3"
+        }
+      },
       "source": {
         "sourceId": "qtl-wala-report",
         "locator": "p.65",
@@ -5844,7 +7507,44 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Diffused",
+      "orderCode": "AK1SW-1.5-30-DRY-STD-DF",
       "notes": "Read by eye from an image table. The lumen table is a picture in the sheet; it was read by eye.",
+      "orderingNotes": [
+        {
+          "text": "Sold as 1.5 W/ft, but QTL measured 1.7 W/ft on its bare 1.5 W/ft strip. Ask QTL which one to size the power supply with",
+          "source": {
+            "sourceId": "qtl-sw24-1-5-report",
+            "locator": "p.17, Photometric details",
+            "excerpt": "SW24-1.5-DRY-30 … Power: 1.7 W/ft"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 11% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, ARKA",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … ARKA … DF 0.79 0.70 0.70"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 144, "cri": 93.8 },
+          { "cctK": 2200, "value": 149, "cri": 95.3 },
+          { "cctK": 2400, "value": 154, "cri": 96.2 },
+          { "cctK": 2700, "value": 163, "cri": 96.8 },
+          { "cctK": 3000, "value": 172, "cri": 97.5 },
+          { "cctK": 3500, "value": 179, "cri": 97.6 },
+          { "cctK": 4000, "value": 173, "cri": 94.8 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-1-5-report",
+          "locator": "p.1, 5, 9, 13, 17, 21, 25",
+          "excerpt": "Output: 144 lm/ft … CRI: 93.8 … Output: 149 lm/ft … CRI: 95.3 … Output: 154 lm/ft … CRI: 96.2 … Output: 163 lm/ft … CRI: 96.8 … Output: 172 lm/ft … CRI: 97.5 … Output: 179 lm/ft … CRI: 97.6 … Output: 173 lm/ft … CRI: 94.8"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-arka-01-spec",
         "locator": "p.2 Delivered Lumens (image), row DF, column 1.5 W/FT",
@@ -5887,7 +7587,36 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Diffused",
+      "orderCode": "AK1SW-3.0-30-DRY-STD-DF",
       "notes": "Read by eye from an image table. The lumen table is a picture in the sheet; it was read by eye.",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 11% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, ARKA",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … ARKA … DF 0.79 0.70 0.70"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 255, "cri": 92.9 },
+          { "cctK": 2200, "value": 254, "cri": 95.6 },
+          { "cctK": 2400, "value": 245, "cri": 93.8 },
+          { "cctK": 2700, "value": 287, "cri": 97 },
+          { "cctK": 3000, "value": 300, "cri": 97.8 },
+          { "cctK": 3500, "value": 317, "cri": 97.7 },
+          { "cctK": 4000, "value": 300, "cri": 95.5 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-3-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 255 lm/ft … CRI: 92.9 … Output: 254 lm/ft … CRI: 95.6 … Output: 245 lm/ft … CRI: 93.8 … Output: 287 lm/ft … CRI: 97.0 … Output: 300 lm/ft … CRI: 97.8 … Output: 317 lm/ft … CRI: 97.7 … Output: 300 lm/ft … CRI: 95.5"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-arka-01-spec",
         "locator": "p.2 Delivered Lumens (image), row DF, column 3.0 W/FT",
@@ -5930,7 +7659,36 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Diffused",
+      "orderCode": "AK1SW-4.0-30-DRY-STD-DF",
       "notes": "Read by eye from an image table. The lumen table is a picture in the sheet; it was read by eye.",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 11% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, ARKA",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … ARKA … DF 0.79 0.70 0.70"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-arka-01-spec",
         "locator": "p.2 Delivered Lumens (image), row DF, column 4.0 W/FT",
@@ -5974,7 +7732,43 @@
       "cctK": 3000,
       "cri": 98.3,
       "lens": "Diffused",
-      "orderCode": "AK1SW-5.0-30-DRY-STD-DF-ST",
+      "orderCode": "AK1SW-5.0-30-DRY-STD-DF",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-arka-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 4.0 watts or less per foot per NEC regulations"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 11% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, ARKA",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … ARKA … DF 0.79 0.70 0.70"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 377, "cri": 92.7 },
+          { "cctK": 2200, "value": 380, "cri": 95.6 },
+          { "cctK": 2400, "value": 405, "cri": 96.4 },
+          { "cctK": 2700, "value": 423, "cri": 97 },
+          { "cctK": 3000, "value": 454, "cri": 97.8 },
+          { "cctK": 3500, "value": 468, "cri": 97.8 },
+          { "cctK": 4000, "value": 442, "cri": 96.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-5-0-report",
+          "locator": "p.4, 8, 12, 16, 20, 24, 1",
+          "excerpt": "Output: 377 lm/ft … CRI: 92.7 … Output: 380 lm/ft … CRI: 95.6 … Output: 405 lm/ft … CRI: 96.4 … Output: 423 lm/ft … CRI: 97.0 … Output: 454 lm/ft … CRI: 97.8 … Output: 468 lm/ft … CRI: 97.8 … Output: 442 lm/ft … CRI: 96.2"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-arka-01-report",
         "locator": "p.9",
@@ -6017,7 +7811,43 @@
       "cctK": 3000,
       "cri": 98.2,
       "lens": "Frosted",
-      "orderCode": "AK1SW-5.0-30-DRY-STD-FR-ST",
+      "orderCode": "AK1SW-5.0-30-DRY-STD-FR",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-arka-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 4.0 watts or less per foot per NEC regulations"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 4% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, ARKA",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … ARKA … FR 0.93 0.89 0.89"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 377, "cri": 92.7 },
+          { "cctK": 2200, "value": 380, "cri": 95.6 },
+          { "cctK": 2400, "value": 405, "cri": 96.4 },
+          { "cctK": 2700, "value": 423, "cri": 97 },
+          { "cctK": 3000, "value": 454, "cri": 97.8 },
+          { "cctK": 3500, "value": 468, "cri": 97.8 },
+          { "cctK": 4000, "value": 442, "cri": 96.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-5-0-report",
+          "locator": "p.4, 8, 12, 16, 20, 24, 1",
+          "excerpt": "Output: 377 lm/ft … CRI: 92.7 … Output: 380 lm/ft … CRI: 95.6 … Output: 405 lm/ft … CRI: 96.4 … Output: 423 lm/ft … CRI: 97.0 … Output: 454 lm/ft … CRI: 97.8 … Output: 468 lm/ft … CRI: 97.8 … Output: 442 lm/ft … CRI: 96.2"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-arka-01-report",
         "locator": "p.13",
@@ -6060,7 +7890,43 @@
       "cctK": 3000,
       "cri": 98.2,
       "lens": "Polar",
-      "orderCode": "AK1SW-5.0-30-DRY-STD-PR-ST",
+      "orderCode": "AK1SW-5.0-30-DRY-STD-PR",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-arka-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 4.0 watts or less per foot per NEC regulations"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black and bronze give 6% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, ARKA",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … ARKA … PR 0.86 0.81 0.81"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 377, "cri": 92.7 },
+          { "cctK": 2200, "value": 380, "cri": 95.6 },
+          { "cctK": 2400, "value": 405, "cri": 96.4 },
+          { "cctK": 2700, "value": 423, "cri": 97 },
+          { "cctK": 3000, "value": 454, "cri": 97.8 },
+          { "cctK": 3500, "value": 468, "cri": 97.8 },
+          { "cctK": 4000, "value": 442, "cri": 96.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-5-0-report",
+          "locator": "p.4, 8, 12, 16, 20, 24, 1",
+          "excerpt": "Output: 377 lm/ft … CRI: 92.7 … Output: 380 lm/ft … CRI: 95.6 … Output: 405 lm/ft … CRI: 96.4 … Output: 423 lm/ft … CRI: 97.0 … Output: 454 lm/ft … CRI: 97.8 … Output: 468 lm/ft … CRI: 97.8 … Output: 442 lm/ft … CRI: 96.2"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-arka-01-report",
         "locator": "p.17",
@@ -6103,7 +7969,43 @@
       "cctK": 3000,
       "cri": 97.6,
       "lens": "Diffused",
-      "orderCode": "TH1SW-1.5-30-DRY-STD-DF-ST",
+      "orderCode": "TH1SW-1.5-30-DRY-STD-DF",
+      "orderingNotes": [
+        {
+          "text": "Sold as 1.5 W/ft, but the test report measured 1.7 W/ft. Ask QTL which one to size the power supply with",
+          "source": {
+            "sourceId": "qtl-thin-01-spec",
+            "locator": "p.1, field 2, Watts/ft",
+            "excerpt": "1.5 1.5W/ft"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black gives 13% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, THIN",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … THIN … DF 0.75 0.65 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 144, "cri": 93.8 },
+          { "cctK": 2200, "value": 149, "cri": 95.3 },
+          { "cctK": 2400, "value": 154, "cri": 96.2 },
+          { "cctK": 2700, "value": 163, "cri": 96.8 },
+          { "cctK": 3000, "value": 172, "cri": 97.5 },
+          { "cctK": 3500, "value": 179, "cri": 97.6 },
+          { "cctK": 4000, "value": 173, "cri": 94.8 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-1-5-report",
+          "locator": "p.1, 5, 9, 13, 17, 21, 25",
+          "excerpt": "Output: 144 lm/ft … CRI: 93.8 … Output: 149 lm/ft … CRI: 95.3 … Output: 154 lm/ft … CRI: 96.2 … Output: 163 lm/ft … CRI: 96.8 … Output: 172 lm/ft … CRI: 97.5 … Output: 179 lm/ft … CRI: 97.6 … Output: 173 lm/ft … CRI: 94.8"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-thin-01-report",
         "locator": "p.5",
@@ -6146,7 +8048,35 @@
       "cctK": 3000,
       "cri": 98.2,
       "lens": "Diffused",
-      "orderCode": "TH1SW-3.0-30-DRY-STD-DF-ST",
+      "orderCode": "TH1SW-3.0-30-DRY-STD-DF",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black gives 13% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, THIN",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … THIN … DF 0.75 0.65 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 255, "cri": 92.9 },
+          { "cctK": 2200, "value": 254, "cri": 95.6 },
+          { "cctK": 2400, "value": 245, "cri": 93.8 },
+          { "cctK": 2700, "value": 287, "cri": 97 },
+          { "cctK": 3000, "value": 300, "cri": 97.8 },
+          { "cctK": 3500, "value": 317, "cri": 97.7 },
+          { "cctK": 4000, "value": 300, "cri": 95.5 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-3-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 255 lm/ft … CRI: 92.9 … Output: 254 lm/ft … CRI: 95.6 … Output: 245 lm/ft … CRI: 93.8 … Output: 287 lm/ft … CRI: 97.0 … Output: 300 lm/ft … CRI: 97.8 … Output: 317 lm/ft … CRI: 97.7 … Output: 300 lm/ft … CRI: 95.5"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-thin-01-report",
         "locator": "p.37",
@@ -6189,7 +8119,35 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Diffused",
-      "orderCode": "TH1SW-4.0-30-DRY-STD-DF-ST",
+      "orderCode": "TH1SW-4.0-30-DRY-STD-DF",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black gives 13% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, THIN",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … THIN … DF 0.75 0.65 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-thin-01-report",
         "locator": "p.85",
@@ -6232,7 +8190,43 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Diffused",
-      "orderCode": "TH1SW-5.0-30-DRY-STD-DF-ST",
+      "orderCode": "TH1SW-5.0-30-DRY-STD-DF",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-thin-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 4.0 watts or less per foot per NEC regulations"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black gives 13% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, THIN",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … THIN … DF 0.75 0.65 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 377, "cri": 92.7 },
+          { "cctK": 2200, "value": 380, "cri": 95.6 },
+          { "cctK": 2400, "value": 405, "cri": 96.4 },
+          { "cctK": 2700, "value": 423, "cri": 97 },
+          { "cctK": 3000, "value": 454, "cri": 97.8 },
+          { "cctK": 3500, "value": 468, "cri": 97.8 },
+          { "cctK": 4000, "value": 442, "cri": 96.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-5-0-report",
+          "locator": "p.4, 8, 12, 16, 20, 24, 1",
+          "excerpt": "Output: 377 lm/ft … CRI: 92.7 … Output: 380 lm/ft … CRI: 95.6 … Output: 405 lm/ft … CRI: 96.4 … Output: 423 lm/ft … CRI: 97.0 … Output: 454 lm/ft … CRI: 97.8 … Output: 468 lm/ft … CRI: 97.8 … Output: 442 lm/ft … CRI: 96.2"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-thin-01-report",
         "locator": "p.101",
@@ -6275,7 +8269,51 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Diffused",
-      "orderCode": "TH1SW-6.0HE-30-DRY-STD-DF-ST",
+      "orderCode": "TH1SW-6.0HE-30-DRY-STD-DF",
+      "orderingNotes": [
+        {
+          "text": "The HE outputs have their own QTL sheet, THIN-FLAT (01) SW-HE",
+          "source": {
+            "sourceId": "qtl-thin-01-he-spec",
+            "locator": "p.1, title and Sample Part Number",
+            "excerpt": "ESSENTIALS THIN-FLAT (01) SW- HE … Sample Part Number: TH1SW-1.5HE-30-DRY-STD-DF-P1-BW-BW-BK-CL2-SST-BK-48\"-E"
+          }
+        },
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-thin-01-he-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 4.0 watts or less per foot per NEC regulations"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black gives 19% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, THIN",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … THIN … DF 0.78 0.63 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 693, "cri": 93 },
+          { "cctK": 2200, "value": 685, "cri": 96 },
+          { "cctK": 2400, "value": 703, "cri": 96 },
+          { "cctK": 2700, "value": 710, "cri": 97 },
+          { "cctK": 3000, "value": 771, "cri": 98 },
+          { "cctK": 3500, "value": 794, "cri": 98 },
+          { "cctK": 4000, "value": 779, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-6-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 693 111 Lm/W 93 … 2200K 685 114 Lm/W 96 … 2400K 703 117 Lm/W 96 … 2700K 710 118 Lm/W 97 … 3000K 771 128 Lm/W 98 … 3500K 794 132 Lm/W 98 … 4000K 779 130 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-thin-01-report",
         "locator": "p.117",
@@ -6318,7 +8356,35 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Frosted",
-      "orderCode": "TH1SW-4.0-30-DRY-STD-FR-ST",
+      "orderCode": "TH1SW-4.0-30-DRY-STD-FR",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black gives 14% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, THIN",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … THIN … FR 0.88 0.76 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-thin-01-report",
         "locator": "p.89",
@@ -6361,7 +8427,35 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Polar",
-      "orderCode": "TH1SW-4.0-30-DRY-STD-PR-ST",
+      "orderCode": "TH1SW-4.0-30-DRY-STD-PR",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black gives 13% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, THIN",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … THIN … PR 0.83 0.72 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-thin-01-report",
         "locator": "p.93",
@@ -6403,7 +8497,44 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Diffused",
+      "orderCode": "VV1SW-1.5-30-DRY-STD-DF",
       "notes": "Read by eye from an image table. The sheet gives only a nominal 120° for the DF lens; the one DF report (6.0HE) measures 112.1°. The lumen table is a picture in the sheet; it was read by eye.",
+      "orderingNotes": [
+        {
+          "text": "Sold as 1.5 W/ft, but QTL measured 1.7 W/ft on its bare 1.5 W/ft strip. Ask QTL which one to size the power supply with",
+          "source": {
+            "sourceId": "qtl-sw24-1-5-report",
+            "locator": "p.17, Photometric details",
+            "excerpt": "SW24-1.5-DRY-30 … Power: 1.7 W/ft"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black gives 22% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VEVE",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VEVE … DF 0.64 0.50 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 144, "cri": 93.8 },
+          { "cctK": 2200, "value": 149, "cri": 95.3 },
+          { "cctK": 2400, "value": 154, "cri": 96.2 },
+          { "cctK": 2700, "value": 163, "cri": 96.8 },
+          { "cctK": 3000, "value": 172, "cri": 97.5 },
+          { "cctK": 3500, "value": 179, "cri": 97.6 },
+          { "cctK": 4000, "value": 173, "cri": 94.8 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-1-5-report",
+          "locator": "p.1, 5, 9, 13, 17, 21, 25",
+          "excerpt": "Output: 144 lm/ft … CRI: 93.8 … Output: 149 lm/ft … CRI: 95.3 … Output: 154 lm/ft … CRI: 96.2 … Output: 163 lm/ft … CRI: 96.8 … Output: 172 lm/ft … CRI: 97.5 … Output: 179 lm/ft … CRI: 97.6 … Output: 173 lm/ft … CRI: 94.8"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-veve-01-spec",
         "locator": "p.2 Delivered Lumens (image), row DF, column 1.5 W/FT",
@@ -6446,7 +8577,36 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Diffused",
+      "orderCode": "VV1SW-3.0-30-DRY-STD-DF",
       "notes": "Read by eye from an image table. The sheet gives only a nominal 120° for the DF lens; the one DF report (6.0HE) measures 112.1°. The lumen table is a picture in the sheet; it was read by eye.",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black gives 22% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VEVE",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VEVE … DF 0.64 0.50 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 255, "cri": 92.9 },
+          { "cctK": 2200, "value": 254, "cri": 95.6 },
+          { "cctK": 2400, "value": 245, "cri": 93.8 },
+          { "cctK": 2700, "value": 287, "cri": 97 },
+          { "cctK": 3000, "value": 300, "cri": 97.8 },
+          { "cctK": 3500, "value": 317, "cri": 97.7 },
+          { "cctK": 4000, "value": 300, "cri": 95.5 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-3-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 255 lm/ft … CRI: 92.9 … Output: 254 lm/ft … CRI: 95.6 … Output: 245 lm/ft … CRI: 93.8 … Output: 287 lm/ft … CRI: 97.0 … Output: 300 lm/ft … CRI: 97.8 … Output: 317 lm/ft … CRI: 97.7 … Output: 300 lm/ft … CRI: 95.5"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-veve-01-spec",
         "locator": "p.2 Delivered Lumens (image), row DF, column 3.0 W/FT",
@@ -6489,7 +8649,36 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Diffused",
+      "orderCode": "VV1SW-4.0-30-DRY-STD-DF",
       "notes": "Read by eye from an image table. The sheet gives only a nominal 120° for the DF lens; the one DF report (6.0HE) measures 112.1°. The lumen table is a picture in the sheet; it was read by eye.",
+      "orderingNotes": [
+        {
+          "text": "The lumens are for the satin finish; black gives 22% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VEVE",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VEVE … DF 0.64 0.50 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-veve-01-spec",
         "locator": "p.2 Delivered Lumens (image), row DF, column 4.0 W/FT",
@@ -6532,7 +8721,44 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Diffused",
+      "orderCode": "VV1SW-5.0-30-DRY-STD-DF",
       "notes": "Read by eye from an image table. The sheet gives only a nominal 120° for the DF lens; the one DF report (6.0HE) measures 112.1°. The lumen table is a picture in the sheet; it was read by eye.",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-veve-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 4.0 watts or less per foot per NEC regulations"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black gives 22% less light",
+          "source": {
+            "sourceId": "qtl-sw24-multiplier",
+            "locator": "p.1, 2, VEVE",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VEVE … DF 0.64 0.50 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 377, "cri": 92.7 },
+          { "cctK": 2200, "value": 380, "cri": 95.6 },
+          { "cctK": 2400, "value": 405, "cri": 96.4 },
+          { "cctK": 2700, "value": 423, "cri": 97 },
+          { "cctK": 3000, "value": 454, "cri": 97.8 },
+          { "cctK": 3500, "value": 468, "cri": 97.8 },
+          { "cctK": 4000, "value": 442, "cri": 96.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-5-0-report",
+          "locator": "p.4, 8, 12, 16, 20, 24, 1",
+          "excerpt": "Output: 377 lm/ft … CRI: 92.7 … Output: 380 lm/ft … CRI: 95.6 … Output: 405 lm/ft … CRI: 96.4 … Output: 423 lm/ft … CRI: 97.0 … Output: 454 lm/ft … CRI: 97.8 … Output: 468 lm/ft … CRI: 97.8 … Output: 442 lm/ft … CRI: 96.2"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-veve-01-spec",
         "locator": "p.2 Delivered Lumens (image), row DF, column 5.0 W/FT",
@@ -6575,7 +8801,51 @@
       "cctK": 3000,
       "cri": 97.9,
       "lens": "Diffused",
-      "orderCode": "VV1SW-6.0HE-30-DRY-STD-DF-ST",
+      "orderCode": "VV1SW-6.0HE-30-DRY-STD-DF",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-veve-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 4.0 watts or less per foot per NEC regulations"
+          }
+        },
+        {
+          "text": "Not sold for wet places (WET)",
+          "source": {
+            "sourceId": "qtl-veve-01-spec",
+            "locator": "p.1, fields 2 to 5",
+            "excerpt": "1.5 3.0 4.0 5.0 1.5W/ft 3.0W/ft 4.0W/ft 5.0W/ft … 4000K WET"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black gives 22% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VEVE",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VEVE … DF 0.64 0.50 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 693, "cri": 93 },
+          { "cctK": 2200, "value": 685, "cri": 96 },
+          { "cctK": 2400, "value": 703, "cri": 96 },
+          { "cctK": 2700, "value": 710, "cri": 97 },
+          { "cctK": 3000, "value": 771, "cri": 98 },
+          { "cctK": 3500, "value": 794, "cri": 98 },
+          { "cctK": 4000, "value": 779, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-6-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 693 111 Lm/W 93 … 2200K 685 114 Lm/W 96 … 2400K 703 117 Lm/W 96 … 2700K 710 118 Lm/W 97 … 3000K 771 128 Lm/W 98 … 3500K 794 132 Lm/W 98 … 4000K 779 130 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-veve-01-report",
         "locator": "p.5",
@@ -6618,8 +8888,52 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Frosted",
-      "orderCode": "VV1SW-6.0HE-30-DRY-STD-FR-ST",
+      "orderCode": "VV1SW-6.0HE-30-DRY-STD-FR",
       "notes": "99.2° is as printed. By the report's p.12 intensity table the beam is about 81° across the run and 117° along it. The sheet's nominal beam for this lens is 79°.",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-veve-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 4.0 watts or less per foot per NEC regulations"
+          }
+        },
+        {
+          "text": "Not sold for wet places (WET)",
+          "source": {
+            "sourceId": "qtl-veve-01-spec",
+            "locator": "p.1, fields 2 to 5",
+            "excerpt": "1.5 3.0 4.0 5.0 1.5W/ft 3.0W/ft 4.0W/ft 5.0W/ft … 4000K WET"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black gives 12% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VEVE",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VEVE … FR 0.77 0.68 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 693, "cri": 93 },
+          { "cctK": 2200, "value": 685, "cri": 96 },
+          { "cctK": 2400, "value": 703, "cri": 96 },
+          { "cctK": 2700, "value": 710, "cri": 97 },
+          { "cctK": 3000, "value": 771, "cri": 98 },
+          { "cctK": 3500, "value": 794, "cri": 98 },
+          { "cctK": 4000, "value": 779, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-6-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 693 111 Lm/W 93 … 2200K 685 114 Lm/W 96 … 2400K 703 117 Lm/W 96 … 2700K 710 118 Lm/W 97 … 3000K 771 128 Lm/W 98 … 3500K 794 132 Lm/W 98 … 4000K 779 130 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-veve-01-report",
         "locator": "p.9",
@@ -6662,8 +8976,52 @@
       "cctK": 3000,
       "cri": 98.2,
       "lens": "Polar",
-      "orderCode": "VV1SW-6.0HE-30-DRY-STD-PR-ST",
+      "orderCode": "VV1SW-6.0HE-30-DRY-STD-PR",
       "notes": "93.4° is as printed. By the report's p.16 intensity table the beam is about 85° across the run and 102° along it. The sheet's nominal beam for this lens is 87°.",
+      "orderingNotes": [
+        {
+          "text": "Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there",
+          "source": {
+            "sourceId": "qtl-veve-01-spec",
+            "locator": "p.1, Features",
+            "excerpt": "Suitable for installation in the storage area of a clothes closet when specified with LEDs at 4.0 watts or less per foot per NEC regulations"
+          }
+        },
+        {
+          "text": "Not sold for wet places (WET)",
+          "source": {
+            "sourceId": "qtl-veve-01-spec",
+            "locator": "p.1, fields 2 to 5",
+            "excerpt": "1.5 3.0 4.0 5.0 1.5W/ft 3.0W/ft 4.0W/ft 5.0W/ft … 4000K WET"
+          }
+        },
+        {
+          "text": "The lumens are for the satin finish; black gives 18% less light",
+          "source": {
+            "sourceId": "qtl-sw-he24-multiplier",
+            "locator": "p.1, 2, VEVE",
+            "excerpt": "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens … VEVE … PR 0.71 0.58 N/A"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 693, "cri": 93 },
+          { "cctK": 2200, "value": 685, "cri": 96 },
+          { "cctK": 2400, "value": 703, "cri": 96 },
+          { "cctK": 2700, "value": 710, "cri": 97 },
+          { "cctK": 3000, "value": 771, "cri": 98 },
+          { "cctK": 3500, "value": 794, "cri": 98 },
+          { "cctK": 4000, "value": 779, "cri": 97 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw-he24-6-0-spec",
+          "locator": "p.2, CCT - Lumens/CRI, DRY (image)",
+          "excerpt": "CCT Lumen/ft Luminous Efficacy CRI Ra … 2000K 693 111 Lm/W 93 … 2200K 685 114 Lm/W 96 … 2400K 703 117 Lm/W 96 … 2700K 710 118 Lm/W 97 … 3000K 771 128 Lm/W 98 … 3500K 794 132 Lm/W 98 … 4000K 779 130 Lm/W 97"
+        },
+        "notes": "The numbers of the bare strip inside. QTL's lumen multiplier guide multiplies them by one value for each extrusion, finish and lens, the same in every color, so the profile's lumens change with the color as the strip's do."
+      },
       "source": {
         "sourceId": "qtl-veve-01-report",
         "locator": "p.13",
@@ -6706,6 +9064,34 @@
       "cctK": 3000,
       "cri": 97.5,
       "orderCode": "SW24/1.5-DRY-30",
+      "orderingNotes": [
+        {
+          "text": "Sold as 1.5 W/ft, but the test report measured 1.7 W/ft. Ask QTL which one to size the power supply with",
+          "source": {
+            "sourceId": "qtl-sw24-1-5-spec",
+            "locator": "p.1, Technical information",
+            "excerpt": "Wattage: 1.5W/ft"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 144, "cri": 93.8 },
+          { "cctK": 2200, "value": 149, "cri": 95.3 },
+          { "cctK": 2400, "value": 154, "cri": 96.2 },
+          { "cctK": 2700, "value": 163, "cri": 96.8 },
+          { "cctK": 3000, "value": 172, "cri": 97.5 },
+          { "cctK": 3500, "value": 179, "cri": 97.6 },
+          { "cctK": 4000, "value": 173, "cri": 94.8 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-1-5-report",
+          "locator": "p.1, 5, 9, 13, 17, 21, 25",
+          "excerpt": "Output: 144 lm/ft … CRI: 93.8 … Output: 149 lm/ft … CRI: 95.3 … Output: 154 lm/ft … CRI: 96.2 … Output: 163 lm/ft … CRI: 96.8 … Output: 172 lm/ft … CRI: 97.5 … Output: 179 lm/ft … CRI: 97.6 … Output: 173 lm/ft … CRI: 94.8"
+        },
+        "notes": "At 4000 K the spec sheet prints 178 lm/ft; the report and the IES file say 173."
+      },
       "source": {
         "sourceId": "qtl-sw24-1-5-report",
         "locator": "p.17",
@@ -6748,6 +9134,34 @@
       "cctK": 2700,
       "cri": 96.8,
       "orderCode": "SW24/1.5-DRY-27",
+      "orderingNotes": [
+        {
+          "text": "Sold as 1.5 W/ft, but the test report measured 1.7 W/ft. Ask QTL which one to size the power supply with",
+          "source": {
+            "sourceId": "qtl-sw24-1-5-spec",
+            "locator": "p.1, Technical information",
+            "excerpt": "Wattage: 1.5W/ft"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 144, "cri": 93.8 },
+          { "cctK": 2200, "value": 149, "cri": 95.3 },
+          { "cctK": 2400, "value": 154, "cri": 96.2 },
+          { "cctK": 2700, "value": 163, "cri": 96.8 },
+          { "cctK": 3000, "value": 172, "cri": 97.5 },
+          { "cctK": 3500, "value": 179, "cri": 97.6 },
+          { "cctK": 4000, "value": 173, "cri": 94.8 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-1-5-report",
+          "locator": "p.1, 5, 9, 13, 17, 21, 25",
+          "excerpt": "Output: 144 lm/ft … CRI: 93.8 … Output: 149 lm/ft … CRI: 95.3 … Output: 154 lm/ft … CRI: 96.2 … Output: 163 lm/ft … CRI: 96.8 … Output: 172 lm/ft … CRI: 97.5 … Output: 179 lm/ft … CRI: 97.6 … Output: 173 lm/ft … CRI: 94.8"
+        },
+        "notes": "At 4000 K the spec sheet prints 178 lm/ft; the report and the IES file say 173."
+      },
       "source": {
         "sourceId": "qtl-sw24-1-5-report",
         "locator": "p.13",
@@ -6790,6 +9204,23 @@
       "cctK": 3000,
       "cri": 97.8,
       "orderCode": "SW24/3.0-DRY-30",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 255, "cri": 92.9 },
+          { "cctK": 2200, "value": 254, "cri": 95.6 },
+          { "cctK": 2400, "value": 245, "cri": 93.8 },
+          { "cctK": 2700, "value": 287, "cri": 97 },
+          { "cctK": 3000, "value": 300, "cri": 97.8 },
+          { "cctK": 3500, "value": 317, "cri": 97.7 },
+          { "cctK": 4000, "value": 300, "cri": 95.5 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-3-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 255 lm/ft … CRI: 92.9 … Output: 254 lm/ft … CRI: 95.6 … Output: 245 lm/ft … CRI: 93.8 … Output: 287 lm/ft … CRI: 97.0 … Output: 300 lm/ft … CRI: 97.8 … Output: 317 lm/ft … CRI: 97.7 … Output: 300 lm/ft … CRI: 95.5"
+        }
+      },
       "source": {
         "sourceId": "qtl-sw24-3-0-report",
         "locator": "p.19",
@@ -6832,6 +9263,23 @@
       "cctK": 2700,
       "cri": 97,
       "orderCode": "SW24/3.0-DRY-27",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 255, "cri": 92.9 },
+          { "cctK": 2200, "value": 254, "cri": 95.6 },
+          { "cctK": 2400, "value": 245, "cri": 93.8 },
+          { "cctK": 2700, "value": 287, "cri": 97 },
+          { "cctK": 3000, "value": 300, "cri": 97.8 },
+          { "cctK": 3500, "value": 317, "cri": 97.7 },
+          { "cctK": 4000, "value": 300, "cri": 95.5 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-3-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 255 lm/ft … CRI: 92.9 … Output: 254 lm/ft … CRI: 95.6 … Output: 245 lm/ft … CRI: 93.8 … Output: 287 lm/ft … CRI: 97.0 … Output: 300 lm/ft … CRI: 97.8 … Output: 317 lm/ft … CRI: 97.7 … Output: 300 lm/ft … CRI: 95.5"
+        }
+      },
       "source": {
         "sourceId": "qtl-sw24-3-0-report",
         "locator": "p.15",
@@ -6874,6 +9322,23 @@
       "cctK": 3000,
       "cri": 97.8,
       "orderCode": "SW24/4.0-DRY-30",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        }
+      },
       "source": {
         "sourceId": "qtl-sw24-4-0-report",
         "locator": "p.19",
@@ -6916,6 +9381,23 @@
       "cctK": 2700,
       "cri": 97.2,
       "orderCode": "SW24/4.0-DRY-27",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 309, "cri": 92.8 },
+          { "cctK": 2200, "value": 314, "cri": 95.5 },
+          { "cctK": 2400, "value": 306, "cri": 94.7 },
+          { "cctK": 2700, "value": 349, "cri": 97.2 },
+          { "cctK": 3000, "value": 373, "cri": 97.8 },
+          { "cctK": 3500, "value": 389, "cri": 97.7 },
+          { "cctK": 4000, "value": 369, "cri": 95.9 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-4-0-report",
+          "locator": "p.4, 8, 12, 15, 19, 23, 1",
+          "excerpt": "Output: 309 lm/ft … CRI: 92.8 … Output: 314 lm/ft … CRI: 95.5 … Output: 306 lm/ft … CRI: 94.7 … Output: 349 lm/ft … CRI: 97.2 … Output: 373 lm/ft … CRI: 97.8 … Output: 389 lm/ft … CRI: 97.7 … Output: 369 lm/ft … CRI: 95.9"
+        }
+      },
       "source": {
         "sourceId": "qtl-sw24-4-0-report",
         "locator": "p.15",
@@ -6958,6 +9440,23 @@
       "cctK": 3000,
       "cri": 97.8,
       "orderCode": "SW24/5.0-DRY-30",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 377, "cri": 92.7 },
+          { "cctK": 2200, "value": 380, "cri": 95.6 },
+          { "cctK": 2400, "value": 405, "cri": 96.4 },
+          { "cctK": 2700, "value": 423, "cri": 97 },
+          { "cctK": 3000, "value": 454, "cri": 97.8 },
+          { "cctK": 3500, "value": 468, "cri": 97.8 },
+          { "cctK": 4000, "value": 442, "cri": 96.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-5-0-report",
+          "locator": "p.4, 8, 12, 16, 20, 24, 1",
+          "excerpt": "Output: 377 lm/ft … CRI: 92.7 … Output: 380 lm/ft … CRI: 95.6 … Output: 405 lm/ft … CRI: 96.4 … Output: 423 lm/ft … CRI: 97.0 … Output: 454 lm/ft … CRI: 97.8 … Output: 468 lm/ft … CRI: 97.8 … Output: 442 lm/ft … CRI: 96.2"
+        }
+      },
       "source": {
         "sourceId": "qtl-sw24-5-0-report",
         "locator": "p.20",
@@ -7000,6 +9499,23 @@
       "cctK": 2700,
       "cri": 97,
       "orderCode": "SW24/5.0-DRY-27",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2000, "value": 377, "cri": 92.7 },
+          { "cctK": 2200, "value": 380, "cri": 95.6 },
+          { "cctK": 2400, "value": 405, "cri": 96.4 },
+          { "cctK": 2700, "value": 423, "cri": 97 },
+          { "cctK": 3000, "value": 454, "cri": 97.8 },
+          { "cctK": 3500, "value": 468, "cri": 97.8 },
+          { "cctK": 4000, "value": 442, "cri": 96.2 }
+        ],
+        "source": {
+          "sourceId": "qtl-sw24-5-0-report",
+          "locator": "p.4, 8, 12, 16, 20, 24, 1",
+          "excerpt": "Output: 377 lm/ft … CRI: 92.7 … Output: 380 lm/ft … CRI: 95.6 … Output: 405 lm/ft … CRI: 96.4 … Output: 423 lm/ft … CRI: 97.0 … Output: 454 lm/ft … CRI: 97.8 … Output: 468 lm/ft … CRI: 97.8 … Output: 442 lm/ft … CRI: 96.2"
+        }
+      },
       "source": {
         "sourceId": "qtl-sw24-5-0-report",
         "locator": "p.16",
@@ -7042,7 +9558,7 @@
       "cctK": 3000,
       "cri": 98.2,
       "lens": "Asymmetric",
-      "orderCode": "QV-P-STAND-SW-1.5HE-30-DRY-ASYM-NA-ST-24°",
+      "orderCode": "QV-P-STAND-SW-1.5HE-30-DRY-ASYM-N/A",
       "source": {
         "sourceId": "qtl-quova-report",
         "locator": "p.21",
@@ -7085,7 +9601,7 @@
       "cctK": 3000,
       "cri": 98,
       "lens": "Asymmetric",
-      "orderCode": "QV-P-STAND-SW-3.0HE-30-DRY-ASYM-NA-ST-24°",
+      "orderCode": "QV-P-STAND-SW-3.0HE-30-DRY-ASYM-N/A",
       "source": {
         "sourceId": "qtl-quova-report",
         "locator": "p.45",
@@ -7128,7 +9644,7 @@
       "cctK": 3000,
       "cri": 98.1,
       "lens": "Asymmetric",
-      "orderCode": "QV-P-STAND-SW-6.0HE-30-DRY-ASYM-NA-ST-24°",
+      "orderCode": "QV-P-STAND-SW-6.0HE-30-DRY-ASYM-N/A",
       "source": {
         "sourceId": "qtl-quova-report",
         "locator": "p.69",
@@ -7171,7 +9687,7 @@
       "cctK": 3000,
       "cri": 98.3,
       "lens": "Asymmetric",
-      "orderCode": "QV-P-STAND-SW-9.0HE-30-DRY-ASYM-NA-ST-24°",
+      "orderCode": "QV-P-STAND-SW-9.0HE-30-DRY-ASYM-N/A",
       "source": {
         "sourceId": "qtl-quova-report",
         "locator": "p.93",
