@@ -223,7 +223,8 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
         object = o;
         return true;
       }
-      from = far + 1e-4;
+      // No further on, or rays miss the trim of a recessed lamp, which starts right behind the ceiling.
+      from = far + 1e-5;
     }
     return false;
   };
