@@ -179,6 +179,14 @@ describe("white areas on a page", () => {
     expect(boundsOf(dark.outline)).toEqual(box([0, 300, 200, 400]));
   });
 
+  it("can have a color, as floors do, but don't have to be cut for the walls that lie on them", async () => {
+    const sheet = await read({ content: "0 g 0 0 300 200 re f 0.6 0.4 0.2 rg 10 10 280 180 re f 0.1 g 140 10 6 180 re f 0 0 m 300 0 l S" });
+    const [walls, floor, wall] = sheet.fills;
+    expect(sheet.fills).toHaveLength(3);
+    expect(Math.abs(size(walls.outline) - (60000 - 280 * 180))).toBeLessThan(100);
+    expect([size(floor.outline), size(wall.outline)].map(Math.round)).toEqual([280 * 180, 6 * 180]);
+  });
+
   it("hide lines and circles, but not what is drawn later, on their edge or through them", async () => {
     const swing = curvesAlong([160, 260], 8, 0, 90);
     const sheet = await read({ content: `0 100 m 300 100 l S 100 200 m 200 200 l S ${swing} S 1 g 100 50 50 150 re f 150 250 40 30 re f q /Half gs 200 50 50 100 re f Q 0 g 110 120 m 140 120 l S ${curvesAlong([160, 260], 6, 0, 90)} S` });

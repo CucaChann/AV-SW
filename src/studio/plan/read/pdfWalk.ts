@@ -69,8 +69,8 @@ const NEAR = 0.03;
 /** Lighter than this can't be seen on white paper. */
 const UNSEEN = 0.94;
 const PATTERN = 0.6;
-/** Areas and broad lines that are lighter than this hide what is under them. */
-const LIGHT = 0.6;
+/** Areas and broad lines that are lighter than this hide what is under them. Darker ones are walls: the lines of their faces may well lie under them. */
+const LIGHT = 0.3;
 /** Narrower than this, in points, white lines are no openings in walls. */
 const BROAD = 1.5;
 /** Areas thinner than this are lines that a program filled instead of drawing them, in points. */
