@@ -57,6 +57,8 @@ export const NO_CELL = 65535;
 export const MAX_CELLS = 60000;
 const SURFACE_OFFSET = 0.002;
 const DEFAULT_CELL = 0.14;
+/** Cells this far above or below a sample's surface, as a share of the blending distance, belong to another surface. */
+const OTHER_LEVEL = 0.2;
 
 /** Mixes five small integers into a table slot. */
 function hash5(a: number, b: number, c: number, d: number, e: number, mask: number) {
@@ -248,6 +250,12 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
 
   // Move each cell's position onto its own closest sample: the average of a
   // curved patch lies inside the object, where every ray would be blocked.
+  // Samples further in count as further away. Often other parts hide them, like
+  // the panel behind slats.
+  const outward = (i: number, c: number) =>
+    samples[i * 3] * cellNormal[c * 3] + samples[i * 3 + 1] * cellNormal[c * 3 + 1] + samples[i * 3 + 2] * cellNormal[c * 3 + 2];
+  const front = new Float32Array(cellCount).fill(-Infinity);
+  for (let i = 0; i < sampleCount; i += 1) front[sampleCell[i]] = Math.max(front[sampleCell[i]], outward(i, sampleCell[i]));
   const closest = new Float32Array(cellCount).fill(Infinity);
   const anchor = new Int32Array(cellCount).fill(-1);
   for (let i = 0; i < sampleCount; i += 1) {
@@ -255,7 +263,8 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
     const dx = samples[i * 3] - cellPosition[c * 3];
     const dy = samples[i * 3 + 1] - cellPosition[c * 3 + 1];
     const dz = samples[i * 3 + 2] - cellPosition[c * 3 + 2];
-    const d = dx * dx + dy * dy + dz * dz;
+    const behind = (front[c] - outward(i, c)) * 4;
+    const d = dx * dx + dy * dy + dz * dz + behind * behind;
     if (d < closest[c]) {
       closest[c] = d;
       anchor[c] = i;
@@ -277,6 +286,7 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
     cellCount,
     cellPosition,
     cellNormal,
+    cellArea,
     cellMesh,
     cellSizeOf,
   });
@@ -329,10 +339,11 @@ function buildBlend(input: {
   cellCount: number;
   cellPosition: Float32Array;
   cellNormal: Float32Array;
+  cellArea: Float32Array;
   cellMesh: number[];
   cellSizeOf: number[];
 }) {
-  const { sampleCount, samples, normals, sampleCell, cellCount, cellPosition, cellNormal, cellMesh, cellSizeOf } = input;
+  const { sampleCount, samples, normals, sampleCell, cellCount, cellPosition, cellNormal, cellArea, cellMesh, cellSizeOf } = input;
   const blendCell = new Uint16Array(sampleCount * 4);
   const blendWeight = new Float32Array(sampleCount * 4);
 
@@ -377,9 +388,12 @@ function buildBlend(input: {
             const dy = y - cellPosition[c * 3 + 1];
             const dz = z - cellPosition[c * 3 + 2];
             const d = Math.sqrt(dx * dx + dy * dy + dz * dz) / size;
-            if (d >= 1) continue;
-            const falloff = 1 - d;
-            const w = falloff * falloff * facingDot;
+            const level = Math.abs(dx * normals[i * 3] + dy * normals[i * 3 + 1] + dz * normals[i * 3 + 2]) / (size * OTHER_LEVEL);
+            if (d >= 1 || level >= 1) continue;
+            const falloff = (1 - d) * (1 - level);
+            // The narrow rounding of an edge hardly counts for the table top beside it.
+            const narrow = Math.min(1, (10 * cellArea[c]) / cellArea[own]);
+            const w = falloff * falloff * facingDot * narrow;
             let slot = -1;
             let lowest = w;
             for (let k = 0; k < 4; k += 1) {

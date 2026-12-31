@@ -397,14 +397,14 @@ export class LightSolver {
     return out;
   }
 
-  /** Neighbour lists come from cells that share samples in the blend table. */
+  /** Neighbour lists come from cells that share samples in the blend table. Samples count by area: a rounded edge has many tiny ones. */
   private buildSmoothing() {
-    const { sampleCount, sampleCell, blendCell, blendWeight, cellCount } = this.surfaces;
+    const { sampleCount, sampleCell, blendCell, blendWeight, cellCount, area } = this.surfaces;
     const lists: Array<Map<number, number>> = Array.from({ length: cellCount }, () => new Map());
     for (let i = 0; i < sampleCount; i += 1) {
       const own = lists[sampleCell[i]];
       for (let k = 0; k < 4; k += 1) {
-        const w = blendWeight[i * 4 + k];
+        const w = blendWeight[i * 4 + k] * (area[i] + 1e-9);
         if (w > 0) own.set(blendCell[i * 4 + k], (own.get(blendCell[i * 4 + k]) ?? 0) + w);
       }
     }
