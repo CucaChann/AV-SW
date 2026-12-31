@@ -125,12 +125,12 @@ export function CommitInput({
           setBad(false);
         }}
         onKeyDown={(event) => {
-          if (event.key === "Enter") commit();
+          // Ctrl+S saves the room, with what was just typed.
+          if (event.key === "Enter" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s")) commit();
           if (event.key === "Escape") {
             setText(null);
             setBad(false);
           }
-          event.stopPropagation();
         }}
       />
       {suffix ? <i>{suffix}</i> : null}
@@ -225,7 +225,6 @@ export function Slider({
       onPointerUp={onSettle}
       onKeyUp={onSettle}
       onBlur={onSettle}
-      onKeyDown={(event) => event.stopPropagation()}
     />
   );
 }
