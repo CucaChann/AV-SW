@@ -19,8 +19,8 @@ export type Bar = {
 };
 
 /** Thinnest and thickest walls, metres. */
-export const THINNEST = 0.045;
-export const THICKEST = 0.52;
+const THINNEST = 0.045;
+const THICKEST = 0.52;
 
 /** Length of the lanes in which lines look for their other face, metres. */
 const LANE = 4;

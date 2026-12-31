@@ -23,9 +23,9 @@ import { windowsIn } from "./windows";
 /** Thickness of walls drawn as one line, outside and inside, metres. */
 const ONE_LINE = { outside: 0.15, inside: 0.11 };
 /** One way to read the drawing: what in it stands for walls. */
-type Reading = { name: string; bars: Bar[]; /** Lines alone prove little: two lines or a filled area for each wall are believed first. */ trust: number };
+type Reading = { name: string; bars: Bar[]; /** Lines alone prove little: two lines or a filled area for each wall are believed first. */ trust: number; /** Only when the others leave everything in one room. */ spare?: boolean };
 
-type Result = { walls: Joined[]; openings: Array<Sighting & { wall: Joined }>; others: Group[]; worth: number; draft: PlanDraft; rooms: PlacedRoom[]; /** Openings in which nothing is drawn, by id. */ guessed: ReadonlySet<string> };
+type Result = { walls: Joined[]; openings: Array<Sighting & { wall: Joined }>; others: Group[]; worth: number; draft: PlanDraft; rooms: PlacedRoom[]; /** Openings in which nothing is drawn, by id. */ guessed: ReadonlySet<string>; /** Names too many for the rooms they are in. */ crowd: number };
 
 /** `tell` hears what each reading of the drawing came to, for those who work on this. */
 export function findPlan(sheet: Sheet, options: FindOptions, tell?: (line: string) => void): Found {
@@ -40,7 +40,7 @@ export function findPlan(sheet: Sheet, options: FindOptions, tell?: (line: strin
   const evidence = gatherEvidence(ready, all);
   let best: Result | null = null;
   for (const reading of readingsOf(ready, all, words)) {
-    if (reading.bars.length === 0) continue;
+    if (reading.bars.length === 0 || (reading.spare && best && best.crowd === 0 && best.rooms.length > 1)) continue;
     const result = follow(reading, evidence);
     tell?.(`${reading.name} ${result.worth.toFixed(1)} walls ${result.walls.length} rooms ${result.rooms.length}`);
     if (!best || result.worth > best.worth * 1.02) best = result;
@@ -89,9 +89,10 @@ function readingsOf(ready: Ready, all: readonly Run[], words: Grid<Word>): Readi
   const pairs = barsOfLines(loose, ready, words, heavy);
   readings.push({ name: "pairs", bars: pairs, trust: 1 });
   if (fills.length > 0) readings.push({ name: "both", bars: [...fills, ...pairs], trust: 1 });
-  if (!isWallLayer && !isPaired(pairs, loose)) {
-    readings.push({ name: "lines", bars: singleBars(loose), trust: 0.5 });
-    if (heavy > 0) readings.push({ name: "heavy lines", bars: singleBars(only(["wall", "unknown"], heavy * 0.75)), trust: 0.6 });
+  if (!isWallLayer) {
+    const spare = isPaired(pairs, loose);
+    readings.push({ name: "lines", bars: singleBars(loose), trust: 0.5, spare });
+    if (heavy > 0) readings.push({ name: "heavy lines", bars: singleBars(only(["wall", "unknown"], heavy * 0.75)), trust: 0.6, spare });
   }
   return readings;
 }
@@ -139,10 +140,15 @@ function follow({ bars, trust }: Reading, evidence: Evidence): Result {
   if (groups.length === 0) return judge([], [], [], evidence);
   // Among single lines the frame of the sheet can be longer than the walls: the group that makes the most rooms is the building.
   const alone = bars.every(({ made }) => made === "line");
-  const buildings = groups.filter((group) => !isFrame(group, groups));
-  const starts = alone ? buildings.slice(0, 5) : buildings.slice(0, 1);
+  const starts = alone ? groups.filter((group) => !groups.some((other) => other.length > group.length * 0.8 && isAround(group, other))).slice(0, 5) : [groups[0]];
+  // So can the border of the sheet: what stands inside of it on its own is looked at too.
+  for (let last: Group | undefined = groups[0]; last && !alone && starts.length < 4; ) {
+    const around: Group = last;
+    last = groups.find((group) => group.length > LEAST_BUILDING && isAround(around, group));
+    if (last) starts.push(last);
+  }
   const results = starts.map((main) => {
-    const { kept, others } = belonging(main, groups.filter((group) => group !== main), alone);
+    const { kept, others } = belonging(main, groups.filter((group) => group !== main && !isAround(group, main)), alone);
     return settle(withoutLoose(kept, ways, blur, alone), others, evidence, alone);
   });
   const result = results.reduce((one, two) => (two.worth > one.worth ? two : one));
@@ -288,9 +294,11 @@ function doorsIn(wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] {
   return found;
 }
 
-/** The border of a sheet: more walls stand inside of it, on their own, than it has itself. */
-const isFrame = ({ box, length }: Group, groups: readonly Group[]) =>
-  groups.some((other) => other.length > length * 0.8 && other.box.left > box.left + 0.5 && other.box.right < box.right - 0.5 && other.box.top > box.top + 0.5 && other.box.bottom < box.bottom - 0.5);
+/** Less wall than this is no building, metres. */
+const LEAST_BUILDING = 8;
+
+/** Whether some walls run all around others without touching them, as the border of a sheet does. */
+const isAround = ({ box: outer }: Group, { box: inner }: Group) => outer.left < inner.left - 0.4 && outer.right > inner.right + 0.4 && outer.top < inner.top - 0.4 && outer.bottom > inner.bottom + 0.4;
 
 /** The walls of the largest building, and other groups that could be more buildings. */
 function belonging(main: Group, rest: Group[], alone: boolean): { kept: Joined[]; others: Group[] } {
@@ -300,7 +308,7 @@ function belonging(main: Group, rest: Group[], alone: boolean): { kept: Joined[]
     const gap = apartBy(main.box, group.box);
     const proof = group.walls.reduce((sum, wall) => sum + wall.proof, 0) / Math.max(0.01, group.length);
     if (gap > 1.2) {
-      if (group.length > 8) others.push(group);
+      if (group.length > LEAST_BUILDING) others.push(group);
     } else if (alone) {
       // Furniture is small, or closed all around; pieces of wall between openings end on both sides.
       const { left, right, top, bottom } = group.box;
@@ -363,6 +371,20 @@ function nameGaps({ plan, openings }: PlanDraft, rooms: PlacedRoom[], bare: Read
 const kindDefaults = (kind: OpeningKind) => ({ sill: OPENINGS[kind].sill, head: OPENINGS[kind].head });
 
 /** Makes the plan of a reading and tells how much sense it makes. */
+/** More names than this in one room: walls between them were missed. */
+const MOST_NAMES = 3;
+
+/** The border of a sheet looks like a room around the whole building, but one without windows and doors to the outside. */
+function isFrame({ area }: PlacedRoom, rooms: readonly PlacedRoom[], openings: readonly PlanOpening[]) {
+  const inner = area.holes.map((hole) => pointsOf(hole).reverse());
+  const inside = rooms.filter(({ room, area: other }) => other !== area && inner.some((hole) => depthInside(hole, [], [room.x, room.z]) > 0)).length;
+  if (inside === 0) return false;
+  const covered = inner.reduce((sum, hole) => sum + Math.abs(signedArea(hole)), 0);
+  const isLarge = covered > (area.size + covered) * 0.25;
+  const outer = new Set(area.sides.flatMap(({ walls }) => walls));
+  return openings.filter(({ wallId }) => outer.has(wallId)).length < 2 || (inside > 1 && isLarge);
+}
+
 function judge(walls: Joined[], openings: Array<Sighting & { wall: Joined }>, others: Group[], evidence: Evidence): Result {
   const { ways, words, blur } = evidence.ready;
   const ids = new Map(walls.map((wall, i) => [wall, `wall-${i + 1}`]));
@@ -384,16 +406,11 @@ function judge(walls: Joined[], openings: Array<Sighting & { wall: Joined }>, ot
   const draft = { ...tidied, openings: nameGaps(tidied, placed.rooms, bare, blur) };
   const loose = walls.reduce((sum, { meets }) => sum + meets.filter((list) => list.length === 0).length, 0);
   const names = words.filter(({ text }) => isName(withoutSizes(text)));
-  const labels = placed.rooms.filter(({ area }) => names.some(({ at }) => depthInside(pointsOf(area.sides), area.holes.map(pointsOf), at) > 0)).length;
-  // The frame of a sheet looks like a room around the whole building.
-  const frames = placed.rooms.filter(({ area }) => {
-    const inner = area.holes.map((hole) => pointsOf(hole).reverse());
-    const covered = inner.reduce((sum, hole) => sum + Math.abs(signedArea(hole)), 0);
-    const within = placed.rooms.filter(({ room, area: other }) => other !== area && inner.some((hole) => depthInside(hole, [], [room.x, room.z]) > 0)).length;
-    return within > 1 || covered > (area.size + covered) * 0.25;
-  }).length;
-  const worth = -frames * 60 + placed.rooms.reduce((sum, { area }) => sum + (area.size < 1 ? -0.3 : Math.min(area.size, 30) ** 0.5), 0) + labels * 1.5 - loose * 0.5;
-  return { walls, openings, others, worth: Math.max(0.001, worth), draft: { ...draft, plan: placed.plan }, rooms: placed.rooms, guessed: bare };
+  const labels = placed.rooms.map((room) => namesOf(names.filter(({ at }) => isInRoom(room, at))).length);
+  const crowd = labels.reduce((sum, many) => sum + Math.max(0, many - MOST_NAMES), 0);
+  const frames = placed.rooms.filter((room) => isFrame(room, placed.rooms, draft.openings)).length;
+  const worth = -frames * 60 + placed.rooms.reduce((sum, { area }) => sum + (area.size < 1 ? -0.3 : Math.min(area.size, 30) ** 0.5), 0) + labels.filter((many) => many > 0).length * 1.5 - crowd * 1.5 - loose * 0.5;
+  return { walls, openings, others, worth: Math.max(0.001, worth), draft: { ...draft, plan: placed.plan }, rooms: placed.rooms, guessed: bare, crowd };
 }
 
 /** Below this a building is a detail or its scale is wrong, above it a campus. Longest side, metres. */

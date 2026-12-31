@@ -123,7 +123,7 @@ export class Pieces {
   }
 }
 
-export type Judge = (spot: Spot, ends: { from: boolean; to: boolean }) => Sighting | null;
+type Judge = (spot: Spot, ends: { from: boolean; to: boolean }) => Sighting | null;
 
 /** Tells what a gap in a wall is, or null when it is no part of that wall. */
 export function judgeOf(evidence: Evidence, ways: readonly Way[]) {
@@ -225,6 +225,10 @@ export function withoutDoubles(walls: Wall[]): Wall[] {
 /** A wall as a piece without breaks, for the others to end on. */
 export const wholeBar = ({ way, at, from, to, thick, proof }: Wall): Bar => ({ way, at, from, to, thick, made: "pair", proof });
 
+/** Is a thicker or thinner wall on the same line there already? Its faces are no glass. */
+const goesOn = (other: Wall, { way, at, thick }: Wall, from: number, to: number) =>
+  other.way === way && Math.abs(other.at - at) < (other.thick + thick) * 0.42 && Math.min(other.to, to) - Math.max(other.from, from) > (to - from) * 0.5;
+
 /** Lets walls go on through a door or a window beside a corner, to the wall it ends on. */
 export function reachAcross(walls: Wall[], evidence: Evidence) {
   const { ways, blur } = evidence.ready;
@@ -243,6 +247,7 @@ export function reachAcross(walls: Wall[], evidence: Evidence) {
       if (ahead.length === 0) continue;
       const next = ahead.reduce((best, s) => ((s - place) * sign < (best - place) * sign ? s : best));
       const [from, to] = [Math.min(place, next), Math.max(place, next)];
+      if (!wall.alone && walls.some((other) => other !== wall && goesOn(other, wall, from, to))) continue;
       const seen = judge(wall, from, to, hangs ? 1 : 0, true);
       // Too narrow to walk through: a short piece of wall that wasn't seen.
       if (!seen && hangs && !wall.alone && to - from < NARROWEST) {

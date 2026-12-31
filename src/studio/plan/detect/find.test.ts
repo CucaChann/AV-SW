@@ -45,6 +45,8 @@ describe("the made-up homes, drawn in many ways with furniture, dimensions and a
     ["dark areas", { walls: "filled" }, CLEAN],
     ["a thick pen", { walls: "single-thick" }, { ...CLEAN, openings: [0.92, 0.9] }],
     ["one thin line", { walls: "single-thin" }, { ...CLEAN, openings: [0.92, 0.9] }],
+    ["two lines, doors as open slabs", { walls: "double", doors: "slab" }, CLEAN],
+    ["two lines with those of the drywall inside", { walls: "layered" }, CLEAN],
   ])("walls as %s", (_, style, goal) => {
     expectGoal(HOMES.map((home) => again(home, style, { source: "dxf", meters: 0.0254 }).score), goal);
   }, 30_000);
@@ -113,6 +115,38 @@ describe("drawings with one line for each wall", () => {
     expect(draft.openings.find(({ kind }) => kind === "door")!.width).toBeCloseTo(0.762, 3);
     expect(draft.plan.walls.map(({ thickness }) => thickness).sort()).toEqual([0.11, 0.11, 0.15, 0.15, 0.15, 0.15]);
     expect(notes).toEqual(["The walls are drawn as single lines, so their thickness is a guess."]);
+  });
+});
+
+describe("pieces that are missing", () => {
+  const corners = ({ plan }: PlanDraft) => plan.corners.map(({ x, z }) => [x, z].map((value) => Math.round(value * 100) / 100)).sort(([x, z], [u, w]) => x - u || z - w);
+  const [w, d] = [394 * 0.0254 / 2, 234 * 0.0254 / 2].map((value) => Math.round(value * 100) / 100);
+  const ROOM = [[-w, -d], [-w, d], [w, -d], [w, d]];
+
+  it("closes a corner that isn't drawn", () => {
+    const { draft, notes } = findPlan(byHand([["", 16, 0, 400, 0], ["", 400, 0, 400, 240], ["", 400, 240, 0, 240], ["", 0, 240, 0, 16], ["", 16, 6, 394, 6], ["", 394, 6, 394, 234], ["", 394, 234, 6, 234], ["", 6, 234, 6, 16]], [["STUDIO", 200, 120]]), INCH);
+    expect(corners(draft)).toEqual(ROOM);
+    expect(names(draft)).toEqual(["Studio"]);
+    expect(notes).toEqual([]);
+  });
+
+  it("closes a gap that nobody could walk through", () => {
+    const wall = (y0: number, y1: number): Array<[string, number, number, number, number]> => [["", 200, y0, 200, y1], ["", 206, y0, 206, y1]];
+    const { draft } = findPlan(byHand([...walled(0, 0, 400, 240), ...wall(6, 180), ...wall(192, 192), ["", 200, 180, 206, 180]], [["DEN", 100, 120], ["STUDY", 300, 120]]), INCH);
+    expect(names(draft)).toEqual(["Den", "Study"]);
+  });
+
+  it("isn't misled by a border of two lines around a drawing with one line for each wall", () => {
+    const { draft } = findPlan(byHand([...box(-300, -300, 1400, 1000), ...box(-296, -296, 1392, 992), ...box(0, 0, 360, 240), ["", 230, 0, 230, 240], ["", 230, 120, 360, 120]], [["LIVING ROOM", 110, 120], ["KITCHEN", 295, 60], ["OFFICE", 295, 200]]), INCH);
+    expect(names(draft)).toEqual(["Kitchen", "Living room", "Office"]);
+    // Four of the house and the four ends of the two walls inside.
+    expect(corners(draft)).toHaveLength(8);
+  });
+
+  it("isn't misled by the border of the sheet", () => {
+    const { draft } = findPlan(byHand([...box(-300, -300, 1400, 1000), ...box(-296, -296, 1392, 992), ...walled(0, 0, 400, 240)], [["STUDIO", 200, 120]]), INCH);
+    expect(corners(draft)).toEqual(ROOM);
+    expect(names(draft)).toEqual(["Studio"]);
   });
 });
 

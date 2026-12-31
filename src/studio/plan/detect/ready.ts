@@ -28,7 +28,7 @@ export type Ready = {
 };
 
 /** Filled areas lighter than this are paper. */
-export const PAPER = 0.93;
+const PAPER = 0.93;
 /** Lines shorter than this say nothing about the direction of the walls, metres. */
 const TELLING = 0.4;
 /** Directions this close to a main one are meant to be the same, degrees. */

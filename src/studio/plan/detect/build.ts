@@ -108,31 +108,45 @@ export function joinEnds(walls: readonly Wall[], ways: readonly Way[], blur: num
 
 /** How far from the end of a wall its corner can be when the pieces at the corner weren't seen, metres. */
 const LOST_CORNER = 0.6;
+/** With more loose ends than this the drawing is no plan, and corners aren't looked for. */
+const MOST_FREE = 400;
+
+/** An end of a wall that meets nothing. */
+type Free = { wall: Joined; i: number; end: 0 | 1; at: Point; /** Out of the wall. */ out: Point };
+
+/** Where the middle lines of two such walls meet ahead of both, and how far that is in all. */
+function cornerAhead(one: Free, two: Free): { point: Point; far: number } | null {
+  if (one.i === two.i || distance(one.at, two.at) > LOST_CORNER * 1.8 || Math.abs(cross2(one.out, two.out)) < 0.3) return null;
+  // Lines that stand for walls come among many that don't: they need more to go by.
+  const { alone, meets } = one.wall;
+  if (alone && meets[1 - one.end].length + two.wall.meets[1 - two.end].length < 2) return null;
+  const point = meetingPoint(one.at, one.out, two.at, two.out);
+  if (!point) return null;
+  const ahead = [one, two].map(({ at, out }) => dot2(minus(point, at), out));
+  const far = ahead[0] + ahead[1];
+  return Math.min(...ahead) < -0.05 || Math.max(...ahead) > LOST_CORNER || far >= LOST_CORNER * (alone ? 0.6 : 2) ? null : { point, far };
+}
 
 /** Two walls that end in the open just before their middle lines meet have their corner there. */
-function closeCorners(joined: Joined[]) {
-  const free = joined.flatMap((wall, i) => (wall.alone ? [] : ([0, 1] as const).filter((end) => wall.meets[end].length === 0).map((end) => ({ wall, i, end }))));
-  if (free.length > 400) return;
+function closeCorners(joined: readonly Joined[]) {
+  const free = joined.flatMap((wall, i): Free[] => {
+    if (wall.alone && distance(wall.a, wall.b) < 0.8) return [];
+    const ends: Free[] = [{ wall, i, end: 0, at: wall.a, out: toward(wall.b, wall.a) }, { wall, i, end: 1, at: wall.b, out: toward(wall.a, wall.b) }];
+    return ends.filter(({ end }) => wall.meets[end].length === 0);
+  });
+  if (free.length > MOST_FREE) return;
+  const isFree = ({ wall, end }: Free) => wall.meets[end].length === 0;
   for (const one of free) {
-    if (one.wall.meets[one.end].length > 0) continue;
-    const [p, d] = [one.end === 0 ? one.wall.a : one.wall.b, one.end === 0 ? toward(one.wall.b, one.wall.a) : toward(one.wall.a, one.wall.b)];
-    let best: { two: (typeof free)[number]; point: Point } | null = null;
-    let least = LOST_CORNER * 2;
+    if (!isFree(one)) continue;
+    let best: { two: Free; point: Point; far: number } | null = null;
     for (const two of free) {
-      if (two.i === one.i || two.wall.meets[two.end].length > 0) continue;
-      const [q, e] = [two.end === 0 ? two.wall.a : two.wall.b, two.end === 0 ? toward(two.wall.b, two.wall.a) : toward(two.wall.a, two.wall.b)];
-      if (distance(p, q) > LOST_CORNER * 1.8 || Math.abs(cross2(d, e)) < 0.3) continue;
-      const point = meetingPoint(p, d, q, e);
-      if (!point) continue;
-      const [ahead, other] = [dot2(minus(point, p), d), dot2(minus(point, q), e)];
-      if (Math.min(ahead, other) < -0.05 || Math.max(ahead, other) > LOST_CORNER || ahead + other >= least) continue;
-      [best, least] = [{ two, point }, ahead + other];
+      const corner = isFree(two) ? cornerAhead(one, two) : null;
+      if (corner && (!best || corner.far < best.far)) best = { two, ...corner };
     }
     if (!best) continue;
-    for (const [{ wall, end }, other] of [[one, best.two.i], [best.two, one.i]] as const) {
-      if (end === 0) wall.a = best.point;
-      else wall.b = best.point;
-      wall.meets[end].push(other);
+    for (const [{ wall, end }, other] of [[one, best.two], [best.two, one]] as const) {
+      wall[end === 0 ? "a" : "b"] = best.point;
+      wall.meets[end].push(other.i);
     }
   }
 }
