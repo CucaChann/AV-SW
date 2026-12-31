@@ -58,7 +58,7 @@ export function spout(metal: MeshBuilder, path: Vec3[], radius: number, bend: nu
 
 /** Drain with a pop-up cover: a flange, a narrow gap and a raised lid. */
 export function popUp(metal: MeshBuilder, at: Vec3, r: number) {
-  metal.lathe(at, [[r, -0.003], [r - 0.0015, 0.0022], [r - 0.005, 0.0022], [r - 0.0055, 0.0002], [r - 0.0075, 0.0002], [r - 0.0075, 0.0046], [r - 0.009, 0.006]], 20);
+  metal.lathe(at, [[r, -0.003], [r - 0.0015, 0.0022], [r - 0.005, 0.0022], [r - 0.0055, 0.0012], [r - 0.0075, 0.0012], [r - 0.0075, 0.0046], [r - 0.009, 0.006]], 20);
   // A flat lid: brushed metal would run together to a star on a lathed one.
   metal.disc([at[0], at[1] + 0.006, at[2]], r - 0.009, [0, 1, 0], 20);
 }
@@ -88,7 +88,7 @@ export const TERRY = "towel-white";
 export const PILE = 0.75;
 
 /** How thick a towel is near its edges, as a share, and how far from the edge in metres. */
-const EDGE: Array<[number, number]> = [[0, 0.03], [0.0006, 0.35], [0.0035, 0.75], [0.011, 1]];
+const EDGE: Array<[number, number]> = [[0, 0.02], [0.0006, 0.35], [0.0035, 0.75], [0.011, 1]];
 
 /** Places across a towel of width `w` from one edge to the other, with the share of its thickness there. */
 function across(w: number, inside: number): Array<[number, number]> {
@@ -111,7 +111,8 @@ export function foldedTowel(cloth: MeshBuilder, [x, y, z]: Vec3, w: number, d: n
   }
   outline.push([-d / 2 + b * 0.5, -b], [-d / 2 + b * 0.1, -b * 0.6], [-d / 2, 0], [-d / 2 + b * 0.1, b * 0.6]);
   outline.push(outline[0]);
-  const lines = across(w, 4);
+  // The outermost lines close both ends to a seam that stands out a little.
+  const lines: Array<[number, number]> = [[-w / 2 - 0.0004, 0], ...across(w, 4), [w / 2 + 0.0004, 0]];
   const around = measured(outline);
   const [phase, sway] = [random() * 6, 0.0015 + random() * 0.0015];
   cloth.surface(
@@ -120,11 +121,10 @@ export function foldedTowel(cloth: MeshBuilder, [x, y, z]: Vec3, w: number, d: n
     (u, v) => {
       const [oz, oy] = outline[Math.round(u * (outline.length - 1))];
       const [ox, share] = lines[Math.round(v * (lines.length - 1))];
-      // Lies flat underneath; the fold and the top are a little uneven.
-      const soft = oy > -b * 0.9 ? sway * Math.sin(ox * 23 + phase) : 0;
-      // Drawn together at the very ends, which closes them.
+      // Lies flat underneath; the fold, the top and the seam at both ends are a little uneven.
+      const soft = oy > -b * 0.9 || share < 0.1 ? sway * Math.sin(ox * 23 + phase) : 0;
       const round = share < 0.1 ? share : 0.55 + 0.45 * share;
-      return [x + ox, y + b + oy * round + soft, z + oz * (0.985 + 0.015 * share) + soft * 1.4];
+      return [x + ox, y + b + oy * round + soft, z + oz * (share > 0 ? 0.985 + 0.015 * share : 0.97) + soft * 1.4];
     },
     (u, v) => [around[Math.round(u * (outline.length - 1))] * PILE, lines[Math.round(v * (lines.length - 1))][0] * PILE],
   );
@@ -195,11 +195,13 @@ export function drapedTowel(cloth: MeshBuilder, { x, y, z, w, radius, front, bac
       [front - 0.012, half * 1.05],
       [front, half * 0.7],
       [front + half * 0.35, 0],
+      // The same places as on the outside, so that both meet along the left edge.
       [front, -half * 0.7],
-      [front * 0.5, -half],
+      [front * 0.7, -half],
+      [front * 0.44, -half],
       [0, -half],
     ]),
-    ...over([45, 90, 135], -half),
+    ...over([30, 65, 90, 115, 150], -half),
     ...down(-1, [[0, -half], [back * 0.5, -half], [back, -half * 0.7], [back + half * 0.35, 0]]),
   ];
   stations.push(stations[0]);

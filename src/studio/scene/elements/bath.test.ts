@@ -23,11 +23,13 @@ function build(definition: ElementDefinition, params: Record<string, number> = {
   return { element, slots: builder.slots, own: builder.build() };
 }
 
-/** Defaults, everything at its smallest, everything at its largest, and every choice in between. */
+/** Defaults, everything at its smallest, everything at its largest, and every other choice. */
 const variants = ({ params }: ElementDefinition): Array<Record<string, number>> => [
   {},
   ...(["min", "max"] as const).map((end) => Object.fromEntries(params.map((param) => [param.key, param[end]]))),
-  ...params.flatMap(({ key, kind, options }) => (options ? options.map(({ value }) => ({ [key]: value })) : kind === "toggle" ? [{ [key]: 0 }, { [key]: 1 }] : [])),
+  ...params.flatMap(({ key, kind, options, default: usual }) =>
+    (options?.map(({ value }) => value) ?? (kind === "toggle" ? [0, 1] : [])).filter((value) => value !== usual).map((value) => ({ [key]: value })),
+  ),
 ];
 
 const corners = (meshes: SceneMesh[]) => meshes.reduce((sum, { positions }) => sum + positions.length / 3, 0);
@@ -53,8 +55,9 @@ type Face = { id: string; at: number[][]; n: number[]; low: number[]; high: numb
 
 /** Normal of the triangle a, b, c, twice as long as its area. */
 function cross(a: number[], b: number[], c: number[]) {
-  const [u, v] = [b, c].map((q) => q.map((x, k) => x - a[k]));
-  return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const [vx, vy, vz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
 }
 
 const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -77,17 +80,30 @@ function shared(face: Face, { at, n }: Face) {
 function flickering(meshes: SceneMesh[]) {
   const planes = new Map<string, Face[]>();
   for (const { id, positions: p, indices } of meshes) {
+    const point = (i: number) => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]];
     for (let t = 0; t < indices.length; t += 3) {
-      const at = [0, 1, 2].map((k) => [0, 1, 2].map((i) => p[indices[t + k] * 3 + i]));
-      const whole = cross(at[0], at[1], at[2]);
-      const n = whole.map((x) => x / Math.hypot(...whole));
-      const key = [...n.map((x) => Math.round(x * 500)), Math.round(dot(n, at[0]) * 5000)].join();
-      if (!planes.has(key)) planes.set(key, []);
-      const [low, high] = [Math.min, Math.max].map((end) => [0, 1, 2].map((k) => end(at[0][k], at[1][k], at[2][k])));
-      planes.get(key)!.push({ id, at, n, low, high });
+      const [a, b, c] = [point(indices[t]), point(indices[t + 1]), point(indices[t + 2])];
+      const whole = cross(a, b, c);
+      const long = Math.hypot(whole[0], whole[1], whole[2]);
+      const n = [whole[0] / long, whole[1] / long, whole[2] / long];
+      const key = `${Math.round(n[0] * 500)} ${Math.round(n[1] * 500)} ${Math.round(n[2] * 500)} ${Math.round(dot(n, a) * 5000)}`;
+      const ends = (end: (...of: number[]) => number) => [end(a[0], b[0], c[0]), end(a[1], b[1], c[1]), end(a[2], b[2], c[2])];
+      const face = { id, at: [a, b, c], n, low: ends(Math.min), high: ends(Math.max) };
+      const others = planes.get(key);
+      if (others) others.push(face);
+      else planes.set(key, [face]);
     }
   }
-  const near = (a: Face, b: Face) => [0, 1, 2].every((k) => a.low[k] <= b.high[k] && b.low[k] <= a.high[k]);
+  /** Not for faces that only touch, as most of those in a grid do. */
+  const near = (a: Face, b: Face) => {
+    let sides = 0;
+    for (let k = 0; k < 3; k += 1) {
+      const both = Math.min(a.high[k], b.high[k]) - Math.max(a.low[k], b.low[k]);
+      if (both < -1e-6) return false;
+      if (both > 1e-5) sides += 1;
+    }
+    return sides > 1;
+  };
   const found = new Set<string>();
   for (const faces of planes.values()) {
     // From left to right, so that each one only meets its neighbours.

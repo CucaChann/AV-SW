@@ -109,8 +109,9 @@ const tubElement: ElementDefinition = {
     });
     const metal = b.part("filler", "metal", SLIM);
     popUp(metal, [0, h * 0.2 + 0.001, 0], 0.036);
-    // The overflow lies flat on the sloped wall, below the spout.
-    popUp(metal.placed(turned([0, h * 0.81, -c + 0.0475], "x", 85)), [0, 0, 0], 0.031);
+    // The overflow lies flat on the wall below the spout, which slopes less the taller the tub is.
+    const slope = (Math.atan2(0.014, h * 0.31 - 0.04) * 180) / Math.PI;
+    popUp(metal.placed(turned([0, h * 0.81, -c + 0.0485], "x", 90 - slope)), [0, 0, 0], 0.031);
     if (b.p("filler")) tubFiller(b, h, -c - FILLER_OFF);
     if (b.p("board")) bathBoard(b, a, c, h);
   },
