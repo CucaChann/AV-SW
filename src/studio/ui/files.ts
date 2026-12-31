@@ -100,10 +100,18 @@ const roomKey = (id: string) => `avsw-studio-room:${id}`;
 
 const watchers = new Set<() => void>();
 
-/** Calls `listener` when the kept rooms or their pictures change; returns a function that stops it. */
+/** Calls `listener` when the kept rooms or their pictures change, here or in another tab; returns a function that stops it. */
 export function watchRooms(listener: () => void) {
+  // The browser sends this event to the other tabs only; without a key, everything was cleared.
+  const elsewhere = ({ key }: StorageEvent) => {
+    if (key === LIST_KEY || key === null) listener();
+  };
   watchers.add(listener);
-  return () => void watchers.delete(listener);
+  globalThis.window?.addEventListener("storage", elsewhere);
+  return () => {
+    watchers.delete(listener);
+    globalThis.window?.removeEventListener("storage", elsewhere);
+  };
 }
 
 function writeList(list: KeptRoom[]) {
@@ -142,6 +150,8 @@ export function keepRoom(room: StudioDocument): boolean {
     writeList([{ id: room.id, name: room.name, savedAt: Date.now(), picture }, ...list.filter((item) => item.id !== room.id)]);
     return true;
   } catch {
+    // A room without a place in the list would only take up the space that is short.
+    if (!list.some((item) => item.id === room.id)) forgetRoom(room.id);
     return false;
   }
 }

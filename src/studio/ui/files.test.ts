@@ -93,6 +93,32 @@ describe("rooms kept in the browser", () => {
     vi.restoreAllMocks();
   });
 
+  it("hears about rooms kept in another tab", () => {
+    storage();
+    vi.stubGlobal("window", new EventTarget());
+    const heard = vi.fn();
+    const stop = watchRooms(heard);
+    const elsewhere = (key: string | null) => window.dispatchEvent(Object.assign(new Event("storage"), { key }));
+    elsewhere("avsw-studio-rooms");
+    elsewhere("avsw-studio-quality");
+    elsewhere(null);
+    expect(heard).toHaveBeenCalledTimes(2);
+    stop();
+    elsewhere("avsw-studio-rooms");
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves nothing behind when only the room fits and not its place in the list", () => {
+    const items = storage();
+    const setItem = (key: string, value: string) => {
+      if (key === "avsw-studio-rooms") throw new DOMException("full", "QuotaExceededError");
+      items.set(key, value);
+    };
+    vi.stubGlobal("localStorage", { ...localStorage, setItem });
+    expect(keepRoom(build("Den"))).toBe(false);
+    expect(items.size).toBe(0);
+  });
+
   it("says when it couldn't keep a room, and survives damaged data", () => {
     storage(10);
     expect(keepRoom(build("Den"))).toBe(false);

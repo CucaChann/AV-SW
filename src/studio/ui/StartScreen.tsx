@@ -1,11 +1,10 @@
 /** First screen: pick a starter room, continue one kept in this browser, or open a file. */
 import { useEffect, useState } from "react";
 import type { Catalog } from "../catalog/types";
-import { StudioFileError } from "../model/schema";
 import { TEMPLATES } from "../model/templates";
 import type { StudioDocument } from "../model/types";
 import { Button, IconButton } from "./controls";
-import { forgetRoom, keptRoom, keptRooms, pickTextFiles, readRoom, readTextFiles, watchRooms, type KeptRoom, type TextFile } from "./files";
+import { forgetRoom, keptRoom, keptRooms, pickTextFiles, readTextFiles, watchRooms, type KeptRoom, type TextFile } from "./files";
 import { Icon } from "./icons";
 
 export type StartScreenProps = {
@@ -15,6 +14,8 @@ export type StartScreenProps = {
   products: number;
   /** `picture` stands in until the first light is calculated. */
   onOpen(room: StudioDocument, picture?: string): void;
+  /** Gives the reason when the file can't be opened. */
+  onOpenFile(file: TextFile): string;
   /** Back to the room that is already open. */
   onCancel?(): void;
   onHome?(): void;
@@ -28,20 +29,15 @@ const ago = (time: number) => {
   return new Date(time).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 };
 
-export function StartScreen({ base, catalog, brands, products, onOpen, onCancel, onHome }: StartScreenProps) {
+export function StartScreen({ base, catalog, brands, products, onOpen, onOpenFile, onCancel, onHome }: StartScreenProps) {
   const [kept, setKept] = useState<KeptRoom[]>(keptRooms);
   const [problem, setProblem] = useState("");
   const [dropping, setDropping] = useState(false);
-  // Pictures can arrive while this screen is open.
+  // Pictures can arrive while this screen is open, and rooms from another tab.
   useEffect(() => watchRooms(() => setKept(keptRooms())), []);
 
   const openFile = (file: TextFile | undefined) => {
-    if (!file) return;
-    try {
-      onOpen(readRoom(file.text));
-    } catch (error) {
-      setProblem(`${file.name}: ${error instanceof StudioFileError ? error.message : "this file can't be opened"}`);
-    }
+    if (file) setProblem(onOpenFile(file));
   };
   const openKept = (item: KeptRoom) => {
     const room = keptRoom(item.id);

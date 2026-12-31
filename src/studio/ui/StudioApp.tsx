@@ -1,5 +1,5 @@
 /** Light Studio: the whole program, for the website and as a tool inside AV-SW. */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { studioCatalog } from "../catalog";
 import type { Citation } from "../catalog/types";
 import type { CameraMode } from "../engine/cameraRig";
@@ -7,21 +7,23 @@ import type { Quality, StudioEngine } from "../engine/studioEngine";
 import type { StudioTools, Tool } from "../engine/tools";
 import { activeScene, applyIes } from "../model/operations";
 import { StudioFileError } from "../model/schema";
-import { StudioStore } from "../model/store";
+import type { StudioStore } from "../model/store";
 import type { StudioDocument } from "../model/types";
 import { automaticWhiteBalance } from "../light/assemble";
 import { cctToCss } from "../photometry/color";
 import { StudioContext, type DialogId, type PanelId, type Studio } from "./context";
 import { ControlsPanel } from "./ControlsPanel";
-import { IconButton } from "./controls";
+import { Button, IconButton } from "./controls";
 import { AboutDialog } from "./dialogs/AboutDialog";
 import { AutoLightDialog } from "./dialogs/AutoLightDialog";
 import { ExportDialog } from "./dialogs/ExportDialog";
 import { PhotoDialog } from "./dialogs/PhotoDialog";
 import { ReportsDialog } from "./dialogs/ReportsDialog";
-import { iesProblem, keepPicture, keepRoom, keptRooms, pickTextFiles, readRoom, readTextFiles, roomFile, saveFile, type TextFile } from "./files";
+import { UnsavedDialog } from "./dialogs/UnsavedDialog";
+import { iesProblem, keepPicture, pickTextFiles, readRoom, readTextFiles, type TextFile } from "./files";
 import { FurnishPanel } from "./FurnishPanel";
 import { Inspector } from "./Inspector";
+import { RoomKeeper } from "./keeper";
 import { ProductPanel } from "./ProductPanel";
 import { brandsOf, productLines, type ProductLine } from "./productView";
 import { RoomPanel } from "./RoomPanel";
@@ -43,27 +45,51 @@ export type StudioAppProps = {
   onHome?(): void;
 };
 
+type Opening = {
+  room: StudioDocument;
+  /** It comes from outside this browser. */
+  fromFile?: boolean;
+  /** Stands in until the first light is calculated. */
+  picture?: string;
+};
+
 export function StudioApp({ base, initial, onChange, onHome }: StudioAppProps) {
   const catalog = useMemo(() => studioCatalog(), []);
   const lines = useMemo(() => productLines(catalog), [catalog]);
-  const [store, setStore] = useState<StudioStore | null>(() => (initial ? new StudioStore(initial) : null));
+  const [keeper, setKeeper] = useState<RoomKeeper | null>(() => (initial ? new RoomKeeper(initial, true) : null));
   const [poster, setPoster] = useState<string>();
   const [choosing, setChoosing] = useState(!initial);
+  /** Opens once the person has decided about the room that is open now. */
+  const [waiting, setWaiting] = useState<Opening | null>(null);
   const makers = useMemo(() => {
     const real = lines.filter((line) => line.families[0].review !== "generic");
     return { products: real.length, brands: brandsOf(real).length };
   }, [lines]);
 
-  const open = (room: StudioDocument, picture?: string) => {
+  const show = ({ room, fromFile, picture }: Opening) => {
     setPoster(picture);
-    if (store) store.open(room);
-    else setStore(new StudioStore(room));
+    if (keeper) keeper.open(room, fromFile);
+    else setKeeper(new RoomKeeper(room, fromFile));
+    setWaiting(null);
     setChoosing(false);
+  };
+  const open = (next: Opening) => (keeper?.unsaved() ? setWaiting(next) : show(next));
+  /** Says in words why a file can't be opened; empty when it can. */
+  const openFile = (file: TextFile) => {
+    try {
+      open({ room: readRoom(file.text), fromFile: true });
+      return "";
+    } catch (error) {
+      return `${file.name}: ${error instanceof StudioFileError ? error.message : "this file can't be opened"}`;
+    }
   };
   return (
     <div className="studio">
-      {store ? <Workspace base={base} store={store} catalog={catalog} lines={lines} poster={poster} hidden={choosing} onRooms={() => setChoosing(true)} onOpen={open} onChange={onChange} /> : null}
-      {choosing ? <StartScreen base={base} catalog={catalog} {...makers} onOpen={open} onCancel={store ? () => setChoosing(false) : undefined} onHome={onHome} /> : null}
+      {keeper ? <Workspace base={base} keeper={keeper} catalog={catalog} lines={lines} poster={poster} hidden={choosing} onRooms={() => setChoosing(true)} onOpenFile={openFile} onChange={onChange} /> : null}
+      {choosing ? (
+        <StartScreen base={base} catalog={catalog} {...makers} onOpen={(room, picture) => open({ room, picture })} onOpenFile={openFile} onCancel={keeper ? () => setChoosing(false) : undefined} onHome={onHome} />
+      ) : null}
+      {keeper && waiting ? <UnsavedDialog keeper={keeper} onOpen={() => show(waiting)} onClose={() => setWaiting(null)} /> : null}
     </div>
   );
 }
@@ -82,21 +108,38 @@ function savedQuality(): Quality {
 
 type WorkspaceProps = {
   base: string;
-  store: StudioStore;
+  keeper: RoomKeeper;
   catalog: Studio["catalog"];
   lines: ProductLine[];
   poster?: string;
   hidden: boolean;
   onRooms(): void;
-  onOpen(room: StudioDocument): void;
+  /** Gives the reason when the file can't be opened. */
+  onOpenFile(file: TextFile): string;
   onChange?(room: StudioDocument): void;
 };
 
 type Message = { id: number; text: string; citation?: Citation };
 
+/** Time to read a message; a source is there to be clicked. */
+const messageTime = ({ text, citation }: Message) => (citation ? 9000 : Math.max(5000, text.length * 75));
+
+/** Stay until the trouble is over. */
+const NOTICES = {
+  unsaved: { text: "This browser can't keep the room. Save it to a file before you close the page.", action: "Save to a file" },
+  "changed-elsewhere": { text: "This room was changed in another tab. If you work on here, your version becomes a second room.", action: "Show that version" },
+};
+
+const SPLIT_NEWS = {
+  file: "Opened as a second room. The version kept in this browser is different and stays under Rooms.",
+  tab: "This room was also changed in another tab. Your version is now a second room under Rooms.",
+};
+
 const isPhone = () => window.matchMedia("(max-width: 820px)").matches;
 
-function Workspace({ base, store, catalog, lines, poster, hidden, onRooms, onOpen, onChange }: WorkspaceProps) {
+function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOpenFile, onChange }: WorkspaceProps) {
+  const { store } = keeper;
+  const { trouble, split } = useSyncExternalStore(keeper.subscribe, keeper.getState);
   const [engine, setEngine] = useState<StudioEngine | null>(null);
   const [tools, setTools] = useState<StudioTools | null>(null);
   const [tool, showTool] = useState<Tool>({ kind: "select" });
@@ -109,9 +152,12 @@ function Workspace({ base, store, catalog, lines, poster, hidden, onRooms, onOpe
   const notify = useCallback((text: string, citation?: Citation) => setMessage({ id: Date.now(), text, citation }), []);
   useEffect(() => {
     if (!message) return;
-    const timer = window.setTimeout(() => setMessage(null), message.citation ? 9000 : 5000);
+    const timer = window.setTimeout(() => setMessage(null), messageTime(message));
     return () => window.clearTimeout(timer);
   }, [message]);
+  useEffect(() => {
+    if (split) notify(SPLIT_NEWS[split.because]);
+  }, [split, notify]);
 
   const ready = useCallback((nextEngine: StudioEngine | null, nextTools: StudioTools | null) => {
     setEngine(nextEngine);
@@ -141,20 +187,22 @@ function Workspace({ base, store, catalog, lines, poster, hidden, onRooms, onOpe
   );
 
   const saveRoom = useCallback(async () => {
-    const { name, data } = roomFile(store.document);
     try {
-      if (await saveFile(name, data)) notify(`${name} saved`);
+      const name = await keeper.toFile();
+      if (name) notify(`${name} saved`);
     } catch {
       notify("The room couldn't be saved there. Try another place.");
     }
-  }, [store, notify]);
+  }, [keeper, notify]);
   const openText = (file: TextFile | undefined) => {
-    if (!file) return;
-    try {
-      onOpen(readRoom(file.text));
-    } catch (error) {
-      notify(`${file.name}: ${error instanceof StudioFileError ? error.message : "this file can't be opened"}`);
-    }
+    const problem = file && onOpenFile(file);
+    if (problem) notify(problem);
+  };
+  const solve = {
+    unsaved: () => void saveRoom(),
+    "changed-elsewhere": () => {
+      if (!keeper.catchUp()) notify("That version can't be opened here. Reload the page to see it.");
+    },
   };
   /** A room opens; an IES file goes to the selected light. */
   const dropFile = (file: TextFile | undefined) => {
@@ -168,7 +216,7 @@ function Workspace({ base, store, catalog, lines, poster, hidden, onRooms, onOpe
     notify(`${light.tag} now uses the beam in ${file.name}`);
   };
 
-  useAutosave(store, engine, hidden, notify, onChange);
+  useAutosave(keeper, engine, hidden, onChange);
   useAccent(store, engine);
   useShortcuts(
     { store, engine, tools, tool, setTool, panel, openPanel, openDialog, cameraMode, setCameraMode, saveRoom: () => void saveRoom() },
@@ -228,6 +276,13 @@ function Workspace({ base, store, catalog, lines, poster, hidden, onRooms, onOpe
               ) : null}
               <IconButton icon="close" label="Dismiss" onClick={() => setMessage(null)} />
             </div>
+          ) : trouble ? (
+            <div className="st-message" role="alert">
+              <span>{NOTICES[trouble].text}</span>
+              <span style={{ flex: "none" }}>
+                <Button onClick={solve[trouble]}>{NOTICES[trouble].action}</Button>
+              </span>
+            </div>
           ) : null}
         </div>
       </div>
@@ -241,55 +296,27 @@ function Workspace({ base, store, catalog, lines, poster, hidden, onRooms, onOpe
 }
 
 /** Keeps the room in the browser shortly after each edit, with a small picture for the start screen. */
-function useAutosave(store: StudioStore, engine: StudioEngine | null, hidden: boolean, notify: Studio["notify"], onChange?: (room: StudioDocument) => void) {
-  const warned = useRef(false);
-  const changed = useRef(onChange);
-  changed.current = onChange;
+function useAutosave(keeper: RoomKeeper, engine: StudioEngine | null, hidden: boolean, onChange?: (room: StudioDocument) => void) {
   useEffect(() => {
-    let timer = 0;
-    let saved = store.document;
-    const save = () => {
-      window.clearTimeout(timer);
-      timer = 0;
-      const { document, canUndo } = store.getState();
-      if (document === saved) return;
-      saved = document;
-      changed.current?.(document);
-      // A starter room someone only looked at isn't theirs yet.
-      if (!canUndo && !keptRooms().some((room) => room.id === document.id)) return;
-      if (keepRoom(document) || warned.current) return;
-      warned.current = true;
-      notify("This browser can't keep the room. Save it to a file before you close the page.");
-    };
-    const stop = store.subscribe(() => {
-      if (store.document === saved) return;
-      window.clearTimeout(timer);
-      timer = window.setTimeout(save, 900);
-    });
-    const leaving = () => save();
-    window.addEventListener("pagehide", leaving);
-    window.document.addEventListener("visibilitychange", leaving);
-    return () => {
-      save();
-      stop();
-      window.removeEventListener("pagehide", leaving);
-      window.document.removeEventListener("visibilitychange", leaving);
-    };
-  }, [store, notify]);
+    keeper.onChange = onChange;
+  }, [keeper, onChange]);
+  useEffect(() => keeper.start(), [keeper]);
 
   // The start screen shows each room as it was left. The picture waits for a quiet moment.
   useEffect(() => {
     if (!engine) return;
+    const { store } = keeper;
     let pictured: StudioDocument | null = null;
     let timer = 0;
     const picture = async () => {
       const { document, interacting } = store.getState();
-      if (document === pictured || !keptRooms().some((room) => room.id === document.id)) return;
+      const id = keeper.pictureId;
+      if (document === pictured || !id) return;
       if (interacting || !engine.settled) return later(2000);
       pictured = document;
       try {
         const canvas = await engine.photograph({ width: 480, height: 300, shots: 4, display: "picture" });
-        keepPicture(document.id, canvas.toDataURL("image/jpeg", 0.72));
+        keepPicture(id, canvas.toDataURL("image/jpeg", 0.72));
       } catch {
         // The room itself is saved already.
       }
@@ -304,7 +331,7 @@ function useAutosave(store: StudioStore, engine: StudioEngine | null, hidden: bo
       window.clearTimeout(timer);
       stop();
     };
-  }, [hidden, engine, store]);
+  }, [hidden, engine, keeper]);
 }
 
 /** Tints the interface with the light that is on. */
