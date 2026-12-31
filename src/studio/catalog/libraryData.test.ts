@@ -267,3 +267,67 @@ describe("QTL", () => {
     expect(notesOf("qtl-qcap-kurv", "qtl-qcap-kurv-3w-etl").join()).toMatch(/\(WSC\), which is only for indirect coves/);
   });
 });
+
+describe("Lutron", () => {
+  const rows = library.photometry.filter((row) => row.familyId.startsWith("lutron-"));
+  const version = (row: { familyId: string; id: string }) => versionsOf(row.familyId).find((option) => option.id === row.id)!;
+  const notesOf = (familyId: string, id: string) => version({ familyId, id }).orderingNotes?.map((note) => note.text) ?? [];
+
+  it("sets a wall washer out by its own placement guide", () => {
+    const washers = rows.filter((row) => row.distribution === "wall-wash");
+    expect(washers).toHaveLength(8);
+    for (const row of washers) {
+      const { wallWash } = version(row);
+      expect(wallWash, row.id).toMatchObject({ setback: inches(36), spacing: inches(36) });
+      expect(wallWash?.citation.excerpt, row.id).toMatch(/^PLACEMENT GUIDE FOR MULTIPLE/);
+    }
+  });
+
+  it("says what to order with the LED module of a remodel light", () => {
+    for (const familyId of ["lutron-ketra-d2r", "lutron-rania-d2r"]) {
+      for (const option of versionsOf(familyId)) {
+        expect(option.supply?.text, option.id).toBe("Lutron power supply D2R-PS-120 for 120 V, one for each light");
+        expect(option.orderingNotes?.[0].text, option.id).toBe("The code is for the LED module. Order the ceiling mount and the trim too; each has its own code");
+        expect(option.orderingNotes?.filter((note) => note.warning).map((note) => note.text), option.id).toEqual([
+          expect.stringMatching(/^Not IC rated: keep all insulation in the ceiling 8 in \(203 mm\) away/),
+        ]);
+      }
+    }
+  });
+
+  it("names the output and leaves the sheet's example code to a note", () => {
+    const parts = (familyId: string) => rows.filter((row) => row.familyId === familyId);
+    for (const familyId of ["lutron-ketra-d2", "lutron-ketra-d3", "lutron-rania-d2"]) {
+      for (const row of parts(familyId)) {
+        expect(row.orderCode, row.id).toBeUndefined();
+        const [, watts, beam] = /^(\d\d)GT(\d\d[LH]|WWW?)$/.exec(row.packageCode!)!;
+        expect(Number(watts), row.id).toBe(row.inputPowerW);
+        if (row.distribution !== "wall-wash") expect(beam, row.id).toBe(`${row.beamAngleDeg}${row.label.includes("low glare") ? "L" : "H"}`);
+      }
+    }
+    for (const row of parts("lutron-ketra-g2-linear")) {
+      expect(row.orderCode, row.id).toBeUndefined();
+      expect(Number(/^(\d\d)GT(GR|W?FL|NFL)$/.exec(row.packageCode!)![1]) * 100, row.id).toBe(row.lumensPerFt);
+    }
+    for (const row of parts("lutron-ketra-ls0-lightbar-slim")) {
+      expect(row.orderCode, row.id).toBeUndefined();
+      expect(Number(/^(UL|HO|LR)(\d+)$/.exec(row.packageCode!)![2]), row.id).toBe(row.lumensPerFt);
+    }
+    // The example is the 15° low glare one, whatever beam the note stands at.
+    expect(notesOf("lutron-ketra-d2", "lutron-ketra-d2-fixed-40-low-glare")).toContain(
+      "The full housing code adds system, shape, ceiling and voltage, for example HW-D2FSFXSQFN18GT15L11IXXXX for 15° low glare",
+    );
+  });
+
+  it("names the parts a tape light can't do without", () => {
+    const bare = notesOf("lutron-lumaris-tape-tunable-white", "lutron-lumaris-tape-tunable-white-bare").join(". ");
+    for (const part of ["controller", "power interface", "LU-CK1-TW", "LU-WK1-TW"]) expect(bare).toContain(part);
+    const color = notesOf("lutron-lumaris-tape-rgb-tunable-white", "lutron-lumaris-tape-rgb-tunable-white-bare").join(". ");
+    for (const part of ["multi-channel wireless controller", "power interface", "LU-CK1-6W", "LU-WK1-6W"]) expect(color).toContain(part);
+    for (const profile of ["sr1", "sr2", "sr3", "45s", "45t", "rr1", "mi1"]) {
+      const optionId = `lutron-lumaris-tape-tunable-white-${profile}`;
+      expect(notesOf("lutron-lumaris-tape-tunable-white", optionId).join(), optionId).toContain(`LU-${profile.toUpperCase()}-K`);
+    }
+    expect(notesOf("lutron-ketra-ls0-lightbar-slim", "lutron-ketra-ls0-lightbar-slim-long-run")).toContain("One X96 feeds up to 24 ft and 8 pieces");
+  });
+});
