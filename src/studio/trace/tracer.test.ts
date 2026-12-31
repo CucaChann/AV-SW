@@ -1,0 +1,301 @@
+import { describe, expect, it } from "vitest";
+import { directLight, type Light, type Vec3 } from "../light/lights";
+import { beamTable, buildTable } from "../photometry/distribution";
+import { KIND, type TraceLamp } from "./room";
+import { box, bvhOf, darkness, floor, lookAt, makeRoom, matt, seen, type Piece } from "./testRoom";
+import { LINEAR, traceTexture } from "./textures";
+import { averageGloss, GLOSS_SHARE } from "./tracer";
+
+const lamp = (light: Light, more: Partial<TraceLamp> = {}): TraceLamp => ({ light, color: [1, 1, 1], level: 1, radius: 0, lensArea: 0.001, diffuse: false, ...more });
+
+const base = { id: "x", layer: 0 };
+const down: Vec3 = [0, -1, 0];
+const spot: Light = { ...base, kind: "point", output: 900, position: [0.4, 2.4, 0.2], axis: down, front: [1, 0, 0], table: beamTable({ beamDeg: 40 }) };
+const strip: Light = {
+  ...base,
+  kind: "line",
+  output: 1500,
+  start: [-1, 2.2, 0.3],
+  end: [1.2, 2.2, 0.3],
+  axis: [0, -0.8, -0.6],
+  // Different along and across the strip.
+  table: buildTable((g, c) => (g < Math.PI / 2 ? Math.cos(g) * (1 + 0.6 * Math.cos(c) ** 2) : 0), 36, 180),
+};
+const pane: Light = {
+  ...base,
+  kind: "area",
+  output: 9000,
+  center: [0, 1.4, -1.9],
+  halfU: [0.8, 0, 0],
+  halfV: [0, 0.6, 0],
+  axis: [0, 0, 1],
+  table: buildTable((g) => Math.max(0, Math.cos(g)), 1, 180),
+};
+const sun: Light = { ...base, kind: "sun", output: 40000, axis: [0.36, -0.48, 0.8] };
+
+/** A shelf over part of the floor, so that some lamps are hidden from some places. */
+const shelf: Piece = { corners: [[-1.5, 1, 0.5], [0, 1, 0.5], [0, 1, -0.5], [-1.5, 1, -0.5]], twoSided: true };
+
+describe("direct light in the ray tracer", () => {
+  const { room, lux } = makeRoom([{ corners: floor(0, 3) }, shelf]);
+  const bvh = bvhOf(room);
+  /** Light of a strip or window added up in very small pieces. */
+  const exact = (light: Light, x: number, z: number) => {
+    if (light.kind !== "line" && light.kind !== "area") return solver(light, x, z);
+    const steps = light.kind === "line" ? [4000, 1] : [120, 120];
+    let sum = 0;
+    for (let i = 0; i < steps[0]; i += 1) {
+      for (let k = 0; k < steps[1]; k += 1) {
+        const u = (i + 0.5) / steps[0];
+        const v = ((k + 0.5) / steps[1]) * 2 - 1;
+        const from = [0, 1, 2].map((n) => (light.kind === "line" ? light.start[n] + (light.end[n] - light.start[n]) * u : light.center[n] + light.halfU[n] * (u * 2 - 1) + light.halfV[n] * v)) as Vec3;
+        const along: Vec3 = light.kind === "line" ? [1, 0, 0] : light.halfU;
+        const point: Light = { ...base, kind: "point", output: light.output, position: from, axis: light.axis, front: along, table: light.table };
+        sum += solver(point, x, z) / (steps[0] * steps[1]);
+      }
+    }
+    return sum;
+  };
+  const solver = (light: Light, x: number, z: number) => {
+    const out = new Float32Array(1);
+    directLight(bvh, { samples: Float32Array.of(x, 0.001, z), normals: Float32Array.of(0, 1, 0) }, light, 0, 1, out);
+    return out[0] * light.output;
+  };
+  const traced = (lights: Light[], x: number, z: number, samples = 2048) =>
+    seen(room, { ...darkness, lux, lamps: lights.map((light) => lamp(light)) }, lookAt([x + 0.3, 0.8, z], [x, 0, z]), samples);
+
+  it("gives as many lux as the light solver", () => {
+    for (const [name, light] of Object.entries({ spot, strip, pane, sun })) {
+      for (const [x, z] of [[0.4, 0.2], [1.1, 0.6], [-0.4, 1.2], [0.9, -0.7]]) {
+        const wanted = exact(light, x, z);
+        const { lux: found } = traced([light], x, z);
+        if (wanted === 0) {
+          expect(found).toBe(0);
+          continue;
+        }
+        expect(Math.abs(found / wanted - 1), `${name} at ${x}, ${z}`).toBeLessThan(0.002);
+        // The solver itself adds up a strip or window in a few steps, which shows where the shelf hides a part of it.
+        if (x > 0.5) expect(Math.abs(solver(light, x, z) / wanted - 1), `${name} at ${x}, ${z}`).toBeLessThan(0.03);
+      }
+    }
+  });
+
+  it("adds up many lamps by trying only a few of them", () => {
+    const many = Array.from({ length: 24 }, (_, i): Light => ({ ...spot, position: [(i % 6) * 0.5 - 1.2, 2.4, Math.floor(i / 6) * 0.6 - 1], output: 200 + 40 * i }));
+    for (const [x, z] of [[0.3, 0.1], [-0.8, 0], [-0.8, 0.9]]) {
+      const wanted = [...many, strip].reduce((sum, light) => sum + exact(light, x, z), 0);
+      const { lux: found } = traced([...many, strip], x, z, 4096);
+      expect(Math.abs(found / wanted - 1), `${x}, ${z}`).toBeLessThan(0.02);
+    }
+  });
+
+  it("has hardly any noise where nothing is in the way", () => {
+    const { lux: found, noise } = traced([spot], 0.4, 0.2);
+    expect(noise / found).toBeLessThan(1e-6);
+    const line = traced([strip], 1.1, 0.6);
+    expect(line.noise / line.lux).toBeLessThan(0.03);
+  });
+
+  it("softens shadows by the size of the lamp", () => {
+    // The edge of the shelf hides exactly half of the lamp here.
+    const above: Light = { ...spot, position: [0, 2, 0], table: beamTable({ beamDeg: 120 }) };
+    const wide = { ...darkness, lux, lamps: [lamp(above, { radius: 0.1 })] };
+    const at = (x: number) => seen(room, wide, lookAt([x + 0.3, 0.8, 0], [x, 0, 0]), 4096).lux;
+    const open = at(0.3);
+    expect(at(-0.3)).toBe(0);
+    expect(at(0) / open).toBeCloseTo(0.5, 1);
+    expect(at(0.05) / at(-0.05)).toBeGreaterThan(1.8);
+  });
+
+  it("is dimmed and tinted", () => {
+    const half = seen(room, { ...darkness, lux, lamps: [lamp(spot, { level: 0.5, color: [1.4, 0.9, 0.5] })] }, lookAt([1.2, 0.8, 0.6], [0.9, 0, 0.6]), 16);
+    const full = solver(spot, 0.9, 0.6) / Math.PI;
+    expect(half.matt[0] / half.color[0]).toBeCloseTo(full * 0.5 * 1.4, 1);
+    expect(half.matt[2] / half.color[2]).toBeCloseTo(full * 0.5 * 0.5, 1);
+  });
+
+  it("passes the parts of lamps and window glass, but not a leaf", () => {
+    const cover = (kind: number, more: Partial<Piece> = {}) => {
+      const other = makeRoom([{ corners: floor(0, 3) }, { corners: floor(1.5, 0.8), kind, ...more }], [
+        traceTexture(Uint8Array.from({ length: 64 }, (_, i) => (i % 4 === 3 ? (i < 32 ? 0 : 255) : 128)), 4, 4),
+      ]);
+      return (z: number) => seen(other.room, { ...darkness, lux: other.lux, lamps: [lamp({ ...spot, position: [0, 2.4, 0] })] }, lookAt([0.3, 0.8, z], [0, 0, z]), 64).lux;
+    };
+    const free = cover(KIND.fitting, { corners: floor(5, 0.8) })(0.3);
+    expect(cover(KIND.fitting)(0.3) / free).toBeCloseTo(1, 3);
+    expect(cover(KIND.glass, { glass: "window" })(0.3) / free).toBeCloseTo(1, 2);
+    expect(cover(KIND.solid)(0.3)).toBe(0);
+    expect(free).toBeGreaterThan(100);
+    // The lower half of the picture, on the side with positive z, is empty.
+    const leaf = cover(KIND.leaves, { material: { map: 0, cutout: 0.5 }, twoSided: true });
+    expect(leaf(0.3) / free).toBeCloseTo(1, 3);
+    expect(leaf(-0.3)).toBe(0);
+  });
+
+  it("comes through thin fabric, weaker", () => {
+    const curtain = makeRoom([{ corners: floor(1, 1), thin: true }]);
+    const above = { ...darkness, lux: curtain.lux, lamps: [lamp({ ...spot, position: [0, 2.4, 0] })] };
+    const front = seen(curtain.room, above, lookAt([0.3, 1.8, 0], [0, 1, 0]), 16).lux;
+    const back = seen(curtain.room, above, lookAt([0.3, 0.2, 0], [0, 1, 0]), 16).lux;
+    expect(front).toBeGreaterThan(100);
+    expect(back / front).toBeCloseTo(0.45, 6);
+  });
+});
+
+describe("light from the rest of the room", () => {
+  it("is what surrounds the surface, in a room that glows evenly", () => {
+    const { room, lux } = makeRoom(box([4, 3, 5], { lux: 80, material: { color: [0.6, 0.5, 0.2] } }));
+    for (const target of [[0, 0, 0], [-2, 1.5, 0.5], [-1.9, 0, 2.4]] as Vec3[]) {
+      const { matt: light, color } = seen(room, { ...darkness, lux }, lookAt([0.5, 1.6, 0.3], target), 512);
+      // Near an edge the light of the other side is worked out anew: no lamps there, only light from around.
+      const near = target[0] === -1.9;
+      expect(light[0] / color[0] / ((80 * 0.6) / Math.PI)).toBeCloseTo(1, near ? 0 : 4);
+      expect(light[2] / color[2]).toBeLessThanOrEqual(((80 * 0.2) / Math.PI) * 1.0001);
+    }
+  });
+
+  it("darkens where something is close", () => {
+    // Under a black shelf half of the sky is hidden: at its edge, exactly half of the light is left.
+    const ceiling: Piece = { corners: [[-50, 3, -50], [50, 3, -50], [50, 3, 50], [-50, 3, 50]], lux: 100, material: { color: [1, 1, 1] } };
+    const { room, lux } = makeRoom([{ corners: floor(0, 3) }, ceiling, { corners: [[-9, 0.5, -9], [0, 0.5, -9], [0, 0.5, 9], [-9, 0.5, 9]], material: { color: [0, 0, 0] } }]);
+    const at = (x: number) => seen(room, { ...darkness, lux }, lookAt([x + 0.4, 0.3, 0], [x, 0, 0]), 4096).lux;
+    expect(at(0)).toBeCloseTo(50, 0);
+    // Seen from the floor, what a half plane leaves open is (1 + sin of its angle) / 2.
+    for (const x of [-1, 0.5, 1.5]) expect(at(x)).toBeCloseTo(50 * (1 + x / Math.hypot(x, 0.5)), 0);
+  });
+
+  it("falls through drapery from behind", () => {
+    const glow = { lux: 100, material: { color: [1, 1, 1] as Vec3 } };
+    const { room, lux } = makeRoom([...box([4, 4, 4], glow), { corners: floor(2, 1.9), thin: true, lux: 0 }]);
+    const { lux: found } = seen(room, { ...darkness, lux }, lookAt([0.4, 3, 0], [0, 2, 0]), 2048);
+    expect(found).toBeCloseTo(145, 0);
+  });
+});
+
+describe("reflections", () => {
+  const bright: Piece = { corners: [[-3, 0, -3], [3, 0, -3], [3, 6, -3], [-3, 6, -3]], lux: 100 * Math.PI, material: { color: [1, 0.5, 0.25], roughness: 1 } };
+
+  it("in a mirror show the room as if seen directly", () => {
+    const { room, lux } = makeRoom([bright, { corners: [[1, 0, 3], [-1, 0, 3], [-1, 3, 3], [1, 3, 3]], glass: "mirror" }]);
+    const light = { ...darkness, lux, lamps: [lamp({ ...spot, position: [0, 2.8, -2], axis: [0, -0.6, -0.8] })] };
+    const straight = seen(room, light, lookAt([0.3, 1.5, 3.9], [0.3, 1.5, -3]), 256);
+    const mirrored = seen(room, light, lookAt([0.3, 1.5, 2.1], [0.3, 1.5, 3]), 256);
+    expect(straight.matt[0]).toBeGreaterThan(1);
+    for (const k of [0, 1, 2]) expect(mirrored.matt[k] / straight.matt[k]).toBeCloseTo(0.9, 2);
+    expect(mirrored.distance).toBeCloseTo(0.9 + 6, 3);
+    // Turned around like the picture: the wall seems to face the camera from behind the mirror.
+    expect(mirrored.normal[2]).toBeCloseTo(-1, 6);
+  });
+
+  it("in glass follow its angle", () => {
+    const { room, lux } = makeRoom([bright, { corners: [[2, 0, 3], [-2, 0, 3], [-2, 5, 3], [2, 5, 3]], glass: "window", kind: KIND.glass }]);
+    const look = (degrees: number) => {
+      const a = (degrees * Math.PI) / 180;
+      return seen(room, { ...darkness, lux }, lookAt([0, 2 - Math.sin(a), 3 - Math.cos(a)], [0, 2, 3]), 16).shine[0];
+    };
+    const wall = 100 * (1 + 0.04);
+    for (const degrees of [0, 20, 30]) {
+      const f = 0.04 + 0.96 * (1 - Math.cos((degrees * Math.PI) / 180)) ** 5;
+      expect(look(degrees)).toBeCloseTo((wall * 2 * f) / (1 + f), 3);
+    }
+  });
+
+  it("on glossy surfaces give back as much as the live picture does", () => {
+    // Inside an evenly bright ball everything is equally bright, so only the share given back counts.
+    for (const roughness of [0.1, 0.3, 0.6]) {
+      for (const metalness of [0, 1]) {
+        const { room, lux } = makeRoom([
+          ...box([6, 6, 6], { lux: 100 * Math.PI, material: { color: [1, 1, 1], metalness: 1 } }),
+          { corners: floor(1, 0.5), material: { color: [0.9, 0.6, 0.3], metalness, roughness } },
+        ]);
+        const eye: Vec3 = [Math.sin(0.8), 1 + Math.cos(0.8), 0];
+        const { shine } = seen(room, { ...darkness, lux }, lookAt(eye, [0, 1, 0]), 4096);
+        averageGloss(roughness, Math.cos(0.8));
+        const [a, b] = GLOSS_SHARE;
+        [0.9, 0.6, 0.3].forEach((color, k) => {
+          const f = metalness ? color : 0.04;
+          const single = f * a + b;
+          const average = f + (1 - f) / 21;
+          const share = single + (single * average * (1 - a - b)) / (1 - (1 - a - b) * average);
+          expect(shine[k] / 100, `roughness ${roughness}, metal ${metalness}`).toBeGreaterThan(share * 0.93 - 0.004);
+          expect(shine[k] / 100, `roughness ${roughness}, metal ${metalness}`).toBeLessThan(share * 1.07 + 0.004);
+        });
+      }
+    }
+  });
+
+  it("show a lamp once: as a highlight or as a picture of its lens", () => {
+    // A lamp above a glossy floor, with its lens. Whether light rays or reflected rays find it, the highlight is about as strong.
+    const at: Vec3 = [0, 2, 0];
+    const total = (roughness: number) => {
+      const { room, lux } = makeRoom([
+        { corners: floor(0, 4), material: { color: [0, 0, 0], roughness } },
+        { corners: [[-0.1, 2.001, -0.1], [0.1, 2.001, -0.1], [0.1, 2.001, 0.1], [-0.1, 2.001, 0.1]], lamp: 0, kind: KIND.fitting },
+      ].map((piece) => piece as Piece));
+      room.geometry.uvs.fill(1);
+      const light = { ...darkness, lux, lamps: [lamp({ ...spot, position: at, table: beamTable({ beamDeg: 120 }) }, { radius: 0.11, lensArea: 0.04 })] };
+      // Everything reflected toward one place, over the whole highlight.
+      let sum = 0;
+      const steps = 30;
+      for (let i = 0; i < steps; i += 1) {
+        for (let k = 0; k < steps; k += 1) {
+          const spotOnFloor: Vec3 = [((i + 0.5) / steps - 0.5) * 1.6, 0, ((k + 0.5) / steps - 0.5) * 1.6];
+          sum += seen(room, light, lookAt([0, 2, 0.4], spotOnFloor), 64).shine[1];
+        }
+      }
+      return sum * (1.6 / steps) ** 2;
+    };
+    const sharp = total(0.05);
+    const blurred = total(0.25);
+    expect(sharp).toBeGreaterThan(0);
+    expect(blurred / sharp).toBeGreaterThan(0.8);
+    expect(blurred / sharp).toBeLessThan(1.25);
+  }, 60000);
+});
+
+describe("what the camera sees", () => {
+  it("paints textures the right way round", () => {
+    const picture = traceTexture(Uint8Array.from({ length: 16 * 16 * 4 }, (_, i) => {
+      const [x, y] = [(i >> 2) % 16, i >> 6];
+      return i % 4 === 3 ? 255 : i % 4 === 0 ? x * 16 : i % 4 === 1 ? y * 16 : 0;
+    }), 16, 16);
+    const { room, lux } = makeRoom([{ corners: floor(0, 1), material: { ...matt, color: [1, 1, 1], map: 0 } }], [picture]);
+    const { color } = seen(room, { ...darkness, lux }, lookAt([0.5, 1, 0.75], [0.5, 0, 0.75]), 4);
+    // Three quarters across, and one eighth up from the edge nearest to the viewer.
+    const between = (a: number, b: number) => (LINEAR[a * 16] + LINEAR[b * 16]) / 2;
+    const kept = color[0] / between(11, 12);
+    expect(kept).toBeGreaterThan(0.9);
+    expect(kept).toBeLessThan(1);
+    expect(color[1] / kept).toBeCloseTo(between(1, 2), 4);
+  });
+
+  it("looks through a hidden wall, and at the backs of others not at all", () => {
+    const { room, lux } = makeRoom(box([4, 3, 4], { lux: 50 }));
+    const view = lookAt([0, 1, 9], [0, 1.2, 0], { backdrop: [7, 7, 7] });
+    const { distance } = seen(room, { ...darkness, lux }, view, 4);
+    // The wall in front has its back to the camera; the one behind it is 11 metres away.
+    expect(distance).toBeCloseTo(11, 1);
+    const above = seen(room, { ...darkness, lux }, lookAt([0, 1, 9], [0, 5, 0], { backdrop: [7, 7, 7] }), 4);
+    expect(above.shine).toEqual([7, 7, 7]);
+  });
+
+  it("sees a lens no brighter than allowed", () => {
+    const { room, lux } = makeRoom([{ corners: [[-0.1, 2, -0.1], [0.1, 2, -0.1], [0.1, 2, 0.1], [-0.1, 2, 0.1]], lamp: 0, kind: KIND.fitting }]);
+    room.geometry.uvs.fill(1);
+    const light = { ...darkness, lux, lamps: [lamp({ ...spot, position: [0, 2, 0] }, { lensArea: 0.04 })] };
+    const real = seen(room, light, lookAt([0, 0, 0], [0, 2, 0]), 1).shine[1];
+    if (spot.kind !== "point") throw new Error("spot");
+    expect(real).toBeCloseTo((spot.table.cdPerLumen[0] * 900) / 0.04, 0);
+    const soft = seen(room, light, lookAt([0, 0, 0], [0, 2, 0], { glowLimit: 500, glowLeast: 3 }), 1).shine[1];
+    expect(soft).toBeCloseTo(500 * (1 - Math.exp(-real / 500)) + 3, 3);
+  });
+
+  it("looks up through the opening of a recessed lamp", () => {
+    const ceiling: Piece = { corners: [[-2, 2.4, -2], [2, 2.4, -2], [2, 2.4, 2], [-2, 2.4, 2]], open: true, lux: 100 };
+    const cup: Piece = { corners: [[-0.2, 2.5, -0.2], [0.2, 2.5, -0.2], [0.2, 2.5, 0.2], [-0.2, 2.5, 0.2]], kind: KIND.fitting, material: { color: [0.1, 0.1, 0.1] } };
+    const { room, lux } = makeRoom([ceiling, cup], [], [0, 2.4, 0, 0.05, 0]);
+    const distance = (x: number) => seen(room, { ...darkness, lux }, lookAt([x, 0, 0], [x, 2.4, 0]), 1).distance;
+    expect(distance(0)).toBeCloseTo(2.5, 3);
+    expect(distance(0.1)).toBeCloseTo(2.4, 3);
+  });
+});

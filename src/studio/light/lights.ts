@@ -50,7 +50,7 @@ export type SunLight = LightBase & {
 export type Light = PointLight | LineLight | AreaLight | SunLight;
 
 /** Share of light that thin two-sided surfaces (leaves, drapery) pass from behind. */
-const TRANSLUCENCY = 0.45;
+export const TRANSLUCENCY = 0.45;
 const MIN_DISTANCE_SQ = 0.0004;
 
 export type Receivers = {
