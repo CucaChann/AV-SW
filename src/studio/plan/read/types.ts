@@ -18,7 +18,7 @@ export type SheetLine = {
 };
 
 /** Part of a circle: door swings, round walls, basins. Degrees run clockwise from the right, with `from` below `to`. */
-export type SheetArc = { center: Point; radius: number; from: number; to: number; pen: number; layer: number };
+export type SheetArc = { center: Point; radius: number; from: number; to: number; pen: number; layer: number; /** As for lines; some offices draw door swings this way. */ dashed?: boolean };
 
 /** An area filled with a color or a pattern. */
 export type SheetFill = { outline: Point[]; /** 0 is black, 1 is white. */ shade: number; layer: number };
@@ -82,6 +82,8 @@ export type Drawing = {
   name: string;
   source: Sheet["source"];
   pages: SheetPage[];
+  /** Draws the small picture of a page that has none yet, when someone is about to see it. */
+  preview?(page: number): Promise<string | null>;
   read(page: number): Promise<Sheet>;
   close(): void;
 };
