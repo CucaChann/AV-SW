@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
+import { productFor } from "../catalog/roles";
+import { tiltLimit } from "../catalog/types";
 import { addFixtures, addZone, defaultChoice, setZoneInScene } from "../model/operations";
 import { TEMPLATES } from "../model/templates";
-import type { StudioDocument } from "../model/types";
+import type { ProductChoice, StudioDocument } from "../model/types";
 import { buildScene } from "../scene/build";
 import { placeFixture } from "../light/assemble";
 import { resolveProduct } from "../catalog/resolve";
-import { fillCeiling, fitSlots, lightArt, lightEdges, productForJob, washWall } from "./apply";
+import { canLightArt, fillCeiling, fitSlots, lightArt, lightEdges, productForJob, washWall } from "./apply";
 import { landing } from "./landing";
 import { zoneForNew } from "./zoning";
 
@@ -67,6 +69,30 @@ describe("one-step layouts", () => {
       expect(item.tilt).toBeGreaterThan(5);
       expect(item.tilt).toBeLessThanOrEqual(catalog.get(item.product.familyId)!.maxTilt ?? 30);
     }
+  });
+
+  it("says where the lights for art really point", () => {
+    const room = { ...template("great-room"), fixtures: [] };
+    const art = room.elements.filter((element) => element.kind === "art");
+    const said = (product: ProductChoice) => {
+      const { document, how } = lightArt(room, catalog, product, art);
+      return { how, tilts: document.fixtures.map(({ tilt }) => Math.round(tilt)), limit: tiltLimit(resolveProduct(catalog, product)).degrees };
+    };
+    for (const brand of ["", "Orluna", "Lucifer Lighting", "Modular", "DMF"]) {
+      const { how, tilts, limit } = said(productFor("accent", catalog, { recessed: brand }));
+      const [low, high] = [Math.min(...tilts), Math.max(...tilts)];
+      expect(high, brand).toBeLessThanOrEqual(limit);
+      expect(how, brand).toBe(`aimed at the art, ${low === high ? `${low}°` : `${low}° to ${high}°`} from straight down`);
+    }
+    expect(said(pick("generic-wall-washer"))).toMatchObject({ how: "in front of the art", tilts: said(pick("generic-wall-washer")).tilts.map(() => 0) });
+  });
+
+  it("lights art only with fixtures that can turn to it", () => {
+    const can = (id: string, form: string) => canLightArt(catalog, pick(id, (option) => option.form === form));
+    expect(can("generic-downlight", "downlight")).toBe(false);
+    expect(can("generic-adjustable", "adjustable")).toBe(true);
+    expect(can("generic-track", "track")).toBe(true);
+    expect(can("generic-wall-washer", "wall-washer")).toBe(true);
   });
 
   it("fills a ceiling without doubling up", () => {

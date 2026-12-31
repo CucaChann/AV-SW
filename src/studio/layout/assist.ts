@@ -1,5 +1,6 @@
 /** Placement helpers: rows of wall washers, lights for art, and downlight grids. */
 import { aimAt } from "../light/aiming";
+import { dot } from "../light/lights";
 import { elementSize } from "../model/placement";
 import type { Element, Room, StudioDocument, Vec3, WallId } from "../model/types";
 import { inches } from "../model/units";
@@ -67,39 +68,69 @@ export type ArtLight = {
   distance: number;
   /** Beam that covers the piece from there, degrees. */
   beamDeg: number;
+  /** Two beams that cross. Without it, two lights have half of the piece each. */
+  crossed: boolean;
 };
 
 /**
- * Lights for something on a wall, aimed at its middle at the recommended angle.
- * Pieces too wide for one accent beam get two with crossed beams.
+ * Lights for something on a wall, aimed at the height of its middle at the
+ * recommended angle, or as far as the fixture tilts. Pieces too wide for one
+ * accent beam get two with crossed beams. Crossing takes more tilt. Without it,
+ * one light for each half is brighter and more even than two beams that land
+ * low or cross halfway.
  */
-export function artLights(document: StudioDocument, element: Element, widestBeamDeg = 40): ArtLight | null {
+export function artLights(document: StudioDocument, element: Element, maxTilt = 90, widestBeamDeg = 40): ArtLight | null {
   if (!element.wall) return null;
   const { room } = document;
   const size = elementSize(element, room);
   const { origin, x: right, z: out } = elementFrame(room, element);
   const middle: Vec3 = [origin[0], origin[1] + size.height / 2, origin[2]];
-  const slope = Math.tan((ART_AIMING_DEG.value * Math.PI) / 180);
+  // A light that can't tilt at all, such as a wall washer, stands where an aimed one would.
+  const slope = Math.tan((Math.min(ART_AIMING_DEG.value, maxTilt || 90) * Math.PI) / 180);
+  // In a narrow, tall room the other wall comes first.
+  const across = (Math.abs(out[0]) * room.width + Math.abs(out[2]) * room.depth) / 2 - dot(middle, out);
+  const inRoom = (value: number) => Math.max(0.15, Math.min(across - 0.15, value));
   // The ceiling can step (coves), so the distance and the height settle together.
-  let away = (room.height - middle[1]) * slope;
+  let away = inRoom((room.height - middle[1]) * slope);
   let height = room.height;
   for (let i = 0; i < 4; i += 1) {
     const [, y] = onCeiling(room, middle[0] + out[0] * away, middle[2] + out[2] * away);
     height = y;
-    away = Math.max(0.15, (height - middle[1]) * slope);
+    away = inRoom((height - middle[1]) * slope);
   }
-  const distance = Math.hypot(away, height - middle[1]);
-  const beamFor = (width: number) => (2 * Math.atan(width / 2 / distance) * 180) / Math.PI;
-  const two = size.width > beamWidth(distance, widestBeamDeg);
-  const beamDeg = beamFor(Math.max(two ? size.width * 0.66 : size.width, size.height * 0.8));
   const place = (offset: number, aim: number): Spot => {
     const position = onCeiling(room, middle[0] + out[0] * away + right[0] * offset, middle[2] + out[2] * away + right[2] * offset);
     const target: Vec3 = [middle[0] + right[0] * aim, middle[1], middle[2] + right[2] * aim];
     return { position, ...aimAt(position, [0, -1, 0], target) };
   };
-  const spread = Math.min(size.width * 0.28, 0.75);
-  const spots = two ? [place(-spread, spread * 0.55), place(spread, -spread * 0.55)] : [place(0, 0)];
-  return { spots, distance, beamDeg };
+  const pair = (offset: number, aim: number) => [place(-offset, -aim), place(offset, aim)];
+  const reaches = (lights: Spot[]) => lights.every(({ tilt }) => tilt <= maxTilt + 0.01);
+
+  const two = size.width > beamWidth(Math.hypot(away, height - middle[1]), widestBeamDeg);
+  const half = size.width * 0.28;
+  const spread = Math.min(half, 0.75);
+  const crossing = pair(spread, -spread * 0.55);
+  const crossed = two && reaches(crossing);
+  const ahead = () => (two ? pair(half, half) : [place(0, 0)]);
+  let spots = crossed ? crossing : ahead();
+  // Moving out of a cove's trough can take a light too far for its tilt. Then it goes on the wall's side of the trough.
+  while (maxTilt > 0 && !reaches(spots) && away > 0.15) {
+    away = inRoom(away - 0.05);
+    spots = ahead();
+  }
+
+  const { position } = spots[0];
+  const distance = Math.hypot(dot(position, out) - dot(middle, out), position[1] - middle[1]);
+  const beamFor = (width: number) => (2 * Math.atan(width / 2 / distance) * 180) / Math.PI;
+  const beamDeg = beamFor(Math.max(two ? size.width * 0.66 : size.width, size.height * 0.8));
+  return { spots: spots.map((spot) => ({ ...spot, tilt: Math.min(maxTilt, spot.tilt) })), distance, beamDeg, crossed };
+}
+
+/** How far lights are tilted, for telling: crossed beams, coves and the fixture's own limit all change it. */
+export function tiltRange(lights: ReadonlyArray<{ tilt: number }>): string {
+  const tilts = lights.map(({ tilt }) => Math.round(tilt));
+  const [low, high] = [Math.min(...tilts), Math.max(...tilts)];
+  return low === high ? `${low}°` : `${low}° to ${high}°`;
 }
 
 export type GridOptions = {
@@ -127,10 +158,11 @@ export function downlightGrid(document: StudioDocument, options: GridOptions): G
   const offset = inches(DOWNLIGHT_WALL_OFFSET_IN.value);
   const axis = (length: number, wanted: number | undefined) => {
     const free = Math.max(0, length - offset * 2);
+    // A third of a space too much is better left along the walls than filled with one more row.
     const count = Math.max(1, wanted ?? Math.ceil(length / widest - 0.35));
     if (count === 1 || free === 0) return { count: 1, spacing: 0, at: [0] };
-    // Half a space to the walls when that is far enough from them.
-    const spacing = Math.min(length / count, free / (count - 1));
+    // Otherwise half a space to the walls, when that is far enough from them.
+    const spacing = Math.min(length / count, free / (count - 1), wanted ? Infinity : widest);
     return { count, spacing, at: Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * spacing) };
   };
   const across = axis(room.width, options.columns);

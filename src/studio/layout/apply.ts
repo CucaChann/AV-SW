@@ -5,7 +5,7 @@ import { tiltLimit, type Catalog } from "../catalog/types";
 import { addFixtures, addRun } from "../model/operations";
 import type { Element, ProductChoice, StudioDocument, WallId } from "../model/types";
 import type { LightSlot } from "../scene/types";
-import { artLights, downlightGrid, wallWashRow, type Spot } from "./assist";
+import { artLights, downlightGrid, tiltRange, wallWashRow, type Spot } from "./assist";
 import { SLOT_LAYER } from "./autoLight";
 import { spacingCriterion } from "./spacing";
 import { zoneForNew } from "./zoning";
@@ -29,11 +29,18 @@ export function washWall(document: StudioDocument, catalog: Catalog, product: Pr
   return { ...placeSpots(document, catalog, product, spots.map((spot) => ({ ...spot, tilt }))), spacing, setback };
 }
 
-/** One or two aimed lights per piece of art. */
-export function lightArt(document: StudioDocument, catalog: Catalog, product: ProductChoice, art: Element[]): Applied {
+/** Whether a product suits art: it can be aimed, or is made to light what is in front of it. */
+export function canLightArt(catalog: Catalog, product: ProductChoice): boolean {
+  const resolved = resolveProduct(catalog, product);
+  return tiltLimit(resolved).degrees > 0 || resolved.option.distribution === "wall-wash";
+}
+
+/** One or two lights per piece of art. `how` tells where they ended up pointing. */
+export function lightArt(document: StudioDocument, catalog: Catalog, product: ProductChoice, art: Element[]): Applied & { how: string } {
   const limit = tiltLimit(resolveProduct(catalog, product, document.ies)).degrees;
-  const spots = art.flatMap((element) => artLights(document, element)?.spots ?? []).map((spot) => ({ ...spot, tilt: Math.min(limit, spot.tilt) }));
-  return placeSpots(document, catalog, product, spots);
+  const spots = art.flatMap((element) => artLights(document, element, limit)?.spots ?? []);
+  const how = limit > 0 ? `aimed at the art, ${tiltRange(spots)} from straight down` : "in front of the art";
+  return { ...placeSpots(document, catalog, product, spots), how };
 }
 
 /** Even grid spaced for the product's own beam, skipping spots where a light already is. */

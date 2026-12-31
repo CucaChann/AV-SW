@@ -1,7 +1,7 @@
 /** Finding, configuring and placing lights: recessed, track and decorative in one panel, linear in another. */
 import { useMemo, useState } from "react";
 import type { LightFamily } from "../catalog/types";
-import { fillCeiling, fitSlots, lightArt, washWall, type Applied } from "../layout/apply";
+import { canLightArt, fillCeiling, fitSlots, lightArt, washWall, type Applied } from "../layout/apply";
 import { ART_AIMING_DEG, SPACING_CRITERION, WALL_WASH_SETBACK_IN } from "../layout/rules";
 import { defaultChoice, replaceProduct, WALL_LABELS } from "../model/operations";
 import { WALLS, type ProductChoice, type StudioDocument } from "../model/types";
@@ -260,9 +260,10 @@ function LayoutMenu({ choice }: { choice: ProductChoice }) {
           <MenuItem
             icon="target"
             label={art.length === 1 ? "Light the art" : `Light all ${art.length} pieces of art`}
-            disabled={art.length === 0}
+            detail={canLightArt(catalog, choice) ? undefined : "This light can't tilt"}
+            disabled={art.length === 0 || !canLightArt(catalog, choice)}
             onClick={run(close, () =>
-              apply((doc) => lightArt(doc, catalog, choice, art), ({ ids }) => `${ids.length} ${ids.length === 1 ? "light" : "lights"} aimed at the art, ${ART_AIMING_DEG.value}° from straight down`, "There is no art on the walls", ART_AIMING_DEG.citation),
+              apply((doc) => lightArt(doc, catalog, choice, art), ({ ids, how }) => `${ids.length} ${ids.length === 1 ? "light" : "lights"} ${how}`, "There is no art on the walls", ART_AIMING_DEG.citation),
             )}
           />
           <MenuItem

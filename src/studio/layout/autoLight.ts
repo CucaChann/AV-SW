@@ -6,7 +6,7 @@ import { addFixtures, addRun, newId } from "../model/operations";
 import type { ControlType, LightingScene, ProductChoice, StudioDocument, Zone } from "../model/types";
 import { formatAbout } from "../model/units";
 import type { SceneGeometry, SlotKind } from "../scene/types";
-import { artLights, downlightGrid, type Spot } from "./assist";
+import { artLights, downlightGrid, tiltRange, type Spot } from "./assist";
 import { ART_AIMING_DEG, LARGE_ART_TWO_LIGHTS, SPACING_CRITERION } from "./rules";
 import { spacingCriterion } from "./spacing";
 
@@ -89,14 +89,15 @@ export function autoLight(
 
   // Art and other pieces on the walls.
   let pieces = 0;
-  let doubled = 0;
+  let crossed = 0;
+  let halves = 0;
+  const aimed: Spot[] = [];
   for (const element of document.elements.filter((item) => item.kind === "art")) {
-    const lights = artLights(document, element);
-    if (!lights) continue;
     const choice = product("accent");
     const family = catalog.get(choice.familyId);
     const option = family?.options.find((item) => item.id === choice.optionId);
-    const limit = family && option ? tiltLimit({ family, option }).degrees : 0;
+    const lights = artLights(document, element, family && option ? tiltLimit({ family, option }).degrees : 0);
+    if (!lights) continue;
     // The beam that covers the piece, from the ones this product comes in at about the same output.
     const misfit = (item: LightOption) => Math.abs(item.beamDeg! - lights.beamDeg) + 10 * Math.abs(Math.log2((item.lumens ?? 1) / (option?.lumens ?? 1)));
     const best = family?.options
@@ -105,12 +106,15 @@ export function autoLight(
     const fitted: ProductChoice = choice.generic
       ? { ...choice, generic: { ...choice.generic, beamDeg: Math.round(Math.min(45, Math.max(12, lights.beamDeg))) } }
       : { ...choice, optionId: best?.id ?? choice.optionId };
-    place(lights.spots.map((spot) => ({ ...spot, tilt: Math.min(limit, spot.tilt) })), fitted, "Accents");
+    place(lights.spots, fitted, "Accents");
+    aimed.push(...lights.spots);
     pieces += 1;
-    if (lights.spots.length > 1) doubled += 1;
+    if (lights.crossed) crossed += 1;
+    else if (lights.spots.length > 1) halves += 1;
   }
-  if (pieces > 0) notes.push({ text: `Accents: ${pieces} ${pieces === 1 ? "piece" : "pieces"} of art lit at ${ART_AIMING_DEG.value} degrees`, citation: ART_AIMING_DEG.citation });
-  if (doubled > 0) notes.push({ text: `${doubled} wide ${doubled === 1 ? "piece gets" : "pieces get"} two lights with crossed beams`, citation: LARGE_ART_TWO_LIGHTS.citation });
+  if (pieces > 0) notes.push({ text: `Accents: ${pieces} ${pieces === 1 ? "piece" : "pieces"} of art lit at ${tiltRange(aimed)} from straight down`, citation: ART_AIMING_DEG.citation });
+  if (crossed > 0) notes.push({ text: `${crossed} wide ${crossed === 1 ? "piece gets" : "pieces get"} two lights with crossed beams`, citation: LARGE_ART_TWO_LIGHTS.citation });
+  if (halves > 0) notes.push({ text: `${halves} wide ${halves === 1 ? "piece gets" : "pieces get"} two lights, one for each half. Crossed beams would need more tilt` });
 
   if (downlights) {
     const choice = product("general");
