@@ -606,11 +606,11 @@ function islandStone(stone: MeshBuilder, { x, z, top, thick, waterfall }: Stone,
       { px: x - e, pz: -z, n: [0, 0, -1], high: top - e, t: -z - e },
       ...(waterfall ? [{ px: miter, pz: -z, n: [0, 0, -1] as Vec3, high: under, t: -z - thick }] : []),
     ];
-    const turned = s > 0 ? columns : [...columns].reverse();
+    const outward = s > 0 ? columns : [...columns].reverse();
     weave(
       stone,
       heights.map((share) =>
-        turned.map(({ px, pz, n, high, t }): Corner => {
+        outward.map(({ px, pz, n, high, t }): Corner => {
           const y = bottom + (high - bottom) * share;
           return { p: [s * px, y, pz], n, t: [dv + s * (x + top - y), du + t] };
         }),

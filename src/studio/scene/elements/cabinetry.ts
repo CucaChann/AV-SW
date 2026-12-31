@@ -96,13 +96,13 @@ function framed(builder: MeshBuilder, { x0, x1, y0, y1 }: Front, z: number) {
 
 /** Half-round ribs side by side on a board. */
 function fluted(builder: MeshBuilder, { x0, x1, y0, y1 }: Front, z: number) {
-  const ribs = Math.max(3, Math.round((x1 - x0) / 0.021));
+  const ribs = Math.max(3, Math.round((x1 - x0) / 0.024));
   const pitch = (x1 - x0) / ribs;
-  const high = 0.0045;
+  const high = 0.005;
   const base = z + BOARD - high;
   builder.box([x0, y0, z], [x1, y1, base], { step: 0.2, bevel: 0, grain: "y", skip: ["-z", "+z"] });
   // At least three, or light from right above a drawer would seem to fill all of it.
-  const rows = Math.max(3, Math.round((y1 - y0) / 0.13));
+  const rows = Math.max(3, Math.round((y1 - y0) / 0.17));
   // Slope where two ribs meet, from the circle through their width and height.
   const lean = 2 * Math.atan((2 * high) / pitch);
   const across: Array<[number, number, number]> = [[0, 0, -lean], [0.5, high, 0], [1, 0, lean]];
