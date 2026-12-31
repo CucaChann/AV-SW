@@ -3034,7 +3034,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Takes the XMD modules of dmf-x-series-square-downlight, so watts, dimming and voltage match. Only with micro flange or flangeless; DMF recommends the Wide Flood optic (p. 2). No lumens, candela, beam angle or distance from the wall are printed for this trim; the lumens in the rows come from DMF's beam files. The module is also sold in warm dim and tunable white, but there is no beam file of those with this trim, so they are left out. Packages were put together by Claude from the module table (p. 2), without the dimming letter."
+        "notes": "Takes the XMD modules of dmf-x-series-square-downlight, so watts, dimming and voltage match. Only with micro flange or flangeless; DMF recommends the Wide Flood optic (p. 2). No lumens, candela, beam angle or distance from the wall are printed for this trim; the lumens in the rows come from DMF's beam files. Those files repeat the numbers of the round trim X2TRDW and are the same toward the wall and away from it, so compare them with a lit sample. The module is also sold in warm dim and tunable white, but there is no beam file of those with this trim, so they are left out. Packages were put together by Claude from the module table (p. 2), without the dimming letter."
       }
     },
     {
