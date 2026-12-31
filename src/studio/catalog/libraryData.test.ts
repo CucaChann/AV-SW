@@ -74,14 +74,22 @@ describe("DMF", () => {
     expect(chosen("dmf-m-series-downlight", "dmf-m-dl-1500lm-flood").family.cctOptions).toEqual([2700, 3000, 3500, 4000]);
   });
 
-  it("never prints a module code as complete when the dimming letter is missing", () => {
-    const complete = library.photometry.filter((row) => row.familyId.startsWith("dmf-") && row.orderCode);
-    for (const row of complete) expect(row.orderCode, row.id).toMatch(/^XM[AD]\d{5}(NS|SP|FL|WF|LS)[OTD]$/);
-    const { option } = chosen("dmf-m-series-adjustable", "dmf-m-adj-750lm-spot");
-    expect([option.orderCode, option.packageCode]).toEqual([undefined, "DRD4M07930SP"]);
+  it("names every module, and leaves the letter for the dimming to whoever knows the zone", () => {
+    const color = (label: string) => (/warm dim/.test(label) ? "3W" : /4000K-1800K/.test(label) ? "T1" : /6500K-2700K/.test(label) ? "T2" : "30");
     for (const familyId of [...recessed, "dmf-x-series-wall-wash", "dmf-m-series-wall-wash"]) {
-      expect(catalog.get(familyId)!.options[0].orderingNotes?.map((note) => note.text).join(), familyId).toMatch(/each has its own code.*D for DALI-2/);
+      for (const row of rowsOf(familyId)) {
+        const [, hundreds, light] = /^(?:XM[AD]|DRD[24]M)(\d\d)9(\d\d|3W|T[12])(?:UN|NS|SP|FL|WF|LS|GA)$/.exec(row.packageCode!)!;
+        expect([Number(hundreds), light], row.id).toEqual([Math.floor(parseInt(row.label) / 100), color(row.label)]);
+        expect(row.orderCode, row.id).toBeUndefined();
+      }
+      const notes = catalog.get(familyId)!.options[0].orderingNotes?.map((note) => note.text).join(". ");
+      expect(notes, familyId).toMatch(/each has its own code.*27 for 2700 K.*D for DALI-2/);
     }
+    // The same module is a downlight until it gets this trim.
+    expect(chosen("dmf-x-series-wall-wash", "dmf-x-ww-1000lm-wide-flood").option).toMatchObject({
+      packageCode: chosen("dmf-x-series-downlight", "dmf-x-dl-1000lm-wide-flood").option.packageCode,
+      orderingNotes: expect.arrayContaining([expect.objectContaining({ text: "The trim makes it a wall washer. Its code starts with X2TRDW" })]),
+    });
   });
 });
 
@@ -182,13 +190,16 @@ describe("Delta Light", () => {
     expect(assumptions).toContain("Lumens at 2700 K are worked out from the ones at 3000 K with the maker's table");
   });
 
-  it("shows the example codes of the US sheets as examples", () => {
+  it("names the output of the US versions, and shows the sheet's example code as an example", () => {
     for (const familyId of [nime, "delta-light-spy-39", "delta-light-artuur"]) {
       for (const option of versionsOf(familyId)) {
-        expect(option.orderCode, option.id).toBeUndefined();
+        expect([option.orderCode, option.packageCode], option.id).toEqual([undefined, expect.any(String)]);
         expect(option.orderingNotes?.[0].text, option.id).toMatch(/^The full code adds .* for example \S+$/);
       }
     }
+    const { option } = chosen("delta-light-spy-39", "delta-light-spy-39-ms-20-10w-3000k");
+    expect(option.packageCode).toBe("HP30MSA");
+    expect(option.orderingNotes?.[0].text).toMatch(/for example SPY39-HP30MSA-/);
   });
 
   it("says that the Nime II Wallwash needs a driver and may not be sold in the US", () => {
