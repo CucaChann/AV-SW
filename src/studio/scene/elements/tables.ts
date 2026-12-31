@@ -10,6 +10,8 @@ const TOP = 0.032;
 const EDGE = 0.014;
 /** How far the slope under the edge goes in. */
 const SLOPE = 0.062;
+/** Faces that meet at a slant go this far past each other. */
+const LAP = 0.0004;
 /** Middle of a plate from the edge of the table, its radius, and the width one person needs. */
 const PLATE_IN = 0.17;
 const PLATE = 0.137;
@@ -53,7 +55,7 @@ function trestleTable(b: ElementBuilder, w: number, d: number, h: number) {
   const top = b.part("top", "top", { cellSize: 0.1 });
   const base = b.part("base", "base", { cellSize: 0.12 });
   const [x, z] = [w / 2, d / 2];
-  top.box([-x, h - EDGE, -z], [x, h, z], { step: 0.055, bevel: 0.0024, grain: "x", skip: ["-y"] });
+  top.box([-x, h - EDGE - LAP, -z], [x, h, z], { step: 0.055, bevel: 0.0024, grain: "x", skip: ["-y"] });
   underside(top, x, z, h);
 
   const leg = 0.052;
@@ -81,20 +83,19 @@ function trestleTable(b: ElementBuilder, w: number, d: number, h: number) {
 function underside(top: MeshBuilder, x: number, z: number, h: number) {
   const slope = Math.min(SLOPE, z * 0.4, x * 0.4);
   const [ix, iz] = [x - slope, z - slope];
-  // Around the edge, seen from below: each side from corner to corner. Everything laps a
-  // hair over what is next to it, or light would show through where the grids don't meet.
-  const lap = 0.0003;
-  const [ox, oz, edge] = [x - lap, z - lap, h - EDGE + lap];
-  const outer: Vec3[] = [[-ox, edge, oz], [ox, edge, oz], [ox, edge, -oz], [-ox, edge, -oz]];
-  const inner: Vec3[] = [[-ix, h - TOP, iz], [ix, h - TOP, iz], [ix, h - TOP, -iz], [-ix, h - TOP, -iz]];
+  // Around the edge, seen from below: each side from corner to corner. The slopes run
+  // a hair through the flat part, and it through them, so that no light gets in between.
+  const [sx, sz, low] = [ix - LAP, iz - LAP, h - TOP - (LAP * (TOP - EDGE)) / slope];
+  const outer: Vec3[] = [[-x, h - EDGE, z], [x, h - EDGE, z], [x, h - EDGE, -z], [-x, h - EDGE, -z]];
+  const inner: Vec3[] = [[-sx, low, sz], [sx, low, sz], [sx, low, -sz], [-sx, low, -sz]];
   const between = (a: Vec3, c: Vec3, t: number): Vec3 => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, a[2] + (c[2] - a[2]) * t];
   outer.forEach((from, i) => {
     const [to, end, start] = [outer[(i + 1) % 4], inner[(i + 1) % 4], inner[i]];
     const long = Math.hypot(to[0] - from[0], to[2] - from[2]);
     top.surface(1, Math.max(1, Math.round(long / 0.12)), (u, v) => between(between(from, to, v), between(start, end, v), u), [slope, long]);
   });
-  const [fx, fz] = [ix + lap * 2, iz + lap * 2];
-  top.quad([-fx, h - TOP - lap / 2, -fz], [fx * 2, 0, 0], [0, 0, fz * 2], { step: 0.14, turnGrain: true });
+  const [fx, fz] = [ix + LAP, iz + LAP];
+  top.quad([-fx, h - TOP, -fz], [fx * 2, 0, 0], [0, 0, fz * 2], { step: 0.14, turnGrain: true });
 }
 
 function roundTable(b: ElementBuilder, r: number, h: number) {
