@@ -72,6 +72,7 @@ describe("repository library data", () => {
       ...library.ecosystems,
       ...library.families,
       ...library.products,
+      ...library.photometry,
       ...library.requirements,
       ...library.compatibility,
       ...library.alternatives,
@@ -205,5 +206,117 @@ describe("validateLibrary", () => {
       review: { ...proposed },
     });
     expect(issuesFor(file)).toContain("conditional compatibility needs conditions or ruleIds");
+  });
+
+  it("rejects a list that mixes in the wrong type, or a range written another way", () => {
+    const file = baseFile();
+    file.products[0].specs = {
+      "led.cctOptionsK": { value: ["2700"], unit: "K", source: { sourceId: "acme-sheet" } },
+      "led.warmDimRangesK": { value: ["3000K-1800K"], source: { sourceId: "acme-sheet" } },
+    };
+    expect(issuesFor(file)).toEqual([
+      'spec "led.cctOptionsK" must be a number[]',
+      'spec "led.warmDimRangesK" can\'t be written as "3000K-1800K"',
+    ]);
+  });
+});
+
+describe("published light output", () => {
+  function lightingFile() {
+    const measured = {
+      lumens: 780,
+      peakDeg: 0,
+      peakCdPerLumen: 4.2,
+      half: [12, 12],
+      tenth: [22, 22],
+      sideHalf: 12,
+      sideTenth: 22,
+      source: { sourceId: "acme-ies", locator: "D2-25.ies" },
+    };
+    return {
+      schemaVersion: 1,
+      manufacturers: [{ id: "acme", name: "Acme" }],
+      sources: [
+        {
+          id: "acme-sheet",
+          kind: "spec-sheet",
+          title: "Acme D2 sheet",
+          publisher: "acme",
+          url: "https://example.com/d2.pdf",
+        },
+        {
+          id: "acme-ies",
+          kind: "photometric-file",
+          title: "Acme D2 IES",
+          publisher: "acme",
+          url: "https://example.com/d2-ies.zip",
+        },
+      ],
+      families: [
+        {
+          id: "acme-d2",
+          manufacturerId: "acme",
+          name: "D2",
+          category: "lighting.downlight",
+          mounting: "recessed-ceiling" as string | undefined,
+          source: { sourceId: "acme-sheet" },
+          review: { ...proposed },
+        },
+      ],
+      photometry: [
+        {
+          id: "acme-d2-25",
+          familyId: "acme-d2",
+          label: "25°",
+          distribution: "spot",
+          beamAngleDeg: 25,
+          lumens: 800,
+          source: { sourceId: "acme-sheet" },
+          measured,
+          review: { ...proposed },
+        } as Record<string, unknown>,
+      ],
+    };
+  }
+
+  it("accepts a row with the maker's measured beam", () => {
+    expect(issuesFor(lightingFile())).toEqual([]);
+  });
+
+  it("needs a family that says how the light is mounted", () => {
+    const unknown = lightingFile();
+    unknown.photometry[0].familyId = "acme-d3";
+    expect(issuesFor(unknown)).toContain('unknown family "acme-d3"');
+    const unmounted = lightingFile();
+    delete unmounted.families[0].mounting;
+    expect(issuesFor(unmounted)).toContain('family "acme-d2" needs a mounting');
+  });
+
+  it("only takes a color range the family lists", () => {
+    const file = lightingFile();
+    file.photometry[0].cctRangeK = "1800-3000";
+    expect(issuesFor(file).join()).toMatch(/not one of the ranges family "acme-d2" lists/);
+    Object.assign(file.families[0], {
+      specs: { "led.warmDimRangesK": { value: ["1800-3000"], source: { sourceId: "acme-sheet" } } },
+    });
+    expect(issuesFor(file)).toEqual([]);
+  });
+
+  it("only takes measured beams from the maker's photometric files", () => {
+    const file = lightingFile();
+    (file.photometry[0].measured as Record<string, unknown>).source = { sourceId: "acme-sheet" };
+    expect(issuesFor(file)).toContain("measured values must cite a photometric-file source");
+  });
+
+  it("catches a beam whose edge lies inside its middle", () => {
+    const file = lightingFile();
+    (file.photometry[0].measured as Record<string, unknown>).tenth = [22, 9];
+    expect(issuesFor(file).join()).toMatch(/farther out than half/);
+  });
+
+  it("won't take a total and a per-foot output together", () => {
+    const file = lightingFile();
+    file.photometry[0].lumensPerFt = 200;
+    expect(issuesFor(file).join()).toMatch(/not both/);
   });
 });

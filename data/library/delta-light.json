@@ -1,0 +1,1671 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "delta-light-nime-spec-ver7",
+      "kind": "spec-sheet",
+      "title": "NIME specification sheet (US)",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/asset/file/99556aee-c8d7-11ed-ab26-00505693b57f",
+      "documentRevision": "NIME Ver 7 10.01.25",
+      "notes": "Read by Claude in December 2026. 4 pages. The page 4 text layer also holds hidden older driver tables; page 4 values were read from the rendered page."
+    },
+    {
+      "id": "delta-light-spy-39-spec-ver8",
+      "kind": "spec-sheet",
+      "title": "SPY 39 specification sheet (US)",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/asset/file/78622cea-c90a-11ed-bd5f-00505693b57f",
+      "documentRevision": "SPY 39 Ver 8 04.10.25",
+      "notes": "Read by Claude in December 2026. 4 pages. The text layer flattens fractions: 15/16\" is printed as 1 5/16\", 41/8\" as 4 1/8\"."
+    },
+    {
+      "id": "delta-light-artuur-spec-ver6",
+      "kind": "spec-sheet",
+      "title": "ARTUUR specification sheet (US)",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/asset/file/a393fb0e-c8cf-11ed-b161-00505693b57f",
+      "documentRevision": "ARTUUR Ver 6 5.27.24",
+      "notes": "Read by Claude in December 2026. 4 pages. The text layer flattens fractions: 227/32\" is printed as 2 27/32\"."
+    },
+    {
+      "id": "delta-light-nime-ii-trimless-ok-us-web",
+      "kind": "manufacturer-web",
+      "title": "NIME II TRIMLESS OK, US product page",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/en-us/products/nime/nime-ii-trimless-ok",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "delta-light-nime-ii-trimless-ok-93035-web",
+      "kind": "manufacturer-web",
+      "title": "NIME II TRIMLESS OK 93035 PRIM, international product page",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/en/products/nime/nime-ii-trimless-ok/nime-ii-trimless-ok-93035-prim-primer",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "delta-light-nime-ii-wallwash-web",
+      "kind": "manufacturer-web",
+      "title": "NIME II WALLWASH, international product page",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/en/products/nime/nime-ii-wallwash",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "delta-light-nime-ii-wallwash-930-b-web",
+      "kind": "manufacturer-web",
+      "title": "NIME II WALLWASH 930 B, international product page",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/en/products/nime/nime-ii-wallwash/nime-ii-wallwash-930-b-black",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "delta-light-spy-39-trimless-us-web",
+      "kind": "manufacturer-web",
+      "title": "SPY 39 TRIMLESS, US product page",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/en-us/products/spy/spy-39-trimless",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "delta-light-spy-39-trimless-93020-b-web",
+      "kind": "manufacturer-web",
+      "title": "SPY 39 TRIMLESS 93020 B, international product page",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/en/products/spy/spy-39-trimless/spy-39-trimless-93020-b-black",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "delta-light-artuur-r-wallwash-93030-gc-web",
+      "kind": "manufacturer-web",
+      "title": "ARTUUR R WALLWASH 93030 GC, international product page",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/27715%209310%20GC",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "delta-light-boxy-r-us-web",
+      "kind": "manufacturer-web",
+      "title": "BOXY R, US product page",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/en-us/products/boxy/boxy-r",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "delta-light-boxy-r-web",
+      "kind": "manufacturer-web",
+      "title": "BOXY R, international product page",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/en/products/boxy/boxy-r",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "delta-light-boxy-r-93033-w-w-web",
+      "kind": "manufacturer-web",
+      "title": "BOXY R 93033 W-W, international product page",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/en/products/boxy/boxy-r/boxy-r-93033-w-w-white-white-1",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "delta-light-nime-ii-ies",
+      "kind": "photometric-file",
+      "title": "Nime II IES files",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/asset/file/24ae0454-ae37-11ed-8b7d-00505693bd3f?_locale=en",
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
+    },
+    {
+      "id": "delta-light-nime-ii-wallwash-ies",
+      "kind": "photometric-file",
+      "title": "Nime II Wallwash IES files",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/asset/file/9732b87a-a850-11ef-9ef4-00505693b57f?_locale=en",
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
+    },
+    {
+      "id": "delta-light-spy-39-ies",
+      "kind": "photometric-file",
+      "title": "Spy 39 IES files",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/asset/file/50eeab24-2f87-11ed-bfdd-00505693b57f?_locale=en",
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
+    },
+    {
+      "id": "delta-light-artuur-ies",
+      "kind": "photometric-file",
+      "title": "Artuur IES files",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/asset/file/d6f5f798-2f93-11ed-8695-00505693b57f?_locale=en",
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
+    },
+    {
+      "id": "delta-light-boxy-r-ies",
+      "kind": "photometric-file",
+      "title": "Boxy R IES files",
+      "publisher": "delta-light",
+      "url": "https://deltalight.com/asset/file/546d8c42-2f8d-11ed-a980-00505693b57f?_locale=en",
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
+    }
+  ],
+  "families": [
+    {
+      "id": "delta-light-nime-ii-trimless",
+      "manufacturerId": "delta-light",
+      "name": "Nime II Trimless",
+      "category": "lighting.downlight",
+      "description": "Pinhole recessed adjustable downlight: a 3/8 inch opening in a round magnetic plate, primed for painting, set in a mud-in trimless kit. Two fixed beams and three power levels.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://deltalight.com/en-us/products/nime/nime-ii-trimless-ok",
+      "photometricFiles": [
+        "https://deltalight.com/asset/file/24ae0454-ae37-11ed-8b7d-00505693bd3f?_locale=en"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500],
+          "unit": "K",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Delivered Lumens table header",
+            "excerpt": "Delivered Lumens 2700K 3000K 3500K"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white"],
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Ordering, CCT column lists fixed color temperatures only",
+            "excerpt": "Delivered Lumens 2700K 3000K 3500K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Performance",
+            "excerpt": "CRI / TM-30 (3000K): 90 / Rf: 92 / Rg: 98"
+          }
+        },
+        "led.r9": {
+          "value": 55,
+          "source": {
+            "sourceId": "delta-light-nime-ii-trimless-ok-93035-web",
+            "locator": "LED information, 3000K 35° version",
+            "excerpt": "LED array 3,9-8,2W / CRI>90 (R9: 55) / 3000K / 385-677lm"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "dali", "phase"],
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Ordering, Controls: D1 '0-10V dim 120-277V', D5 'Dali dim 277V' (High Power only), D8A/D8B as in the excerpt; p.4 calls D8 'Phase Control'",
+            "excerpt": "FE ELV dim 120V"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1],
+          "unit": "%",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.4 Driver Options, D1 (0-10V) and D5 (Dali). D8 phase is 10-100%, or 20-100% with two fixtures on one remote driver",
+            "excerpt": "Dimming Range 1-100%"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 0.375,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-nime-ii-trimless-ok-us-web",
+            "locator": "Spec list; also p.1 LED Aperture of the sheet",
+            "excerpt": "Aperture 3/8\""
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["35°", "52°"],
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.2 Photometric Data captions",
+            "excerpt": "MD 35° WS 52°"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 30,
+          "unit": "deg",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Specification",
+            "excerpt": "Adjustability: Adjustable 0-30° / 355°"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 355,
+          "unit": "deg",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Specification",
+            "excerpt": "Adjustability: Adjustable 0-30° / 355°"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 5,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Specification, Trimless column",
+            "excerpt": "Ceiling Cut-out: 5\" 2\"-5/8"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 4.8125,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.3 Installation Options, IC AIRTIGHT (For Optic MD/WS), dimension C (122mm). The non-IC plasterframe is C:5”. The light itself is 92mm / 3”-5/8 tall (p.2)",
+            "excerpt": "S-SMALL: A:12”-5/8 x B:11”-1/16 x C:4”-13/16"
+          }
+        },
+        "physical.widthIn": {
+          "value": 4.125,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.2 NIME II TRIMLESS drawing, plate diameter Ø105mm Ø4\"-1/8 (the second pair is Small Trim)",
+            "excerpt": "Ø105mm Ø73mm Ø4”-1/8 Ø2”-7/8"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp"],
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Specification",
+            "excerpt": "Rating: Damp"
+          }
+        },
+        "finish.options": {
+          "value": ["Primer (field paintable)"],
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.2 Finish Options, magnetic plate",
+            "excerpt": "PRIMED FOR PAINTING"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 120-277, 347 V",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Ordering, Controls: 'FE ELV dim 120V', excerpt, '0-10V dim 347V' (remote power supply only)",
+            "excerpt": "0-10V dim 120-277V"
+          }
+        }
+      },
+      "source": {
+        "sourceId": "delta-light-nime-spec-ver7",
+        "locator": "pp.1-4, Trimless (MD/WS) columns"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "A Small Trim version (ST, black or white) has a 2 5/8\" cut-out. The original Nime with its field-adjusted 20-50° beam (FC, 12W) is not included here. Printed dimmer compatibility (p.4): 0-10V Lutron DVTV/DVSTV/DVSCTV/DVSCSTV, phase Lutron DVELV-300P. IES link is the 3000K 35° international version 26415 9320 PRIM."
+      }
+    },
+    {
+      "id": "delta-light-nime-ii-wallwash",
+      "manufacturerId": "delta-light",
+      "name": "Nime II Wallwash",
+      "category": "lighting.downlight",
+      "description": "Fixed recessed downlight in the Nime II range with a wall-wash light distribution.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://deltalight.com/en/products/nime/nime-ii-wallwash",
+      "photometricFiles": [
+        "https://deltalight.com/asset/file/9732b87a-a850-11ef-9ef4-00505693b57f?_locale=en"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000],
+          "unit": "K",
+          "source": {
+            "sourceId": "delta-light-nime-ii-wallwash-930-b-web",
+            "locator": "Variant selector",
+            "excerpt": "CCT 2700K 3000K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "delta-light-nime-ii-wallwash-web",
+            "locator": "Product table",
+            "excerpt": "26416 9300 B CRI 90 CCT 3000K Luminaire lm 354 Luminaire power 4.9"
+          }
+        },
+        "led.r9": {
+          "value": 50,
+          "source": {
+            "sourceId": "delta-light-nime-ii-wallwash-930-b-web",
+            "locator": "LED information, 3000K",
+            "excerpt": "LED cluster 2-4,3W / CRI>90 (R9: 50) / 3000K / 228-404lm"
+          }
+        },
+        "environment.ipRatings": {
+          "value": ["IP20"],
+          "source": {
+            "sourceId": "delta-light-nime-ii-wallwash-web",
+            "locator": "Shared data above the product table",
+            "excerpt": "Light distribution Wall wash Dimming type depending on power supply Cutout size 67 Min. recessed depth 90 IP IP20"
+          }
+        }
+      },
+      "source": { "sourceId": "delta-light-nime-ii-wallwash-web", "locator": "Product table" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "International catalog only: it is not on the US sheet (Ver 7) or the US Nime page, so confirm US availability. Round cut-out 67 mm, minimum recessed depth 90 mm, not adjustable, LED driver not included (350-700mA-DC). IES link is the 3000K black version."
+      }
+    },
+    {
+      "id": "delta-light-spy-39",
+      "manufacturerId": "delta-light",
+      "name": "Spy 39 (Trimless, Telescoping, Small Trim)",
+      "category": "lighting.downlight",
+      "description": "Cylindrical spotlight, 39 mm in diameter, that can be pulled out of the ceiling and aimed or pushed up inside it as a downlight. Sold with a trimless kit (TL), a telescoping kit (SC) or a small trim (ST).",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://deltalight.com/en-us/products/spy/spy-39-trimless",
+      "photometricFiles": [
+        "https://deltalight.com/asset/file/50eeab24-2f87-11ed-bfdd-00505693b57f?_locale=en"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500],
+          "unit": "K",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Delivered Lumens table header; the last column is Soft Dim",
+            "excerpt": "Delivered Lumens: 2700K 3000K 3500K 3000-1800K"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim"],
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Performance table header",
+            "excerpt": "Performance Fixed CCT Soft Dim"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000"],
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Delivered Lumens table, Soft Dim (warm dim) column",
+            "excerpt": "Delivered Lumens: 2700K 3000K 3500K 3000-1800K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Performance (Fixed CCT and Soft Dim both 90)",
+            "excerpt": "CRI / TM-30 (3000K): 90 / Rf: 90 / Rg: 99 90"
+          }
+        },
+        "led.r9": {
+          "value": 52,
+          "source": {
+            "sourceId": "delta-light-spy-39-trimless-93020-b-web",
+            "locator": "LED information, 3000K",
+            "excerpt": "LED array 5,8-8,6W / CRI>90 (R9: 52) / 3000K / 787-1089lm"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "phase"],
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Ordering, Controls: D1 '0-10V dim 277V', D8 as in the excerpt; p.4 calls D8 'Phase Control'",
+            "excerpt": "FE ELV dim 120V"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1],
+          "unit": "%",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.4 Driver Options, D1 (0-10V). D8 phase is 10-100%, or 20-100% with two fixtures on one driver",
+            "excerpt": "Dimming Range 1-100%"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 1.3125,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Specification; printed as 1 5/16\", the text layer drops the space",
+            "excerpt": "LED Aperture: 15/16\""
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["20°", "40°"],
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.3 Photometric Data captions",
+            "excerpt": "MS 20° MD 40°"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 45,
+          "unit": "deg",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Specification, TL column (columns are TL, SC, ST)",
+            "excerpt": "Adjustability: Adjustable Adjustable Adjustable 0-45° / 355° 0-85° / 355° 0-45° / 355°"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 355,
+          "unit": "deg",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Specification",
+            "excerpt": "Adjustability: Adjustable Adjustable Adjustable 0-45° / 355° 0-85° / 355° 0-45° / 355°"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 4.125,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Specification, TL column; printed as 4 1/8\", the text layer drops the space",
+            "excerpt": "Ceiling Cut-out: 41/8\" 31/4\" 37/8\""
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 4.8125,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.3 Installation Options, IC AIRTIGHT (With Installation ST / TL), dimension C (122mm). The housing for the SC version is C:6”-7/8. The light itself is 132mm / 5”-3/16, or 180mm / 7”-3/32 with the tube extended (p.2)",
+            "excerpt": "S-SMALL: A:12”-5/8 x B:11”-1/16 x C:4”-13/16"
+          }
+        },
+        "physical.widthIn": {
+          "value": 1.5312,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Ordering, Size column (tube diameter; also Ø39mm Ø1”-17/32 on the p.2 TL drawing, where the trimless ring is Ø82mm Ø3”-7/32)",
+            "excerpt": "39mm/ 1\"- 17/32 diameter"
+          }
+        },
+        "environment.ipRatings": {
+          "value": ["IP20"],
+          "source": {
+            "sourceId": "delta-light-spy-39-trimless-93020-b-web",
+            "locator": "General, IP rating (international page; the US sheet prints no fixture rating)",
+            "excerpt": "IP20"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "Black",
+            "Brushed Alu",
+            "Brushed Anthracite",
+            "Brushed Copper",
+            "Brushed Gold",
+            "Brushed Old Bronze",
+            "Flemish Bronze",
+            "Flemish Gold",
+            "Gold Colored",
+            "Piano Black",
+            "White"
+          ],
+          "source": {
+            "sourceId": "delta-light-spy-39-trimless-us-web",
+            "locator": "Finish options",
+            "excerpt": "Finish options Black Brushed Alu Brushed Anthracite Brushed Copper Brushed Gold Brushed Old Bronze Flemish Bronze Flemish Gold Gold Colored Piano Black White"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277, 347 V",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Ordering, Controls: '0-10V dim 120V', '0-10V dim 277V' and the excerpt; D8 phase is 120V only",
+            "excerpt": "0-10V dim 347V"
+          }
+        }
+      },
+      "source": {
+        "sourceId": "delta-light-spy-39-spec-ver8",
+        "locator": "pp.1-4; facts are for the Trimless (TL) version"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "SC (telescoping: the body slides up into the ceiling until flush): cut-out 3 1/4\", tilt 0-85°, housing 6 7/8\" tall. ST: cut-out 3 7/8\", tilt 0-45°, High Power and white only. The US web page prints an aperture of 1\" 3/8 and 6 W - 9 W, while the sheet prints 1 5/16\" and 7W/10W; the sheet is used here. Printed dimmer compatibility (p.4): 0-10V Lutron DVTV/DVSTV/DVSCTV/DVSCSTV, phase Lutron DVELV-300P. The international site also promotes a SPY II 39; no discontinuation notice for Spy 39 was found. IES link is the 3000K 20° version."
+      }
+    },
+    {
+      "id": "delta-light-artuur",
+      "manufacturerId": "delta-light",
+      "name": "Artuur (Round, Square, Wallwash)",
+      "category": "lighting.downlight",
+      "description": "Fixed recessed downlight with a visible lens on top of a deep-set LED. The Wallwash version adds a second LED module that lights the wall.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://deltalight.com/en-us/products/artuur",
+      "photometricFiles": [
+        "https://deltalight.com/asset/file/d6f5f798-2f93-11ed-8695-00505693b57f?_locale=en"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500],
+          "unit": "K",
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Delivered Lumens table header; the last column is Soft Dim",
+            "excerpt": "Delivered Lumens: 2700K 3000K 3500K 1800-3000K"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim"],
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Performance table header",
+            "excerpt": "Performance Static CCT Soft Dim"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000"],
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Delivered Lumens table, Soft Dim (warm dim) column",
+            "excerpt": "Delivered Lumens: 2700K 3000K 3500K 1800-3000K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Performance (Static CCT and Soft Dim both 90)",
+            "excerpt": "CRI: 90 90"
+          }
+        },
+        "led.r9": {
+          "value": 52,
+          "source": {
+            "sourceId": "delta-light-artuur-r-wallwash-93030-gc-web",
+            "locator": "LED information, 3000K",
+            "excerpt": "DOWN: LED array 5,8-8,6W / CRI>90 (R9: 52) / 3000K / 787-1089lm"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "phase"],
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Ordering, Controls: D1 '0-10V dim 120V' and '0-10V dim 277V', D8 as in the excerpt",
+            "excerpt": "FE ELV dim 120V"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1],
+          "unit": "%",
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.4 Driver Options, D1 (0-10V), confirmed on the rendered page. D8 phase is 10-100%",
+            "excerpt": "Dimming Range … 0-10V 1-100% • Leviton IP710-LFZ / IP710-DLX"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 1.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Specification",
+            "excerpt": "LED Aperture: 1½\""
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["30°", "60°", "50° x 105°"],
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.3 Photometric Data captions (WW version is MD 30° only)",
+            "excerpt": "MD 30° FL 60° LS 50x105° MD 30° WW"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 2.8438,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Specification, Artuur PR column; printed as 2 27/32\", the text layer drops the space",
+            "excerpt": "Ceiling Cut-out (R): 227/32\" 41/8\""
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 4.8125,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.4 Installation Options, IC AIRTIGHT, dimension C (122mm); IC NON-AIRTIGHT prints the same size. The light itself is 68mm / 2”-11/16 tall (p.2 ARTUUR R DN); the remodel version has no housing",
+            "excerpt": "S-SMALL: A:12”-5/8 x B:11”-1/16 x C:4”-13/16"
+          }
+        },
+        "physical.widthIn": {
+          "value": 3.1875,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.2 ARTUUR R DN drawing, trim diameter, read from the rendered page (image text)",
+            "excerpt": "Ø81mm Ø3\"-3/16"
+          },
+          "notes": "Read by eye from the trim drawing."
+        },
+        "environment.ipRatings": {
+          "value": ["IP20", "IP44"],
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Specification; IP44 is described as 'IP44 wet' rated for interior use",
+            "excerpt": "Rating: IP20 or IP44"
+          }
+        },
+        "finish.options": {
+          "value": ["White", "Black", "Gold Colored"],
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.2 Finish Options, ARTUUR R DN",
+            "excerpt": "WHITE BLACK GOLD COLORED DIRECT VIEW"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Ordering, Controls: '0-10V dim 120V', excerpt, 'FE ELV dim 120V'",
+            "excerpt": "0-10V dim 277V"
+          }
+        }
+      },
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "pp.1-4; facts are for the Round downlight (R DN), slight-protrusion (PR) version"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Flush mud-in kit (FL): cut-out 4 1/8\" round, 4 3/4\" square. Square/Asymmetric PR cut-out is 2 27/32\" x 2 27/32\". The light itself is 2 11/16\" tall for the downlights, 3 7/16\" for the round Wallwash and 3 3/16\" for the square Wallwash (p.2). The p.1 ordering table calls the second source 'uplight WW', but its polar plot on p.3 shows no light above horizontal. The international Wallwash page prints the split between modules at 3000K: DOWN: 621lm // 10W // 63lm/W and WALLWASH: 359lm // 7W // 54lm/W; its downlight module runs at 10W, against 6.5W on the US sheet. Example order code on p.1: ARTA-SPSD60DN4-GC-FLIATD8-120. Printed dimmer compatibility (p.4): 0-10V Lutron DVTV/DVSTV/DVSCTV/DVSCSTV, phase Lutron DVELV-300P. IES link is the international R Wallwash 3000K."
+      }
+    },
+    {
+      "id": "delta-light-boxy-r",
+      "manufacturerId": "delta-light",
+      "name": "Boxy R",
+      "category": "lighting.fixture",
+      "description": "Surface-mounted cylinder downlight with the LED set back behind a conical colored insert. Fixed aim, driver included.",
+      "mounting": "surface-ceiling",
+      "productPage": "https://deltalight.com/en-us/products/boxy/boxy-r",
+      "photometricFiles": [
+        "https://deltalight.com/asset/file/546d8c42-2f8d-11ed-a980-00505693b57f?_locale=en",
+        "https://deltalight.com/asset/file/4092c35e-2f8d-11ed-a330-00505693b57f?_locale=en"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500],
+          "unit": "K",
+          "source": {
+            "sourceId": "delta-light-boxy-r-us-web",
+            "locator": "US spec list",
+            "excerpt": "CCT Halogen White (+2700K) Warm White (+3000K) Warm White (+3500K)"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "delta-light-boxy-r-us-web",
+            "locator": "US spec list",
+            "excerpt": "Delivered lumens 815 lm - 883 lm CRI 90"
+          }
+        },
+        "led.r9": {
+          "value": 52,
+          "source": {
+            "sourceId": "delta-light-boxy-r-93033-w-w-web",
+            "locator": "LED information, 3000K",
+            "excerpt": "LED array 8,6W / CRI>90 (R9: 52) / 3000K / 1089lm"
+          }
+        },
+        "environment.ipRatings": {
+          "value": ["IP20"],
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, 33° 3000K row",
+            "excerpt": "251 70 811 932 B-B CRI 90 CCT 3000K Luminaire lm 852 Luminaire power 9.9 Efficacy (min.) 86 Beam angle 33 Voltage 110-240V Dimming type non-dimmable IP IP20"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "Black-Black",
+            "Black-Flemish Bronze",
+            "Black-Flemish Gold",
+            "Black-Gold Matt",
+            "White-Black",
+            "White-White"
+          ],
+          "source": {
+            "sourceId": "delta-light-boxy-r-us-web",
+            "locator": "Finish options (body-insert)",
+            "excerpt": "Finish options Black-Black Black-Flemish Bronze Black-Flemish Gold Black-Gold Matt White-Black White-White"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim"],
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, rows 251 70 811 922 and 10745 9038",
+            "excerpt": "CCT 3000K-1800K"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000"],
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, row 10745 9038 B-B",
+            "excerpt": "CCT 3000K-1800K"
+          }
+        }
+      },
+      "source": { "sourceId": "delta-light-boxy-r-web", "locator": "Product table" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Row values come from the international table. The US page gives ranges only (815 lm - 883 lm, 9 W, CRI 90, 2700/3000/3500K) and no dimensions, voltage or dimming data; its spec sheet was not opened. International 33° versions are 110-240V non-dimmable or 220-240V phase; the 20°, 40° and Soft Dim versions are 220-240V. IES links are the 33° version at 3000K and 2700K."
+      }
+    }
+  ],
+  "photometry": [
+    {
+      "id": "delta-light-nime-ii-trimless-md-35-5w",
+      "familyId": "delta-light-nime-ii-trimless",
+      "label": "35° Medium Spot, Standard Power 5W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 35,
+      "lumens": 239,
+      "inputPowerW": 5,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "MD Medium Spot",
+      "notes": "Same lumens printed for 2700K, 3000K and 3500K.",
+      "source": {
+        "sourceId": "delta-light-nime-spec-ver7",
+        "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K MD column; watts p.1 Performance '*Standard Power: 12W 5W', MD/WS column; beam p.2 caption 'MD 35°'",
+        "excerpt": "Nime Standard Power: 239 250 239 250 239 250"
+      },
+      "measured": {
+        "lumens": 239.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.202,
+        "half": [16.8, 16.8],
+        "tenth": [24.7, 24.7],
+        "sideHalf": 16.8,
+        "sideTenth": 24.7,
+        "source": { "sourceId": "delta-light-nime-ii-ies", "locator": "Nime_II_93035-350.ies" }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-nime-ii-trimless-md-35-7w",
+      "familyId": "delta-light-nime-ii-trimless",
+      "label": "35° Medium Spot, Medium Power 7W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 35,
+      "lumens": 322,
+      "inputPowerW": 7,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "MD Medium Spot",
+      "orderCode": "NIMR-A30MDMP-PR-TLIATD8B-120",
+      "notes": "Same lumens printed for 2700K, 3000K and 3500K. Order code is the example printed on p.1. MP needs Application IAT.",
+      "source": {
+        "sourceId": "delta-light-nime-spec-ver7",
+        "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K MD column; watts p.1 Performance '*Medium Power: 7W'; beam p.2 caption 'MD 35°'",
+        "excerpt": "Nime Medium Power: 322 337 322 337 322 337"
+      },
+      "measured": {
+        "lumens": 322.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.202,
+        "half": [16.8, 16.8],
+        "tenth": [24.7, 24.7],
+        "sideHalf": 16.8,
+        "sideTenth": 24.7,
+        "source": { "sourceId": "delta-light-nime-ii-ies", "locator": "Nime_II_93035-500.ies" }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-nime-ii-trimless-md-35-10w",
+      "familyId": "delta-light-nime-ii-trimless",
+      "label": "35° Medium Spot, High Power 10W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 35,
+      "lumens": 420,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "MD Medium Spot",
+      "notes": "Same lumens printed for 2700K, 3000K and 3500K.",
+      "source": {
+        "sourceId": "delta-light-nime-spec-ver7",
+        "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K MD column; watts p.1 Performance '*High Power: 10W'; beam p.2 caption 'MD 35°'",
+        "excerpt": "Nime High Power: 420 437 420 437 420 437"
+      },
+      "measured": {
+        "lumens": 420.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.202,
+        "half": [16.8, 16.8],
+        "tenth": [24.7, 24.7],
+        "sideHalf": 16.8,
+        "sideTenth": 24.7,
+        "source": { "sourceId": "delta-light-nime-ii-ies", "locator": "Nime_II_93035-700.ies" }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-nime-ii-trimless-ws-52-5w",
+      "familyId": "delta-light-nime-ii-trimless",
+      "label": "52° Wide Spot, Standard Power 5W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 52,
+      "lumens": 250,
+      "inputPowerW": 5,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "WS Wide Spot",
+      "notes": "Same lumens printed for 2700K, 3000K and 3500K.",
+      "source": {
+        "sourceId": "delta-light-nime-spec-ver7",
+        "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K WS column; watts p.1 Performance '*Standard Power: 12W 5W', MD/WS column; beam p.2 caption 'WS 52°'",
+        "excerpt": "Nime Standard Power: 239 250 239 250 239 250"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-nime-ii-trimless-ws-52-7w",
+      "familyId": "delta-light-nime-ii-trimless",
+      "label": "52° Wide Spot, Medium Power 7W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 52,
+      "lumens": 337,
+      "inputPowerW": 7,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "WS Wide Spot",
+      "notes": "Same lumens printed for 2700K, 3000K and 3500K. MP needs Application IAT.",
+      "source": {
+        "sourceId": "delta-light-nime-spec-ver7",
+        "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K WS column; watts p.1 Performance '*Medium Power: 7W'; beam p.2 caption 'WS 52°'",
+        "excerpt": "Nime Medium Power: 322 337 322 337 322 337"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-nime-ii-trimless-ws-52-10w",
+      "familyId": "delta-light-nime-ii-trimless",
+      "label": "52° Wide Spot, High Power 10W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 52,
+      "lumens": 437,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "WS Wide Spot",
+      "notes": "Same lumens printed for 2700K, 3000K and 3500K.",
+      "source": {
+        "sourceId": "delta-light-nime-spec-ver7",
+        "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K WS column; watts p.1 Performance '*High Power: 10W'; beam p.2 caption 'WS 52°'",
+        "excerpt": "Nime High Power: 420 437 420 437 420 437"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-nime-ii-wallwash-2700k",
+      "familyId": "delta-light-nime-ii-wallwash",
+      "label": "Wall wash, 2700K, 4.9W",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "lumens": 343,
+      "inputPowerW": 4.9,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "26416 9200 B",
+      "notes": "International article number. Finish 26416 9200 W prints the same values. LED driver not included.",
+      "source": {
+        "sourceId": "delta-light-nime-ii-wallwash-web",
+        "locator": "Product table, row 26416 9200 B",
+        "excerpt": "26416 9200 B CRI 90 CCT 2700K Luminaire lm 343 Luminaire power 4.9"
+      },
+      "measured": {
+        "lumens": 354,
+        "peakDeg": 10,
+        "peakCdPerLumen": 1.188,
+        "half": [16.6, 20.2],
+        "tenth": [35.8, 60.7],
+        "sideHalf": 25.8,
+        "sideTenth": 39.2,
+        "source": {
+          "sourceId": "delta-light-nime-ii-wallwash-ies",
+          "locator": "Nime_II_Wallwash_930 - 700.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 354 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-nime-ii-wallwash-3000k",
+      "familyId": "delta-light-nime-ii-wallwash",
+      "label": "Wall wash, 3000K, 4.9W",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "lumens": 354,
+      "inputPowerW": 4.9,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "26416 9300 B",
+      "notes": "International article number. Finish 26416 9300 W prints the same values. LED driver not included.",
+      "source": {
+        "sourceId": "delta-light-nime-ii-wallwash-web",
+        "locator": "Product table, row 26416 9300 B",
+        "excerpt": "26416 9300 B CRI 90 CCT 3000K Luminaire lm 354 Luminaire power 4.9"
+      },
+      "measured": {
+        "lumens": 354,
+        "peakDeg": 10,
+        "peakCdPerLumen": 1.188,
+        "half": [16.6, 20.2],
+        "tenth": [35.8, 60.7],
+        "sideHalf": 25.8,
+        "sideTenth": 39.2,
+        "source": {
+          "sourceId": "delta-light-nime-ii-wallwash-ies",
+          "locator": "Nime_II_Wallwash_930 - 700.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-spy-39-ms-20-7w-2700k",
+      "familyId": "delta-light-spy-39",
+      "label": "20° MS, MP 7W, 2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 628,
+      "inputPowerW": 7,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "MS Medium Narrow Spot",
+      "source": {
+        "sourceId": "delta-light-spy-39-spec-ver8",
+        "locator": "p.1 Delivered Lumens table, 2700K MS column; watts p.1 Performance '*MP: 7W 7W'; beam p.3 'MS 20° MD 40°'",
+        "excerpt": "Spy 39 MP: 628Lm 625Lm 657Lm 653Lm 681Lm 676Lm 508Lm 505Lm"
+      },
+      "measured": {
+        "lumens": 642.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.967,
+        "half": [10.6, 10.6],
+        "tenth": [27.8, 27.8],
+        "sideHalf": 10.6,
+        "sideTenth": 27.8,
+        "source": { "sourceId": "delta-light-spy-39-ies", "locator": "S39_93020_W-350.ies" }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-spy-39-ms-20-7w-3000k",
+      "familyId": "delta-light-spy-39",
+      "label": "20° MS, MP 7W, 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 657,
+      "inputPowerW": 7,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "MS Medium Narrow Spot",
+      "source": {
+        "sourceId": "delta-light-spy-39-spec-ver8",
+        "locator": "p.1 Delivered Lumens table, 3000K MS column; watts p.1 Performance '*MP: 7W 7W'; beam p.3 'MS 20° MD 40°'",
+        "excerpt": "Spy 39 MP: 628Lm 625Lm 657Lm 653Lm 681Lm 676Lm 508Lm 505Lm"
+      },
+      "measured": {
+        "lumens": 642.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.967,
+        "half": [10.6, 10.6],
+        "tenth": [27.8, 27.8],
+        "sideHalf": 10.6,
+        "sideTenth": 27.8,
+        "source": { "sourceId": "delta-light-spy-39-ies", "locator": "S39_93020_W-350.ies" }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-spy-39-ms-20-10w-2700k",
+      "familyId": "delta-light-spy-39",
+      "label": "20° MS, HP 10W, 2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 849,
+      "inputPowerW": 10,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "MS Medium Narrow Spot",
+      "source": {
+        "sourceId": "delta-light-spy-39-spec-ver8",
+        "locator": "p.1 Delivered Lumens table, 2700K MS column; watts p.1 Performance '*HP: 10W'; beam p.3 'MS 20° MD 40°'",
+        "excerpt": "Spy 39 HP: 849Lm 844Lm 888Lm 883Lm 920Lm 914Lm"
+      },
+      "measured": {
+        "lumens": 889,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.967,
+        "half": [10.6, 10.6],
+        "tenth": [27.8, 27.8],
+        "sideHalf": 10.6,
+        "sideTenth": 27.8,
+        "source": { "sourceId": "delta-light-spy-39-ies", "locator": "S39_93020_W-500.ies" },
+        "notes": "Use the beam shape only: this file tests 889 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-spy-39-ms-20-10w-3000k",
+      "familyId": "delta-light-spy-39",
+      "label": "20° MS, HP 10W, 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 888,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "MS Medium Narrow Spot",
+      "orderCode": "SPY39-HP30MSA-W-B-SCIAT_RMTD8-120",
+      "notes": "Order code is the example printed on p.1 (SC kit, white, remote driver, 120V phase). The international page 24121 9320 B also prints 888lm // 10W.",
+      "source": {
+        "sourceId": "delta-light-spy-39-spec-ver8",
+        "locator": "p.1 Delivered Lumens table, 3000K MS column; watts p.1 Performance '*HP: 10W'; beam p.3 'MS 20° MD 40°'",
+        "excerpt": "Spy 39 HP: 849Lm 844Lm 888Lm 883Lm 920Lm 914Lm"
+      },
+      "measured": {
+        "lumens": 889,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.967,
+        "half": [10.6, 10.6],
+        "tenth": [27.8, 27.8],
+        "sideHalf": 10.6,
+        "sideTenth": 27.8,
+        "source": { "sourceId": "delta-light-spy-39-ies", "locator": "S39_93020_W-500.ies" }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-spy-39-ms-20-soft-dim-7w",
+      "familyId": "delta-light-spy-39",
+      "label": "20° MS, Soft Dim 7W (3000-1800K)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 20,
+      "lumens": 508,
+      "inputPowerW": 7,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "MS Medium Narrow Spot",
+      "notes": "Warm dim. The sheet does not say at which CCT these lumens were measured, so cctK is left out.",
+      "source": {
+        "sourceId": "delta-light-spy-39-spec-ver8",
+        "locator": "p.1 Delivered Lumens table, 3000-1800K MS column; watts p.1 Performance '*MP: 7W 7W', Soft Dim column; beam p.3 'MS 20° MD 40°'",
+        "excerpt": "Spy 39 MP: 628Lm 625Lm 657Lm 653Lm 681Lm 676Lm 508Lm 505Lm"
+      },
+      "measured": {
+        "lumens": 642.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.967,
+        "half": [10.6, 10.6],
+        "tenth": [27.8, 27.8],
+        "sideHalf": 10.6,
+        "sideTenth": 27.8,
+        "source": { "sourceId": "delta-light-spy-39-ies", "locator": "S39_93020_W-350.ies" },
+        "notes": "Use the beam shape only: this file tests 642.4 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-spy-39-md-40-7w-2700k",
+      "familyId": "delta-light-spy-39",
+      "label": "40° MD, MP 7W, 2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 625,
+      "inputPowerW": 7,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "MD Medium Spot",
+      "source": {
+        "sourceId": "delta-light-spy-39-spec-ver8",
+        "locator": "p.1 Delivered Lumens table, 2700K MD column; watts p.1 Performance '*MP: 7W 7W'; beam p.3 'MS 20° MD 40°'",
+        "excerpt": "Spy 39 MP: 628Lm 625Lm 657Lm 653Lm 681Lm 676Lm 508Lm 505Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-spy-39-md-40-7w-3000k",
+      "familyId": "delta-light-spy-39",
+      "label": "40° MD, MP 7W, 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 653,
+      "inputPowerW": 7,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "MD Medium Spot",
+      "source": {
+        "sourceId": "delta-light-spy-39-spec-ver8",
+        "locator": "p.1 Delivered Lumens table, 3000K MD column; watts p.1 Performance '*MP: 7W 7W'; beam p.3 'MS 20° MD 40°'",
+        "excerpt": "Spy 39 MP: 628Lm 625Lm 657Lm 653Lm 681Lm 676Lm 508Lm 505Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-spy-39-md-40-10w-2700k",
+      "familyId": "delta-light-spy-39",
+      "label": "40° MD, HP 10W, 2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 844,
+      "inputPowerW": 10,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "MD Medium Spot",
+      "source": {
+        "sourceId": "delta-light-spy-39-spec-ver8",
+        "locator": "p.1 Delivered Lumens table, 2700K MD column; watts p.1 Performance '*HP: 10W'; beam p.3 'MS 20° MD 40°'",
+        "excerpt": "Spy 39 HP: 849Lm 844Lm 888Lm 883Lm 920Lm 914Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-spy-39-md-40-10w-3000k",
+      "familyId": "delta-light-spy-39",
+      "label": "40° MD, HP 10W, 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 883,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "MD Medium Spot",
+      "source": {
+        "sourceId": "delta-light-spy-39-spec-ver8",
+        "locator": "p.1 Delivered Lumens table, 3000K MD column; watts p.1 Performance '*HP: 10W'; beam p.3 'MS 20° MD 40°'",
+        "excerpt": "Spy 39 HP: 849Lm 844Lm 888Lm 883Lm 920Lm 914Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-spy-39-md-40-soft-dim-7w",
+      "familyId": "delta-light-spy-39",
+      "label": "40° MD, Soft Dim 7W (3000-1800K)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 505,
+      "inputPowerW": 7,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "MD Medium Spot",
+      "notes": "Warm dim. The sheet does not say at which CCT these lumens were measured, so cctK is left out.",
+      "source": {
+        "sourceId": "delta-light-spy-39-spec-ver8",
+        "locator": "p.1 Delivered Lumens table, 3000-1800K MD column; watts p.1 Performance '*MP: 7W 7W', Soft Dim column; beam p.3 'MS 20° MD 40°'",
+        "excerpt": "Spy 39 MP: 628Lm 625Lm 657Lm 653Lm 681Lm 676Lm 508Lm 505Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-artuur-r-dn-md-30-2700k",
+      "familyId": "delta-light-artuur",
+      "label": "Round downlight, 30° MD, 10W, 2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 585,
+      "inputPowerW": 10,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "MD Medium Spot",
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "p.3 Photometric Data, Delivered Lumens table, 2700K MD column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
+        "excerpt": "Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-artuur-r-dn-md-30-3000k",
+      "familyId": "delta-light-artuur",
+      "label": "Round downlight, 30° MD, 10W, 3000K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 612,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "MD Medium Spot",
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "p.3 Photometric Data, Delivered Lumens table, 3000K MD column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
+        "excerpt": "Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-artuur-r-dn-fl-60-2700k",
+      "familyId": "delta-light-artuur",
+      "label": "Round downlight, 60° FL, 10W, 2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 592,
+      "inputPowerW": 10,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "FL Flood",
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "p.3 Photometric Data, Delivered Lumens table, 2700K FL column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
+        "excerpt": "Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-artuur-r-dn-fl-60-3000k",
+      "familyId": "delta-light-artuur",
+      "label": "Round downlight, 60° FL, 10W, 3000K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 619,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "FL Flood",
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "p.3 Photometric Data, Delivered Lumens table, 3000K FL column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
+        "excerpt": "Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-artuur-r-dn-ls-50x105-2700k",
+      "familyId": "delta-light-artuur",
+      "label": "Round downlight, 50x105° LS, 10W, 2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 584,
+      "inputPowerW": 10,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "LS Linear Spread 50x105°",
+      "notes": "Elongated beam printed as 50x105°, so beamAngleDeg is left out.",
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "p.3 Photometric Data, Delivered Lumens table, 2700K LS column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
+        "excerpt": "Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-artuur-r-dn-ls-50x105-3000k",
+      "familyId": "delta-light-artuur",
+      "label": "Round downlight, 50x105° LS, 10W, 3000K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 611,
+      "inputPowerW": 10,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "LS Linear Spread 50x105°",
+      "notes": "Elongated beam printed as 50x105°, so beamAngleDeg is left out.",
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "p.3 Photometric Data, Delivered Lumens table, 3000K LS column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
+        "excerpt": "Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-artuur-r-dn-fl-60-soft-dim",
+      "familyId": "delta-light-artuur",
+      "label": "Round downlight, 60° FL, Soft Dim 7W (3000-1800K)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 60,
+      "lumens": 354,
+      "inputPowerW": 7,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "lens": "FL Flood",
+      "notes": "Warm dim, offered in FL only. Measurement CCT not stated, so cctK is left out.",
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "p.3 Delivered Lumens table, 3000-1800K FL column; watts p.1 '*Artuur SP DN: 10W 7W', Soft Dim column; beam p.3 'MD 30° FL 60° LS 50x105°'",
+        "excerpt": "Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-artuur-r-ww-2700k",
+      "familyId": "delta-light-artuur",
+      "label": "Round downlight + wall wash, 13W, 2700K",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "lumens": 798,
+      "inputPowerW": 13,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "MD 30° downlight + WW module",
+      "notes": "Lumens are the downlight and the wall-wash module together, so this is not a pure wall-wash beam.",
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "p.3 Delivered Lumens table, 2700K; p.1 '*Artuur SP WW: 6.5W downlight + 6.5W wallwash'; total 'Wattages 13 W' on delta-light-artuur-r-wallwash-us-web",
+        "excerpt": "Artuur R WW: 798Lm 834Lm 865Lm"
+      },
+      "measured": {
+        "lumens": 833.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.445,
+        "half": [15.8, 15.9],
+        "tenth": [25.1, 89.4],
+        "sideHalf": 15.8,
+        "sideTenth": 32.3,
+        "source": { "sourceId": "delta-light-artuur-ies", "locator": "ArtuurR_WW_9310_W2.ies" },
+        "notes": "Use the beam shape only: this file tests 833.4 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-artuur-r-ww-3000k",
+      "familyId": "delta-light-artuur",
+      "label": "Round downlight + wall wash, 13W, 3000K",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "lumens": 834,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "MD 30° downlight + WW module",
+      "notes": "Lumens are the downlight and the wall-wash module together, so this is not a pure wall-wash beam.",
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "p.3 Delivered Lumens table, 3000K; p.1 '*Artuur SP WW: 6.5W downlight + 6.5W wallwash'; total 'Wattages 13 W' on delta-light-artuur-r-wallwash-us-web",
+        "excerpt": "Artuur R WW: 798Lm 834Lm 865Lm"
+      },
+      "measured": {
+        "lumens": 833.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.445,
+        "half": [15.8, 15.9],
+        "tenth": [25.1, 89.4],
+        "sideHalf": 15.8,
+        "sideTenth": 32.3,
+        "source": { "sourceId": "delta-light-artuur-ies", "locator": "ArtuurR_WW_9310_W2.ies" }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-artuur-s-ww-2700k",
+      "familyId": "delta-light-artuur",
+      "label": "Square downlight + wall wash, 13W, 2700K",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "lumens": 846,
+      "inputPowerW": 13,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "MD 30° downlight + WW module",
+      "notes": "Lumens are the downlight and the wall-wash module together, so this is not a pure wall-wash beam.",
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "p.3 Delivered Lumens table, 2700K; p.1 '*Artuur SP WW: 6.5W downlight + 6.5W wallwash'; total 'Wattages 13 W' on delta-light-artuur-s-wallwash-us-web",
+        "excerpt": "Artuur S WW: 846Lm 884Lm 917Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-artuur-s-ww-3000k",
+      "familyId": "delta-light-artuur",
+      "label": "Square downlight + wall wash, 13W, 3000K",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "lumens": 884,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "MD 30° downlight + WW module",
+      "notes": "Lumens are the downlight and the wall-wash module together, so this is not a pure wall-wash beam.",
+      "source": {
+        "sourceId": "delta-light-artuur-spec-ver6",
+        "locator": "p.3 Delivered Lumens table, 3000K; p.1 '*Artuur SP WW: 6.5W downlight + 6.5W wallwash'; total 'Wattages 13 W' on delta-light-artuur-s-wallwash-us-web",
+        "excerpt": "Artuur S WW: 846Lm 884Lm 917Lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-boxy-r-33-9-9w-2700k",
+      "familyId": "delta-light-boxy-r",
+      "label": "33° beam, 9.9W, 2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 33,
+      "lumens": 815,
+      "inputPowerW": 9.9,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "251 70 811 922 B-B",
+      "notes": "International article, 110-240V, non-dimmable. The US page shows the same lumen range (815 lm - 883 lm) at 9 W.",
+      "source": {
+        "sourceId": "delta-light-boxy-r-web",
+        "locator": "Product table, row 251 70 811 922 B-B",
+        "excerpt": "251 70 811 922 B-B CRI 90 CCT 2700K Luminaire lm 815 Luminaire power 9.9 Efficacy (min.) 82 Beam angle 33 Voltage 110-240V Dimming type non-dimmable IP IP20"
+      },
+      "measured": {
+        "lumens": 854.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.681,
+        "half": [19.1, 19.1],
+        "tenth": [38.1, 38.1],
+        "sideHalf": 19.1,
+        "sideTenth": 38.1,
+        "source": { "sourceId": "delta-light-boxy-r-ies", "locator": "2517x811932-W.ies" },
+        "notes": "Use the beam shape only: this file tests 854.7 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-boxy-r-33-9-9w-3000k",
+      "familyId": "delta-light-boxy-r",
+      "label": "33° beam, 9.9W, 3000K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 33,
+      "lumens": 852,
+      "inputPowerW": 9.9,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "251 70 811 932 B-B",
+      "notes": "International article, 110-240V, non-dimmable. The US page shows the same lumen range (815 lm - 883 lm) at 9 W.",
+      "source": {
+        "sourceId": "delta-light-boxy-r-web",
+        "locator": "Product table, row 251 70 811 932 B-B",
+        "excerpt": "251 70 811 932 B-B CRI 90 CCT 3000K Luminaire lm 852 Luminaire power 9.9 Efficacy (min.) 86 Beam angle 33 Voltage 110-240V Dimming type non-dimmable IP IP20"
+      },
+      "measured": {
+        "lumens": 854.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.681,
+        "half": [19.1, 19.1],
+        "tenth": [38.1, 38.1],
+        "sideHalf": 19.1,
+        "sideTenth": 38.1,
+        "source": { "sourceId": "delta-light-boxy-r-ies", "locator": "2517x811932-W.ies" }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-boxy-r-20-6-9w-2700k",
+      "familyId": "delta-light-boxy-r",
+      "label": "20° beam, 6.9W, 2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 793,
+      "inputPowerW": 6.9,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "10746 9220 B-B",
+      "notes": "International 220-240V article. Phase-dimmable version is 10749.",
+      "source": {
+        "sourceId": "delta-light-boxy-r-web",
+        "locator": "Product table, row 10746 9220 B-B",
+        "excerpt": "10746 9220 B-B CRI 90 CCT 2700K Luminaire lm 793 Luminaire power 6.9 Efficacy (min.) 115 Beam angle 20 Voltage 220-240V Dimming type non-dimmable IP IP20"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-boxy-r-20-6-9w-3000k",
+      "familyId": "delta-light-boxy-r",
+      "label": "20° beam, 6.9W, 3000K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 828,
+      "inputPowerW": 6.9,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "10746 9320 B-B",
+      "notes": "International 220-240V article. Phase-dimmable version is 10749.",
+      "source": {
+        "sourceId": "delta-light-boxy-r-web",
+        "locator": "Product table, row 10746 9320 B-B",
+        "excerpt": "10746 9320 B-B CRI 90 CCT 3000K Luminaire lm 828 Luminaire power 6.9 Efficacy (min.) 120 Beam angle 20 Voltage 220-240V Dimming type non-dimmable IP IP20"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-boxy-r-40-6-9w-2700k",
+      "familyId": "delta-light-boxy-r",
+      "label": "40° beam, 6.9W, 2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 763,
+      "inputPowerW": 6.9,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "10746 9230 B-B",
+      "notes": "International 220-240V article. Phase-dimmable version is 10749.",
+      "source": {
+        "sourceId": "delta-light-boxy-r-web",
+        "locator": "Product table, row 10746 9230 B-B",
+        "excerpt": "10746 9230 B-B CRI 90 CCT 2700K Luminaire lm 763 Luminaire power 6.9 Efficacy (min.) 111 Beam angle 40 Voltage 220-240V Dimming type non-dimmable IP IP20"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-boxy-r-40-6-9w-3000k",
+      "familyId": "delta-light-boxy-r",
+      "label": "40° beam, 6.9W, 3000K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 797,
+      "inputPowerW": 6.9,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "10746 9330 B-B",
+      "notes": "International 220-240V article. Phase-dimmable version is 10749.",
+      "source": {
+        "sourceId": "delta-light-boxy-r-web",
+        "locator": "Product table, row 10746 9330 B-B",
+        "excerpt": "10746 9330 B-B CRI 90 CCT 3000K Luminaire lm 797 Luminaire power 6.9 Efficacy (min.) 116 Beam angle 40 Voltage 220-240V Dimming type non-dimmable IP IP20"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "delta-light-boxy-r-45-11-7w-soft-dim",
+      "familyId": "delta-light-boxy-r",
+      "label": "45° beam, 11.7W, Soft Dim (3000-1800K)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 45,
+      "lumens": 794,
+      "inputPowerW": 11.7,
+      "cctRangeK": "1800-3000",
+      "cri": 90,
+      "orderCode": "10745 9038 B-B",
+      "notes": "International 220-240V article, warm dim, phase dimmable. Measurement CCT not stated, so cctK is left out.",
+      "source": {
+        "sourceId": "delta-light-boxy-r-web",
+        "locator": "Product table, row 10745 9038 B-B",
+        "excerpt": "10745 9038 B-B CRI 90 CCT 3000K-1800K Luminaire lm 794 Luminaire power 11.7 Efficacy (min.) 68 Beam angle 45 Voltage 220-240V Dimming type mains (phase cut-off) IP IP20"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    }
+  ]
+}

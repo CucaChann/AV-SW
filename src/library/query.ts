@@ -43,3 +43,19 @@ export function numberSpec(item: SpecCarrier, key: string) {
   const fact = item.specs[key];
   return fact && typeof fact.value === "number" ? { value: fact.value, fact } : null;
 }
+
+/** A spec stored as a list of words, such as dimming methods. */
+export function textListSpec(item: SpecCarrier, key: string) {
+  const fact = item.specs[key];
+  if (!fact || !Array.isArray(fact.value)) return null;
+  const value = [...fact.value].filter((entry): entry is string => typeof entry === "string");
+  return value.length === fact.value.length ? { value, fact } : null;
+}
+
+/** A spec stored as a list of numbers, such as color temperatures. */
+export function numberListSpec(item: SpecCarrier, key: string) {
+  const fact = item.specs[key];
+  if (!fact || !Array.isArray(fact.value)) return null;
+  const value = [...fact.value].filter((entry): entry is number => typeof entry === "number");
+  return value.length === fact.value.length ? { value, fact } : null;
+}

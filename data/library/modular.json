@@ -1,0 +1,1386 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "modular-pista-linear-light-636-2700k-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Light Track 48V 636 1x LED 2700K 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-light-track-48v-636-1x-led-2700k-1-10v-black-structure--p-51250/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-light-636-3000k-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Light Track 48V 636 1x LED 3000K 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-light-track-48v-636-1x-led-3000k-1-10v-black-structure--p-51260/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-light-1136-2700k-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Light Track 48V 1136 1x LED 2700K 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-light-track-48v-1136-1x-led-2700k-1-10v-black-structure--p-51252/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-light-1136-3000k-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Light Track 48V 1136 1x LED 3000K 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-light-track-48v-1136-1x-led-3000k-1-10v-black-structure--p-51262/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-light-1636-2700k-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Light Track 48V 1636 1x LED 2700K 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-light-track-48v-1636-1x-led-2700k-1-10v-black-structure--p-51254/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-light-1636-3000k-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Light Track 48V 1636 1x LED 3000K 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-light-track-48v-1636-1x-led-3000k-1-10v-black-structure--p-51264/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-light-2136-2700k-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Light Track 48V 2136 1x LED 2700K 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-light-track-48v-2136-1x-led-2700k-1-10v-black-structure--p-51256/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-light-2136-3000k-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Light Track 48V 2136 1x LED 3000K 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-light-track-48v-2136-1x-led-3000k-1-10v-black-structure--p-51266/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-light-2636-2700k-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Light Track 48V 2636 1x LED 2700K 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-light-track-48v-2636-1x-led-2700k-1-10v-black-structure--p-51258/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-light-2636-3000k-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Light Track 48V 2636 1x LED 3000K 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-light-track-48v-2636-1x-led-3000k-1-10v-black-structure--p-51268/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-spots-302-medium-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Spots Track 48V 302 1x LED 3000K Medium 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-spots-track-48v-302-1x-led-3000k-medium-1-10v-black-structure--p-51602/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-spots-302-flood-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Spots Track 48V 302 1x LED 3000K Flood 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-spots-track-48v-302-1x-led-3000k-flood-1-10v-black-structure--p-51604/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-spots-429-medium-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Spots Track 48V 429 1x LED 3000K Medium 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-spots-track-48v-429-1x-led-3000k-medium-1-10v-black-structure--p-51586/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-pista-linear-spots-429-flood-web",
+      "kind": "manufacturer-web",
+      "title": "Pista Linear Spots Track 48V 429 1x LED 3000K Flood 1-10V Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en/products/pista-linear-spots-track-48v-429-1x-led-3000k-flood-1-10v-black-structure--p-51588/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-minude-medium-2700k-dali-web",
+      "kind": "manufacturer-web",
+      "title": "Minude Track 48V Adjustable 45 1x LED 2700K Medium DALI Silver Bronze Brushed Anodised (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/minude-track-48v-adjustable-45-1x-led-2700k-medium-dali-silver-bronze-brushed-anodised--p-47935/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-minude-medium-3000k-1-10v-web",
+      "kind": "manufacturer-web",
+      "title": "Minude Track 48V Adjustable 45 1x LED 3000K Medium 1-10V Black Structure (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/minude-track-48v-adjustable-45-1x-led-3000k-medium-1-10v-black-structure--p-47937/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-minude-medium-3000k-dali-web",
+      "kind": "manufacturer-web",
+      "title": "Minude Track 48V Adjustable 45 1x LED 3000K Medium DALI Champagne Brushed Anodised (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/minude-track-48v-adjustable-45-1x-led-3000k-medium-dali-champagne-brushed-anodised--p-47943/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-minude-spot-3000k-1-10v-web",
+      "kind": "manufacturer-web",
+      "title": "Minude Track 48V Adjustable 45 1x LED 3000K Spot 1-10V Black Structure (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/minude-track-48v-adjustable-45-1x-led-3000k-spot-1-10v-black-structure--p-135638/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-smart-kup-3-2-2700k-medium-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Kup Recessed Adjustable 3.2 1x LED 2700K Medium Damp Location DE Champagne Brushed (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-kup-recessed-adjustable-3.2-1x-led-2700k-medium-damp-location-de-champagne-brushed--p-215489",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-smart-kup-3-2-2700k-flood-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Kup Recessed Adjustable 3.2 1x LED 2700K Flood Damp Location DE Champagne Brushed (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-kup-recessed-adjustable-3.2-1x-led-2700k-flood-damp-location-de-champagne-brushed--p-215493",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-smart-kup-3-2-3000k-medium-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Kup Recessed Adjustable 3.2 1x LED 3000K Medium Damp Location DE Champagne Brushed (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-kup-recessed-adjustable-3.2-1x-led-3000k-medium-damp-location-de-champagne-brushed--p-215497",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-smart-kup-3-2-3000k-flood-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Kup Recessed Adjustable 3.2 1x LED 3000K Flood Damp Location DE Champagne Brushed (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-kup-recessed-adjustable-3.2-1x-led-3000k-flood-damp-location-de-champagne-brushed--p-215500",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-smart-kup-3-2-wd-medium-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Kup Recessed Adjustable 3.2 1x LED 1800-3000K WD Medium Damp Location DE Champagne Brushed (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-kup-recessed-adjustable-3.2-1x-led-1800-3000k-wd-medium-damp-location-de-champagne-brushed--p-215504",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-smart-lotis-asy-48-ho-3000k-white-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Lotis Asy Recessed 48 1x HO IP55 LED 3000K Medium DE White Structure (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-lotis-asy-recessed-48-1x-ho-ip55-led-3000k-medium-de-white-structure--p-50160/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-smart-lotis-asy-48-ho-3000k-black-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Lotis Asy Recessed 48 1x HO IP55 LED 3000K Medium DE Black Structure (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-lotis-asy-recessed-48-1x-ho-ip55-led-3000k-medium-de-black-structure--p-50161/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-smart-lotis-asy-48-2700k-white-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Lotis Asy Recessed 48 1x IP55 LED 2700K Medium DE White Structure (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-lotis-asy-recessed-48-1x-ip55-led-2700k-medium-de-white-structure--p-50151/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-smart-lotis-asy-48-3000k-white-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Lotis Asy Recessed 48 1x IP55 LED 3000K Medium DE White Structure (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-lotis-asy-recessed-48-1x-ip55-led-3000k-medium-de-white-structure--p-50148/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-smart-lotis-asy-48-warm-dim-white-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Lotis Asy Recessed 48 1x IP55 LED 1800-3000K WD Medium DE White Structure (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-lotis-asy-recessed-48-1x-ip55-led-1800-3000k-wd-medium-de-white-structure--p-50157/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-smart-lotis-asy-48-warm-dim-black-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Lotis Asy Recessed 48 1x IP55 LED 1800-3000K WD Medium DE Black Structure (US page)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-lotis-asy-recessed-48-1x-ip55-led-1800-3000k-wd-medium-de-black-structure--p-50158/",
+      "notes": "Read by Claude in December 2026."
+    }
+  ],
+  "families": [
+    {
+      "id": "modular-pista-linear-light-track-48v",
+      "manufacturerId": "modular",
+      "name": "Pista Linear Light Track 48V",
+      "category": "lighting.linear",
+      "description": "Straight LED line-of-light module for the Pista 48V track. Five module lengths, 636 to 2636 mm.",
+      "mounting": "track",
+      "productPage": "https://www.supermodular.com/en/products/pista-linear-light-track-48v--sf-50921/",
+      "photometricFiles": [
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88560/IES-134120XX-SURF-PISTA-LED-LINEAR-2700K-500MM-V0.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzg6MTYgUE01Njg2Mw%3D%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88561/IES-134121XX-SURF-PISTA-LED-LINEAR-2700K-1000MM-V0.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzg6MTcgUE01ODYzNA%3D%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88562/IES-134122XX-SURF-PISTA-LED-LINEAR-2700K-1500MM-V0.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzg6MTcgUE01OTI4OA%3D%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88563/IES-134123XX-SURF-PISTA-LED-LINEAR-2700K-2000MM-V0.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzg6MTggUE01OTY5OA%3D%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88564/IES-134124XX-SURF-PISTA-LED-LINEAR-2700K-2500MM-V0.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzg6MTggUE02MTM3Mw%3D%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88565/IES-134125XX-SURF-PISTA-LED-LINEAR-3000K-500MM-V0.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzg6MTkgUE01Njk5Mg%3D%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88566/IES-134126XX-SURF-PISTA-LED-LINEAR-3000K-1000MM-V0.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzg6MTkgUE01ODcxNw%3D%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88567/IES-134127XX-SURF-PISTA-LED-LINEAR-3000K-1500MM-V0.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzg6MjAgUE01OTM0OQ%3D%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88568/IES-134128XX-SURF-PISTA-LED-LINEAR-3000K-2000MM-V0.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzg6MjEgUE01OTc4Mg%3D%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88569/IES-134129XX-SURF-PISTA-LED-LINEAR-3000K-2500MM-V0.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzg6MjIgUE02MTg0MA%3D%3D"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000],
+          "unit": "K",
+          "source": {
+            "sourceId": "modular-pista-linear-light-1136-3000k-web",
+            "locator": "Page header; '3500K and 4000K on request' is also printed, 2700K versions have their own pages",
+            "excerpt": "LED 3000K 1-10V Black Structure 17W 1033lm 60lm/W CRI90"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "modular-pista-linear-light-1136-3000k-web",
+            "locator": "Page header",
+            "excerpt": "LED 3000K 1-10V Black Structure 17W 1033lm 60lm/W CRI90"
+          }
+        },
+        "dimming.methods": {
+          "value": ["1-10v"],
+          "source": {
+            "sourceId": "modular-pista-linear-light-1136-3000k-web",
+            "locator": "Specifications",
+            "excerpt": "Dimming Protocol 1-10v"
+          }
+        },
+        "environment.ipRatings": {
+          "value": ["IP20"],
+          "source": {
+            "sourceId": "modular-pista-linear-light-1136-3000k-web",
+            "locator": "Specifications",
+            "excerpt": "Input Voltage 48vdc IP Rating 20"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "48 V",
+          "source": {
+            "sourceId": "modular-pista-linear-light-1136-3000k-web",
+            "locator": "Specifications (DC, from the track)",
+            "excerpt": "Input Voltage 48vdc"
+          }
+        },
+        "finish.options": {
+          "value": ["Black Structure"],
+          "source": {
+            "sourceId": "modular-pista-linear-light-1136-3000k-web",
+            "locator": "Page header; other finishes were not opened",
+            "excerpt": "LED 3000K 1-10V Black Structure"
+          }
+        }
+      },
+      "source": {
+        "sourceId": "modular-pista-linear-light-1136-3000k-web",
+        "locator": "Specifications list of the 1136 mm 3000K version"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Not a complete product: needs the Pista 48V track system. lm/ft and W/ft are not printed. The family page describes 'powerful lumen packages (1000 lm/m)', and the IES file names carry 500MM, 1000MM, 1500MM, 2000MM and 2500MM for the five lengths. The linear-diffuse type is my reading of the wide CIE flux code (52, 82, 97, 100, 61); no page names a diffuser. 3500K and 4000K on request. A US page exists for the 1136 mm 3000K version (US ordering code PistL L T48 1136 1x3010BlSt)."
+      }
+    },
+    {
+      "id": "modular-pista-linear-spots-track-48v",
+      "manufacturerId": "modular",
+      "name": "Pista Linear Spots Track 48V",
+      "category": "lighting.fixture",
+      "description": "Bar-shaped module for the Pista 48V track with a row of 8 or 16 small spots, for accent light.",
+      "mounting": "track",
+      "productPage": "https://www.supermodular.com/en/products/pista-linear-spots-track-48v--sf-51499/",
+      "photometricFiles": [
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88636/IES-13461232-SURF-PISTA-LINEAR-SPOT-3000K-M-01.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzk6MDMgUE0yOTIw",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88640/IES-13461332-SURF-PISTA-LINEAR-SPOT-3000K-F-01.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzk6MDUgUE0yOTE4",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88635/IES-13461232-SURF-PISTA-LINEAR-SPOT-16x-3000K-M-01.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzk6MDIgUE0yOTg1",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88639/IES-13461332-SURF-PISTA-LINEAR-SPOT-16x-3000K-F-01.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6Mzk6MDQgUE0yOTk5"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [3000],
+          "unit": "K",
+          "source": {
+            "sourceId": "modular-pista-linear-spots-302-medium-web",
+            "locator": "Page header; '3500K and 4000K on request' is also printed",
+            "excerpt": "LED 3000K Medium 1-10V Black Structure 9W 760lm 84lm/W CRI90"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "modular-pista-linear-spots-302-medium-web",
+            "locator": "Page header",
+            "excerpt": "LED 3000K Medium 1-10V Black Structure 9W 760lm 84lm/W CRI90"
+          }
+        },
+        "dimming.methods": {
+          "value": ["1-10v"],
+          "source": {
+            "sourceId": "modular-pista-linear-spots-302-medium-web",
+            "locator": "Specifications",
+            "excerpt": "Dimming Protocol 1-10v"
+          }
+        },
+        "environment.ipRatings": {
+          "value": ["IP20"],
+          "source": {
+            "sourceId": "modular-pista-linear-spots-302-medium-web",
+            "locator": "Specifications",
+            "excerpt": "Input Voltage 48vdc IP Rating 20"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "48 V",
+          "source": {
+            "sourceId": "modular-pista-linear-spots-302-medium-web",
+            "locator": "Specifications (DC, from the track)",
+            "excerpt": "Input Voltage 48vdc"
+          }
+        }
+      },
+      "source": {
+        "sourceId": "modular-pista-linear-spots-302-medium-web",
+        "locator": "Specifications list of the 302 mm Medium version"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Entered as a track head with a spot beam because the pages print one beam angle and total lumens, not lm/ft. The bar itself is 302 or 429 mm long and cannot be aimed. Needs the Pista 48V track system. 3500K and 4000K on request. The 2700K pages opened carry an unexplained FFD_ prefix, so they are left out. The IES links are as offered; the 429 mm files are named with the 302 mm article number plus 16x."
+      }
+    },
+    {
+      "id": "modular-minude-track-48v-adjustable-45",
+      "manufacturerId": "modular",
+      "name": "Minude Track 48V Adjustable 45",
+      "category": "lighting.fixture",
+      "description": "Adjustable spotlight for 48V track that turns 360° and tilts up to 90°. The pages print a glare rating (UGR) of 1 to 5.",
+      "mounting": "track",
+      "productPage": "https://www.supermodular.com/en-us/products/minude-track-48v-adjustable-45-1x-led-3000k-medium-1-10v-black-structure--p-47937/",
+      "photometricFiles": [
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/87150/IES-11460084-SURF-MINUDE-45-TRACK-48V-LED-2700K-02.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6MjA6MzUgUE0yODA4",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/87152/IES-11460232-SURF-MINUDE-45-TRACK-48V-LED-3000K-02.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6MjA6MzUgUE0yODAy",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/87153/IES-11460241-SURF-MINUDE-45-TRACK-48V-LED-3000K-02.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6MjA6MzYgUE0yODA0",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/108590/IES-13711232-SURF-MINUDE-SPOT-TRACK-48V-LED-3000K-01.Ies?rendition=original&v=MTIvMTIvMjAyMiA5OjQ0OjE3IEFNMTcxMA%3D%3D"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000],
+          "unit": "K",
+          "source": {
+            "sourceId": "modular-minude-medium-3000k-1-10v-web",
+            "locator": "Page header of the 3000K version; the 2700K version has its own page",
+            "excerpt": "LED 3000K Medium 1-10V Black Structure 11W 591lm 54lm/W CRI90"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "Black Structure",
+            "Champagne Brushed Anodised",
+            "Silver Bronze Brushed Anodised"
+          ],
+          "source": {
+            "sourceId": "modular-minude-medium-3000k-1-10v-web",
+            "locator": "Page header; each finish has its own page among the cited sources, other finishes were not opened",
+            "excerpt": "LED 3000K Medium 1-10V Black Structure"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "modular-minude-medium-3000k-1-10v-web",
+            "locator": "Page header",
+            "excerpt": "LED 3000K Medium 1-10V Black Structure 11W 591lm 54lm/W CRI90"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 90,
+          "unit": "deg",
+          "source": {
+            "sourceId": "modular-minude-medium-3000k-1-10v-web",
+            "locator": "Specifications",
+            "excerpt": "Adjustability H 360° v 0°/+90°"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 360,
+          "unit": "deg",
+          "source": {
+            "sourceId": "modular-minude-medium-3000k-1-10v-web",
+            "locator": "Specifications",
+            "excerpt": "Adjustability H 360° v 0°/+90°"
+          }
+        },
+        "dimming.methods": {
+          "value": ["1-10v", "dali-2"],
+          "source": {
+            "sourceId": "modular-minude-medium-3000k-dali-web",
+            "locator": "Specifications of the DALI version; the 1-10V version prints 'Dimming Protocol 1-10v'",
+            "excerpt": "Dimming Protocol Dali DALI Standard DALI-2"
+          }
+        },
+        "environment.ipRatings": {
+          "value": ["IP20"],
+          "source": {
+            "sourceId": "modular-minude-medium-3000k-1-10v-web",
+            "locator": "Specifications",
+            "excerpt": "Input Voltage 48vdc IP Rating 20"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "48 V",
+          "source": {
+            "sourceId": "modular-minude-medium-3000k-1-10v-web",
+            "locator": "Specifications (DC, from the track)",
+            "excerpt": "Input Voltage 48vdc"
+          }
+        }
+      },
+      "source": {
+        "sourceId": "modular-minude-medium-3000k-1-10v-web",
+        "locator": "Specifications list"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Lumens change with finish: 591 lm in black, 618 lm in champagne at 3000K Medium. No inch dimensions are printed on the pages."
+      }
+    },
+    {
+      "id": "modular-smart-kup-recessed-adjustable-3-2",
+      "manufacturerId": "modular",
+      "name": "Smart Kup Recessed Adjustable 3.2 (US)",
+      "category": "lighting.downlight",
+      "description": "Recessed adjustable downlight with a sharp, slightly protruding rim. US damp-location version, run from a separate constant-current driver.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.supermodular.com/en-us/products/smart-kup-recessed--sf-113566/",
+      "photometricFiles": [
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/173025/IES-US-13330115-REC-SM-KU-3-2-ADJ-LED-350MA-V0.zip?rendition=original&v=OC85LzIwMjQgMjowNDozNyBQTTE5Mzk%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/173029/IES-US-13330215-REC-SM-KU-3-2-ADJ-LED-350MA-V0.zip?rendition=original&v=OC85LzIwMjQgMjowNDozOSBQTTE4NTE%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/173033/IES-US-13331115-REC-SM-KU-3-2-ADJ-LED-350MA-V0.zip?rendition=original&v=OC85LzIwMjQgMjowNDo0MSBQTTE5NDQ%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/173037/IES-US-13331215-REC-SM-KU-3-2-ADJ-LED-350MA-V0.zip?rendition=original&v=OC85LzIwMjQgMjowNDo0MyBQTTE4NjY%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/173041/IES-US-13333115-REC-SM-KU-3-2-ADJ-WD-M-V0.ies?rendition=original&v=OC85LzIwMjQgMjowNDo0NSBQTTE3ODk%3D"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000],
+          "unit": "K",
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+            "locator": "Page header of the 3000K version; 2700K versions have their own pages",
+            "excerpt": "LED 3000K Medium Damp Location DE Champagne Brushed"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim"],
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-wd-medium-web",
+            "locator": "Specifications of the WD version; the other versions are fixed CCT",
+            "excerpt": "CCT 1800-3000K (Warm Dim)"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000"],
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-wd-medium-web",
+            "locator": "Specifications, warm dim version",
+            "excerpt": "CCT 1800-3000K (Warm Dim)"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+            "locator": "Page header (the warm dim version is CRI95)",
+            "excerpt": "LED 3000K Medium Damp Location DE Champagne Brushed 500mA 14.4Vf 7.2W 611lm 85lm/W CRI90"
+          }
+        },
+        "finish.options": {
+          "value": ["Champagne Brushed", "Black Brushed"],
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+            "locator": "Page header (Champagne Brushed). Black Brushed is on its own page, article US_13331143: https://www.supermodular.com/en-us/products/smart-kup-recessed-adjustable-3.2-1x-led-3000k-medium-damp-location-de-black-brushed--p-215499 (read, but not in the sources list). Other finishes were not opened",
+            "excerpt": "LED 3000K Medium Damp Location DE Champagne Brushed"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp"],
+          "source": {
+            "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+            "locator": "Specifications",
+            "excerpt": "Location Rating Damp Location"
+          }
+        }
+      },
+      "source": {
+        "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+        "locator": "Specifications list"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Rows are the champagne brushed finish; black brushed is within 4 lm of it. The 3.2 pages do not print a cut-out, tilt range or dimensions. Dimming depends on the driver chosen."
+      }
+    },
+    {
+      "id": "modular-smart-lotis-asy-recessed-48",
+      "manufacturerId": "modular",
+      "name": "Smart Lotis Asy Recessed 48",
+      "category": "lighting.downlight",
+      "description": "Small fixed recessed downlight. Modular presents it as a tilted version of Smart Lotis Recessed with a wall-wash effect. Rated IP55.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.supermodular.com/en/products/smart-lotis-asy-recessed--sf-50048/",
+      "photometricFiles": [
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88106/IES-12892009-REC-SMART-ASY-LOTIS-48-LED-3000K-V0.zip?rendition=original&v=Ni8yNy8yMDIyIDc6MzM6MDQgUE02MDczMQ%3D%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88107/IES-12892032-REC-SMART-ASY-LOTIS-48-LED-3000K-V0.zip?rendition=original&v=Ni8yNy8yMDIyIDc6MzM6MDUgUE01MjUzNg%3D%3D",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88097/IES-12891109-REC-SMART-ASY-LOTIS-48-LED-2700K-V2.ZIP?rendition=original&v=Ni8yNy8yMDIyIDc6MzI6NTggUE01MTA3",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88094/IES-12891009-REC-SMART-ASY-LOTIS-48-LED-3000K-V2.ZIP?rendition=original&v=Ni8yNy8yMDIyIDc6MzI6NTYgUE01MTM0",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88103/IES-12891309-REC-SMART-ASY-LOTIS-48-WD-01.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6MzM6MDMgUE00ODM3",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/88104/IES-12891332-REC-SMART-ASY-LOTIS-48-WD-01.Ies?rendition=original&v=Ni8yNy8yMDIyIDc6MzM6MDQgUE00NzQ1"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000],
+          "unit": "K",
+          "source": {
+            "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
+            "locator": "Page header of the 3000K high-output version; 2700K has its own page",
+            "excerpt": "HO IP55 LED 3000K Medium DE Black Structure 350mA 8.5Vf 3W 186lm 62lm/W CRI90"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
+            "locator": "Page header (warm dim versions are CRI95)",
+            "excerpt": "HO IP55 LED 3000K Medium DE Black Structure 350mA 8.5Vf 3W 186lm 62lm/W CRI90"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim"],
+          "source": {
+            "sourceId": "modular-smart-lotis-asy-48-warm-dim-white-web",
+            "locator": "Specifications of the WD version; the other versions are fixed CCT",
+            "excerpt": "CCT 1800-3000K (Warm Dim)"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000"],
+          "source": {
+            "sourceId": "modular-smart-lotis-asy-48-warm-dim-white-web",
+            "locator": "Specifications, warm dim version",
+            "excerpt": "CCT 1800-3000K (Warm Dim)"
+          }
+        },
+        "environment.ipRatings": {
+          "value": ["IP55"],
+          "source": {
+            "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
+            "locator": "Specifications",
+            "excerpt": "Input Voltage Constant current driver required IP Rating 55"
+          }
+        },
+        "finish.options": {
+          "value": ["White Structure", "Black Structure"],
+          "source": {
+            "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
+            "locator": "Page header; the white version has its own page. Gold Matt pages carry an unexplained DST_ prefix and are left out",
+            "excerpt": "HO IP55 LED 3000K Medium DE Black Structure"
+          }
+        }
+      },
+      "source": {
+        "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
+        "locator": "Specifications list"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Cut-out ø44 mm, mounting depth 60 mm (printed in mm only). It is a tilted spot: the family page says 'wall-wash effect' and the pages print one beam angle, so load the IES file before judging wall uniformity. Shown on the US site, but article numbers have no US_ prefix, so confirm US listing. High output comes in 3000K only on the pages found. Needs a separate constant-current driver."
+      }
+    }
+  ],
+  "photometry": [
+    {
+      "id": "modular-pista-linear-light-track-48v-636-2700k",
+      "familyId": "modular-pista-linear-light-track-48v",
+      "label": "636 mm module, 8.5W, 2700K",
+      "distribution": "linear-diffuse",
+      "colorMode": "static-white",
+      "lumens": 493,
+      "inputPowerW": 8.5,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "13413032",
+      "lengthIn": 25.04,
+      "notes": "Total for the whole module; lm/ft and W/ft are not printed.",
+      "source": {
+        "sourceId": "modular-pista-linear-light-636-2700k-web",
+        "locator": "Page header under article number 13413032; Specifications 'Luminaire Power (W) 8.5'",
+        "excerpt": "LED 2700K 1-10V Black Structure 8.5W 493lm 58lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-light-track-48v-636-3000k",
+      "familyId": "modular-pista-linear-light-track-48v",
+      "label": "636 mm module, 8.5W, 3000K",
+      "distribution": "linear-diffuse",
+      "colorMode": "static-white",
+      "lumens": 517,
+      "inputPowerW": 8.5,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "13413532",
+      "lengthIn": 25.04,
+      "notes": "Total for the whole module; lm/ft and W/ft are not printed.",
+      "source": {
+        "sourceId": "modular-pista-linear-light-636-3000k-web",
+        "locator": "Page header under article number 13413532; Specifications 'Luminaire Power (W) 8.5'",
+        "excerpt": "LED 3000K 1-10V Black Structure 8.5W 517lm 60lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-light-track-48v-1136-2700k",
+      "familyId": "modular-pista-linear-light-track-48v",
+      "label": "1136 mm module, 17W, 2700K",
+      "distribution": "linear-diffuse",
+      "colorMode": "static-white",
+      "lumens": 985,
+      "inputPowerW": 17,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "13413132",
+      "lengthIn": 44.72,
+      "notes": "Total for the whole module; lm/ft and W/ft are not printed.",
+      "source": {
+        "sourceId": "modular-pista-linear-light-1136-2700k-web",
+        "locator": "Page header under article number 13413132; Specifications 'Luminaire Power (W) 17'",
+        "excerpt": "LED 2700K 1-10V Black Structure 17W 985lm 57lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-light-track-48v-1136-3000k",
+      "familyId": "modular-pista-linear-light-track-48v",
+      "label": "1136 mm module, 17W, 3000K",
+      "distribution": "linear-diffuse",
+      "colorMode": "static-white",
+      "lumens": 1033,
+      "inputPowerW": 17,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "13413632",
+      "lengthIn": 44.72,
+      "notes": "Total for the whole module; lm/ft and W/ft are not printed.",
+      "source": {
+        "sourceId": "modular-pista-linear-light-1136-3000k-web",
+        "locator": "Page header under article number 13413632; Specifications 'Luminaire Power (W) 17'",
+        "excerpt": "LED 3000K 1-10V Black Structure 17W 1033lm 60lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-light-track-48v-1636-2700k",
+      "familyId": "modular-pista-linear-light-track-48v",
+      "label": "1636 mm module, 25.5W, 2700K",
+      "distribution": "linear-diffuse",
+      "colorMode": "static-white",
+      "lumens": 1478,
+      "inputPowerW": 25.5,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "13413232",
+      "lengthIn": 64.41,
+      "notes": "Total for the whole module; lm/ft and W/ft are not printed.",
+      "source": {
+        "sourceId": "modular-pista-linear-light-1636-2700k-web",
+        "locator": "Page header under article number 13413232; Specifications 'Luminaire Power (W) 25.5'",
+        "excerpt": "LED 2700K 1-10V Black Structure 25.5W 1478lm 57lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-light-track-48v-1636-3000k",
+      "familyId": "modular-pista-linear-light-track-48v",
+      "label": "1636 mm module, 25.5W, 3000K",
+      "distribution": "linear-diffuse",
+      "colorMode": "static-white",
+      "lumens": 1550,
+      "inputPowerW": 25.5,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "13413732",
+      "lengthIn": 64.41,
+      "notes": "Total for the whole module; lm/ft and W/ft are not printed.",
+      "source": {
+        "sourceId": "modular-pista-linear-light-1636-3000k-web",
+        "locator": "Page header under article number 13413732; Specifications 'Luminaire Power (W) 25.5'",
+        "excerpt": "LED 3000K 1-10V Black Structure 25.5W 1550lm 60lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-light-track-48v-2136-2700k",
+      "familyId": "modular-pista-linear-light-track-48v",
+      "label": "2136 mm module, 34W, 2700K",
+      "distribution": "linear-diffuse",
+      "colorMode": "static-white",
+      "lumens": 1970,
+      "inputPowerW": 34,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "13413332",
+      "lengthIn": 84.09,
+      "notes": "Total for the whole module; lm/ft and W/ft are not printed.",
+      "source": {
+        "sourceId": "modular-pista-linear-light-2136-2700k-web",
+        "locator": "Page header under article number 13413332; Specifications 'Luminaire Power (W) 34'",
+        "excerpt": "LED 2700K 1-10V Black Structure 34W 1970lm 57lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-light-track-48v-2136-3000k",
+      "familyId": "modular-pista-linear-light-track-48v",
+      "label": "2136 mm module, 34W, 3000K",
+      "distribution": "linear-diffuse",
+      "colorMode": "static-white",
+      "lumens": 2067,
+      "inputPowerW": 34,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "13413832",
+      "lengthIn": 84.09,
+      "notes": "Total for the whole module; lm/ft and W/ft are not printed.",
+      "source": {
+        "sourceId": "modular-pista-linear-light-2136-3000k-web",
+        "locator": "Page header under article number 13413832; Specifications 'Luminaire Power (W) 34'",
+        "excerpt": "LED 3000K 1-10V Black Structure 34W 2067lm 60lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-light-track-48v-2636-2700k",
+      "familyId": "modular-pista-linear-light-track-48v",
+      "label": "2636 mm module, 42.5W, 2700K",
+      "distribution": "linear-diffuse",
+      "colorMode": "static-white",
+      "lumens": 2463,
+      "inputPowerW": 42.5,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "13413432",
+      "lengthIn": 103.78,
+      "notes": "Total for the whole module; lm/ft and W/ft are not printed.",
+      "source": {
+        "sourceId": "modular-pista-linear-light-2636-2700k-web",
+        "locator": "Page header under article number 13413432; Specifications 'Luminaire Power (W) 42.5'",
+        "excerpt": "LED 2700K 1-10V Black Structure 42.5W 2463lm 57lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-light-track-48v-2636-3000k",
+      "familyId": "modular-pista-linear-light-track-48v",
+      "label": "2636 mm module, 42.5W, 3000K",
+      "distribution": "linear-diffuse",
+      "colorMode": "static-white",
+      "lumens": 2583,
+      "inputPowerW": 42.5,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "13413932",
+      "lengthIn": 103.78,
+      "notes": "Total for the whole module; lm/ft and W/ft are not printed.",
+      "source": {
+        "sourceId": "modular-pista-linear-light-2636-3000k-web",
+        "locator": "Page header under article number 13413932; Specifications 'Luminaire Power (W) 42.5'",
+        "excerpt": "LED 3000K 1-10V Black Structure 42.5W 2583lm 60lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-spots-track-48v-302-medium-3000k",
+      "familyId": "modular-pista-linear-spots-track-48v",
+      "label": "302 mm bar, Medium 27.1°, 9W, 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 27.1,
+      "lumens": 760,
+      "inputPowerW": 9,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "13461232",
+      "lengthIn": 11.89,
+      "source": {
+        "sourceId": "modular-pista-linear-spots-302-medium-web",
+        "locator": "Page header under article number 13461232; Specifications 'Measured Beam Angle (°) 27.1'",
+        "excerpt": "LED 3000K Medium 1-10V Black Structure 9W 760lm 84lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-spots-track-48v-302-flood-3000k",
+      "familyId": "modular-pista-linear-spots-track-48v",
+      "label": "302 mm bar, Flood 38.5°, 9W, 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 38.5,
+      "lumens": 665,
+      "inputPowerW": 9,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Flood",
+      "orderCode": "13461332",
+      "lengthIn": 11.89,
+      "source": {
+        "sourceId": "modular-pista-linear-spots-302-flood-web",
+        "locator": "Page header under article number 13461332; Specifications 'Measured Beam Angle (°) 38.5'",
+        "excerpt": "LED 3000K Flood 1-10V Black Structure 9W 665lm 73lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-spots-track-48v-429-medium-3000k",
+      "familyId": "modular-pista-linear-spots-track-48v",
+      "label": "429 mm bar, Medium 27.9°, 19W, 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 27.9,
+      "lumens": 1530,
+      "inputPowerW": 19,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "13460232",
+      "lengthIn": 16.89,
+      "source": {
+        "sourceId": "modular-pista-linear-spots-429-medium-web",
+        "locator": "Page header under article number 13460232; Specifications 'Measured Beam Angle (°) 27.9'",
+        "excerpt": "LED 3000K Medium 1-10V Black Structure 19W 1530lm 80lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-pista-linear-spots-track-48v-429-flood-3000k",
+      "familyId": "modular-pista-linear-spots-track-48v",
+      "label": "429 mm bar, Flood 39.2°, 19W, 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 39.2,
+      "lumens": 1415,
+      "inputPowerW": 19,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Flood",
+      "orderCode": "13460332",
+      "lengthIn": 16.89,
+      "source": {
+        "sourceId": "modular-pista-linear-spots-429-flood-web",
+        "locator": "Page header under article number 13460332; Specifications 'Measured Beam Angle (°) 39.2'",
+        "excerpt": "LED 3000K Flood 1-10V Black Structure 19W 1415lm 74lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-minude-track-48v-adjustable-45-medium-2700k-dali",
+      "familyId": "modular-minude-track-48v-adjustable-45",
+      "label": "Medium 29.3°, 11W, 2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 29.3,
+      "lumens": 599,
+      "inputPowerW": 11,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "11460184",
+      "notes": "Silver Bronze Brushed Anodised finish, DALI. US ordering code Minud T48 Ad 45 1x27MDSBBA.",
+      "source": {
+        "sourceId": "modular-minude-medium-2700k-dali-web",
+        "locator": "Page header under article number 11460184; Specifications 'Measured Beam Angle (°) 29.3'",
+        "excerpt": "LED 2700K Medium DALI Silver Bronze Brushed Anodised 11W 599lm 54lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-minude-track-48v-adjustable-45-medium-3000k-1-10v",
+      "familyId": "modular-minude-track-48v-adjustable-45",
+      "label": "Medium 28.9°, 11W, 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 28.9,
+      "lumens": 591,
+      "inputPowerW": 11,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "11460232",
+      "notes": "Black Structure finish, 1-10V. US ordering code Minud T48 Ad 45 1x30M10BlSt.",
+      "source": {
+        "sourceId": "modular-minude-medium-3000k-1-10v-web",
+        "locator": "Page header under article number 11460232; Specifications 'Measured Beam Angle (°) 28.9'",
+        "excerpt": "LED 3000K Medium 1-10V Black Structure 11W 591lm 54lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-minude-track-48v-adjustable-45-medium-3000k-dali",
+      "familyId": "modular-minude-track-48v-adjustable-45",
+      "label": "Medium 29.6°, 11W, 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 29.6,
+      "lumens": 618,
+      "inputPowerW": 11,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "11460341",
+      "notes": "Champagne Brushed Anodised finish, DALI. US ordering code Minud T48 Ad 45 1x30MDChBA.",
+      "source": {
+        "sourceId": "modular-minude-medium-3000k-dali-web",
+        "locator": "Page header under article number 11460341; Specifications 'Measured Beam Angle (°) 29.6'",
+        "excerpt": "LED 3000K Medium DALI Champagne Brushed Anodised 11W 618lm 56lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-minude-track-48v-adjustable-45-spot-3000k-1-10v",
+      "familyId": "modular-minude-track-48v-adjustable-45",
+      "label": "Spot 15°, 7.5W, 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 276,
+      "inputPowerW": 7.5,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Spot",
+      "orderCode": "13711232",
+      "notes": "Black Structure finish, 1-10V. US ordering code Minud T48 Ad 45 1x30S10BlSt. The page prints 50 lm/W, which does not match its own 276 lm and 7.5 W; check with the IES file.",
+      "source": {
+        "sourceId": "modular-minude-spot-3000k-1-10v-web",
+        "locator": "Page header under article number 13711232; Specifications 'Measured Beam Angle (°) 15'",
+        "excerpt": "LED 3000K Spot 1-10V Black Structure 7.5W 276lm 50lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-kup-recessed-adjustable-3-2-medium-2700k-500ma",
+      "familyId": "modular-smart-kup-recessed-adjustable-3-2",
+      "label": "Medium 28°, 7.2W (500 mA), 2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 28,
+      "lumens": 582,
+      "inputPowerW": 7.2,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "US_13330115",
+      "notes": "LED load only; remote driver loss not included. US ordering code SMART-K-R-A-3.2-1X-27M-DP-DE-CHBR.",
+      "source": {
+        "sourceId": "modular-smart-kup-3-2-2700k-medium-web",
+        "locator": "Page header under article number US_13330115; Specifications 'Measured Beam Angle (°) 28'",
+        "excerpt": "LED 2700K Medium Damp Location DE Champagne Brushed 500mA 14.4Vf 7.2W 582lm 81lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-kup-recessed-adjustable-3-2-medium-2700k-350ma",
+      "familyId": "modular-smart-kup-recessed-adjustable-3-2",
+      "label": "Medium 28°, 5W (350 mA), 2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 28,
+      "lumens": 448,
+      "inputPowerW": 5,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "US_13330115",
+      "notes": "Same fixture on a 350 mA driver. LED load only; driver loss not included.",
+      "source": {
+        "sourceId": "modular-smart-kup-3-2-2700k-medium-web",
+        "locator": "Specifications table, 350 mA column; 'CCT 2700K'; 'Measured Beam Angle (°) 28'; CRI90 in page header",
+        "excerpt": "Driver Current (mA) 350 500 Luminous flux per lamp (lm) 448 582 LED Connected Load (W) 5 7.2"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-kup-recessed-adjustable-3-2-flood-2700k-500ma",
+      "familyId": "modular-smart-kup-recessed-adjustable-3-2",
+      "label": "Flood 42°, 7.2W (500 mA), 2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 42,
+      "lumens": 595,
+      "inputPowerW": 7.2,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "Flood",
+      "orderCode": "US_13330215",
+      "notes": "LED load only; remote driver loss not included. US ordering code SMART-K-R-A-3.2-1X-27F-DP-DE-CHBR.",
+      "source": {
+        "sourceId": "modular-smart-kup-3-2-2700k-flood-web",
+        "locator": "Page header under article number US_13330215; Specifications 'Measured Beam Angle (°) 42'",
+        "excerpt": "LED 2700K Flood Damp Location DE Champagne Brushed 500mA 14.4Vf 7.2W 595lm 83lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-kup-recessed-adjustable-3-2-flood-2700k-350ma",
+      "familyId": "modular-smart-kup-recessed-adjustable-3-2",
+      "label": "Flood 42°, 5W (350 mA), 2700K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 42,
+      "lumens": 458,
+      "inputPowerW": 5,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "Flood",
+      "orderCode": "US_13330215",
+      "notes": "Same fixture on a 350 mA driver. LED load only; driver loss not included.",
+      "source": {
+        "sourceId": "modular-smart-kup-3-2-2700k-flood-web",
+        "locator": "Specifications table, 350 mA column; 'CCT 2700K'; 'Measured Beam Angle (°) 42'; CRI90 in page header",
+        "excerpt": "Driver Current (mA) 350 500 Luminous flux per lamp (lm) 458 595 LED Connected Load (W) 5 7.2"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-kup-recessed-adjustable-3-2-medium-3000k-500ma",
+      "familyId": "modular-smart-kup-recessed-adjustable-3-2",
+      "label": "Medium 28°, 7.2W (500 mA), 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 28,
+      "lumens": 611,
+      "inputPowerW": 7.2,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "US_13331115",
+      "notes": "LED load only; remote driver loss not included. US ordering code SMART-K-R-A-3.2-1X-30M-DP-DE-CHBR.",
+      "source": {
+        "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+        "locator": "Page header under article number US_13331115; Specifications 'Measured Beam Angle (°) 28'",
+        "excerpt": "LED 3000K Medium Damp Location DE Champagne Brushed 500mA 14.4Vf 7.2W 611lm 85lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-kup-recessed-adjustable-3-2-medium-3000k-350ma",
+      "familyId": "modular-smart-kup-recessed-adjustable-3-2",
+      "label": "Medium 28°, 5W (350 mA), 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 28,
+      "lumens": 470,
+      "inputPowerW": 5,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "US_13331115",
+      "notes": "Same fixture on a 350 mA driver. LED load only; driver loss not included.",
+      "source": {
+        "sourceId": "modular-smart-kup-3-2-3000k-medium-web",
+        "locator": "Specifications table, 350 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 28'; CRI90 in page header",
+        "excerpt": "Driver Current (mA) 350 500 Luminous flux per lamp (lm) 470 611 LED Connected Load (W) 5 7.2"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-kup-recessed-adjustable-3-2-flood-3000k-500ma",
+      "familyId": "modular-smart-kup-recessed-adjustable-3-2",
+      "label": "Flood 42°, 7.2W (500 mA), 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 42,
+      "lumens": 625,
+      "inputPowerW": 7.2,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Flood",
+      "orderCode": "US_13331215",
+      "notes": "LED load only; remote driver loss not included. US ordering code SMART-K-R-A-3.2-1X-30F-DP-DE-CHBR.",
+      "source": {
+        "sourceId": "modular-smart-kup-3-2-3000k-flood-web",
+        "locator": "Page header under article number US_13331215; Specifications 'Measured Beam Angle (°) 42'",
+        "excerpt": "LED 3000K Flood Damp Location DE Champagne Brushed 500mA 14.4Vf 7.2W 625lm 87lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-kup-recessed-adjustable-3-2-flood-3000k-350ma",
+      "familyId": "modular-smart-kup-recessed-adjustable-3-2",
+      "label": "Flood 42°, 5W (350 mA), 3000K",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 42,
+      "lumens": 481,
+      "inputPowerW": 5,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Flood",
+      "orderCode": "US_13331215",
+      "notes": "Same fixture on a 350 mA driver. LED load only; driver loss not included.",
+      "source": {
+        "sourceId": "modular-smart-kup-3-2-3000k-flood-web",
+        "locator": "Specifications table, 350 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 42'; CRI90 in page header",
+        "excerpt": "Driver Current (mA) 350 500 Luminous flux per lamp (lm) 481 625 LED Connected Load (W) 5 7.2"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-kup-recessed-adjustable-3-2-medium-warm-dim",
+      "familyId": "modular-smart-kup-recessed-adjustable-3-2",
+      "label": "Medium 36°, Warm Dim 6W (1800-3000K)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 36,
+      "lumens": 486,
+      "inputPowerW": 6,
+      "cctRangeK": "1800-3000",
+      "cri": 95,
+      "lens": "WD Medium",
+      "orderCode": "US_13333115",
+      "notes": "LED load only; driver loss not included. Measurement CCT not stated, so cctK is left out. US ordering code SMART-K-R-A-3.2-1X-WDM-DP-DE-CHBR.",
+      "source": {
+        "sourceId": "modular-smart-kup-3-2-wd-medium-web",
+        "locator": "Page header under article number US_13333115; Specifications 'Measured Beam Angle (°) 36'",
+        "excerpt": "LED 1800-3000K WD Medium Damp Location DE Champagne Brushed 350mA 17Vf 6W 486lm 81lm/W CRI95"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-lotis-asy-recessed-48-ho-3000k-white-350ma",
+      "familyId": "modular-smart-lotis-asy-recessed-48",
+      "label": "High output (HO), White, 3W (350 mA), 3000K",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25.7,
+      "lumens": 206,
+      "inputPowerW": 3,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "12892009",
+      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeWhSt.",
+      "source": {
+        "sourceId": "modular-smart-lotis-asy-48-ho-3000k-white-web",
+        "locator": "Specifications table, 350 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 25.7'; CRI90 in page header",
+        "excerpt": "Driver Current (mA) 350 500 Luminous flux per lamp (lm) 206 279 LED Connected Load (W) 3 4.4"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-lotis-asy-recessed-48-ho-3000k-white-500ma",
+      "familyId": "modular-smart-lotis-asy-recessed-48",
+      "label": "High output (HO), White, 4.4W (500 mA), 3000K",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25.7,
+      "lumens": 279,
+      "inputPowerW": 4.4,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "12892009",
+      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeWhSt.",
+      "source": {
+        "sourceId": "modular-smart-lotis-asy-48-ho-3000k-white-web",
+        "locator": "Specifications table, 500 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 25.7'; CRI90 in page header",
+        "excerpt": "Driver Current (mA) 350 500 Luminous flux per lamp (lm) 206 279 LED Connected Load (W) 3 4.4"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-lotis-asy-recessed-48-ho-3000k-black-350ma",
+      "familyId": "modular-smart-lotis-asy-recessed-48",
+      "label": "High output (HO), Black, 3W (350 mA), 3000K",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "beamAngleDeg": 26.8,
+      "lumens": 186,
+      "inputPowerW": 3,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "12892032",
+      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeBlSt.",
+      "source": {
+        "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
+        "locator": "Specifications table, 350 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 26.8'; CRI90 in page header",
+        "excerpt": "Driver Current (mA) 350 500 Luminous flux per lamp (lm) 186 251 LED Connected Load (W) 3 4.4"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-lotis-asy-recessed-48-ho-3000k-black-500ma",
+      "familyId": "modular-smart-lotis-asy-recessed-48",
+      "label": "High output (HO), Black, 4.4W (500 mA), 3000K",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "beamAngleDeg": 26.8,
+      "lumens": 251,
+      "inputPowerW": 4.4,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "12892032",
+      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xHoIP30MDeBlSt.",
+      "source": {
+        "sourceId": "modular-smart-lotis-asy-48-ho-3000k-black-web",
+        "locator": "Specifications table, 500 mA column; 'CCT 3000K'; 'Measured Beam Angle (°) 26.8'; CRI90 in page header",
+        "excerpt": "Driver Current (mA) 350 500 Luminous flux per lamp (lm) 186 251 LED Connected Load (W) 3 4.4"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-lotis-asy-recessed-48-2700k-white",
+      "familyId": "modular-smart-lotis-asy-recessed-48",
+      "label": "White, 1.45W (500 mA), 2700K",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "beamAngleDeg": 44.6,
+      "lumens": 110,
+      "inputPowerW": 1.45,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "12891109",
+      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xIP27MDeWhSt.",
+      "source": {
+        "sourceId": "modular-smart-lotis-asy-48-2700k-white-web",
+        "locator": "Page header under article number 12891109; Specifications 'Measured Beam Angle (°) 44.6'",
+        "excerpt": "IP55 LED 2700K Medium DE White Structure 500mA 2.9Vf 1.45W 110lm 74lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-lotis-asy-recessed-48-3000k-white",
+      "familyId": "modular-smart-lotis-asy-recessed-48",
+      "label": "White, 1.45W (500 mA), 3000K",
+      "distribution": "wall-wash",
+      "colorMode": "static-white",
+      "beamAngleDeg": 44.6,
+      "lumens": 116,
+      "inputPowerW": 1.45,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "12891009",
+      "notes": "LED load only; driver loss not included. US ordering code Smart Lo Ay Rc 48 1xIP30MDeWhSt.",
+      "source": {
+        "sourceId": "modular-smart-lotis-asy-48-3000k-white-web",
+        "locator": "Page header under article number 12891009; Specifications 'Measured Beam Angle (°) 44.6'",
+        "excerpt": "IP55 LED 3000K Medium DE White Structure 500mA 2.9Vf 1.45W 116lm 78lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-lotis-asy-recessed-48-warm-dim-white",
+      "familyId": "modular-smart-lotis-asy-recessed-48",
+      "label": "White, 4W (250 mA), Warm Dim (1800-3000K)",
+      "distribution": "wall-wash",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 39.3,
+      "lumens": 160,
+      "inputPowerW": 4,
+      "cctRangeK": "1800-3000",
+      "cri": 95,
+      "lens": "Medium",
+      "orderCode": "12891309",
+      "notes": "LED load only; driver loss not included. Measurement CCT not stated, so cctK is left out. US ordering code Smart Lo Ay Rc 48 1xIPWdMDeWhSt.",
+      "source": {
+        "sourceId": "modular-smart-lotis-asy-48-warm-dim-white-web",
+        "locator": "Page header under article number 12891309; Specifications 'Measured Beam Angle (°) 39.3'",
+        "excerpt": "IP55 LED 1800-3000K WD Medium DE White Structure 250mA 17Vf 4W 160lm 40lm/W CRI95"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-smart-lotis-asy-recessed-48-warm-dim-black",
+      "familyId": "modular-smart-lotis-asy-recessed-48",
+      "label": "Black, 4W (250 mA), Warm Dim (1800-3000K)",
+      "distribution": "wall-wash",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 36.9,
+      "lumens": 140,
+      "inputPowerW": 4,
+      "cctRangeK": "1800-3000",
+      "cri": 95,
+      "lens": "Medium",
+      "orderCode": "12891332",
+      "notes": "LED load only; driver loss not included. Measurement CCT not stated, so cctK is left out. US ordering code Smart Lo Ay Rc 48 1xIPWdMDeBlSt.",
+      "source": {
+        "sourceId": "modular-smart-lotis-asy-48-warm-dim-black-web",
+        "locator": "Page header under article number 12891332; Specifications 'Measured Beam Angle (°) 36.9'",
+        "excerpt": "IP55 LED 1800-3000K WD Medium DE Black Structure 250mA 17Vf 4W 140lm 35lm/W CRI95"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    }
+  ]
+}

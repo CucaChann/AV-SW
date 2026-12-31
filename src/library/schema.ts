@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { UNITS } from "./specs";
+import { CCT_RANGE, LED_COLOR_MODES, UNITS } from "./specs";
 
 /**
  * AV-SW product library schema, version 1.
@@ -28,6 +28,8 @@ export const SOURCE_KINDS = [
   "install-guide",
   "compatibility-guide",
   "submittal",
+  // Light measurements (IES files). The files stay with the maker; see measuredLightSchema.
+  "photometric-file",
   "price-list",
   "vendor-quote",
   "internal-standard",
@@ -73,7 +75,7 @@ export const reviewSchema = z.discriminatedUnion("status", [
 ]);
 
 export const factSchema = z.strictObject({
-  value: z.union([z.number(), z.string(), z.boolean(), z.array(z.string())]),
+  value: z.union([z.number(), z.string(), z.boolean(), z.array(z.string()), z.array(z.number())]),
   unit: z.enum(UNITS).optional(),
   source: sourceRefSchema,
   notes: text.optional(),
@@ -111,6 +113,23 @@ export const CATEGORIES = [
   "video.mount",
 ] as const;
 
+export const LIGHT_MOUNTINGS = [
+  "recessed-ceiling",
+  "surface-ceiling",
+  "track",
+  "linear-recessed",
+  "linear-surface",
+  "cove",
+] as const;
+
+export const LIGHT_DISTRIBUTIONS = [
+  "spot",
+  "wall-wash",
+  "linear-diffuse",
+  "linear-optic",
+  "omni",
+] as const;
+
 const specsSchema = z.record(z.string(), factSchema);
 
 export const manufacturerSchema = z.strictObject({
@@ -134,13 +153,87 @@ export const familySchema = z.strictObject({
   manufacturerId: id,
   ecosystemIds: z.array(id).default([]),
   name: text,
+  /** Name it is sold under, when that isn't the manufacturer's: "Ketra", "Element". */
+  brand: text.optional(),
   category: z.enum(CATEGORIES),
   description: text.optional(),
+  /** Lighting: how it goes in. */
+  mounting: z.enum(LIGHT_MOUNTINGS).optional(),
+  /** The maker's page for the product. */
+  productPage: z.url().optional(),
+  /** Where the maker offers IES files for download. */
+  photometricFiles: z.array(z.url()).optional(),
   /** Specs shared by every product in the family. */
   specs: specsSchema.default({}),
   source: sourceRefSchema,
   review: reviewSchema,
 });
+
+const positive = z.number().gt(0);
+const degrees = z.number().min(0).max(180);
+
+/**
+ * Beam shape read from a maker's IES file: where the light is brightest, and how
+ * far from there it falls to half and to a tenth. Enough to rebuild the beam for
+ * a preview; final numbers still come from the file itself.
+ */
+export const measuredLightSchema = z.strictObject({
+  /** Lumens in the file; per foot for linear light. */
+  lumens: positive.optional(),
+  lumensPerFt: positive.optional(),
+  /** Brightest direction, away from the aim axis toward the side the light leans to. */
+  peakDeg: degrees,
+  peakCdPerLumen: positive,
+  /** Angle from the peak to half of it: back across the axis, then onward. */
+  half: z.tuple([degrees, degrees]),
+  /** The same to a tenth of the peak. */
+  tenth: z.tuple([degrees, degrees]),
+  /** At right angles to the lean; along the run for linear light. */
+  sideHalf: degrees,
+  sideTenth: degrees,
+  /** The locator names the file. */
+  source: sourceRefSchema,
+  notes: text.optional(),
+});
+
+/**
+ * One light output a maker publishes for a family: a beam, wattage and color
+ * with the lumens that go with them. Numbers stay as printed; what the sheet
+ * doesn't print is left out.
+ */
+export const photometrySchema = z
+  .strictObject({
+    id,
+    familyId: id,
+    label: text,
+    distribution: z.enum(LIGHT_DISTRIBUTIONS),
+    /** Set where a family has fixed and aimable versions. */
+    aiming: z.enum(["fixed", "adjustable"]).optional(),
+    colorMode: z.enum(LED_COLOR_MODES).optional(),
+    beamAngleDeg: degrees.optional(),
+    fieldAngleDeg: degrees.optional(),
+    lumens: positive.optional(),
+    lumensPerFt: positive.optional(),
+    inputPowerW: positive.optional(),
+    wattsPerFt: positive.optional(),
+    /** Color temperature the lumens belong to. */
+    cctK: positive.optional(),
+    /** Warm-dim or tunable rows: the range the light moves through, "1800-3000". */
+    cctRangeK: z.string().regex(CCT_RANGE, 'write ranges low to high: "1800-3000"').optional(),
+    centerBeamCd: positive.optional(),
+    cri: positive.optional(),
+    lens: text.optional(),
+    /** Orderable code exactly as printed. */
+    orderCode: text.optional(),
+    /** For products sold in sizes: aperture, or length of a fixed-length piece. */
+    apertureIn: positive.optional(),
+    lengthIn: positive.optional(),
+    notes: text.optional(),
+    source: sourceRefSchema,
+    measured: measuredLightSchema.optional(),
+    review: reviewSchema,
+  })
+  .refine((row) => !(row.lumens && row.lumensPerFt), "give lumens or lumensPerFt, not both");
 
 export const productSchema = z.strictObject({
   id,
@@ -293,6 +386,7 @@ export const libraryFileSchema = z.strictObject({
   ecosystems: z.array(ecosystemSchema).default([]),
   families: z.array(familySchema).default([]),
   products: z.array(productSchema).default([]),
+  photometry: z.array(photometrySchema).default([]),
   requirements: z.array(requirementSchema).default([]),
   compatibility: z.array(compatibilitySchema).default([]),
   alternatives: z.array(alternativeSchema).default([]),
@@ -308,6 +402,8 @@ export type Manufacturer = z.infer<typeof manufacturerSchema>;
 export type Ecosystem = z.infer<typeof ecosystemSchema>;
 export type Family = z.infer<typeof familySchema>;
 export type Product = z.infer<typeof productSchema>;
+export type MeasuredLight = z.infer<typeof measuredLightSchema>;
+export type Photometry = z.infer<typeof photometrySchema>;
 export type Requirement = z.infer<typeof requirementSchema>;
 export type Compatibility = z.infer<typeof compatibilitySchema>;
 export type Alternative = z.infer<typeof alternativeSchema>;

@@ -20,6 +20,8 @@ export const UNITS = [
   "ohm",
   "dB",
   "Hz",
+  "deg",
+  "%",
 ] as const;
 
 export type Unit = (typeof UNITS)[number];
@@ -30,9 +32,15 @@ export const DIMMING_METHODS = [
   "forward-phase",
   "reverse-phase",
   "0-10v",
+  // European spelling of the same analog method; kept apart because sheets do.
+  "1-10v",
+  // Source says DALI without naming the DALI-2 standard.
+  "dali",
   "dali-2",
   "dmx",
   "lutron-ecosystem",
+  // Lutron's wireless protocol for Ketra, Rania, Lumaris and Orluna fixtures.
+  "lutron-clear-connect-x",
   "non-dimming",
 ] as const;
 
@@ -57,11 +65,24 @@ export const LINEAR_LIGHT_ENGINES = [
   "static-color",
 ] as const;
 
+/** How a light's color can change. A family can offer several, one per fixture. */
+export const LED_COLOR_MODES = [
+  "static-white",
+  "warm-dim",
+  "tunable-white",
+  "rgb-tunable-white",
+  "full-spectrum",
+] as const;
+
+/** Color temperature range in kelvin, low to high: "1800-3000". */
+export const CCT_RANGE = /^\d{4,5}-\d{4,5}$/;
+
 export type SpecDefinition =
   | { label: string; type: "number"; unit?: Unit }
+  | { label: string; type: "number[]"; unit?: Unit }
   | { label: string; type: "string" }
   | { label: string; type: "boolean" }
-  | { label: string; type: "string[]"; allowed?: readonly string[] };
+  | { label: string; type: "string[]"; allowed?: readonly string[]; pattern?: RegExp };
 
 export const SPEC_REGISTRY = {
   "dimming.ratedLoadIncandescentW": {
@@ -79,6 +100,11 @@ export const SPEC_REGISTRY = {
     type: "string[]",
     allowed: DIMMING_METHODS,
   },
+  "dimming.minLevelsPct": {
+    label: "Lowest dimming levels (depends on the driver)",
+    type: "number[]",
+    unit: "%",
+  },
   "led.inputPowerW": {
     label: "Input power per unit",
     type: "number",
@@ -87,6 +113,30 @@ export const SPEC_REGISTRY = {
   "led.lumens": { label: "Delivered lumens", type: "number", unit: "lm" },
   "led.cctK": { label: "Correlated color temperature", type: "number", unit: "K" },
   "led.cri": { label: "Color rendering index (Ra)", type: "number" },
+  "led.criOptions": { label: "Color rendering choices (Ra)", type: "number[]" },
+  "led.r9": { label: "Red rendering (R9)", type: "number" },
+  "led.cctOptionsK": { label: "White color temperatures", type: "number[]", unit: "K" },
+  "led.colorModes": {
+    label: "Color control offered",
+    type: "string[]",
+    allowed: LED_COLOR_MODES,
+  },
+  "led.warmDimRangesK": {
+    label: "Warm-dim ranges, kelvin",
+    type: "string[]",
+    pattern: CCT_RANGE,
+  },
+  "led.tunableRangesK": {
+    label: "Tunable ranges, kelvin",
+    type: "string[]",
+    pattern: CCT_RANGE,
+  },
+  "led.outputOptions": { label: "Output or wattage options, as printed", type: "string[]" },
+  "optics.apertureIn": { label: "Aperture", type: "number", unit: "in" },
+  "optics.beamOptions": { label: "Beams, as printed", type: "string[]" },
+  "optics.lensOptions": { label: "Lenses, louvers and films", type: "string[]" },
+  "optics.maxTiltDeg": { label: "Largest tilt", type: "number", unit: "deg" },
+  "optics.rotationDeg": { label: "Rotation", type: "number", unit: "deg" },
   "linear.minLengthIn": {
     label: "Minimum orderable fixture length",
     type: "number",
@@ -94,6 +144,11 @@ export const SPEC_REGISTRY = {
   },
   "linear.maxLengthIn": {
     label: "Maximum orderable fixture length",
+    type: "number",
+    unit: "in",
+  },
+  "linear.lengthIncrementIn": {
+    label: "Length increment",
     type: "number",
     unit: "in",
   },
@@ -112,6 +167,10 @@ export const SPEC_REGISTRY = {
     type: "string[]",
     allowed: ENVIRONMENT_RATINGS,
   },
+  "environment.ipRatings": { label: "IP ratings", type: "string[]" },
+  "certification.listings": { label: "Listings and certifications", type: "string[]" },
+  "finish.options": { label: "Finishes", type: "string[]" },
+  "electrical.inputVoltage": { label: "Input voltage, as printed", type: "string" },
   "electrical.outputVoltageV": {
     label: "Nominal output voltage",
     type: "number",
@@ -134,6 +193,13 @@ export const SPEC_REGISTRY = {
   },
   "physical.cutoutDiameterIn": {
     label: "Ceiling cutout diameter",
+    type: "number",
+    unit: "in",
+  },
+  "physical.widthIn": { label: "Visible width or trim diameter", type: "number", unit: "in" },
+  "physical.heightIn": { label: "Fixture height", type: "number", unit: "in" },
+  "physical.housingHeightIn": {
+    label: "Height needed above the ceiling",
     type: "number",
     unit: "in",
   },

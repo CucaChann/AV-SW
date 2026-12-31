@@ -36,6 +36,7 @@ only the storage changes.
 | `ecosystems` | A control platform that products belong to | HomeWorks QSX |
 | `families` | A product line; specs shared by every model | Palladiom keypads, DMF DRD2 |
 | `products` | One orderable model, exactly as printed | (none yet; see "Next steps") |
+| `photometry` | One light output a maker publishes for a family: beam, watts, color, lumens | Ketra D2R, 25° low glare, 1061 lm |
 | `requirements` | What an item needs to work, and what satisfies it | Palladiom keypads need a HomeWorks QSX processor |
 | `compatibility` | Whether two items work together, with conditions and the rules that must pass | DMF DRD2 on Lutron dimming, conditional |
 | `alternatives` | What can stand in for an item, and the trade-offs | (none yet) |
@@ -45,6 +46,26 @@ Relationships point at items with a **selector**: any combination of
 `manufacturerId`, `ecosystemId`, `familyId` and `productId`, where every field
 given must match. That lets a relationship cover one model, a whole family, or
 everything from a manufacturer.
+
+### Light output (`photometry`)
+
+A lighting family says how it mounts (`mounting`) and lists what every version
+shares. Each output the maker publishes is its own `photometry` row, with the
+numbers exactly as printed. What a sheet doesn't print is left out.
+
+- `distribution` is the shape of the light: `spot` (a round beam of any width,
+  including soft domes), `wall-wash`, `linear-diffuse`, `linear-optic` or `omni`.
+- `colorMode` says how its color can change. Warm-dim and tunable rows name the
+  range in `cctRangeK`, which must be one of the ranges the family lists.
+- `measured` holds the real beam read from the maker's IES file: where it is
+  brightest, and where it falls to half and to a tenth. That is enough to draw
+  the light in 3D. `measured.source` names the file, so the numbers can be
+  checked; `notes` says when a file fits the optic but not the exact output.
+- **IES files are not stored here.** They belong to the makers. Families link to
+  the maker's download (`photometricFiles`), and Light Studio can open a file
+  you download yourself.
+- A row that cites only a `photometric-file` source is a version the maker tested
+  but doesn't print on the sheet.
 
 ## Data rules
 
@@ -121,37 +142,58 @@ The 600 W dimmer and 12.5 W module above are **test inputs**
 (`src/library/rules/dimmerLedCapacity.test.ts`), not library records. Real models
 get added with their spec-sheet sources.
 
-## Current state of the seed data
+## Current state of the data
 
-Everything in `data/library/` is `proposed` by Claude and needs a person to verify it:
+Everything in `data/library/` is `proposed` and needs a person to verify it.
 
-- **Lutron:** the HomeWorks QSX ecosystem, plus families for processors, Palladiom
-  keypads, Sivoia QS shades and Ketra, sourced to the Lutron submittal pages
-  already listed in `data/manufacturer-sources.json`, and one requirement
-  (Palladiom needs a HomeWorks QSX processor). No model numbers or numeric specs
-  yet.
-- **DMF:** the DRD2 family, conditional compatibility with Lutron and Savant
-  dimming, and the 50% derating rule. These claims were captured in a claude.ai
-  research session. Nobody has read the page directly since, because the build
-  environment could not reach dmflighting.com.
-- **QTL:** proposed source-backed records for Q-CAP KURV, VERS-FLUSH (02),
-  QZ-PRO-PH/0-10V and QZ-ND. Deterministic rules cover published fixture
-  length/increment constraints, Exact-vs-Optimal handling where documented,
-  QZ output-channel grouping, and QTL voltage-drop target guidance. These were
-  proposed by ChatGPT from official QTL pages/documents and still require human
-  verification before issue-ready use.
+**Lighting, proposed by Claude in December 2026** from the makers' public sheets,
+pages and IES files (83 families in all, 578 light outputs):
+
+| File | Families |
+| --- | --- |
+| `lutron.json` | Ketra D2, D2R, D3, LS0 Lightbar Slim and G2; Rania D2 and D2R; Lumaris tape and downlight; Orluna DE1, DE2 and CE2 |
+| `dmf.json` | X Series and M Series downlight, adjustable and wall wash |
+| `qtl.json` | MICRO 5, VERS, Q-CAP, ESSENTIALS, SW24 strip and QUOVA |
+| `delta-light.json` | Nime II, Spy 39, Artuur, Boxy R |
+| `modular.json` | Pista 48V, Minude, Smart Kup, Smart Lotis |
+| `pureedge.json` | MicroTrack 48V, TruLine .5A, Reveal Cove, Reveal Wall Wash 2 |
+| `lucifer.json` | Atomos Renew 2, CTM1 and CTM2 |
+| `visual-comfort.json` | Element 1 to 4, Entra, ENCL and Reflections |
+
+What to know when checking them:
+
+- Excerpts were compared word for word with the downloaded documents. A few
+  tables are pictures and were read by eye; their records say so.
+- Lutron labels its Ketra, Rania and Orluna beam tables as simulated.
+- Modular's IES files could not be downloaded, so its beams use printed angles.
+- **USAI is missing on purpose.** Its site refuses automated reading, so its
+  sheets need a person to download them.
+
+**Earlier records:**
+
+- **Lutron controls:** the HomeWorks QSX ecosystem, families for processors,
+  Palladiom keypads and Sivoia QS shades, and one requirement (Palladiom needs a
+  HomeWorks QSX processor). No model numbers or numeric specs yet.
+- **DMF DRD2:** conditional compatibility with Lutron and Savant dimming, and the
+  50% derating rule. These claims were captured in a claude.ai research session;
+  nobody has read the page directly since.
+- **QTL power supplies, proposed by ChatGPT:** QZ-PRO-PH/0-10V and QZ-ND, with
+  rules for output grouping and voltage-drop targets, plus the first KURV and
+  VERS-FLUSH ordering rules. Claude added light output and specs to those two
+  families without changing ChatGPT's values.
 
 ## Next steps
 
-1. Verify the seed records against their sources and flip them to `verified`.
-2. Add Lutron model records for the families actually specified (processors,
-   Palladiom keypads, Sivoia QS, Ketra, and the dimmers/modules that drive DMF
-   loads), with `dimming.*` ratings from spec sheets.
-3. Add DRD2 product records per lumen package with `led.inputPowerW`.
+1. Verify the records against their sources and flip them to `verified`, starting
+   with the families you specify most.
+2. Add Lutron control models (processors, Palladiom keypads, Sivoia QS, and the
+   dimmers/modules that drive lighting loads), with `dimming.*` ratings from spec
+   sheets.
+3. Add USAI and other makers from sheets and IES files a person downloads.
 4. Make Savant a full ecosystem (it currently exists only as a manufacturer).
 5. Finish migrating the legacy QTL catalog from `src/lib/qtlCatalog.ts` into
-   `data/library/qtl.json`; the first source-backed fixture/PSU records and rule
-   engines are in place, but the remaining QTL families still need sourced data.
+   `data/library/qtl.json`; fixtures, light output and the PSU records are in
+   place, but tunable, warm-dim and color versions still need sourced data.
 6. Wire QTL Studio to the library rule engines after the floor-plan/QTL bridge
    lands, so UI code no longer performs product-capacity math.
 7. Show library records and rule results in the Library & Validation view.

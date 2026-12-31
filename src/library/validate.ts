@@ -25,6 +25,7 @@ const COLLECTIONS = [
   "ecosystems",
   "families",
   "products",
+  "photometry",
   "requirements",
   "compatibility",
   "alternatives",
@@ -38,6 +39,7 @@ const MANUFACTURER_SOURCE_KINDS = new Set([
   "install-guide",
   "compatibility-guide",
   "submittal",
+  "photometric-file",
 ]);
 
 export function emptyLibrary(): Library {
@@ -47,6 +49,7 @@ export function emptyLibrary(): Library {
     ecosystems: [],
     families: [],
     products: [],
+    photometry: [],
     requirements: [],
     compatibility: [],
     alternatives: [],
@@ -152,8 +155,8 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
       const definition = SPEC_REGISTRY[key];
       const value = fact.value;
       const typeOk =
-        definition.type === "string[]"
-          ? Array.isArray(value)
+        definition.type === "string[]" || definition.type === "number[]"
+          ? Array.isArray(value) && value.every((item) => typeof item === definition.type.slice(0, -2))
           : typeof value === definition.type;
       if (!typeOk) {
         report(at, `spec "${key}" must be a ${definition.type}`);
@@ -169,11 +172,18 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
       if ("allowed" in definition && Array.isArray(value)) {
         const allowed: readonly string[] = definition.allowed;
         for (const item of value) {
-          if (!allowed.includes(item)) report(at, `spec "${key}" does not allow "${item}"`);
+          if (!allowed.includes(String(item))) report(at, `spec "${key}" does not allow "${item}"`);
         }
       }
-      if (typeof value === "number" && (!Number.isFinite(value) || value < 0)) {
-        report(at, `spec "${key}" must be a non-negative number`);
+      if ("pattern" in definition && Array.isArray(value)) {
+        for (const item of value) {
+          if (!definition.pattern.test(String(item))) report(at, `spec "${key}" can't be written as "${item}"`);
+        }
+      }
+      for (const item of Array.isArray(value) ? value : [value]) {
+        if (typeof item === "number" && (!Number.isFinite(item) || item < 0)) {
+          report(at, `spec "${key}" must be a non-negative number`);
+        }
       }
     }
   };
@@ -232,6 +242,29 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
     const refs = [product.source, ...product.documents, ...specRefs(product.specs)];
     checkSourceRefs(product.id, refs);
     checkReview(product.id, product.review, refs);
+  }
+
+  for (const row of library.photometry) {
+    const family = families.get(row.familyId);
+    if (!family) report(row.id, `unknown family "${row.familyId}"`);
+    else if (!family.mounting) report(row.id, `family "${family.id}" needs a mounting`);
+    const refs = row.measured ? [row.source, row.measured.source] : [row.source];
+    checkSourceRefs(row.id, refs);
+    checkReview(row.id, row.review, refs);
+    const ranges = ["led.warmDimRangesK", "led.tunableRangesK"].flatMap((key) => {
+      const value = family?.specs[key]?.value;
+      return Array.isArray(value) ? value.map(String) : [];
+    });
+    if (family && row.cctRangeK && !ranges.includes(row.cctRangeK)) {
+      report(row.id, `cctRangeK "${row.cctRangeK}" is not one of the ranges family "${family.id}" lists`);
+    }
+    const { measured } = row;
+    if (measured && sources.get(measured.source.sourceId)?.kind !== "photometric-file") {
+      report(row.id, "measured values must cite a photometric-file source");
+    }
+    if (measured && [0, 1].some((side) => measured.tenth[side] < measured.half[side])) {
+      report(row.id, "measured: a beam reaches a tenth of its peak farther out than half");
+    }
   }
 
   for (const requirement of library.requirements) {

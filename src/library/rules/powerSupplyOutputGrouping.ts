@@ -1,4 +1,4 @@
-import { isVerified, numberSpec, type SpecCarrier } from "../query";
+import { isVerified, numberSpec, textListSpec, type SpecCarrier } from "../query";
 import type { PowerSupplyOutputGroupingRule, SourceRef } from "../schema";
 
 export type PowerSupplyGroupingResult = {
@@ -193,13 +193,13 @@ export function evaluatePowerSupplyOutputGrouping(input: {
     }
 
     if (input.dimmingMethod) {
-      const dimming = powerSupply.specs["dimming.methods"];
-      if (!dimming || !Array.isArray(dimming.value)) {
+      const dimming = textListSpec(powerSupply, "dimming.methods");
+      if (!dimming) {
         compatibilityUnknowns.push(
           `unknown: ${powerSupply.id} has no dimming.methods fact in the library`,
         );
       } else {
-        sources.push(dimming.source);
+        sources.push(dimming.fact.source);
         if (phaseEdgeIsUnknown(input.dimmingMethod, dimming.value)) {
           compatibilityUnknowns.push(
             `unknown: ${powerSupply.id} publishes generic phase control but does not state whether ${input.dimmingMethod} is supported`,
@@ -213,13 +213,13 @@ export function evaluatePowerSupplyOutputGrouping(input: {
     }
 
     if (input.environment) {
-      const environments = powerSupply.specs["environment.ratings"];
-      if (!environments || !Array.isArray(environments.value)) {
+      const environments = textListSpec(powerSupply, "environment.ratings");
+      if (!environments) {
         compatibilityUnknowns.push(
           `unknown: ${powerSupply.id} has no environment.ratings fact in the library`,
         );
       } else {
-        sources.push(environments.source);
+        sources.push(environments.fact.source);
         if (!environments.value.includes(input.environment)) {
           compatibilityIssues.push(
             `${powerSupply.id} does not list the ${input.environment} environment; published ratings are ${environments.value.join(", ")}.`,

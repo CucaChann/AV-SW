@@ -4,7 +4,7 @@
     {
       "id": "lutron",
       "name": "Lutron Electronics",
-      "brands": ["Lutron", "Ketra"],
+      "brands": ["Lutron", "Ketra", "Rania", "Lumaris", "Orluna"],
       "website": "https://www.lutron.com"
     },
     {
@@ -24,6 +24,36 @@
       "name": "Q-Tran Inc. DBA QTL",
       "brands": ["QTL", "Q-Tran"],
       "website": "https://www.qtl.lighting"
+    },
+    {
+      "id": "delta-light",
+      "name": "Delta Light",
+      "brands": ["Delta Light"],
+      "website": "https://deltalight.com/"
+    },
+    {
+      "id": "modular",
+      "name": "Modular Lighting Instruments",
+      "brands": ["Modular"],
+      "website": "https://www.supermodular.com/"
+    },
+    {
+      "id": "pureedge",
+      "name": "PureEdge Lighting",
+      "brands": ["PureEdge Lighting"],
+      "website": "https://www.pureedgelighting.com"
+    },
+    {
+      "id": "lucifer",
+      "name": "Lucifer Lighting Company",
+      "brands": ["Lucifer Lighting"],
+      "website": "https://www.luciferlighting.com"
+    },
+    {
+      "id": "visual-comfort",
+      "name": "Visual Comfort & Co.",
+      "brands": ["Element", "Entra", "Reflections"],
+      "website": "https://www.visualcomfort.com"
     }
   ]
 }

@@ -21,6 +21,283 @@
       "title": "Sivoia QS roller shade product specification submittals",
       "publisher": "lutron",
       "url": "https://support.lutron.com/us/en/product/shades/component/roller-shades/sivoia-qs/documents/product-specification-submittals"
+    },
+    {
+      "id": "lutron-3663281",
+      "kind": "spec-sheet",
+      "title": "Ketra D2R Adjustable Downlight",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/ketra_d2r_adjustable_downlight.pdf",
+      "documentRevision": "P/N 3663281 Rev B",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663286",
+      "kind": "spec-sheet",
+      "title": "Ketra D2R Fixed Downlight",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/ketra_d2r_fixed_downlight.pdf",
+      "documentRevision": "P/N 3663286 Rev B",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663287",
+      "kind": "spec-sheet",
+      "title": "Ketra D2R Wall Wash Downlight",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/ketra_d2r_wall_wash_downlight.pdf",
+      "documentRevision": "P/N 3663287 Rev B",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663021",
+      "kind": "spec-sheet",
+      "title": "Ketra D2 Fixed Downlight",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/d2_ketra_fixed.pdf",
+      "documentRevision": "P/N 3663021 Rev B",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663022",
+      "kind": "spec-sheet",
+      "title": "Ketra D2 Adjustable Downlight",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663022_d2_ketra_adjustable.pdf",
+      "documentRevision": "P/N 3663022 Rev B",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663023",
+      "kind": "spec-sheet",
+      "title": "Ketra D2 Wall Wash Downlight",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663023_ketra_d2_wall_wash.pdf",
+      "documentRevision": "P/N 3663023 Rev B",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-048852",
+      "kind": "install-guide",
+      "title": "Application Note #852: D2 Downlight Design Guide",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/048852.pdf",
+      "documentRevision": "03/2026 P/N 048852 Rev. A",
+      "notes": "Read by Claude in December 2026. Application note (design guide)."
+    },
+    {
+      "id": "lutron-3662368",
+      "kind": "spec-sheet",
+      "title": "Ketra D3 Fixed, Round",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/d3_fxrd_spec_3662368.pdf",
+      "documentRevision": "P/N 3662368 Rev M",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3662370",
+      "kind": "spec-sheet",
+      "title": "Ketra D3 Adjustable, Round",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/d3_adrd_spec_3662370.pdf",
+      "documentRevision": "P/N 3662370 Rev N",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3662372",
+      "kind": "spec-sheet",
+      "title": "Ketra D3 Wall Wash Round",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/d3_wwrd_spec_3662372.pdf",
+      "documentRevision": "P/N 3662372 Rev M",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663430",
+      "kind": "spec-sheet",
+      "title": "Orluna DE2 Fixed New Construction Downlight",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663430.pdf",
+      "documentRevision": "P/N 3663430 Rev A",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663431",
+      "kind": "spec-sheet",
+      "title": "Orluna DE2 Adjustable New Construction Downlight",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663431.pdf",
+      "documentRevision": "P/N 3663431 Rev A",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663432",
+      "kind": "spec-sheet",
+      "title": "Orluna DE2 Wall-Wash New Construction Downlight",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663432.pdf",
+      "documentRevision": "P/N 3663432 Rev A",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663426",
+      "kind": "spec-sheet",
+      "title": "Orluna DE1 Fixed New Construction Downlight",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663426.pdf",
+      "documentRevision": "P/N 3663426 Rev A",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663438",
+      "kind": "spec-sheet",
+      "title": "Orluna CE2 Monopoint Cylinder",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663438.pdf",
+      "documentRevision": "P/N 3663438 Rev A",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3662482",
+      "kind": "spec-sheet",
+      "title": "Ketra LS0 Lightbar Slim Linear",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/ls0_spec_3662482.pdf",
+      "documentRevision": "P/N 3662482 Rev N",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3662375",
+      "kind": "spec-sheet",
+      "title": "Ketra G2 Linear",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/g2_spec_3662375.pdf",
+      "documentRevision": "P/N 3662375 Rev K",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-3663262",
+      "kind": "spec-sheet",
+      "title": "Lumaris Tape Light",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663262.pdf",
+      "documentRevision": "P/N 3663262 Rev A",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-048872",
+      "kind": "install-guide",
+      "title": "Application Note #872: Lumaris and Rania Tape Light Design Guide",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/048872.pdf",
+      "documentRevision": "P/N 048872 Rev. A 08/2026",
+      "notes": "Read by Claude in December 2026. Application note (design guide)."
+    },
+    {
+      "id": "lutron-3691346",
+      "kind": "spec-sheet",
+      "title": "Lumaris Tunable White Recessed Downlight Family",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3691346_eng.pdf",
+      "documentRevision": "P/N 3691346 Rev B",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "lutron-rania-d2-fixed-spec",
+      "kind": "spec-sheet",
+      "title": "Rania D2 Fixed Fixture SPEC (3663024)",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663024_d2_rania_fixed.pdf",
+      "documentRevision": "P/N 3663024 Rev B",
+      "notes": "Read by Claude in December 2026. 18 pages, PDF created 2 July 2025."
+    },
+    {
+      "id": "lutron-rania-d2-adjustable-spec",
+      "kind": "spec-sheet",
+      "title": "Rania D2 Adjustable Fixture SPEC (3663025)",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663025_d2_rania_adjustable.pdf",
+      "documentRevision": "P/N 3663025 Rev B",
+      "notes": "Read by Claude in December 2026. 18 pages, PDF created 2 July 2025."
+    },
+    {
+      "id": "lutron-rania-d2-wall-wash-spec",
+      "kind": "spec-sheet",
+      "title": "Rania D2 Wall Wash Fixture SPEC (3663026)",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663026_d2_rania_wall_wash.pdf",
+      "documentRevision": "P/N 3663026 Rev A",
+      "notes": "Read by Claude in December 2026. 16 pages, PDF created 24 January 2025. Its delivered-lumen figure is the 60 degree high-output value, not a wall-wash measurement (p.2 footnote 2)."
+    },
+    {
+      "id": "lutron-rania-d2r-fixed-spec",
+      "kind": "spec-sheet",
+      "title": "Rania D2R Fixed Remodeler Downlight (3663302)",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/rania_d2r_fixed_downlight.pdf",
+      "documentRevision": "P/N 3663302 Rev A",
+      "notes": "Read by Claude in December 2026. Headed \"Rania D2R Fixed Remodeler Downlight\" on p.1. 20 pages, PDF created 13 November 2025."
+    },
+    {
+      "id": "lutron-rania-d2r-adjustable-spec",
+      "kind": "spec-sheet",
+      "title": "Rania D2R Adjustable Remodeler Downlight (3663301)",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/rania_d2r_adjustable_downlight.pdf",
+      "documentRevision": "P/N 3663301 Rev A",
+      "notes": "Read by Claude in December 2026. Headed \"Rania D2R Adjustable Remodeler Downlight\" on p.1. 20 pages, PDF created 13 November 2025."
+    },
+    {
+      "id": "lutron-rania-d2r-wall-wash-spec",
+      "kind": "spec-sheet",
+      "title": "Rania D2R Wall Wash Fixture SPEC (3663303)",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/rania_d2r_wall_wash_ownlight.pdf",
+      "documentRevision": "P/N 3663303 Rev A",
+      "notes": "Read by Claude in December 2026. 17 pages, PDF created 13 November 2025. The photometric data page (p.16) only says \"Coming Soon\"."
+    },
+    {
+      "id": "lutron-d2-downlight-design-guide",
+      "kind": "manufacturer-web",
+      "title": "D2 Downlight Design Guide (Application Note #852)",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/048852.pdf",
+      "documentRevision": "03/2026 P/N 048852 Rev. A",
+      "notes": "Read by Claude in December 2026. Design guide / application note, 30 pages, covers Ketra D2 and Rania D2. Newest document read for this topic."
+    },
+    {
+      "id": "lutron-d2-install-guide",
+      "kind": "install-guide",
+      "title": "D2 Hardware Version 2 Installation Guide (3663241)",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663241.pdf",
+      "documentRevision": "P/N 3663241 Rev A",
+      "notes": "Read by Claude in December 2026. 31 pages, PDF created 3 December 2025. Covers Ketra and Rania D2 housings."
+    },
+    {
+      "id": "lutron-d2r-install-guide",
+      "kind": "install-guide",
+      "title": "D2 Remodeler Installation Guide (3663306)",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3663306.pdf",
+      "documentRevision": "P/N 3663306 Rev A",
+      "notes": "Read by Claude in December 2026. 62 pages (English and French), PDF created 23 January 2026. Covers Ketra and Rania D2R."
+    },
+    {
+      "id": "lutron-lumaris-downlight-4in-ies",
+      "kind": "photometric-file",
+      "title": "Lumaris 4 in downlight IES file",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/lumaris_downlight_4in1.ies",
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
+    },
+    {
+      "id": "lutron-rania-d2-ies",
+      "kind": "photometric-file",
+      "title": "Rania D2 IES files",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/rania_d2_ies_files.zip",
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
     }
   ],
   "ecosystems": [
@@ -92,8 +369,4247 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-09-25",
-        "notes": "No model records yet: add Ketra downlights, lamps and linear products from the spec sheets."
+        "notes": "No model records yet: add Ketra downlights, lamps and linear products from the spec sheets. Per-product Ketra records (lutron-ketra-d2 and the others) now hold the photometry and specs."
       }
+    },
+    {
+      "id": "lutron-ketra-d2r",
+      "manufacturerId": "lutron",
+      "name": "Ketra D2R",
+      "brand": "Ketra",
+      "category": "lighting.downlight",
+      "description": "Full-spectrum remodeler downlight. Flanged and mud-in mounts install after the ceiling is complete; the millwork mount needs access before the ceiling goes in. Fixed and adjustable LED modules are interchangeable; wall wash is a separate version.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.lutron.com/us/en/lighting/downlights/d2-new-construction?sku=d2r-fs-ad-rdfb",
+      "specs": {
+        "led.colorModes": {
+          "value": ["full-spectrum"],
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 1, Product Description",
+            "excerpt": "Ketra full spectrum D2R, non-IC rated, recessed LED downlights"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI (Ra) >90 from 2700 K to 5000 K"
+          }
+        },
+        "led.r9": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 2, Specifications",
+            "excerpt": "R9 >90"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1400-10000"],
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Color Point Range 1400 K – 10,000 K"
+          }
+        },
+        "led.inputPowerW": {
+          "value": 18,
+          "unit": "W",
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Power Consumption 18 W (max.) 18 W (max.)"
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Protocol Wireless RF/CCX"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Range 0.1 – 100%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°", "60°"],
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 6, Ordering Guide",
+            "excerpt": "Spot (15°) 15 Narrow Flood (25°) 25 Flood (40°) 40 Wide Flood (60°) 60"
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["Clear", "Soft Focus", "Frosted", "Linear (10x20)", "Hex Louver"],
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 8, Accessory efficiency table",
+            "excerpt": "Clear 100% … Soft Focus 93% … Frosted 93% … Linear (10x20) 92% … Hex Louver 67%"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 40,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Adjustability Emitter tilt to 40°"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 361,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Emitter full 361° rotation"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 2.04,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 14, Product Dimensions",
+            "excerpt": "Flanged Bevel Trim, Round 2.04 in"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 3.13,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Ceiling Hole Diameter/Width 3.13 in (79.37 mm) Flanged"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 3.97,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 11, Product Dimensions",
+            "excerpt": "LED Module with Ceiling Mount 3.97 in (100.83 mm)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp", "wet"],
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 2, Specifications",
+            "excerpt": "UL Damp Location, UL Wet Location … (shower) available with Trim Lens"
+          }
+        },
+        "finish.options": {
+          "value": ["White", "Black", "Silver", "Bronze", "Gloss Black"],
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 1, Finishes",
+            "excerpt": "White Black Silver Bronze Gloss Black"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz, 220-240 V~ 50 Hz",
+          "source": {
+            "sourceId": "lutron-3663281",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Electrical 120 V~ 60 Hz 220-240 V~ 50 Hz"
+          }
+        }
+      },
+      "source": { "sourceId": "lutron-3663281", "locator": "pp. 1-3" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Facts come from the adjustable sheet. Module height with its ceiling mount is 3.17 in (fixed) or 3.95 in (wall wash). The photometric tables are simulated typical data at 16.3 W; the sheet lists 18 W maximum. Fixed and adjustable sheets print the same photometry. Not IC rated. Gloss Black is offered on flangeless trims only. Wet locations need a trim lens; outdoor use is limited to fixed and adjustable under covered residential patios."
+      }
+    },
+    {
+      "id": "lutron-ketra-d2",
+      "manufacturerId": "lutron",
+      "name": "Ketra D2",
+      "brand": "Ketra",
+      "category": "lighting.downlight",
+      "description": "Full-spectrum recessed LED downlight in an IC-rated housing supplied with adjustable hanger bars, sold as fixed, adjustable and wall-wash fixtures with field-replaceable optics.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.lutron.com/us/en/lighting/downlights/d2-new-construction?sku=d2-fs-fx-rdfb",
+      "specs": {
+        "led.colorModes": {
+          "value": ["full-spectrum"],
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 1, Product Description",
+            "excerpt": "Ketra full spectrum D2 recessed LED downlights are available"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI (Ra) >90 from 2,700 K to 5,000 K"
+          }
+        },
+        "led.r9": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 2, Specifications",
+            "excerpt": "R9 >90"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1400-10000"],
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Color Point Range 1400 K – 10,000 K"
+          }
+        },
+        "led.inputPowerW": {
+          "value": 18,
+          "unit": "W",
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Power Consumption 18 W"
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Protocol Wireless RF/CCX (Lutron Clear Connect-Type X)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Range 0.1-100%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°", "60°"],
+          "source": {
+            "sourceId": "lutron-048852",
+            "locator": "p. 18, Optic Style",
+            "excerpt": "The 15°, 25°, 40° and 60° beam spreads can use either a high-output or low-glare optic style."
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["Clear", "Soft Focus", "Frosted", "Linear (10x20)", "Hex Louver"],
+          "source": {
+            "sourceId": "lutron-048852",
+            "locator": "p. 25, Lens Option Efficiency Table",
+            "excerpt": "Clear 100% … Soft Focus 95% … Frosted 95% … Linear 94% … (10x20) … Hex Louver 61%"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 40,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Adjustability Emitter tilt to 40 degree"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 365,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Emitter full 365 degree rotation"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 2.05,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 9, Product Dimensions",
+            "excerpt": "Flanged Bevel Trim, Round 2.05 in (52.07 mm)"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 3.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Ceiling Hole Diameter/Width 3.25 in (82.55 mm) flanged;"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 3.48,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Housing Height 3.48 in (88.39 mm)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp", "wet"],
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 2, Specifications",
+            "excerpt": "UL Damp Location, UL Wet Location … (shower) available with Trim Lens"
+          }
+        },
+        "finish.options": {
+          "value": ["White", "Black", "Silver", "Bronze", "Gloss Black"],
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 1, Finishes",
+            "excerpt": "White Black Silver Bronze Gloss Black"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz, 220–240 V~ 50 Hz",
+          "source": {
+            "sourceId": "lutron-3663022",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Voltage 120 V~ 60 Hz 220–240 V~ 50 Hz"
+          }
+        }
+      },
+      "source": { "sourceId": "lutron-3663022", "locator": "pp. 1-3" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Facts come from the adjustable sheet; the fixed housing is 2.14 in high. The adjustable sheet repeats the fixed model numbers in its photometric table. The wall-wash sheet lists a 3.48 in housing height on p. 3 but draws 2.14 in on p. 8. Gloss Black is offered on flangeless trims only. Wet locations need a trim lens. Outdoor use is limited to fixed and adjustable under covered residential patios, with a trim lens. The housing is 10.07 in wide."
+      }
+    },
+    {
+      "id": "lutron-ketra-d3",
+      "manufacturerId": "lutron",
+      "name": "Ketra D3",
+      "brand": "Ketra",
+      "category": "lighting.downlight",
+      "description": "Full-spectrum 3 in recessed downlight in an IC-rated new-construction housing, offered at 9, 13 and 18 W as fixed, adjustable and wall-wash fixtures, round or square.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.lutron.com/us/en/lighting/downlights/d3-new-construction?sku=d3-ad-rd",
+      "specs": {
+        "led.colorModes": {
+          "value": ["full-spectrum"],
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 1, Product Description",
+            "excerpt": "Ketra full spectrum 3 in (76.2 mm) recessed LED downlights"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI (Ra) >90 (R9 >90)"
+          }
+        },
+        "led.r9": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI (Ra) >90 (R9 >90)"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1400-10000"],
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Color Point Range4 1400 K – 10,000 K"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["9 W", "13 W", "18 W"],
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Power Consumption D3.09 9 W D3.13 13 W D3.18 18 W"
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Protocol Wireless RF/CCX (Lutron Clear"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Range4 0.1-100%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°", "60°"],
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 4, Ordering Guide",
+            "excerpt": "Spot (15°) Low Glare 15L … Flood (25°) Low Glare 25L … Wide Flood (40°) Low Glare 40L … Very Wide Flood (60°) Low Glare 60L"
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["Solite Lens", "Frosted Lens", "Hex Louver"],
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 4, Ordering Guide",
+            "excerpt": "Solite Lens S … Frosted Lens F … Hex Louver H"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 40,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Adjustability Tilt to 40°"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 364,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Full 364° Rotation"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 2.84,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Flanged: 2.84 in (72.14 mm) Bevel Trim Inside Diameter"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662368",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Ceiling Hole Diameter 4 in (101.6 mm) flanged;"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 3.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Housing Height 3.50 in (88.9 mm)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp", "wet"],
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 2, Specifications",
+            "excerpt": "UL Damp Location, UL Wet Location … (shower) available with Trim Lens"
+          }
+        },
+        "finish.options": {
+          "value": ["White", "Black", "Silver", "Bronze", "Paintable White"],
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 1, Finishes",
+            "excerpt": "White Black Silver Bronze Paintable White"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz, 277 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-3662370",
+            "locator": "p. 3, Specifications",
+            "excerpt": "Voltage 120 V~ 60 Hz 277 V~ 60 Hz"
+          }
+        }
+      },
+      "source": { "sourceId": "lutron-3662370", "locator": "pp. 1-4" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Square versions (P/N 3662369, 3662371, 3662373) print the same photometry. Pinhole trims cut lumens by the multipliers on p. 2 (0.48 to 0.62). Pinhole opening is 1.97 in. Wet locations need a trim lens. The housing is 10 in wide."
+      }
+    },
+    {
+      "id": "lutron-orluna-de2",
+      "manufacturerId": "lutron",
+      "name": "Orluna DE2",
+      "brand": "Orluna",
+      "category": "lighting.downlight",
+      "description": "Tunable-white recessed downlight in fixed, adjustable and wall-wash versions, with an IC-rated new-construction housing or a non-IC remodeler mount.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.lutron.com/us/en/lighting/orluna",
+      "specs": {
+        "led.colorModes": {
+          "value": ["tunable-white"],
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 1, Features",
+            "excerpt": "1800 K–4000 K tunable white light"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI (Ra) >90 from 1800 K to 4000 K"
+          }
+        },
+        "led.r9": {
+          "value": 80,
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications",
+            "excerpt": "R9 >80"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1800-4000"],
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CCT Range 1800 K–4000 K"
+          }
+        },
+        "led.inputPowerW": {
+          "value": 13,
+          "unit": "W",
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Power Consumption 13 W maximum 13 W maximum"
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Protocol Wireless RF / Lutron Clear … Connect-Type X (CCX)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Range 0.1–100%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["20°", "25°", "35°", "50°"],
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Beam Angles 20°, 25°, 35°, 50°"
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["Frosted Lens", "Hex Louver"],
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 4, Ordering Guide",
+            "excerpt": "Optic Accessory … Frosted Lens F1 … Hex Louver H1"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 30,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Adjustability Emitter tilts to 30°; fixture rotates 350°"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 350,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Adjustability Emitter tilts to 30°; fixture rotates 350°"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 1.84,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 8, Product Dimensions",
+            "excerpt": "Flanged Bevel Trim Assembly, Round, with Adjustable Baffle 1.84 in (46.7 mm) Opening diameter"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 3.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications (Ceiling Hole Size, round flanged)",
+            "excerpt": "3.25 in (82.6 mm) diameter"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications (Housing Height)",
+            "excerpt": "New Construction 4 in (101.6 mm)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["wet"],
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Location Wet rated"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz, 120 / 277 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-3663431",
+            "locator": "p. 2, Specifications",
+            "excerpt": "120 V~ 60 Hz 120 / 277 V~ 60 Hz"
+          }
+        }
+      },
+      "source": { "sourceId": "lutron-3663431", "locator": "pp. 1-3" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Remodeler versions (P/N 3663433, 3663434, 3663435) print the same photometry but are not IC rated and need 8 in of radial and 0.75 in of top clearance. Pinhole opening is 1.26 in. Indoor use only. An earlier family sheet (P/N 3663404) says approximately 800 lm; the per-beam sheets used here are newer."
+      }
+    },
+    {
+      "id": "lutron-orluna-de1",
+      "manufacturerId": "lutron",
+      "name": "Orluna DE1",
+      "brand": "Orluna",
+      "category": "lighting.downlight",
+      "description": "Smaller 9 W tunable-white downlight. The rows here are from the fixed new-construction sheet, with five beams from 15° to 45°.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": ["tunable-white"],
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 1, Features",
+            "excerpt": "1800 K–4000 K tunable white light"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI (Ra) >90 from 1800 K to 4000 K"
+          }
+        },
+        "led.r9": {
+          "value": 80,
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 2, Specifications",
+            "excerpt": "R9 >80"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1800-4000"],
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CCT Range 1800 K–4000 K"
+          }
+        },
+        "led.inputPowerW": {
+          "value": 9,
+          "unit": "W",
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Power Consumption 9 W maximum 9 W maximum"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Range 0.1–100%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "30°", "35°", "45°"],
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Beam Angles 15°, 25°, 30°, 35°, 45°"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 2.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Ceiling Hole Size Round flanged: 2.25 in (57.2 mm) diameter"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 2, Specifications (Housing Height)",
+            "excerpt": "New Construction 4 in (101.6 mm)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["wet"],
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Location Wet rated"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz, 120 / 277 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 2, Specifications",
+            "excerpt": "120 V~ 60 Hz 120 / 277 V~ 60 Hz"
+          }
+        }
+      },
+      "source": { "sourceId": "lutron-3663426", "locator": "pp. 1-3" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Page 2 rounds the lumens to 275, 455, 530, 525 and 535. The DE1 family sheet (P/N 3663403) also describes an adjustable version with 30° tilt and lists a 40° beam instead of 45°. Indoor use only."
+      }
+    },
+    {
+      "id": "lutron-orluna-ce2-monopoint",
+      "manufacturerId": "lutron",
+      "name": "Orluna CE2 Monopoint Cylinder",
+      "brand": "Orluna",
+      "category": "lighting.fixture",
+      "description": "Aimable tunable-white cylinder spotlight on a single ceiling point, with flanged, flangeless or surface mounting.",
+      "mounting": "surface-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": ["tunable-white"],
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 1, Features",
+            "excerpt": "1800 K–4000 K tunable white light"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI (Ra) >90 from 1800 K to 4000 K"
+          }
+        },
+        "led.r9": {
+          "value": 80,
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "R9 >80"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1800-4000"],
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CCT Range 1800 K–4000 K"
+          }
+        },
+        "led.inputPowerW": {
+          "value": 13,
+          "unit": "W",
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Power Consumption 13 W maximum 13 W maximum"
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Protocol Wireless RF / Lutron Clear Connect-Type X (CCX)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Range 0.1–100%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["20°", "25°", "35°", "50°"],
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Beam Angles 20°, 25°, 35°, 50°"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 90,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Adjustability Adjustable: Fixture tilts to 90° and rotates 350°"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 350,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Adjustability Adjustable: Fixture tilts to 90° and rotates 350°"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 2.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Ceiling Hole Size Flanged: 2.5 in (63.5 mm) diameter"
+          }
+        },
+        "physical.widthIn": {
+          "value": 2.36,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 1, Dimension drawing",
+            "excerpt": "2.36 in (60.0 mm)"
+          }
+        },
+        "physical.heightIn": {
+          "value": 5.74,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 1, Complete Assembly drawing (cylinder body only, without the mount)",
+            "excerpt": "5.74 in (145.9 mm) Cylinder body"
+          }
+        },
+        "environment.ratings": {
+          "value": ["wet"],
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Location Wet rated"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz, 120 / 277 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 2, Specifications",
+            "excerpt": "120 V~ 60 Hz 120 / 277 V~ 60 Hz"
+          }
+        }
+      },
+      "source": { "sourceId": "lutron-3663438", "locator": "pp. 1-3" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Page 2 rounds the lumens to 995, 980, 920 and 915. Height is the cylinder body only: adjustable versions are 6.77 in overall surface-mounted, 7.01 in flanged and 6.67 in flangeless (pp. 8-9). The 2.5 in ceiling hole is for the flanged version; flangeless needs 2.625 in. A fixed, non-aiming surface-mount version also exists. Indoor use only."
+      }
+    },
+    {
+      "id": "lutron-ketra-ls0-lightbar-slim",
+      "manufacturerId": "lutron",
+      "name": "Ketra LS0 Lightbar Slim",
+      "brand": "Ketra",
+      "category": "lighting.linear",
+      "description": "Low-voltage full-spectrum linear lightbar, 0.65 in wide, made to length in 1 in steps for HomeWorks projects and fed by a remote X96 controller.",
+      "mounting": "cove",
+      "productPage": "https://www.lutron.com/us/en/lighting/linear-tape-lights/lS0-lightbar-slim?sku=ls0-ul-250",
+      "specs": {
+        "led.colorModes": {
+          "value": ["full-spectrum"],
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 1, Product Description",
+            "excerpt": "Ketra low-voltage, full-spectrum linear luminaires with a small profile."
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI (Ra) 2 >90 (R9>90) from 2700 K to 5000 K"
+          }
+        },
+        "led.r9": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI (Ra) 2 >90 (R9>90) from 2700 K to 5000 K"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1400-10000"],
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Color Point Range 1400 K - 10,000 K"
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Protocol Wireless RF / Lutron Clear Connect-Type X (CCX)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Range 0.1-100%"
+          }
+        },
+        "linear.minLengthIn": {
+          "value": 10,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 1, Product drawing",
+            "excerpt": "10 - 96 in (254 - 2438 mm)"
+          }
+        },
+        "linear.maxLengthIn": {
+          "value": 96,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 1, Product drawing",
+            "excerpt": "10 - 96 in (254 - 2438 mm)"
+          }
+        },
+        "linear.lengthIncrementIn": {
+          "value": 1,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 2, Specifications",
+            "excerpt": "1.0 in (25.4 mm) increments"
+          }
+        },
+        "physical.widthIn": {
+          "value": 0.65,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Segment Width 0.65 in (16.5 mm)"
+          }
+        },
+        "physical.heightIn": {
+          "value": 0.65,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Segment Height 0.65 in (16.5 mm) High Output & Long Run 1.0 in (25.4 mm) Uniform Lens"
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["Uniform Lens", "High Output", "Long Run"],
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 4, Commercial Ordering Guide, Lens",
+            "excerpt": "Uniform Lens 1 250 UL250 … High Output 2 350 HO350 … Long Run 2 200 LR200"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp"],
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Location UL Damp Location, IP20"
+          }
+        },
+        "finish.options": {
+          "value": ["Matte White", "Matte Black"],
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 1, Finish",
+            "excerpt": "Matte White Matte Black"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "17-21 V-",
+          "source": {
+            "sourceId": "lutron-3662482",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Voltage 17-21 V-"
+          }
+        }
+      },
+      "source": { "sourceId": "lutron-3662482", "locator": "pp. 1-3" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Lumens are quoted across 2700-5000 K, with no single CCT. High Output and Long Run show visible hot spots when viewed directly; Uniform Lens (1.0 in tall) does not. Runs per X96 controller: 15 ft for Uniform Lens and High Output, 24 ft for Long Run, 8 segments maximum. Commercial CM-LS0 comes only in 1, 2, 4 and 7 ft lengths."
+      }
+    },
+    {
+      "id": "lutron-ketra-g2-linear",
+      "manufacturerId": "lutron",
+      "name": "Ketra G2 Linear",
+      "brand": "Ketra",
+      "category": "lighting.linear",
+      "description": "High-output line-voltage full-spectrum linear accent fixture in 12 in units for coves, wall wash and grazing, with four beams and 180° of rotation.",
+      "mounting": "linear-surface",
+      "productPage": "https://www.lutron.com/us/en/lighting/linear-tape-lights/g2-linear",
+      "specs": {
+        "led.colorModes": {
+          "value": ["full-spectrum"],
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 1, Product Description",
+            "excerpt": "Ketra high-output full spectrum linear accent luminaires suited for cove, wall-wash and grazing applications"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI (Ra)3 >90 (R9>90)"
+          }
+        },
+        "led.r9": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI (Ra)3 >90 (R9>90)"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1400-10000"],
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 1, Features",
+            "excerpt": "whites spanning from 1,400K to 10,000K."
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 3, Ordering Guide",
+            "excerpt": "CCX (Clear Connect-Type X) GT"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Range1 0.1-100%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["10° x 60°", "30° x 45°", "60° x 60°", "120° x 120°"],
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Beam Angles 10x60° … 30x45° … 60x60° … 120x120°"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 180,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 5, Product Dimensions",
+            "excerpt": "Rotation Infinite adjustment through 180˚"
+          }
+        },
+        "linear.minLengthIn": {
+          "value": 12,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 5, Product Dimensions",
+            "excerpt": "12 in (305 mm) 2 in (50.8 mm)"
+          }
+        },
+        "linear.lengthIncrementIn": {
+          "value": 12,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 3, Ordering Guide (Fixture Length, only option)",
+            "excerpt": "1 ft (12 in [30.48 cm]) 12"
+          }
+        },
+        "physical.widthIn": {
+          "value": 2,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 5, Product Dimensions",
+            "excerpt": "12 in (305 mm) 2 in (50.8 mm)"
+          }
+        },
+        "physical.heightIn": {
+          "value": 3.1,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 5, Product Dimensions",
+            "excerpt": "Graze 3.1 in (78.7 mm)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp"],
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Location UL Damp Location, IP20"
+          }
+        },
+        "finish.options": {
+          "value": ["White"],
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 3, Ordering Guide",
+            "excerpt": "Housing Finish … White WH"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz, 277 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-3662375",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Voltage 120 V~ 60 Hz, 277 V~ 60 Hz"
+          }
+        }
+      },
+      "source": { "sourceId": "lutron-3662375", "locator": "pp. 1-3" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Beams have two axes; beamAngleDeg holds the narrow one. Watts are at 120 V; at 277 V they are 15.5, 11 and 7.7 W/ft. Height is 2.5 in for flood and wide flood, 2.65 in for narrow flood and 3.1 in for graze. Sold only as 12 in units, with at most 40 fixtures and 100 ft of total run, including cable, per Ketra N3 satellite. The newest sheet found is dated 2023-2024."
+      }
+    },
+    {
+      "id": "lutron-lumaris-tape-tunable-white",
+      "manufacturerId": "lutron",
+      "name": "Lumaris Tunable White Tape Light",
+      "brand": "Lumaris",
+      "category": "lighting.linear",
+      "description": "Field-cuttable 24 V tunable-white LED tape for coves, cabinets and shelves, used bare or in Lutron extrusions with a wireless controller.",
+      "mounting": "cove",
+      "productPage": "https://www.lutron.com/us/en/lighting/linear-tape-lights/tapelight?sku=lu-t30-tw-in",
+      "specs": {
+        "led.colorModes": {
+          "value": ["tunable-white"],
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 1, Product Description",
+            "excerpt": "1800 K – 4000 K tunable white light"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI R9 >90 from 1800 K to 4000 K (1800 K R9>60, 4000 K R9>90)"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1800-4000"],
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CCT Range 1800 K - 4000 K"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Range 0.1% - 100%"
+          }
+        },
+        "linear.lengthIncrementIn": {
+          "value": 2,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-048872",
+            "locator": "p. 35, Cut increments",
+            "excerpt": "Lumaris Tunable White 2.0 in (50.8 mm)"
+          }
+        },
+        "linear.bendRadiusIn": {
+          "value": 2,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-048872",
+            "locator": "p. 38, Bend radius",
+            "excerpt": "Lumaris: 2.0 in (50 mm)"
+          }
+        },
+        "physical.widthIn": {
+          "value": 0.39,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Tape Width Tunable White: 0.39 in (10 mm)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp", "dry", "indoor"],
+          "source": {
+            "sourceId": "lutron-048872",
+            "locator": "p. 9, Environmental ratings",
+            "excerpt": "Lumaris and Rania tape light systems are UL Listed for indoor damp and dry locations."
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "24 V-",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Voltage 24 V-"
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["SR1", "SR2", "SR3", "45S", "45T", "RR1", "MI1"],
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 1, LED Tape Extrusions",
+            "excerpt": "LED TAPE EXTRUSIONS … SR1 SR2 SR3 1 … 45S 45T RR1 1 MI1"
+          }
+        }
+      },
+      "source": { "sourceId": "lutron-3663262", "locator": "pp. 1-3" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The sheet gives lm/ft for bare tape only, so extrusion rows carry the printed light loss instead of net lm/ft. Maximum single series run is 16.4 ft. Order codes are LU-T05-TW-IN and LU-T30-TW-IN; reels come in 16.4 ft and 98.4 ft. P/N 3663305 lists the same tape codes as Orluna Tape Light."
+      }
+    },
+    {
+      "id": "lutron-lumaris-tape-rgb-tunable-white",
+      "manufacturerId": "lutron",
+      "name": "Lumaris RGB + Tunable White Tape Light",
+      "brand": "Lumaris",
+      "category": "lighting.linear",
+      "description": "Field-cuttable 24 V tape that adds RGB color to the Lumaris 1800-4000 K tunable white range.",
+      "mounting": "cove",
+      "productPage": "https://www.lutron.com/us/en/lighting/linear-tape-lights/tapelight?sku=lu-t30-rt-in",
+      "specs": {
+        "led.colorModes": {
+          "value": ["rgb-tunable-white"],
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 1, Product Description",
+            "excerpt": "RGB + TUNABLE WHITE"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI R9 >90 from 1800 K to 4000 K (1800 K R9>60, 4000 K R9>90)"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1800-4000"],
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CCT Range 1800 K - 4000 K"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Range 0.1% - 100%"
+          }
+        },
+        "linear.lengthIncrementIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-048872",
+            "locator": "p. 35, Cut increments",
+            "excerpt": "Lumaris RGB + Tunable White 4.0 in (101.6 mm)"
+          }
+        },
+        "linear.bendRadiusIn": {
+          "value": 2,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-048872",
+            "locator": "p. 38, Bend radius",
+            "excerpt": "Lumaris: 2.0 in (50 mm)"
+          }
+        },
+        "physical.widthIn": {
+          "value": 0.47,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 2, Specifications",
+            "excerpt": "RGB + TW: 0.47 in (12 mm)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp", "dry", "indoor"],
+          "source": {
+            "sourceId": "lutron-048872",
+            "locator": "p. 9, Environmental ratings",
+            "excerpt": "Lumaris and Rania tape light systems are UL Listed for indoor damp and dry locations."
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "24 V-",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Voltage 24 V-"
+          }
+        }
+      },
+      "source": { "sourceId": "lutron-3663262", "locator": "pp. 1-3" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Maximum tape per 96 W power interface is 32.8 ft. The 6-pin connector for this tape does not fit inside the SR3 or RR1 extrusions (P/N 048872, p. 26)."
+      }
+    },
+    {
+      "id": "lutron-lumaris-recessed-downlight",
+      "manufacturerId": "lutron",
+      "name": "Lumaris Tunable White Recessed Downlight",
+      "brand": "Lumaris",
+      "category": "lighting.downlight",
+      "description": "Diffuse-lens tunable-white downlight in 4 in and 6 in sizes, as a canless fixture or a retrofit for existing cans.",
+      "mounting": "recessed-ceiling",
+      "photometricFiles": ["https://assets.lutron.com/a/documents/lumaris_downlight_4in1.ies"],
+      "specs": {
+        "led.colorModes": {
+          "value": ["tunable-white"],
+          "source": {
+            "sourceId": "lutron-3691346",
+            "locator": "p. 1, Features",
+            "excerpt": "A unique combination of warm-dim and tunable white in one"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3691346",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CRI > 90 throughout the tunable"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1800-4000"],
+          "source": {
+            "sourceId": "lutron-3691346",
+            "locator": "p. 2, Specifications",
+            "excerpt": "CCT Range 1800 K – 4000 K"
+          }
+        },
+        "led.inputPowerW": {
+          "value": 8.5,
+          "unit": "W",
+          "source": {
+            "sourceId": "lutron-3691346",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Power Consumption 0.07 A, 8.5 W"
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3691346",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Protocol Wireless RF/ Lutron Clear Connect-Type X (CCX)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3691346",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Range 0.1%-100%"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 4.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3691346",
+            "locator": "p. 2, Specifications",
+            "excerpt": "4 in (101.6 mm) Downlight 4.25 in to 4.5 in (107.9 mm to 114.3 mm)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["dry", "damp", "wet"],
+          "source": {
+            "sourceId": "lutron-3691346",
+            "locator": "p. 2, Specifications, Location",
+            "excerpt": "for dry or damp locations. … Suitable for wet locations. … Covered ceiling only."
+          }
+        },
+        "finish.options": {
+          "value": ["White", "Black"],
+          "source": {
+            "sourceId": "lutron-3691346",
+            "locator": "p. 1, Finishes",
+            "excerpt": "FINISHES White Black"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-3691346",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Voltage 120 V~ 60 Hz"
+          }
+        }
+      },
+      "source": { "sourceId": "lutron-3691346", "locator": "pp. 1-3" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Hole size given is for the 4 in canless model; the 6 in canless model needs 5.25 to 5.5 in. Wet rating is for covered ceilings only. Dimming goes to 0.1%, but tunable white performance is maintained only from 100% to 1% (p. 1, footnote 1). The IES file header names no model and lists 1 W and 836 lm (the sheet says 8.5 W and 800 lm); its 390 cd at nadir matches the 4 in foot-candle table (36.2 fc at 1 m), which ties it to the 4 in version."
+      }
+    },
+    {
+      "id": "lutron-rania-d2",
+      "manufacturerId": "lutron",
+      "name": "Rania D2 downlight (new construction)",
+      "brand": "Rania",
+      "category": "lighting.downlight",
+      "description": "New-construction recessed LED downlight with a 2-inch-class aperture and three-channel tunable white light from 1800 K to 5500 K, built as fixed, adjustable or dedicated wall-wash IC-rated housings. It dims wirelessly over Lutron Clear Connect Type X. Fixed and adjustable models take 15°, 25°, 40° and 60° optics, each in high-output or low-glare form; the wall wash has its own optic.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.lutron.com/us/en/lighting/downlights/d2-new-construction?sku=d2-tw-fx",
+      "photometricFiles": ["https://assets.lutron.com/a/documents/rania_d2_ies_files.zip"],
+      "specs": {
+        "led.colorModes": {
+          "value": ["tunable-white"],
+          "source": {
+            "sourceId": "lutron-d2-install-guide",
+            "locator": "p.5 Product Overview, light source 2",
+            "excerpt": "Rania downlight, which features a wide range of tunable white light."
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1800-5500"],
+          "source": {
+            "sourceId": "lutron-rania-d2-fixed-spec",
+            "locator": "p.2 Optical Performance, CCT Range",
+            "excerpt": "CCT Range 1800 K – 5500 K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-rania-d2-fixed-spec",
+            "locator": "p.2 Optical Performance, CRI (Ra); printed as a minimum",
+            "excerpt": "CRI (Ra) >90 from 2,700K to 5,000K"
+          }
+        },
+        "led.r9": {
+          "value": 80,
+          "source": {
+            "sourceId": "lutron-rania-d2-fixed-spec",
+            "locator": "p.2 Optical Performance, R9; printed as a minimum (wall wash sheet Rev A prints >90)",
+            "excerpt": "R9 >80"
+          }
+        },
+        "led.inputPowerW": {
+          "value": 18,
+          "unit": "W",
+          "source": {
+            "sourceId": "lutron-rania-d2-fixed-spec",
+            "locator": "p.3 Electrical, Power Consumption (same on adjustable and wall wash sheets)",
+            "excerpt": "Power Consumption 18 W"
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-rania-d2-wall-wash-spec",
+            "locator": "p.2 Optical Performance, Dimming Protocol",
+            "excerpt": "Dimming Protocol Wireless RF/CCX (Lutron Clear Connect-Type X)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-rania-d2-fixed-spec",
+            "locator": "p.2 Optical Performance, Dimming Range",
+            "excerpt": "Dimming Range 0.1-100%"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 2.05,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-rania-d2-fixed-spec",
+            "locator": "p.8 Product Dimensions, Flanged Bevel Trim, Round (inner opening)",
+            "excerpt": "Flanged Bevel Trim, Round 2.05 in (52.07 mm)"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°", "60°"],
+          "source": {
+            "sourceId": "lutron-d2-downlight-design-guide",
+            "locator": "p.18 Beam Spread Options, Optic Style (wall wash is a separate fixture)",
+            "excerpt": "The 15°, 25°, 40° and 60° beam spreads can use either a high-output or low-glare optic style."
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 40,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-rania-d2-adjustable-spec",
+            "locator": "p.3 Dimensions, Adjustability (adjustable model only)",
+            "excerpt": "Adjustability Emitter tilt to 40 degree"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 365,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-rania-d2-adjustable-spec",
+            "locator": "p.3 Dimensions, Adjustability (adjustable; the wall wash sheet p.3 prints the same)",
+            "excerpt": "Emitter full 365 degree rotation"
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["Clear", "Soft Focus", "Frosted", "Linear (10x20)", "Hex Louver"],
+          "source": {
+            "sourceId": "lutron-rania-d2-fixed-spec",
+            "locator": "p.5 Trim/Lens Option Efficiency Table; columns 15 HO, 15 LG, 25 HO, 25 LG, 40 HO, 40 LG, 60 HO, 60 LG",
+            "excerpt": "Clear 100% 100% 100% 100% 100% 100% 100% 100% Soft Focus 95% 93% 96% 93% 96% 93% 96% 93% Frosted 95% 93% 96% 93% 96% 92% 95% 93% Linear (10x20) 94% 92% 94% 92% 94% 92% 94% 91% Hex Louver 61% 67% 58% 62% 51% 56% 45% 50%"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 3.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-rania-d2-fixed-spec",
+            "locator": "p.3 Dimensions, Ceiling Hole Diameter/Width (flanged trim)",
+            "excerpt": "Ceiling Hole Diameter/Width 3.25 in (82.55 mm) flanged;"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 3.48,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-rania-d2-adjustable-spec",
+            "locator": "p.3 Dimensions, Housing Height (adjustable model, the tallest; the fixed model is 2.14 in, sheet 3663024 p.3)",
+            "excerpt": "Housing Height 3.48 in (88.39 mm)"
+          }
+        },
+        "physical.widthIn": {
+          "value": 3.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-rania-d2-fixed-spec",
+            "locator": "p.8 Product Dimensions, Flanged Bevel Trim, Round (outside of the visible flange, not the housing)",
+            "excerpt": "Flanged Bevel Trim, Round 2.05 in (52.07 mm) 3.50 in 1.05 in (88.90 mm) (26.67 mm) 3.50 in (88.90 mm)"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "White",
+            "Black",
+            "Silver",
+            "Bronze",
+            "Gloss Black",
+            "Silver/White",
+            "Black/White",
+            "Gloss Black/White"
+          ],
+          "source": {
+            "sourceId": "lutron-rania-d2-fixed-spec",
+            "locator": "p.1 Options, Trim Finish; footnotes: gloss black on flangeless trims only, two-tone on flanged trims",
+            "excerpt": "Trim Finish White Black Silver Bronze Gloss Black 1 Silver / White 2 Black / White 2 Gloss Black /White 2"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp", "wet"],
+          "source": {
+            "sourceId": "lutron-rania-d2-wall-wash-spec",
+            "locator": "p.2 Environmental, Location (wet only with a trim lens; indoor, or covered residential patio for fixed and adjustable)",
+            "excerpt": "Location UL Damp Location, UL Wet Location (shower) available with Trim Lens"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-rania-d2-fixed-spec",
+            "locator": "p.3 Electrical, Voltage",
+            "excerpt": "Voltage 120 V~ 60 Hz"
+          }
+        }
+      },
+      "source": {
+        "sourceId": "lutron-rania-d2-fixed-spec",
+        "locator": "p.1 Product Description and Features"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Revisions read: fixed 3663024 Rev B, adjustable 3663025 Rev B, wall wash 3663026 Rev A; the March 2026 design guide repeats the same fixed/adjustable lumens. CBCP comes only from photometric tables that Lutron labels as simulated; the same lumens also appear in the p.2 table, where they are described as LM-79-08 measurements. Fixed and adjustable print identical lumens and CBCP (light engine at nadir), so only the most used adjustable optics are rows here; adjustable 40° high output, 60° low glare and 60° high output are printed with the fixed values (3663025 p.17). Apertures: bevel 2.05 in round and square, pinhole 1.58 in round and 1.46 in square; flanged trim 3.50 in outside, flangeless trim 2.79 in. These openings are for fixed and adjustable trims, not the wall-wash trim. Tilt 0° to 40° on the adjustable. CCT range 1800 K to 5500 K; CRI is printed as >90 and only for 2700 K to 5000 K; R9 >80 (wall wash sheet says >90). Trim/lens option efficiency (share of delivered lumens kept, 15/25/40/60 degrees): clear 100% for all; soft focus low glare 93/93/93/93%, high output 95/96/96/96%; frosted low glare 93/93/92/93%, high output 95/96/96/95%; linear 10x20 low glare 92/92/92/91%, high output 94/94/94/94%; hex louver low glare 67/62/56/50%, high output 61/58/51/45%. At most two accessories at once across optic and trim. With a hex louver no other optic or trim accessory is allowed. Ceiling hole: 3.25 in flanged, 4.25 in round mud-in, 4.00 in square mud-in, 2.83 in millwork; ceiling 0.625 to 2 in thick. Housing height 2.14 in fixed and wall-wash drawings, 3.48 in adjustable; 10.07 in wide; length 16.11 in on drawings but 16.36 in in the dimensions table. IC rated and plenum rated. The design guide p.17 says one Rania D2 emitter works with all optics. Model numbers in the photometric tables carry placeholders: XX for the product line (HW- or CM-) and XXXX for accessories; RDFS means round, flanged, standard ceiling. Printed sample housing codes: CM-D2TWFXSQFN18GT15L11IXXXX (fixed), CM-D2TWADSQFN18GT15L11IXXXX (adjustable), CM-D2TWWWSQFN18GTWWW11IXXXX (wall wash); HW- replaces CM- for HomeWorks. Beam names differ between tables (25° is Narrow Flood, Flood or Spot), so use the degrees. Tier is my classification, not a printed value."
+      }
+    },
+    {
+      "id": "lutron-rania-d2r",
+      "manufacturerId": "lutron",
+      "name": "Rania D2R downlight (remodel)",
+      "brand": "Rania",
+      "category": "lighting.downlight",
+      "description": "Remodel version of the Rania D2: a non-IC LED module that clips into a ceiling mount and runs from a separate 120 V power supply, offered as fixed, adjustable and wall-wash modules. It has the same 1800 K to 5500 K tunable white range and optic choices as the new-construction D2, but draws 16.3 W instead of 18 W, and its published lumens are lower for all eight beam optics.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.lutron.com/us/en/lighting/downlights/d2-new-construction?sku=d2r-tw-fx",
+      "specs": {
+        "led.colorModes": {
+          "value": ["tunable-white"],
+          "source": {
+            "sourceId": "lutron-d2r-install-guide",
+            "locator": "p.4 Product Overview, light source 2",
+            "excerpt": "Rania, which features a wide range of tunable white light."
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1800-5500"],
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.2 Optical Performance, CCT Range",
+            "excerpt": "CCT Range 1800 K- 5500K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.2 Optical Performance, CRI (Ra); printed as a minimum",
+            "excerpt": "CRI (Ra) >90 from 2700 K to 5000 K"
+          }
+        },
+        "led.r9": {
+          "value": 80,
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.2 Optical Performance, R9; printed as a minimum",
+            "excerpt": "R9 >80"
+          }
+        },
+        "led.inputPowerW": {
+          "value": 16.3,
+          "unit": "W",
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.3 Electrical, Power Consumption (same on adjustable and wall wash sheets)",
+            "excerpt": "Power Consumption 16.3 W"
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.2 Optical Performance, Dimming Protocol",
+            "excerpt": "Dimming Protocol Wireless RF/CCX (Lutron Clear Connect-Type X)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.2 Optical Performance, Dimming Range",
+            "excerpt": "Dimming Range 0.1-100%"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 2.04,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.10 Product Dimensions, Flanged Bevel Trim, Round (inner opening)",
+            "excerpt": "Flanged Bevel Trim, Round 2.04 in"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°", "60°"],
+          "source": {
+            "sourceId": "lutron-rania-d2r-adjustable-spec",
+            "locator": "p.4 Component Ordering Guide, LED Module, Beam Angle (wall wash is a separate module)",
+            "excerpt": "Beam Angle Spot (15°) 15 Narrow Flood (25°) 25 Flood (40°) 40 Wide Flood (60°) 60"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 40,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-rania-d2r-adjustable-spec",
+            "locator": "p.3 Dimensions, Adjustability (adjustable model only)",
+            "excerpt": "Adjustability Emitter tilt to 40°"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 361,
+          "unit": "deg",
+          "source": {
+            "sourceId": "lutron-rania-d2r-adjustable-spec",
+            "locator": "p.3 Dimensions, Adjustability (adjustable; the wall wash sheet p.3 prints the same)",
+            "excerpt": "Emitter full 361° rotation"
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["Clear", "Soft Focus", "Frosted", "Linear (10x20)", "Hex Louver"],
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.5 Trim/Lens Option Efficiency Table; columns LG15, LG25, LG40, LG60, HO15, HO25, HO40, HO60",
+            "excerpt": "Clear 100% 100% 100% 100% 100% 100% 100% 100% Soft Focus 93% 93% 93% 93% 95% 96% 96% 96% Frosted 93% 93% 92% 93% 95% 96% 96% 95% Linear (10x20) 92% 92% 92% 91% 94% 94% 94% 94% Hex Louver 67% 62% 56% 50% 61% 58% 51% 45%"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 3.13,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.3 Dimensions, Ceiling Hole Diameter/Width (flanged trim)",
+            "excerpt": "Ceiling Hole Diameter/Width 3.13 in (79.37 mm) Flanged"
+          }
+        },
+        "physical.heightIn": {
+          "value": 3.97,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-rania-d2r-adjustable-spec",
+            "locator": "p.8 Product Dimensions, LED Module with Ceiling Mount (adjustable model, the tallest; wall wash 3.95 in, fixed 3.17 in)",
+            "excerpt": "LED Module with Ceiling Mount 3.97 in (100.83 mm)"
+          }
+        },
+        "physical.widthIn": {
+          "value": 3.51,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.10 Product Dimensions, Flanged Bevel Trim, Round (outside of the visible flange)",
+            "excerpt": "Flanged Bevel Trim, Round 2.04 in 0.99 in (25.1 mm) no lens clip (51.08 mm) 1.06 in (26.9 mm) (with lens clips) D2R spring clip 3.51 in (89.2 mm)"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "White",
+            "Black",
+            "Silver",
+            "Bronze",
+            "Gloss Black",
+            "Silver/White",
+            "Black/White",
+            "Gloss Black/White"
+          ],
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.1 Options, Trim Finish; footnotes: gloss black on flangeless trims only, two-tone on flanged trims",
+            "excerpt": "Trim Finish White Black Silver Bronze Gloss Black 1 Silver / White 2 Black / White 2 Gloss Black /White 2"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp", "wet"],
+          "source": {
+            "sourceId": "lutron-rania-d2r-wall-wash-spec",
+            "locator": "p.2 Environmental, Location (wet only with a trim lens; non-IC; covered residential patio for fixed and adjustable only)",
+            "excerpt": "Location UL Damp Location, UL Wet Location (shower) available with Trim Lens."
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-rania-d2r-fixed-spec",
+            "locator": "p.3 Electrical, Voltage",
+            "excerpt": "Voltage 120 V~ 60 Hz"
+          }
+        }
+      },
+      "source": {
+        "sourceId": "lutron-rania-d2r-fixed-spec",
+        "locator": "p.1 Product Description and Features"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Revisions read: fixed 3663302 Rev A, adjustable 3663301 Rev A, wall wash 3663303 Rev A. CBCP comes only from photometric tables that Lutron labels as simulated; the same lumens also appear in the p.2 table, where they are described as LM-79-08 measurements. Fixed and adjustable print identical lumens and CBCP (light engine at nadir), so only the most used adjustable optics are rows here; adjustable 40° high output, 60° low glare and 60° high output are printed with the fixed values (3663301 p.19, codes HW-D2RTWA1840H11, HW-D2RTWA1860L11, HW-D2RTWA1860H11). Apertures: flanged bevel 2.04 in round and square, flanged pinhole 1.57 in round and 1.45 in square; flangeless bevel 2.05 in, flangeless pinhole 1.58 in round and 1.46 in square; flanged trim 3.51 in outside, flangeless trim 2.79 in. These openings are for fixed and adjustable trims, not the wall-wash trim. Tilt to 40° on the adjustable, reduced when the ceiling is thicker than 1.25 in. CCT range 1800 K to 5500 K; CRI is printed as >90 and only for 2700 K to 5000 K. Trim/lens option efficiency (share of delivered lumens kept, 15/25/40/60 degrees): clear 100% for all; soft focus low glare 93/93/93/93%, high output 95/96/96/96%; frosted low glare 93/93/92/93%, high output 95/96/96/95%; linear 10x20 low glare 92/92/92/91%, high output 94/94/94/94%; hex louver low glare 67/62/56/50%, high output 61/58/51/45%. At most two accessories at once across optic and trim. Ceiling hole: 3.13 in flanged, 4.00 in mud-in, 2.83 in millwork; ceiling 0.5 to 2 in thick. Height of module with mount: fixed 3.17 in, adjustable 3.97 in, wall wash 3.95 in. Leave 1.5 in above the fixed module, 0.75 in above adjustable and wall wash; the adjustable needs an 8 in clearance diameter for full rotation at 40° tilt. Non-IC: the spec sheets say keep insulation 6 in away, the installation guide says 8 in. The sheet says 15° optics need the 15° emitter; 25°, 40° and 60° share one emitter. No D2R IES link could be opened. The D2 and D2R sheets list the same replacement optics (UN-D2OP...), so the D2 IES shapes scaled to D2R lumens are a reasonable stand-in, but that is my inference. The sample order codes in the ordering guides (HW-D2RFSF1815L11, HW-D2RFSA1815L11, CWD2RFSW18WWW11) carry the Ketra FS code; the codes in these rows come from the photometric tables, which use TW, matching the Rania pattern HW-D2RTWX18XXX11 on the installation guide cover. The product page is behind a bot check and was not read; its URL comes from search results. Tier is my classification, not a printed value."
+      }
+    }
+  ],
+  "photometry": [
+    {
+      "id": "lutron-ketra-d2r-adjustable-15-low-glare",
+      "familyId": "lutron-ketra-d2r",
+      "label": "15° low glare, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 15,
+      "lumens": 1049,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 6646,
+      "orderCode": "HW-D2RFSA1815L11",
+      "source": {
+        "sourceId": "lutron-3663281",
+        "locator": "p. 22, Photometric Data",
+        "excerpt": "HW-D2RFSA1815L11 16.3 W 1049 6646"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-adjustable-15-high-output",
+      "familyId": "lutron-ketra-d2r",
+      "label": "15° high output, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 15,
+      "lumens": 1162,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 6853,
+      "orderCode": "HW-D2RFSA1815H11",
+      "source": {
+        "sourceId": "lutron-3663281",
+        "locator": "p. 22, Photometric Data",
+        "excerpt": "HW-D2RFSA1815H11 16.3 W 1162 6853"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-adjustable-25-low-glare",
+      "familyId": "lutron-ketra-d2r",
+      "label": "25° low glare, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 25,
+      "lumens": 1061,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 3638,
+      "orderCode": "HW-D2RFSA1825L11",
+      "source": {
+        "sourceId": "lutron-3663281",
+        "locator": "p. 22, Photometric Data",
+        "excerpt": "HW-D2RFSA1825L11 16.3 W 1061 3638"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-adjustable-25-high-output",
+      "familyId": "lutron-ketra-d2r",
+      "label": "25° high output, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 25,
+      "lumens": 1185,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 3821,
+      "orderCode": "HW-D2RFSA1825H11",
+      "source": {
+        "sourceId": "lutron-3663281",
+        "locator": "p. 22, Photometric Data",
+        "excerpt": "HW-D2RFSA1825H11 16.3 W 1185 3821"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-adjustable-40-low-glare",
+      "familyId": "lutron-ketra-d2r",
+      "label": "40° low glare, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 1020,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 1934,
+      "orderCode": "HW-D2RFSA1840L11",
+      "source": {
+        "sourceId": "lutron-3663281",
+        "locator": "p. 23, Photometric Data",
+        "excerpt": "HW-D2RFSA1840L11 16.3 W 1020 1934"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-adjustable-40-high-output",
+      "familyId": "lutron-ketra-d2r",
+      "label": "40° high output, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 1240,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 2068,
+      "orderCode": "HW-D2RFSA1840H11",
+      "source": {
+        "sourceId": "lutron-3663281",
+        "locator": "p. 23, Photometric Data",
+        "excerpt": "HW-D2RFSA1840H11 16.3 W 1240 2068"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-adjustable-60-low-glare",
+      "familyId": "lutron-ketra-d2r",
+      "label": "60° low glare, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 60,
+      "lumens": 986,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 1012,
+      "orderCode": "HW-D2RFSA1860L11",
+      "notes": "The CBCP column prints 1021, but the polar scale on the same page tops out at 1012 cd at nadir and the foot-candle table (28.1 fc at 6 ft, 10.1 fc at 10 ft) also works out to about 1012, so 1021 looks like swapped digits.",
+      "source": {
+        "sourceId": "lutron-3663281",
+        "locator": "p. 23, Photometric Data",
+        "excerpt": "HW-D2RFSA1860L11 16.3 W 986 1021 … 253 506 759 1012"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-adjustable-60-high-output",
+      "familyId": "lutron-ketra-d2r",
+      "label": "60° high output, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 60,
+      "lumens": 1187,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 1087,
+      "orderCode": "HW-D2RFSA1860H11",
+      "source": {
+        "sourceId": "lutron-3663281",
+        "locator": "p. 23, Photometric Data",
+        "excerpt": "HW-D2RFSA1860H11 16.3 W 1187 1087"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-fixed-25-low-glare",
+      "familyId": "lutron-ketra-d2r",
+      "label": "25° low glare, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 25,
+      "lumens": 1061,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 3638,
+      "orderCode": "HW-D2RFSF1825L11",
+      "source": {
+        "sourceId": "lutron-3663286",
+        "locator": "p. 22, Photometric Data",
+        "excerpt": "HW-D2RFSF1825L11 16.3 W 1061 3638"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-fixed-40-low-glare",
+      "familyId": "lutron-ketra-d2r",
+      "label": "40° low glare, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 1020,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 1934,
+      "orderCode": "HW-D2RFSF1840L11",
+      "source": {
+        "sourceId": "lutron-3663286",
+        "locator": "p. 23, Photometric Data",
+        "excerpt": "HW-D2RFSF1840L11 16.3 W 1020 1934"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-fixed-40-high-output",
+      "familyId": "lutron-ketra-d2r",
+      "label": "40° high output, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 1240,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 2068,
+      "orderCode": "HW-D2RFSF1840H11",
+      "source": {
+        "sourceId": "lutron-3663286",
+        "locator": "p. 23, Photometric Data",
+        "excerpt": "HW-D2RFSF1840H11 16.3 W 1240 2068"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-fixed-60-low-glare",
+      "familyId": "lutron-ketra-d2r",
+      "label": "60° low glare, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 60,
+      "lumens": 986,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 1012,
+      "orderCode": "HW-D2RFSF1860L11",
+      "notes": "The CBCP column prints 1021, but the polar scale on the same page tops out at 1012 cd at nadir and the foot-candle table (28.1 fc at 6 ft, 10.1 fc at 10 ft) also works out to about 1012, so 1021 looks like swapped digits.",
+      "source": {
+        "sourceId": "lutron-3663286",
+        "locator": "p. 23, Photometric Data",
+        "excerpt": "HW-D2RFSF1860L11 16.3 W 986 1021 … 253 506 759 1012"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-fixed-60-high-output",
+      "familyId": "lutron-ketra-d2r",
+      "label": "60° high output, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 60,
+      "lumens": 1187,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 1087,
+      "orderCode": "HW-D2RFSF1860H11",
+      "source": {
+        "sourceId": "lutron-3663286",
+        "locator": "p. 23, Photometric Data",
+        "excerpt": "HW-D2RFSF1860H11 16.3 W 1187 1087"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2r-wall-wash",
+      "familyId": "lutron-ketra-d2r",
+      "label": "Wall wash",
+      "distribution": "wall-wash",
+      "colorMode": "full-spectrum",
+      "lumens": 803,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "orderCode": "D2RFSW18WWW11",
+      "notes": "No CBCP printed. Polar scale tops out at 756 cd, with the maximum at 20°.",
+      "source": {
+        "sourceId": "lutron-3663287",
+        "locator": "p. 19, Photometric Data",
+        "excerpt": "D2RFSW18WWW11 16.3 W 803"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-fixed-15-low-glare",
+      "familyId": "lutron-ketra-d2",
+      "label": "15° low glare, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 15,
+      "lumens": 1140,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 7223,
+      "source": {
+        "sourceId": "lutron-3663021",
+        "locator": "p. 17, Photometric Data",
+        "excerpt": "XX_D2-FSFXRDFS18GT15L-XXXX 18 W 1140 7223"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-fixed-15-high-output",
+      "familyId": "lutron-ketra-d2",
+      "label": "15° high output, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 15,
+      "lumens": 1230,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 7264,
+      "source": {
+        "sourceId": "lutron-3663021",
+        "locator": "p. 17, Photometric Data",
+        "excerpt": "XX-D2-FSFXRDFS18GT15H-XXXX 18 W 1230 7264"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-fixed-25-low-glare",
+      "familyId": "lutron-ketra-d2",
+      "label": "25° low glare, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 25,
+      "lumens": 1160,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 3977,
+      "source": {
+        "sourceId": "lutron-3663021",
+        "locator": "p. 17, Photometric Data",
+        "excerpt": "XX-D2-FSFXRDFS18GT25L-XXXX 18 W 1160 3977"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-fixed-25-high-output",
+      "familyId": "lutron-ketra-d2",
+      "label": "25° high output, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 25,
+      "lumens": 1240,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 3998,
+      "source": {
+        "sourceId": "lutron-3663021",
+        "locator": "p. 17, Photometric Data",
+        "excerpt": "XX-D2-FSFXRDFS18GT25H-XXX 18 W 1240 3998"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-fixed-40-low-glare",
+      "familyId": "lutron-ketra-d2",
+      "label": "40° low glare, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 1118,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 2120,
+      "source": {
+        "sourceId": "lutron-3663021",
+        "locator": "p. 18, Photometric Data",
+        "excerpt": "XX-D2-FSFXRDFS18GT40L-XXXX 18 W 1118 2120"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-fixed-40-high-output",
+      "familyId": "lutron-ketra-d2",
+      "label": "40° high output, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 1301,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 2170,
+      "source": {
+        "sourceId": "lutron-3663021",
+        "locator": "p. 18, Photometric Data",
+        "excerpt": "XX-D2-FSFXRDFS18GT40H-XXXX 18 W 1301 2170"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-fixed-60-low-glare",
+      "familyId": "lutron-ketra-d2",
+      "label": "60° low glare, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 60,
+      "lumens": 1096,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 1124.7,
+      "source": {
+        "sourceId": "lutron-3663021",
+        "locator": "p. 18, Photometric Data",
+        "excerpt": "XX-D2-FSFXRDFS18GT60L-XXXX 18 W 1096 1124.7"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-fixed-60-high-output",
+      "familyId": "lutron-ketra-d2",
+      "label": "60° high output, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 60,
+      "lumens": 1231,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 1127,
+      "source": {
+        "sourceId": "lutron-3663021",
+        "locator": "p. 18, Photometric Data",
+        "excerpt": "XX-D2-FSFXRDFS18GT60H-XXXX 18 W 1231 1127"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-adjustable-15-low-glare",
+      "familyId": "lutron-ketra-d2",
+      "label": "15° low glare, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 15,
+      "lumens": 1140,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 7223,
+      "source": {
+        "sourceId": "lutron-3663022",
+        "locator": "p. 17, Photometric Data",
+        "excerpt": "XX_D2-FSFXRDFS18GT15L-XXXX 18 W 1140 7223"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-adjustable-25-low-glare",
+      "familyId": "lutron-ketra-d2",
+      "label": "25° low glare, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 25,
+      "lumens": 1160,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 3977,
+      "source": {
+        "sourceId": "lutron-3663022",
+        "locator": "p. 17, Photometric Data",
+        "excerpt": "XX-D2-FSFXRDFS18GT25L-XXXX 18 W 1160 3977"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-adjustable-25-high-output",
+      "familyId": "lutron-ketra-d2",
+      "label": "25° high output, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 25,
+      "lumens": 1240,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 3998,
+      "source": {
+        "sourceId": "lutron-3663022",
+        "locator": "p. 17, Photometric Data",
+        "excerpt": "XX-D2-FSFXRDFS18GT25H-XXX 18 W 1240 3998"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-adjustable-40-low-glare",
+      "familyId": "lutron-ketra-d2",
+      "label": "40° low glare, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 1118,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 2120,
+      "source": {
+        "sourceId": "lutron-3663022",
+        "locator": "p. 18, Photometric Data",
+        "excerpt": "XX-D2-FSFXRDFS18GT40L-XXXX 18 W 1118 2120"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-adjustable-40-high-output",
+      "familyId": "lutron-ketra-d2",
+      "label": "40° high output, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 1301,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 2170,
+      "source": {
+        "sourceId": "lutron-3663022",
+        "locator": "p. 18, Photometric Data",
+        "excerpt": "XX-D2-FSFXRDFS18GT40H-XXXX 18 W 1301 2170"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d2-wall-wash",
+      "familyId": "lutron-ketra-d2",
+      "label": "Wall wash",
+      "distribution": "wall-wash",
+      "colorMode": "full-spectrum",
+      "inputPowerW": 18,
+      "cctRangeK": "1400-10000",
+      "notes": "Lumens left out. The sheet and the design guide (P/N 048852, p. 27) print 855 lm, but footnote 2 says the lumen figure is for the 60° high output option and that wall-wash measurements are coming soon. The printed 54.5 lm/w does not match 855 lm at 18 W either.",
+      "source": {
+        "sourceId": "lutron-3663023",
+        "locator": "p. 3, Power Consumption; p. 2, footnote 2",
+        "excerpt": "Power Consumption 18 W … Wall wash measurements coming soon."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-adjustable-18w-15-low-glare",
+      "familyId": "lutron-ketra-d3",
+      "label": "15° low glare, adjustable, 18 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 15,
+      "lumens": 1092,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 7603,
+      "source": {
+        "sourceId": "lutron-3662370",
+        "locator": "p. 10, Photometric Data",
+        "excerpt": "D3ADRD18BT15L 18 W 1092 7603"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-adjustable-18w-15-high-output",
+      "familyId": "lutron-ketra-d3",
+      "label": "15° high output, adjustable, 18 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 15,
+      "lumens": 1148,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 9279,
+      "source": {
+        "sourceId": "lutron-3662370",
+        "locator": "p. 10, Photometric Data",
+        "excerpt": "D3ADRD18BT15H 18 W 1148 9279"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-adjustable-18w-25-low-glare",
+      "familyId": "lutron-ketra-d3",
+      "label": "25° low glare, adjustable, 18 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 25,
+      "lumens": 1046,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 4198,
+      "source": {
+        "sourceId": "lutron-3662370",
+        "locator": "p. 10, Photometric Data",
+        "excerpt": "D3ADRD18BT25L 18 W 1046 4198"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-adjustable-18w-25-high-output",
+      "familyId": "lutron-ketra-d3",
+      "label": "25° high output, adjustable, 18 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 25,
+      "lumens": 1142,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 4297,
+      "source": {
+        "sourceId": "lutron-3662370",
+        "locator": "p. 10, Photometric Data",
+        "excerpt": "D3ADRD18BT25H 18 W 1142 4297"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-adjustable-18w-40-low-glare",
+      "familyId": "lutron-ketra-d3",
+      "label": "40° low glare, adjustable, 18 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 955,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 2041,
+      "source": {
+        "sourceId": "lutron-3662370",
+        "locator": "p. 11, Photometric Data",
+        "excerpt": "D3ADRD18BT40L 18 W 955 2041"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-adjustable-18w-40-high-output",
+      "familyId": "lutron-ketra-d3",
+      "label": "40° high output, adjustable, 18 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 1087,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 2170,
+      "source": {
+        "sourceId": "lutron-3662370",
+        "locator": "p. 11, Photometric Data",
+        "excerpt": "D3ADRD18BT40H 18 W 1087 2170"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-fixed-18w-25-low-glare",
+      "familyId": "lutron-ketra-d3",
+      "label": "25° low glare, fixed, 18 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 25,
+      "lumens": 1046,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 4198,
+      "source": {
+        "sourceId": "lutron-3662368",
+        "locator": "p. 12, Photometric Data",
+        "excerpt": "D3FXRD18BT25L 18 W 1046 4198"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-fixed-18w-40-low-glare",
+      "familyId": "lutron-ketra-d3",
+      "label": "40° low glare, fixed, 18 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 955,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 2041,
+      "source": {
+        "sourceId": "lutron-3662368",
+        "locator": "p. 13, Photometric Data",
+        "excerpt": "D3FXRD18BT40L 18 W 955 2041"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-fixed-18w-60-low-glare",
+      "familyId": "lutron-ketra-d3",
+      "label": "60° low glare, fixed, 18 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 60,
+      "lumens": 941,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "centerBeamCd": 1235,
+      "source": {
+        "sourceId": "lutron-3662368",
+        "locator": "p. 13, Photometric Data",
+        "excerpt": "D3FXRD18BT60L 18 W 941 1235"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-fixed-9w-40-low-glare",
+      "familyId": "lutron-ketra-d3",
+      "label": "40° low glare, fixed, 9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 569,
+      "inputPowerW": 9,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "source": {
+        "sourceId": "lutron-3662368",
+        "locator": "p. 2, Delivered Lumens table, 9 W column",
+        "excerpt": "40° beam, low glare 569 lm 772 lm 955 lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-fixed-13w-40-low-glare",
+      "familyId": "lutron-ketra-d3",
+      "label": "40° low glare, fixed, 13 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 40,
+      "lumens": 772,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "source": {
+        "sourceId": "lutron-3662368",
+        "locator": "p. 2, Delivered Lumens table, 13 W column",
+        "excerpt": "40° beam, low glare 569 lm 772 lm 955 lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-wall-wash-9w",
+      "familyId": "lutron-ketra-d3",
+      "label": "Wall wash, 9 W",
+      "distribution": "wall-wash",
+      "colorMode": "full-spectrum",
+      "lumens": 414,
+      "inputPowerW": 9,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "source": {
+        "sourceId": "lutron-3662372",
+        "locator": "p. 2, Delivered Lumens",
+        "excerpt": "Beam Angle 9W 13 W 18 W … Wall Wash 414 lm 573 lm 705 lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-wall-wash-13w",
+      "familyId": "lutron-ketra-d3",
+      "label": "Wall wash, 13 W",
+      "distribution": "wall-wash",
+      "colorMode": "full-spectrum",
+      "lumens": 573,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "source": {
+        "sourceId": "lutron-3662372",
+        "locator": "p. 2, Delivered Lumens",
+        "excerpt": "Beam Angle 9W 13 W 18 W … Wall Wash 414 lm 573 lm 705 lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-d3-wall-wash-18w",
+      "familyId": "lutron-ketra-d3",
+      "label": "Wall wash, 18 W",
+      "distribution": "wall-wash",
+      "colorMode": "full-spectrum",
+      "lumens": 705,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "notes": "No CBCP printed. Tilt is fixed at 20°. Polar scale tops out at 612 cd, with the maximum at 20°.",
+      "source": {
+        "sourceId": "lutron-3662372",
+        "locator": "p. 9, Photometric Data",
+        "excerpt": "D3WWRD18BTWW 18 W 705"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de2-fixed-20",
+      "familyId": "lutron-orluna-de2",
+      "label": "20°, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 20,
+      "lumens": 980,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 5136,
+      "source": {
+        "sourceId": "lutron-3663430",
+        "locator": "p. 15, Photometric Data",
+        "excerpt": "XX-DE2OTT1FXRDFB20WBXX1154XXX 13 W 980 5136"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de2-fixed-25",
+      "familyId": "lutron-orluna-de2",
+      "label": "25°, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 915,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 3199,
+      "source": {
+        "sourceId": "lutron-3663430",
+        "locator": "p. 15, Photometric Data",
+        "excerpt": "XX-DE2OTT1FXRDFB25WBXX1154XXX 13 W 915 3199"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de2-fixed-35",
+      "familyId": "lutron-orluna-de2",
+      "label": "35°, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 35,
+      "lumens": 865,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1833,
+      "source": {
+        "sourceId": "lutron-3663430",
+        "locator": "p. 16, Photometric Data",
+        "excerpt": "XX-DE2OTT1FXRDFB35WBXX1154XXX 13 W 865 1833"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de2-fixed-50",
+      "familyId": "lutron-orluna-de2",
+      "label": "50°, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 50,
+      "lumens": 855,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1358,
+      "source": {
+        "sourceId": "lutron-3663430",
+        "locator": "p. 16, Photometric Data",
+        "excerpt": "XX-DE2OTT1FXRDFB50WBXX1154XXX 13 W 855 1358"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de2-adjustable-20",
+      "familyId": "lutron-orluna-de2",
+      "label": "20°, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 20,
+      "lumens": 980,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 5136,
+      "source": {
+        "sourceId": "lutron-3663431",
+        "locator": "p. 15, Photometric Data",
+        "excerpt": "XX-DE2OTT1ADRDFB20WBXX1154XXX 13 W 980 5136"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de2-adjustable-25",
+      "familyId": "lutron-orluna-de2",
+      "label": "25°, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 915,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 3199,
+      "source": {
+        "sourceId": "lutron-3663431",
+        "locator": "p. 15, Photometric Data",
+        "excerpt": "XX-DE2OTT1ADRDFB25WBXX1154XXX 13 W 915 3199"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de2-adjustable-35",
+      "familyId": "lutron-orluna-de2",
+      "label": "35°, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 35,
+      "lumens": 865,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1833,
+      "source": {
+        "sourceId": "lutron-3663431",
+        "locator": "p. 16, Photometric Data",
+        "excerpt": "XX-DE2OTT1ADRDFB35WBXX1154XXX 13 W 865 1833"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de2-adjustable-50",
+      "familyId": "lutron-orluna-de2",
+      "label": "50°, adjustable",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 50,
+      "lumens": 855,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1358,
+      "source": {
+        "sourceId": "lutron-3663431",
+        "locator": "p. 16, Photometric Data",
+        "excerpt": "XX-DE2OTT1ADRDFB50WBXX1154XXX 13 W 855 1358"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de2-wall-wash",
+      "familyId": "lutron-orluna-de2",
+      "label": "Wall wash",
+      "distribution": "wall-wash",
+      "colorMode": "tunable-white",
+      "lumens": 725,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "notes": "The sheet prints 611 under CBCP, but its polar plot shows 611 cd as the peak about 10° off nadir; nadir reads roughly 590 cd. Center-beam candela is left out because no nadir value is printed.",
+      "source": {
+        "sourceId": "lutron-3663432",
+        "locator": "p. 13, Photometric Data",
+        "excerpt": "XX-DE2OTT1WWRDFWWWBXXX1154XXX 13 W 725 611"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de1-fixed-15",
+      "familyId": "lutron-orluna-de1",
+      "label": "15°, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 275,
+      "inputPowerW": 9,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 3005,
+      "source": {
+        "sourceId": "lutron-3663426",
+        "locator": "p. 15, Photometric Data",
+        "excerpt": "XX-DE1OTT1FXRDFB15WBXX1154XXX 9 W 275 3005"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de1-fixed-25",
+      "familyId": "lutron-orluna-de1",
+      "label": "25°, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 453,
+      "inputPowerW": 9,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 2001,
+      "source": {
+        "sourceId": "lutron-3663426",
+        "locator": "p. 15, Photometric Data",
+        "excerpt": "XX-DE1OTT1FXRDFB25WBXX1154XXX 9 W 453 2001"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de1-fixed-30",
+      "familyId": "lutron-orluna-de1",
+      "label": "30°, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 30,
+      "lumens": 528,
+      "inputPowerW": 9,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1974,
+      "source": {
+        "sourceId": "lutron-3663426",
+        "locator": "p. 16, Photometric Data",
+        "excerpt": "XX-DE1OTT1FXRDFB30WBXX1154XXX 9 W 528 1974"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de1-fixed-35",
+      "familyId": "lutron-orluna-de1",
+      "label": "35°, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 35,
+      "lumens": 527,
+      "inputPowerW": 9,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1256,
+      "source": {
+        "sourceId": "lutron-3663426",
+        "locator": "p. 16, Photometric Data",
+        "excerpt": "XX-DE1OTT1FXRDFB35WBXX1154XXX 9 W 527 1256"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-de1-fixed-45",
+      "familyId": "lutron-orluna-de1",
+      "label": "45°, fixed",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 45,
+      "lumens": 536,
+      "inputPowerW": 9,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 896,
+      "source": {
+        "sourceId": "lutron-3663426",
+        "locator": "p. 17, Photometric Data",
+        "excerpt": "XX-DE1OTT1FXRDFB45WBXX1154XXX 9 W 536 896"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-ce2-monopoint-20",
+      "familyId": "lutron-orluna-ce2-monopoint",
+      "label": "20° monopoint spot",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 20,
+      "lumens": 995,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 5188,
+      "source": {
+        "sourceId": "lutron-3663438",
+        "locator": "p. 12, Photometric Data",
+        "excerpt": "XX-CE2OTT1XXADF20WBXX1154XXX 13 W 995 5188"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-ce2-monopoint-25",
+      "familyId": "lutron-orluna-ce2-monopoint",
+      "label": "25° monopoint spot",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 980,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 3356,
+      "source": {
+        "sourceId": "lutron-3663438",
+        "locator": "p. 12, Photometric Data",
+        "excerpt": "XX-CE2OTT1XXADF25WBXX1154XXX 13 W 980 3356"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-ce2-monopoint-35",
+      "familyId": "lutron-orluna-ce2-monopoint",
+      "label": "35° monopoint spot",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 35,
+      "lumens": 922,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1938,
+      "source": {
+        "sourceId": "lutron-3663438",
+        "locator": "p. 13, Photometric Data",
+        "excerpt": "XX-CE2OTT1XXADF35WBXX1154XXX 13 W 922 1938"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-orluna-ce2-monopoint-50",
+      "familyId": "lutron-orluna-ce2-monopoint",
+      "label": "50° monopoint spot",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 50,
+      "lumens": 914,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1437,
+      "source": {
+        "sourceId": "lutron-3663438",
+        "locator": "p. 13, Photometric Data",
+        "excerpt": "XX-CE2OTT1XXADF50WBXX1154XXX 13 W 914 1437"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-ls0-lightbar-slim-uniform-lens",
+      "familyId": "lutron-ketra-ls0-lightbar-slim",
+      "label": "Uniform Lens, 250 lm/ft",
+      "distribution": "linear-diffuse",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 105,
+      "lumensPerFt": 250,
+      "wattsPerFt": 5.45,
+      "cctRangeK": "1400-10000",
+      "lens": "Uniform Lens (UL250)",
+      "orderCode": "HW-LS0UL250WHNWW1",
+      "notes": "Beam printed 105 x 105°. Polar scale tops out at 110 cd; segment length not stated.",
+      "source": {
+        "sourceId": "lutron-3662482",
+        "locator": "p. 1, Options: Uniform Lens; p. 7, Photometric Data",
+        "excerpt": "UNIFORM LENS … Delivered Lumens 1 250 lm/ft (820 lm/m) … Power Consumption 5.45 W/ft (17.87 W/m) … UNIFORM LENS BEAM ANGLE … 105° X 105°"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-ls0-lightbar-slim-high-output",
+      "familyId": "lutron-ketra-ls0-lightbar-slim",
+      "label": "High Output, 350 lm/ft",
+      "distribution": "linear-diffuse",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 110,
+      "lumensPerFt": 350,
+      "wattsPerFt": 5.45,
+      "cctRangeK": "1400-10000",
+      "lens": "High Output (HO350)",
+      "notes": "Beam printed 110 x 100° without naming the axes. Polar scale tops out at 137 cd; segment length not stated.",
+      "source": {
+        "sourceId": "lutron-3662482",
+        "locator": "p. 1, Options: High Output; p. 7, Photometric Data",
+        "excerpt": "HIGH OUTPUT … Delivered Lumens 1 350 lm/ft (1148 lm/m) … Power Consumption 5.45 W/ft (17.87 W/m) … HIGH OUTPUT BEAM ANGLE … 110° X 100°"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-ls0-lightbar-slim-long-run",
+      "familyId": "lutron-ketra-ls0-lightbar-slim",
+      "label": "Long Run, 200 lm/ft",
+      "distribution": "linear-diffuse",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 110,
+      "lumensPerFt": 200,
+      "wattsPerFt": 3.38,
+      "cctRangeK": "1400-10000",
+      "lens": "Long Run (LR200)",
+      "notes": "Beam printed 110 x 100° without naming the axes. Polar scale tops out at 78 cd, yet the foot-candle table repeats the High Output values.",
+      "source": {
+        "sourceId": "lutron-3662482",
+        "locator": "p. 1, Options: Long Run; p. 7, Photometric Data",
+        "excerpt": "LONG RUN … Delivered Lumens 1 200 lm/ft (656 lm/m) … Power Consumption 3.38 W/ft (11.09 W/m) … LONG RUN BEAM ANGLE … 110° X 100°"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-g2-linear-gr-1000",
+      "familyId": "lutron-ketra-g2-linear",
+      "label": "Graze 10 x 60°, 1000 lm/ft",
+      "distribution": "linear-optic",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 10,
+      "lumensPerFt": 1000,
+      "wattsPerFt": 17,
+      "cctRangeK": "1400-10000",
+      "orderCode": "CM-G21210GTGR11AWH",
+      "source": {
+        "sourceId": "lutron-3662375",
+        "locator": "p. 2, Specifications",
+        "excerpt": "Delivered Lumens2 G2.10 1000 lm/ft … Power Consumption 120 V~ … G2.10 17 W/ft TYP … Beam Angles 10x60°"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-g2-linear-gr-700",
+      "familyId": "lutron-ketra-g2-linear",
+      "label": "Graze 10 x 60°, 700 lm/ft",
+      "distribution": "linear-optic",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 10,
+      "lumensPerFt": 700,
+      "wattsPerFt": 11.5,
+      "cctRangeK": "1400-10000",
+      "source": {
+        "sourceId": "lutron-3662375",
+        "locator": "p. 2, Specifications",
+        "excerpt": "G2.07 700 lm/ft … Power Consumption 120 V~ … G2.07 11.5 W/ft TYP … Beam Angles 10x60°"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-g2-linear-gr-400",
+      "familyId": "lutron-ketra-g2-linear",
+      "label": "Graze 10 x 60°, 400 lm/ft",
+      "distribution": "linear-optic",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 10,
+      "lumensPerFt": 400,
+      "wattsPerFt": 8,
+      "cctRangeK": "1400-10000",
+      "source": {
+        "sourceId": "lutron-3662375",
+        "locator": "p. 2, Specifications",
+        "excerpt": "G2.04 400 lm/ft … Power Consumption 120 V~ … G2.04 8 W/ft TYP … Beam Angles 10x60°"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-g2-linear-nfl-1000",
+      "familyId": "lutron-ketra-g2-linear",
+      "label": "Narrow flood 30 x 45°, 1000 lm/ft",
+      "distribution": "linear-optic",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 30,
+      "lumensPerFt": 1000,
+      "wattsPerFt": 17,
+      "cctRangeK": "1400-10000",
+      "source": {
+        "sourceId": "lutron-3662375",
+        "locator": "p. 2, Specifications",
+        "excerpt": "Delivered Lumens2 G2.10 1000 lm/ft … Power Consumption 120 V~ … G2.10 17 W/ft TYP … 30x45°"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-g2-linear-fl-1000",
+      "familyId": "lutron-ketra-g2-linear",
+      "label": "Flood 60 x 60°, 1000 lm/ft",
+      "distribution": "linear-optic",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 60,
+      "lumensPerFt": 1000,
+      "wattsPerFt": 17,
+      "cctRangeK": "1400-10000",
+      "source": {
+        "sourceId": "lutron-3662375",
+        "locator": "p. 2, Specifications",
+        "excerpt": "Delivered Lumens2 G2.10 1000 lm/ft … Power Consumption 120 V~ … G2.10 17 W/ft TYP … 60x60°"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-g2-linear-fl-700",
+      "familyId": "lutron-ketra-g2-linear",
+      "label": "Flood 60 x 60°, 700 lm/ft",
+      "distribution": "linear-optic",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 60,
+      "lumensPerFt": 700,
+      "wattsPerFt": 11.5,
+      "cctRangeK": "1400-10000",
+      "source": {
+        "sourceId": "lutron-3662375",
+        "locator": "p. 2, Specifications",
+        "excerpt": "G2.07 700 lm/ft … Power Consumption 120 V~ … G2.07 11.5 W/ft TYP … 60x60°"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-g2-linear-wfl-1000",
+      "familyId": "lutron-ketra-g2-linear",
+      "label": "Wide flood 120 x 120°, 1000 lm/ft",
+      "distribution": "linear-diffuse",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 120,
+      "lumensPerFt": 1000,
+      "wattsPerFt": 17,
+      "cctRangeK": "1400-10000",
+      "source": {
+        "sourceId": "lutron-3662375",
+        "locator": "p. 2, Specifications",
+        "excerpt": "Delivered Lumens2 G2.10 1000 lm/ft … Power Consumption 120 V~ … G2.10 17 W/ft TYP … 120x120°"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-g2-linear-wfl-700",
+      "familyId": "lutron-ketra-g2-linear",
+      "label": "Wide flood 120 x 120°, 700 lm/ft",
+      "distribution": "linear-diffuse",
+      "colorMode": "full-spectrum",
+      "beamAngleDeg": 120,
+      "lumensPerFt": 700,
+      "wattsPerFt": 11.5,
+      "cctRangeK": "1400-10000",
+      "source": {
+        "sourceId": "lutron-3662375",
+        "locator": "p. 2, Specifications",
+        "excerpt": "G2.07 700 lm/ft … Power Consumption 120 V~ … G2.07 11.5 W/ft TYP … 120x120°"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-tunable-white-bare",
+      "familyId": "lutron-lumaris-tape-tunable-white",
+      "label": "Tunable White tape, no extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "tunable-white",
+      "lumensPerFt": 200,
+      "wattsPerFt": 1.9,
+      "cctRangeK": "1800-4000",
+      "orderCode": "LU-T05-TW-IN",
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 1, Tunable White",
+        "excerpt": "TUNABLE WHITE … Delivered Lumens 200 lm/ft … Power Consumption 1.9 W/ft (6.3 W/m)"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-tunable-white-sr1",
+      "familyId": "lutron-lumaris-tape-tunable-white",
+      "label": "Tunable White tape in SR1 extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "SR1: semi-diffused, 45% light loss",
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 45% SR1 CCT shift: -100K"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-tunable-white-sr2",
+      "familyId": "lutron-lumaris-tape-tunable-white",
+      "label": "Tunable White tape in SR2 extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "SR2: semi-diffused, 40% light loss",
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 40% SR2 (14.5) CCT shift: -100K"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-tunable-white-sr3",
+      "familyId": "lutron-lumaris-tape-tunable-white",
+      "label": "Tunable White tape in SR3 extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "SR3: hot-spotted, 10% light loss",
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 10% SR3 CCT shift: -100K"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-tunable-white-45s",
+      "familyId": "lutron-lumaris-tape-tunable-white",
+      "label": "Tunable White tape in 45S extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "45S: semi-diffused, 25% light loss",
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 25% 45S CCT shift: -100K"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-tunable-white-45t",
+      "familyId": "lutron-lumaris-tape-tunable-white",
+      "label": "Tunable White tape in 45T extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "45T: uniform, 30% light loss",
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 30% 45T (30) CCT shift: -65K"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-tunable-white-rr1",
+      "familyId": "lutron-lumaris-tape-tunable-white",
+      "label": "Tunable White tape in RR1 extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "RR1: semi-diffused, 25% light loss",
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 25% RR1 (10.7) (12.4) CCT shift: -85K"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-tunable-white-mi1",
+      "familyId": "lutron-lumaris-tape-tunable-white",
+      "label": "Tunable White tape in MI1 extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "MI1: uniform, 65% light loss",
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 65% MI1 (14.7) CCT shift: -275K"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-rgb-tunable-white-bare",
+      "familyId": "lutron-lumaris-tape-rgb-tunable-white",
+      "label": "RGB + Tunable White tape (whites), no extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "rgb-tunable-white",
+      "lumensPerFt": 200,
+      "wattsPerFt": 2.9,
+      "cctRangeK": "1800-4000",
+      "orderCode": "LU-T05-RT-IN",
+      "notes": "200 lm/ft is for whites. At the printed 100 lm/W (whites), white alone would draw less than 2.9 W/ft.",
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 1, RGB + Tunable White",
+        "excerpt": "RGB + TUNABLE WHITE … Delivered Lumens 200 lm/ft … Delivered Output 100 lm/W (whites) … Power Consumption 2.9 W/ft (9.6 W/m)"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-recessed-downlight-4in",
+      "familyId": "lutron-lumaris-recessed-downlight",
+      "label": "4 in downlight",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "lumens": 800,
+      "inputPowerW": 8.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "notes": "CBCP is printed as 836, but the same table shows 36.2 fc at 3.3 ft, which works out to under half that, so CBCP is left out.",
+      "source": {
+        "sourceId": "lutron-3691346",
+        "locator": "p. 9, Photometric Data",
+        "excerpt": "XXX-XD4XX-TW 8.5 800 836"
+      },
+      "measured": {
+        "lumens": 839,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4654,
+        "half": [46.3, 46.3],
+        "tenth": [71.5, 71.5],
+        "sideHalf": 46.3,
+        "sideTenth": 71.5,
+        "source": {
+          "sourceId": "lutron-lumaris-downlight-4in-ies",
+          "locator": "lumaris_downlight_4in1.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 839 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-recessed-downlight-6in",
+      "familyId": "lutron-lumaris-recessed-downlight",
+      "label": "6 in downlight",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "lumens": 800,
+      "inputPowerW": 8.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "notes": "CBCP is printed as 823, but the same table shows 33.6 fc at 3.3 ft, which works out to under half that, so CBCP is left out.",
+      "source": {
+        "sourceId": "lutron-3691346",
+        "locator": "p. 10, Photometric Data",
+        "excerpt": "XXX-XD6XX-TW 8.5 800 823"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-fixed-15-low-glare",
+      "familyId": "lutron-rania-d2",
+      "label": "15° beam, low glare (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 1018,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 8482,
+      "lens": "Low Glare optic, no accessory lens",
+      "source": {
+        "sourceId": "lutron-rania-d2-fixed-spec",
+        "locator": "p.16 Photometric Data, table \"Beam Angle: 15˚ Spot, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX_D2-TWFXRDFS18GT15L-XXXX 18 W 1018 8482"
+      },
+      "measured": {
+        "lumens": 929,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.57,
+        "half": [8.6, 8.6],
+        "tenth": [15.9, 15.9],
+        "sideHalf": 8.6,
+        "sideTenth": 15.9,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (Low Glare)/D2_Rania_15d_LG.1.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 929 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-fixed-15-high-output",
+      "familyId": "lutron-rania-d2",
+      "label": "15° beam, high output (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 1161,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 8837,
+      "lens": "High Output optic, no accessory lens",
+      "source": {
+        "sourceId": "lutron-rania-d2-fixed-spec",
+        "locator": "p.16 Photometric Data, table \"Beam Angle: 15˚ Spot, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX-D2-TWFXRDFS18GT15H-XXXX 18 W 1161 8837"
+      },
+      "measured": {
+        "lumens": 1049,
+        "peakDeg": 0,
+        "peakCdPerLumen": 7.946,
+        "half": [8.6, 8.6],
+        "tenth": [16.1, 16.1],
+        "sideHalf": 8.6,
+        "sideTenth": 16.1,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (High Output)/D2_Rania_15d_HO.1.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1049 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-fixed-25-low-glare",
+      "familyId": "lutron-rania-d2",
+      "label": "25° beam, low glare (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 1040,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 4426,
+      "lens": "Low Glare optic, no accessory lens",
+      "source": {
+        "sourceId": "lutron-rania-d2-fixed-spec",
+        "locator": "p.16 Photometric Data, table \"Beam Angle: 25˚ Spot, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX-D2-TWFXRDFS18GT25L-XXXX 18 W 1040 4426"
+      },
+      "measured": {
+        "lumens": 965.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.391,
+        "half": [12.2, 12.2],
+        "tenth": [23.4, 23.4],
+        "sideHalf": 12.2,
+        "sideTenth": 23.4,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (Low Glare)/D2_Rania_25d_LG.1.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 965.3 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-fixed-25-high-output",
+      "familyId": "lutron-rania-d2",
+      "label": "25° beam, high output (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 1151,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 4612,
+      "lens": "High Output optic, no accessory lens",
+      "source": {
+        "sourceId": "lutron-rania-d2-fixed-spec",
+        "locator": "p.16 Photometric Data, table \"Beam Angle: 25˚ Spot, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX-D2-TWFXRDFS18GT25H-XXXX 18 W 1151 4612"
+      },
+      "measured": {
+        "lumens": 1042,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.219,
+        "half": [12.2, 12.2],
+        "tenth": [23.7, 23.7],
+        "sideHalf": 12.2,
+        "sideTenth": 23.7,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (High Output)/D2_Rania_25d_HO.1.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1042 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-fixed-40-low-glare",
+      "familyId": "lutron-rania-d2",
+      "label": "40° beam, low glare (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 884,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 2392,
+      "lens": "Low Glare optic, no accessory lens",
+      "source": {
+        "sourceId": "lutron-rania-d2-fixed-spec",
+        "locator": "p.17 Photometric Data, table \"Beam Angle: 40˚ Wide Flood, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX-D2-TWFXRDFS18GT40L-XXXX 18 W 884 2392"
+      },
+      "measured": {
+        "lumens": 891.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.435,
+        "half": [17.8, 17.8],
+        "tenth": [31.1, 31.1],
+        "sideHalf": 17.8,
+        "sideTenth": 31.1,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (Low Glare)/D2_Rania_40d_LG.1.ies"
+        },
+        "notes": "For the same lumens the sheet prints a center 11% brighter than this file."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-fixed-40-high-output",
+      "familyId": "lutron-rania-d2",
+      "label": "40° beam, high output (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 1078,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 2517,
+      "lens": "High Output optic, no accessory lens",
+      "source": {
+        "sourceId": "lutron-rania-d2-fixed-spec",
+        "locator": "p.17 Photometric Data, table \"Beam Angle: 40˚ Wide Flood, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX-D2-TWFXRDFS18GT40H-XXXX 18 W 1078 2517"
+      },
+      "measured": {
+        "lumens": 1017,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.26,
+        "half": [17.8, 17.8],
+        "tenth": [32.1, 32.1],
+        "sideHalf": 17.8,
+        "sideTenth": 32.1,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (High Output)/D2_Rania_40d_HO.1.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1017 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-fixed-60-low-glare",
+      "familyId": "lutron-rania-d2",
+      "label": "60° beam, low glare (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 60,
+      "lumens": 856,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 955,
+      "lens": "Low Glare optic, no accessory lens",
+      "source": {
+        "sourceId": "lutron-rania-d2-fixed-spec",
+        "locator": "p.17 Photometric Data, table \"Beam Angle: 60˚ Very Wide Flood, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX-D2-TWFXRDFS18GT60L-XXXX 18 W 856 955"
+      },
+      "measured": {
+        "lumens": 867,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.079,
+        "half": [27, 27],
+        "tenth": [46.5, 46.5],
+        "sideHalf": 27,
+        "sideTenth": 46.5,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (Low Glare)/D2_Rania_60d_LG.1.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-fixed-60-high-output",
+      "familyId": "lutron-rania-d2",
+      "label": "60° beam, high output (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 60,
+      "lumens": 1018,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 1021,
+      "lens": "High Output optic, no accessory lens",
+      "notes": "This 1018 lm figure is the one the wall wash sheet reuses as a placeholder.",
+      "source": {
+        "sourceId": "lutron-rania-d2-fixed-spec",
+        "locator": "p.17 Photometric Data, table \"Beam Angle: 60˚ Very Wide Flood, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX-D2-TWFXRDFS18GT60H-XXXX 18 W 1018 1021"
+      },
+      "measured": {
+        "lumens": 961,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.039,
+        "half": [27.3, 27.3],
+        "tenth": [48.8, 48.8],
+        "sideHalf": 27.3,
+        "sideTenth": 48.8,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (High Output)/D2_Rania_60d_HO.1.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 961 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-adjustable-15-low-glare",
+      "familyId": "lutron-rania-d2",
+      "label": "15° beam, low glare (adjustable)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 1018,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 8482,
+      "lens": "Low Glare optic, no accessory lens",
+      "notes": "The adjustable sheet prints the fixed (FX) model number in this table, so no order code is given. Values are at nadir (straight down).",
+      "source": {
+        "sourceId": "lutron-rania-d2-adjustable-spec",
+        "locator": "p.16 Photometric Data, table \"Beam Angle: 15˚ Spot, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX_D2-TWFXRDFS18GT15L-XXXX 18 W 1018 8482"
+      },
+      "measured": {
+        "lumens": 929,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.57,
+        "half": [8.6, 8.6],
+        "tenth": [15.9, 15.9],
+        "sideHalf": 8.6,
+        "sideTenth": 15.9,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (Low Glare)/D2_Rania_15d_LG.1.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 929 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-adjustable-15-high-output",
+      "familyId": "lutron-rania-d2",
+      "label": "15° beam, high output (adjustable)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 1161,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 8837,
+      "lens": "High Output optic, no accessory lens",
+      "notes": "The adjustable sheet prints the fixed (FX) model number in this table, so no order code is given. Values are at nadir (straight down).",
+      "source": {
+        "sourceId": "lutron-rania-d2-adjustable-spec",
+        "locator": "p.16 Photometric Data, table \"Beam Angle: 15˚ Spot, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX-D2-TWFXRDFS18GT15H-XXXX 18 W 1161 8837"
+      },
+      "measured": {
+        "lumens": 1049,
+        "peakDeg": 0,
+        "peakCdPerLumen": 7.946,
+        "half": [8.6, 8.6],
+        "tenth": [16.1, 16.1],
+        "sideHalf": 8.6,
+        "sideTenth": 16.1,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (High Output)/D2_Rania_15d_HO.1.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1049 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-adjustable-25-low-glare",
+      "familyId": "lutron-rania-d2",
+      "label": "25° beam, low glare (adjustable)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 1040,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 4426,
+      "lens": "Low Glare optic, no accessory lens",
+      "notes": "The adjustable sheet prints the fixed (FX) model number in this table, so no order code is given. Values are at nadir (straight down).",
+      "source": {
+        "sourceId": "lutron-rania-d2-adjustable-spec",
+        "locator": "p.16 Photometric Data, table \"Beam Angle: 25˚ Spot, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX-D2-TWFXRDFS18GT25L-XXXX 18 W 1040 4426"
+      },
+      "measured": {
+        "lumens": 965.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.391,
+        "half": [12.2, 12.2],
+        "tenth": [23.4, 23.4],
+        "sideHalf": 12.2,
+        "sideTenth": 23.4,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (Low Glare)/D2_Rania_25d_LG.1.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 965.3 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-adjustable-25-high-output",
+      "familyId": "lutron-rania-d2",
+      "label": "25° beam, high output (adjustable)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 1151,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 4612,
+      "lens": "High Output optic, no accessory lens",
+      "notes": "The adjustable sheet prints the fixed (FX) model number in this table, so no order code is given. Values are at nadir (straight down).",
+      "source": {
+        "sourceId": "lutron-rania-d2-adjustable-spec",
+        "locator": "p.16 Photometric Data, table \"Beam Angle: 25˚ Spot, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX-D2-TWFXRDFS18GT25H-XXXX 18 W 1151 4612"
+      },
+      "measured": {
+        "lumens": 1042,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.219,
+        "half": [12.2, 12.2],
+        "tenth": [23.7, 23.7],
+        "sideHalf": 12.2,
+        "sideTenth": 23.7,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (High Output)/D2_Rania_25d_HO.1.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 1042 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-adjustable-40-low-glare",
+      "familyId": "lutron-rania-d2",
+      "label": "40° beam, low glare (adjustable)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 884,
+      "inputPowerW": 18,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 2392,
+      "lens": "Low Glare optic, no accessory lens",
+      "notes": "The adjustable sheet prints the fixed (FX) model number in this table, so no order code is given. Values are at nadir (straight down).",
+      "source": {
+        "sourceId": "lutron-rania-d2-adjustable-spec",
+        "locator": "p.17 Photometric Data, table \"Beam Angle: 40˚ Wide Flood, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "XX-D2-TWFXRDFS18GT40L-XXXX 18 W 884 2392"
+      },
+      "measured": {
+        "lumens": 891.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.435,
+        "half": [17.8, 17.8],
+        "tenth": [31.1, 31.1],
+        "sideHalf": 17.8,
+        "sideTenth": 31.1,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Fixed and Adjustable (Low Glare)/D2_Rania_40d_LG.1.ies"
+        },
+        "notes": "For the same lumens the sheet prints a center 11% brighter than this file."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2-wall-wash",
+      "familyId": "lutron-rania-d2",
+      "label": "Wall wash optic, lumens not published",
+      "distribution": "wall-wash",
+      "colorMode": "tunable-white",
+      "inputPowerW": 18,
+      "cctRangeK": "1800-5500",
+      "lens": "Wall Wash Lens (WW) built into the wall-wash trim",
+      "notes": "Lumens, CBCP and beam angle are left out on purpose. The sheet prints 1018 lm, but footnote 2 says \"Lumen measurement is the 60° beam, high output option\" and \"Wall wash measurements coming soon.\" The March 2026 design guide p.27 repeats 1018. The wall-wash IES file in Lutron's D2 zip integrates to about the 651 lm printed for the D2R wall wash, not 1018, so take the distribution and output from that file until Lutron publishes a measurement. Printed sample code: CM-D2TWWWSQFN18GTWWW11IXXXX (commercial, square, flanged, thin ceiling).",
+      "source": {
+        "sourceId": "lutron-rania-d2-wall-wash-spec",
+        "locator": "p.3 Electrical, Power Consumption; p.2 Delivered Lumens footnote 2 explains why lumens are left out",
+        "excerpt": "Power Consumption 18 W"
+      },
+      "measured": {
+        "lumens": 650.9,
+        "peakDeg": 11.5,
+        "peakCdPerLumen": 0.9019,
+        "half": [29.1, 27.8],
+        "tenth": [53.7, 61.2],
+        "sideHalf": 27.9,
+        "sideTenth": 53.2,
+        "source": {
+          "sourceId": "lutron-rania-d2-ies",
+          "locator": "Rania D2 IES Files/D2 Rania Suite IES Files/D2 Rania Wall Wash/D2_Rania_WW_Rnd.1.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-fixed-15-low-glare",
+      "familyId": "lutron-rania-d2r",
+      "label": "15° beam, low glare (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 956,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 7954,
+      "lens": "Low Glare optic, no accessory lens",
+      "orderCode": "HW-D2RTWF1815L11",
+      "source": {
+        "sourceId": "lutron-rania-d2r-fixed-spec",
+        "locator": "p.18 Photometric Data, table \"Beam Angle: 15˚ Spot, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWF1815L11 16.3 W 956 7954"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-fixed-15-high-output",
+      "familyId": "lutron-rania-d2r",
+      "label": "15° beam, high output (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 1045,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 7965,
+      "lens": "High Output optic, no accessory lens",
+      "orderCode": "HW-D2RTWF1815H11",
+      "source": {
+        "sourceId": "lutron-rania-d2r-fixed-spec",
+        "locator": "p.18 Photometric Data, table \"Beam Angle: 15˚ Spot, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWF1815H11 16.3 W 1045 7965"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-fixed-25-low-glare",
+      "familyId": "lutron-rania-d2r",
+      "label": "25° beam, low glare (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 978,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 4162,
+      "lens": "Low Glare optic, no accessory lens",
+      "orderCode": "HW-D2RTWF1825L11",
+      "source": {
+        "sourceId": "lutron-rania-d2r-fixed-spec",
+        "locator": "p.18 Photometric Data, table \"Beam Angle: 25˚ Spot, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWF1825L11 16.3 W 978 4162"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-fixed-25-high-output",
+      "familyId": "lutron-rania-d2r",
+      "label": "25° beam, high output (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 1061,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 4251,
+      "lens": "High Output optic, no accessory lens",
+      "orderCode": "HW-D2RTWF1825H11",
+      "source": {
+        "sourceId": "lutron-rania-d2r-fixed-spec",
+        "locator": "p.18 Photometric Data, table \"Beam Angle: 25˚ Spot, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWF1825H11 16.3 W 1061 4251"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-fixed-40-low-glare",
+      "familyId": "lutron-rania-d2r",
+      "label": "40° beam, low glare (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 854,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 2311,
+      "lens": "Low Glare optic, no accessory lens",
+      "orderCode": "HW-D2RTWF1840L11",
+      "source": {
+        "sourceId": "lutron-rania-d2r-fixed-spec",
+        "locator": "p.19 Photometric Data, table \"Beam Angle: 40˚ Wide Flood, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWF1840L11 16.3 W 854 2311"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-fixed-40-high-output",
+      "familyId": "lutron-rania-d2r",
+      "label": "40° beam, high output (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 993,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 2319,
+      "lens": "High Output optic, no accessory lens",
+      "orderCode": "HW-D2RTWF1840H11",
+      "source": {
+        "sourceId": "lutron-rania-d2r-fixed-spec",
+        "locator": "p.19 Photometric Data, table \"Beam Angle: 40˚ Wide Flood, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWF1840H11 16.3 W 993 2319"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-fixed-60-low-glare",
+      "familyId": "lutron-rania-d2r",
+      "label": "60° beam, low glare (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 60,
+      "lumens": 820,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 915,
+      "lens": "Low Glare optic, no accessory lens",
+      "orderCode": "HW-D2RTWF1860L11",
+      "source": {
+        "sourceId": "lutron-rania-d2r-fixed-spec",
+        "locator": "p.19 Photometric Data, table \"Beam Angle: 60˚ Very Wide Flood, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWF1860L11 16.3 W 820 915"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-fixed-60-high-output",
+      "familyId": "lutron-rania-d2r",
+      "label": "60° beam, high output (fixed)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 60,
+      "lumens": 949,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 952,
+      "lens": "High Output optic, no accessory lens",
+      "orderCode": "HW-D2RTWF1860H11",
+      "notes": "The same table prints 29.4 fc at 6 ft, which does not fit 952 cd; its other distances do, so 29.4 looks like a misprint.",
+      "source": {
+        "sourceId": "lutron-rania-d2r-fixed-spec",
+        "locator": "p.19 Photometric Data, table \"Beam Angle: 60˚ Very Wide Flood, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWF1860H11 16.3 W 949 952"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-adjustable-15-low-glare",
+      "familyId": "lutron-rania-d2r",
+      "label": "15° beam, low glare (adjustable)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 956,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 7954,
+      "lens": "Low Glare optic, no accessory lens",
+      "orderCode": "HW-D2RTWA1815L11",
+      "notes": "Values are at nadir (straight down).",
+      "source": {
+        "sourceId": "lutron-rania-d2r-adjustable-spec",
+        "locator": "p.18 Photometric Data, table \"Beam Angle: 15˚ Spot, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWA1815L11 16.3 W 956 7954"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-adjustable-15-high-output",
+      "familyId": "lutron-rania-d2r",
+      "label": "15° beam, high output (adjustable)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 15,
+      "lumens": 1045,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 7965,
+      "lens": "High Output optic, no accessory lens",
+      "orderCode": "HW-D2RTWA1815H11",
+      "notes": "Values are at nadir (straight down).",
+      "source": {
+        "sourceId": "lutron-rania-d2r-adjustable-spec",
+        "locator": "p.18 Photometric Data, table \"Beam Angle: 15˚ Spot, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWA1815H11 16.3 W 1045 7965"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-adjustable-25-low-glare",
+      "familyId": "lutron-rania-d2r",
+      "label": "25° beam, low glare (adjustable)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 978,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 4162,
+      "lens": "Low Glare optic, no accessory lens",
+      "orderCode": "HW-D2RTWA1825L11",
+      "notes": "Values are at nadir (straight down).",
+      "source": {
+        "sourceId": "lutron-rania-d2r-adjustable-spec",
+        "locator": "p.18 Photometric Data, table \"Beam Angle: 25˚ Spot, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWA1825L11 16.3 W 978 4162"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-adjustable-25-high-output",
+      "familyId": "lutron-rania-d2r",
+      "label": "25° beam, high output (adjustable)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 1061,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 4251,
+      "lens": "High Output optic, no accessory lens",
+      "orderCode": "HW-D2RTWA1825H11",
+      "notes": "Values are at nadir (straight down).",
+      "source": {
+        "sourceId": "lutron-rania-d2r-adjustable-spec",
+        "locator": "p.18 Photometric Data, table \"Beam Angle: 25˚ Spot, High Output\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWA1825H11 16.3 W 1061 4251"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-adjustable-40-low-glare",
+      "familyId": "lutron-rania-d2r",
+      "label": "40° beam, low glare (adjustable)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 854,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "centerBeamCd": 2311,
+      "lens": "Low Glare optic, no accessory lens",
+      "orderCode": "HW-D2RTWA1840L11",
+      "notes": "Values are at nadir (straight down).",
+      "source": {
+        "sourceId": "lutron-rania-d2r-adjustable-spec",
+        "locator": "p.19 Photometric Data, table \"Beam Angle: 40˚ Wide Flood, Low Glare\"; footnote 1: simulated, 1 in white trim, 3000 K, 100% power; same lumens in p.2 table",
+        "excerpt": "HW-D2RTWA1840L11 16.3 W 854 2311"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-rania-d2r-wall-wash",
+      "familyId": "lutron-rania-d2r",
+      "label": "Wall wash optic",
+      "distribution": "wall-wash",
+      "colorMode": "tunable-white",
+      "lumens": 651,
+      "inputPowerW": 16.3,
+      "cctK": 3000,
+      "cctRangeK": "1800-5500",
+      "lens": "Wall Wash Lens (WW) built into the wall-wash trim",
+      "notes": "The \"2\" in the excerpt is the footnote mark. Efficacy is printed as 40 lm/w. No CBCP or beam angle is printed: the photometric page (p.16) says \"Coming Soon\". No valid Rania order code is printed; the ordering guide builds it from HW-, D2R, TW, W, 18, WW, W, 11, while its sample field shows CWD2RFSW18WWW11 with the Ketra FS code.",
+      "source": {
+        "sourceId": "lutron-rania-d2r-wall-wash-spec",
+        "locator": "p.2 Optical Performance, Delivered Lumens; footnote 1: 1 in white trim, 3000 K, 100% power; p.3 Electrical: Power Consumption 16.3 W",
+        "excerpt": "Delivered Lumens 2 651 lm"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     }
   ],
   "requirements": [
@@ -112,6 +4628,105 @@
         "proposedBy": "claude",
         "proposedOn": "2026-09-25",
         "notes": "From general product knowledge; not checked against the cited page. When processor models are added, capture link types and device limits so this can become a counted rule."
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "lutron-ketra-ls0-linear-ordering",
+      "kind": "linear-ordering",
+      "title": "Ketra LS0 Lightbar Slim length ordering",
+      "description": "Checks fixture lengths and splits a long run into the fewest orderable pieces.",
+      "severity": "error",
+      "load": { "familyId": "lutron-ketra-ls0-lightbar-slim" },
+      "params": {
+        "variants": [
+          { "variant": "default", "minLengthIn": 10, "maxLengthIn": 96, "lengthIncrementIn": 1 }
+        ]
+      },
+      "source": { "sourceId": "lutron-3662482", "locator": "p.1", "excerpt": "10 - 96 in" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The same sheet prints \"1.0 in (25.4 mm) increments\". How many feet one controller can carry depends on the version and is not in this rule."
+      }
+    },
+    {
+      "id": "lutron-ketra-g2-linear-ordering",
+      "kind": "linear-ordering",
+      "title": "Ketra G2 Linear length ordering",
+      "description": "The fixture is sold as one length, so runs come in multiples of it.",
+      "severity": "error",
+      "load": { "familyId": "lutron-ketra-g2-linear" },
+      "params": {
+        "variants": [
+          {
+            "variant": "default",
+            "minLengthIn": 12,
+            "maxLengthIn": 12,
+            "lengthIncrementIn": 12
+          }
+        ]
+      },
+      "source": {
+        "sourceId": "lutron-3662375",
+        "locator": "p.3, How to build a model number",
+        "excerpt": "1 ft (12 in [30.48 cm]) 12"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The sheet limits a whole run to 100 ft; this rule does not check that."
+      }
+    },
+    {
+      "id": "lutron-lumaris-tape-tunable-white-ordering",
+      "kind": "linear-ordering",
+      "title": "Lumaris Tunable White tape cutting",
+      "description": "Checks tape lengths against the cut marks and the longest series run.",
+      "severity": "error",
+      "load": { "familyId": "lutron-lumaris-tape-tunable-white" },
+      "params": {
+        "variants": [
+          { "variant": "default", "minLengthIn": 2, "maxLengthIn": 196, "lengthIncrementIn": 2 }
+        ]
+      },
+      "source": {
+        "sourceId": "lutron-048872",
+        "locator": "p.35, Cut increments; p.30, Maximum series run length",
+        "excerpt": "Lumaris Tunable White 2.0 in (50.8 mm)"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The longest series run is 16.4 ft (196.8 in), so the last cut mark is at 196 in. Longer tape needs dual-ended wiring or another run."
+      }
+    },
+    {
+      "id": "lutron-lumaris-tape-rgb-tunable-white-ordering",
+      "kind": "linear-ordering",
+      "title": "Lumaris RGB + Tunable White tape cutting",
+      "description": "Checks tape lengths against the cut marks and the longest series run.",
+      "severity": "error",
+      "load": { "familyId": "lutron-lumaris-tape-rgb-tunable-white" },
+      "params": {
+        "variants": [
+          { "variant": "default", "minLengthIn": 4, "maxLengthIn": 196, "lengthIncrementIn": 4 }
+        ]
+      },
+      "source": {
+        "sourceId": "lutron-048872",
+        "locator": "p.35, Cut increments; p.30, Maximum series run length",
+        "excerpt": "Lumaris RGB + Tunable White 4.0 in (101.6 mm)"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The longest series run is 16.4 ft (196.8 in), so the last cut mark is at 196 in. Longer tape needs dual-ended wiring or another run."
       }
     }
   ]
