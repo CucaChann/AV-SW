@@ -65,16 +65,17 @@ function bathBoard(b: ElementBuilder, a: number, c: number, h: number) {
   const x = a * 0.36;
   // As long as the tub is wide there, so its ends lie on the rim.
   const long = c * (1 - (x / a) ** 2.5) ** (1 / 2.5) + 0.006;
-  // As thin as it is, it would throw blotches rather than a shadow on the tub.
+  // Neither the board nor what lies on it is thick enough to throw a shadow on the tub: it would be blotches.
+  const resting = { cellSize: 0.1, occludes: false };
   const board = b.part("board", "board", SLIM);
   const lying = board.placed(turned([x, h + 0.0004, 0], "x", -90));
   lying.slab(roundedRectangle(0.185, long * 2, 0.012), 0, 0.017, { bevel: 0.002, back: true });
   const random = seededRandom(b.element.id);
-  const cloth = b.part("towels", TERRY, { cellSize: 0.1 });
+  const cloth = b.part("towels", TERRY, resting);
   // Turned to lie with its fold toward the bather.
   const turnedCloth = cloth.placed(turned([x + 0.004, h + 0.0175, long * 0.42], "y", -90));
   for (let i = 0; i < 2; i += 1) foldedTowel(turnedCloth, [0, i * 0.0325, 0], 0.22 - i * 0.004, 0.15, 0.034, random);
-  revolve(b.part("jar", "ceramic-sand", { cellSize: 0.1 }), [x, h + 0.0174, -long * 0.52], [[0.03, 0], [0.034, 0.003], [0.0365, 0.012], [0.0365, 0.074], [0.036, 0.0765], [0.034, 0.0765], [0.0332, 0.073], [0.031, 0.014], [0, 0.009]], 24);
+  revolve(b.part("jar", "ceramic-sand", resting), [x, h + 0.0174, -long * 0.52], [[0.03, 0], [0.034, 0.003], [0.0365, 0.012], [0.0365, 0.074], [0.036, 0.0765], [0.034, 0.0765], [0.0332, 0.073], [0.031, 0.014], [0, 0.009]], 24);
 }
 
 const tubElement: ElementDefinition = {
