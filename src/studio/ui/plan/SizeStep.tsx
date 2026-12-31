@@ -8,6 +8,7 @@ import { wallBars } from "../../plan/outline";
 import type { Sheet } from "../../plan/read";
 import type { Point } from "../../plan/types";
 import { Button, CommitInput, Field, IconButton, Segmented } from "../controls";
+import { arrive } from "./arrive";
 import { askPlan } from "./find";
 import { PlanIcon } from "./icons";
 import { Drawing, Fixed } from "./PlanCanvas";
@@ -89,7 +90,7 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
   const { left, right, top, bottom } = sheet.bounds;
   const width = Math.max(right - left, bottom - top, 1e-6);
 
-  const exact = (press: Press) => (press.free ? press.place : onLines(press.place, index, press.reach * 0.8));
+  const exact = (press: Press, other?: Point | null) => (press.free ? press.place : onLines(press.place, index, press.reach * 0.8, other));
   const finish = (a: Point, b: Point) => {
     setStart(null);
     if (distance(a, b) <= width / 5000) return;
@@ -116,16 +117,16 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
     // The ends of what was measured can be put right at any time.
     if (ruler) {
       const end = (["a", "b"] as const).find((name) => distance(ruler[name], from.place) < from.reach);
-      if (end) return { move: (next) => setRuler({ ...ruler, [end]: exact(next) }), end: () => {}, cancel: () => setRuler(ruler) };
+      if (end) return { move: (next) => setRuler({ ...ruler, [end]: exact(next, ruler[end === "a" ? "b" : "a"]) }), end: () => {}, cancel: () => setRuler(ruler) };
     }
     if (mode !== "measure") return null;
     const a = start ?? exact(from);
     return {
       move(next) {
         setStart(a);
-        setAim(exact(next));
+        setAim(exact(next, a));
       },
-      end: (next) => finish(a, exact(next)),
+      end: (next) => finish(a, exact(next, a)),
       cancel: () => {},
     };
   };
@@ -136,14 +137,14 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
       press,
       tap(at) {
         if (mode !== "measure") return;
-        const place = exact(at);
+        const place = exact(at, start);
         if (start) finish(start, place);
         else {
           setStart(place);
           setAim(place);
         }
       },
-      hover: (at) => setAim(at && mode === "measure" ? exact(at) : null),
+      hover: (at) => setAim(at && mode === "measure" ? exact(at, start) : null),
     },
   });
   useEffect(() => {
@@ -169,7 +170,9 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
     <section className="pl-steps pl-size" aria-label="Size of the drawing">
       <header className="st-topbar pl-top">
         <IconButton icon="back" label="Back" onClick={onBack} />
-        <h1>Set the size</h1>
+        <h1 ref={arrive} tabIndex={-1}>
+          Set the size
+        </h1>
         <small>{sheet.name}</small>
         <span className="st-spacer" />
         <Button primary disabled={meters === null} onClick={() => meters !== null && onUse({ meters, within: frame, found }, { choice, ruler, frame })}>
@@ -257,7 +260,7 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
             </button>
           </div>
           {choice === "measured" && ruler ? (
-            <div className="pl-measured">
+            <div className="pl-measured" ref={ruler.meters === null ? ask : null}>
               <Field label="How long is this in reality?">
                 <CommitInput
                   key={ruler.meters === null ? "new" : "known"}
@@ -335,6 +338,9 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
     </section>
   );
 }
+
+/** The distance is typed right after it was measured. */
+const ask = (part: HTMLElement | null) => part?.querySelector("input")?.focus();
 
 /** A line with ticks and its length, a few pixels beside what it measures. */
 function Dimension({ a, b, text, away, strong, ends = 0 }: { a: Point; b: Point; text: string; away: number; strong?: boolean; ends?: number }) {

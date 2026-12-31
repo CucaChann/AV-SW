@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
 import type { Bounds } from "../../plan/geometry";
 import type { Point } from "../../plan/types";
-import { fitView, fromScreen, pinched, zoomAt, type Size, type View, type Zoom } from "./view";
+import { fitView, fromScreen, onScreen, pinched, zoomAt, type Size, type View, type Zoom } from "./view";
 
 export type Press = {
   /** Pixels in the sheet's window. */
@@ -42,10 +42,20 @@ export type Surface = {
 
 const MARGIN = 48;
 
-export function useSurface({ bounds, zoom, actions, onView }: { bounds: () => Bounds; zoom: Zoom; actions: SurfaceActions; /** After each change, at most once per frame. */ onView?(view: View): void }): Surface {
+export type SurfaceOptions = {
+  bounds(): Bounds;
+  zoom: Zoom;
+  actions: SurfaceActions;
+  /** After each change, at most once per frame. */
+  onView?(view: View): void;
+  /** The place that has to stay in sight when a panel makes the window smaller. */
+  keep?(): Point | null;
+};
+
+export function useSurface(options: SurfaceOptions): Surface {
   const root = useRef<HTMLDivElement>(null);
-  const latest = useRef({ bounds, zoom, actions, onView });
-  latest.current = { bounds, zoom, actions, onView };
+  const latest = useRef(options);
+  latest.current = options;
   const state = useRef<{ view: View; size: Size; fitted: boolean; frame: number }>({ view: { scale: 1, x: 0, y: 0 }, size: { width: 0, height: 0 }, fitted: false, frame: 0 });
 
   const show = useCallback((view: View) => {
@@ -93,7 +103,14 @@ export function useSurface({ bounds, zoom, actions, onView }: { bounds: () => Bo
       if (!state.current.fitted) {
         state.current.fitted = true;
         surface.fit();
-      } else surface.pan((width - was.width) / 2, (height - was.height) / 2);
+        return;
+      }
+      surface.pan((width - was.width) / 2, (height - was.height) / 2);
+      const kept = latest.current.keep?.();
+      if (!kept) return;
+      const inside = (value: number, size: number) => Math.max(Math.min(MARGIN, size / 3), Math.min(size - Math.min(MARGIN * 1.5, size / 3), value));
+      const [x, y] = onScreen(state.current.view, kept);
+      surface.pan(inside(x, width) - x, inside(y, height) - y);
     });
     watch.observe(element);
     return () => {
@@ -127,7 +144,7 @@ export function useSurface({ bounds, zoom, actions, onView }: { bounds: () => Bo
       // A field that is being typed in keeps what was typed.
       if (window.document.activeElement instanceof HTMLElement && window.document.activeElement !== element) window.document.activeElement.blur();
       // The frame around what has the focus is for people who got there with the keyboard.
-      element.classList.add("is-pointed");
+      element.dataset.pointed = "";
       element.focus({ preventScroll: true });
       element.setPointerCapture(event.pointerId);
       event.preventDefault();
@@ -195,7 +212,7 @@ export function useSurface({ bounds, zoom, actions, onView }: { bounds: () => Bo
       show(zoomAt(state.current.view, where(event), Math.exp(-amount * (event.ctrlKey ? 0.01 : 0.0022)), latest.current.zoom));
     };
     const key = (event: KeyboardEvent) => {
-      if (event.key === "Tab") element.classList.remove("is-pointed");
+      if (event.key === "Tab") delete element.dataset.pointed;
       if (event.code !== "Space") return;
       const typing = event.target instanceof HTMLElement && event.target.closest("input, select, textarea, button");
       if (event.type === "keydown" && !typing) {
@@ -203,9 +220,13 @@ export function useSurface({ bounds, zoom, actions, onView }: { bounds: () => Bo
         event.preventDefault();
       }
       if (event.type === "keyup") space = false;
-      element.classList.toggle("is-moving", space);
+      element.toggleAttribute("data-moving", space);
     };
     const menu = (event: Event) => event.preventDefault();
+    // A finger is done when it lifts. The click that follows would hit what has moved there since.
+    const lifted = (event: TouchEvent) => {
+      if (ours(event) && event.cancelable) event.preventDefault();
+    };
 
     element.addEventListener("pointerdown", down);
     element.addEventListener("pointermove", move);
@@ -214,6 +235,7 @@ export function useSurface({ bounds, zoom, actions, onView }: { bounds: () => Bo
     element.addEventListener("pointerleave", leave);
     element.addEventListener("wheel", wheel, { passive: false });
     element.addEventListener("contextmenu", menu);
+    element.addEventListener("touchend", lifted, { passive: false });
     window.addEventListener("keydown", key);
     window.addEventListener("keyup", key);
     return () => {
@@ -224,6 +246,7 @@ export function useSurface({ bounds, zoom, actions, onView }: { bounds: () => Bo
       element.removeEventListener("pointerleave", leave);
       element.removeEventListener("wheel", wheel);
       element.removeEventListener("contextmenu", menu);
+      element.removeEventListener("touchend", lifted);
       window.removeEventListener("keydown", key);
       window.removeEventListener("keyup", key);
     };

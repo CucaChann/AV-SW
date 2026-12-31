@@ -6,12 +6,16 @@ import "./plan.css";
 
 /** `onPlan` gets the drawing, or null for an empty sheet. */
 export function PlanOffer({ onPlan }: { onPlan(file: File | null): void }) {
+  const touch = window.matchMedia("(pointer: coarse)").matches;
   return (
     <section className="pl-offer" aria-label="Start from a floor plan">
       <Sketch />
       <div>
         <h2>Start from a floor plan</h2>
-        <p>Drop a PDF, a DXF file or a picture of a plan anywhere on this page. Walls, doors, windows and rooms are found for you, you correct them, and light the whole floor in 3D. The file stays on this computer.</p>
+        <p>
+          {touch ? "Choose a PDF, a DXF file or a picture of a plan." : "Choose a PDF, a DXF file or a picture of a plan, or drop it anywhere on this page."} Its walls, doors, windows and rooms are found for you. You correct them, then light the whole floor in 3D. The file
+          stays on this {touch ? "device" : "computer"}.
+        </p>
         <div className="st-inline">
           <Button primary icon="open" onClick={() => void pickDrawing().then((file) => file && onPlan(file))}>
             Choose a file

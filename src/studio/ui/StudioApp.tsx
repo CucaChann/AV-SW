@@ -92,7 +92,7 @@ export function StudioApp({ base, initial, onChange, onHome }: StudioAppProps) {
   return (
     <div className="studio">
       {keeper ? <Workspace base={base} keeper={keeper} catalog={catalog} lines={lines} poster={poster} hidden={choosing} onRooms={() => setChoosing(true)} onOpenFile={openFile} onChange={onChange} /> : null}
-      {choosing ? (
+      {choosing && !planning ? (
         <StartScreen base={base} catalog={catalog} {...makers} onOpen={(room, picture) => open({ room, picture })} onOpenFile={openFile} onPlan={(file) => setPlanning({ file })} onCancel={keeper ? () => setChoosing(false) : undefined} onHome={onHome} />
       ) : null}
       {planning ? <PlanImport file={planning.file} units={keeper?.store.document.view.units} onDone={build} onCancel={() => setPlanning(null)} /> : null}

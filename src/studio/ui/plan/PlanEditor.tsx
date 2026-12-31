@@ -88,6 +88,17 @@ function useRooms(draft: PlanDraft, dragging: boolean) {
   return dragging ? (during ?? still.current) : still.current;
 }
 
+/** Where a thing is in the plan. */
+function placeOf(draft: PlanDraft, { kind, id }: Picked): Point | null {
+  const { corners, rooms, walls } = draft.plan;
+  const spot = kind === "corner" ? corners.find((item) => item.id === id) : kind === "room" ? rooms.find((item) => item.id === id) : undefined;
+  if (spot) return [spot.x, spot.z];
+  const opening = kind === "opening" ? draft.openings.find((item) => item.id === id) : undefined;
+  const wall = walls.find((item) => item.id === (opening?.wallId ?? id));
+  const ends = wall && wallEnds(draft, wall);
+  return ends ? along(ends[0], toward(...ends), opening?.at ?? distance(...ends) / 2) : null;
+}
+
 /** The thickness most inside walls have. */
 function usualThickness({ plan }: PlanDraft) {
   const list = plan.walls.filter(({ open }) => !open).map(({ thickness }) => thickness).sort((a, b) => a - b);
@@ -146,17 +157,17 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     }
     return { left: -7, right: 7, top: -5, bottom: 5 };
   };
-  const lastScale = useRef(scale);
+  const resting = useRef(0);
   const surface = useSurface({
     bounds: boundsNow,
     zoom: ZOOM,
-    // Names are only laid out anew when the zoom has changed enough to matter.
+    // Names are laid out anew when zooming has come to rest.
     onView: ({ scale: next }: View) => {
-      if (Math.abs(Math.log(next / lastScale.current)) < 0.05) return;
-      lastScale.current = next;
-      setScale(next);
+      window.clearTimeout(resting.current);
+      resting.current = window.setTimeout(() => setScale((was) => (Math.abs(Math.log(next / was)) < 0.04 ? was : next)), 90);
     },
     actions: { press: (press) => press_(press), tap: (press) => tap(press), hover: (press) => hover(press) },
+    keep: () => (picked ? placeOf(now, picked) : null),
   });
   /** Shows a part of the plan if it is out of sight or tiny. */
   const reveal = (box: Bounds, close = false) => {
@@ -304,7 +315,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
 
   const press_ = (press: Press): Drag | null => {
     if (tool === "erase") return null;
-    if (tool !== "select") return drawing(press);
+    if (tool !== "select" && !OPENING_TOOLS[tool]) return drawing(press);
     const handle = handles.filter(({ at }) => distance(at, press.place) < press.reach).sort((one, two) => distance(one.at, press.place) - distance(two.at, press.place))[0];
     if (handle) {
       const { id, side, a, d } = handle;
@@ -313,6 +324,10 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
         const at = dot2(minus(next.place, a), d);
         return resizeOpening(now, id, side, next.free ? at : other + Math.round((at - other) / step) * step);
       });
+    }
+    if (tool !== "select") {
+      const there = pickAt(now, rooms, press.place, press.reach, "opening");
+      return there && samePick(there, picked) ? dragOpening(there.id, press) : drawing(press);
     }
     const item = pickAt(now, rooms, press.place, press.reach);
     if (!item || item.kind === "room") return null;
@@ -329,7 +344,10 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
       const item = pickAt(now, rooms, press.place, press.reach);
       return item ? remove(item.kind === "corner" ? (pickAt(now, rooms, press.place, press.reach, "wall") ?? item) : item) : undefined;
     }
-    if (OPENING_TOOLS[tool]) return putOpening(press);
+    if (OPENING_TOOLS[tool]) {
+      const there = pickAt(now, rooms, press.place, press.reach, "opening");
+      return there ? pick(there) : putOpening(press);
+    }
     place(exact(press, pen.from ? [pen.from] : []));
   };
   const hover = (press: Press | null) => {
@@ -345,7 +363,12 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
       const wanted = tool === "erase" && next?.kind === "room" ? null : next;
       return samePick(wanted, hovered) ? undefined : setHovered(wanted);
     }
-    if (OPENING_TOOLS[tool]) return showOpening(press);
+    if (OPENING_TOOLS[tool]) {
+      const there = pickAt(now, rooms, press.place, press.reach, "opening");
+      if (!there) return showOpening(press);
+      setLive(null);
+      return samePick(there, hovered) ? undefined : setHovered(there);
+    }
     if (typed === null) setPen({ from: pen.from, to: exact(press, pen.from ? [pen.from] : []) });
   };
 
@@ -489,6 +512,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     }
     done();
   };
+  useEffect(() => surface.root.current?.focus({ preventScroll: true }), []);
   const latestKeys = useRef(keys);
   latestKeys.current = keys;
   useEffect(() => {
@@ -518,11 +542,52 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
   const touch = useMemo(() => window.matchMedia("(pointer: coarse)").matches, []);
   const say = (text: string) => (touch ? text.replace(/^Click/, "Tap") : text);
   const active = TOOLS.find(({ id }) => id === tool)!;
-  const hint = pen.from && tool !== "measure" ? "Click the next corner, or type a length" : pen.from ? "Click the other end" : active.hint;
+  const hint = pen.from && tool !== "measure" ? `Click the next corner${touch ? "" : ", or type a length"}` : pen.from ? "Click the other end" : active.hint;
   const wall = picked?.kind === "wall" ? shown.plan.walls.find(({ id }) => id === picked.id) : undefined;
   const placed = picked?.kind === "room" ? rooms.find(({ room }) => room.id === picked.id) : undefined;
   const parts = { draft: shown, rooms, units, onChange: change, onPick: pick, onRemove: () => picked && remove(picked) };
-  const finish = () => onDone({ draft: now, name, height: ceiling });
+  const finish = () => (now.plan.rooms.length > 0 ? onDone({ draft: now, name, height: ceiling }) : setMessage("Draw walls all the way around a room first"));
+  // A long list of rooms isn't made anew for every move of the pointer.
+  const floor = useMemo(
+    () => (
+      <FloorPart
+        rooms={rooms}
+        units={units}
+        onUnits={(next) => {
+          showUnits(next);
+          onUnits?.(next);
+        }}
+        ceiling={ceiling}
+        onCeiling={setCeiling}
+        checks={checks}
+        onCheck={({ at, picked: item }) => {
+          if (item) pick(item);
+          reveal(around(at, 2.5), true);
+        }}
+        notes={notes}
+        onNote={(note) => {
+          // A note that names a room leads there.
+          const room = rooms.filter(({ room: { name } }) => note.includes(name)).sort((one, two) => two.room.name.length - one.room.name.length)[0];
+          if (room) reveal(boundsOf(room.area.sides.map(({ a }) => a)), true);
+          else surface.fit();
+        }}
+        onDismiss={(note) => setNotes(notes.filter((item) => item !== note))}
+        onPick={(item) => {
+          pick(item);
+          const room = rooms.find(({ room }) => room.id === item.id);
+          if (room) reveal(boundsOf(room.area.sides.map(({ a }) => a)));
+        }}
+        strength={strength}
+        onStrength={image ? setStrength : null}
+        onTurn={() => {
+          commit(turnPlan(now, 90));
+          window.setTimeout(() => surface.fit(), 50);
+        }}
+        onMeasure={() => setTool("measure")}
+      />
+    ),
+    [rooms, units, ceiling, checks, notes, strength, image, now],
+  );
   const wallLine = wall && wallEnds(shown, wall);
   const spoken = !picked ? "" : wall && wallLine ? `Wall, ${formatAbout(distance(...wallLine), units)}, ${besides(shown, rooms, wall, distance(...wallLine) / 2).join(" and ")}` : placed ? placed.room.name : picked.kind === "corner" ? "Corner" : "Opening";
   const cornerMarks = wall ? [wall.from, wall.to] : [];
@@ -538,7 +603,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
         <IconButton icon="undo" label="Undo (Ctrl+Z)" disabled={history.past.length === 0} onClick={() => setHistory(undo)} />
         <IconButton icon="redo" label="Redo (Ctrl+Shift+Z)" disabled={history.future.length === 0} onClick={() => setHistory(redo)} />
         <span className="st-spacer" />
-        <Button primary icon="room" onClick={finish} disabled={now.plan.rooms.length === 0}>
+        <Button primary icon="room" onClick={finish}>
           {doneLabel}
         </Button>
       </header>
@@ -655,42 +720,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
         ) : tool === "wall" || tool === "divider" ? (
           <WallToolPart units={units} thickness={thickness} onThickness={setThickness} divider={tool === "divider"} onClose={() => setTool("select")} />
         ) : (
-          <FloorPart
-            draft={shown}
-            rooms={rooms}
-            units={units}
-            onUnits={(next) => {
-              showUnits(next);
-              onUnits?.(next);
-            }}
-            ceiling={ceiling}
-            onCeiling={setCeiling}
-            checks={checks}
-            onCheck={({ at, picked: item }) => {
-              if (item) pick(item);
-              reveal(around(at, 2.5), true);
-            }}
-            notes={notes}
-            onNote={(note) => {
-              // A note that names a room leads there.
-              const room = rooms.filter(({ room: { name } }) => note.includes(name)).sort((one, two) => two.room.name.length - one.room.name.length)[0];
-              if (room) reveal(boundsOf(room.area.sides.map(({ a }) => a)), true);
-              else surface.fit();
-            }}
-            onDismiss={(note) => setNotes(notes.filter((item) => item !== note))}
-            onPick={(item) => {
-              pick(item);
-              const room = rooms.find(({ room }) => room.id === item.id);
-              if (room) reveal(boundsOf(room.area.sides.map(({ a }) => a)));
-            }}
-            strength={strength}
-            onStrength={image ? setStrength : null}
-            onTurn={() => {
-              commit(turnPlan(now, 90));
-              window.setTimeout(() => surface.fit(), 50);
-            }}
-            onMeasure={() => setTool("measure")}
-          />
+          floor
         )}
       </aside>
       {leaving ? (

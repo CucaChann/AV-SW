@@ -37,8 +37,8 @@ export function roomSize({ area }: PlacedRoom, units: UnitSystem): { sides: stri
   return { sides: plain ? `${formatAbout(right - left, units)} × ${formatAbout(bottom - top, units)}` : null, area: floor };
 }
 
-const Room = memo(function Room({ path, tint, state }: { path: string; tint: number; state: string }) {
-  return <path className={`pl-room is-tint-${tint % 6} ${state}`} d={path} fillRule="evenodd" />;
+const Room = memo(function Room({ placed, tint, state }: { placed: PlacedRoom; tint: number; state: string }) {
+  return <path className={`pl-room is-tint-${tint % 6} ${state}`} d={roomPath(placed)} fillRule="evenodd" />;
 });
 
 const Opening = memo(function Opening({ opening, ax, az, bx, bz, thickness, state }: { opening: PlanOpening; ax: number; az: number; bx: number; bz: number; thickness: number; state: string }) {
@@ -87,7 +87,7 @@ export function PlanCanvas({ draft, rooms, units, scale, picked, hovered, removi
       <g className="pl-world">
         {under}
         {rooms.map((placed, i) => (
-          <Room key={placed.room.id} path={roomPath(placed)} tint={i} state={`${stateOf("room", placed.room.id)}${placed.room.shaft ? " is-shaft" : ""}`} />
+          <Room key={placed.room.id} placed={placed} tint={i} state={`${stateOf("room", placed.room.id)}${placed.room.shaft ? " is-shaft" : ""}`} />
         ))}
         {dividers.map(({ id }) => {
           const line = ends.get(id);
@@ -113,28 +113,47 @@ export function PlanCanvas({ draft, rooms, units, scale, picked, hovered, removi
 }
 
 /** Rough width of a text in pixels. */
-const wide = (text: string, size: number) => text.length * size * 0.56;
+const wide = (text: string, size: number) => text.length * size * 0.54;
+/** Sizes of the letters, large ones first. */
+const LETTERS = [13, 10.5];
 
-function Label({ placed, units, scale, picked }: { placed: PlacedRoom; units: UnitSystem; scale: number; picked: boolean }) {
+/** A long name in two lines, as even as its words allow. */
+function halves(name: string): string[] {
+  const words = name.split(" ");
+  const cuts = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")]);
+  const longest = (lines: string[]) => Math.max(...lines.map((line) => line.length));
+  return cuts.reduce((best, cut) => (longest(cut) < longest(best) ? cut : best), [name]);
+}
+
+const Label = memo(function Label({ placed, units, scale, picked }: { placed: PlacedRoom; units: UnitSystem; scale: number; picked: boolean }) {
   const { room, area } = placed;
   const { left, right, top, bottom } = boundsOf(pointsOf(area.sides));
   const [width, height] = [(right - left) * scale, (bottom - top) * scale];
   const size = roomSize(placed, units);
   const second = room.shaft ? "Closed" : (size.sides ?? size.area);
-  // Small rooms get smaller letters before they lose their name.
-  const letters = wide(room.name, 13) < width * 1.05 ? 13 : 10.5;
-  if (!picked && (wide(room.name, letters) > width * 1.4 || height < 14)) return null;
-  const both = height > 36 && wide(second, 11) < width * 1.05;
+  // Small rooms get two lines and smaller letters before they lose their name.
+  const ways = [[room.name], halves(room.name)].flatMap((lines) => LETTERS.map((letters) => ({ lines, letters })));
+  const fits = ({ lines, letters }: (typeof ways)[number]) => Math.max(...lines.map((line) => wide(line, letters))) < width && lines.length * letters * 1.2 < height;
+  const way = ways.find(fits) ?? (picked ? ways[0] : null);
+  if (!way) return null;
+  const { lines, letters } = way;
+  const both = wide(second, 11) < width && (lines.length * letters + 11) * 1.25 < height;
+  const line = letters * 1.2;
+  const high = lines.length * line + (both ? 15 : 0);
+  const across = Math.max(...lines.map((text) => wide(text, letters)), both ? wide(second, 11) : 0) + 10;
   return (
     <Fixed at={[room.x, room.z]} className={`pl-label${picked ? " is-picked" : ""}`}>
-      <text y={both ? -2 : 4} style={{ fontSize: letters } as CSSProperties}>
-        {room.name}
-      </text>
+      <rect x={-across / 2} y={-high / 2 - 2} width={across} height={high + 4} rx={5} />
+      {lines.map((text, i) => (
+        <text key={i} y={-high / 2 + line * (i + 0.8)} style={{ fontSize: letters } as CSSProperties}>
+          {text}
+        </text>
+      ))}
       {both ? (
-        <text className="is-size" y={13}>
+        <text className="is-size" y={high / 2 - 3.5}>
           {second}
         </text>
       ) : null}
     </Fixed>
   );
-}
+});

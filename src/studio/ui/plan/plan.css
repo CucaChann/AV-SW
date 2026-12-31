@@ -33,7 +33,7 @@
   -webkit-touch-callout: none;
 }
 
-.pl-surface:focus-visible:not(.is-pointed) {
+.studio .pl-surface:focus-visible {
   outline: 2px solid var(--aim);
   outline-offset: -2px;
 }
@@ -58,7 +58,7 @@
   cursor: move;
 }
 
-.pl-surface.is-moving {
+.pl-surface[data-moving] {
   cursor: grab !important;
 }
 
@@ -235,6 +235,12 @@
   stroke-width: 2.25px;
 }
 
+/* The drawing often has the same name in the same place. */
+.pl-label rect {
+  fill: #141518;
+  fill-opacity: 0.66;
+}
+
 .pl-label text {
   fill: var(--text);
   font-weight: 600;
@@ -251,7 +257,7 @@
   font-weight: 450;
 }
 
-.pl-label.is-picked text:first-child {
+.pl-label.is-picked text:not(.is-size) {
   fill: var(--lamp);
 }
 
@@ -510,6 +516,11 @@
   white-space: nowrap;
 }
 
+.studio .pl-top h1:focus-visible,
+.studio .pl-surface[data-pointed]:focus-visible {
+  outline: none;
+}
+
 .pl-top > small {
   overflow: hidden;
   margin-left: 8px;
@@ -684,6 +695,23 @@
   overflow-wrap: anywhere;
 }
 
+.pl-busy > .pl-buttons {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+}
+
+.st-hint.pl-hint {
+  top: 14px;
+}
+
+.st-hint.pl-hint:not(:has(button)) {
+  padding-right: 14px;
+}
+
+.pl-editor .st-chips button {
+  text-align: center;
+}
+
 .pl-busy .st-lamp {
   width: 46px;
   height: 46px;
@@ -734,9 +762,10 @@
 .pl-pages {
   grid-area: stage;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 22px 18px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px 20px;
   align-content: start;
+  align-items: end;
   padding: 28px;
   overflow-y: auto;
 }
@@ -841,7 +870,7 @@
     border-left: 0;
   }
 
-  .pl-top .st-spacer {
+  .pl-steps .pl-top .st-spacer {
     display: block;
   }
 
@@ -897,7 +926,7 @@
     display: inline-flex;
   }
 
-  .pl-hint {
+  .st-hint.pl-hint {
     top: 8px;
   }
 

@@ -1,5 +1,5 @@
 /** Things in a plan that are probably not meant, for the list beside it. */
-import { along, distanceToSegment, toward } from "../../plan/geometry";
+import { along, distance, distanceToSegment, toward } from "../../plan/geometry";
 import type { PlacedRoom } from "../../plan/rooms";
 import { wallEnds } from "../../plan/tidy";
 import type { PlanDraft, Point } from "../../plan/types";
@@ -7,13 +7,16 @@ import type { Picked } from "./pick";
 
 export type Check = { text: string; at: Point; picked?: Picked };
 
+/** A thick, short piece that stands free is a chimney or a column. */
+const standsFree = (thickness: number, length: number) => thickness >= 0.25 && length < thickness * 8;
+
 /** Ends of walls that touch nothing. */
 export function looseEnds({ plan }: PlanDraft): Array<{ corner: string; at: Point }> {
   const places = new Map(plan.corners.map(({ id, x, z }) => [id, [x, z] as Point]));
   const count = new Map<string, number>();
   for (const { from, to } of plan.walls) for (const id of [from, to]) count.set(id, (count.get(id) ?? 0) + 1);
-  return plan.walls.flatMap((wall) =>
-    [wall.from, wall.to].flatMap((corner) => {
+  return plan.walls.flatMap((wall) => {
+    const ends = [wall.from, wall.to].flatMap((corner) => {
       const at = places.get(corner);
       if (!at || (count.get(corner) ?? 0) > 1) return [];
       const held = plan.walls.some((other) => {
@@ -21,8 +24,9 @@ export function looseEnds({ plan }: PlanDraft): Array<{ corner: string; at: Poin
         return other !== wall && a && b && distanceToSegment(a, b, at) <= other.thickness / 2 + 0.03;
       });
       return held ? [] : [{ corner, at }];
-    }),
-  );
+    });
+    return ends.length === 2 && standsFree(wall.thickness, distance(ends[0].at, ends[1].at)) ? [] : ends;
+  });
 }
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : `${count} ${many}`);

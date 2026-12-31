@@ -38,9 +38,19 @@ export function buildingOn({ draft, laid }: Found): Bounds | null {
   return boundsOf(corners.map(({ x, z }) => put([x, z])));
 }
 
-/** The end or crossing of lines next to a place, or the nearest place on one. */
-export function onLines(p: Point, lines: LineIndex | null, reach: number): Point {
+/** The end or crossing of lines next to a place, or the nearest place on one. Level or upright from `from`, when it nearly is. */
+export function onLines(p: Point, lines: LineIndex | null, reach: number, from?: Point | null): Point {
   const near = lines?.near(p, reach).slice(0, 40) ?? [];
+  const level = from ? ([0, 1] as const).find((i) => Math.abs(p[i] - from[i]) < reach * 0.7 && distance(p, from) > reach * 2) : undefined;
+  if (from && level !== undefined) {
+    const straight: Point = level === 0 ? [from[0], p[1]] : [p[0], from[1]];
+    const ahead = minus(straight, from);
+    const met = near.flatMap(([a, b]) => {
+      const at = meetingPoint(from, ahead, a, minus(b, a));
+      return at && distanceToSegment(a, b, at) < reach * 0.5 && distance(at, straight) < reach ? [at] : [];
+    });
+    return met.reduce((best, at) => (distance(at, straight) < distance(best, straight) || best === straight ? at : best), straight);
+  }
   let best: Point | null = null;
   const offer = (q: Point | null) => {
     if (q && distance(q, p) <= (best ? distance(best, p) : reach)) best = q;

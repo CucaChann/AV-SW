@@ -8,6 +8,7 @@ import { DRAWING_FILES, DrawingError, openDrawing, type Drawing, type Sheet } fr
 import type { PlanDraft } from "../../plan/types";
 import { Button, IconButton } from "../controls";
 import { Lamp } from "../StartScreen";
+import { arrive } from "./arrive";
 import { askPlan, askSize } from "./find";
 import { PlanIcon } from "./icons";
 import { smallPicture } from "./picture";
@@ -46,13 +47,14 @@ type Step =
   | { at: "size"; sheet: Sheet; guesses: ScaleGuess[]; choices?: Choices }
   | { at: "edit"; editing: Editing };
 
-/** "Smith house_A-101.pdf" -> "Smith house A-101". */
-const titleOf = (name: string) => name.replace(/\.[a-z0-9]+$/i, "").replace(/[_\s]+/g, " ").trim().slice(0, 60) || "Floor plan";
+/** "Lake house_A-101.pdf" -> "Lake house A-101". */
+const titleOf = (name: string) => name.replace(/\.(pdf|dxf|png|jpe?g|webp)$/i, "").replace(/[_\s]+/g, " ").trim().slice(0, 60) || "Floor plan";
 
 export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDone, onCancel }: PlanImportProps) {
   const [step, setStep] = useState<Step>(() => (file ? { at: "busy", text: `Opening ${file.name}` } : { at: "edit", editing: { draft: emptyDraft(), name: "Floor plan", notes: [] } }));
   const [units, showUnits] = useState(givenUnits);
   const drawing = useRef<Drawing | null>(null);
+  const title = useRef("");
   const small = useRef<Promise<string | null>>(Promise.resolve(null));
   /** Where "Back" and "Cancel" lead; null leaves the import. */
   const back = useRef<Step | null>(null);
@@ -79,6 +81,7 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
   };
   const readPage = (from: Drawing, page: number) => {
     const several = from.pages.length > 1;
+    title.current = titleOf(several ? from.pages[page].name : from.name);
     back.current = several ? { at: "pages", drawing: from } : null;
     return run(several ? `Reading ${from.pages[page].name}` : "Reading the drawing", async (wanted) => {
       const sheet = await from.read(page);
@@ -118,7 +121,7 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
         at: "edit",
         editing: {
           draft: { ...draft, plan: { ...draft.plan, ...(underlay ? { underlay } : {}) } },
-          name: titleOf(drawing.current?.name ?? sheet.name),
+          name: title.current,
           notes: [...none, ...notes],
           picture: sheet.picture?.image,
           lines: { segments: sheet.lines.map(({ a, b }) => [a, b] as const), bounds: sheet.bounds, laid },
@@ -188,7 +191,9 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
     <section className="pl-steps pl-simple" aria-label="Floor plan" {...drop}>
       <header className="st-topbar pl-top">
         <IconButton icon="back" label="Back" onClick={cancel} />
-        <h1>{step.at === "pages" ? "Which page is the plan?" : "Floor plan"}</h1>
+        <h1 ref={arrive} tabIndex={-1} key={step.at}>
+          {step.at === "pages" ? "Which page is the plan?" : "Floor plan"}
+        </h1>
       </header>
       {step.at === "busy" ? (
         <div className="pl-busy" role="status">

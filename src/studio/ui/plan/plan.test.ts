@@ -133,6 +133,15 @@ describe("what is under the pointer", () => {
     expect(at([-3, 2])).toBeNull();
   });
 
+  it("still finds rooms, walls and doors when a finger covers half a room", () => {
+    const coarse = (p: Point) => pickAt(VILLA, roomsOf(VILLA.plan).rooms, p, 1.3);
+    expect(coarse([10.5, 3.4])?.kind).toBe("room");
+    expect(coarse([8.2, 1.9])?.kind).toBe("opening");
+    expect(coarse([8.3, 6.2])).toEqual({ kind: "wall", id: "w6" });
+    expect(coarse([9.6, 8.7])?.kind).toBe("opening");
+    expect(coarse([18.8, 0.3])?.kind).toBe("corner");
+  });
+
   it("measures to the face of a wall", () => {
     expect(nearestWall(FLAT, [3, 0.15], 0.1)?.wall.id).toBe("w0");
     expect(nearestWall(FLAT, [3, 0.3], 0.1)).toBeNull();
@@ -160,8 +169,8 @@ describe("things to check", () => {
 
   it("has nothing to say about a good plan", () => {
     expect(checks(FLAT)).toEqual([]);
-    // The fireplace stands free.
-    expect(checks(VILLA)).toEqual(["2 walls end in the open near Great room"]);
+    // A fireplace that stands free is meant that way.
+    expect(checks(VILLA)).toEqual([]);
   });
 
   it("finds rooms without a door and walls that end in the open", () => {
@@ -201,5 +210,9 @@ describe("what the size of a drawing means", () => {
     expect(onLines([20, 2], lines, 3)).toEqual([20, 0]);
     expect(onLines([20, 9], lines, 3)).toEqual([20, 9]);
     expect(onLines([20, 9], null, 3)).toEqual([20, 9]);
+    // Level with where it was started, and on to the line it reaches.
+    expect(onLines([48.5, 21.5], lines, 3, [0, 20])).toEqual([near(50), 20]);
+    expect(onLines([30, 21.5], lines, 3, [0, 20])).toEqual([30, 20]);
+    expect(onLines([1, 1], lines, 3, [0, 20])).toEqual([0, 0]);
   });
 });

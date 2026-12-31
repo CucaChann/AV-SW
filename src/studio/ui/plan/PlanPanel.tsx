@@ -270,7 +270,6 @@ export function CornerPart({ draft, onChange, onPick, id }: PartProps & { id: st
 }
 
 export type FloorPartProps = {
-  draft: PlanDraft;
   rooms: readonly PlacedRoom[];
   units: UnitSystem;
   onUnits(units: UnitSystem): void;
