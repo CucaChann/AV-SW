@@ -1,6 +1,8 @@
 /** What shows through the windows: a soft, out-of-focus garden and sky for each time of day. */
 import { BackSide, CanvasTexture, Mesh, MeshBasicMaterial, SphereGeometry, SRGBColorSpace } from "three";
 import type { Exterior } from "../model/types";
+import type { TraceOutside } from "../trace/room";
+import { outsideOf } from "./traceRoom";
 
 type Look = {
   sky: Array<[number, string]>;
@@ -72,6 +74,9 @@ const LOOKS: Record<Exterior, Look> = {
 
 const WIDTH = 2048;
 const HEIGHT = 1024;
+/** The picture is wrapped around a sphere of this radius, its middle this high, metres. */
+const RADIUS = 60;
+const MIDDLE = 1.5;
 /** A touch below eye level, as seen from a raised ground floor. */
 const HORIZON = 524;
 /** Pixels per degree. */
@@ -243,13 +248,14 @@ function paint(look: Look) {
 export class ExteriorView {
   readonly mesh: Mesh<SphereGeometry, MeshBasicMaterial>;
   private textures = new Map<Exterior, CanvasTexture>();
+  private outsides = new Map<Exterior, TraceOutside | null>();
   private look: Exterior | null = null;
 
   constructor() {
-    this.mesh = new Mesh(new SphereGeometry(60, 48, 24), new MeshBasicMaterial({ side: BackSide, depthWrite: false }));
+    this.mesh = new Mesh(new SphereGeometry(RADIUS, 48, 24), new MeshBasicMaterial({ side: BackSide, depthWrite: false }));
     this.mesh.name = "exterior";
     this.mesh.renderOrder = -10;
-    this.mesh.position.y = 1.5;
+    this.mesh.position.y = MIDDLE;
   }
 
   set(exterior: Exterior) {
@@ -265,10 +271,27 @@ export class ExteriorView {
     this.mesh.material.needsUpdate = true;
   }
 
-  /** Scaled with exposure: outdoors is balanced against the room, as in a blended interior photo. */
+  /** Brightness of white outside, cd/m2. Outdoors is balanced against the room, as in a blended interior photo. */
+  brightness(exposure: number) {
+    return (LOOKS[this.look ?? "dusk"].brightness * 0.45) / Math.max(exposure, 1e-6);
+  }
+
   setExposure(exposure: number) {
-    const value = LOOKS[this.look ?? "dusk"].brightness * 0.45 / Math.max(exposure, 1e-6);
+    const value = this.brightness(exposure);
     this.mesh.material.color.setRGB(value, value, value);
+  }
+
+  /** The same picture for the ray tracer. */
+  surroundings(): TraceOutside | null {
+    const { look } = this;
+    const image = look && (this.textures.get(look)?.image as HTMLCanvasElement | undefined);
+    if (!look || !image) return null;
+    let outside = this.outsides.get(look);
+    if (outside === undefined) {
+      outside = outsideOf(image, RADIUS, MIDDLE);
+      this.outsides.set(look, outside);
+    }
+    return outside;
   }
 
   dispose() {

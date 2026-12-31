@@ -1,20 +1,23 @@
 /** Adds up the samples of a picture as its tiles come in. */
-import type { Tile } from "./tracer";
-import { CHANNELS, FILM } from "./tracer";
+import { CHANNELS, FILM, type Tile } from "./tracer";
 
 /**
- * Averages of a tile, four numbers for each pixel in each of four layers:
- * light on matt surfaces times their color, and how uncertain that light is;
- * everything else, and how uncertain that is; the matt color, and the distance;
- * the direction the surface faces, and 1.
+ * Averages of a tile as the denoiser wants them: four numbers for each pixel in
+ * each of four layers, the bottom row first.
+ *
+ * - light on matt surfaces times their color, and how uncertain it is
+ * - everything else, and how uncertain that is
+ * - the matt color, and the number of samples
+ * - the direction the surface faces, and how far away it is
+ *
+ * How uncertain a number is, is the typical error of the average in cd/m2, or
+ * -1 after the first sample, which can't tell.
  */
 export type TileAverages = [Float32Array, Float32Array, Float32Array, Float32Array];
 
-const luminance = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-
 export class TraceFilm {
   private readonly sums: Float32Array;
-  /** Samples of every tile, by its corner. */
+  /** Samples of every tile so far, by its corner. */
   private readonly counts = new Map<number, number>();
 
   constructor(
@@ -22,6 +25,12 @@ export class TraceFilm {
     readonly height: number,
   ) {
     this.sums = new Float32Array(width * height * CHANNELS);
+  }
+
+  /** Starts a new picture of the same size. */
+  clear() {
+    this.sums.fill(0);
+    this.counts.clear();
   }
 
   /** Adds new samples of a tile and returns its averages so far. */
@@ -32,32 +41,28 @@ export class TraceFilm {
     this.counts.set(key, total);
     const size = tile.width * tile.height * 4;
     const layers: TileAverages = [new Float32Array(size), new Float32Array(size), new Float32Array(size), new Float32Array(size)];
-    const [matt, shine, color, normal] = layers;
+    const [matt, shine, color, facing] = layers;
     const share = 1 / total;
+    const uncertain = (squares: number, average: number) => (total < 2 ? -1 : Math.sqrt(Math.max(0, squares * share - average * average) / (total - 1)));
     for (let y = 0; y < tile.height; y += 1) {
+      let from = y * tile.width * CHANNELS;
+      let at = ((tile.y + y) * width + tile.x) * CHANNELS;
+      let to = (tile.height - 1 - y) * tile.width * 4;
       for (let x = 0; x < tile.width; x += 1) {
-        const from = (y * tile.width + x) * CHANNELS;
-        const at = ((tile.y + y) * width + tile.x + x) * CHANNELS;
         for (let k = 0; k < CHANNELS; k += 1) sums[at + k] += samples[from + k];
-        const to = (y * tile.width + x) * 4;
         for (let k = 0; k < 3; k += 1) {
           matt[to + k] = sums[at + FILM.matt + k] * share;
           shine[to + k] = sums[at + FILM.shine + k] * share;
           color[to + k] = sums[at + FILM.color + k] * share;
-          normal[to + k] = sums[at + FILM.normal + k] * share;
+          facing[to + k] = sums[at + FILM.normal + k] * share;
         }
-        color[to + 3] = sums[at + FILM.distance] * share;
-        normal[to + 3] = 1;
-        if (total < 2) {
-          // One sample can't tell how far it is off.
-          matt[to + 3] = -1;
-          shine[to + 3] = -1;
-          continue;
-        }
-        const light = sums[at + FILM.light] * share;
-        const glow = luminance(shine[to], shine[to + 1], shine[to + 2]);
-        matt[to + 3] = Math.max(0, sums[at + FILM.lightSquared] * share - light * light) / (total - 1);
-        shine[to + 3] = Math.max(0, sums[at + FILM.shineSquared] * share - glow * glow) / (total - 1);
+        matt[to + 3] = uncertain(sums[at + FILM.lightSquared], sums[at + FILM.light] * share);
+        shine[to + 3] = uncertain(sums[at + FILM.shineSquared], 0.2126 * shine[to] + 0.7152 * shine[to + 1] + 0.0722 * shine[to + 2]);
+        color[to + 3] = total;
+        facing[to + 3] = sums[at + FILM.distance] * share;
+        from += CHANNELS;
+        at += CHANNELS;
+        to += 4;
       }
     }
     return layers;

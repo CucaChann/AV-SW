@@ -10,6 +10,7 @@
 import { cross, dot, normalize, perpendicular, TRANSLUCENCY, type Vec3 } from "../light/lights";
 import { luminanceOf } from "../photometry/color";
 import { sampleTable, type DistributionTable } from "../photometry/distribution";
+import { BOX, type Boxes } from "./boxes";
 import type { TraceLamp } from "./room";
 import { OUT, pair } from "./sampling";
 
@@ -69,10 +70,13 @@ const LEAST_DISTANCE_SQ = 0.0004;
 /** Lux that isn't worth a shadow ray. */
 const FAINT = 0.004;
 
-/** Rooms are divided into boxes of this size to learn which lamps can be seen from where. */
-const BOX = 0.5;
 /** A lamp that seemed hidden is still tried this often, compared to one in plain sight. */
 const LEAST_CHANCE = 0.1;
+/** Surfaces in a box that all lamps are looked at for, before it is clear which matter there. */
+const LEARNING = 16;
+/** Lamps that give more than this share of the light are looked at every time, the others now and then. */
+const SHARE = 0.08;
+const LEAST_LOOKS = 0.04;
 /** Highlights of strips and glowing shades are kept lower, as their lenses are (see `setLenses` in the engine). */
 const STRIP_LIMIT = 0.5;
 const SHADE_LIMIT = 0.22;
@@ -82,6 +86,20 @@ export type Reaches = (x: number, y: number, z: number, behind: boolean) => bool
 
 /** Bright things are shown softer than they are, without ever cutting them off. */
 export const soften = (value: number, limit: number) => -limit * Math.expm1(-value / limit);
+
+/**
+ * Brightness of a highlight on the surface in `AT` for each lux: facets facing
+ * half way between lamp and eye (h), and not hidden by others. `facing` is how
+ * much the surface faces the lamp, `normal` the place of the normal to use.
+ */
+export function highlight(normal: number, alpha: number, facing: number, hx: number, hy: number, hz: number) {
+  const toEye = Math.max(1e-3, AT[V] * AT[normal] + AT[V + 1] * AT[normal + 1] + AT[V + 2] * AT[normal + 2]);
+  const half = hx * AT[normal] + hy * AT[normal + 1] + hz * AT[normal + 2];
+  if (half <= 0) return 0;
+  const a2 = alpha * alpha;
+  const spread = half * half * (a2 - 1) + 1;
+  return ((a2 / (Math.PI * spread * spread)) * 0.5) / (facing * Math.sqrt(a2 + (1 - a2) * toEye * toEye) + toEye * Math.sqrt(a2 + (1 - a2) * facing * facing) + 1e-6);
+}
 
 export type LampSet = {
   hasLamps: boolean;
@@ -98,8 +116,27 @@ export type LampSet = {
   glow(lamp: number, dx: number, dy: number, dz: number): number;
 };
 
-/** `lamps` keep their place in the list; those that are off give nothing. `bounds` are the corners of the room. */
-export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, reaches: Reaches): LampSet {
+/** What has been learned about the light on surfaces that face the same way in one box. */
+type Spot = {
+  /** Lamps that can matter here. */
+  lamps: Int32Array;
+  /** For each of them: shadow rays sent, those that arrived, and light it would have given, added up. */
+  sent: Float32Array;
+  arrived: Float32Array;
+  given: Float32Array;
+  /** Surfaces lit so far, and the number of them at which to think again. */
+  points: number;
+  next: number;
+  /** How often each lamp is looked at. */
+  often: Float32Array;
+  /** Places of the lamps: first those that always are, `sure` of them, then the others with their turns added up. */
+  order: Int32Array;
+  sure: number;
+  turns: Float32Array;
+};
+
+/** `lamps` keep their place in the list; those that are off give nothing. */
+export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches): LampSet {
   const data = new Float64Array(Math.max(1, lamps.length) * STRIDE);
   const tables: DistributionTable[] = [];
   const groups: [number[], number[], number[]] = [[], [], []];
@@ -138,15 +175,6 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
   });
   let glowLimit = Infinity;
 
-  const [x0, y0, z0, x1, y1, z1] = Array.from(bounds);
-  const wide = Math.max(1, Math.min(64, Math.ceil((x1 - x0) / BOX)));
-  const high = Math.max(1, Math.min(24, Math.ceil((y1 - y0) / BOX)));
-  const deep = Math.max(1, Math.min(64, Math.ceil((z1 - z0) / BOX)));
-  /** Shadow rays sent and light that arrived, for every box, side of a surface and lamp. */
-  const seen = new Float32Array(wide * high * deep * 6 * Math.max(1, lamps.length) * 2);
-  /** Lamps that can matter in a box, worked out when it is first needed. */
-  const near: Array<Int32Array | undefined> = new Array(wide * high * deep * 2);
-
   const matters = (lamp: number, cx: number, cy: number, cz: number) => {
     const o = lamp * STRIDE;
     const reach = BOX * 0.87;
@@ -165,34 +193,62 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
     return table.peak * data[o + LUMENS] >= FAINT * Math.max(LEAST_DISTANCE_SQ, away - reach) ** 2;
   };
 
-  /** Numbers of the box and of the side the surface faces. */
-  let cell = 0;
-  let side = 0;
-  const locate = () => {
-    const x = Math.min(wide - 1, Math.max(0, Math.floor((AT[P] - x0) / BOX)));
-    const y = Math.min(high - 1, Math.max(0, Math.floor((AT[P + 1] - y0) / BOX)));
-    const z = Math.min(deep - 1, Math.max(0, Math.floor((AT[P + 2] - z0) / BOX)));
-    const nx = Math.abs(AT[G]);
-    const ny = Math.abs(AT[G + 1]);
-    const nz = Math.abs(AT[G + 2]);
-    side = nx > ny && nx > nz ? (AT[G] > 0 ? 0 : 1) : ny > nz ? (AT[G + 1] > 0 ? 2 : 3) : AT[G + 2] > 0 ? 4 : 5;
-    cell = (z * high + y) * wide + x;
-    return cell;
-  };
-  const lampsNear = (sky: boolean) => {
-    const at = locate() * 2 + (sky ? 1 : 0);
-    let list = near[at];
-    if (!list) {
-      const x = cell % wide;
-      const y = Math.floor(cell / wide) % high;
-      const z = Math.floor(cell / (wide * high));
-      list = Int32Array.from(groups[sky ? 1 : 0].filter((lamp) => matters(lamp, x0 + (x + 0.5) * BOX, y0 + (y + 0.5) * BOX, z0 + (z + 0.5) * BOX)));
-      near[at] = list;
+  /** Filled when they are first needed: a room has more boxes than surfaces. */
+  const spots: [Array<Spot | undefined>, Array<Spot | undefined>] = [new Array(boxes.sides), new Array(boxes.sides)];
+  const spotOf = (sky: boolean) => {
+    const side = boxes.sideOf(AT[P], AT[P + 1], AT[P + 2], AT[G], AT[G + 1], AT[G + 2]);
+    const all = spots[sky ? 1 : 0];
+    let spot = all[side];
+    if (!spot) {
+      const [x, y, z] = boxes.middleOf(side);
+      const list = Int32Array.from(groups[sky ? 1 : 0].filter((lamp) => matters(lamp, x, y, z)));
+      const { length } = list;
+      spot = {
+        lamps: list,
+        sent: new Float32Array(length),
+        arrived: new Float32Array(length),
+        given: new Float32Array(length),
+        points: 0,
+        next: LEARNING,
+        often: new Float32Array(length).fill(1),
+        order: Int32Array.from(list.keys()),
+        sure: length,
+        turns: new Float32Array(length),
+      };
+      all[side] = spot;
     }
-    return list;
+    return spot;
+  };
+  /** Decides from the light so far which lamps are looked at how often. */
+  const conclude = (spot: Spot) => {
+    const { given, often, order, turns } = spot;
+    const { length } = given;
+    let total = 0;
+    for (let i = 0; i < length; i += 1) total += given[i];
+    let sure = 0;
+    let rest = length;
+    for (let i = 0; i < length; i += 1) {
+      const looks = total > 0 ? Math.min(1, Math.max(LEAST_LOOKS, given[i] / (total * SHARE))) : 1;
+      often[i] = looks;
+      if (looks === 1) {
+        order[sure] = i;
+        sure += 1;
+      } else {
+        rest -= 1;
+        order[rest] = i;
+      }
+      // What was learned first counts less from now on.
+      given[i] *= 0.25;
+    }
+    let sum = 0;
+    for (let k = sure; k < length; k += 1) {
+      sum += often[order[k]];
+      turns[k] = sum;
+    }
+    spot.sure = sure;
   };
 
-  /** Places light could come from: weight, lux, gloss, share without color, lacquer, target and lamp. */
+  /** Places light could come from: weight, lux, gloss, share without color, lacquer, target and the lamp's place in the list. */
   const FIELDS = 9;
   let space = 256;
   let tries = new Float64Array(space * FIELDS);
@@ -201,22 +257,12 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
   let shines = false;
   let coated = false;
 
-  /** Brightness of a highlight for each lux: facets facing half way between lamp and eye, and not hidden by others. */
-  const highlight = (normal: number, alpha: number, facing: number, hx: number, hy: number, hz: number) => {
-    const toEye = Math.max(1e-3, AT[V] * AT[normal] + AT[V + 1] * AT[normal + 1] + AT[V + 2] * AT[normal + 2]);
-    const half = hx * AT[normal] + hy * AT[normal + 1] + hz * AT[normal + 2];
-    if (half <= 0) return 0;
-    const a2 = alpha * alpha;
-    const spread = half * half * (a2 - 1) + 1;
-    return ((a2 / (Math.PI * spread * spread)) * 0.5) / (facing * Math.sqrt(a2 + (1 - a2) * toEye * toEye) + toEye * Math.sqrt(a2 + (1 - a2) * facing * facing) + 1e-6);
-  };
-
   /**
    * Notes the light of one place on a lamp. `scale` turns candela for each lumen
    * into lux for each lumen at one metre; a place that stands for others too
    * counts for more.
    */
-  const consider = (lamp: number, o: number, tx: number, ty: number, tz: number, scale: number, chance: number) => {
+  const consider = (place: number, o: number, tx: number, ty: number, tz: number, scale: number, chance: number) => {
     let dx = AT[P] - tx;
     let dy = AT[P + 1] - ty;
     let dz = AT[P + 2] - tz;
@@ -236,7 +282,7 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
     if (facing <= 0) return;
     const cosGamma = dx * data[o + AXIS] + dy * data[o + AXIS + 1] + dz * data[o + AXIS + 2];
     if (cosGamma <= data[o + CUTOFF]) return;
-    const table = tables[lamp];
+    const table = tables[o / STRIDE];
     const c =
       table.cPlanes === 1
         ? 0
@@ -277,12 +323,15 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
     tries[at + 5] = tx;
     tries[at + 6] = ty;
     tries[at + 7] = tz;
-    tries[at + 8] = lamp;
+    tries[at + 8] = place;
     count += 1;
   };
 
-  /** Limits the highlight of the lamp whose places start at `first`, and weighs them. Returns their weight. */
-  const weigh = (o: number, first: number) => {
+  /**
+   * Limits the highlight of the lamp whose places start at `first`, and weighs
+   * them. Returns their weight. A lamp that is looked at half the time counts twice.
+   */
+  const weigh = (o: number, first: number, looks: number) => {
     const lumens = data[o + LUMENS];
     let gloss = 0;
     let coat = 0;
@@ -307,9 +356,13 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
     for (let i = first; i < count; i += 1) {
       const at = i * FIELDS;
       const color = AT[GLOSS] + (1 - AT[GLOSS]) * tries[at + 3];
-      const weight = tries[at] * lumens * (tries[at + 1] * matt + tries[at + 2] * color + tries[at + 4]);
+      const weight = (tries[at] * lumens * (tries[at + 1] * matt + tries[at + 2] * color + tries[at + 4])) / looks;
       tries[at] = weight;
       total += weight;
+      if (looks === 1) continue;
+      tries[at + 1] /= looks;
+      tries[at + 2] /= looks;
+      tries[at + 4] /= looks;
     }
     return total;
   };
@@ -331,7 +384,7 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
     return data[o + TYPE] !== SUN && 2 * alpha * distanceTo(o) < data[o + RADIUS];
   };
 
-  const considerLine = (lamp: number, o: number, chance: number, random: number) => {
+  const considerLine = (place: number, o: number, chance: number, random: number) => {
     const length = data[o + SIZE];
     const ux = data[o + FRONT];
     const uy = data[o + FRONT + 1];
@@ -376,11 +429,11 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
       // How densely places are tried here, by both ways of choosing them.
       let density = (ALONG * away) / ((away * away + (t - middle) * (t - middle)) * angle);
       if (extra > 0) density += (extra * width) / ((width * width + (t - center) * (t - center)) * turn);
-      consider(lamp, o, data[o] + ux * t, data[o + 1] + uy * t, data[o + 2] + uz * t, 1 / (density * length), chance);
+      consider(place, o, data[o] + ux * t, data[o + 1] + uy * t, data[o + 2] + uz * t, 1 / (density * length), chance);
     }
   };
 
-  const considerWindow = (lamp: number, o: number, chance: number, a: number, b: number) => {
+  const considerWindow = (place: number, o: number, chance: number, a: number, b: number) => {
     const x = AT[P] - data[o];
     const y = AT[P + 1] - data[o + 1];
     const z = AT[P + 2] - data[o + 2];
@@ -392,7 +445,7 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
         const u = ((i + a) / parts) * 2 - 1;
         const v = ((k + b) / parts) * 2 - 1;
         consider(
-          lamp,
+          place,
           o,
           data[o] + data[o + DISC] * u + data[o + DISC + 3] * v,
           data[o + 1] + data[o + DISC + 1] * u + data[o + DISC + 4] * v,
@@ -432,31 +485,47 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
     mirrored,
 
     add(sky, rays, index, pixel, decision) {
-      const list = lampsNear(sky);
+      const spot = spotOf(sky);
+      const { lamps: list, sent, arrived, given, order, turns, sure } = spot;
       if (list.length === 0) return;
-      const first = (cell * 6 + side) * lamps.length;
       count = 0;
       let total = 0;
       pair(index, pixel, decision);
       const a = OUT[0];
       const b = OUT[1];
-      for (let i = 0; i < list.length; i += 1) {
+      /** Lamps that don't always matter take turns: every whole step along their added turns meets one. */
+      let step = b;
+      for (let k = 0; k < list.length; k += 1) {
+        const i = order[k];
+        let looks = 1;
+        if (k >= sure) {
+          if (turns[k] <= step) continue;
+          step += 1;
+          looks = spot.often[i];
+        }
         const lamp = list[i];
         const o = lamp * STRIDE;
-        const s = (first + lamp) * 2;
-        const chance = Math.max(LEAST_CHANCE, (seen[s + 1] + 0.5) / (seen[s] + 0.5));
+        const chance = Math.max(LEAST_CHANCE, (arrived[i] + 0.5) / (sent[i] + 0.5));
         const from = count;
         if (sky) {
           shines = false;
           coated = false;
-          considerWindow(lamp, o, chance, a, b);
+          considerWindow(i, o, chance, a, b);
         } else {
           shines = AT[GLOSS] > 0 && !mirrored(lamp, AT[ALPHA]);
           coated = AT[COAT] > 0 && !mirrored(lamp, COAT_ALPHA);
-          if (data[o + TYPE] === LINE) considerLine(lamp, o, chance, a);
-          else consider(lamp, o, data[o], data[o + 1], data[o + 2], 1, chance);
+          if (data[o + TYPE] === LINE) considerLine(i, o, chance, a);
+          else consider(i, o, data[o], data[o + 1], data[o + 2], 1, chance);
         }
-        if (count > from) total += weigh(o, from);
+        if (count === from) continue;
+        const weight = weigh(o, from, looks);
+        given[i] += weight;
+        total += weight;
+      }
+      spot.points += 1;
+      if (spot.points >= spot.next) {
+        spot.next *= 4;
+        conclude(spot);
       }
       if (!(total > 0)) return;
 
@@ -472,8 +541,8 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
           passed += tries[at];
         }
         if (!(tries[at] > 0)) continue;
-        const lamp = tries[at + 8];
-        const o = lamp * STRIDE;
+        const i = tries[at + 8];
+        const o = list[i] * STRIDE;
         let tx = tries[at + 5];
         let ty = tries[at + 6];
         let tz = tries[at + 7];
@@ -504,10 +573,9 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
           tz += data[o + AXIS + 2] * 0.003;
         }
         const open = reaches(tx, ty, tz, behind(tries[at + 5], tries[at + 6], tries[at + 7]));
-        const s = (first + lamp) * 2;
-        seen[s] += 1;
+        sent[i] += 1;
         if (!open) continue;
-        seen[s + 1] += 1;
+        arrived[i] += 1;
         take(o, at, total / (rays * tries[at]));
       }
     },
@@ -528,7 +596,7 @@ export function createLampSet(lamps: TraceLamp[], bounds: ArrayLike<number>, rea
         shines = AT[GLOSS] > 0;
         coated = AT[COAT] > 0;
         consider(lamp, o, x, y, z, 10000 * (1 + data[o + RADIUS] ** 2 * OUT[0]), 1);
-        if (count > 0 && weigh(o, 0) > 0 && reaches(x, y, z, behind(x, y, z))) take(o, 0, 1);
+        if (count > 0 && weigh(o, 0, 1) > 0 && reaches(x, y, z, behind(x, y, z))) take(o, 0, 1);
       }
     },
 

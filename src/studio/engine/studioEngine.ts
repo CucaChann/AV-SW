@@ -19,6 +19,7 @@ import {
   Vector3,
   WebGLRenderer,
   type MeshStandardMaterial,
+  type Texture,
   type WebGLRenderTarget,
 } from "three";
 import type { Catalog } from "../catalog/types";
@@ -44,6 +45,8 @@ import { SceneBuilder } from "../scene/build";
 import { averageRoughness, getFinish } from "../scene/finishes";
 import { roomTop, wallNormal } from "../scene/frames";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
+import type { TraceOptions } from "../trace/client";
+import { BEHIND, type TraceView } from "../trace/room";
 import { CameraRig, type CameraMode, type CameraPose } from "./cameraRig";
 import { ExteriorView } from "./exterior";
 import { buildFixture, buildRun, disposeVisual, fixtureMaterials, type FixtureVisual, type RunVisual } from "./fixtureMeshes";
@@ -57,15 +60,25 @@ import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
 import { Pipeline } from "./pipeline";
 import { PlanarReflection } from "./reflection";
 import { overlapEdges } from "./seams";
+import { TracedRoom } from "./traced";
+import { frameOf } from "./traceRoom";
 
 export type Quality = "high" | "balanced" | "fast";
 
-type QualitySettings = { samples: number; pixelRatio: number; roomPicture: number; paneReflections: number; floorReflection: boolean };
+type QualitySettings = {
+  samples: number;
+  pixelRatio: number;
+  roomPicture: number;
+  paneReflections: number;
+  floorReflection: boolean;
+  /** Most pixels of the ray-traced picture on screen, which is enlarged to fit. */
+  tracedPixels: number;
+};
 
 const QUALITY: Record<Quality, QualitySettings> = {
-  high: { samples: 4, pixelRatio: 2, roomPicture: 256, paneReflections: 2, floorReflection: true },
-  balanced: { samples: 4, pixelRatio: 1.5, roomPicture: 256, paneReflections: 1, floorReflection: true },
-  fast: { samples: 0, pixelRatio: 1, roomPicture: 128, paneReflections: 0, floorReflection: false },
+  high: { samples: 4, pixelRatio: 2, roomPicture: 256, paneReflections: 2, floorReflection: true, tracedPixels: 1_800_000 },
+  balanced: { samples: 4, pixelRatio: 1.5, roomPicture: 256, paneReflections: 1, floorReflection: true, tracedPixels: 1_200_000 },
+  fast: { samples: 0, pixelRatio: 1, roomPicture: 128, paneReflections: 0, floorReflection: false, tracedPixels: 700_000 },
 };
 
 export type EngineOptions = {
@@ -73,6 +86,7 @@ export type EngineOptions = {
   base: string;
   quality?: Quality;
   solver?: SolverOptions;
+  tracer?: TraceOptions;
 };
 
 export type EngineStatus = SolverStatus & {
@@ -84,13 +98,16 @@ export type EngineStatus = SolverStatus & {
   ready: boolean;
 };
 
-export type DisplayMode = "picture" | "lux";
+/** The usual picture, one with every ray of light followed, or light levels in false color. */
+export type DisplayMode = "picture" | "traced" | "lux";
 
 export type PhotoOptions = {
   width: number;
   height: number;
   /** Pictures to average; more give cleaner edges and smoother blur. */
   shots: number;
+  /** Rays for every pixel when the photo is ray-traced. */
+  rays?: number;
   /** Radius of the lens opening, metres. 0 keeps everything sharp. */
   lens?: number;
   /** Defaults to what the screen shows. */
@@ -116,6 +133,11 @@ const TYPICAL_LUMINANCE = 9;
 const FADE_SECONDS = 0.8;
 /** Plain light to see a room by before it has lamps, lux. */
 const WORK_LUX = 95;
+/** The view has to be still for this long before it is ray-traced, and then fades in, milliseconds. */
+const STILL = 160;
+const FADE_IN = 260;
+/** Rays for every pixel until the ray-traced picture on screen is finished. */
+const TRACED_RAYS = 96;
 
 const lumaOf = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
@@ -139,6 +161,10 @@ export class StudioEngine {
   /** The light on the surfaces changed. */
   onLight: () => void = () => {};
   onContextLost: () => void = () => {};
+  /** How much of the ray-traced picture is done, from 0 to 1; null while there is none. */
+  onTrace: (share: number | null) => void = () => {};
+  /** Ray tracing doesn't work here. */
+  onTraceError: (reason: Error) => void = () => {};
 
   private readonly scene = new Scene();
   private readonly fixtureGroup = new Group();
@@ -203,11 +229,28 @@ export class StudioEngine {
   private status: SolverStatus = { progress: 0, busy: true, error: null };
   private ready = false;
 
+  /** Made when it is first asked for: it takes a lot of memory. */
+  private traced: TracedRoom | null = null;
+  private readonly tracerOptions: TraceOptions | undefined;
+  /** These count up when shapes, materials or lamps change, and when their light does. */
+  private roomVersion = 0;
+  private lightVersion = 0;
+  /** What the ray tracer has been told so far. */
+  private tracedRoom = -1;
+  private tracedLight = -1;
+  /** What the ray-traced picture shows, when it may begin, and when it was first seen. */
+  private traceState = "";
+  private traceDue = 0;
+  private traceTimer = 0;
+  private tracing = false;
+  private tracedSince = 0;
+
   constructor(
     private readonly container: HTMLElement,
     options: EngineOptions,
   ) {
     this.settings = QUALITY[options.quality ?? "high"];
+    this.tracerOptions = options.tracer;
     this.canvas = document.createElement("canvas");
     this.canvas.className = "studio-canvas";
     this.layer = document.createElement("div");
@@ -220,7 +263,10 @@ export class StudioEngine {
     this.canvas.addEventListener("webglcontextlost", this.lost);
     const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
 
-    this.materials = new MaterialLibrary(options.base, this.shared, anisotropy, () => this.refreshRoomPicture());
+    this.materials = new MaterialLibrary(options.base, this.shared, anisotropy, () => {
+      this.roomVersion += 1;
+      this.refreshRoomPicture();
+    });
     this.furniture = new FurnitureLibrary(options.base, this.shared, anisotropy);
     this.panes = new PaneSet(this.scene, this.shared);
     this.pmrem = new PMREMGenerator(this.renderer);
@@ -246,6 +292,8 @@ export class StudioEngine {
     this.solver.onStatus = (status) => {
       this.status = status;
       this.report();
+      // Ray tracing waits for the final light.
+      if (this.mode === "traced") this.invalidate();
     };
 
     this.observer = new ResizeObserver(() => this.resize());
@@ -295,6 +343,7 @@ export class StudioEngine {
     if (newLights && this.geometry) {
       this.plan = assembleLights(document, this.geometry, catalog, this.layers);
       this.syncFixtures(this.plan);
+      this.roomVersion += 1;
       this.solver.setLights(this.plan.lights, interacting);
       // Nothing to wait for in an unlit room.
       if (this.plan.lights.length === 0 && !this.ready) {
@@ -327,6 +376,7 @@ export class StudioEngine {
       this.fade = null;
     }
     this.lightDirty = true;
+    this.lightVersion += 1;
     this.refreshRoomPicture();
   }
 
@@ -404,6 +454,7 @@ export class StudioEngine {
       drawn.mesh.geometry.dispose();
     }
     this.meshes = next;
+    this.roomVersion += 1;
     this.drawnScene = keepScene;
     this.drawnModels = keepModels;
     this.materials.setEnvironment(this.roomPicture?.texture ?? null);
@@ -575,7 +626,8 @@ export class StudioEngine {
   private composeLight() {
     const { field, surfaces, lux, toward, weights, plan } = this;
     this.lightDirty = false;
-    if (this.unlit && (this.photoDisplay ?? this.mode) === "picture") {
+    this.lightVersion += 1;
+    if (this.unlit && (this.photoDisplay ?? this.mode) !== "lux") {
       this.layWorkLight();
       return;
     }
@@ -775,8 +827,17 @@ export class StudioEngine {
     if (this.ready && this.roomPasses > 0 && performance.now() >= this.roomDue && !fading) this.captureRoom();
     const wasMoving = this.moving;
     this.moving = travelling || fading || adapting;
-    // The last frame of a movement is drawn at full sharpness.
-    this.draw(this.moving ? this.scale : 1);
+    const traced = this.mode === "traced" ? this.trace(now) : null;
+    if (traced) {
+      this.tracedSince ||= now;
+      const share = Math.min(1, (now - this.tracedSince) / FADE_IN);
+      this.drawTraced(traced, share);
+      if (share < 1) this.invalidate();
+    } else {
+      this.tracedSince = 0;
+      // The last frame of a movement is drawn at full sharpness.
+      this.draw(this.moving ? this.scale : 1);
+    }
     if (this.moving || wasMoving) this.invalidate();
   };
 
@@ -787,15 +848,123 @@ export class StudioEngine {
     else if (this.frameTime < 1 / 50) this.scale = Math.min(1, this.scale * 1.04);
   }
 
-  private draw(scale: number) {
+  /** Pixels of the picture on screen, with their number changed by `scale` each way. */
+  private setPixels(scale: number) {
     const ratio = Math.min(window.devicePixelRatio || 1, this.settings.pixelRatio) * scale;
     const w = Math.max(2, Math.round(this.width * ratio));
     const h = Math.max(2, Math.round(this.height * ratio));
     if (this.canvas.width !== w || this.canvas.height !== h) this.renderer.setSize(w, h, false);
     this.pipeline.setSize(w, h);
+    return { w, h };
+  }
+
+  private draw(scale: number) {
+    const { w, h } = this.setPixels(scale);
     this.renderPicture(w, h, null);
     this.onFrame();
     this.overlay.render(this.renderer, this.rig.camera);
+  }
+
+  private drawTraced(picture: Texture, share: number) {
+    this.setPixels(1);
+    this.pipeline.settings.exposure = this.exposure;
+    this.pipeline.settings.flat = false;
+    const { width, height } = picture.image as { width: number; height: number };
+    this.pipeline.renderTraced(picture, width, height, share);
+    this.onFrame();
+    this.overlay.render(this.renderer, this.rig.camera);
+  }
+
+  // ---------------------------------------------------------------- ray tracing
+
+  /** Keeps a ray-traced picture of the view going. Returns it once there is something to see. */
+  private trace(now: number): Texture | null {
+    const { camera } = this.rig;
+    camera.updateMatrixWorld();
+    const state = [...camera.matrixWorld.elements, ...camera.projectionMatrix.elements, this.exposure, this.width, this.height, this.roomVersion, this.lightVersion]
+      .map((value) => value.toPrecision(7))
+      .join(" ");
+    if (state !== this.traceState) {
+      this.traceState = state;
+      this.stopTracing();
+      this.traceDue = now + STILL;
+      this.traceTimer = window.setTimeout(() => this.invalidate(), STILL + 5);
+    }
+    if (!this.tracing) {
+      if (now < this.traceDue || this.moving || !this.settled || !this.geometry || !this.plan) return null;
+      this.startTracing();
+    }
+    return this.traced?.picture() ?? null;
+  }
+
+  private startTracing() {
+    this.tracing = true;
+    this.onTrace(0);
+    const ratio = Math.min(window.devicePixelRatio || 1, this.settings.pixelRatio);
+    const scale = Math.min(ratio, Math.sqrt(this.settings.tracedPixels / (this.width * this.height)));
+    const traced = this.prepareTracer();
+    traced.start(
+      this.traceView(Math.max(2, Math.round(this.width * scale)), Math.max(2, Math.round(this.height * scale))),
+      TRACED_RAYS,
+      () => {
+        this.onTrace(traced.progress);
+        this.invalidate();
+      },
+      (reason) => {
+        this.stopTracing();
+        this.onTraceError(reason);
+      },
+    );
+  }
+
+  private stopTracing() {
+    window.clearTimeout(this.traceTimer);
+    if (!this.tracing) return;
+    this.tracing = false;
+    this.traced?.stop();
+    this.onTrace(null);
+  }
+
+  /** Tells the ray tracer what has changed since it was last used. */
+  private prepareTracer() {
+    const traced = (this.traced ??= new TracedRoom(this.renderer, this.tracerOptions));
+    if (this.tracedRoom !== this.roomVersion) {
+      this.tracedRoom = this.roomVersion;
+      this.tracedLight = -1;
+      traced.setRoom({
+        meshes: this.meshes.map((drawn) => ({ ...drawn, open: drawn.owner.kind === "surface" && drawn.owner.id === "ceiling" })),
+        panes: this.geometry!.panes,
+        fixtures: [...this.fixtures.values()],
+        runs: [...this.runs.values()],
+        plan: this.plan!,
+      });
+    }
+    if (this.tracedLight !== this.lightVersion) {
+      this.tracedLight = this.lightVersion;
+      traced.setLight((model) => model.light(this.mix, this.meanLux, this.exterior.surroundings(), this.unlit));
+    }
+    return traced;
+  }
+
+  /** What the camera sees now, for the ray tracer. `lens` is the radius of its opening, `focus` the distance that stays sharp. */
+  private traceView(width: number, height: number, lens = 0, focus = 3): TraceView {
+    const { exposure, rig } = this;
+    const eye = new Vector3().setFromMatrixPosition(rig.camera.matrixWorld);
+    const beyond = this.beyond(eye);
+    let hidden = 0;
+    for (const [id, away] of Object.entries(beyond)) if (away) hidden |= BEHIND[id as WallId | "ceiling"];
+    const dark = 0.028 / exposure;
+    return {
+      ...frameOf(rig.camera, width, height),
+      lens,
+      focus,
+      hidden,
+      backdrop: hidden ? [dark, dark * 1.04, dark * 1.12] : null,
+      outside: this.exterior.brightness(exposure),
+      glowLimit: 90 / exposure,
+      glowLeast: this.meanLux * 0.12,
+      clamp: (100 * 0.18) / exposure,
+    };
   }
 
   /** One complete picture with reflections, into `target` or onto the screen. */
@@ -866,8 +1035,10 @@ export class StudioEngine {
     return next;
   }
 
-  private async takePhoto({ width, height, shots, lens = 0, display = this.mode, onProgress, signal }: PhotoOptions) {
+  private async takePhoto({ width, height, shots, rays = 0, lens = 0, display = this.mode, onProgress, signal }: PhotoOptions) {
     if (this.disposed) throw new DOMException("The view was closed", "AbortError");
+    this.stopTracing();
+    this.traceState = "";
     const { renderer, rig } = this;
     // Many shifted pictures smooth the edges, so each one can do without.
     const pipeline = new Pipeline(renderer, 0);
@@ -886,6 +1057,16 @@ export class StudioEngine {
       const { position, target } = pose;
       const focus = Math.max(0.3, Math.hypot(target[0] - position[0], target[1] - position[1], target[2] - position[2]));
       const radius = rig.mode === "orbit" ? lens : 0;
+      if (rays > 0 && display !== "lux" && this.geometry && this.plan) {
+        rig.camera.updateMatrixWorld();
+        const picture = await this.prepareTracer().photograph({ view: this.traceView(width, height, radius, focus), samples: rays, signal, onProgress });
+        if (this.disposed) throw new DOMException("The view was closed", "AbortError");
+        pipeline.settings.exposure = this.exposure;
+        pipeline.renderTraced(picture.texture, width, height, 1, film.frame);
+        picture.dispose();
+        film.expose(1);
+        return await film.develop();
+      }
       for (let i = 0; i < shots; i += 1) {
         signal?.throwIfAborted();
         rig.camera.updateMatrixWorld();
@@ -923,16 +1104,21 @@ export class StudioEngine {
     return finish !== null && averageRoughness(finish) < 0.45;
   }
 
-  /** Hides whatever stands between an outside viewpoint and the room. */
-  private showFrom(eye: Vector3) {
+  /** Walls and ceiling that stand between a viewpoint and the room. */
+  private beyond(eye: Vector3): Record<WallId | "ceiling", boolean> {
     const { room } = this.document!;
-    const beyond: Record<WallId | "ceiling", boolean> = {
+    return {
       north: eye.z < -room.depth / 2,
       south: eye.z > room.depth / 2,
       east: eye.x > room.width / 2,
       west: eye.x < -room.width / 2,
       ceiling: eye.y > room.height,
     };
+  }
+
+  /** Hides whatever stands between an outside viewpoint and the room. */
+  private showFrom(eye: Vector3) {
+    const beyond = this.beyond(eye);
     this.outside = Object.values(beyond).some(Boolean);
     const lux = (this.photoDisplay ?? this.mode) === "lux";
     for (const drawn of this.meshes) {
@@ -974,6 +1160,10 @@ export class StudioEngine {
 
   setDisplay(mode: DisplayMode, topLux = 500) {
     this.mode = mode;
+    if (mode !== "traced") {
+      this.stopTracing();
+      this.traceState = "";
+    }
     this.lightDirty = true;
     this.shared.uHeatMax.value = topLux;
     this.invalidate();
@@ -1096,6 +1286,8 @@ export class StudioEngine {
     cancelAnimationFrame(this.raf);
     window.clearTimeout(this.modelTimer);
     window.clearTimeout(this.roomTimer);
+    window.clearTimeout(this.traceTimer);
+    this.traced?.dispose();
     this.observer.disconnect();
     this.canvas.removeEventListener("webglcontextlost", this.lost);
     this.solver.close();

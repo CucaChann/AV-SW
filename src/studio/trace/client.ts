@@ -5,21 +5,23 @@
  * go to whichever thread is free, again and again with more samples, so that a
  * complete picture is there early and gets cleaner from then on.
  */
-import { TraceCore, type TraceRequest } from "./core";
+import type { RayTree } from "../rays/tree";
+import { TraceCore, type TraceRequest, type TraceResult } from "./core";
 import type { TraceLight, TraceRoom, TraceView } from "./room";
+import type { TraceTexture } from "./textures";
 import type { Tile } from "./tracer";
 
 type Port = {
-  send(request: TraceRequest): Promise<Float32Array | null>;
+  send(request: TraceRequest): Promise<TraceResult>;
   close(): void;
 };
 
 class WorkerPort implements Port {
   private next = 1;
-  private waiting = new Map<number, { resolve(value: Float32Array | null): void; reject(reason: Error): void }>();
+  private waiting = new Map<number, { resolve(value: TraceResult): void; reject(reason: Error): void }>();
 
   constructor(private readonly worker: Worker) {
-    worker.onmessage = (event: MessageEvent<{ id: number; result?: Float32Array | null; error?: string }>) => {
+    worker.onmessage = (event: MessageEvent<{ id: number; result?: TraceResult; error?: string }>) => {
       const { id, result, error } = event.data;
       const entry = this.waiting.get(id);
       if (!entry) return;
@@ -36,7 +38,7 @@ class WorkerPort implements Port {
   }
 
   send(request: TraceRequest) {
-    return new Promise<Float32Array | null>((resolve, reject) => {
+    return new Promise<TraceResult>((resolve, reject) => {
       const id = this.next;
       this.next += 1;
       this.waiting.set(id, { resolve, reject });
@@ -57,7 +59,7 @@ class LocalPort implements Port {
 
   send(request: TraceRequest) {
     const next = this.last.then(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await pause();
       return this.core.handle(request).result;
     });
     this.last = next.catch(() => {});
@@ -66,6 +68,16 @@ class LocalPort implements Port {
 
   close() {}
 }
+
+const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+type Thread = {
+  port: Port;
+  /** Settles when the thread knows the room and the light. */
+  ready: Promise<unknown>;
+  /** Textures it has. */
+  textures: Set<number>;
+};
 
 export type TraceOptions = {
   workers?: number;
@@ -81,6 +93,8 @@ export type TraceJob = {
   onTile(tile: Tile, film: Float32Array, samples: number): void;
   /** Every pixel has at least this many samples now. */
   onRound?(samples: number): void;
+  /** The picture isn't looked at before it is finished, so each tile can be done in one go. */
+  whole?: boolean;
 };
 
 /** Pixels along the side of a tile. */
@@ -110,33 +124,79 @@ export function roundsOf(total: number): Array<[number, number]> {
 }
 
 export class TraceClient {
-  private ports: Port[];
+  private threads: Thread[];
   /** Counts up with every new room, light or picture; answers to older questions are dropped. */
   private turn = 0;
-  private closed = false;
+  /** Turns in which the newest room and light arrived; older ones needn't be handed out any more. */
+  private latestRoom = 0;
+  private latestLight = 0;
+  private numbers = new WeakMap<TraceTexture, number>();
+  private nextNumber = 1;
 
   constructor(options: TraceOptions = {}) {
-    this.ports = options.local ? [new LocalPort()] : createPorts(options.workers);
+    const ports = options.local ? [new LocalPort()] : createPorts(options.workers);
+    this.threads = ports.map((port) => ({ port, ready: Promise.resolve(), textures: new Set() }));
   }
 
-  get threads() {
-    return this.ports.length;
+  get threadCount() {
+    return this.threads.length;
   }
 
   setRoom(room: TraceRoom) {
     this.stop();
-    this.broadcast({ type: "room", room });
+    const { turn } = this;
+    this.latestRoom = turn;
+    const textures = room.textures.map((texture) => {
+      let number = this.numbers.get(texture);
+      if (!number) {
+        number = this.nextNumber;
+        this.nextNumber += 1;
+        this.numbers.set(texture, number);
+      }
+      return number;
+    });
+    const give = ({ port, textures: known }: Thread, tree?: RayTree) => {
+      const added = new Map<number, TraceTexture>();
+      textures.forEach((number, i) => {
+        if (!known.has(number)) added.set(number, room.textures[i]);
+      });
+      known.clear();
+      for (const number of textures) known.add(number);
+      return port.send({ type: "room", room: { ...room, textures }, added: [...added], tree });
+    };
+    // Sorting the room for quick ray tests takes a moment. One thread does it for all.
+    const [first, ...others] = this.threads;
+    const after = (thread: Thread) => thread.ready.catch(() => {});
+    const sorted = after(first).then(async () => (this.latestRoom === turn ? ((await give(first)) as RayTree) : null));
+    first.ready = sorted;
+    let last: Promise<unknown> = sorted;
+    for (const thread of others) {
+      // One after another, with pauses: copying a room is noticeable.
+      last = Promise.all([sorted, last, after(thread)]).then(async ([tree]) => {
+        await pause();
+        if (tree && this.latestRoom === turn) await give(thread, tree);
+      });
+      thread.ready = last;
+    }
+    this.watch();
   }
 
   /** Has to follow `setRoom`. */
   setLight(light: TraceLight) {
     this.stop();
-    this.broadcast({ type: "light", light });
+    const { turn } = this;
+    this.latestLight = turn;
+    for (const thread of this.threads) {
+      thread.ready = thread.ready.then(async () => {
+        if (this.latestLight === turn) await thread.port.send({ type: "light", light });
+      });
+    }
+    this.watch();
   }
 
-  private broadcast(request: TraceRequest) {
-    // What goes wrong here goes wrong again in the pictures that follow, which report it.
-    for (const port of this.ports) port.send(request).catch(() => {});
+  /** What goes wrong in preparations is reported by the pictures that need them. */
+  private watch() {
+    for (const { ready } of this.threads) ready.catch(() => {});
   }
 
   /** Drops the picture being made. */
@@ -145,36 +205,47 @@ export class TraceClient {
   }
 
   /** Makes a picture. Resolves to true when it is finished, false when something newer took its place. */
-  async run({ view, samples, onTile, onRound }: TraceJob): Promise<boolean> {
+  async run({ view, samples, onTile, onRound, whole = false }: TraceJob): Promise<boolean> {
     this.turn += 1;
-    const turn = this.turn;
+    const { turn } = this;
     const tiles = tilesOf(view.width, view.height);
-    for (const [from, to] of roundsOf(samples)) {
-      let next = 0;
-      const serve = async (port: Port) => {
-        while (next < tiles.length && turn === this.turn) {
-          const tile = tiles[next];
-          next += 1;
-          const film = await port.send({ type: "trace", view, tile, from, to });
-          if (film && turn === this.turn) onTile(tile, film, to - from);
+    const rounds = whole ? [[0, samples] as const] : roundsOf(samples);
+    /** Tiles of each round that aren't done yet. */
+    const left = rounds.map(() => tiles.length);
+    let round = 0;
+    let next = 0;
+    let finished = 0;
+    const serve = async ({ port, ready }: Thread) => {
+      await ready;
+      while (round < rounds.length && turn === this.turn) {
+        const own = round;
+        const [from, to] = rounds[own];
+        const tile = tiles[next];
+        next += 1;
+        if (next === tiles.length) {
+          next = 0;
+          round += 1;
         }
-      };
-      // Two tiles on their way for each thread, so none has to wait for the page.
-      await Promise.all(this.ports.flatMap((port) => [serve(port), serve(port)]));
-      if (turn !== this.turn) return false;
-      onRound?.(to);
-    }
-    return true;
+        for (let at = from; at < to && turn === this.turn; at += LARGEST_ROUND) {
+          const until = Math.min(to, at + LARGEST_ROUND);
+          const film = (await port.send({ type: "trace", view, tile, from: at, to: until })) as Float32Array;
+          if (turn === this.turn) onTile(tile, film, until - at);
+        }
+        left[own] -= 1;
+        while (turn === this.turn && finished < rounds.length && left[finished] === 0) {
+          onRound?.(rounds[finished][1]);
+          finished += 1;
+        }
+      }
+    };
+    // Two tiles on their way for each thread, so none has to wait for the page.
+    await Promise.all(this.threads.flatMap((thread) => [serve(thread), serve(thread)]));
+    return turn === this.turn;
   }
 
   close() {
-    this.closed = true;
     this.stop();
-    for (const port of this.ports) port.close();
-  }
-
-  get isClosed() {
-    return this.closed;
+    for (const { port } of this.threads) port.close();
   }
 }
 

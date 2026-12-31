@@ -18,6 +18,7 @@ import {
   WebGLRenderTarget,
   type Camera,
   type Scene,
+  type Texture,
   type WebGLRenderer,
 } from "three";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
@@ -130,6 +131,8 @@ const FINISH = `varying vec2 vUv;
 uniform sampler2D tScene;
 uniform sampler2D tGlare;
 uniform sampler2D tShade;
+uniform sampler2D tTraced;
+uniform float traced;
 uniform float exposure;
 uniform float glare;
 uniform float shade;
@@ -164,6 +167,7 @@ void main() {
     return;
   }
   color *= mix(1.0, texture2D(tShade, vUv).r, shade);
+  if (traced > 0.0) color = mix(color, texture2D(tTraced, vUv).rgb, traced);
   color = mix(color, texture2D(tGlare, vUv).rgb, glare);
   vec2 q = (vUv - 0.5) * vec2(min(aspect, 1.6), 1.0);
   color *= 1.0 - vignette * smoothstep(0.2, 1.1, dot(q, q) * 1.8);
@@ -203,6 +207,8 @@ export class Pipeline {
     tScene: { value: null },
     tGlare: { value: null },
     tShade: { value: null },
+    tTraced: { value: null },
+    traced: { value: 0 },
     exposure: { value: 1 },
     glare: { value: 0 },
     shade: { value: 1 },
@@ -214,6 +220,7 @@ export class Pipeline {
   });
   private width = 1;
   private height = 1;
+  private shaded = false;
 
   constructor(
     private readonly renderer: WebGLRenderer,
@@ -253,21 +260,36 @@ export class Pipeline {
     renderer.clear();
     renderer.render(scene, camera);
 
-    const shaded = settings.contactShadows && !settings.flat && (camera instanceof PerspectiveCamera || camera instanceof OrthographicCamera);
-    if (shaded) this.renderShade(camera);
-    if (!settings.flat && settings.glare > 0) this.renderGlare();
+    this.shaded = settings.contactShadows && !settings.flat && (camera instanceof PerspectiveCamera || camera instanceof OrthographicCamera);
+    if (this.shaded) this.renderShade(camera as PerspectiveCamera | OrthographicCamera);
+    if (!settings.flat && settings.glare > 0) this.renderGlare(this.main.texture, this.width, this.height);
+    this.develop(null, 0, target);
+  }
 
+  /**
+   * Finishes a ray-traced picture the same way. With a `share` below 1, the last
+   * picture that was rendered still shows through.
+   */
+  renderTraced(picture: Texture, width: number, height: number, share: number, target: WebGLRenderTarget | null = null) {
+    if (this.settings.glare > 0) this.renderGlare(picture, width, height);
+    this.develop(picture, share, target);
+  }
+
+  private develop(traced: Texture | null, share: number, target: WebGLRenderTarget | null) {
+    const { settings } = this;
     const u = this.finish.uniforms;
     u.tScene.value = this.main.texture;
     u.tGlare.value = this.levels[0].texture;
     u.tShade.value = this.shadeA.texture;
+    u.tTraced.value = traced;
+    u.traced.value = share;
     u.exposure.value = settings.exposure;
     u.glare.value = settings.glare;
-    u.shade.value = shaded ? 0.85 : 0;
+    u.shade.value = this.shaded ? 0.85 : 0;
     u.flatColor.value = settings.flat ? 1 : 0;
     u.aspect.value = this.width / this.height;
     this.pass(this.finish, target);
-    renderer.setRenderTarget(null);
+    this.renderer.setRenderTarget(null);
   }
 
   private renderShade(camera: PerspectiveCamera | OrthographicCamera) {
@@ -290,10 +312,10 @@ export class Pipeline {
   }
 
   /** Spreads bright light the way a lens and the eye do: wide, faint and without a threshold. */
-  private renderGlare() {
-    let source = this.main.texture;
-    let w = this.width;
-    let h = this.height;
+  private renderGlare(picture: Texture, width: number, height: number) {
+    let source = picture;
+    let w = width;
+    let h = height;
     this.levels.forEach((level, index) => {
       const u = this.down.uniforms;
       u.tInput.value = source;

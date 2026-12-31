@@ -15,7 +15,9 @@
  */
 import { TRANSLUCENCY } from "../light/lights";
 import type { Rays } from "../rays/rays";
-import { ALPHA, AT, COAT, COAT_ALPHA, createLampSet, DIFFUSE, G, GLOSS, LIT, N, P, THIN, V, type LampSet } from "./lamps";
+import { createBoxes } from "./boxes";
+import { createGuide } from "./guide";
+import { ALPHA, AT, COAT, COAT_ALPHA, createLampSet, DIFFUSE, G, GLOSS, highlight, LIT, N, P, THIN, V, type LampSet } from "./lamps";
 import { KIND, type TraceLight, type TraceRoom, type TraceView } from "./room";
 import { cosineDirection, facetNormal, hash, OUT, pair } from "./sampling";
 import { LINEAR, PLAIN, readTexture, TEXEL } from "./textures";
@@ -52,17 +54,19 @@ const OFFSET = 0.0002;
 const NEAR = 0.15;
 /** Mirrors, panes and holes a ray from the camera can meet before it is given up. */
 const DEEPEST = 12;
-/** Gloss rougher than this is so soft that it needs fewer rays. */
+/** Gloss rougher than this is so soft that it needs fewer rays, and rougher than this none of its own. */
 const SOFT_GLOSS = 0.3;
-/** Shadow rays to lamps and to windows for every sample. */
-const LAMP_RAYS = 3;
+const DULL_GLOSS = 0.5;
+/** Rays for every sample: to lamps, to windows, and into the rest of the room. */
+const LAMP_RAYS = 2;
 const SKY_RAYS = 2;
+const ROOM_RAYS = 2;
 const FAR = 1e4;
 /** Share of light a mirror gives back. */
 const MIRROR = 0.9;
 
 /** What each random choice is for; choices that need several leave room for them. */
-const PICK = { pixel: 0, lens: 1, lamps: 2, sky: 10, sun: 16, around: 17, gloss: 18, lobe: 19, near: 20 } as const;
+const PICK = { pixel: 0, lens: 1, lamps: 2, sky: 10, sun: 16, gloss: 17, lobe: 18, around: 20, near: 32 } as const;
 
 /** Places in the numbers of a material. */
 const METAL = 3;
@@ -102,7 +106,9 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
   const leaves = kinds.some((kind) => (kind & KIND.leaves) !== 0);
 
   let light: TraceLight = { lux: new Float32Array(positions.length), lamps: [], outside: null, plain: true };
-  let lamps: LampSet = createLampSet([], bounds, () => false);
+  const boxes = createBoxes(bounds);
+  let lamps: LampSet = createLampSet([], boxes, () => false);
+  let guide = createGuide(boxes);
   let view: TraceView | null = null;
   let glowLeast = 0;
   let clamp = Infinity;
@@ -507,19 +513,30 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
   const direction = new Float64Array(3);
   /** Brightness the rest of the room sends to the surface in `AT`, on average. */
   const around = new Float64Array(3);
+  /** What dull gloss shows of it: red, green and blue to be multiplied by the gloss's color, then the part without color. */
+  const dim = new Float64Array(6);
   /** The solver's light on the surface itself, for rooms without lamps. */
   const even = new Float64Array(3);
   const keptAt = new Float64Array(AT.length);
   const keptLit = new Float64Array(LIT.length);
   const keptFront = new Float64Array(front.length);
+  const keptAround = new Float64Array(3);
+  const keptDirection = new Float64Array(3);
 
   /** Sends one ray into the room from the surface in `AT`. Returns how much the light it finds counts. */
   const sendAround = (index: number, pixel: number, decision: number, openings: boolean) => {
     pair(index, pixel, decision + PICK.around);
     let a = OUT[0];
+    let b = OUT[1];
     let side = 1;
     let counts = 1;
-    if (AT[THIN] === 1) {
+    const guided = AT[THIN] === 0;
+    if (guided) {
+      const likely = guide.aim(boxes.sideOf(AT[P], AT[P + 1], AT[P + 2], AT[G], AT[G + 1], AT[G + 2]), a, b);
+      a = OUT[0];
+      b = OUT[1];
+      counts = 1 / likely;
+    } else {
       // Leaves and drapery also pass light from behind.
       counts = 1 + TRANSLUCENCY;
       a *= counts;
@@ -528,7 +545,7 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
         side = -1;
       }
     }
-    cosineDirection(AT[N] * side, AT[N + 1] * side, AT[N + 2] * side, a, OUT[1]);
+    cosineDirection(AT[N] * side, AT[N + 1] * side, AT[N + 2] * side, a, b);
     let dx = OUT[0];
     let dy = OUT[1];
     let dz = OUT[2];
@@ -547,11 +564,16 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     direction[1] = dy;
     direction[2] = dz;
     glance(start[0], start[1], start[2], dx, dy, dz, 0, false, 0, openings);
+    if (guided) guide.learn(luminance(found));
     return counts;
   };
 
-  /** Light on the surface in `AT`: straight from lamps, windows and sun into `LIT`, from the rest of the room into `around`. */
-  const gather = (lampRays: number, skyRays: number, index: number, pixel: number, decision: number, openings: boolean) => {
+  /**
+   * Light on the surface in `AT`: straight from lamps, windows and sun into
+   * `LIT`, from the rest of the room into `around`, and with `dull` also what
+   * its gloss shows of the room, into `dim`.
+   */
+  const gather = (lampRays: number, skyRays: number, roomRays: number, index: number, pixel: number, decision: number, openings: boolean, dull: boolean) => {
     LIT.fill(0);
     around.fill(0);
     if (light.plain) {
@@ -564,34 +586,57 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     if (lamps.hasLamps) lamps.add(false, lampRays, index, pixel, decision + PICK.lamps);
     if (lamps.hasSky) lamps.add(true, skyRays, index, pixel, decision + PICK.sky);
     if (lamps.hasSun) lamps.addSun(index, pixel, decision + PICK.sun);
-    if (AT[DIFFUSE] <= 0) return;
+    if (AT[DIFFUSE] <= 0 && !dull) return;
 
-    const counts = sendAround(index, pixel, decision, openings);
-    if (decision === 0 && foundAt < NEAR) {
-      // So close that the solver's light is too coarse: work out the light on that place as well.
-      keptAt.set(AT);
-      keptLit.set(LIT);
-      keptFront.set(front);
-      const tint = object * 3;
-      place(direction[0], direction[1], direction[2]);
-      AT[DIFFUSE] = 0.5;
-      AT[GLOSS] = 0;
-      AT[COAT] = 0;
-      gather(1, 1, index, pixel, PICK.near, false);
-      for (let k = 0; k < 3; k += 1) around[k] = (LIT[k] / Math.PI + around[k]) * reflectance[tint + k] * counts;
-      AT.set(keptAt);
-      LIT.set(keptLit);
-      front.set(keptFront);
-      return;
+    for (let ray = 0; ray < roomRays; ray += 1) {
+      const counts = sendAround(index, pixel, decision + ray, openings) / roomRays;
+      if (decision === 0 && foundAt < NEAR) {
+        // So close that the solver's light is too coarse: work out the light on that place as well.
+        keptAt.set(AT);
+        keptLit.set(LIT);
+        keptFront.set(front);
+        keptAround.set(around);
+        keptDirection.set(direction);
+        const tint = object * 3;
+        place(direction[0], direction[1], direction[2]);
+        AT[DIFFUSE] = 0.5;
+        AT[GLOSS] = 0;
+        AT[COAT] = 0;
+        gather(1, 1, 1, index, pixel, PICK.near * (ray + 1), false, false);
+        for (let k = 0; k < 3; k += 1) found[k] = (LIT[k] / Math.PI + around[k]) * reflectance[tint + k];
+        AT.set(keptAt);
+        LIT.set(keptLit);
+        front.set(keptFront);
+        around.set(keptAround);
+        direction.set(keptDirection);
+      }
+      limited(found, clamp);
+      for (let k = 0; k < 3; k += 1) around[k] += found[k] * counts;
+      if (!dull) continue;
+      const facing = direction[0] * AT[N] + direction[1] * AT[N + 1] + direction[2] * AT[N + 2];
+      if (facing <= 0) continue;
+      let hx = AT[V] + direction[0];
+      let hy = AT[V + 1] + direction[1];
+      let hz = AT[V + 2] + direction[2];
+      const length = 1 / Math.sqrt(Math.max(1e-12, hx * hx + hy * hy + hz * hz));
+      hx *= length;
+      hy *= length;
+      hz *= length;
+      const rim = (1 - Math.min(1, Math.max(0, hx * AT[V] + hy * AT[V + 1] + hz * AT[V + 2]))) ** 5;
+      // The ray stands for all that a matt surface would see: pi times its brightness, in lux.
+      const share = highlight(N, AT[ALPHA], facing, hx, hy, hz) * Math.PI * counts;
+      for (let k = 0; k < 3; k += 1) {
+        dim[k] += found[k] * share * (1 - rim);
+        dim[3 + k] += found[k] * share * rim;
+      }
     }
-    for (let k = 0; k < 3; k += 1) around[k] = found[k] * counts;
   };
 
   /** One sample: light on the matt part, everything else, the matt color, and where that was. */
   const mattLight = new Float64Array(3);
   const other = new Float64Array(3);
   const matt = new Float64Array(3);
-  const guide = new Float64Array(4);
+  const shown = new Float64Array(4);
 
   /** Adds what the surface just met sends back. `through` is what panes and mirrors on the way leave of it. */
   const shade = (dx: number, dy: number, dz: number, spread: number, through: number, index: number, pixel: number) => {
@@ -630,13 +675,17 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     AT[GLOSS] = ((f0 + f1 + f2) / 3) * left;
     AT[ALPHA] = alpha;
     AT[COAT] = lacquer;
-    gather(LAMP_RAYS, SKY_RAYS, index, pixel, 0, isFitting);
-    limited(around, clamp);
+    // The rays into the room show dull gloss well enough; it needs none of its own.
+    const isDull = rough > DULL_GLOSS && lacquer === 0 && thin[object] === 0 && !light.plain;
+    dim.fill(0);
+    gather(LAMP_RAYS, SKY_RAYS, ROOM_RAYS, index, pixel, 0, isFitting, isDull);
     for (let k = 0; k < 3; k += 1) {
       mattLight[k] = (LIT[k] / Math.PI + around[k]) * through;
       const f = k === 0 ? f0 : k === 1 ? f1 : f2;
       other[k] += ((LIT[3 + k] * f + LIT[6 + k]) * left + LIT[9 + k]) * through;
+      if (isDull) other[k] += (dim[k] * f + dim[3 + k]) * bouncedAgain(f, lost) * left * through;
     }
+    if (isDull) return;
 
     // One reflected ray, off the lacquer or off the surface beneath it.
     pair(index, pixel, PICK.lobe);
@@ -672,9 +721,7 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
         continue;
       }
       const f = k === 0 ? f0 : k === 1 ? f1 : f2;
-      const average = f + (1 - f) * 0.047619;
-      const again = 1 + (average * lost) / (1 - lost * average);
-      other[k] += ((found[k] * (f + (1 - f) * rim) * visible * again * left) / chance) * through;
+      other[k] += ((found[k] * (f + (1 - f) * rim) * visible * bouncedAgain(f, lost) * left) / chance) * through;
     }
   };
 
@@ -731,8 +778,8 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     mattLight.fill(0);
     other.fill(0);
     matt.fill(0);
-    guide.fill(0);
-    guide[3] = FAR;
+    shown.fill(0);
+    shown[3] = FAR;
     let through = 1;
     let from = v.near;
     let gone = 0;
@@ -778,7 +825,7 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
         }
         continue;
       }
-      guide[3] = gone + distance;
+      shown[3] = gone + distance;
       if (lampOf[object] !== -1) {
         glowing(dx, dy, dz, 0);
         for (let k = 0; k < 3; k += 1) other[k] += found[k] * through;
@@ -795,9 +842,9 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
         ny -= along * mirrors[k + 1];
         nz -= along * mirrors[k + 2];
       }
-      guide[0] = nx;
-      guide[1] = ny;
-      guide[2] = nz;
+      shown[0] = nx;
+      shown[1] = ny;
+      shown[2] = nz;
       return;
     }
   };
@@ -805,7 +852,8 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
   return {
     setLight(next) {
       light = next;
-      lamps = createLampSet(next.lamps, bounds, reaches);
+      lamps = createLampSet(next.lamps, boxes, reaches);
+      guide = createGuide(boxes);
     },
 
     trace(next, tile, from, to) {
@@ -830,9 +878,9 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
               film[o + FILM.matt + k] += mattLight[k] * matt[k];
               film[o + FILM.shine + k] += other[k];
               film[o + FILM.color + k] += matt[k];
-              film[o + FILM.normal + k] += guide[k];
+              film[o + FILM.normal + k] += shown[k];
             }
-            film[o + FILM.distance] += guide[3];
+            film[o + FILM.distance] += shown[3];
             film[o + FILM.light] += lightThere;
             film[o + FILM.lightSquared] += lightThere * lightThere;
             film[o + FILM.shineSquared] += shineThere * shineThere;
@@ -842,6 +890,12 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
       return film;
     },
   };
+}
+
+/** Light that a rough surface reflects only after it has met several of its facets, `lost` when they are counted once. */
+function bouncedAgain(color: number, lost: number) {
+  const average = color + (1 - color) * 0.047619;
+  return 1 + (average * lost) / (1 - lost * average);
 }
 
 const luminance = (c: Float64Array) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
