@@ -1,5 +1,5 @@
 /** Where things land when they are placed or dragged. */
-import { tiltLimit, type LightFamily, type LightOption } from "../catalog/types";
+import { tiltLimit, washTilt, type LightFamily, type LightOption } from "../catalog/types";
 import { ceilingHeightAt, headingOf, nearestWall, wallHeight, wallLength, wallNormal } from "../scene/frames";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue } from "../scene/elements/builder";
@@ -82,14 +82,14 @@ export function placeFixtureAt(
     const y = onCeiling ? ceilingHeightAt(room, snapped.x, snapped.z) : hit.point[1];
     const wall = nearestWall(room, snapped.x, snapped.z);
     const toWall = wallNormal(wall.wall);
+    const start = option.form === "surface" ? 0 : Math.min(30, tiltLimit({ family, option }).degrees);
     return {
       product,
       mount,
       position: [snapped.x, y, snapped.z],
       normal: [0, -1, 0],
       heading: headingOf([-toWall[0], 0, -toWall[2]]),
-      // A wash lens already throws to the side, so the head stays straight.
-      tilt: option.distribution === "wall-wash" || option.form === "surface" ? 0 : Math.min(30, tiltLimit({ family, option }).degrees),
+      tilt: option.distribution === "wall-wash" ? washTilt({ family, option }) : start,
       guides: snapped.guides,
     };
   }

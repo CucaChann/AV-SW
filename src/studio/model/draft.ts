@@ -1,5 +1,6 @@
 /** Helper for laying out starter rooms in code: elements, furniture, lights, zones and scenes. */
 import { inColor } from "../catalog/colors";
+import { chosenFamily } from "../catalog/resolve";
 import { brandProduct, commonControl, type BrandChoice, type LayoutRole } from "../catalog/roles";
 import type { Catalog, LightFamily } from "../catalog/types";
 import { aimAt } from "../light/aiming";
@@ -309,7 +310,7 @@ export class Draft {
     const { fixtures, runs } = this.document;
     const zones = this.document.zones.map((zone) => {
       if (!this.openZones.has(zone.id)) return zone;
-      const families = [...fixtures, ...runs].flatMap((item) => (item.zoneId === zone.id ? this.catalog.get(item.product.familyId) ?? [] : []));
+      const families = [...fixtures, ...runs].flatMap((item) => (item.zoneId === zone.id ? chosenFamily(this.catalog, item.product) ?? [] : []));
       return { ...zone, control: commonControl(families) ?? zone.control };
     });
     return { ...this.document, zones };

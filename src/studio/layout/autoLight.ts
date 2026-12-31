@@ -1,6 +1,6 @@
 /** "Light this room": a complete first layout from what the room contains, by published rules. */
-import { commonControl, productFor, type BrandChoice, type LayoutRole } from "../catalog/roles";
-import { resolveProduct } from "../catalog/resolve";
+import { commonControl, productFor, standInNotes, type BrandChoice, type LayoutRole } from "../catalog/roles";
+import { chosenFamily, resolveProduct } from "../catalog/resolve";
 import { tiltLimit, type Catalog, type Citation, type LightFamily, type LightOption } from "../catalog/types";
 import { addFixtures, addRun, newId } from "../model/operations";
 import type { ControlType, LightingScene, ProductChoice, StudioDocument, Zone } from "../model/types";
@@ -62,10 +62,12 @@ export function autoLight(
   };
 
   const zones = new Map<Layer, Zone>();
+  const families = new Map<Layer, LightFamily>();
   const zoneFor = (layer: Layer, choice: ProductChoice) => {
     let zone = zones.get(layer);
     if (!zone) {
-      const family = catalog.get(choice.familyId);
+      const family = chosenFamily(catalog, choice);
+      if (family) families.set(layer, family);
       zones.set(layer, (zone = { id: newId("z"), name: layer, control: (family && commonControl([family])) ?? "phase" }));
     }
     return zone.id;
@@ -127,6 +129,8 @@ export function autoLight(
   }
 
   if (zones.size === 0) return { document, notes: [{ text: "Nothing to light yet: add art, shelves or a cove, or include downlights" }] };
+
+  notes.push(...standInNotes(families, brands?.color).map((text) => ({ text })));
 
   const used = ORDER.filter((layer) => zones.has(layer));
   const scenes: LightingScene[] = LEVELS.map(({ name, levels }) => ({

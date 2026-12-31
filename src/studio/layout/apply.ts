@@ -1,12 +1,13 @@
 /** One-step layouts: wash a wall, light the art, fill the ceiling, fit the millwork. */
 import { resolveProduct } from "../catalog/resolve";
 import { productFor, type LayoutRole } from "../catalog/roles";
-import { tiltLimit, type Catalog } from "../catalog/types";
+import { tiltLimit, washTilt, type Catalog, type Citation } from "../catalog/types";
 import { addFixtures, addRun } from "../model/operations";
 import type { Element, ProductChoice, StudioDocument, WallId } from "../model/types";
 import type { LightSlot } from "../scene/types";
 import { artLights, downlightGrid, wallWashRow, type Spot } from "./assist";
 import { SLOT_LAYER } from "./autoLight";
+import { WALL_WASH_SETBACK_IN } from "./rules";
 import { spacingCriterion } from "./spacing";
 import { zoneForNew } from "./zoning";
 
@@ -21,12 +22,23 @@ function placeSpots(document: StudioDocument, catalog: Catalog, product: Product
   );
 }
 
-/** Even row along one wall. Aimable heads turn toward the wall; washers are built for it and stay straight. */
-export function washWall(document: StudioDocument, catalog: Catalog, product: ProductChoice, wall: WallId): Applied & { spacing: number; setback: number } {
-  const { spots, spacing, setback } = wallWashRow(document.room, wall);
+/** Even row along one wall, as the product's sheet lays it out or by the general rule; `citation` says which. Aimable heads turn toward the wall. */
+export function washWall(
+  document: StudioDocument,
+  catalog: Catalog,
+  product: ProductChoice,
+  wall: WallId,
+): Applied & { spacing: number; setback: number; citation: Citation } {
   const resolved = resolveProduct(catalog, product, document.ies);
-  const tilt = resolved.option.distribution === "wall-wash" ? 0 : Math.min(30, tiltLimit(resolved).degrees);
-  return { ...placeSpots(document, catalog, product, spots.map((spot) => ({ ...spot, tilt }))), spacing, setback };
+  const { distribution, wallWash } = resolved.option;
+  const { spots, spacing, setback } = wallWashRow(document.room, wall, { setback: wallWash?.setback, spacing: wallWash?.spacing });
+  const tilt = distribution === "wall-wash" ? washTilt(resolved) : Math.min(30, tiltLimit(resolved).degrees);
+  return {
+    ...placeSpots(document, catalog, product, spots.map((spot) => ({ ...spot, tilt }))),
+    spacing,
+    setback,
+    citation: wallWash?.setback ? wallWash.citation : WALL_WASH_SETBACK_IN.citation,
+  };
 }
 
 /** One or two aimed lights per piece of art. */

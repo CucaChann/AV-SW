@@ -29,6 +29,9 @@ export type Citation = {
   excerpt?: string;
 };
 
+/** A fact in plain words, and where it was read. */
+export type CitedText = { text: string; citation: Citation };
+
 /** One orderable optical configuration. Values a sheet doesn't print stay undefined. */
 export type LightOption = {
   id: string;
@@ -43,14 +46,29 @@ export type LightOption = {
   wattsPerFt?: number;
   /** CCT the lumens were measured at. */
   measuredCctK?: number;
+  /** The maker's table for other color temperatures, as shares of the output above. `resolveProduct` applies it. */
+  outputByCct?: { values: Array<{ cctK: number; factor: number; cri?: number }>; citation: Citation };
+  /** Color temperatures of the family that this version isn't made in. */
+  unavailableCctK?: number[];
   centerBeamCd?: number;
   cri?: number;
   lens?: string;
+  /** Code or pattern that orders this version, complete as printed. */
   orderCode?: string;
+  /** The part of the code that names this output, when the sheet prints no complete one: "7WDC". */
+  packageCode?: string;
+  /** Dimming this version takes instead of its family's. `resolveProduct` and `chosenFamily` give the family with it. */
+  controls?: ControlType[];
+  /** What to know before ordering. */
+  orderingNotes?: CitedText[];
+  /** Power supply to order with a light that doesn't run from the line. */
+  supply?: CitedText & { voltageV?: number };
+  /** Where the maker puts this wall washer: metres from the wall and apart, degrees toward it. */
+  wallWash?: { setback?: number; spacing?: number; tiltDeg?: number; citation: Citation };
   /** Trim opening in metres, where it differs within the family. */
   aperture?: number;
   square?: boolean;
-  /** Surface-mounted versions that can be aimed; for the others the form says it. */
+  /** Whether a surface or track version can be aimed; for the others the form says it. */
   aims?: boolean;
   /** Sold in one length, metres. */
   pieceLength?: number;
@@ -115,7 +133,7 @@ export function createCatalog(families: LightFamily[]): Catalog {
 
 export const isLinear = (option: Pick<LightOption, "form">) => option.form === "linear";
 
-type Version = { family: Pick<LightFamily, "maxTilt" | "aperture" | "square">; option: Pick<LightOption, "form" | "aims" | "aperture" | "square"> };
+type Version = { family: Pick<LightFamily, "maxTilt" | "aperture" | "square">; option: Pick<LightOption, "form" | "aims" | "aperture" | "square" | "wallWash"> };
 
 /** What to allow in the model when a sheet has no tilt limit for a light that aims. */
 const UNPRINTED_TILT = { adjustable: 30, track: 90, surface: 45 };
@@ -124,8 +142,13 @@ const UNPRINTED_TILT = { adjustable: 30, track: 90, surface: 45 };
 export function tiltLimit({ family, option }: Version): { degrees: number; printed: boolean } {
   const { form } = option;
   if (form !== "adjustable" && form !== "track" && !(form === "surface" && option.aims)) return { degrees: 0, printed: true };
+  // A track head aims unless its sheet says it doesn't.
+  if (form === "track" && option.aims === false) return { degrees: 0, printed: true };
   return family.maxTilt === undefined ? { degrees: UNPRINTED_TILT[form], printed: false } : { degrees: family.maxTilt, printed: true };
 }
+
+/** How far to tilt a light with a wall-wash lens: what its sheet says, else straight down, because the lens throws to the side by itself. */
+export const washTilt = (version: Version) => Math.min(version.option.wallWash?.tiltDeg ?? 0, tiltLimit(version).degrees);
 
 /** Trim opening in metres; two inches when unknown. */
 export const openingOf = ({ family, option }: Version) => option.aperture ?? family.aperture ?? 0.05;

@@ -15,7 +15,9 @@ import { METERS_PER_FOOT } from "../model/units";
 import type { Catalog, LightFamily, LightOption } from "./types";
 
 export type ResolvedProduct = {
+  /** With the dimming and color temperatures of the chosen version. */
   family: LightFamily;
+  /** With its output in the chosen color temperature. */
   option: LightOption;
   table: DistributionTable;
   /** Point fixtures. */
@@ -112,9 +114,58 @@ function printedBeam({ distribution, form, measured }: LightOption, beamDeg: num
   return beamDeg ?? (measured && form !== "linear" ? Math.round(measured.half[0] + measured.half[1]) : null);
 }
 
+const versionOf = (family: LightFamily, optionId: string) => family.options.find((item) => item.id === optionId) ?? family.options[0];
+
+const narrowed = new WeakMap<LightFamily, Map<string, LightFamily>>();
+
+/** The family as one version has it. Always the same object for the same answer, because lists of products compare them. */
+function familyFor(family: LightFamily, { controls = family.controls, unavailableCctK = [] }: LightOption): LightFamily {
+  const cctOptions = family.cctOptions.filter((cctK) => !unavailableCctK.includes(cctK));
+  if (controls === family.controls && cctOptions.length === family.cctOptions.length) return family;
+  const known = narrowed.get(family) ?? new Map<string, LightFamily>();
+  narrowed.set(family, known);
+  const key = JSON.stringify([controls, cctOptions]);
+  const made = known.get(key) ?? { ...family, controls, cctOptions };
+  known.set(key, made);
+  return made;
+}
+
+/** The family of a chosen product, with what the chosen version takes; undefined when the catalog doesn't have it. */
+export function chosenFamily(catalog: Catalog, { familyId, optionId }: ProductChoice): LightFamily | undefined {
+  const family = catalog.get(familyId);
+  return family && familyFor(family, versionOf(family, optionId));
+}
+
+const notOffered = ({ unavailableCctK }: LightOption, cctK: number) =>
+  unavailableCctK?.includes(cctK) ? [`The sheet doesn't offer this version in ${cctK} K; choose another color temperature or version`] : [];
+
+/** A static white version in the chosen color temperature: numbers from the maker's table where it has them, and a word about the rest. */
+function inChosenColor(option: LightOption, cctK: number): LightOption {
+  const { measuredCctK, outputByCct } = option;
+  const notes = notOffered(option, cctK);
+  const entry = outputByCct?.values.find((value) => value.cctK === cctK);
+  if (measuredCctK && measuredCctK !== cctK) {
+    if (entry) notes.push(`Lumens at ${cctK} K are worked out from the ones at ${measuredCctK} K with the maker's table`);
+    else if (outputByCct) notes.push(`The maker's table has no lumens for ${cctK} K, so these are the ones at ${measuredCctK} K`);
+    else notes.push(`Lumens were measured at ${measuredCctK} K`);
+  }
+  if (notes.length === 0) return option;
+  const at = (value: number | undefined) => value && value * (entry?.factor ?? 1);
+  return {
+    ...option,
+    lumens: at(option.lumens),
+    lumensPerFt: at(option.lumensPerFt),
+    centerBeamCd: at(option.centerBeamCd),
+    cri: entry?.cri ?? option.cri,
+    assumptions: [...(option.assumptions ?? []), ...notes],
+  };
+}
+
 export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: LoadedIes[] = []): ResolvedProduct {
-  const family = catalog.get(choice.familyId) ?? UNKNOWN;
-  const option = family.options.find((item) => item.id === choice.optionId) ?? family.options[0];
+  const line = catalog.get(choice.familyId) ?? UNKNOWN;
+  const version = versionOf(line, choice.optionId);
+  const family = familyFor(line, version);
+  const option = family.colorMode === "static" ? inChosenColor(version, choice.cctK) : version;
   const assumptions: string[] = [];
   const generic = family.review === "generic" ? choice.generic : undefined;
   const linear = option.form === "linear";
@@ -128,6 +179,7 @@ export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: L
   const file = loadedIes(files, choice.iesId);
   if (choice.iesId && !file) assumptions.push("The loaded IES file can't be read, so the catalog beam is used");
   if (file) {
+    assumptions.push(...notOffered(version, choice.cctK));
     if (linear) {
       // A linear sample is measured at some length; the file's opening says which.
       const sample = Math.max(file.opening.length, file.opening.width);
@@ -159,15 +211,13 @@ export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: L
     if (linear ? !option.lumensPerFt : !option.lumens) assumptions.push("The sheet doesn't print lumens for this option");
     if (linear ? !option.wattsPerFt : !option.watts) assumptions.push("The sheet doesn't print watts for this option");
     assumptions.push(...(option.assumptions ?? []));
-    if (option.measuredCctK && option.measuredCctK !== choice.cctK && family.colorMode === "static") {
-      assumptions.push(`Lumens were measured at ${option.measuredCctK} K`);
-    }
   }
 
   return {
     family,
     option,
-    table: file ? (linear ? file.tableAlong : file.table) : catalogTable(option, beamDeg, lumens),
+    // More or less light has the same shape, so every color temperature shares one table.
+    table: file ? (linear ? file.tableAlong : file.table) : catalogTable(version, beamDeg, generic?.lumens ?? version.lumens ?? 0),
     lumens,
     watts,
     lumensPerMeter: perFoot / METERS_PER_FOOT,

@@ -186,4 +186,31 @@ describe("light this room", () => {
     expect(lights.every((item) => item.product.familyId === "acme-2" && item.tilt <= 35)).toBe(true);
     expect(new Set(lights.map((item) => item.product.optionId))).not.toContain("b10");
   });
+
+  it("says which light source it used when the brand doesn't make the one asked for", () => {
+    const line = (id: string, colorMode: LightFamily["colorMode"], lumens: number): LightFamily => ({
+      id, brand: "Acme", manufacturer: "Acme", name: id, description: "", group: "Recessed", colorMode,
+      cctOptions: [3000], maxTilt: 35, controls: ["phase"], finishes: [], review: "proposed",
+      options: [25, 40].map((beamDeg) => ({ id: `b${beamDeg}`, label: `${beamDeg} degrees`, distribution: "spot", form: "adjustable", beamDeg, lumens, watts: 10 })),
+    });
+    const document = template("gallery");
+    const room = (color?: LightFamily["colorMode"]) =>
+      autoLight(document, buildScene(document), createCatalog([...GENERIC_FAMILIES, line("white", "static", 1000), line("warm", "warm-dim", 800)]), { brands: { recessed: "Acme", color } });
+    const { document: lit, notes } = room("tunable");
+    expect(new Set(lit.fixtures.map((item) => item.product.familyId))).toEqual(new Set(["white"]));
+    expect(notes.map((note) => note.text)).toContain("Acme: the library has no tunable white for accents and downlights, so static white is used");
+    // Nothing to explain when it does, or when nobody asked.
+    for (const color of ["warm-dim", undefined] as const) expect(room(color).notes.map((note) => note.text).join()).not.toMatch(/the library has no/);
+  });
+
+  it("puts a version on a zone it can dim on", () => {
+    const real: LightFamily = {
+      id: "acme-2", brand: "Acme", manufacturer: "Acme", name: "Two", description: "", group: "Recessed", colorMode: "static",
+      cctOptions: [3000], maxTilt: 35, controls: ["phase", "0-10v", "dali"], finishes: [], review: "proposed",
+      options: [{ id: "dali", label: "DALI article", distribution: "spot", form: "adjustable", beamDeg: 30, lumens: 800, watts: 10, controls: ["dali"] }],
+    };
+    const document = template("gallery");
+    const { zones } = autoLight(document, buildScene(document), createCatalog([...GENERIC_FAMILIES, real]), { brands: { recessed: "Acme" } }).document;
+    expect(zones.filter((zone) => ["Accents", "Downlights"].includes(zone.name)).map((zone) => zone.control)).toEqual(["dali", "dali"]);
+  });
 });
