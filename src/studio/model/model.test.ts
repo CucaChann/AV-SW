@@ -9,6 +9,7 @@ import { ceilingHeightAt, elementFrame, wallLength } from "../scene/frames";
 import { getFinish } from "../scene/finishes";
 import { getElementDefinition } from "../scene/elements";
 import * as edit from "./operations";
+import { updateRoom } from "./roomChange";
 import { parseStudioDocument, StudioFileError } from "./schema";
 import { CHANNEL_LIFT, elementSize, placeFixtureAt, settleFurniture } from "./placement";
 import { StudioStore } from "./store";
@@ -110,7 +111,7 @@ describe("edits", () => {
 
   it("keeps fixtures on the ceiling when the room changes", () => {
     const document = template("gallery");
-    const next = edit.updateRoom(document, { height: 2.6, width: 3, ceiling: { type: "flat" } });
+    const next = updateRoom(document, { height: 2.6, width: 3, ceiling: { type: "flat" } });
     for (const fixture of next.fixtures) {
       expect(fixture.position[1]).toBeCloseTo(2.6);
       expect(Math.abs(fixture.position[0])).toBeLessThanOrEqual(1.5);
@@ -122,13 +123,13 @@ describe("edits", () => {
     const { product } = template("bath").fixtures[0];
     const hd = document.room.depth / 2;
     const { document: lit } = edit.addFixtures(document, [{ product, mount: "wall", position: [0.5, 1.7, -hd + 0.4], normal: [0, 0, 1] }]);
-    const next = edit.updateRoom(lit, { depth: document.room.depth + 1 });
+    const next = updateRoom(lit, { depth: document.room.depth + 1 });
     expect(next.fixtures[0].position[2]).toBeCloseTo(-hd - 0.5 + 0.4);
   });
 
   it("keeps all of a wall piece on its wall when the room gets smaller", () => {
     const document = template("great-room");
-    const next = edit.updateRoom(document, { width: feet(24), depth: feet(20) });
+    const next = updateRoom(document, { width: feet(24), depth: feet(20) });
     for (const element of next.elements.filter((item) => item.wall)) {
       const { width } = elementSize(element, next.room);
       const wall = wallLength(next.room, element.wall!);
@@ -140,7 +141,7 @@ describe("edits", () => {
 
   it("puts a piece that is longer than its wall in the middle, and doesn't shorten it", () => {
     const document = template("kitchen");
-    const next = edit.updateRoom(document, { width: feet(14) });
+    const next = updateRoom(document, { width: feet(14) });
     const [before, after] = [document, next].map((doc) => doc.elements.find((item) => item.id === "kitchen")!);
     expect(after.along).toBeCloseTo(0);
     expect(after.params).toEqual(before.params);
@@ -149,7 +150,7 @@ describe("edits", () => {
   it("keeps all of a free-standing piece inside, turned as it stands", () => {
     for (const id of ["bath", "bedroom", "great-room", "kitchen"]) {
       const document = template(id);
-      const { room, elements } = edit.updateRoom(document, { width: document.room.width * 0.7 });
+      const { room, elements } = updateRoom(document, { width: document.room.width * 0.7 });
       for (const element of elements.filter((item) => !item.wall)) {
         const { width, depth } = elementSize(element, room);
         const angle = (element.rotation * Math.PI) / 180;
@@ -178,16 +179,16 @@ describe("edits", () => {
   it("lowers what hangs on a wall with the ceiling", () => {
     const document = template("great-room");
     const art = document.elements.find((item) => item.name === "Art over the fireplace")!;
-    const next = edit.updateRoom(document, { height: feet(7.5) }).elements.find((item) => item.id === art.id)!;
+    const next = updateRoom(document, { height: feet(7.5) }).elements.find((item) => item.id === art.id)!;
     expect(next.elevation).toBeCloseTo(feet(7.5) - elementSize(art, document.room).height);
-    expect(edit.updateRoom(document, { height: feet(9) }).elements.find((item) => item.id === art.id)!.elevation).toBe(art.elevation);
+    expect(updateRoom(document, { height: feet(9) }).elements.find((item) => item.id === art.id)!.elevation).toBe(art.elevation);
   });
 
   it("moves nothing when the room only gets another color or loses its baseboard", () => {
     const document = template("kitchen");
     const { room } = document;
     const outside = edit.updateElement(document, "kitchen", { along: room.width / 2 });
-    for (const next of [edit.updateRoom(outside, { finishes: { ...room.finishes, south: "paint-greige" } }), edit.updateRoom(outside, { baseboard: false, ceiling: { ...room.ceiling } })]) {
+    for (const next of [updateRoom(outside, { finishes: { ...room.finishes, south: "paint-greige" } }), updateRoom(outside, { baseboard: false, ceiling: { ...room.ceiling } })]) {
       expect(next.elements).toBe(outside.elements);
       expect(next.fixtures).toBe(outside.fixtures);
       expect(next.runs).toBe(outside.runs);
@@ -197,7 +198,7 @@ describe("edits", () => {
   it("moves what stands on a piece along with it", () => {
     const document = template("bedroom");
     const { width, depth } = document.room;
-    const next = edit.updateRoom(document, { width: width + 1, depth: feet(20) });
+    const next = updateRoom(document, { width: width + 1, depth: feet(20) });
     const [before, after] = [document, next].map((doc) => doc.fixtures.filter((item) => item.mount === "floor"));
     expect(before).toHaveLength(2);
     after.forEach((lamp, i) => {
@@ -219,14 +220,14 @@ describe("edits", () => {
     const { width, height } = document.room;
     let lit = edit.addRun(document, { product, start: [-1, height, 0], end: [2, height, 0], normal: [0, -1, 0] }).document;
     lit = edit.addRun(lit, { product, start: [width / 2, 1, -1], end: [width / 2, 1, 1], normal: [-1, 0, 0] }).document;
-    const [above, beside] = edit.updateRoom(lit, { width: width + 1, height: height + 0.3 }).runs;
+    const [above, beside] = updateRoom(lit, { width: width + 1, height: height + 0.3 }).runs;
     expect(above.start).toEqual([-1, height + 0.3, 0]);
     expect(beside.start[0]).toBeCloseTo(width / 2 + 0.5);
     // Too long for a small room: it ends at both walls.
-    const [short] = edit.updateRoom(lit, { width: 2 }).runs;
+    const [short] = updateRoom(lit, { width: 2 }).runs;
     expect([short.start[0], short.end[0]]).toEqual([-1, 1]);
     // Slides in when it still fits.
-    const [slid] = edit.updateRoom(lit, { width: 3.6 }).runs;
+    const [slid] = updateRoom(lit, { width: 3.6 }).runs;
     expect(slid.start[0]).toBeCloseTo(-1.2);
     expect(slid.end[0]).toBeCloseTo(1.8);
   });
@@ -237,7 +238,7 @@ describe("edits", () => {
     const y = document.room.height - CHANNEL_LIFT;
     const lit = edit.addRun(document, { product, start: [-1, y, 0], end: [2, y, 0], normal: [0, -1, 0] }).document;
     for (const height of [2.4, 3.6]) {
-      const next = edit.updateRoom(lit, { height });
+      const next = updateRoom(lit, { height });
       const [run] = next.runs;
       expect([run.start[1], run.end[1]].map((at) => next.room.height - at)).toEqual([expect.closeTo(CHANNEL_LIFT, 9), expect.closeTo(CHANNEL_LIFT, 9)]);
     }
@@ -247,11 +248,11 @@ describe("edits", () => {
     const document = template("bedroom");
     const inCeiling = (doc: StudioDocument) => doc.runs.filter((run) => run.slotId?.startsWith("room/"));
     expect(inCeiling(document).length).toBeGreaterThan(0);
-    const floating = edit.updateRoom(document, { ceiling: { type: "floating", gap: 0.15, drop: 0.15 } });
+    const floating = updateRoom(document, { ceiling: { type: "floating", gap: 0.15, drop: 0.15 } });
     const { slots } = buildScene(floating);
     expect(inCeiling(floating)).toHaveLength(inCeiling(document).length);
     for (const run of inCeiling(floating)) expect(slots.some((slot) => slot.id === run.slotId)).toBe(true);
-    const flat = edit.updateRoom(document, { ceiling: { type: "flat" } });
+    const flat = updateRoom(document, { ceiling: { type: "flat" } });
     expect(flat.runs).toHaveLength(document.runs.length - inCeiling(document).length);
   });
 
@@ -306,7 +307,7 @@ describe("edits", () => {
     expect(copy.x + elementSize(copy, base.room).width / 2).toBeCloseTo(step, 9);
     expect(edit.removeSelection(next, selection).elements.map((element) => element.id)).toEqual(document.elements.map((element) => element.id));
 
-    const smaller = edit.updateRoom(document, { width: 5, height: 2.6, ceiling: { type: "flat" } });
+    const smaller = updateRoom(document, { width: 5, height: 2.6, ceiling: { type: "flat" } });
     const moved = smaller.elements.find((element) => element.id === id)!;
     expect(moved.x + elementSize(moved, smaller.room).width / 2).toBeCloseTo(2.5, 9);
     expect(elementFrame(smaller.room, moved).origin[1]).toBeCloseTo(2.6, 9);
@@ -388,13 +389,13 @@ describe("a light under a cabinet", () => {
     const { room } = document;
     expect(height).toBe(1.438);
     for (const patch of [{ finishes: { ...room.finishes, south: "paint-greige" } }, { baseboard: !room.baseboard }, { height: feet(10) }, { depth: feet(16) }]) {
-      expect(heightOf(edit.updateRoom(document, patch), id), Object.keys(patch).join()).toBeCloseTo(height, 9);
+      expect(heightOf(updateRoom(document, patch), id), Object.keys(patch).join()).toBeCloseTo(height, 9);
     }
     // The other lights are on the ceiling and follow it.
-    const higher = edit.updateRoom(document, { height: feet(10) });
+    const higher = updateRoom(document, { height: feet(10) });
     for (const item of higher.fixtures) if (item.id !== id) expect(item.position[1], item.tag).toBeCloseTo(feet(10));
     // It never ends up above the ceiling.
-    expect(heightOf(edit.updateRoom(document, { height: 1.4 }), id)).toBeCloseTo(1.4);
+    expect(heightOf(updateRoom(document, { height: 1.4 }), id)).toBeCloseTo(1.4);
   });
 
   it("is copied at the same height", () => {

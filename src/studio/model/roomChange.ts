@@ -1,0 +1,147 @@
+/** What becomes of everything in a home when its walls or ceilings change. */
+import { along as walk, distanceToSegment, dot2, minus } from "../plan/geometry";
+import { placeRooms } from "../plan/rooms";
+import type { PlanDraft, Point } from "../plan/types";
+import { ceilingHeightAt, elementFrame, faceOf, nearestWall, roomTop, wallBehind, wallHeight } from "../scene/frames";
+import { ceilingSlots } from "../scene/planRoom";
+import { hasPlan, shellOf, type Face } from "../scene/shell";
+import { elementsFor, floorsFor, isOpening, sizeOf } from "./fromPlan";
+import { holdPiece, onCeiling, TOUCHING } from "./placement";
+import { follow, holderFinder } from "./standing";
+import type { Element, LinearRun, Room, StudioDocument, Vec3, WallId } from "./types";
+import { bar, holdInside, ring, wallAhead } from "./within";
+
+/** A wall farther than this from where another one was didn't take its place, metres. */
+const FAR = 1.5;
+/** What was at the end of a wall may be this far past it now, metres. */
+const PAST = 0.3;
+
+/** Changes the size, the ceiling or the looks of the room. */
+export function updateRoom(document: StudioDocument, patch: Partial<Room>): StudioDocument {
+  const room = { ...document.room, ...patch };
+  const shape = ({ width, depth, height, ceiling, plan }: Room) => JSON.stringify([width, depth, height, ceiling, plan]);
+  // Paint and baseboards are no reason to touch anything.
+  return shape(room) === shape(document.room) ? { ...document, room } : refit(document, room);
+}
+
+/** Changes the walls, rooms, doors and windows of a floor plan. Doors and windows that stay keep their looks. */
+export function updatePlan(document: StudioDocument, { plan: drawn, openings }: PlanDraft): StudioDocument {
+  const { plan } = placeRooms(drawn);
+  // Floors that were chosen stay; new rooms get what suits them.
+  const room: Room = { ...document.room, ...sizeOf(plan), plan, finishes: { ...floorsFor(plan), ...document.room.finishes } };
+  const before = document.elements.filter(isOpening);
+  const rest = refit({ ...document, elements: document.elements.filter((element) => !isOpening(element)) }, room);
+  return { ...rest, elements: [...elementsFor(room, openings, before), ...rest.elements] };
+}
+
+/**
+ * The same home in other walls. What hangs on a wall or the ceiling moves with
+ * it, what stands on a piece goes where the piece goes, and everything stays
+ * inside. Doors and windows of a floor plan stay where they are in their walls.
+ */
+function refit(document: StudioDocument, room: Room): StudioDocument {
+  const before = document.room;
+  const holderOf = holderFinder(document);
+
+  /** The wall that took the place of one, for something at this place on it. */
+  const wallNow = (id: WallId, at: Point): Face => {
+    const old = faceOf(before, id);
+    const { faces } = shellOf(room);
+    const same = faces.get(id);
+    const alike = ({ normal }: Face) => dot2(normal, old.normal) > 0.7;
+    if (same && alike(same)) {
+      const t = dot2(minus(at, same.a), same.right);
+      if (t > -PAST && t < same.length + PAST) return same;
+    }
+    const gap = ({ a, b }: Face) => distanceToSegment(a, b, at);
+    const [near] = [...faces.values()].filter(alike).sort((one, two) => gap(one) - gap(two));
+    return near && (gap(near) < FAR || same === near) ? near : same ?? faceOf(room, nearestWall(room, ...at).wall);
+  };
+  /** Where on a wall the closest point to a place is, from its middle to the right. */
+  const acrossOf = (face: Face, at: Point) => dot2(minus(at, face.a), face.right) - face.length / 2;
+  const pointOn = (face: Face, across: number, off: number): Point => walk(walk(face.a, face.right, face.length / 2 + across), face.normal, off);
+  /** The same place on the wall that is there now, just as far off it. */
+  const alongWith = (wall: WallId, at: Point): { place: Point; face: Face } => {
+    const old = faceOf(before, wall);
+    const face = wallNow(wall, at);
+    return { place: pointOn(face, acrossOf(face, at), dot2(minus(at, old.a), old.normal)), face };
+  };
+
+  const places = new Map<Element, Element>();
+  const place = (element: Element): Element => {
+    const known = places.get(element);
+    if (known) return known;
+    const holder = holderOf(element);
+    let next = holder ? { ...element, ...onto(holder).element(element) } : element;
+    if (element.wall) {
+      const at = pointOn(faceOf(before, element.wall), element.along, 0);
+      const face = wallNow(element.wall, at);
+      next = { ...element, wall: face.id, along: acrossOf(face, at) };
+    }
+    next = isOpening(element) && hasPlan(room) ? next : holdPiece(room, next);
+    places.set(element, next);
+    return next;
+  };
+  const onto = (holder: Element) => follow(elementFrame(before, holder), elementFrame(room, place(holder)));
+
+  /** Slides a run along with the wall or ceiling it is on, then in from the walls; shortens it when it no longer fits. */
+  const placeRun = (run: LinearRun): LinearRun => {
+    if (run.slotId) return run;
+    const holder = holderOf(run);
+    const { start, end, normal } = holder ? { ...run, ...onto(holder).run(run) } : run;
+    const half: Point = [(end[0] - start[0]) / 2, (end[2] - start[2]) / 2];
+    let middle: Point = [(start[0] + end[0]) / 2, (start[2] + end[2]) / 2];
+    const wall = holder ? null : wallBehind(before, start, normal);
+    if (wall) {
+      const { a, normal: out } = faceOf(before, wall);
+      const touches = [start, end].every(([x, , z]) => dot2(minus([x, z], a), out) < TOUCHING);
+      if (touches) middle = alongWith(wall, middle).place;
+    }
+    middle = holdInside(room, middle, bar(half, 0));
+    const long = Math.hypot(...half);
+    // Too long for the room: up to the walls on both sides.
+    const reach = (sign: 1 | -1) => (long > 0 ? Math.min(long, wallAhead(room, middle, [(half[0] / long) * sign, (half[1] / long) * sign])?.distance ?? long) / long : 0);
+    const of = holder ? room : before;
+    const gaps = [start, end].map(([x, y, z]) => ceilingHeightAt(of, x, z) - y);
+    // The channel hangs from the ceiling by its own height.
+    const hangs = normal[1] < -0.7 && gaps.every((gap) => Math.abs(gap) < TOUCHING);
+    const settled = (y: number, share: number, gap: number): Vec3 => {
+      const [x, z] = walk(middle, half, share);
+      return [x, hangs ? ceilingHeightAt(room, x, z) - gap : Math.min(roomTop(room), y), z];
+    };
+    return { ...run, normal, start: settled(start[1], -reach(-1), gaps[0]), end: settled(end[1], reach(1), gaps[1]) };
+  };
+
+  const slots = new Set(shellOf(room).spaces.flatMap((space) => (hasPlan(room) ? ceilingSlots(space).map(({ id }) => id) : [])));
+  /** Edges of millwork go where the millwork goes. A flat ceiling has nowhere to hide light. */
+  const stays = ({ slotId }: LinearRun) => !slotId?.startsWith("room/") || (hasPlan(room) ? slots.has(slotId) : room.ceiling.type !== "flat");
+
+  return {
+    ...document,
+    room,
+    fixtures: document.fixtures.map((fixture) => {
+      const holder = holderOf(fixture);
+      const moved = holder ? { ...fixture, ...onto(holder).fixture(fixture) } : fixture;
+      const [x, y, z] = moved.position;
+      if (fixture.mount === "ceiling" || fixture.mount === "pendant") {
+        const [nx, nz] = holdInside(room, [x, z], ring(0.05));
+        const top = ceilingHeightAt(room, nx, nz);
+        // One under a cabinet or a shelf stays at that height.
+        return { ...moved, position: [nx, onCeiling(before, fixture.position) ? top : Math.min(y, top), nz] };
+      }
+      if (fixture.mount === "wall") {
+        // Lights on a mirror or a chimney breast keep their distance from the wall behind it.
+        const wall = holder ? null : wallBehind(before, moved.position, moved.normal);
+        const { place: at, face } = wall ? alongWith(wall, [x, z]) : { place: [x, z] as Point, face: null };
+        const [nx, nz] = holdInside(room, at, ring(0.05), at);
+        const top = face ? wallHeight(room, face.id) : wallHeight(room, wallBehind(room, moved.position, moved.normal));
+        const normal: Vec3 = face ? [face.normal[0], 0, face.normal[1]] : moved.normal;
+        return { ...moved, normal, position: [nx, Math.min(y, top - 0.1), nz] };
+      }
+      const [nx, nz] = holdInside(room, [x, z], ring(0.1));
+      return { ...moved, position: [nx, y, nz] };
+    }),
+    elements: document.elements.map(place),
+    runs: document.runs.filter(stays).map(placeRun),
+  };
+}

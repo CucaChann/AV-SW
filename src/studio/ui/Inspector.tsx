@@ -7,16 +7,20 @@ import { lightArt, lightEdges, productForJob, washWall } from "../layout/apply";
 import { landing } from "../layout/landing";
 import { ART_AIMING_DEG } from "../layout/rules";
 import { placeFixture } from "../light/assemble";
-import { anchorRuns, canReplace, duplicateSelection, moveElement, moveToWall, removeSelection, replaceProduct, updateElement, updateFixture, updateRoom, updateRun, WALL_LABELS } from "../model/operations";
+import { anchorRuns, canReplace, duplicateSelection, moveElement, moveToWall, removeSelection, replaceProduct, updateElement, updateFixture, updateRun } from "../model/operations";
 import { elementSize, holdPiece, pieceRange, slideTo } from "../model/placement";
-import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, SurfaceId, Vec3, WallId } from "../model/types";
-import { WALLS } from "../model/types";
-import { formatAbout, formatIlluminance, formatLength } from "../model/units";
+import { updateRoom } from "../model/roomChange";
+import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, Room, SurfaceId, Vec3, WallId } from "../model/types";
+import { formatAbout, formatIlluminance, formatLength, type UnitSystem } from "../model/units";
+import { wallsAround } from "../model/within";
+import type { Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ParamSpec } from "../scene/elements/builder";
 import { getFinish } from "../scene/finishes";
-import { ceilingHeightAt, roomTop, wallLength } from "../scene/frames";
+import { ceilingHeightAt, faceOf, roomTop, wallBehind, wallLength } from "../scene/frames";
 import { getFurniture } from "../scene/furniture";
+import { finishOf, kindOfSurface, openSpace, painted, shellOf, surfacesOf, type Face } from "../scene/shell";
+import { surfaceName } from "../scene/surfaceNames";
 import { useGeometry, useStudio, useStudioState } from "./context";
 import { Button, CommitInput, Field, IconButton, LengthInput, NumberInput, Section, Segmented, Select, Slider, Toggle } from "./controls";
 import { FinishPicker } from "./FinishPicker";
@@ -134,6 +138,16 @@ const NotesField = ({ value, onCommit }: { value: string; onCommit(notes: string
   </Field>
 );
 
+/** Where something is on a wall that runs at an angle on the plan. */
+function AlongWall({ wall: { a, right, length }, at: [x, z], units, onMove }: { wall: Face; at: Point; units: UnitSystem; onMove: (to: Point) => void }) {
+  const from = (x - a[0]) * right[0] + (z - a[1]) * right[1];
+  return (
+    <Field label="From left corner">
+      <LengthInput value={from} units={units} min={0.03} max={length - 0.03} onCommit={(value) => onMove([x + right[0] * (value - from), z + right[1] * (value - from)])} />
+    </Field>
+  );
+}
+
 function FixtureInspector({ fixture }: { fixture: Fixture }) {
   const { store, catalog } = useStudio();
   const { document } = useStudioState();
@@ -145,9 +159,12 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
   const spot = landing(room, placeFixture(fixture, product, 0));
   const [x, y, z] = fixture.position;
   const vertical = Math.abs(fixture.normal[1]) < 0.7;
-  // On an east or west wall only z is free, on the others only x.
-  const freeX = !vertical || Math.abs(fixture.normal[0]) < 0.7;
-  const freeZ = !vertical || Math.abs(fixture.normal[2]) < 0.7;
+  // On an east or west wall only z is free, on a north or south wall only x. On others it moves both ways at once.
+  const [acrossX, acrossZ] = [Math.abs(fixture.normal[0]) < 0.02, Math.abs(fixture.normal[2]) < 0.02];
+  const freeX = !vertical || acrossX;
+  const freeZ = !vertical || acrossZ;
+  const wall = vertical && !freeX && !freeZ ? wallBehind(room, fixture.position, fixture.normal) : null;
+  const around = wallsAround(room, [x, z]);
   const move = (nx: number, nz: number) => set({ position: slideTo(room, fixture, nx, nz) });
   return (
     <Shell kicker={fixture.tag} title={productTitle(catalog, fixture.product)} copies>
@@ -195,14 +212,15 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
         <div className="st-row">
           {freeX ? (
             <Field label="From west wall">
-              <LengthInput value={x + room.width / 2} units={units} min={0.03} max={room.width - 0.03} onCommit={(value) => move(value - room.width / 2, z)} />
+              <LengthInput value={around.west.distance} units={units} min={0.03} max={around.west.distance + around.east.distance - 0.03} onCommit={(value) => move(x + value - around.west.distance, z)} />
             </Field>
           ) : null}
           {freeZ ? (
             <Field label="From north wall">
-              <LengthInput value={z + room.depth / 2} units={units} min={0.03} max={room.depth - 0.03} onCommit={(value) => move(x, value - room.depth / 2)} />
+              <LengthInput value={around.north.distance} units={units} min={0.03} max={around.north.distance + around.south.distance - 0.03} onCommit={(value) => move(x, z + value - around.north.distance)} />
             </Field>
           ) : null}
+          {wall ? <AlongWall wall={faceOf(room, wall)} at={[x, z]} units={units} onMove={([nx, nz]) => move(nx, nz)} /> : null}
           {vertical ? (
             <Field label="Height">
               <LengthInput value={y} units={units} min={0.05} max={roomTop(room) - 0.05} onCommit={(height) => set({ position: [x, height, z] })} />
@@ -326,6 +344,12 @@ function ParamField({ spec, value, onChange }: { spec: ParamSpec; value: number;
   }
 }
 
+/** The walls of the room that a wall is in, and of what that room is open to. */
+function wallsNear(room: Room, wall: WallId): WallId[] {
+  const space = shellOf(room).spaces.find(({ faces }) => faces.some(({ id }) => id === wall));
+  return space ? openSpace(room, space).flatMap(({ faces }) => faces.map(({ id }) => id)) : [wall];
+}
+
 function ElementInspector({ element }: { element: Element }) {
   const { store, catalog, notify } = useStudio();
   const { document } = useStudioState();
@@ -342,6 +366,7 @@ function ElementInspector({ element }: { element: Element }) {
   const range = pieceRange(room, element, size);
   // Positions are shown from a wall or a corner, and kept from the middle.
   const middle = element.wall ? wallLength(room, element.wall) / 2 : 0;
+  const [fromWest, fromNorth] = [element.x - range.around.west.distance, element.z - range.around.north.distance];
   const lengths = definition?.params.filter((spec) => spec.kind !== "toggle") ?? [];
   const toggles = definition?.params.filter((spec) => spec.kind === "toggle") ?? [];
   const free = slots.filter((slot) => slot.ownerId === element.id && !runs.some((run) => run.slotId === slot.id));
@@ -430,9 +455,9 @@ function ElementInspector({ element }: { element: Element }) {
             <>
               <Field label="Wall">
                 <Select value={element.wall} onChange={(wall) => toWall(wall as WallId)}>
-                  {WALLS.map((wall) => (
+                  {wallsNear(room, element.wall).map((wall) => (
                     <option key={wall} value={wall}>
-                      {WALL_LABELS[wall]}
+                      {surfaceName(room, wall)}
                     </option>
                   ))}
                 </Select>
@@ -444,10 +469,10 @@ function ElementInspector({ element }: { element: Element }) {
           ) : (
             <>
               <Field label="Middle from west wall">
-                <LengthInput value={element.x + room.width / 2} units={units} min={room.width / 2 - range.x} max={room.width / 2 + range.x} onCommit={(value) => move({ x: value - room.width / 2 })} />
+                <LengthInput value={element.x - fromWest} units={units} min={range.x[0] - fromWest} max={range.x[1] - fromWest} onCommit={(value) => move({ x: value + fromWest })} />
               </Field>
               <Field label="Middle from north wall">
-                <LengthInput value={element.z + room.depth / 2} units={units} min={room.depth / 2 - range.z} max={room.depth / 2 + range.z} onCommit={(value) => move({ z: value - room.depth / 2 })} />
+                <LengthInput value={element.z - fromNorth} units={units} min={range.z[0] - fromNorth} max={range.z[1] - fromNorth} onCommit={(value) => move({ z: value + fromNorth })} />
               </Field>
             </>
           )}
@@ -473,36 +498,36 @@ function ElementInspector({ element }: { element: Element }) {
   );
 }
 
-const SURFACE_USES: Record<SurfaceId, "floor" | "ceiling" | "wall"> = { floor: "floor", ceiling: "ceiling", north: "wall", east: "wall", south: "wall", west: "wall" };
-
 function SurfaceInspector({ id }: { id: SurfaceId }) {
   const { store, catalog, notify, openPanel } = useStudio();
   const { document } = useStudioState();
   const { room, view } = document;
-  const use = SURFACE_USES[id];
-  const title = id === "floor" ? "Floor" : id === "ceiling" ? "Ceiling" : WALL_LABELS[id];
-  const { reflectance } = getFinish(room.finishes[id]);
+  const use = kindOfSurface(id);
+  const finish = finishOf(room, id);
+  const { reflectance } = getFinish(finish);
   // Weighted the way the eye sees brightness.
   const reflects = Math.round((0.2126 * reflectance[0] + 0.7152 * reflectance[1] + 0.0722 * reflectance[2]) * 100);
-  const paint = (surfaces: SurfaceId[], finish: string) =>
-    store.change((doc) => updateRoom(doc, { finishes: { ...doc.room.finishes, ...Object.fromEntries(surfaces.map((surface) => [surface, finish])) } }));
+  const paint = (surfaces: SurfaceId[], next: string) => store.change((doc) => updateRoom(doc, { finishes: painted(doc.room, surfaces, next) }));
   const wash = (wall: WallId) => {
     const { document: next, ids, spacing, setback, citation } = washWall(store.document, catalog, productForJob(store.document, catalog, "wash"), wall);
     store.change(() => next);
     notify(`${ids.length} wall washers, ${formatAbout(spacing, view.units)} apart and ${formatAbout(setback, view.units)} off the wall`, citation);
   };
+  const space = shellOf(room).spaces.find(({ id: own, faces }) => (use === "wall" ? faces.some((face) => face.id === id) : id === (own ? `${use}/${own}` : use)));
+  const everywhere = use === "wall" ? "all walls" : use === "floor" ? "all floors" : "all ceilings";
   return (
-    <Shell kicker="Surface" title={title} removable={false}>
-      <FinishPicker label="Finish" value={room.finishes[id]} uses={[use]} onChange={(finish) => paint([id], finish)} />
+    <Shell kicker="Surface" title={surfaceName(room, id)} removable={false}>
+      <FinishPicker label="Finish" value={finish} uses={[use]} onChange={(next) => paint([id], next)} />
       <p className="st-note">Reflects about {reflects}% of the light that reaches it.</p>
-      {use === "wall" ? (
-        <div className="st-inline">
-          <Button icon="downlight" onClick={() => wash(id as WallId)}>
+      <div className="st-inline">
+        {use === "wall" ? (
+          <Button icon="downlight" onClick={() => wash(id)}>
             Wash this wall
           </Button>
-          <Button onClick={() => paint([...WALLS], room.finishes[id])}>Use on all walls</Button>
-        </div>
-      ) : null}
+        ) : null}
+        {use === "wall" && space ? <Button onClick={() => paint(space.faces.map((face) => face.id), finish)}>{room.plan ? "Use in this room" : "Use on all walls"}</Button> : null}
+        {room.plan ? <Button onClick={() => paint(surfacesOf(room, use), finish)}>Use on {everywhere}</Button> : null}
+      </div>
       <Button icon="room" onClick={() => openPanel("room")}>
         Room settings
       </Button>

@@ -152,14 +152,28 @@ function ring(builder: MeshBuilder, outer: Point[], inside: Point[], y: number, 
   return builder.quad([left, y, near], [right - left, 0, 0], [0, 0, far - near], { step, inside: [outer.map(at), inside.map(at)] });
 }
 
+/** The trough stays inside the walls of the room. */
+const troughOf = ({ trough, border }: Extract<CeilingSpec, { type: "tray" }>) => Math.min(trough, border - 0.05);
+
+/** The places for light in the ceiling of a room. */
+export function ceilingSlots(space: Space): LightSlot[] {
+  const { ceiling, inner, height } = space;
+  if (!inner || ceiling.type === "flat") return [];
+  if (ceiling.type === "tray") {
+    const lens = insetOutline(inner, -troughOf(ceiling) * 0.55);
+    return lens ? around(space, lens, "cove", "Cove", height + TROUGH_FLOOR + LENS_LIFT, [0, 1, 0]) : [];
+  }
+  const middle = insetOutline(inner, -ceiling.gap / 2);
+  return middle ? around(space, middle, "perimeter", "Perimeter slot", height + ceiling.drop - LENS_LIFT, [0, -1, 0]) : [];
+}
+
 /** Dropped border around a raised middle, with a trough for light behind a lip. */
 function tray(space: Space, spec: Extract<CeilingSpec, { type: "tray" }>, inner: Point[], above: Above, down: Down): LightSlot[] {
   const { outline, height: h } = space;
   const outward = (by: number) => insetOutline(inner, -by);
-  // The trough stays inside the walls of the room.
-  const trough = Math.min(spec.trough, spec.border - 0.05);
-  const [back, wide, lens] = [outward(LIP_THICKNESS), outward(trough), outward(trough * 0.55)];
-  if (!back || !wide || !lens) {
+  const [back, wide] = [outward(LIP_THICKNESS), outward(troughOf(spec))];
+  const slots = ceilingSlots(space);
+  if (!back || !wide || slots.length === 0) {
     above("", down(h, STEPS.ceiling, [outline]));
     return [];
   }
@@ -171,7 +185,7 @@ function tray(space: Space, spec: Extract<CeilingSpec, { type: "tray" }>, inner:
   above("cove-lip", ring(lip, back, inner, h + spec.lip, 0.1), { cellSize: 0.1 });
   above("cove-trough", ring(new MeshBuilder(), wide, inner, base, 0.06), { cellSize: 0.1 });
   above("cove-riser", strips(new MeshBuilder(), wide, base, top, STEPS.cove), { cellSize: 0.1 });
-  return around(space, lens, "cove", "Cove", base + LENS_LIFT, [0, 1, 0]);
+  return slots;
 }
 
 /** A dropped panel held off the walls, with light in the gap. */
@@ -183,8 +197,7 @@ function floating(space: Space, spec: Extract<CeilingSpec, { type: "floating" }>
   const edges = strips(new MeshBuilder(), inner, h, h + thickness, 0.05, "out");
   above("panel-edge", ring(edges, inner, [], h + thickness, 0.25), { cellSize: 0.12 });
   above("slab", down(slab, 0.07, [outline]), { cellSize: 0.12 });
-  const middle = insetOutline(inner, -spec.gap / 2);
-  return middle ? around(space, middle, "perimeter", "Perimeter slot", slab - LENS_LIFT, [0, -1, 0]) : [];
+  return ceilingSlots(space);
 }
 
 const DIRECTIONS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];

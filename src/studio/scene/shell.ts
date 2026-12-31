@@ -3,7 +3,7 @@
  * document holds one box-shaped room or a whole floor plan; everything that
  * needs to know where walls are asks here and doesn't have to tell the two apart.
  */
-import type { CeilingSpec, Room, SurfaceId } from "../model/types";
+import { WALLS, type CeilingSpec, type Room, type SurfaceId } from "../model/types";
 import { along, boundsOf, cross2, depthInside, distance, dot2, insetOutline, inward, isInside, minus, toward, type Bounds } from "../plan/geometry";
 import type { Bar, Side } from "../plan/outline";
 import { placeRooms, pointsOf } from "../plan/rooms";
@@ -239,4 +239,29 @@ export function finishOf({ finishes, plan }: Pick<Room, "finishes" | "plan">, su
   const [part, spaceId] = surface.split("/");
   if (part === "floor" || part === "ceiling") return finishes[part];
   return all[`walls/${spaceId === undefined ? "" : part}`] ?? all.walls ?? finishes.north;
+}
+
+/** Every floor, wall or ceiling of a home. */
+export function surfacesOf(room: Room, kind: SurfaceKind): SurfaceId[] {
+  const { spaces } = shellOf(room);
+  if (kind === "wall") return spaces.flatMap(({ faces }) => faces.map(({ id }) => id));
+  return spaces.map(({ id }) => (id ? `${kind}/${id}` : kind));
+}
+
+/**
+ * The finishes of a home after painting some of its surfaces. With all of a kind
+ * painted, what is built later gets the same finish.
+ */
+export function painted(room: Room, surfaces: readonly SurfaceId[], finish: string): Room["finishes"] {
+  const next: Room["finishes"] = { ...room.finishes, ...Object.fromEntries(surfaces.map((surface) => [surface, finish])) };
+  if (!room.plan) return next;
+  for (const kind of ["floor", "ceiling", "wall"] as const) {
+    const all = surfacesOf(room, kind);
+    if (all.length === 0 || !all.every((id) => surfaces.includes(id))) continue;
+    // One value for the whole floor says the same as one for each surface.
+    for (const id of Object.keys(next)) if (id.includes("/") && kindOfSurface(id) === kind) delete next[id];
+    if (kind === "wall") for (const wall of WALLS) next[wall] = finish;
+    else next[kind] = finish;
+  }
+  return next;
 }

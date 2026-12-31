@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+import { studioCatalog } from "../catalog";
+import { HOUSES } from "../plan/testing/houses";
+import type { FloorPlan, PlanDraft } from "../plan/types";
+import { buildScene } from "../scene/build";
+import { ceilingHeightAt, elementFrame, faceOf } from "../scene/frames";
+import { isIn, shellOf } from "../scene/shell";
+import { openingsOf, startFromPlan } from "./fromPlan";
+import { addElement, addFixtures, addRun } from "./operations";
+import { elementSize } from "./placement";
+import { updatePlan, updateRoom } from "./roomChange";
+import { TEMPLATES } from "./templates";
+import type { CeilingSpec, Room, StudioDocument, Vec3 } from "./types";
+
+const catalog = studioCatalog();
+const great = TEMPLATES[0].build(catalog);
+const { product } = great.fixtures.find(({ mount }) => mount === "ceiling")!;
+const strip = great.runs[0].product;
+const cove: CeilingSpec = { type: "tray", border: 0.6, rise: 0.25, trough: 0.15, lip: 0.07 };
+
+const start = (draft: PlanDraft) => startFromPlan(draft, { name: "Home", height: 2.8 });
+const spaceOf = (room: Room, name: string) => shellOf(room).spaces.find((space) => space.name === name)!;
+const draftOf = (document: StudioDocument, plan: FloorPlan = document.room.plan!): PlanDraft => ({ plan, openings: openingsOf(document) });
+/** The plan with some corners somewhere else. */
+const bent = (plan: FloorPlan, move: (x: number, z: number) => [number, number]): FloorPlan => ({
+  ...plan,
+  corners: plan.corners.map((corner) => {
+    const [x, z] = move(corner.x, corner.z);
+    return { ...corner, x, z };
+  }),
+});
+
+/** The flat with a light, a picture, a sofa and a wall light in its first bedroom. */
+function furnished() {
+  const empty = start(HOUSES.flat);
+  const bedroom = spaceOf(empty.room, "Bedroom 1");
+  const [x, z] = bedroom.middle;
+  const east = bedroom.faces.find(({ normal }) => normal[0] < -0.9)!;
+  const middle: Vec3 = [(east.a[0] + east.b[0]) / 2, 1.6, (east.a[1] + east.b[1]) / 2];
+  const lit = addFixtures(empty, [
+    { product, mount: "ceiling", position: [x, 2.8, z], normal: [0, -1, 0] },
+    { product, mount: "wall", position: middle, normal: [-1, 0, 0] },
+  ]).document;
+  const piece = { wall: null, along: 0, x: 0, z: 0, rotation: 0, elevation: 0, finishes: {} };
+  const hung = addElement(lit, { ...piece, kind: "art", name: "Picture", wall: east.id, along: -1.2, elevation: 1.2, params: { width: 0.6, height: 0.8 } }).document;
+  const home = addElement(hung, { ...piece, kind: "rug", name: "Rug", x: x + 1, z, params: { width: 1.5, depth: 1 } }).document;
+  return { home, east };
+}
+
+describe("a floor plan that changes", () => {
+  it("stays the same when nothing changed", () => {
+    const { home } = furnished();
+    const same = updatePlan(home, draftOf(home));
+    expect(same.room).toEqual(home.room);
+    const order = <T extends { id: string }>(items: T[]) => [...items].sort((a, b) => a.id.localeCompare(b.id));
+    const rounded = (value: unknown) => JSON.parse(JSON.stringify(value), (_, item) => (typeof item === "number" ? Math.round(item * 1e6) / 1e6 + 0 : item));
+    expect(rounded(order(same.elements))).toEqual(rounded(order(home.elements)));
+    expect(rounded(same.fixtures)).toEqual(rounded(home.fixtures));
+  });
+
+  it("takes everything on a wall along with that wall, and leaves the rest where it is", () => {
+    const { home, east } = furnished();
+    const edge = Math.max(...home.room.plan!.corners.map(({ x }) => x));
+    // The whole east side of the flat goes out by half a metre.
+    const next = updatePlan(home, draftOf(home, bent(home.room.plan!, (x, z) => [x > edge - 0.01 ? x + 0.5 : x, z])));
+    const moved = faceOf(next.room, east.id);
+    expect(moved.a[0]).toBeCloseTo(east.a[0] + 0.5, 6);
+    const [ceiling, wall] = next.fixtures;
+    expect(ceiling).toEqual(home.fixtures[0]);
+    expect(wall.position[0]).toBeCloseTo(home.fixtures[1].position[0] + 0.5, 6);
+    expect(wall.position.slice(1)).toEqual(home.fixtures[1].position.slice(1).map((value) => expect.closeTo(value, 6)));
+    const named = (document: StudioDocument, name: string) => document.elements.find((item) => item.name === name)!;
+    expect(elementFrame(next.room, named(next, "Picture")).origin[2]).toBeCloseTo(elementFrame(home.room, named(home, "Picture")).origin[2], 6);
+    expect(named(next, "Rug")).toEqual(named(home, "Rug"));
+    expect(next.room.width).toBeCloseTo(home.room.width + 1, 6);
+  });
+
+  it("brings things in when their room gets smaller", () => {
+    const { home, east } = furnished();
+    const edge = Math.max(...home.room.plan!.corners.map(({ x }) => x));
+    const next = updatePlan(home, draftOf(home, bent(home.room.plan!, (x, z) => [x > edge - 0.01 ? x - 1.6 : x, z])));
+    const bedroom = spaceOf(next.room, "Bedroom 1");
+    const rug = next.elements.find(({ name }) => name === "Rug")!;
+    const right = rug.x + elementSize(rug, next.room).width / 2;
+    expect(right).toBeLessThanOrEqual(faceOf(next.room, east.id).a[0] + 1e-6);
+    expect(isIn(bedroom, [rug.x, rug.z])).toBe(true);
+  });
+
+  it("keeps the looks of doors and windows, and gives new ones their own", () => {
+    const { home } = furnished();
+    const [first] = home.elements;
+    const painted: StudioDocument = { ...home, elements: home.elements.map((item) => (item === first ? { ...item, name: "Front door", params: { ...item.params, open: 40 }, finishes: { leaf: "walnut" } } : item)) };
+    const draft = draftOf(painted);
+    const { plan } = draft;
+    const outside = plan.walls[0];
+    const next = updatePlan(painted, { plan, openings: [...draft.openings, { id: "new", wallId: outside.id, kind: "window", at: 0.9, width: 0.6, sill: 1, head: 2 }] });
+    const door = next.elements.find(({ id }) => id === first.id)!;
+    expect(door.name).toBe("Front door");
+    expect(door.params.open).toBe(40);
+    expect(door.finishes).toEqual({ leaf: "walnut" });
+    expect(next.elements.find(({ id }) => id === "new")).toMatchObject({ kind: "window", elevation: 1 });
+    expect(next.elements).toHaveLength(painted.elements.length + 1);
+  });
+
+  it("lets doors go with their wall", () => {
+    const { home } = furnished();
+    const draft = draftOf(home);
+    const [gone] = draft.openings;
+    const plan: FloorPlan = { ...draft.plan, walls: draft.plan.walls.map((wall) => (wall.id === gone.wallId ? { ...wall, open: true, thickness: 0 } : wall)) };
+    const next = updatePlan(home, { plan, openings: draft.openings.filter(({ wallId }) => wallId !== gone.wallId) });
+    expect(next.elements.some(({ id }) => id === gone.id)).toBe(false);
+    expect(() => buildScene(next)).not.toThrow();
+  });
+
+  it.each(Object.entries(HOUSES))("keeps the light in the coves of the %s when a wall moves a little", (_, draft) => {
+    const home = updateRoom(start(draft), { ceiling: cove });
+    const { slots } = buildScene(home);
+    const lit = slots.filter(({ kind }) => kind === "cove").reduce((document, slot) => addRun(document, { product: strip, slot }).document, home);
+    expect(lit.runs.length).toBeGreaterThan(8);
+    const low = Math.min(...home.room.plan!.corners.map(({ z }) => z));
+    const next = updatePlan(lit, draftOf(lit, bent(lit.room.plan!, (x, z) => [x, z < low + 0.01 ? z - 0.2 : z])));
+    expect(next.runs.map(({ slotId }) => slotId)).toEqual(lit.runs.map(({ slotId }) => slotId));
+    // A flat ceiling has no cove for them.
+    expect(updateRoom(lit, { ceiling: { type: "flat" } }).runs).toEqual([]);
+  });
+
+  it("follows the ceiling of each room", () => {
+    const { home } = furnished();
+    const { plan } = home.room;
+    const id = spaceOf(home.room, "Bedroom 1").id;
+    const next = updatePlan(home, draftOf(home, { ...plan!, rooms: plan!.rooms.map((room) => (room.id === id ? { ...room, height: 3.4 } : room)) }));
+    const [{ position }] = next.fixtures;
+    expect(position[1]).toBeCloseTo(3.4, 6);
+    expect(ceilingHeightAt(next.room, position[0], position[2])).toBeCloseTo(3.4, 6);
+  });
+});

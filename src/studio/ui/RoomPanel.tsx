@@ -1,5 +1,6 @@
 /** Size, ceiling and finishes of the room itself. */
-import { updateRoom, WALL_LABELS } from "../model/operations";
+import { WALL_LABELS } from "../model/operations";
+import { updateRoom } from "../model/roomChange";
 import { WALLS, type CeilingSpec, type Room, type SurfaceId } from "../model/types";
 import { inches } from "../model/units";
 import { useStudio, useStudioState } from "./context";

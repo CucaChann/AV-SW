@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createCatalog, type LightFamily } from "../catalog/types";
-import { addElement, addIes, addRun, updateRoom } from "../model/operations";
+import { addElement, addIes, addRun } from "../model/operations";
+import { updateRoom } from "../model/roomChange";
 import type { Element, StudioDocument, Vec3 } from "../model/types";
 import { inches } from "../model/units";
 import { checks } from "./checks";

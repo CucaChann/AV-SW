@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
-import { updateElement, updateRoom } from "../model/operations";
+import { updateElement } from "../model/operations";
+import { updateRoom } from "../model/roomChange";
 import { TEMPLATES } from "../model/templates";
 import type { StudioDocument } from "../model/types";
 import { feet } from "../model/units";

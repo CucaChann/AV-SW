@@ -154,7 +154,7 @@ function centred(plan: FloorPlan): FloorPlan {
 }
 
 /** Floors that suit the rooms, by their names. */
-function floorsFor(plan: FloorPlan): Record<string, string> {
+export function floorsFor(plan: FloorPlan): Record<string, string> {
   return Object.fromEntries(
     plan.rooms.flatMap(({ id, name }) => {
       const kind = roomKind(name);
