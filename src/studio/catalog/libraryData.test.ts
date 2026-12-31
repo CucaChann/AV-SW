@@ -315,7 +315,7 @@ describe("Lutron", () => {
 
   it("sets a wall washer out by its own placement guide", () => {
     const washers = rows.filter((row) => row.distribution === "wall-wash");
-    expect(washers).toHaveLength(8);
+    expect(washers).toHaveLength(12);
     for (const row of washers) {
       const { wallWash } = version(row);
       expect(wallWash, row.id).toMatchObject({ setback: inches(36), spacing: inches(36) });
