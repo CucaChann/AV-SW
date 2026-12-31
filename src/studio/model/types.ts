@@ -1,0 +1,194 @@
+/**
+ * Light Studio document: one room, what stands in it, and its lighting.
+ *
+ * Units are metres and degrees. Axes: x to the east, y up, z to the south. The
+ * floor is y = 0 and the room is centred on x = z = 0. The interface shows feet
+ * and inches; see units.ts.
+ */
+
+export type Vec3 = [number, number, number];
+
+export type WallId = "north" | "east" | "south" | "west";
+export type SurfaceId = "floor" | "ceiling" | WallId;
+export const WALLS: WallId[] = ["north", "east", "south", "west"];
+
+export type CeilingSpec =
+  | { type: "flat" }
+  /**
+   * Dropped border around a raised centre, with a light trough hidden behind a
+   * lip that washes the raised part. The classic residential cove.
+   */
+  | { type: "tray"; border: number; rise: number; trough: number; lip: number }
+  /**
+   * A dropped centre panel held off the walls; light in the gap grazes down the
+   * walls and drapery.
+   */
+  | { type: "floating"; gap: number; drop: number };
+
+export type Room = {
+  width: number;
+  depth: number;
+  /** Floor to the lowest main ceiling plane. */
+  height: number;
+  ceiling: CeilingSpec;
+  finishes: Record<SurfaceId, string>;
+  baseboard: boolean;
+};
+
+/** Anything that isn't a light: openings, millwork, art, furniture. */
+export type Element = {
+  id: string;
+  /** Key into the element registry (scene/elements). */
+  kind: string;
+  name: string;
+  /** Set for elements that hang on or stand against a wall. */
+  wall: WallId | null;
+  /** Position along the wall, from its centre toward the right when facing it. */
+  along: number;
+  /** Position on the floor for free-standing elements. */
+  x: number;
+  z: number;
+  /** Turn around the vertical axis, degrees; 0 faces south (+z). */
+  rotation: number;
+  /** Height above the floor, for elements that hang. */
+  elevation: number;
+  /** Dimensions and options, defined by the element's kind. */
+  params: Record<string, number>;
+  /** Finish ids by slot name, defined by the element's kind. */
+  finishes: Record<string, string>;
+  /** Furniture model id, for kind "model". */
+  modelId?: string;
+};
+
+export type ProductChoice = {
+  /** Catalog family, or "generic". */
+  familyId: string;
+  /** Catalog photometry row (beam, output, lens). */
+  optionId: string;
+  cctK: number;
+  /** Trim or profile finish name, free text for the schedule. */
+  finish: string;
+  /** IES file loaded by the user; overrides the catalog beam. */
+  iesId?: string;
+  /** Generic products only. */
+  generic?: { beamDeg: number; lumens: number; watts: number };
+};
+
+export type FixtureMount = "ceiling" | "wall" | "floor" | "pendant";
+
+export type Fixture = {
+  id: string;
+  /** Mark on the plan and schedule: D1, D2... */
+  tag: string;
+  product: ProductChoice;
+  mount: FixtureMount;
+  /** Point on the mounting surface. */
+  position: Vec3;
+  /** Unit normal of the mounting surface, into the room. */
+  normal: Vec3;
+  /** Aim away from the surface normal, 0 = straight out. */
+  tilt: number;
+  /** Direction of the tilt (or of the wall, for wall washers) around the normal, degrees; 0 = north. */
+  heading: number;
+  /** Pendants: length below the ceiling. */
+  drop: number;
+  zoneId: string;
+  notes: string;
+};
+
+export type LedPlacement = "full" | "centered" | "start" | "end";
+
+/** One continuous piece of linear light. */
+export type LinearRun = {
+  id: string;
+  tag: string;
+  product: ProductChoice;
+  /** Millwork edge the run is attached to; it follows that edge when the millwork changes. */
+  slotId: string | null;
+  start: Vec3;
+  end: Vec3;
+  /** Direction the lens faces. */
+  normal: Vec3;
+  /** Lean around the run's own axis, degrees. */
+  roll: number;
+  /** Where the lit part sits inside the channel when it is shorter than the channel. */
+  led: LedPlacement;
+  /** Lit length, metres; null = as long as the channel allows. */
+  ledLength: number | null;
+  zoneId: string;
+  notes: string;
+};
+
+export type ControlType =
+  | "phase"
+  | "0-10v"
+  | "dali"
+  | "lutron-ecosystem"
+  | "lutron-ketra"
+  | "dmx"
+  | "switched";
+
+/** A control zone: everything on one dimmer. */
+export type Zone = {
+  id: string;
+  name: string;
+  control: ControlType;
+};
+
+export type ZoneSetting = {
+  /** Light output, 0 to 1. */
+  level: number;
+  /** Color temperature for tunable zones; null = the fixture's own. */
+  cctK: number | null;
+  /** Saturated color for full-color zones, "#rrggbb"; null = white. */
+  color: string | null;
+};
+
+export type LightingScene = {
+  id: string;
+  name: string;
+  zones: Record<string, ZoneSetting>;
+};
+
+export type Exterior = "night" | "dusk" | "day" | "sun";
+
+export type StudioView = {
+  exterior: Exterior;
+  /** Exposure compensation in stops around automatic exposure. */
+  exposure: number;
+  /** Camera white balance in kelvin; null = automatic. */
+  whiteBalanceK: number | null;
+  units: "imperial" | "metric";
+  /** Height of the work plane for lux readings, metres. */
+  workPlane: number;
+};
+
+export type LoadedIes = {
+  id: string;
+  /** File name as loaded. */
+  name: string;
+  text: string;
+};
+
+export type StudioDocument = {
+  version: 1;
+  id: string;
+  name: string;
+  room: Room;
+  elements: Element[];
+  fixtures: Fixture[];
+  runs: LinearRun[];
+  zones: Zone[];
+  scenes: LightingScene[];
+  activeSceneId: string;
+  view: StudioView;
+  ies: LoadedIes[];
+};
+
+/** What the user has selected. */
+export type Selection =
+  | { kind: "element"; id: string }
+  | { kind: "fixture"; id: string }
+  | { kind: "run"; id: string }
+  | { kind: "surface"; id: SurfaceId }
+  | null;

@@ -1,0 +1,319 @@
+/** Light sources as the solver sees them, and the direct light each one gives. */
+import { isBlocked, type Bvh } from "./bvh";
+import { sampleTable, type DistributionTable } from "../photometry/distribution";
+
+export type Vec3 = [number, number, number];
+
+type LightBase = {
+  id: string;
+  /** Lights in one layer share a dimmer and a color, so they are solved together. */
+  layer: number;
+  /** Delivered lumens; for the sun, lux on a surface facing it. */
+  output: number;
+};
+
+export type PointLight = LightBase & {
+  kind: "point";
+  position: Vec3;
+  /** Unit aim direction. */
+  axis: Vec3;
+  /** Unit vector for c = 0, perpendicular to the axis. */
+  front: Vec3;
+  table: DistributionTable;
+};
+
+export type LineLight = LightBase & {
+  kind: "line";
+  start: Vec3;
+  end: Vec3;
+  /** Unit direction the lens faces. */
+  axis: Vec3;
+  table: DistributionTable;
+};
+
+export type AreaLight = LightBase & {
+  kind: "area";
+  center: Vec3;
+  /** Half-extent vectors of the rectangle. */
+  halfU: Vec3;
+  halfV: Vec3;
+  axis: Vec3;
+  table: DistributionTable;
+};
+
+export type SunLight = LightBase & {
+  kind: "sun";
+  /** Unit direction the light travels. */
+  axis: Vec3;
+};
+
+export type Light = PointLight | LineLight | AreaLight | SunLight;
+
+/** Share of light that thin two-sided surfaces (leaves, drapery) pass from behind. */
+const TRANSLUCENCY = 0.45;
+const MIN_DISTANCE_SQ = 0.0004;
+
+export type Receivers = {
+  samples: Float32Array;
+  normals: Float32Array;
+  twoSided?: Uint8Array;
+};
+
+export function cross(a: Vec3, b: Vec3): Vec3 {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+
+export function dot(a: Vec3, b: Vec3) {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+export function normalize(v: Vec3): Vec3 {
+  const length = Math.hypot(v[0], v[1], v[2]);
+  return length > 1e-9 ? [v[0] / length, v[1] / length, v[2] / length] : [0, -1, 0];
+}
+
+/** A unit vector perpendicular to `axis`, as close as possible to `hint`. */
+export function perpendicular(axis: Vec3, hint: Vec3): Vec3 {
+  const along = dot(axis, hint);
+  const flat: Vec3 = [hint[0] - axis[0] * along, hint[1] - axis[1] * along, hint[2] - axis[2] * along];
+  if (Math.hypot(...flat) > 1e-4) return normalize(flat);
+  return normalize(cross(axis, Math.abs(axis[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1]));
+}
+
+/**
+ * Lux at receivers `from`..`to` from one light at an output of 1 (1 lumen, or
+ * 1 lux of sun). Written into `out` starting at index 0.
+ */
+export function directLight(bvh: Bvh, receivers: Receivers, light: Light, from: number, to: number, out: Float32Array) {
+  out.fill(0, 0, to - from);
+  // Contributions under 0.01 lux are invisible; don't spend shadow rays on them.
+  const threshold = 0.01 / Math.max(1e-6, light.output);
+  switch (light.kind) {
+    case "point":
+      return pointDirect(bvh, receivers, light, from, to, out, threshold);
+    case "line":
+      return lineDirect(bvh, receivers, light, from, to, out, threshold);
+    case "area":
+      return areaDirect(bvh, receivers, light, from, to, out, threshold);
+    case "sun":
+      return sunDirect(bvh, receivers, light, from, to, out);
+  }
+}
+
+function pointDirect(
+  bvh: Bvh,
+  { samples, normals, twoSided }: Receivers,
+  light: PointLight,
+  from: number,
+  to: number,
+  out: Float32Array,
+  threshold: number,
+) {
+  const [lx, ly, lz] = light.position;
+  const [ax, ay, az] = light.axis;
+  const [fx, fy, fz] = light.front;
+  const [sx, sy, sz] = cross(light.axis, light.front);
+  const { table } = light;
+  const cosCutoff = Math.cos(table.cutoff);
+  const symmetric = table.cPlanes === 1;
+
+  for (let i = from; i < to; i += 1) {
+    const o = i * 3;
+    const dx = samples[o] - lx;
+    const dy = samples[o + 1] - ly;
+    const dz = samples[o + 2] - lz;
+    const distanceSq = Math.max(MIN_DISTANCE_SQ, dx * dx + dy * dy + dz * dz);
+    if (table.peak < threshold * distanceSq) continue;
+    const inverse = 1 / Math.sqrt(distanceSq);
+    let facing = -(dx * normals[o] + dy * normals[o + 1] + dz * normals[o + 2]) * inverse;
+    if (facing <= 0) {
+      if (!twoSided || twoSided[i] === 0) continue;
+      facing *= -TRANSLUCENCY;
+    }
+    const cosGamma = (dx * ax + dy * ay + dz * az) * inverse;
+    if (cosGamma <= cosCutoff) continue;
+    const gamma = Math.acos(Math.min(1, Math.max(-1, cosGamma)));
+    const c = symmetric ? 0 : Math.atan2(dx * sx + dy * sy + dz * sz, dx * fx + dy * fy + dz * fz);
+    const lux = (sampleTable(table, gamma, c) * facing) / distanceSq;
+    if (lux < threshold) continue;
+    if (isBlocked(bvh, samples[o], samples[o + 1], samples[o + 2], lx, ly, lz)) continue;
+    out[i - from] = lux;
+  }
+}
+
+/** Shadow rays per run and receiver; enough for soft edges without stepping. */
+const LINE_SHADOW_RAYS = 5;
+
+function lineDirect(
+  bvh: Bvh,
+  { samples, normals, twoSided }: Receivers,
+  light: LineLight,
+  from: number,
+  to: number,
+  out: Float32Array,
+  threshold: number,
+) {
+  const [x0, y0, z0] = light.start;
+  const vx = light.end[0] - x0;
+  const vy = light.end[1] - y0;
+  const vz = light.end[2] - z0;
+  const length = Math.hypot(vx, vy, vz);
+  if (length < 1e-6) return;
+  const along: Vec3 = [vx / length, vy / length, vz / length];
+  const [ax, ay, az] = light.axis;
+  const [sx, sy, sz] = cross(light.axis, along);
+  const { table } = light;
+  const symmetric = table.cPlanes === 1;
+
+  for (let i = from; i < to; i += 1) {
+    const o = i * 3;
+    const px = samples[o];
+    const py = samples[o + 1];
+    const pz = samples[o + 2];
+    const nx = normals[o];
+    const ny = normals[o + 1];
+    const nz = normals[o + 2];
+
+    const t = Math.min(1, Math.max(0, ((px - x0) * vx + (py - y0) * vy + (pz - z0) * vz) / (length * length)));
+    const nearest = Math.max(0.01, Math.hypot(px - x0 - vx * t, py - y0 - vy * t, pz - z0 - vz * t));
+    if (table.peak < threshold * nearest * nearest) continue;
+    // Pieces short enough, seen from here, to act as points.
+    const pieces = Math.min(96, Math.max(1, Math.ceil(length / (nearest * 0.45))));
+    const groups = Math.min(LINE_SHADOW_RAYS, pieces);
+    let total = 0;
+
+    for (let g = 0; g < groups; g += 1) {
+      const first = Math.floor((g * pieces) / groups);
+      const last = Math.floor(((g + 1) * pieces) / groups);
+      let sum = 0;
+      let bestValue = 0;
+      let best = first;
+      for (let k = first; k < last; k += 1) {
+        const at = (k + 0.5) / pieces;
+        const dx = px - (x0 + vx * at);
+        const dy = py - (y0 + vy * at);
+        const dz = pz - (z0 + vz * at);
+        const distanceSq = Math.max(MIN_DISTANCE_SQ, dx * dx + dy * dy + dz * dz);
+        const inverse = 1 / Math.sqrt(distanceSq);
+        let facing = -(dx * nx + dy * ny + dz * nz) * inverse;
+        if (facing <= 0) {
+          if (!twoSided || twoSided[i] === 0) continue;
+          facing *= -TRANSLUCENCY;
+        }
+        const cosGamma = (dx * ax + dy * ay + dz * az) * inverse;
+        if (cosGamma <= 0 && table.cutoff <= Math.PI / 2 + 0.01) continue;
+        const gamma = Math.acos(Math.min(1, Math.max(-1, cosGamma)));
+        const c = symmetric
+          ? 0
+          : Math.atan2(dx * sx + dy * sy + dz * sz, dx * along[0] + dy * along[1] + dz * along[2]);
+        const value = (sampleTable(table, gamma, c) * facing) / distanceSq;
+        sum += value;
+        if (value > bestValue) {
+          bestValue = value;
+          best = k;
+        }
+      }
+      if (sum <= 0) continue;
+      const at = (best + 0.5) / pieces;
+      // Start the shadow ray just off the lens so the fixture's own channel can't block it.
+      if (
+        isBlocked(
+          bvh,
+          px,
+          py,
+          pz,
+          x0 + vx * at + ax * 0.003,
+          y0 + vy * at + ay * 0.003,
+          z0 + vz * at + az * 0.003,
+        )
+      ) {
+        continue;
+      }
+      total += sum;
+    }
+    const lux = total / pieces;
+    if (lux >= threshold) out[i - from] = lux;
+  }
+}
+
+function areaDirect(
+  bvh: Bvh,
+  { samples, normals, twoSided }: Receivers,
+  light: AreaLight,
+  from: number,
+  to: number,
+  out: Float32Array,
+  threshold: number,
+) {
+  const [cx, cy, cz] = light.center;
+  const [ux, uy, uz] = light.halfU;
+  const [wx, wy, wz] = light.halfV;
+  const [ax, ay, az] = light.axis;
+  const sizeU = Math.hypot(ux, uy, uz) * 2;
+  const sizeV = Math.hypot(wx, wy, wz) * 2;
+  const { table } = light;
+
+  for (let i = from; i < to; i += 1) {
+    const o = i * 3;
+    const px = samples[o];
+    const py = samples[o + 1];
+    const pz = samples[o + 2];
+    // Entirely behind the emitter.
+    if ((px - cx) * ax + (py - cy) * ay + (pz - cz) * az < 0.001) continue;
+    const distance = Math.max(0.05, Math.hypot(px - cx, py - cy, pz - cz) - Math.max(sizeU, sizeV) / 2);
+    const nu = Math.min(6, Math.max(2, Math.ceil(sizeU / (distance * 0.8))));
+    const nv = Math.min(6, Math.max(2, Math.ceil(sizeV / (distance * 0.8))));
+    let total = 0;
+    for (let iu = 0; iu < nu; iu += 1) {
+      const u = ((iu + 0.5) / nu) * 2 - 1;
+      for (let iv = 0; iv < nv; iv += 1) {
+        const v = ((iv + 0.5) / nv) * 2 - 1;
+        const lx = cx + ux * u + wx * v;
+        const ly = cy + uy * u + wy * v;
+        const lz = cz + uz * u + wz * v;
+        const dx = px - lx;
+        const dy = py - ly;
+        const dz = pz - lz;
+        const distanceSq = Math.max(MIN_DISTANCE_SQ * 4, dx * dx + dy * dy + dz * dz);
+        const inverse = 1 / Math.sqrt(distanceSq);
+        let facing = -(dx * normals[o] + dy * normals[o + 1] + dz * normals[o + 2]) * inverse;
+        if (facing <= 0) {
+          if (!twoSided || twoSided[i] === 0) continue;
+          facing *= -TRANSLUCENCY;
+        }
+        const cosGamma = (dx * ax + dy * ay + dz * az) * inverse;
+        if (cosGamma <= 0) continue;
+        const value = (sampleTable(table, Math.acos(Math.min(1, cosGamma)), 0) * facing) / distanceSq;
+        if (value < threshold * 0.2) continue;
+        if (isBlocked(bvh, px, py, pz, lx + ax * 0.004, ly + ay * 0.004, lz + az * 0.004)) continue;
+        total += value;
+      }
+    }
+    const lux = total / (nu * nv);
+    if (lux >= threshold) out[i - from] = lux;
+  }
+}
+
+function sunDirect(
+  bvh: Bvh,
+  { samples, normals, twoSided }: Receivers,
+  light: SunLight,
+  from: number,
+  to: number,
+  out: Float32Array,
+) {
+  const [ax, ay, az] = light.axis;
+  for (let i = from; i < to; i += 1) {
+    const o = i * 3;
+    let facing = -(normals[o] * ax + normals[o + 1] * ay + normals[o + 2] * az);
+    if (facing <= 0) {
+      if (!twoSided || twoSided[i] === 0) continue;
+      facing *= -TRANSLUCENCY;
+    }
+    const px = samples[o];
+    const py = samples[o + 1];
+    const pz = samples[o + 2];
+    if (isBlocked(bvh, px, py, pz, px - ax * 60, py - ay * 60, pz - az * 60)) continue;
+    out[i - from] = facing;
+  }
+}

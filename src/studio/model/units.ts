@@ -1,0 +1,69 @@
+/** Feet, inches and metres. All geometry is stored in metres. */
+
+export const METERS_PER_INCH = 0.0254;
+export const METERS_PER_FOOT = 0.3048;
+export const LUX_PER_FOOTCANDLE = 10.763910417;
+
+export type UnitSystem = "imperial" | "metric";
+
+export const inches = (value: number) => value * METERS_PER_INCH;
+export const feet = (value: number) => value * METERS_PER_FOOT;
+export const toInches = (meters: number) => meters / METERS_PER_INCH;
+export const toFeet = (meters: number) => meters / METERS_PER_FOOT;
+
+const FRACTIONS: Record<number, string> = {
+  1: "1/16", 2: "1/8", 3: "3/16", 4: "1/4", 5: "5/16", 6: "3/8", 7: "7/16", 8: "1/2",
+  9: "9/16", 10: "5/8", 11: "11/16", 12: "3/4", 13: "13/16", 14: "7/8", 15: "15/16",
+};
+
+/** 27.1875 -> 27 3/16" (to the nearest sixteenth, as millwork is measured). */
+export function formatInches(totalInches: number) {
+  const sixteenths = Math.round(Math.abs(totalInches) * 16);
+  const whole = Math.floor(sixteenths / 16);
+  const part = FRACTIONS[sixteenths % 16];
+  const sign = totalInches < 0 && sixteenths > 0 ? "-" : "";
+  if (!part) return `${sign}${whole}"`;
+  return whole === 0 ? `${sign}${part}"` : `${sign}${whole} ${part}"`;
+}
+
+/** 2.74 m -> 9'-0"; small lengths in inches only. */
+export function formatFeetInches(meters: number) {
+  const sign = meters < 0 ? "-" : "";
+  const sixteenths = Math.round((Math.abs(meters) / METERS_PER_INCH) * 16);
+  const wholeFeet = Math.floor(sixteenths / 192);
+  const rest = (sixteenths - wholeFeet * 192) / 16;
+  return wholeFeet === 0 ? `${sign}${formatInches(rest)}` : `${sign}${wholeFeet}'-${formatInches(rest)}`;
+}
+
+export function formatLength(meters: number, units: UnitSystem) {
+  if (units === "imperial") return formatFeetInches(meters);
+  return Math.abs(meters) >= 1 ? `${meters.toFixed(2)} m` : `${Math.round(meters * 1000)} mm`;
+}
+
+export function formatIlluminance(lux: number, units: UnitSystem) {
+  const value = units === "imperial" ? lux / LUX_PER_FOOTCANDLE : lux;
+  const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2;
+  return `${value.toFixed(digits)} ${units === "imperial" ? "fc" : "lx"}`;
+}
+
+/**
+ * Reads what people type: 9'6, 9' 6 1/2", 114", 9.5', 2.9m, 290cm, 2900mm.
+ * A bare number means feet (imperial) or metres (metric). Returns metres.
+ */
+export function parseLength(text: string, units: UnitSystem): number | null {
+  const input = text.trim().toLowerCase().replace(/[\u2019\u2032]/g, "'").replace(/[\u201d\u2033]/g, '"').replace(/,/g, ".");
+  if (!input) return null;
+  const metric = /^(-?\d*\.?\d+)\s*(mm|cm|m)$/.exec(input);
+  if (metric) return Number(metric[1]) * { mm: 0.001, cm: 0.01, m: 1 }[metric[2] as "mm" | "cm" | "m"];
+  if (/^-?\d*\.?\d+$/.test(input)) return units === "imperial" ? feet(Number(input)) : Number(input);
+
+  const imperial =
+    /^(-)?\s*(?:(\d*\.?\d+)\s*(?:'|ft|feet))?\s*-?\s*(?:(\d*\.?\d+)?\s*(?:(\d+)\s*\/\s*(\d+))?\s*(?:"|in|inches)?)?$/.exec(input);
+  if (!imperial) return null;
+  const [, minus, ft, whole, top, bottom] = imperial;
+  if (ft === undefined && whole === undefined && top === undefined) return null;
+  // "3 1/2" splits as whole 3 + 1/2; "11/16" alone must not read as 1 + 1/16.
+  const fraction = top && bottom && Number(bottom) !== 0 ? Number(top) / Number(bottom) : 0;
+  const value = feet(Number(ft ?? 0)) + inches(Number(whole ?? 0) + fraction);
+  return minus ? -value : value;
+}
