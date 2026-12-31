@@ -411,7 +411,7 @@ describe("the starting bathroom", () => {
     const bath = TEMPLATES.find((item) => item.id === "bath")!.build(catalog);
     const shower = bath.zones.find((zone) => zone.name === "Shower")!;
     const lights = [...bath.fixtures.filter((item) => item.zoneId === shower.id), ...bath.runs.filter((run) => run.slotId?.startsWith("niche/"))];
-    expect(lights).toHaveLength(3);
+    expect(lights).toHaveLength(2);
     for (const { tag, product } of lights) expect(catalog.get(product.familyId)?.ratings, `${tag} ${product.familyId}`).toContain("wet");
   });
 });

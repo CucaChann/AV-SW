@@ -2,7 +2,7 @@
 import type { Catalog } from "../catalog/types";
 import { Draft } from "./draft";
 import type { Room, StudioDocument } from "./types";
-import { feet } from "./units";
+import { feet, inches } from "./units";
 
 export type Template = {
   id: string;
@@ -51,9 +51,9 @@ function greatRoom(catalog: Catalog) {
   );
   d.zone("Cove").zone("Downlights").zone("Accents").zone("Shelves").zone("Drapery").zone("Low glow").zone("Lamps").zone("Fire", "switched");
 
-  d.onWall("fireplace", "Fireplace", "north", 0, { id: "fireplace", params: { width: 2.5, height: 4.5, depth: 0.42, openingWidth: 1.5, hearth: 0.34 } });
-  d.onWall("bookcase", "Bookcase, left", "north", -2.78, { id: "shelves-left", params: { width: 2.95, height: 2.6, depth: 0.34, bays: 3, shelves: 4, base: 0.56 } });
-  d.onWall("bookcase", "Bookcase, right", "north", 2.78, { id: "shelves-right", params: { width: 2.95, height: 2.6, depth: 0.34, bays: 3, shelves: 4, base: 0.56 } });
+  d.onWall("fireplace", "Fireplace", "north", 0, { id: "fireplace", params: { width: 2.5, height: 4.5, depth: 0.42, openingWidth: 1.5, hearth: 0.34 }, finishes: { surround: "travertine", hearth: "travertine" } });
+  d.onWall("bookcase", "Bookcase, left", "north", -2.78, { id: "shelves-left", params: { width: 2.95, height: 2.6, depth: 0.34, bays: 3, shelves: 4, base: 0.56 }, finishes: { body: "oak-smoked", back: "oak-smoked" } });
+  d.onWall("bookcase", "Bookcase, right", "north", 2.78, { id: "shelves-right", params: { width: 2.95, height: 2.6, depth: 0.34, bays: 3, shelves: 4, base: 0.56 }, finishes: { body: "oak-smoked", back: "oak-smoked" } });
   d.onWall("art", "Art over the fireplace", "north", 0, { elevation: 1.32, params: { width: 1.45, height: 1.1, offset: 0.42 }, finishes: { art: "art-horizon", frame: "metal-bronze" } });
   d.onWall("window", "Window", "east", 0, { elevation: 0.06, params: { width: 4.4, height: 2.62, columns: 4, rows: 1 } });
   d.onWall("drapery", "Drapery, left", "east", -2.55, { id: "drape-left", params: { width: 0.86, height: 4 } });
@@ -65,12 +65,30 @@ function greatRoom(catalog: Catalog) {
   d.model("sofa-boucle-modular", "Sofa, left", -1.72, 0.4, { rotation: 90 });
   d.model("sofa-boucle-modular", "Sofa, right", 1.72, 0.4, { rotation: -90 });
   d.model("coffee-table-marble-round", "Coffee table", 0, 0.4);
-  d.model("bowl-burl-walnut", "Bowl", 0.22, 0.28, { elevation: 0.49, params: { scale: 1.25 } });
+  d.model("tray-candle", "Tray", 0.22, 0.2, { elevation: 0.491 });
+  d.model("book-open", "Open book", -0.18, 0.62, { elevation: 0.491, rotation: 18 });
   d.model("side-table-marble-round", "Side table", -1.85, -1.18);
+  d.model("clock-table", "Clock", -1.76, -1.11, { elevation: 0.539, rotation: 35 });
+  d.model("pouf-boucle", "Pouf", 0.85, -1.05);
+  d.model("throw-folded", "Throw", 0.85, -1.05, { elevation: 0.38, rotation: 12 });
+  d.model("basket-throws", "Basket", 1.56, -2.73, { rotation: 20 });
   d.model("lounge-chair-midcentury", "Lounge chair", 3.1, -1.85, { rotation: -52 });
   d.model("plant-pachira-tree", "Tree", 3.55, 2.75);
   d.model("vase-bottle-white", "Vase", -4.02, -0.75, { elevation: 0.68 });
   d.model("bust-marble", "Bust", -4.02, 0.75, { elevation: 0.68, rotation: 90 });
+  d.model("candlesticks-brass", "Candlesticks", -4, -0.47, { elevation: 0.68, rotation: 35 });
+  d.model("picture-frames", "Picture frames", -4.03, 0.36, { elevation: 0.68, rotation: 90 });
+
+  d.onWall("door", "Door", "west", -2.7);
+  d.device("keypad", "Keypad", "west", -1.9, { middle: inches(48), finishes: { plate: "metal-bronze" } });
+  d.device("thermostat", "Thermostat", "west", -1.9, { middle: inches(60) });
+  for (const along of [-1.9, 2.2]) d.device("outlet", "Outlet", "west", along);
+  d.device("air-return", "Return air", "south", 3.2, { params: { width: inches(24) } });
+  for (const x of [-2.58, 2.58]) for (const z of [-0.76, 1.55]) d.onCeiling("speaker-ceiling", "Speaker", x, z);
+  for (const x of [-1.73, 1.73]) d.onCeiling("sprinkler", "Sprinkler", x, 0.41);
+  d.onCeiling("smoke-detector", "Smoke detector", -0.86, 0.41);
+  d.onCeiling("access-point", "Access point", 0.86, 1.55);
+  for (const x of [-2.77, 2.77]) d.onCeiling("air-diffuser", "Diffuser", x, -2.78, { params: { length: feet(6) } });
 
   d.linear("cove", "Cove", { kinds: ["cove"], owner: "room" });
   for (const x of [-1.72, 0, 1.72]) for (const z of [-0.75, 1.55]) d.ceiling("downlight", "Downlights", x, z);
@@ -102,7 +120,7 @@ function greatRoom(catalog: Catalog) {
 function kitchen(catalog: Catalog) {
   const d = new Draft("Kitchen and dining", room(9, 5.8, 2.85, { finishes: { floor: "oak-wide-plank", ceiling: "paint-white", north: "paint-warm-white", east: "paint-warm-white", south: "paint-warm-white", west: "paint-warm-white" } }), catalog, 3000, { recessed: "Rania", linear: "QTL" });
   d.zone("Downlights").zone("Pendants").zone("Under cabinets").zone("Above cabinets").zone("Toe-kicks").zone("Dining").zone("Art");
-  d.onWall("kitchen", "Kitchen wall", "north", -1.35, { id: "kitchen", params: { width: 5.4, uppers: 1, upperHeight: 1.02 }, finishes: { cabinet: "oak-veneer", counter: "marble-white", splash: "marble-white", metal: "metal-brass" } });
+  d.onWall("kitchen", "Kitchen wall", "north", -1.35, { id: "kitchen", params: { width: 5.4, uppers: 1, upperHeight: 1.02, appliances: 3 }, finishes: { cabinet: "oak-veneer", counter: "marble-white", splash: "marble-white", metal: "metal-brass" } });
   d.onFloor("island", "Island", -1.35, -0.35, { id: "island", rotation: 180, params: { width: 3.1, depth: 1.15 }, finishes: { cabinet: "walnut-veneer", counter: "marble-white" } });
   for (const x of [-2.25, -1.35, -0.45]) d.model("bar-stool-barrel", "Bar stool", x, 0.46, { rotation: 180 });
   d.onWall("window", "Window", "east", 0, { elevation: 0.1, params: { width: 3.4, height: 2.5, columns: 3 } });
@@ -113,9 +131,24 @@ function kitchen(catalog: Catalog) {
     const a = (angle * Math.PI) / 180;
     d.model("dining-chair-barrel", "Dining chair", 2.75 + Math.sin(a) * 0.92, 0.35 + Math.cos(a) * 0.92, { rotation: angle + 180 });
   }
-  d.model("vase-bottle-white", "Vase", 2.75, 0.35, { elevation: 0.74 });
+  d.model("vase-branches", "Vase with branches", 2.7, 0.26, { elevation: 0.742, rotation: 20, params: { scale: 0.9 } });
+  d.model("stand-pomegranates", "Pomegranates", 2.98, 0.56, { elevation: 0.742 });
+  d.model("tea-set", "Tea tray", -2.25, -0.11, { elevation: 0.92 });
   d.onWall("art", "Art", "north", 3, { elevation: 0.95, params: { width: 1.5, height: 1.5 }, finishes: { art: "art-field", frame: "metal-black" } });
   d.model("plant-pachira-tree", "Tree", 3.75, -2.3, { params: { scale: 0.92 } });
+
+  // The kitchen brings the outlets over its counter along.
+  d.onWall("door", "Pantry door", "west", -0.4, { params: { hinges: 1 } });
+  d.device("thermostat", "Thermostat", "north", 1.8, { middle: inches(60) });
+  d.device("keypad", "Keypad", "north", 1.8, { middle: inches(48) });
+  d.device("outlet", "Outlet", "north", 1.8);
+  d.device("touch-screen", "Touch screen", "south", 1.2, { middle: inches(54) });
+  for (const [x, z] of [[-2.275, 1.75], [-0.42, 1.75], [1.8, -1.55]]) d.onCeiling("speaker-ceiling", "Speaker", x, z);
+  for (const [x, z] of [[-1.35, 0.7], [2.75, -0.9]]) d.onCeiling("sprinkler", "Sprinkler", x, z);
+  d.onCeiling("smoke-detector", "Smoke detector", 0.9, 0.4);
+  d.onCeiling("access-point", "Access point", 1.62, 1.75);
+  d.onCeiling("air-diffuser", "Diffuser at the window", 3.95, 0, { rotation: 90, params: { length: feet(8) } });
+  d.onCeiling("air-diffuser", "Diffuser", -1.35, -2.25, { params: { length: feet(10) } });
 
   for (const x of [-3.6, -2.5, -1.35, -0.2, 0.9]) d.ceiling("downlight", "Downlights", x, -1.55);
   for (const x of [-3.2, -1.35, 0.5, 2.75]) d.ceiling("downlight", "Downlights", x, 1.75);
@@ -147,20 +180,35 @@ function primaryBath(catalog: Catalog) {
     "Primary bath",
     room(5.2, 4.2, 2.75, {
       baseboard: false,
-      finishes: { floor: "limestone", ceiling: "paint-white", north: "plaster-limewash", east: "plaster-limewash", south: "plaster-limewash", west: "tile-zellige" },
+      finishes: { floor: "travertine-tile", ceiling: "paint-white", north: "plaster-limewash", east: "plaster-limewash", south: "plaster-limewash", west: "tile-zellige" },
     }),
     catalog,
     3000,
     { recessed: "Lucifer Lighting", linear: "QTL" },
   );
   d.zone("Vanity").zone("Mirror halo").zone("Downlights").zone("Shower").zone("Low glow");
-  d.onWall("vanity", "Vanity", "north", 0.45, { id: "vanity", params: { width: 2.1, basins: 2, mirrorWidth: 1.9, mirrorHeight: 1.15 }, finishes: { cabinet: "walnut-veneer", counter: "marble-white", metal: "metal-brass" } });
+  d.onWall("vanity", "Vanity", "north", 0.45, { id: "vanity", params: { width: 2.1, basins: 2, mirrorWidth: 1.9, mirrorHeight: 1.15 }, finishes: { cabinet: "walnut-veneer", counter: "travertine", metal: "metal-brass" } });
   d.onWall("window", "Window", "east", 0.55, { elevation: 0.75, params: { width: 1.8, height: 1.75, columns: 2 } });
   d.onFloor("tub", "Tub", 1.72, 0.62, { rotation: -90, params: { width: 1.7, depth: 0.82 } });
   d.model("ottoman-leather", "Stool", 0.55, 1.25, { rotation: 25, params: { scale: 0.62 } });
-  d.onFloor("glass-screen", "Shower glass", -1.35, 0.15, { rotation: 90, params: { width: 2.4, height: 2.25 } });
-  d.onWall("niche", "Shower niche", "west", -0.2, { id: "niche", elevation: 1.05, params: { width: 1.2, height: 0.42, depth: 0.12, shelves: 0, decor: 0 }, finishes: { interior: "marble-white" } });
+  d.model("tray-candle", "Tray", 0.559, 1.245, { elevation: 0.279, rotation: 25 });
+  d.onFloor("bath-mat", "Bath mat", 0.95, 0.42, { rotation: -90, params: { stool: 0 } });
+  d.model("basket-throws", "Basket", 2.05, -0.75, { rotation: -20 });
+  d.onFloor("glass-screen", "Shower glass", -1.35, -0.9, { rotation: -90, params: { width: 2.4, height: 2.25 }, finishes: { metal: "metal-brass" } });
+  d.onWall("shower", "Shower", "north", -1.98, { params: { drainWidth: 0.9 }, finishes: { metal: "metal-brass" } });
+  d.onWall("niche", "Shower niche", "west", 0.9, { id: "niche", elevation: 1.05, params: { width: 1.2, height: 0.42, depth: 0.12, shelves: 0, decor: 2 }, finishes: { interior: "travertine" } });
+  d.onWall("towel-bar", "Towels", "north", 2.1, { elevation: 0.56, finishes: { metal: "metal-brass" } });
+  d.onWall("toilet", "Toilet", "west", -1.5, { finishes: { metal: "metal-brass" } });
   d.model("plant-succulent", "Plant", -0.42, -1.8, { elevation: 0.86 });
+
+  d.onWall("door", "Door", "south", 0.7, { params: { panels: 1 }, finishes: { hardware: "metal-brass" } });
+  for (const along of [-0.71, 1.63]) d.device("outlet", "Outlet", "north", along, { middle: inches(42), params: { style: 1 } });
+  d.device("keypad", "Keypad", "south", 0, { middle: inches(48) });
+  d.device("thermostat", "Thermostat", "south", 0, { middle: inches(60) });
+  d.onCeiling("speaker-ceiling", "Speaker", 0.45, -0.1);
+  d.onCeiling("sprinkler", "Sprinkler", 0.94, 0.61);
+  d.onCeiling("air-return-ceiling", "Exhaust", -2.01, 0.05, { params: { width: inches(12), depth: inches(12) } });
+  d.onCeiling("air-diffuser", "Diffuser", 2.3, 0.56, { rotation: 90, params: { length: feet(4), slots: 1 } });
 
   for (const along of [-0.72, 1.62]) d.wall("sconce", "Vanity", "north", along, 1.68);
   d.linear("toe", "Mirror halo", { owner: "vanity", kinds: ["mirror"] }, { lumens: 180, watts: 2.4 });
@@ -170,7 +218,8 @@ function primaryBath(catalog: Catalog) {
   for (const x of [-0.05, 0.95]) d.ceiling("narrow", "Vanity", x, -1.55);
   d.ceiling("narrow", "Downlights", 1.72, 0.62);
   d.ceiling("downlight", "Downlights", 0.2, 1.3);
-  for (const z of [-0.6, 0.7]) d.ceiling("shower", "Shower", -2, z);
+  d.ceiling("shower", "Shower", -2, -0.9);
+  d.ceiling("downlight", "Downlights", -2, 1.2);
 
   d.rightFaces(95);
   d.scene("Morning", { Vanity: 0.9, "Mirror halo": 0.9, Downlights: 0.7, Shower: 0.9, "Low glow": 0.6 }, null, { time: clock(7, 45) });
@@ -196,17 +245,39 @@ function bedroom(catalog: Catalog) {
   );
   d.zone("Cove").zone("Headboard").zone("Lamps").zone("Reading").zone("Accents").zone("Low glow");
   d.onWall("headboard", "Headboard", "north", 0, { id: "headboard", params: { width: 3.9, height: 1.3, bed: 1.95 }, finishes: { fabric: "linen-natural", wood: "walnut-veneer" } });
-  d.onWall("bed", "Bed", "north", 0, { params: { size: 1.93, offset: 0.12 }, finishes: { frame: "linen-natural", bedding: "linen-white", accent: "linen-charcoal" } });
+  d.onWall("bed", "Bed", "north", 0, { params: { size: 1.93, offset: 0.12 }, finishes: { frame: "linen-natural", bedding: "cotton-white", accent: "wool-weave-charcoal" } });
   d.onFloor("rug", "Rug", 0, -0.35, { params: { width: 3.6, depth: 2.9 }, finishes: { pile: "carpet-wool" } });
   d.onWall("window", "Window", "east", 0.1, { elevation: 0.35, params: { width: 2.6, height: 2.1, columns: 3 } });
   d.onWall("drapery", "Drapery, left", "east", -1.72, { params: { width: 0.85, height: 4 } });
   d.onWall("drapery", "Drapery, right", "east", 1.92, { params: { width: 0.85, height: 4 } });
   d.model("armchair-oak-leather", "Armchair", 2.15, 1.35, { rotation: -140 });
   d.model("side-table-marble-round", "Side table", 2.6, 0.42);
+  d.model("tray-candle", "Tray", 2.591, 0.432, { elevation: 0.539 });
   d.model("ottoman-leather", "Bench", 0, 0.05, { params: { scale: 1.15 } });
+  d.model("throw-folded", "Throw", 0, 0.05, { elevation: 0.517, rotation: -7 });
   d.onWall("art", "Art", "west", 0.2, { elevation: 1.05, params: { width: 1.3, height: 1.3 }, finishes: { art: "art-ink", frame: "oak-veneer" } });
   d.againstWall("sideboard-slatted-walnut", "Sideboard", "west", 0.2, 0.28);
   d.model("vase-tall-square", "Vase", -2.75, 0.55, { elevation: 0.68 });
+  d.model("picture-frames", "Picture frames", -2.74, 0.24, { elevation: 0.68, rotation: 90 });
+  d.model("books-stack", "Books", -2.72, -0.95, { elevation: 0.68, rotation: 78 });
+  d.model("sculpture-links", "Stone links", -2.72, -0.95, { elevation: 0.776, rotation: 30 });
+  d.model("plant-calathea", "Plant", -2.47, -2.02, { rotation: 40, params: { scale: 1.15 } });
+
+  d.onWall("door", "Door", "south", 1.9, { params: { panels: 2 } });
+  for (const along of [-2.1, 2.1]) {
+    d.device("keypad", "Bedside keypad", "north", along, { middle: inches(34), params: { buttons: 3 } });
+    d.device("outlet", "Outlet", "north", along, { params: { style: 2 } });
+  }
+  d.device("keypad", "Keypad", "west", -2.2, { middle: inches(48) });
+  d.device("thermostat", "Thermostat", "west", -2.2, { middle: inches(60) });
+  d.device("outlet", "Outlet", "west", -1.6);
+  for (const x of [-1.55, 1.55]) {
+    d.onCeiling("speaker-ceiling", "Speaker", x, 1.19);
+    d.onCeiling("sprinkler", "Sprinkler", x, 0);
+  }
+  d.onCeiling("smoke-detector", "Smoke detector", 0, 0.2);
+  d.onCeiling("air-diffuser", "Diffuser", 2.6, 0.1, { rotation: 90, params: { length: feet(6) } });
+  d.onCeiling("air-return-ceiling", "Return air", -2.62, 1.6, { rotation: 90 });
 
   d.linear("cove", "Cove", { owner: "room", kinds: ["cove"] });
   d.linear("shelf", "Headboard", { owner: "headboard", keys: ["top"] }, { lumens: 180, watts: 2.3 });
@@ -248,9 +319,17 @@ function gallery(catalog: Catalog) {
     d.onWall("art", `Painting ${index + 1}`, "west", 2.5 - index * 2.7, { elevation: 0.8, params: { width: Number(width), height: Number(height), frame: 1 }, finishes: { art: String(art), frame: "metal-black" } });
   });
   [["art-ink", 1.2, 1.5], ["art-arcs", 1.6, 1.3]].forEach(([art, width, height], index) => {
-    d.onWall("art", `Work on paper ${index + 1}`, "east", -1.9 + index * 3.4, { elevation: 0.9, params: { width: Number(width), height: Number(height), frame: 1 }, finishes: { art: String(art), frame: "oak-veneer" } });
+    d.onWall("art", `Work on paper ${index + 1}`, "east", -1.9 + index * 3.4, { elevation: 0.9, params: { width: Number(width), height: Number(height), frame: 1, mounting: 1 }, finishes: { art: String(art), frame: "oak-veneer" } });
   });
   d.model("ottoman-leather", "Bench", 0.1, 1.1, { rotation: 90, params: { scale: 1.3 } });
+  d.model("book-open", "Open book", 0.1, 1.2, { elevation: 0.588, rotation: 80 });
+
+  d.device("keypad", "Keypad", "east", 3.55, { middle: inches(48) });
+  d.device("thermostat", "Thermostat", "east", 3.55, { middle: inches(60) });
+  for (const [wall, along] of [["west", 1.15], ["west", -1.55], ["east", -0.3]] as const) d.device("outlet", "Outlet", wall, along);
+  for (const z of [-1.4, 1.4]) d.onCeiling("speaker-ceiling", "Speaker", 0, z, { params: { cone: 4 } });
+  d.onCeiling("smoke-detector", "Smoke detector", 0, 0);
+  d.onCeiling("sprinkler", "Sprinkler", 0, 2.9);
 
   for (let i = 0; i < 9; i += 1) d.ceiling("washer", "Wall wash", -1.1, -3.55 + i * 0.89, { heading: 270 });
   for (const [z, w] of [[-1.9, 1.2], [1.5, 1.6]]) for (const side of [-1, 1]) d.ceiling("track", "Art accents", 0.85, z + side * 0.28, { at: [2, 1.6, z + side * w * 0.16], beamDeg: 28 });
@@ -284,6 +363,15 @@ function dressingRoom(catalog: Catalog) {
   d.onWall("closet", "Closet, right", "east", 0, { id: "closet-east", params: { width: 2.9, height: 2.45, depth: 0.58, bays: 3 }, finishes: { body: "oak-veneer", metal: "metal-brass" } });
   d.onFloor("rug", "Rug", 0, 0.35, { params: { width: 2.2, depth: 2 }, finishes: { pile: "boucle-ivory" } });
   d.model("ottoman-leather", "Ottoman", 0, 0.35, { params: { scale: 1.25 } });
+  d.model("tray-candle", "Tray", -0.23, 0.36, { elevation: 0.565 });
+  d.model("throw-folded", "Throw", 0.2, 0.36, { elevation: 0.56, rotation: 90 });
+
+  d.onWall("door", "Door", "south", -0.5, { params: { panels: 2 }, finishes: { hardware: "metal-brass" } });
+  d.device("keypad", "Keypad", "south", 0.4, { middle: inches(48) });
+  for (const z of [-0.79, 1.19]) d.onCeiling("speaker-ceiling", "Speaker", 0, z);
+  d.onCeiling("smoke-detector", "Smoke detector", -0.99, 0.2);
+  d.onCeiling("sprinkler", "Sprinkler", 0.99, 0.2);
+  d.onCeiling("air-diffuser", "Diffuser", 0, -1.3, { params: { length: feet(5) } });
   d.linear("shelf", "Closet lighting", { owner: "closet-north", kinds: ["closet"], keys: ["bay1-left", "bay1-right", "bay2-left", "bay2-right", "bay3-left", "bay3-right", "bay4-left", "bay4-right"] });
   d.linear("shelf", "Closet lighting", { owner: "closet-west", kinds: ["closet"], keys: ["bay1-left", "bay1-right", "bay2-left", "bay2-right", "bay3-left", "bay3-right"] });
   d.linear("shelf", "Closet lighting", { owner: "closet-east", kinds: ["closet"], keys: ["bay1-left", "bay1-right", "bay2-left", "bay2-right", "bay3-left", "bay3-right"] });
@@ -303,18 +391,32 @@ function stairHall(catalog: Catalog) {
   const d = new Draft(
     "Entry and stair",
     room(6.4, 4.6, 3.35, {
-      finishes: { floor: "marble-white", ceiling: "paint-white", north: "plaster-limewash-gray", east: "plaster-limewash-gray", south: "plaster-smooth", west: "plaster-smooth" },
+      finishes: { floor: "stone-herringbone", ceiling: "paint-white", north: "plaster-limewash-gray", east: "plaster-limewash-gray", south: "plaster-smooth", west: "plaster-smooth" },
     }),
     catalog,
     2700,
     { recessed: "Delta Light", linear: "QTL" },
   );
   d.zone("Stair").zone("Pendants").zone("Downlights").zone("Art");
-  d.onWall("stair", "Stair", "north", 1.0, { id: "stair", params: { risers: 15, rise: 0.17, run: 0.28, width: 1.2 }, finishes: { tread: "oak-veneer", riser: "lacquer-white" } });
+  d.onWall("stair", "Stair", "north", 1.0, { id: "stair", params: { risers: 15, rise: 0.17, run: 0.28, width: 1.2, rail: 2 }, finishes: { tread: "oak-veneer", riser: "lacquer-white" } });
   d.onWall("art", "Art", "west", 0, { elevation: 0.95, params: { width: 1.7, height: 1.7 }, finishes: { art: "art-blocks", frame: "metal-black" } });
   d.onFloor("rug", "Rug", -0.9, 1.0, { params: { width: 2.4, depth: 1.7 }, finishes: { pile: "linen-natural" } });
   d.model("dining-table-marble-round", "Entry table", -0.9, 1.0, { params: { scale: 0.85 } });
-  d.model("vase-handle-matte", "Vase", -0.98, 0.95, { elevation: 0.63, params: { scale: 1.4 } });
+  d.model("vase-branches", "Vase with branches", -0.97, 0.9, { elevation: 0.631 });
+  d.model("books-stack", "Books", -0.62, 1.22, { elevation: 0.631, rotation: 25 });
+  d.model("sculpture-links", "Stone links", -0.62, 1.22, { elevation: 0.727, rotation: -10 });
+  d.model("plant-olive", "Olive tree", -2.5, -1.62);
+
+  d.onWall("door", "Front door", "south", 2.2, { params: { width: 1.1, height: 2.6, handle: 1 }, finishes: { leaf: "oak-smoked" } });
+  d.device("intercom", "Intercom", "south", 1.2, { middle: inches(54) });
+  d.device("keypad", "Keypad", "north", -1.65, { middle: inches(48) });
+  d.device("thermostat", "Thermostat", "north", -1.65, { middle: inches(60) });
+  d.device("outlet", "Outlet", "north", -2.4);
+  d.device("air-return", "Return air", "south", -2, { params: { width: inches(24) } });
+  for (const x of [0.79, 2.39]) d.onCeiling("speaker-ceiling", "Speaker", x, 0.41);
+  d.onCeiling("smoke-detector", "Smoke detector", 0.79, -0.41);
+  d.onCeiling("access-point", "Access point", 2.39, -0.41);
+  d.onCeiling("air-diffuser", "Diffuser", 1.59, 2, { params: { length: feet(6) } });
   d.linear("toe", "Stair", { owner: "stair", kinds: ["stair"] }, { lumens: 90, watts: 1.2 });
   for (const [i, drop] of [1.3, 1.65, 1.05].entries()) d.ceiling("globe", "Pendants", -0.9 + Math.sin(i * 2.1) * 0.28, 1.0 + Math.cos(i * 2.1) * 0.28, { drop });
   for (let i = 0; i < 5; i += 1) d.wall("step", "Stair", "north", -0.6 + i * 0.84, 0.62 + i * 0.51);

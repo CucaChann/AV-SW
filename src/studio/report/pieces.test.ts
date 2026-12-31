@@ -55,6 +55,7 @@ describe("checks on pieces", () => {
       "Bookcase, left: its top is at 8'-6\", and the ceiling at 7'-6\". Make it lower.",
       "Bookcase, right: its top is at 8'-6\", and the ceiling at 7'-6\". Make it lower.",
       "Window: its top is at 8'-7\", and the ceiling at 7'-6\". Make it lower.",
+      "Door: its top is at 8'-3 1/8\", and the ceiling at 7'-6\". Make it lower.",
     ]);
     expect(told(updateRoom(template("stair"), { height: feet(8) }))).toEqual([]);
   });
