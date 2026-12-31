@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CCT_RANGE, LED_COLOR_MODES, UNITS } from "./specs";
+import { LED_COLOR_MODES, UNITS, isCctRange } from "./specs";
 
 /**
  * AV-SW product library schema, version 1.
@@ -14,7 +14,7 @@ import { CCT_RANGE, LED_COLOR_MODES, UNITS } from "./specs";
 export const LIBRARY_SCHEMA_VERSION = 1;
 
 /** Agent names that may propose records but never verify them. */
-export const AI_AGENTS = ["claude", "chatgpt", "codex", "copilot", "gpt"] as const;
+export const AI_AGENTS = ["claude", "anthropic", "chatgpt", "gpt", "codex", "openai", "copilot", "gemini"] as const;
 
 const id = z
   .string()
@@ -219,7 +219,7 @@ export const photometrySchema = z
     /** Color temperature the lumens belong to. */
     cctK: positive.optional(),
     /** Warm-dim or tunable rows: the range the light moves through, "1800-3000". */
-    cctRangeK: z.string().regex(CCT_RANGE, 'write ranges low to high: "1800-3000"').optional(),
+    cctRangeK: z.string().refine(isCctRange, 'write ranges low to high: "1800-3000"').optional(),
     centerBeamCd: positive.optional(),
     cri: positive.optional(),
     lens: text.optional(),

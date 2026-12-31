@@ -75,14 +75,18 @@ export const LED_COLOR_MODES = [
 ] as const;
 
 /** Color temperature range in kelvin, low to high: "1800-3000". */
-export const CCT_RANGE = /^\d{4,5}-\d{4,5}$/;
+export function isCctRange(range: string) {
+  if (!/^\d{4,5}-\d{4,5}$/.test(range)) return false;
+  const [low, high] = range.split("-").map(Number);
+  return low < high;
+}
 
 export type SpecDefinition =
   | { label: string; type: "number"; unit?: Unit }
   | { label: string; type: "number[]"; unit?: Unit }
   | { label: string; type: "string" }
   | { label: string; type: "boolean" }
-  | { label: string; type: "string[]"; allowed?: readonly string[]; pattern?: RegExp };
+  | { label: string; type: "string[]"; allowed?: readonly string[]; accepts?: (entry: string) => boolean };
 
 export const SPEC_REGISTRY = {
   "dimming.ratedLoadIncandescentW": {
@@ -124,12 +128,12 @@ export const SPEC_REGISTRY = {
   "led.warmDimRangesK": {
     label: "Warm-dim ranges, kelvin",
     type: "string[]",
-    pattern: CCT_RANGE,
+    accepts: isCctRange,
   },
   "led.tunableRangesK": {
     label: "Tunable ranges, kelvin",
     type: "string[]",
-    pattern: CCT_RANGE,
+    accepts: isCctRange,
   },
   "led.outputOptions": { label: "Output or wattage options, as printed", type: "string[]" },
   "optics.apertureIn": { label: "Aperture", type: "number", unit: "in" },

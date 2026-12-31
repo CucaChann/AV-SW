@@ -169,6 +169,15 @@ describe("validateLibrary", () => {
     expect(issuesFor(byPerson)).toEqual([]);
   });
 
+  it("knows AI agents by the names people write, with or without a version", () => {
+    for (const name of ["Claude", "claude-opus", "Claude 4", "Claude4", "ChatGPT", "ChatGPT5", "GPT5", "gpt4o", "GPT-5.1", "Gemini", "Gemini 3", "OpenAI Codex", "Anthropic"]) {
+      expect(isAiAgent(name), name).toBe(true);
+    }
+    for (const name of ["Alex Reviewer", "Claudette", "Claudia 2", "J. Copilotti", "Geminiani"]) {
+      expect(isAiAgent(name), name).toBe(false);
+    }
+  });
+
   it("requires sources of verified records to have been read", () => {
     const file = baseFile();
     delete (file.sources[0] as Partial<(typeof file.sources)[0]>).accessedOn;
@@ -217,6 +226,15 @@ describe("validateLibrary", () => {
     expect(issuesFor(file)).toEqual([
       'spec "led.cctOptionsK" must be a number[]',
       'spec "led.warmDimRangesK" can\'t be written as "3000K-1800K"',
+    ]);
+  });
+
+  it("rejects a color temperature range from high to low", () => {
+    const file = baseFile();
+    file.products[0].specs = { "led.tunableRangesK": { value: ["1800-4000", "5000-2700", "2700-2700"], source: { sourceId: "acme-sheet" } } };
+    expect(issuesFor(file)).toEqual([
+      'spec "led.tunableRangesK" can\'t be written as "5000-2700"',
+      'spec "led.tunableRangesK" can\'t be written as "2700-2700"',
     ]);
   });
 });
@@ -300,6 +318,8 @@ describe("published light output", () => {
       specs: { "led.warmDimRangesK": { value: ["1800-3000"], source: { sourceId: "acme-sheet" } } },
     });
     expect(issuesFor(file)).toEqual([]);
+    file.photometry[0].cctRangeK = "3000-1800";
+    expect(issuesFor(file)).toContain('write ranges low to high: "1800-3000"');
   });
 
   it("only takes measured beams from the maker's photometric files", () => {
@@ -312,6 +332,9 @@ describe("published light output", () => {
     const file = lightingFile();
     (file.photometry[0].measured as Record<string, unknown>).tenth = [22, 9];
     expect(issuesFor(file).join()).toMatch(/farther out than half/);
+    const sideways = lightingFile();
+    (sideways.photometry[0].measured as Record<string, unknown>).sideTenth = 9;
+    expect(issuesFor(sideways).join()).toMatch(/farther out than half/);
   });
 
   it("only takes a light loss from a row that prints its lumens", () => {

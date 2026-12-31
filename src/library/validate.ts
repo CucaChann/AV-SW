@@ -57,9 +57,11 @@ export function emptyLibrary(): Library {
   };
 }
 
+/** An agent's name as a word of its own, or with its version stuck to it: "GPT5", "gpt4o". */
+const AI_AGENT_NAME = new RegExp(`^(?:${AI_AGENTS.join("|")})(?:\\d.*)?$`);
+
 export function isAiAgent(name: string) {
-  const words = name.toLowerCase().split(/[^a-z0-9]+/);
-  return AI_AGENTS.some((agent) => words.includes(agent));
+  return name.toLowerCase().split(/[^a-z0-9]+/).some((word) => AI_AGENT_NAME.test(word));
 }
 
 /** Parses every file, merges them, and checks cross-record integrity. */
@@ -175,9 +177,9 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
           if (!allowed.includes(String(item))) report(at, `spec "${key}" does not allow "${item}"`);
         }
       }
-      if ("pattern" in definition && Array.isArray(value)) {
+      if ("accepts" in definition && Array.isArray(value)) {
         for (const item of value) {
-          if (!definition.pattern.test(String(item))) report(at, `spec "${key}" can't be written as "${item}"`);
+          if (!definition.accepts(String(item))) report(at, `spec "${key}" can't be written as "${item}"`);
         }
       }
       for (const item of Array.isArray(value) ? value : [value]) {
@@ -266,7 +268,7 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
     if (measured && sources.get(measured.source.sourceId)?.kind !== "photometric-file") {
       report(row.id, "measured values must cite a photometric-file source");
     }
-    if (measured && [0, 1].some((side) => measured.tenth[side] < measured.half[side])) {
+    if (measured && (measured.sideTenth < measured.sideHalf || [0, 1].some((side) => measured.tenth[side] < measured.half[side]))) {
       report(row.id, "measured: a beam reaches a tenth of its peak farther out than half");
     }
   }
