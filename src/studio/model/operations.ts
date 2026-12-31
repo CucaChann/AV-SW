@@ -6,7 +6,7 @@ import { cross, normalize } from "../light/lights";
 import { ceilingHeightAt, elementFrame, roomTop } from "../scene/frames";
 import type { LightSlot } from "../scene/types";
 import { holdPiece, mountAccepts, mountFor, onCeiling, pieceRange, slideRun, slideTo, TOUCHING } from "./placement";
-import { follow, holderFinder, loadOf, type Load } from "./standing";
+import { follow, groundUnder, holderFinder, loadOf, OFF_FLOOR, type Load } from "./standing";
 import type {
   ControlType,
   Element,
@@ -176,6 +176,33 @@ export function moveElement(document: StudioDocument, id: string, patch: Partial
     elements: take(changed.elements, elements, along.element),
     runs: take(document.runs, runs, along.run),
   };
+}
+
+/**
+ * Stands everything on the floor on top of the rugs that are there now, together
+ * with what is on it. Needed after any change: rugs come, go and move too.
+ */
+export function standOnRugs(document: StudioDocument): StudioDocument {
+  const { room } = document;
+  const onFloor = (item: Element | Fixture) =>
+    "mount" in item ? item.mount === "floor" && item.position[1] <= OFF_FLOOR : !item.wall && item.elevation <= OFF_FLOOR;
+  const differs = (now: number, wanted: number) => Math.abs(now - wanted) > 1e-4;
+  let next = document;
+  const place = (piece: Element, rugs: Element[]) => {
+    const ground = groundUnder(room, rugs, piece);
+    if (differs(piece.elevation, ground)) next = moveElement(next, piece.id, { elevation: ground });
+    return { ...piece, elevation: ground };
+  };
+  const covers = ({ params }: Element) => (params.width ?? 0) * (params.depth ?? 0);
+  // A small rug can lie on a large one.
+  const rugs: Element[] = [];
+  for (const rug of document.elements.filter((item) => item.kind === "rug" && onFloor(item)).sort((a, b) => covers(b) - covers(a))) rugs.push(place(rug, rugs));
+  for (const piece of document.elements) if (piece.kind !== "rug" && onFloor(piece)) place(piece, rugs);
+  for (const lamp of document.fixtures) {
+    const ground = onFloor(lamp) ? groundUnder(room, rugs, lamp) : 0;
+    if (onFloor(lamp) && differs(lamp.position[1], ground)) next = updateFixture(next, lamp.id, { position: [lamp.position[0], ground, lamp.position[2]] });
+  }
+  return next;
 }
 
 /** Puts a piece on another wall, as far from the middle as it was or as far as it fits. */

@@ -56,8 +56,8 @@ function greatRoom(catalog: Catalog) {
   d.onWall("bookcase", "Bookcase, right", "north", 2.78, { id: "shelves-right", params: { width: 2.95, height: 2.6, depth: 0.34, bays: 3, shelves: 4, base: 0.56 } });
   d.onWall("art", "Art over the fireplace", "north", 0, { elevation: 1.32, params: { width: 1.45, height: 1.1, offset: 0.42 }, finishes: { art: "art-horizon", frame: "metal-bronze" } });
   d.onWall("window", "Window", "east", 0, { elevation: 0.06, params: { width: 4.4, height: 2.62, columns: 4, rows: 1 } });
-  d.onWall("drapery", "Drapery, left", "east", -2.62, { id: "drape-left", params: { width: 1, height: 4 } });
-  d.onWall("drapery", "Drapery, right", "east", 2.62, { id: "drape-right", params: { width: 1, height: 4 } });
+  d.onWall("drapery", "Drapery, left", "east", -2.55, { id: "drape-left", params: { width: 0.86, height: 4 } });
+  d.onWall("drapery", "Drapery, right", "east", 2.55, { id: "drape-right", params: { width: 0.86, height: 4 } });
   d.againstWall("sideboard-slatted-walnut", "Sideboard", "west", 0.1, 0.28);
   d.onWall("art", "Art over the sideboard", "west", 0.1, { elevation: 1.12, params: { width: 1.9, height: 1.3 }, finishes: { art: "art-arcs", frame: "oak-veneer" } });
 
@@ -66,7 +66,7 @@ function greatRoom(catalog: Catalog) {
   d.model("sofa-boucle-modular", "Sofa, right", 1.72, 0.4, { rotation: -90 });
   d.model("coffee-table-marble-round", "Coffee table", 0, 0.4);
   d.model("bowl-burl-walnut", "Bowl", 0.22, 0.28, { elevation: 0.49, params: { scale: 1.25 } });
-  d.model("side-table-marble-round", "Side table", -1.85, -1.25);
+  d.model("side-table-marble-round", "Side table", -1.85, -1.18);
   d.model("lounge-chair-midcentury", "Lounge chair", 3.1, -1.85, { rotation: -52 });
   d.model("plant-pachira-tree", "Tree", 3.55, 2.75);
   d.model("vase-bottle-white", "Vase", -4.02, -0.75, { elevation: 0.68 });
@@ -82,7 +82,7 @@ function greatRoom(catalog: Catalog) {
   d.linear("toe", "Low glow", { keys: ["toe", "hearth"] });
   d.linear("flame", "Fire", { owner: "fireplace", keys: ["burner"] });
   d.linear("grazer", "Drapery", { kinds: ["drapery"] }, { lumens: 220, watts: 3.2 });
-  d.lamp("table-lamp", "Lamps", -1.85, 0.54, -1.25);
+  d.lamp("table-lamp", "Lamps", -1.85, 0.54, -1.18);
   d.lamp("floor-lamp", "Lamps", 3.75, 0, -1.05);
 
   d.rightFaces(235);
@@ -115,7 +115,7 @@ function kitchen(catalog: Catalog) {
   }
   d.model("vase-bottle-white", "Vase", 2.75, 0.35, { elevation: 0.74 });
   d.onWall("art", "Art", "north", 3, { elevation: 0.95, params: { width: 1.5, height: 1.5 }, finishes: { art: "art-field", frame: "metal-black" } });
-  d.model("plant-pachira-tree", "Tree", 4.05, -2.25, { params: { scale: 0.92 } });
+  d.model("plant-pachira-tree", "Tree", 3.75, -2.3, { params: { scale: 0.92 } });
 
   for (const x of [-3.6, -2.5, -1.35, -0.2, 0.9]) d.ceiling("downlight", "Downlights", x, -1.55);
   for (const x of [-3.2, -1.35, 0.5, 2.75]) d.ceiling("downlight", "Downlights", x, 1.75);

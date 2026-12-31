@@ -64,7 +64,7 @@ describe("checks on pieces", () => {
     expect(told(moveElement(document, table.id, { x: 0, z: 2 }))).toEqual([]);
     const lamp = document.fixtures.find((item) => item.mount === "floor" && item.position[1] > 0.1)!;
     expect(told(removeSelection(document, { kind: "element", id: table.id }))).toEqual([
-      ["check", "Lamp with nothing under it", `${lamp.tag}: 1'-9 1/4" above the floor, and not on a piece. Move it onto a piece or down to the floor.`],
+      ["check", "Lamp with nothing under it", `${lamp.tag}: 1'-9 3/4" above the floor, and not on a piece. Move it onto a piece or down to the floor.`],
     ]);
   });
 

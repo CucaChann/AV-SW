@@ -1,11 +1,13 @@
 /**
  * What stands or hangs on a piece: lamps on a nightstand, a vase on a sideboard,
- * downlights under wall cabinets. When the piece moves, they go along.
+ * downlights under wall cabinets. When the piece moves, they go along. And what
+ * the piece itself stands on: the floor or a rug.
  */
 import { dot } from "../light/lights";
 import { getElementDefinition } from "../scene/elements";
 import { ElementBuilder } from "../scene/elements/builder";
-import { elementFrame } from "../scene/frames";
+import { FEET } from "../scene/feet";
+import { elementFrame, floorFrame } from "../scene/frames";
 import { getFurniture, type FurnitureGroup } from "../scene/furniture";
 import { directionToWorld, toWorld, type Frame } from "../scene/meshBuilder";
 import type { SceneMesh } from "../scene/types";
@@ -15,7 +17,11 @@ import type { Element, Fixture, LinearRun, Room, StudioDocument, Vec3 } from "./
 /** Metres between a light or object and the face it is on. */
 const REACH = 0.03;
 /** Up to this height things stand on the floor or a rug, which don't carry them. */
-const OFF_FLOOR = 0.05;
+export const OFF_FLOOR = 0.05;
+/** A rug gives a little under what stands on it. */
+const PRESSED = 0.001;
+/** From the middle of a floor lamp to the edge of its base. */
+const LAMP_BASE = 0.12;
 /** Some millwork reaches farther than its own depth: a hearth into the room, a niche into the wall. */
 const PAST_DEPTH = 0.6;
 /** Models with seats, shelves and arms below their highest point, where things can stand too. */
@@ -117,6 +123,36 @@ export function holderFinder({ room, elements }: Pick<StudioDocument, "room" | "
     }
     return holder;
   };
+}
+
+/** Where something touches the floor, as seen from its middle: the feet of a model, else the corners of what it covers. */
+function feetOf(room: Room, item: Element | Fixture): ReadonlyArray<readonly [number, number]> {
+  if ("mount" in item) return [[LAMP_BASE, 0], [-LAMP_BASE, 0], [0, LAMP_BASE], [0, -LAMP_BASE]];
+  const feet = item.kind === "model" && item.modelId !== undefined ? FEET[item.modelId] : undefined;
+  const scale = item.params.scale > 0 ? item.params.scale : 1;
+  if (feet) return feet.map(([x, z]) => [x * scale, z * scale]);
+  const { width, depth } = elementSize(item, room);
+  return [[width / 2, depth / 2], [-width / 2, depth / 2], [-width / 2, -depth / 2], [width / 2, -depth / 2]];
+}
+
+/**
+ * Height of what is under something on the floor: the top of a rug when all of
+ * its feet are on it. With some of them beside the rug it stands on the floor,
+ * and the pile gives way to the others.
+ */
+export function groundUnder(room: Room, rugs: readonly Element[], item: Element | Fixture): number {
+  const [x, z, rotation] = "mount" in item ? [item.position[0], item.position[2], 0] : [item.x, item.z, item.rotation];
+  const frame = floorFrame(x, 0, z, rotation);
+  const feet = feetOf(room, item).map(([side, front]) => toWorld(frame, [side, 0, front]));
+  return rugs.reduce((ground, rug) => {
+    const { width, height, depth } = elementSize(rug, room);
+    const from = floorFrame(rug.x, 0, rug.z, rug.rotation);
+    const on = feet.every((foot) => {
+      const [side, , front] = toLocal(from, foot);
+      return Math.abs(side) <= width / 2 && Math.abs(front) <= depth / 2;
+    });
+    return on ? Math.max(ground, rug.elevation + height - PRESSED) : ground;
+  }, 0);
 }
 
 /** A piece and what goes along with it, all as they were when it was picked up. */

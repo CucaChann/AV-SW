@@ -1,4 +1,5 @@
 /** Holds the open document, the selection and the undo history. */
+import { standOnRugs } from "./operations";
 import type { Selection, StudioDocument } from "./types";
 
 export type StudioState = {
@@ -20,7 +21,8 @@ export class StudioStore {
   /** Changes with the same key join one undo step until `settle` is called. */
   private openKey: string | null = null;
 
-  constructor(document: StudioDocument) {
+  constructor(opened: StudioDocument) {
+    const document = standOnRugs(opened);
     this.state = { document, selection: null, canUndo: false, canRedo: false, interacting: false };
   }
 
@@ -48,7 +50,8 @@ export class StudioStore {
    */
   change(update: (document: StudioDocument) => StudioDocument, options: { key?: string; selection?: Selection } = {}) {
     const before = this.state.document;
-    const document = update(before);
+    const changed = update(before);
+    const document = changed.elements === before.elements && changed.fixtures === before.fixtures ? changed : standOnRugs(changed);
     const selection = options.selection === undefined ? this.state.selection : options.selection;
     if (document === before) {
       if (selection !== this.state.selection) this.set({ selection });
@@ -103,7 +106,7 @@ export class StudioStore {
     this.past = [];
     this.future = [];
     this.openKey = null;
-    this.set({ document, selection: null, interacting: false });
+    this.set({ document: standOnRugs(document), selection: null, interacting: false });
   }
 }
 

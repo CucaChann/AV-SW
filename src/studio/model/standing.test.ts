@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
 import { fixtureAxes } from "../light/assemble";
-import { addFixtures, addRun, defaultChoice, moveElement } from "./operations";
+import { addFixtures, addRun, defaultChoice, moveElement, removeSelection, standOnRugs, updateElement } from "./operations";
 import { holderFinder } from "./standing";
+import { StudioStore } from "./store";
 import { TEMPLATES } from "./templates";
 import type { Element, FixtureMount, StudioDocument, Vec3 } from "./types";
 
@@ -116,5 +117,51 @@ describe("moving a piece", () => {
     const turned = ([x, y, z]: Vec3) => [z, y, -x];
     turned([0.3, 0.708, 0.1]).forEach((value, axis) => expect(moved.position[axis] - [1, 0, 0.5][axis]).toBeCloseTo(value));
     turned(fixtureAxes(light).axis).forEach((value, axis) => expect(fixtureAxes(moved).axis[axis]).toBeCloseTo(value));
+  });
+});
+
+describe("standing on rugs", () => {
+  const rug = { id: "rug", kind: "rug", params: { width: 3, depth: 2 } };
+  const table = { id: "table", modelId: "coffee-table-marble-round" };
+  const bowl = { id: "bowl", modelId: "bowl-burl-walnut", x: 0.2, elevation: 0.49 };
+  const heights = ({ elements }: StudioDocument) => Object.fromEntries(elements.map((item) => [item.id, Number(item.elevation.toFixed(3))]));
+
+  it("puts a table and what is on it on top of the rug, and back on the floor beside it", () => {
+    const store = new StudioStore(roomWith(rug, table, bowl));
+    expect(heights(store.document)).toEqual({ rug: 0, table: 0.013, bowl: 0.503 });
+    store.change((document) => moveElement(document, "table", { x: 3.2 }));
+    expect(heights(store.document)).toEqual({ rug: 0, table: 0, bowl: 0.49 });
+    store.undo();
+    expect(heights(store.document)).toEqual({ rug: 0, table: 0.013, bowl: 0.503 });
+    store.change((document) => removeSelection(document, { kind: "element", id: "rug" }));
+    expect(heights(store.document)).toEqual({ table: 0, bowl: 0.49 });
+  });
+
+  it("follows a rug that becomes smaller or moves away", () => {
+    const store = new StudioStore(roomWith(rug, table));
+    store.change((document) => updateElement(document, "rug", { params: { width: 1, depth: 1 } }));
+    expect(heights(store.document).table).toBe(0);
+    store.change((document) => updateElement(document, "rug", { params: { width: 2, depth: 2 } }));
+    expect(heights(store.document).table).toBe(0.013);
+    store.change((document) => moveElement(document, "rug", { x: 2 }));
+    expect(heights(store.document).table).toBe(0);
+  });
+
+  it("goes by the feet: with some beside the rug a sofa stays on the floor", () => {
+    const at = (z: number) => heights(standOnRugs(roomWith(rug, { id: "sofa", modelId: "sofa-oak-leather", z }))).sofa;
+    expect([at(0), at(0.5), at(0.9)]).toEqual([0.013, 0.013, 0]);
+    // The corners of a round table reach past the rug, its feet don't.
+    const round = (width: number) => heights(standOnRugs(roomWith({ ...rug, params: { width, depth: 1.2 } }, table))).table;
+    expect([round(1.2), round(1)]).toEqual([0.013, 0]);
+  });
+
+  it("lays a small rug on a large one, and stands lamps on either", () => {
+    const layered = roomWith({ ...rug, id: "small", params: { width: 1, depth: 1 } }, rug, table);
+    const { document } = addFixtures(layered, [{ product, mount: "floor", position: [0.1, 0, 0], normal: UP }, { product, mount: "floor", position: [1.2, 0, 0.6], normal: UP }]);
+    const settled = standOnRugs(document);
+    expect(heights(settled)).toMatchObject({ rug: 0, small: 0.013, table: 0.013 });
+    expect(settled.fixtures.map(({ position }) => Number(position[1].toFixed(3)))).toEqual([0.026, 0.013]);
+    // Nothing left to do the second time.
+    expect(standOnRugs(settled)).toBe(settled);
   });
 });

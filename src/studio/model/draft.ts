@@ -9,7 +9,7 @@ import { buildScene } from "../scene/build";
 import { getElementDefinition } from "../scene/elements";
 import { ceilingHeightAt, wallNormal } from "../scene/frames";
 import type { LightSlot, SlotKind } from "../scene/types";
-import { addFixtures, addRun, defaultChoice, mountFor, newId } from "./operations";
+import { addFixtures, addRun, defaultChoice, mountFor, newId, standOnRugs } from "./operations";
 import type { ControlType, Element, Moment, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
 import { inches, toBuildable, toInches } from "./units";
 
@@ -332,6 +332,6 @@ export class Draft {
       const families = [...fixtures, ...runs].flatMap((item) => (item.zoneId === zone.id ? chosenFamily(this.catalog, item.product) ?? [] : []));
       return { ...zone, control: commonControl(families) ?? zone.control };
     });
-    return { ...this.document, zones };
+    return standOnRugs({ ...this.document, zones });
   }
 }
