@@ -99,6 +99,8 @@ const WOOL = { clouds: clouds(0.045, 0.03) };
 /** Creases of linen and cotton; the threads are in the texture already. Stretched over a board there are fewer than on a bed. */
 const LINEN = { micro: micro("crease", 0.044, 0.03, 0.01), clouds: clouds(0.03, 0.03) };
 const COVER = { micro: micro("crease", 0.019, 0.03, 0.006), clouds: clouds(0.03, 0.03) };
+/** A fainter weave than upholstery has: from across a room a strong one shows as wavy lines. */
+const GARMENT = { micro: micro("weave", 0.045, 0.03, 0.015), clouds: clouds(0.035, 0.02) };
 
 export type TextureData = {
   tileMeters: number;
@@ -260,18 +262,29 @@ const INTERNAL: Finish[] = [
   finish({ id: "rubber-black", label: "Rubber", color: "#161616", uses: [], roughness: 0.8 }),
 
   // Books and what stands on shelves
-  finish({ id: "book-cream", label: "Book", color: "#d9cfbb", uses: [], roughness: 0.85, ...CLOTH }),
-  finish({ id: "book-rust", label: "Book", color: "#8a4a32", uses: [], roughness: 0.8, ...CLOTH }),
-  finish({ id: "book-ink", label: "Book", color: "#2c3440", uses: [], roughness: 0.8, ...CLOTH }),
-  finish({ id: "book-moss", label: "Book", color: "#59604a", uses: [], roughness: 0.8, ...CLOTH }),
+  finish({ id: "book-cream", label: "Book", color: "#cfc4ae", uses: [], roughness: 0.85, ...CLOTH }),
+  finish({ id: "book-rust", label: "Book", color: "#96694f", uses: [], roughness: 0.8, ...CLOTH }),
+  finish({ id: "book-ink", label: "Book", color: "#343c46", uses: [], roughness: 0.8, ...CLOTH }),
+  finish({ id: "book-moss", label: "Book", color: "#6b6853", uses: [], roughness: 0.8, ...CLOTH }),
+  // Painted by the app (engine/bindings.ts): all bindings in one picture. The color is their average.
+  finish({ id: "books", label: "Books", color: "#9b8f80", uses: [], roughness: 0.82, ...CLOTH }),
   finish({ id: "paper", label: "Paper", color: "#e8e1d0", uses: [], roughness: 0.95 }),
   finish({ id: "ceramic-sand", label: "Ceramic", color: "#cbb99e", uses: [], roughness: 0.55, micro: micro("grit", 0.03, 0.08, 0.05), clouds: clouds(0.04, 0.1, 0.003) }),
   finish({ id: "ceramic-dark", label: "Ceramic", color: "#38332f", uses: [], roughness: 0.4, micro: micro("grit", 0.03, 0.08, 0.05), clouds: clouds(0.04, 0.1, 0.003) }),
+  finish({ id: "ceramic-white", label: "Ceramic", color: "#ddd5c6", uses: [], roughness: 0.55, micro: micro("grit", 0.014, 0.06, 0.03), clouds: clouds(0.03, 0.08, 0.002) }),
+  finish({ id: "stone-pale", label: "Stone", color: "#c3b7a4", uses: [], roughness: 0.6, micro: micro("grit", 0.02, 0.1, 0.07), clouds: clouds(0.07, 0.1, 0.001) }),
+  finish({ id: "wax", label: "Candle", color: "#e9e0cd", uses: [], roughness: 0.5, ...LACQUER }),
+  finish({ id: "soap", label: "Soap", color: "#e4dcc8", uses: [], roughness: 0.42, ...LACQUER }),
+  finish({ id: "leaf", label: "Leaves", color: "#5c7046", uses: [], roughness: 0.55, micro: micro("polish", 0.01, 0.1, 0.03), clouds: clouds(0.1, 0.08) }),
 
   // Clothes
-  finish({ id: "garment-light", label: "Garment", color: "#d8d2c6", uses: [], roughness: 1, ...CLOTH }),
-  finish({ id: "garment-mid", label: "Garment", color: "#8b7f72", uses: [], roughness: 1, ...CLOTH }),
-  finish({ id: "garment-dark", label: "Garment", color: "#2e2f36", uses: [], roughness: 1, ...CLOTH }),
+  finish({ id: "garment-light", label: "Garment", color: "#dcd6c9", uses: [], roughness: 1, ...GARMENT }),
+  finish({ id: "garment-mid", label: "Garment", color: "#8b7f72", uses: [], roughness: 1, ...GARMENT }),
+  finish({ id: "garment-dark", label: "Garment", color: "#2e2f36", uses: [], roughness: 1, ...GARMENT }),
+  finish({ id: "garment-camel", label: "Garment", color: "#a98560", uses: [], roughness: 1, ...GARMENT }),
+  finish({ id: "garment-blue", label: "Garment", color: "#8d9aa6", uses: [], roughness: 1, ...GARMENT }),
+  finish({ id: "shoe-dark", label: "Leather", color: "#2b2320", uses: [], roughness: 0.38, micro: micro("pebble", 0.02, 0.08, 0.03), clouds: clouds(0.05, 0.12, 0.001) }),
+  finish({ id: "shoe-tan", label: "Leather", color: "#7b5236", uses: [], roughness: 0.38, micro: micro("pebble", 0.02, 0.08, 0.03), clouds: clouds(0.05, 0.12, 0.001) }),
 
   // Beds
   finish({ id: "bed-sheet", label: "Cotton sheet", color: "#eeebe4", uses: [], roughness: 0.95, micro: micro("crease", 0.07, 0.03, 0.012), clouds: clouds(0.02, 0.02) }),
