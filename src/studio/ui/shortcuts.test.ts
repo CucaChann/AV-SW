@@ -3,7 +3,7 @@ import { studioCatalog } from "../catalog";
 import type { StudioTools } from "../engine/tools";
 import { StudioStore } from "../model/store";
 import { TEMPLATES } from "../model/templates";
-import { press, type ShortcutTargets } from "./shortcuts";
+import { fieldNeeds, press, release, type ShortcutTargets } from "./shortcuts";
 
 const room = TEMPLATES[0].build(studioCatalog());
 let store: StudioStore;
@@ -69,6 +69,26 @@ describe("keyboard", () => {
     ]);
   });
 
+  it("makes one undo step of a held arrow key", () => {
+    const light = room.fixtures[0];
+    store.select({ kind: "fixture", id: light.id });
+    // As the tools do it: every move has the same undo key.
+    nudge.mockImplementation(() => store.change((doc) => ({ ...doc, name: `${doc.name}.` }), { key: `nudge/${light.id}` }));
+    const hold = (times: number) => {
+      for (let i = 0; i < times; i += 1) key("ArrowLeft");
+      expect(store.getState().interacting).toBe(true);
+      release({ key: "ArrowLeft", code: "ArrowLeft" }, targets);
+      expect(store.getState().interacting).toBe(false);
+    };
+    hold(60);
+    hold(3);
+    key("z", { ctrlKey: true });
+    expect(store.document.name).toBe(room.name + ".".repeat(60));
+    key("z", { ctrlKey: true });
+    expect(store.document.name).toBe(room.name);
+    nudge.mockReset();
+  });
+
   it("moves the walker instead of the selection while walking", () => {
     targets.cameraMode = "walk";
     store.select({ kind: "fixture", id: room.fixtures[0].id });
@@ -107,5 +127,39 @@ describe("keyboard", () => {
   it("leaves browser shortcuts to the browser", () => {
     expect(key("r", { ctrlKey: true })).toBe(false);
     expect(key("ArrowLeft", { altKey: true })).toBe(false);
+  });
+});
+
+describe("keys in a field", () => {
+  const plain = { ctrlKey: false, metaKey: false };
+  const needs = (tagName: string, type: string | undefined, key: string, more = {}) => fieldNeeds({ tagName, type }, { key, ...plain, ...more });
+  const SHORTCUTS = ["Escape", "Delete", "2", "l", "?"];
+
+  it("leaves a slider its own keys only", () => {
+    for (const key of ["ArrowLeft", "ArrowUp", "Home", "End", "PageUp", "PageDown"]) expect(needs("INPUT", "range", key)).toBe(true);
+    for (const key of SHORTCUTS) expect(needs("INPUT", "range", key)).toBe(false);
+    expect(needs("INPUT", "range", "z", { ctrlKey: true })).toBe(false);
+  });
+
+  it("lets every shortcut through from a switch or a color", () => {
+    for (const type of ["checkbox", "color"]) {
+      for (const key of [...SHORTCUTS, "ArrowLeft"]) expect(needs("INPUT", type, key)).toBe(false);
+      expect(needs("INPUT", type, "s", { metaKey: true })).toBe(false);
+    }
+  });
+
+  it("keeps the letters that choose from a list", () => {
+    for (const key of ["2", "l", "ArrowDown", "Delete"]) expect(needs("SELECT", undefined, key)).toBe(true);
+    expect(needs("SELECT", undefined, "Escape")).toBe(false);
+    expect(needs("SELECT", undefined, "z", { ctrlKey: true })).toBe(false);
+  });
+
+  it("keeps everything that is typed or edits text, but not Ctrl+S", () => {
+    for (const [tagName, type] of [["INPUT", "text"], ["INPUT", "search"], ["INPUT", "number"], ["TEXTAREA", "textarea"], ["DIV", undefined]] as const) {
+      for (const key of [...SHORTCUTS, "ArrowLeft", "Backspace"]) expect(needs(tagName, type, key)).toBe(true);
+      expect(needs(tagName, type, "z", { ctrlKey: true })).toBe(true);
+      expect(needs(tagName, type, "s", { ctrlKey: true })).toBe(false);
+      expect(needs(tagName, type, "S", { metaKey: true })).toBe(false);
+    }
   });
 });

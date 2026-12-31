@@ -71,14 +71,18 @@ const grouped = (value: number, digits: number) => value.toLocaleString("en-US",
 
 /**
  * Reads what people type: 9'6, 9' 6 1/2", 114", 9.5', 2.9m, 290cm, 2900mm.
- * A bare number means feet (imperial) or metres (metric). Returns metres.
+ * A bare number means feet (imperial) or metres (metric); where `fits` takes
+ * only inches or millimetres, it means those. Returns metres.
  */
-export function parseLength(text: string, units: UnitSystem): number | null {
-  const input = text.trim().toLowerCase().replace(/[\u2019\u2032]/g, "'").replace(/[\u201d\u2033]/g, '"').replace(/,/g, ".");
+export function parseLength(text: string, units: UnitSystem, fits: (meters: number) => boolean = () => true): number | null {
+  const input = withPoint(text.trim().toLowerCase().replace(/[\u2019\u2032]/g, "'").replace(/[\u201d\u2033]/g, '"'));
   if (!input) return null;
   const metric = /^(-?\d*\.?\d+)\s*(mm|cm|m)$/.exec(input);
   if (metric) return Number(metric[1]) * { mm: 0.001, cm: 0.01, m: 1 }[metric[2] as "mm" | "cm" | "m"];
-  if (/^-?\d*\.?\d+$/.test(input)) return units === "imperial" ? feet(Number(input)) : Number(input);
+  if (/^-?\d*\.?\d+$/.test(input)) {
+    const [large, small] = units === "imperial" ? [feet(Number(input)), inches(Number(input))] : [Number(input), Number(input) / 1000];
+    return fits(small) && !fits(large) ? small : large;
+  }
 
   const imperial =
     /^(-)?\s*(?:(\d*\.?\d+)\s*(?:'|ft|feet))?\s*-?\s*(?:(\d*\.?\d+)?\s*(?:(\d+)\s*\/\s*(\d+))?\s*(?:"|in|inches)?)?$/.exec(input);
@@ -89,4 +93,23 @@ export function parseLength(text: string, units: UnitSystem): number | null {
   const fraction = top && bottom && Number(bottom) !== 0 ? Number(top) / Number(bottom) : 0;
   const value = feet(Number(ft ?? 0)) + inches(Number(whole ?? 0) + fraction);
   return minus ? -value : value;
+}
+
+/** 1,200 is twelve hundred, but 2,9 and 0,125 are decimals: a comma before three digits only groups them. */
+const withPoint = (text: string) => text.replace(/\b[1-9]\d{0,2}(?:,\d{3})+(?!\d)/g, (grouped) => grouped.replace(/,/g, "")).replace(/,/g, ".");
+
+/** A number as people type it; null when it isn't one. */
+export function readNumber(text: string): number | null {
+  const number = Number(withPoint(text));
+  return text.trim() && Number.isFinite(number) ? number : null;
+}
+
+/** Reads a length for a field with limits; null when it is no length or outside them. */
+export function lengthWithin(text: string, units: UnitSystem, min: number, max: number): number | null {
+  // People can only type the limits as they are printed, a little rounded.
+  const printed = (limit: number) => parseLength(formatLength(limit, units), units) ?? limit;
+  const [low, high] = [Math.min(min, printed(min)), Math.max(max, printed(max))];
+  const fits = (meters: number) => meters >= low && meters <= high;
+  const meters = parseLength(text, units, fits);
+  return meters !== null && fits(meters) ? Math.min(max, Math.max(min, meters)) : null;
 }

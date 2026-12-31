@@ -23,6 +23,8 @@ export async function openLightStudio(): Promise<void> {
     height: 900,
     minWidth: 900,
     minHeight: 600,
+    // Otherwise Tauri takes dropped files itself and the page never hears of a room or IES file.
+    dragDropEnabled: false,
   });
   await new Promise<void>((resolve, reject) => {
     void opened.once("tauri://created", () => resolve());

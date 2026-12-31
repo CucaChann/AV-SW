@@ -101,18 +101,44 @@ export function press(event: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "m
   }
 }
 
+/** Keys that end a move when they are let go. macOS doesn't report an arrow that is let go while Command is down. */
+const MOVE_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Meta"]);
+
+/** Handles a key that is let go. */
+export function release(event: Pick<KeyboardEvent, "key" | "code">, { store, engine }: ShortcutTargets) {
+  if (WALK_CODES.has(event.code)) engine?.rig.setKey(event.code, false);
+  // However long an arrow is held, the move is one step to undo.
+  if (MOVE_KEYS.has(event.key)) store.settle();
+}
+
+const SLIDER_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
+/** Inputs that take no text. */
+const PRESSED_INPUTS = new Set(["button", "checkbox", "color", "file", "image", "radio", "reset", "submit"]);
+
+/** Whether the field with the focus needs a key itself. A slider or switch keeps the focus after it is used, and shortcuts go on working from there. */
+export function fieldNeeds({ tagName, type = "" }: { tagName: string; type?: string }, event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey">): boolean {
+  const command = event.ctrlKey || event.metaKey;
+  if (tagName === "SELECT") return !command && event.key !== "Escape";
+  if (tagName === "INPUT" && type === "range") return SLIDER_KEYS.has(event.key);
+  if (tagName === "INPUT" && PRESSED_INPUTS.has(type)) return false;
+  // Everything belongs to the text, except saving: the browser would offer to save its own page.
+  return !(command && event.key.toLowerCase() === "s");
+}
+
 export function useShortcuts(targets: ShortcutTargets, enabled: boolean) {
   useEffect(() => {
-    if (!enabled) return;
-    const typing = (target: EventTarget | null) => target instanceof HTMLElement && target.closest("input, select, textarea, [contenteditable]") !== null;
     const down = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || typing(event.target)) return;
+      if (!enabled || event.defaultPrevented) return;
+      const field = event.target instanceof HTMLElement ? event.target.closest<HTMLInputElement>("input, select, textarea, [contenteditable]") : null;
+      if (field && fieldNeeds(field, event)) return;
       if (press(event, targets)) event.preventDefault();
     };
-    const up = (event: KeyboardEvent) => {
-      if (WALK_CODES.has(event.code)) targets.engine?.rig.setKey(event.code, false);
+    const up = (event: KeyboardEvent) => release(event, targets);
+    const stopWalking = () => targets.engine?.rig.releaseKeys();
+    const leave = () => {
+      stopWalking();
+      targets.store.settle();
     };
-    const leave = () => targets.engine?.rig.releaseKeys();
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", leave);
@@ -120,7 +146,7 @@ export function useShortcuts(targets: ShortcutTargets, enabled: boolean) {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", leave);
-      leave();
+      stopWalking();
     };
   });
 }

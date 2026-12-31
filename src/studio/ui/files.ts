@@ -54,8 +54,12 @@ export function pickTextFiles(accept: string, multiple = false): Promise<TextFil
 export const readTextFiles = (files: File[]): Promise<TextFile[]> =>
   Promise.all(files.map(async (file) => ({ name: file.name, text: await file.text() })));
 
+/** Longest IES file, in characters. The browser keeps about five million for all rooms together. */
+const IES_LENGTH = 2_000_000;
+
 /** Why an IES file can't be used, in words; empty when it can. */
 export function iesProblem(file: TextFile): string {
+  if (file.text.length > IES_LENGTH) return `${file.name} is too large. IES files can be up to 2 MB.`;
   try {
     parseIes(file.text);
     return "";
@@ -100,10 +104,18 @@ const roomKey = (id: string) => `avsw-studio-room:${id}`;
 
 const watchers = new Set<() => void>();
 
-/** Calls `listener` when the kept rooms or their pictures change; returns a function that stops it. */
+/** Calls `listener` when the kept rooms or their pictures change, here or in another tab; returns a function that stops it. */
 export function watchRooms(listener: () => void) {
+  // The browser sends this event to the other tabs only; without a key, everything was cleared.
+  const elsewhere = ({ key }: StorageEvent) => {
+    if (key === LIST_KEY || key === null) listener();
+  };
   watchers.add(listener);
-  return () => void watchers.delete(listener);
+  globalThis.window?.addEventListener("storage", elsewhere);
+  return () => {
+    watchers.delete(listener);
+    globalThis.window?.removeEventListener("storage", elsewhere);
+  };
 }
 
 function writeList(list: KeptRoom[]) {
@@ -142,6 +154,8 @@ export function keepRoom(room: StudioDocument): boolean {
     writeList([{ id: room.id, name: room.name, savedAt: Date.now(), picture }, ...list.filter((item) => item.id !== room.id)]);
     return true;
   } catch {
+    // A room without a place in the list would only take up the space that is short.
+    if (!list.some((item) => item.id === room.id)) forgetRoom(room.id);
     return false;
   }
 }

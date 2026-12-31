@@ -50,8 +50,10 @@ export function AutoLightDialog({ onClose }: { onClose(): void }) {
         title="What was placed, and why"
         onClose={onClose}
         footer={
+          // Keys, or "Undo it" would take over the button that was just pressed, together with its focus.
           <>
             <Button
+              key="undo"
               icon="undo"
               onClick={() => {
                 store.undo();
@@ -60,7 +62,7 @@ export function AutoLightDialog({ onClose }: { onClose(): void }) {
             >
               Undo it
             </Button>
-            <Button primary onClick={onClose}>
+            <Button key="done" primary autoFocus onClick={onClose}>
               See the room
             </Button>
           </>
@@ -83,7 +85,7 @@ export function AutoLightDialog({ onClose }: { onClose(): void }) {
       title="Light this room"
       onClose={onClose}
       footer={
-        <Button primary icon="wand" onClick={run}>
+        <Button key="place" primary icon="wand" onClick={run}>
           {lights > 0 ? "Replace the lights" : "Place the lights"}
         </Button>
       }

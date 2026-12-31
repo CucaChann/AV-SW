@@ -3,22 +3,34 @@ import { z } from "zod";
 import { upgraded } from "./upgrade";
 import { WALLS, type StudioDocument } from "./types";
 
-const id = z.string().min(1).max(80);
-const label = z.string().max(400);
+/** Longest name or note, in characters. Text fields stop there. */
+export const TEXT_LENGTH = 4000;
+/** Farthest place, in metres from the middle of the room. */
+const FAR = 100;
+
+const id = z.string().min(1).max(200);
+// A long text is no reason to lose the room. It is cut, but never through the middle of a character.
+const label = z.string().transform((text) => (text.length > TEXT_LENGTH ? text.slice(0, TEXT_LENGTH).replace(/[\ud800-\udbff]$/, "") : text));
 const number = z.number().finite();
 const vec3 = z.tuple([number, number, number]);
+type Point = z.infer<typeof vec3>;
+// Something far away is no reason to lose the room either: it comes back.
+const near = (value: number) => Math.min(FAR, Math.max(-FAR, value));
+const place = number.transform(near);
+// Ceiling steps are divided into small pieces for the light. A kilometre of them would fill the memory.
+const step = number.max(5);
 const wall = z.enum(["north", "east", "south", "west"]);
 
 const ceiling = z.discriminatedUnion("type", [
   z.object({ type: z.literal("flat") }),
   z.object({
     type: z.literal("tray"),
-    border: number.positive(),
-    rise: number.positive(),
-    trough: number.positive(),
-    lip: number.nonnegative(),
+    border: step.positive(),
+    rise: step.positive(),
+    trough: step.positive(),
+    lip: step.nonnegative(),
   }),
-  z.object({ type: z.literal("floating"), gap: number.positive(), drop: number.positive() }),
+  z.object({ type: z.literal("floating"), gap: step.positive(), drop: step.positive() }),
 ]);
 
 const room = z.object({
@@ -35,11 +47,11 @@ const element = z.object({
   kind: id,
   name: label,
   wall: wall.nullable(),
-  along: number,
-  x: number,
-  z: number,
+  along: place,
+  x: place,
+  z: place,
   rotation: number,
-  elevation: number,
+  elevation: place,
   params: z.record(z.string(), number),
   finishes: z.record(z.string(), z.string()),
   modelId: id.optional(),
@@ -59,13 +71,13 @@ const fixture = z.object({
   tag: z.string().max(40),
   product,
   mount: z.enum(["ceiling", "wall", "floor", "pendant"]),
-  position: vec3,
+  position: z.tuple([place, place, place]),
   normal: vec3,
   tilt: number,
   heading: number,
-  drop: number.nonnegative(),
+  drop: number.nonnegative().pipe(place),
   zoneId: id,
-  notes: z.string().max(4000),
+  notes: label,
 });
 
 const run = z.object({
@@ -79,10 +91,21 @@ const run = z.object({
   roll: number,
   flip: z.boolean().optional(),
   led: z.enum(["full", "centered", "start", "end"]),
-  ledLength: number.positive().nullable(),
+  ledLength: number.positive().pipe(place).nullable(),
   zoneId: id,
-  notes: z.string().max(4000),
+  notes: label,
 });
+
+/** Brings a run back in one piece: it gets shorter only when it is longer than all the space there is. */
+function nearRun<T extends { start: Point; end: Point }>(run: T): T {
+  const [start, end]: Point[] = [[...run.start], [...run.end]];
+  for (const axis of [0, 1, 2] as const) {
+    const most = Math.max(start[axis], end[axis]);
+    const shift = most > FAR ? FAR - most : Math.max(0, -FAR - Math.min(start[axis], end[axis]));
+    for (const point of [start, end]) point[axis] = near(point[axis] + shift);
+  }
+  return { ...run, start, end };
+}
 
 const zoneSetting = z.object({
   level: number.min(0).max(1),
@@ -112,7 +135,7 @@ const documentSchema = z.object({
   room,
   elements: z.array(element).max(2000),
   fixtures: z.array(fixture).max(5000),
-  runs: z.array(run).max(5000),
+  runs: z.array(run.transform(nearRun)).max(5000),
   zones: z
     .array(
       z.object({
@@ -133,8 +156,9 @@ const documentSchema = z.object({
     units: z.enum(["imperial", "metric"]),
     workPlane: number.nonnegative(),
   }),
-  ies: z.array(z.object({ id, name: label, text: z.string().max(2_000_000) })).max(300),
-  views: z.array(z.object({ id, name: label, position: vec3, target: vec3, fov: number.min(5).max(120) })).max(100).optional(),
+  // Any length, because rooms were saved with larger IES files than can be loaded now.
+  ies: z.array(z.object({ id, name: label, text: z.string() })).max(300),
+  views: z.array(z.object({ id, name: label, position: vec3, target: vec3, fov: number.min(5).max(120) })).max(1000).optional(),
 });
 
 export class StudioFileError extends Error {

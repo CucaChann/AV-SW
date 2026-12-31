@@ -5,6 +5,7 @@ import { resolveProduct } from "../catalog/resolve";
 import type { LightOption } from "../catalog/types";
 import type { ProductChoice } from "../model/types";
 import { addIes, pruneIes } from "../model/operations";
+import { uniqueCitations } from "../report/library";
 import { useStudio, useStudioState } from "./context";
 import { Field, IconButton, NumberInput, Select } from "./controls";
 import { iesProblem, pickTextFiles } from "./files";
@@ -119,6 +120,9 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
   );
 }
 
+/** The documents behind the numbers of one version. Often one place in one document gives both the output and the beam. */
+export const sourcesOf = ({ citation, measuredCitation }: LightOption) => uniqueCitations([citation, measuredCitation].filter((item) => item !== undefined));
+
 /** Where the light's numbers come from, and the way to replace them with the maker's own file. */
 function DataSource({ choice, onChange }: { choice: ProductChoice; onChange(choice: ProductChoice): void }) {
   const { catalog, store } = useStudio();
@@ -127,7 +131,6 @@ function DataSource({ choice, onChange }: { choice: ProductChoice; onChange(choi
   const product = resolveProduct(catalog, choice, document.ies);
   const { family, option, assumptions } = product;
   const loaded = document.ies.find((file) => file.id === choice.iesId);
-  const citations = [option.citation, option.measuredCitation].filter((item) => item !== undefined);
 
   const load = async () => {
     const [file] = await pickTextFiles(".ies,.IES");
@@ -158,8 +161,8 @@ function DataSource({ choice, onChange }: { choice: ProductChoice; onChange(choi
           ))}
         </ul>
       ) : null}
-      {citations.map((citation) => (
-        <CitationNote key={`${citation.url}${citation.locator}`} citation={citation} />
+      {sourcesOf(option).map((citation, i) => (
+        <CitationNote key={i} citation={citation} />
       ))}
       {option.orderCode ? (
         <p>

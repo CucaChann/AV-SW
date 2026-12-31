@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import { GENERIC_FAMILIES } from "../catalog/generic";
+import { createCatalog } from "../catalog/types";
+import { parseStudioDocument, TEXT_LENGTH } from "./schema";
+import { TEMPLATES } from "./templates";
+import type { CeilingSpec, StudioDocument, Vec3 } from "./types";
+
+const template = (id: string) => TEMPLATES.find((item) => item.id === id)!.build(createCatalog(GENERIC_FAMILIES));
+/** The room as it comes back from a file. */
+const reopened = (room: StudioDocument) => parseStudioDocument(JSON.parse(JSON.stringify(room)));
+
+describe("rooms with more in them than usual", () => {
+  const room = template("great-room");
+  const long = (length: number) => "x".repeat(length);
+
+  it("opens with an over-long note, cut to what fits", () => {
+    const [fixture, ...fixtures] = room.fixtures;
+    const [run, ...runs] = room.runs;
+    const note = `${long(TEXT_LENGTH - 5)} end, and more than that`;
+    const opened = reopened({ ...room, fixtures: [{ ...fixture, notes: note }, ...fixtures], runs: [{ ...run, notes: note }, ...runs] });
+    expect(opened.fixtures[0].notes).toBe(note.slice(0, TEXT_LENGTH));
+    expect(opened.runs[0].notes).toBe(note.slice(0, TEXT_LENGTH));
+    expect({ ...opened, fixtures: opened.fixtures.slice(1), runs: opened.runs.slice(1) }).toEqual({ ...room, fixtures, runs });
+  });
+
+  it("opens with long names of any kind", () => {
+    const named = <T extends { name: string }>(items: T[], name: string) => items.map((item, i) => (i === 0 ? { ...item, name } : item));
+    const withNames = (name: string): StudioDocument => ({
+      ...room,
+      name,
+      elements: named(room.elements, name),
+      zones: named(room.zones, name),
+      scenes: named(room.scenes, name),
+      views: named(room.views!, name),
+    });
+    expect(reopened(withNames(long(TEXT_LENGTH)))).toEqual(withNames(long(TEXT_LENGTH)));
+    expect(reopened(withNames(long(TEXT_LENGTH + 1)))).toEqual(withNames(long(TEXT_LENGTH)));
+  });
+
+  it("doesn't cut a character in two", () => {
+    expect(reopened({ ...room, name: `${long(TEXT_LENGTH - 1)}\u{1F4A1}` }).name).toBe(long(TEXT_LENGTH - 1));
+  });
+
+  it("opens with a larger IES file than can be loaded now", () => {
+    const ies = [{ id: "ies-1", name: "fine.ies", text: long(2_305_914) }];
+    expect(reopened({ ...room, ies }).ies).toEqual(ies);
+  });
+
+  it("opens with many saved views", () => {
+    const views = Array.from({ length: 150 }, (_, i) => ({ ...room.views![0], id: `v-${i}` }));
+    expect(reopened({ ...room, views }).views).toEqual(views);
+  });
+});
+
+describe("rooms with impossible sizes", () => {
+  const room = template("empty");
+  const under = (ceiling: CeilingSpec) => ({ ...room, room: { ...room.room, ceiling } });
+  const tray = { type: "tray", border: 0.6, rise: 0.3, trough: 0.1, lip: 0.05 } as const;
+  const floating = { type: "floating", gap: 0.15, drop: 0.15 } as const;
+
+  it("refuses a ceiling that would fill the memory", () => {
+    expect(reopened(under(tray)).room.ceiling).toEqual(tray);
+    expect(reopened(under(floating)).room.ceiling).toEqual(floating);
+    for (const size of ["border", "rise", "trough", "lip"]) {
+      expect(() => reopened(under({ ...tray, [size]: 100 })), size).toThrow(`The first problem is at "room.ceiling.${size}".`);
+    }
+    for (const size of ["gap", "drop"]) {
+      expect(() => reopened(under({ ...floating, [size]: 100 })), size).toThrow(`The first problem is at "room.ceiling.${size}".`);
+    }
+  });
+
+  it("brings back what is far away", () => {
+    const full = template("great-room");
+    const [fixture] = full.fixtures;
+    const [run] = full.runs;
+    const [element] = full.elements;
+    const far: Vec3 = [1e7, 1.5, -1e7];
+    const opened = reopened({
+      ...full,
+      fixtures: [{ ...fixture, position: far, drop: 1e7 }],
+      runs: [
+        { ...run, slotId: null, start: [-1e7, 2, 0], end: [1e7, 2, 0], ledLength: 1e7 },
+        { ...run, id: "short", slotId: null, start: [152, 2, -300], end: [150, 2, -300] },
+      ],
+      elements: [{ ...element, along: 1e7, x: -1e7, z: 1e7, elevation: 1e7 }],
+    });
+    expect(opened.fixtures[0]).toEqual({ ...fixture, position: [100, 1.5, -100], drop: 100 });
+    expect(opened.runs[0]).toEqual({ ...run, slotId: null, start: [-100, 2, 0], end: [100, 2, 0], ledLength: 100 });
+    // Without its length, a run could never be made longer again.
+    expect(opened.runs[1]).toEqual({ ...run, id: "short", slotId: null, start: [100, 2, -100], end: [98, 2, -100] });
+    expect(opened.elements[0]).toEqual({ ...element, along: 100, x: -100, z: 100, elevation: 100 });
+  });
+});
