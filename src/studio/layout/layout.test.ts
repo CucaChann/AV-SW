@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
-import { createCatalog, type LightFamily } from "../catalog/types";
+import { createCatalog, type LightFamily, type LightOption } from "../catalog/types";
 import { fixtureAxes } from "../light/assemble";
 import { parseStudioDocument } from "../model/schema";
 import { TEMPLATES } from "../model/templates";
@@ -185,5 +185,51 @@ describe("light this room", () => {
     expect(lights.length).toBeGreaterThan(0);
     expect(lights.every((item) => item.product.familyId === "acme-2" && item.tilt <= 35)).toBe(true);
     expect(new Set(lights.map((item) => item.product.optionId))).not.toContain("b10");
+  });
+
+  it("says which light source it used when the brand doesn't make the one asked for", () => {
+    const line = (id: string, colorMode: LightFamily["colorMode"], lumens: number): LightFamily => ({
+      id, brand: "Acme", manufacturer: "Acme", name: id, description: "", group: "Recessed", colorMode,
+      cctOptions: [3000], maxTilt: 35, controls: ["phase"], finishes: [], review: "proposed",
+      options: [25, 40].map((beamDeg) => ({ id: `b${beamDeg}`, label: `${beamDeg} degrees`, distribution: "spot", form: "adjustable", beamDeg, lumens, watts: 10 })),
+    });
+    const document = template("gallery");
+    const room = (color?: LightFamily["colorMode"]) =>
+      autoLight(document, buildScene(document), createCatalog([...GENERIC_FAMILIES, line("white", "static", 1000), line("warm", "warm-dim", 800)]), { brands: { recessed: "Acme", color } });
+    const { document: lit, notes } = room("tunable");
+    expect(new Set(lit.fixtures.map((item) => item.product.familyId))).toEqual(new Set(["white"]));
+    expect(notes.map((note) => note.text)).toContain("Acme: the library has no tunable white for accents and downlights, so static white is used");
+    // Nothing to explain when it does, or when nobody asked.
+    for (const color of ["warm-dim", undefined] as const) expect(room(color).notes.map((note) => note.text).join()).not.toMatch(/the library has no/);
+  });
+
+  it("puts a version on a zone it can dim on", () => {
+    const real: LightFamily = {
+      id: "acme-2", brand: "Acme", manufacturer: "Acme", name: "Two", description: "", group: "Recessed", colorMode: "static",
+      cctOptions: [3000], maxTilt: 35, controls: ["phase", "0-10v", "dali"], finishes: [], review: "proposed",
+      options: [{ id: "dali", label: "DALI article", distribution: "spot", form: "adjustable", beamDeg: 30, lumens: 800, watts: 10, controls: ["dali"] }],
+    };
+    const document = template("gallery");
+    const { zones } = autoLight(document, buildScene(document), createCatalog([...GENERIC_FAMILIES, real]), { brands: { recessed: "Acme" } }).document;
+    expect(zones.filter((zone) => ["Accents", "Downlights"].includes(zone.name)).map((zone) => zone.control)).toEqual(["dali", "dali"]);
+  });
+
+  it("only changes the beam for a version that dims the same way and comes in the same color", () => {
+    const version = (id: string, change: Partial<LightOption>): LightOption => ({ id, label: id, distribution: "spot", form: "adjustable", beamDeg: 30, lumens: 800, watts: 10, ...change });
+    const real: LightFamily = {
+      id: "acme-3", brand: "Acme", manufacturer: "Acme", name: "Three", description: "", group: "Recessed", colorMode: "static",
+      cctOptions: [2700, 3000], maxTilt: 35, controls: ["phase", "dali"], finishes: [], review: "proposed",
+      options: [
+        version("phase", { beamDeg: 25 }),
+        // Every one of these covers some of the art here better.
+        ...[15, 20, 35, 40, 45].map((beamDeg) => version(`dali${beamDeg}`, { beamDeg, controls: ["dali"] })),
+        ...[16, 21, 34, 39, 44].map((beamDeg) => version(`warm${beamDeg}`, { beamDeg, unavailableCctK: [3000] })),
+      ],
+    };
+    const document = template("gallery");
+    const { fixtures, zones } = autoLight(document, buildScene(document), createCatalog([...GENERIC_FAMILIES, real]), { brands: { recessed: "Acme" } }).document;
+    const accents = zones.find((zone) => zone.name === "Accents")!;
+    expect(accents.control).toBe("phase");
+    expect(new Set(fixtures.filter((item) => item.zoneId === accents.id).map((item) => item.product.optionId))).toEqual(new Set(["phase"]));
   });
 });

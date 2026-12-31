@@ -1,4 +1,5 @@
 /** Which dimmer a new light goes on. */
+import { chosenFamily } from "../catalog/resolve";
 import { commonControl } from "../catalog/roles";
 import type { Catalog, LightFamily, LightOption } from "../catalog/types";
 import { addZone, updateZone } from "../model/operations";
@@ -34,7 +35,7 @@ export function zoneForNew(
   product: ProductChoice,
   slot?: Pick<LightSlot, "kind"> | null,
 ): { document: StudioDocument; zoneId: string } {
-  const family = catalog.get(product.familyId);
+  const family = chosenFamily(catalog, product);
   const option = family?.options.find((item) => item.id === product.optionId) ?? family?.options[0];
   const name = slot ? SLOT_LAYER[slot.kind].layer : option ? FORM_ZONE[option.form] : "Lights";
   const named = document.zones.filter((zone) => zone.name === name || zone.name.startsWith(`${name} `));

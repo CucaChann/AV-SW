@@ -169,6 +169,15 @@ describe("validateLibrary", () => {
     expect(issuesFor(byPerson)).toEqual([]);
   });
 
+  it("knows AI agents by the names people write, with or without a version", () => {
+    for (const name of ["Claude", "claude-opus", "Claude 4", "Claude4", "ChatGPT", "ChatGPT5", "GPT5", "gpt4o", "GPT-5.1", "Gemini", "Gemini 3", "OpenAI Codex", "Anthropic"]) {
+      expect(isAiAgent(name), name).toBe(true);
+    }
+    for (const name of ["Alex Reviewer", "Claudette", "Claudia 2", "J. Copilotti", "Geminiani"]) {
+      expect(isAiAgent(name), name).toBe(false);
+    }
+  });
+
   it("requires sources of verified records to have been read", () => {
     const file = baseFile();
     delete (file.sources[0] as Partial<(typeof file.sources)[0]>).accessedOn;
@@ -217,6 +226,15 @@ describe("validateLibrary", () => {
     expect(issuesFor(file)).toEqual([
       'spec "led.cctOptionsK" must be a number[]',
       'spec "led.warmDimRangesK" can\'t be written as "3000K-1800K"',
+    ]);
+  });
+
+  it("rejects a color temperature range from high to low", () => {
+    const file = baseFile();
+    file.products[0].specs = { "led.tunableRangesK": { value: ["1800-4000", "5000-2700", "2700-2700"], source: { sourceId: "acme-sheet" } } };
+    expect(issuesFor(file)).toEqual([
+      'spec "led.tunableRangesK" can\'t be written as "5000-2700"',
+      'spec "led.tunableRangesK" can\'t be written as "2700-2700"',
     ]);
   });
 });
@@ -300,6 +318,8 @@ describe("published light output", () => {
       specs: { "led.warmDimRangesK": { value: ["1800-3000"], source: { sourceId: "acme-sheet" } } },
     });
     expect(issuesFor(file)).toEqual([]);
+    file.photometry[0].cctRangeK = "3000-1800";
+    expect(issuesFor(file)).toContain('write ranges low to high: "1800-3000"');
   });
 
   it("only takes measured beams from the maker's photometric files", () => {
@@ -312,6 +332,9 @@ describe("published light output", () => {
     const file = lightingFile();
     (file.photometry[0].measured as Record<string, unknown>).tenth = [22, 9];
     expect(issuesFor(file).join()).toMatch(/farther out than half/);
+    const sideways = lightingFile();
+    (sideways.photometry[0].measured as Record<string, unknown>).sideTenth = 9;
+    expect(issuesFor(sideways).join()).toMatch(/farther out than half/);
   });
 
   it("only takes a light loss from a row that prints its lumens", () => {
@@ -327,5 +350,98 @@ describe("published light output", () => {
     const file = lightingFile();
     file.photometry[0].lumensPerFt = 200;
     expect(issuesFor(file).join()).toMatch(/not both/);
+  });
+
+  const cited = { sourceId: "acme-sheet", locator: "p. 2" };
+  const byFactor = { unit: "factor", values: [{ cctK: 2700, value: 0.93 }, { cctK: 3000, value: 1 }], source: cited };
+
+  /** A wall washer that uses every field about ordering and using one version. */
+  function detailedFile() {
+    const file = lightingFile();
+    const facts = {
+      outputByCct: byFactor as Record<string, unknown>,
+      wallWash: { setbackIn: 36, spacingIn: 36, tiltDeg: 15, source: cited } as Record<string, unknown>,
+      supply: { text: "48 V DC power supply, sold separately", voltageV: 48, source: cited },
+      orderingNotes: [{ text: "Needs a trim", source: cited }, { text: "220-240 V article", warning: true, source: { ...cited } }],
+    };
+    Object.assign(file.families[0], facts);
+    Object.assign(file.photometry[0], {
+      ...facts,
+      distribution: "wall-wash",
+      beamAngleDeg: undefined,
+      cctK: 3000,
+      packageCode: "9010D",
+      dimmingMethods: { value: ["dali-2"], source: cited },
+      notOfferedIn: { colorModes: ["warm-dim", "tunable-white"], cctK: [2400], source: cited },
+    });
+    return file as typeof file & { families: Array<Record<string, unknown>> };
+  }
+
+  it("takes what a sheet says about ordering and using one version", () => {
+    expect(issuesFor(detailedFile())).toEqual([]);
+  });
+
+  it("follows the sources of those facts like any other", () => {
+    const fields = ["outputByCct", "wallWash", "supply", "orderingNotes", "dimmingMethods", "notOfferedIn"];
+    for (const list of ["families", "photometry"] as const) {
+      for (const field of fields.slice(0, list === "families" ? 4 : 6)) {
+        const file = detailedFile();
+        const fact = structuredClone(file[list][0][field]) as { source: typeof cited } & Array<{ source: typeof cited }>;
+        (Array.isArray(fact) ? fact[0] : fact).source.sourceId = "acme-missing";
+        file[list][0][field] = fact;
+        expect(issuesFor(file), `${list} ${field}`).toEqual(['unknown source "acme-missing"']);
+      }
+    }
+    // A verified record needs every one of them to have been opened.
+    const file = detailedFile();
+    file.sources.push({ ...file.sources[0], id: "acme-guide" });
+    Object.assign(file.sources[0], { accessedOn: "2026-09-20" });
+    Object.assign(file.sources[1], { accessedOn: "2026-09-20" });
+    file.photometry[0].supply = { text: "Remote driver, sold separately", source: { sourceId: "acme-guide" } };
+    file.photometry[0].review = { ...proposed, status: "verified", verifiedBy: "Alex Reviewer", verifiedOn: "2026-09-26" };
+    expect(issuesFor(file)).toEqual(['verified record cites source "acme-guide" with no accessedOn date']);
+  });
+
+  it("wants an output table to hold the color temperature the row was measured at", () => {
+    const file = detailedFile();
+    file.photometry[0].cctK = 3500;
+    expect(issuesFor(file)).toEqual([
+      "outputByCct needs an entry for the row's own color temperature, and for its CRI where the table has several",
+      "outputByCct has no entry for the color temperature of any static white row",
+    ]);
+    // The family's table is a default: rows it doesn't fit keep their numbers, as long as it fits some.
+    file.photometry.push({ ...file.photometry[0], id: "acme-d2-30k", cctK: 3000 });
+    delete file.photometry[0].outputByCct;
+    expect(issuesFor(file)).toEqual([]);
+  });
+
+  it("only takes an output table for static white, with each color temperature once", () => {
+    const warm = detailedFile();
+    Object.assign(warm.families[0], { outputByCct: undefined, specs: { "led.warmDimRangesK": { value: ["1800-3000"], source: cited } } });
+    Object.assign(warm.photometry[0], { colorMode: "warm-dim", cctRangeK: "1800-3000", notOfferedIn: undefined });
+    expect(issuesFor(warm)).toEqual(["outputByCct is for static white; other lights change color while they are on"]);
+    const twice = detailedFile();
+    twice.photometry[0].outputByCct = { ...byFactor, values: [...byFactor.values, { cctK: 2700, value: 0.95 }] };
+    expect(issuesFor(twice)).toContain("give each color temperature once, or once for each CRI");
+    const columns = detailedFile();
+    columns.photometry[0].outputByCct = { ...byFactor, values: [{ cctK: 2700, cri: 80, value: 1.12 }, { cctK: 2700, cri: 90, value: 0.98 }, { cctK: 3000, cri: 90, value: 1 }] };
+    expect(issuesFor(columns)).toEqual([]);
+  });
+
+  it("only takes a wall-wash layout where there is a wall washer", () => {
+    const file = detailedFile();
+    file.photometry[0].distribution = "spot";
+    expect(issuesFor(file)).toEqual(["wallWash belongs to wall-wash rows", "wallWash needs a wall-wash row in the family"]);
+    const empty = detailedFile();
+    empty.photometry[0].wallWash = { source: cited };
+    expect(issuesFor(empty)).toContain("give a setback, a spacing or a tilt");
+  });
+
+  it("won't rule out what the row itself is", () => {
+    const file = detailedFile();
+    file.photometry[0].notOfferedIn = { colorModes: ["static-white"], cctK: [3000], source: cited };
+    expect(issuesFor(file)).toEqual(['notOfferedIn rules out the row\'s own "static-white"', "notOfferedIn rules out the row's own 3000 K"]);
+    file.photometry[0].notOfferedIn = { source: cited };
+    expect(issuesFor(file)).toContain("name the color modes or color temperatures it isn't offered in");
   });
 });

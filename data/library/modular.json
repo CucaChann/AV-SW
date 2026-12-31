@@ -374,6 +374,15 @@
           }
         }
       },
+      "supply": {
+        "text": "48 V DC power supply for the track",
+        "voltageV": 48,
+        "source": {
+          "sourceId": "modular-pista-linear-spots-302-medium-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage 48vdc"
+        }
+      },
       "source": {
         "sourceId": "modular-pista-linear-spots-302-medium-web",
         "locator": "Specifications list of the 302 mm Medium version"
@@ -845,7 +854,7 @@
       "familyId": "modular-pista-linear-spots-track-48v",
       "label": "302 mm bar, Medium 27.1°, 9W, 3000K",
       "distribution": "spot",
-      "aiming": "adjustable",
+      "aiming": "fixed",
       "colorMode": "static-white",
       "beamAngleDeg": 27.1,
       "lumens": 760,
@@ -857,7 +866,7 @@
       "lengthIn": 11.89,
       "source": {
         "sourceId": "modular-pista-linear-spots-302-medium-web",
-        "locator": "Page header under article number 13461232; Specifications 'Measured Beam Angle (°) 27.1'",
+        "locator": "Page header under article number 13461232; Specifications 'Measured Beam Angle (°) 27.1' and 'Adjustability Not applicable'",
         "excerpt": "LED 3000K Medium 1-10V Black Structure 9W 760lm 84lm/W CRI90"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
@@ -867,7 +876,7 @@
       "familyId": "modular-pista-linear-spots-track-48v",
       "label": "302 mm bar, Flood 38.5°, 9W, 3000K",
       "distribution": "spot",
-      "aiming": "adjustable",
+      "aiming": "fixed",
       "colorMode": "static-white",
       "beamAngleDeg": 38.5,
       "lumens": 665,
@@ -879,7 +888,7 @@
       "lengthIn": 11.89,
       "source": {
         "sourceId": "modular-pista-linear-spots-302-flood-web",
-        "locator": "Page header under article number 13461332; Specifications 'Measured Beam Angle (°) 38.5'",
+        "locator": "Page header under article number 13461332; Specifications 'Measured Beam Angle (°) 38.5' and 'Adjustability Not applicable'",
         "excerpt": "LED 3000K Flood 1-10V Black Structure 9W 665lm 73lm/W CRI90"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
@@ -889,7 +898,7 @@
       "familyId": "modular-pista-linear-spots-track-48v",
       "label": "429 mm bar, Medium 27.9°, 19W, 3000K",
       "distribution": "spot",
-      "aiming": "adjustable",
+      "aiming": "fixed",
       "colorMode": "static-white",
       "beamAngleDeg": 27.9,
       "lumens": 1530,
@@ -901,7 +910,7 @@
       "lengthIn": 16.89,
       "source": {
         "sourceId": "modular-pista-linear-spots-429-medium-web",
-        "locator": "Page header under article number 13460232; Specifications 'Measured Beam Angle (°) 27.9'",
+        "locator": "Page header under article number 13460232; Specifications 'Measured Beam Angle (°) 27.9' and 'Adjustability Not applicable'",
         "excerpt": "LED 3000K Medium 1-10V Black Structure 19W 1530lm 80lm/W CRI90"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
@@ -911,7 +920,7 @@
       "familyId": "modular-pista-linear-spots-track-48v",
       "label": "429 mm bar, Flood 39.2°, 19W, 3000K",
       "distribution": "spot",
-      "aiming": "adjustable",
+      "aiming": "fixed",
       "colorMode": "static-white",
       "beamAngleDeg": 39.2,
       "lumens": 1415,
@@ -923,7 +932,7 @@
       "lengthIn": 16.89,
       "source": {
         "sourceId": "modular-pista-linear-spots-429-flood-web",
-        "locator": "Page header under article number 13460332; Specifications 'Measured Beam Angle (°) 39.2'",
+        "locator": "Page header under article number 13460332; Specifications 'Measured Beam Angle (°) 39.2' and 'Adjustability Not applicable'",
         "excerpt": "LED 3000K Flood 1-10V Black Structure 19W 1415lm 74lm/W CRI90"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }

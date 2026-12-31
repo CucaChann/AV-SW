@@ -272,6 +272,25 @@
           }
         }
       },
+      "wallWash": {
+        "setbackIn": 20,
+        "spacingIn": 16,
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.12, note under the drawing",
+          "excerpt": "For a consistent wall wash, place Light Bar Wall Wash fixtures 20\" from the wall and 16\" apart"
+        },
+        "notes": "Read as 16 in from center to center; the sheet doesn't say."
+      },
+      "supply": {
+        "text": "48 V DC remote power supply, sold separately",
+        "voltageV": 48,
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.1, Power supply and dimming",
+          "excerpt": "POWER SUPPLY AND DIMMING (SOLD SEPARATELY) 2 x 96W 48VDC, Remote Power"
+        }
+      },
       "source": { "sourceId": "pureedge-mtc48-2026" },
       "review": {
         "status": "proposed",
@@ -947,6 +966,21 @@
       "cctK": 2700,
       "cri": 90,
       "lengthIn": 6.535,
+      "packageCode": "9W6",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 526 },
+          { "cctK": 3000, "value": 548 },
+          { "cctK": 3500, "value": 629 },
+          { "cctK": 4000, "value": 663 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.12, Wall Wash table, 9W columns",
+          "excerpt": "9W … 27K 30K 35K 40K … TOTAL LUMENS … 526 548 629 663"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.12 Wall Wash table, 9W 27K column",
@@ -966,6 +1000,21 @@
       "cctK": 3000,
       "cri": 90,
       "lengthIn": 6.535,
+      "packageCode": "9W6",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 526 },
+          { "cctK": 3000, "value": 548 },
+          { "cctK": 3500, "value": 629 },
+          { "cctK": 4000, "value": 663 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.12, Wall Wash table, 9W columns",
+          "excerpt": "9W … 27K 30K 35K 40K … TOTAL LUMENS … 526 548 629 663"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.12 Wall Wash table, 9W 30K column",
@@ -985,6 +1034,21 @@
       "cctK": 2700,
       "cri": 90,
       "lengthIn": 12.835,
+      "packageCode": "16W12",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 1005 },
+          { "cctK": 3000, "value": 1047 },
+          { "cctK": 3500, "value": 1201 },
+          { "cctK": 4000, "value": 1267 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.12, Wall Wash table, 16W columns",
+          "excerpt": "16W … 27K 30K 35K 40K … TOTAL LUMENS … 1005 1047 1201 1267"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.12 Wall Wash table, 16W 27K column",
@@ -1004,6 +1068,21 @@
       "cctK": 3000,
       "cri": 90,
       "lengthIn": 12.835,
+      "packageCode": "16W12",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 1005 },
+          { "cctK": 3000, "value": 1047 },
+          { "cctK": 3500, "value": 1201 },
+          { "cctK": 4000, "value": 1267 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.12, Wall Wash table, 16W columns",
+          "excerpt": "16W … 27K 30K 35K 40K … TOTAL LUMENS … 1005 1047 1201 1267"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.12 Wall Wash table, 16W 30K column",
@@ -1507,38 +1586,112 @@
     {
       "id": "pureedge-tl5a-he-6w-30kh",
       "familyId": "pureedge-truline-5a",
-      "label": "High efficiency, diffused lens, 6 W/ft, 3000K",
+      "label": "High efficiency, diffused lens, 6 W/ft",
       "distribution": "linear-diffuse",
       "colorMode": "static-white",
       "lumensPerFt": 561,
       "wattsPerFt": 6,
       "cctK": 3000,
       "cri": 94,
-      "orderCode": "30KH",
+      "packageCode": "5WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2700, "value": 555, "cri": 95 },
+          { "cctK": 3000, "value": 561, "cri": 94 },
+          { "cctK": 3500, "value": 610, "cri": 93 },
+          { "cctK": 4000, "value": 572, "cri": 93 }
+        ],
+        "source": {
+          "sourceId": "pureedge-tl5a-2026",
+          "locator": "p.1 High Efficiency table, 6W columns",
+          "excerpt": "6W … 27KH 30KH 35KH 40KH … 555 561 610 572 … 95+ 94+ 93+ 93+"
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "pureedge-tl5a-2026",
+          "locator": "p.1 order table, high output colors",
+          "excerpt": "27KH 2700K High Output Very Warm White … 30KH 3000K High Output Warm White … 35KH 3500K High Output Neutral White … 40KH 4000K High Output Cool White"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order a color code that ends in KH, such as 30KH. ST30K is the standard strip",
+          "source": {
+            "sourceId": "pureedge-tl5a-2026",
+            "locator": "p.1 order table",
+            "excerpt": "30KH 3000K High Output Warm White"
+          }
+        }
+      ],
       "source": {
         "sourceId": "pureedge-tl5a-2026",
         "locator": "p.1 High Efficiency table, 6W 30KH column",
         "excerpt": "COLOR TEMPERATURE 27KH 30KH 35KH 40KH 27KH 30KH 35KH 40KH 27KH 30KH 35KH 40KH LUMENS PER FOOT (lm/ft) 272 281 288 277 555 561 610 572 742 770 830 791"
       },
-      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The sheet doesn't print which package each high-efficiency column is. The three columns are read in the order of the order table: 2WDC, 5WDC, 7WDC."
+      }
     },
     {
       "id": "pureedge-tl5a-he-8-3w-30kh",
       "familyId": "pureedge-truline-5a",
-      "label": "High efficiency, diffused lens, 8.3 W/ft, 3000K",
+      "label": "High efficiency, diffused lens, 8.3 W/ft",
       "distribution": "linear-diffuse",
       "colorMode": "static-white",
       "lumensPerFt": 770,
       "wattsPerFt": 8.3,
       "cctK": 3000,
       "cri": 94,
-      "orderCode": "30KH",
+      "packageCode": "7WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2700, "value": 742, "cri": 95 },
+          { "cctK": 3000, "value": 770, "cri": 94 },
+          { "cctK": 3500, "value": 830, "cri": 93 },
+          { "cctK": 4000, "value": 791, "cri": 93 }
+        ],
+        "source": {
+          "sourceId": "pureedge-tl5a-2026",
+          "locator": "p.1 High Efficiency table, 8.3W columns",
+          "excerpt": "8.3W … 27KH 30KH 35KH 40KH … 742 770 830 791 … 95+ 94+ 93+ 93+"
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "pureedge-tl5a-2026",
+          "locator": "p.1 order table, high output colors",
+          "excerpt": "27KH 2700K High Output Very Warm White … 30KH 3000K High Output Warm White … 35KH 3500K High Output Neutral White … 40KH 4000K High Output Cool White"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order a color code that ends in KH, such as 30KH. ST30K is the standard strip",
+          "source": {
+            "sourceId": "pureedge-tl5a-2026",
+            "locator": "p.1 order table",
+            "excerpt": "30KH 3000K High Output Warm White"
+          }
+        }
+      ],
       "source": {
         "sourceId": "pureedge-tl5a-2026",
         "locator": "p.1 High Efficiency table, 8.3W 30KH column",
         "excerpt": "COLOR TEMPERATURE 27KH 30KH 35KH 40KH 27KH 30KH 35KH 40KH 27KH 30KH 35KH 40KH LUMENS PER FOOT (lm/ft) 272 281 288 277 555 561 610 572 742 770 830 791"
       },
-      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The sheet doesn't print which package each high-efficiency column is. The three columns are read in the order of the order table: 2WDC, 5WDC, 7WDC."
+      }
     },
     {
       "id": "pureedge-reveal-cove-2wdc-27k",
@@ -1781,7 +1934,22 @@
       "wattsPerFt": 4.4,
       "cctK": 2700,
       "cri": 95,
-      "orderCode": "5WDC",
+      "packageCode": "5WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 253, "cri": 90 },
+          { "cctK": 2700, "value": 278, "cri": 95 },
+          { "cctK": 3000, "value": 303, "cri": 95 },
+          { "cctK": 3500, "value": 347, "cri": 85 },
+          { "cctK": 4000, "value": 378, "cri": 85 }
+        ],
+        "source": {
+          "sourceId": "pureedge-rvww2-2024",
+          "locator": "p.2 lumen table, 4.4W columns",
+          "excerpt": "5w (4.4 watts) … 24K 27K 30K 35K 40K … 253 278 303 347 378 … 90+ 95+ 95+ 85+ 85+"
+        }
+      },
       "source": {
         "sourceId": "pureedge-rvww2-2024",
         "locator": "p.2 lumen table, 4.4W 27K column",
@@ -1813,7 +1981,22 @@
       "wattsPerFt": 4.4,
       "cctK": 3000,
       "cri": 95,
-      "orderCode": "5WDC",
+      "packageCode": "5WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 253, "cri": 90 },
+          { "cctK": 2700, "value": 278, "cri": 95 },
+          { "cctK": 3000, "value": 303, "cri": 95 },
+          { "cctK": 3500, "value": 347, "cri": 85 },
+          { "cctK": 4000, "value": 378, "cri": 85 }
+        ],
+        "source": {
+          "sourceId": "pureedge-rvww2-2024",
+          "locator": "p.2 lumen table, 4.4W columns",
+          "excerpt": "5w (4.4 watts) … 24K 27K 30K 35K 40K … 253 278 303 347 378 … 90+ 95+ 95+ 85+ 85+"
+        }
+      },
       "source": {
         "sourceId": "pureedge-rvww2-2024",
         "locator": "p.2 lumen table, 4.4W 30K column",
@@ -1845,7 +2028,22 @@
       "wattsPerFt": 7.5,
       "cctK": 2700,
       "cri": 95,
-      "orderCode": "7WDC",
+      "packageCode": "7WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 413, "cri": 90 },
+          { "cctK": 2700, "value": 454, "cri": 95 },
+          { "cctK": 3000, "value": 496, "cri": 95 },
+          { "cctK": 3500, "value": 568, "cri": 85 },
+          { "cctK": 4000, "value": 617, "cri": 85 }
+        ],
+        "source": {
+          "sourceId": "pureedge-rvww2-2024",
+          "locator": "p.2 lumen table, 7.5W columns",
+          "excerpt": "7w (7.5 watts) … 24K 27K 30K 35K 40K … 413 454 496 568 617 … 90+ 95+ 95+ 85+ 85+"
+        }
+      },
       "source": {
         "sourceId": "pureedge-rvww2-2024",
         "locator": "p.2 lumen table, 7.5W 27K column",
@@ -1876,7 +2074,22 @@
       "wattsPerFt": 7.5,
       "cctK": 3000,
       "cri": 95,
-      "orderCode": "7WDC",
+      "packageCode": "7WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 413, "cri": 90 },
+          { "cctK": 2700, "value": 454, "cri": 95 },
+          { "cctK": 3000, "value": 496, "cri": 95 },
+          { "cctK": 3500, "value": 568, "cri": 85 },
+          { "cctK": 4000, "value": 617, "cri": 85 }
+        ],
+        "source": {
+          "sourceId": "pureedge-rvww2-2024",
+          "locator": "p.2 lumen table, 7.5W columns",
+          "excerpt": "7w (7.5 watts) … 24K 27K 30K 35K 40K … 413 454 496 568 617 … 90+ 95+ 95+ 85+ 85+"
+        }
+      },
       "source": {
         "sourceId": "pureedge-rvww2-2024",
         "locator": "p.2 lumen table, 7.5W 30K column",
@@ -1908,7 +2121,22 @@
       "wattsPerFt": 9.6,
       "cctK": 2700,
       "cri": 95,
-      "orderCode": "10WDC",
+      "packageCode": "10WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 535, "cri": 90 },
+          { "cctK": 2700, "value": 588, "cri": 95 },
+          { "cctK": 3000, "value": 642, "cri": 95 },
+          { "cctK": 3500, "value": 736, "cri": 85 },
+          { "cctK": 4000, "value": 800, "cri": 85 }
+        ],
+        "source": {
+          "sourceId": "pureedge-rvww2-2024",
+          "locator": "p.2 lumen table, 9.6W columns",
+          "excerpt": "10w (9.6 watts) … 24K 27K 30K 35K 40K … 535 588 642 736 800 … 90+ 95+ 95+ 85+ 85+"
+        }
+      },
       "source": {
         "sourceId": "pureedge-rvww2-2024",
         "locator": "p.2 lumen table, 9.6W 27K column",
@@ -1940,7 +2168,22 @@
       "wattsPerFt": 9.6,
       "cctK": 3000,
       "cri": 95,
-      "orderCode": "10WDC",
+      "packageCode": "10WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 535, "cri": 90 },
+          { "cctK": 2700, "value": 588, "cri": 95 },
+          { "cctK": 3000, "value": 642, "cri": 95 },
+          { "cctK": 3500, "value": 736, "cri": 85 },
+          { "cctK": 4000, "value": 800, "cri": 85 }
+        ],
+        "source": {
+          "sourceId": "pureedge-rvww2-2024",
+          "locator": "p.2 lumen table, 9.6W columns",
+          "excerpt": "10w (9.6 watts) … 24K 27K 30K 35K 40K … 535 588 642 736 800 … 90+ 95+ 95+ 85+ 85+"
+        }
+      },
       "source": {
         "sourceId": "pureedge-rvww2-2024",
         "locator": "p.2 lumen table, 9.6W 30K column",

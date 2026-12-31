@@ -1,8 +1,11 @@
+import { cctFactors } from "./query";
 import {
   AI_AGENTS,
   libraryFileSchema,
   type Fact,
+  type Family,
   type Library,
+  type Photometry,
   type Review,
   type Selector,
   type SourceRef,
@@ -57,9 +60,11 @@ export function emptyLibrary(): Library {
   };
 }
 
+/** An agent's name as a word of its own, or with its version stuck to it: "GPT5", "gpt4o". */
+const AI_AGENT_NAME = new RegExp(`^(?:${AI_AGENTS.join("|")})(?:\\d.*)?$`);
+
 export function isAiAgent(name: string) {
-  const words = name.toLowerCase().split(/[^a-z0-9]+/);
-  return AI_AGENTS.some((agent) => words.includes(agent));
+  return name.toLowerCase().split(/[^a-z0-9]+/).some((word) => AI_AGENT_NAME.test(word));
 }
 
 /** Parses every file, merges them, and checks cross-record integrity. */
@@ -175,9 +180,9 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
           if (!allowed.includes(String(item))) report(at, `spec "${key}" does not allow "${item}"`);
         }
       }
-      if ("pattern" in definition && Array.isArray(value)) {
+      if ("accepts" in definition && Array.isArray(value)) {
         for (const item of value) {
-          if (!definition.pattern.test(String(item))) report(at, `spec "${key}" can't be written as "${item}"`);
+          if (!definition.accepts(String(item))) report(at, `spec "${key}" can't be written as "${item}"`);
         }
       }
       for (const item of Array.isArray(value) ? value : [value]) {
@@ -205,6 +210,8 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
   };
 
   const specRefs = (specs: Record<string, Fact>) => Object.values(specs).map((f) => f.source);
+  const usageRefs = ({ outputByCct, wallWash, supply, orderingNotes = [] }: Family | Photometry) =>
+    [outputByCct, wallWash, supply, ...orderingNotes].flatMap((fact) => fact?.source ?? []);
 
   for (const source of library.sources) {
     if (MANUFACTURER_SOURCE_KINDS.has(source.kind)) {
@@ -225,7 +232,7 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
       if (!ecosystems.has(ecosystemId)) report(family.id, `unknown ecosystem "${ecosystemId}"`);
     }
     checkSpecs(family.id, family.specs);
-    const refs = [family.source, ...specRefs(family.specs)];
+    const refs = [family.source, ...specRefs(family.specs), ...usageRefs(family)];
     checkSourceRefs(family.id, refs);
     checkReview(family.id, family.review, refs);
   }
@@ -248,7 +255,7 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
     const family = families.get(row.familyId);
     if (!family) report(row.id, `unknown family "${row.familyId}"`);
     else if (!family.mounting) report(row.id, `family "${family.id}" needs a mounting`);
-    const refs = row.measured ? [row.source, row.measured.source] : [row.source];
+    const refs = [row, row.measured, row.dimmingMethods, row.notOfferedIn].flatMap((fact) => fact?.source ?? []).concat(usageRefs(row));
     checkSourceRefs(row.id, refs);
     checkReview(row.id, row.review, refs);
     const ranges = ["led.warmDimRangesK", "led.tunableRangesK"].flatMap((key) => {
@@ -266,8 +273,28 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
     if (measured && sources.get(measured.source.sourceId)?.kind !== "photometric-file") {
       report(row.id, "measured values must cite a photometric-file source");
     }
-    if (measured && [0, 1].some((side) => measured.tenth[side] < measured.half[side])) {
+    if (measured && (measured.sideTenth < measured.sideHalf || [0, 1].some((side) => measured.tenth[side] < measured.half[side]))) {
       report(row.id, "measured: a beam reaches a tenth of its peak farther out than half");
+    }
+    const { colorMode = "static-white", outputByCct, wallWash, notOfferedIn } = row;
+    if (outputByCct && colorMode !== "static-white") {
+      report(row.id, "outputByCct is for static white; other lights change color while they are on");
+    } else if (outputByCct && !cctFactors({}, row)) {
+      report(row.id, "outputByCct needs an entry for the row's own color temperature, and for its CRI where the table has several");
+    }
+    if (wallWash && row.distribution !== "wall-wash") report(row.id, "wallWash belongs to wall-wash rows");
+    if (notOfferedIn?.colorModes?.includes(colorMode)) report(row.id, `notOfferedIn rules out the row's own "${colorMode}"`);
+    if (row.cctK && notOfferedIn?.cctK?.includes(row.cctK)) report(row.id, `notOfferedIn rules out the row's own ${row.cctK} K`);
+  }
+
+  // A default that fits none of its rows does nothing, which is easy to miss.
+  for (const family of library.families) {
+    const rows = library.photometry.filter((row) => row.familyId === family.id);
+    if (family.outputByCct && !rows.some((row) => cctFactors(family, { ...row, outputByCct: undefined }))) {
+      report(family.id, "outputByCct has no entry for the color temperature of any static white row");
+    }
+    if (family.wallWash && !rows.some((row) => row.distribution === "wall-wash")) {
+      report(family.id, "wallWash needs a wall-wash row in the family");
     }
   }
 

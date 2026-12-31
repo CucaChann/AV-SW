@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
+import { GENERIC_FAMILIES } from "../catalog/generic";
+import { createCatalog, type LightFamily, type LightOption } from "../catalog/types";
 import { addFixtures, addZone, defaultChoice, setZoneInScene } from "../model/operations";
 import { TEMPLATES } from "../model/templates";
-import type { StudioDocument } from "../model/types";
+import type { ControlType, StudioDocument } from "../model/types";
+import { inches } from "../model/units";
+import { controlFindings } from "../report/findings";
+import { reportInput } from "../report/input";
 import { buildScene } from "../scene/build";
 import { placeFixture } from "../light/assemble";
 import { resolveProduct } from "../catalog/resolve";
@@ -37,6 +42,31 @@ describe("zones for new lights", () => {
     expect(b.name).toBe("Downlights 2");
   });
 
+  it("keeps a version that dims another way than its line off the line's zone", () => {
+    const line: LightFamily = {
+      id: "acme", brand: "Acme", manufacturer: "Acme", name: "One", description: "", group: "Recessed", colorMode: "static",
+      cctOptions: [3000], controls: ["phase", "dali"], finishes: [], review: "proposed",
+      options: [undefined, ["dali"], ["switched"]].map((controls, index) => ({
+        id: `v${index}`, label: `Version ${index}`, distribution: "spot", form: "downlight", beamDeg: 40, lumens: 800, watts: 10, controls: controls as ControlType[] | undefined,
+      })),
+    };
+    const small = createCatalog([...GENERIC_FAMILIES, line]);
+    const controls: ControlType[] = [];
+    let room = template("empty");
+    for (const { id } of line.options) {
+      const product = { ...defaultChoice(line), optionId: id };
+      const { document, zoneId } = zoneForNew(room, small, product);
+      controls.push(document.zones.find((zone) => zone.id === zoneId)!.control);
+      room = addFixtures(document, [{ product, mount: "ceiling", position: [0, 2.7, 0], normal: [0, -1, 0], zoneId }]).document;
+      expect(controlFindings(reportInput(room, buildScene(room), small))).toEqual([]);
+    }
+    expect(controls).toEqual(["phase", "dali", "switched"]);
+    // Moved onto the first zone by hand, the check names what the version takes.
+    const moved = { ...room, fixtures: room.fixtures.map((item) => ({ ...item, zoneId: room.fixtures[0].zoneId })) };
+    const findings = controlFindings(reportInput(moved, buildScene(moved), small));
+    expect(findings.map((item) => item.detail).join()).toMatch(/lists DALI/);
+  });
+
   it("joins a scene no brighter than the scene already is", () => {
     let room = template("great-room");
     const late = room.scenes[room.scenes.length - 1];
@@ -56,6 +86,39 @@ describe("one-step layouts", () => {
     expect(new Set(row.map((item) => item.position[0].toFixed(3))).size).toBe(1);
     expect(row.every((item) => item.tilt === 0)).toBe(true);
     expect(new Set(row.map((item) => item.zoneId)).size).toBe(1);
+  });
+
+  it("keeps to the maker's distance, spacing and tilt for a wash", () => {
+    const citation = { title: "Wash sheet", url: "https://example.com/wash.pdf", locator: "p. 12" };
+    const washer = (id: string, change: Partial<LightOption>): LightFamily => ({
+      id, brand: "Acme", manufacturer: "Acme", name: id, description: "", group: "Track and surface", colorMode: "static",
+      cctOptions: [3000], maxTilt: 90, controls: ["phase"], finishes: [], review: "proposed",
+      options: [{ id: "wash", label: "Wash", distribution: "wall-wash", form: "track", lumens: 700, watts: 9, ...change }],
+    });
+    const lines = [
+      washer("bar", { wallWash: { setback: inches(20), spacing: inches(16), citation } }),
+      washer("head", { wallWash: { setback: inches(36), spacing: inches(36), tiltDeg: 15, citation } }),
+      washer("fixed", { aims: false, wallWash: { tiltDeg: 15, citation } }),
+      washer("plain", {}),
+    ];
+    const small = createCatalog([...GENERIC_FAMILIES, ...lines]);
+    const room = template("empty");
+    const washed = Object.fromEntries(lines.map((line) => [line.id, washWall(room, small, defaultChoice(line), "north")]));
+    const { width, depth } = room.room;
+    const tilts = (id: string) => new Set(washed[id].document.fixtures.map((item) => item.tilt));
+
+    expect(washed.bar.ids).toHaveLength(Math.ceil(width / inches(16) - 1e-6));
+    expect(washed.bar.setback).toBeCloseTo(inches(20), 9);
+    expect(washed.bar.document.fixtures[0].position[2]).toBeCloseTo(-depth / 2 + inches(20), 6);
+    expect(washed.bar.citation).toBe(citation);
+    // No tilt printed: the lens throws to the side by itself.
+    expect(tilts("bar")).toEqual(new Set([0]));
+    expect(tilts("head")).toEqual(new Set([15]));
+    // A head that can't tilt stays straight whatever the sheet of its line says.
+    expect(tilts("fixed")).toEqual(new Set([0]));
+    // Without a layout of its own, the general rule and its source.
+    expect(washed.plain.setback).toBeCloseTo(inches(36), 9);
+    expect(washed.plain.citation.title).toMatch(/Lucifer/);
   });
 
   it("aims at every piece of art within what the fixture can tilt", () => {

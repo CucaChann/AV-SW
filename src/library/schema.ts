@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CCT_RANGE, LED_COLOR_MODES, UNITS } from "./specs";
+import { DIMMING_METHODS, LED_COLOR_MODES, UNITS, isCctRange } from "./specs";
 
 /**
  * AV-SW product library schema, version 1.
@@ -14,7 +14,7 @@ import { CCT_RANGE, LED_COLOR_MODES, UNITS } from "./specs";
 export const LIBRARY_SCHEMA_VERSION = 1;
 
 /** Agent names that may propose records but never verify them. */
-export const AI_AGENTS = ["claude", "chatgpt", "codex", "copilot", "gpt"] as const;
+export const AI_AGENTS = ["claude", "anthropic", "chatgpt", "gpt", "codex", "openai", "copilot", "gemini"] as const;
 
 const id = z
   .string()
@@ -132,6 +132,66 @@ export const LIGHT_DISTRIBUTIONS = [
 
 const specsSchema = z.record(z.string(), factSchema);
 
+const positive = z.number().gt(0);
+const degrees = z.number().min(0).max(180);
+
+/**
+ * Output in other color temperatures as the maker prints it: factors, lumens or
+ * lumens per foot. Holds every entry of the printed table, also the one a row
+ * was measured at, because the others are worked out from it.
+ */
+export const outputByCctSchema = z
+  .strictObject({
+    unit: z.enum(["factor", "lm", "lm/ft"]),
+    values: z.array(
+      z.strictObject({
+        cctK: positive,
+        value: positive,
+        /** CRI in this color temperature. A table with a column for each CRI is read in the row's own. */
+        cri: positive.optional(),
+      }),
+    ),
+    source: sourceRefSchema,
+    notes: text.optional(),
+  })
+  .refine(
+    ({ values }) => new Set(values.map(({ cctK, cri }) => `${cctK} ${cri}`)).size === values.length,
+    "give each color temperature once, or once for each CRI",
+  );
+
+/** Where the maker puts a wall washer: distance from the wall, distance apart, tilt toward the wall. */
+export const wallWashSchema = z
+  .strictObject({
+    setbackIn: positive.optional(),
+    spacingIn: positive.optional(),
+    tiltDeg: degrees.optional(),
+    source: sourceRefSchema,
+    notes: text.optional(),
+  })
+  .refine((layout) => Boolean(layout.setbackIn || layout.spacingIn || layout.tiltDeg), "give a setback, a spacing or a tilt");
+
+/** The power supply to order with a light that doesn't run from the line. */
+export const supplySchema = z.strictObject({
+  text,
+  voltageV: positive.optional(),
+  source: sourceRefSchema,
+});
+
+/**
+ * What a sheet says about ordering and using a light. On a family it counts for
+ * every row. A row's own replaces it, except its ordering notes: those come on top.
+ */
+const usage = {
+  outputByCct: outputByCctSchema.optional(),
+  wallWash: wallWashSchema.optional(),
+  supply: supplySchema.optional(),
+  /**
+   * What a person has to know before ordering, in plain words. A `warning` makes
+   * the order useless when nobody reads it. Remarks about the data go in `notes`.
+   */
+  orderingNotes: z.array(z.strictObject({ text, warning: z.boolean().optional(), source: sourceRefSchema })).optional(),
+};
+
 export const manufacturerSchema = z.strictObject({
   id,
   name: text,
@@ -165,12 +225,10 @@ export const familySchema = z.strictObject({
   photometricFiles: z.array(z.url()).optional(),
   /** Specs shared by every product in the family. */
   specs: specsSchema.default({}),
+  ...usage,
   source: sourceRefSchema,
   review: reviewSchema,
 });
-
-const positive = z.number().gt(0);
-const degrees = z.number().min(0).max(180);
 
 /**
  * Beam shape read from a maker's IES file: where the light is brightest, and how
@@ -219,14 +277,29 @@ export const photometrySchema = z
     /** Color temperature the lumens belong to. */
     cctK: positive.optional(),
     /** Warm-dim or tunable rows: the range the light moves through, "1800-3000". */
-    cctRangeK: z.string().regex(CCT_RANGE, 'write ranges low to high: "1800-3000"').optional(),
+    cctRangeK: z.string().refine(isCctRange, 'write ranges low to high: "1800-3000"').optional(),
     centerBeamCd: positive.optional(),
     cri: positive.optional(),
     lens: text.optional(),
     /** A lens or extrusion whose sheet only prints the share of light it takes from another row. */
     lightLoss: z.strictObject({ pct: z.number().gt(0).lt(100), fromId: id }).optional(),
-    /** Orderable code exactly as printed. */
+    /** Code or pattern that orders this version, complete and exactly as printed. */
     orderCode: text.optional(),
+    /** The part of the code that names this output, when the sheet prints no complete one: "7WDC", "9010D". */
+    packageCode: text.optional(),
+    /** Dimming this version takes, instead of the family's list. */
+    dimmingMethods: z.strictObject({ value: z.array(z.enum(DIMMING_METHODS)).min(1), source: sourceRefSchema, notes: text.optional() }).optional(),
+    /** Light sources and color temperatures the family comes in, but not with this optic or output. */
+    notOfferedIn: z
+      .strictObject({
+        colorModes: z.array(z.enum(LED_COLOR_MODES)).optional(),
+        cctK: z.array(positive).optional(),
+        source: sourceRefSchema,
+        notes: text.optional(),
+      })
+      .refine((not) => Boolean(not.colorModes?.length || not.cctK?.length), "name the color modes or color temperatures it isn't offered in")
+      .optional(),
+    ...usage,
     /** For products sold in sizes: aperture, or length of a fixed-length piece. */
     apertureIn: positive.optional(),
     lengthIn: positive.optional(),
@@ -405,6 +478,7 @@ export type Manufacturer = z.infer<typeof manufacturerSchema>;
 export type Ecosystem = z.infer<typeof ecosystemSchema>;
 export type Family = z.infer<typeof familySchema>;
 export type Product = z.infer<typeof productSchema>;
+export type OutputByCct = z.infer<typeof outputByCctSchema>;
 export type MeasuredLight = z.infer<typeof measuredLightSchema>;
 export type Photometry = z.infer<typeof photometrySchema>;
 export type Requirement = z.infer<typeof requirementSchema>;

@@ -761,6 +761,14 @@
             "excerpt": "Standard reverse-phase, forward-phase, TRIAC, and 0-10V dimming (down to 1%) … eldoLED 0-10V or DALI-2 (down to 0.1%)"
           }
         },
+        "dimming.tunableMethods": {
+          "value": ["0-10v", "dali-2"],
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.2, footnote 4",
+            "excerpt": "Tunable white only available in high output, only available with ELT0 (0-10V, linear), or ELTD (DALI-2)."
+          }
+        },
         "dimming.minLevelsPct": {
           "value": [1, 0.1],
           "unit": "%",
@@ -3114,6 +3122,14 @@
       "cctK": 3000,
       "centerBeamCd": 19414,
       "cri": 80,
+      "notOfferedIn": {
+        "colorModes": ["warm-dim", "tunable-white"],
+        "source": {
+          "sourceId": "visual-comfort-el3-fixed-sheet",
+          "locator": "p.2, footnote 5",
+          "excerpt": "10° optic has a unique LED module not available with warm dim or tunable white."
+        }
+      },
       "source": {
         "sourceId": "visual-comfort-el3-fixed-sheet",
         "locator": "p.6 Photometrics, 1st report",

@@ -87,6 +87,32 @@ describe("linear schedule with QTL's own length rules", () => {
     expect(rows[0].description).toBe("PureEdge TruLine, Diffused lens, 2.5 W/ft, 3000K");
   });
 
+  it("says which color temperature the lumens are for", () => {
+    const at = (cctK: number, own = catalog) => {
+      const room = new TestRoom();
+      room.run(room.zone("Cove"), { ...kurv, cctK }, 72);
+      return linearSchedule(room.document, sceneOf(room.document), own).rows[0].assumptions;
+    };
+    expect(at(3000)).toEqual([]);
+    expect(at(2400)).toEqual(["Lumens were measured at 3000 K"]);
+    const citation = { title: "Output by color", url: "https://example.com", locator: "p. 4" };
+    const outputByCct = { values: [{ cctK: 2400, factor: 0.9 }, { cctK: 3000, factor: 1 }], citation };
+    const withTable = createCatalog([{ ...KURV, options: KURV.options.map((option) => ({ ...option, outputByCct })) }]);
+    expect(at(2400, withTable)).toEqual(["Lumens at 2400 K are worked out from the ones at 3000 K with the maker's table"]);
+    expect(at(2200, withTable)).toEqual(["The maker's table has no lumens for 2200 K, so these are the ones at 3000 K"]);
+  });
+
+  it("finds the length rule by the package when the sheet prints no complete code", () => {
+    // 5WDC is made up to 20 ft and 7WDC up to 12 ft, at the same watts per foot here so only the package can tell.
+    const version = (packageCode: string) => ({ ...KURV.options[0], id: packageCode, label: packageCode, lens: undefined, wattsPerFt: 6, orderCode: undefined, packageCode });
+    const line: LightFamily = { ...KURV, id: "truline", libraryId: "pureedge-truline-5a", brand: "PureEdge", name: "TruLine", options: [version("5WDC"), version("7WDC")] };
+    const room = new TestRoom();
+    const zone = room.zone("Cove");
+    for (const optionId of ["5WDC", "7WDC"]) room.run(zone, { ...kurv, familyId: "truline", optionId }, 200);
+    const { rows } = linearSchedule(room.document, sceneOf(room.document), createCatalog([line]));
+    expect(rows.map((row) => [row.partNumber, row.piecesIn.length])).toEqual([["", 1], ["", 2]]);
+  });
+
   it("counts LED, not channel, and says which end it is at", () => {
     // 36 in of LED at the start of a 48 in channel: 3 ft, 15 W. The run goes west to east.
     const start = single(kurv, 48, { led: "start", ledLength: inches(36) });

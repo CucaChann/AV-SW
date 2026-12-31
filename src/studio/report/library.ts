@@ -90,15 +90,18 @@ type LightEngine = (typeof LINEAR_LIGHT_ENGINES)[number];
 
 /**
  * Names the library's length rules may use for this version of a product: its
- * light engine, its printed order code ("5WDC") or its output ("3 W/ft").
+ * light engine, its printed package or order code ("5WDC") or its output
+ * ("3 W/ft").
  *
  * The catalog has no field for the light engine, so it is read from the printed
- * order code and output name. When those don't settle it, every possible name
- * comes back, and a length only counts if the rules for all of them agree.
+ * codes and output name. When those don't settle it, every possible name comes
+ * back, and a length only counts if the rules for all of them agree.
  */
 export function ruleVariants(family: LightFamily, option: LightOption): string[] {
-  const { orderCode, wattsPerFt } = option;
-  return ["default", ...lightEngines(family, option), ...(orderCode ? [orderCode] : []), ...(wattsPerFt ? [`${wattsPerFt} W/ft`] : [])];
+  const { orderCode, packageCode, wattsPerFt } = option;
+  const codes = [packageCode, orderCode].flatMap((code) => code ?? []);
+  const engines = lightEngines(family, { ...option, orderCode: codes.join(" ") || undefined });
+  return ["default", ...engines, ...codes, ...(wattsPerFt ? [`${wattsPerFt} W/ft`] : [])];
 }
 
 function lightEngines(family: LightFamily, option: LightOption): LightEngine[] {

@@ -622,6 +622,16 @@
           }
         }
       },
+      "wallWash": {
+        "setbackIn": 36,
+        "spacingIn": 36,
+        "tiltDeg": 15,
+        "source": {
+          "sourceId": "lucifer-ctm1-ww-2025",
+          "locator": "p.5, Spacing and tilt",
+          "excerpt": "Trackhead must be tilted to achieve wallwashing effect. Recommended fixture spacing is 36” on center with 36” setback from wall plane with 15° tilt."
+        }
+      },
       "source": { "sourceId": "lucifer-ctm1-ww-2025" },
       "review": {
         "status": "proposed",
@@ -799,6 +809,16 @@
             "locator": "p.1 Driver column",
             "excerpt": "CE3 Electronic 2% ELV / TRIAC 120V"
           }
+        }
+      },
+      "wallWash": {
+        "setbackIn": 36,
+        "spacingIn": 36,
+        "tiltDeg": 15,
+        "source": {
+          "sourceId": "lucifer-ctm2-ww-2025",
+          "locator": "p.5, Spacing and tilt",
+          "excerpt": "Trackhead must be tilted to achieve wallwashing effect. Recommended fixture spacing is 36” on center with 36” setback from wall plane with 15° tilt."
         }
       },
       "source": { "sourceId": "lucifer-ctm2-ww-2025" },

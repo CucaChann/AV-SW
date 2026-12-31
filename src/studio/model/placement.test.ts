@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
-import { createCatalog } from "../catalog/types";
+import { createCatalog, type LightOption } from "../catalog/types";
 import { buildScene } from "../scene/build";
 import { ELEMENTS } from "../scene/elements";
 import { elementFrame } from "../scene/frames";
@@ -43,6 +43,19 @@ describe("placing fixtures", () => {
     expect(placed.position[1]).toBeCloseTo(height, 6);
     const east = placeFixtureAt(doc, washer, washer.options[0], defaultChoice(washer), { point: [doc.room.width / 2 - 0.8, height, 0.4], normal: [0, -1, 0] })!;
     expect(east.heading).toBeCloseTo(90, 6);
+  });
+
+  it("starts a washer at the maker's tilt, and leaves a fixed head straight", () => {
+    const doc = empty();
+    const track = family("generic-track");
+    const citation = { title: "Sheet", url: "https://example.com", locator: "p. 4" };
+    const tilt = (change: Partial<LightOption>) =>
+      placeFixtureAt(doc, track, { ...track.options[0], ...change }, defaultChoice(track), { point: [0.4, doc.room.height, 0.9], normal: [0, -1, 0] })!.tilt;
+    expect(tilt({})).toBe(30);
+    expect(tilt({ aims: false })).toBe(0);
+    expect(tilt({ distribution: "wall-wash" })).toBe(0);
+    expect(tilt({ distribution: "wall-wash", wallWash: { tiltDeg: 15, citation } })).toBe(15);
+    expect(tilt({ distribution: "wall-wash", wallWash: { tiltDeg: 15, citation }, aims: false })).toBe(0);
   });
 
   it("lines up with neighbours and shows why", () => {

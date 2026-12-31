@@ -1,6 +1,7 @@
 /** Picks a product for a job: the light a layout asks for, by what it has to do. */
 import type { ControlType, ProductChoice } from "../model/types";
 import { defaultChoice } from "../model/operations";
+import { groupBy, wordList } from "../report/format";
 import { tiltLimit, type Catalog, type ColorMode, type FixtureForm, type LightFamily, type LightOption } from "./types";
 
 export type LayoutRole = "general" | "accent" | "wash" | "track" | "cove" | "shelf" | "counter" | "path" | "grazer";
@@ -12,7 +13,7 @@ export type BrandChoice = {
   linear?: string;
   /** Linear lenses that graze, when the linear brand makes none. */
   grazer?: string;
-  /** Light source to prefer where a product comes in several. */
+  /** Light source to use wherever the brand makes it. */
   color?: ColorMode;
 };
 
@@ -55,7 +56,7 @@ const SLIM = 0.026;
 const steps = (a: number, b: number) => Math.abs(Math.log2(a / b));
 
 /** How far an option is from the job; null when it can't do it at all. Lower is better. */
-function misfit(role: RoleSpec, family: LightFamily, option: LightOption, color: ColorMode | undefined): number | null {
+function misfit(role: RoleSpec, family: LightFamily, option: LightOption): number | null {
   if (!role.forms.includes(option.form) || !role.distributions.includes(option.distribution)) return null;
   // Track bars come in one length; built-in light has to follow the millwork.
   if (option.pieceLength) return null;
@@ -72,8 +73,8 @@ function misfit(role: RoleSpec, family: LightFamily, option: LightOption, color:
   if (role.slim && (family.profile?.width ?? 0) > SLIM) value += 0.5;
   // Rooms here start from an open ceiling; remodel versions trade output for fitting a finished one.
   if (/\bremodel/i.test(family.name)) value += 0.2;
-  // One light source through the room, static white unless asked otherwise.
-  if (family.colorMode !== (color ?? "static")) value += color ? 1.5 : 0.35;
+  // Static white unless asked otherwise.
+  if (family.colorMode !== "static") value += 0.35;
   return value;
 }
 
@@ -82,22 +83,34 @@ export function brandsFor(catalog: Catalog, kind: "recessed" | "track" | "linear
   const brands = catalog.families
     .filter(
       (family) =>
-        family.review !== "generic" && family.options.some((option) => roles.some((role) => misfit(ROLES[role], family, option, undefined) !== null)),
+        family.review !== "generic" && family.options.some((option) => roles.some((role) => misfit(ROLES[role], family, option) !== null)),
     )
     .map((family) => family.brand);
   return [...new Set(brands)].sort();
 }
+
+/** What stands in for a light source a brand doesn't make. The same order for every job, so a room gets one stand-in and not a mix. */
+const STAND_INS: ColorMode[] = ["static", "warm-dim", "tunable", "full-color"];
 
 /** Closest product in the preferred brand, or null when it makes none for the job. */
 export function brandProduct(role: LayoutRole, catalog: Catalog, brands: BrandChoice, target: LightTarget = {}): ProductChoice | null {
   const spec = { ...ROLES[role], beamDeg: target.beamDeg ?? ROLES[role].beamDeg, output: target.output ?? ROLES[role].output };
   const brand = spec.brand(brands);
   if (!brand) return null;
+  const lines = catalog.families.filter((family) => family.brand === brand && family.review !== "generic");
+  if (!brands.color) return closest(spec, lines, target);
+  for (const color of [brands.color, ...STAND_INS]) {
+    const choice = closest(spec, lines.filter((family) => family.colorMode === color), target);
+    if (choice) return choice;
+  }
+  return null;
+}
+
+function closest(spec: RoleSpec, lines: LightFamily[], target: LightTarget): ProductChoice | null {
   let best: { family: LightFamily; option: LightOption; value: number } | null = null;
-  for (const family of catalog.families) {
-    if (family.brand !== brand || family.review === "generic") continue;
+  for (const family of lines) {
     for (const option of family.options) {
-      const fit = misfit(spec, family, option, brands.color);
+      const fit = misfit(spec, family, option);
       if (fit === null) continue;
       // Matching trims and spares: stay with a line the room already has unless another is clearly closer.
       const value = fit + (target.used?.size && !target.used.has(family.libraryId ?? family.id) ? 0.3 : 0);
@@ -116,6 +129,19 @@ export function productFor(role: LayoutRole, catalog: Catalog, brands: BrandChoi
   if (!family) throw new Error(`The catalog has no ${familyId}`);
   const choice = defaultChoice(family);
   return { ...choice, generic: { beamDeg: beamDeg ?? choice.generic?.beamDeg ?? 120, lumens: output, watts } };
+}
+
+const LIGHT_SOURCES: Record<ColorMode, string> = { static: "static white", "warm-dim": "warm dim", tunable: "tunable white", "full-color": "full color" };
+
+/** What to tell someone whose brand doesn't make the light source they asked for: which layers of light got another one. */
+export function standInNotes(layers: ReadonlyMap<string, LightFamily>, color: ColorMode | undefined): string[] {
+  if (!color) return [];
+  const others = [...layers].filter(([, family]) => family.review !== "generic" && family.colorMode !== color);
+  return groupBy(others, ([, family]) => JSON.stringify([family.brand, family.colorMode])).map((group) => {
+    const [, { brand, colorMode }] = group[0];
+    const names = wordList(group.map(([layer]) => layer.toLowerCase()));
+    return `${brand}: the library has no ${LIGHT_SOURCES[color]} for ${names}, so ${LIGHT_SOURCES[colorMode]} is used`;
+  });
 }
 
 const CONTROL_ORDER: ControlType[] = ["lutron-ketra", "phase", "0-10v", "lutron-ecosystem", "dali", "dmx", "switched"];
