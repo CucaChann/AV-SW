@@ -96,6 +96,9 @@ const BRUSHED = { micro: micro("brushed", 0.05, 0.12, 0.03), clouds: clouds(0.01
 const CLOTH = { micro: micro("weave", 0.12, 0.03, 0.04), clouds: clouds(0.03, 0.02) };
 const GLAZE = { micro: micro("polish", 0.012, 0.15, 0), clouds: clouds(0.03, 0.1, 0.004) };
 const WOOL = { clouds: clouds(0.045, 0.03) };
+/** Creases of linen and cotton; the threads are in the texture already. Stretched over a board there are fewer than on a bed. */
+const LINEN = { micro: micro("crease", 0.05, 0.03, 0.01), clouds: clouds(0.03, 0.03) };
+const COVER = { micro: micro("crease", 0.019, 0.03, 0.006), clouds: clouds(0.03, 0.03) };
 
 export type TextureData = {
   tileMeters: number;
@@ -226,11 +229,11 @@ const ALL: Finish[] = [
 
   // Fabric
   finish({ id: "boucle-ivory", label: "Ivory boucle", texture: "boucle-ivory", uses: ["fabric", "rug"], sheen: 0.3, ...WOOL }),
-  finish({ id: "linen-natural", label: "Natural linen", texture: "linen-natural", uses: ["fabric", "rug"], ...WOOL }),
-  finish({ id: "linen-white", label: "White linen", texture: "linen-natural", tint: "#ece8df", uses: ["fabric", "rug"], ...WOOL }),
-  finish({ id: "linen-charcoal", label: "Charcoal linen", texture: "linen-natural", tint: "#4b4a4a", uses: ["fabric", "rug"], ...WOOL }),
+  finish({ id: "linen-natural", label: "Natural linen", texture: "linen-natural", uses: ["fabric", "rug"], ...COVER }),
+  finish({ id: "linen-white", label: "White linen", texture: "linen-natural", tint: "#ece8df", uses: ["fabric", "rug"], ...LINEN }),
+  finish({ id: "linen-charcoal", label: "Charcoal linen", texture: "linen-natural", tint: "#4b4a4a", uses: ["fabric", "rug"], ...LINEN }),
   finish({ id: "leather-cognac", label: "Cognac leather", texture: "leather-cognac", uses: ["fabric"], micro: micro("pebble", 0.07, 0.08, 0.05), clouds: clouds(0.05, 0.1, 0.002) }),
-  finish({ id: "velvet-deep", label: "Deep green velvet", texture: "velvet-deep", uses: ["fabric"], sheen: 1, clouds: clouds(0.1, 0.05) }),
+  finish({ id: "velvet-deep", label: "Deep green velvet", texture: "velvet-deep", uses: ["fabric"], sheen: 1, micro: micro("crease", 0.035, 0.05, 0.03), clouds: clouds(0.1, 0.05) }),
 
   // Art, painted by the app itself (engine/artwork.ts)
   art("art-horizon", "Horizon", "#a98f73"),
@@ -271,6 +274,7 @@ const INTERNAL: Finish[] = [
   finish({ id: "garment-dark", label: "Garment", color: "#2e2f36", uses: [], roughness: 1, ...CLOTH }),
 
   // Beds
+  finish({ id: "bed-sheet", label: "Cotton sheet", color: "#eeebe4", uses: [], roughness: 0.95, micro: micro("crease", 0.07, 0.03, 0.012), clouds: clouds(0.02, 0.02) }),
 
   // Kitchens
   finish({ id: "cooktop-glass", label: "Cooktop", color: "#0b0b0c", uses: [], roughness: 0.06, clouds: clouds(0, 0.15, 0.0003) }),

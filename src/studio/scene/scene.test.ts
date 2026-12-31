@@ -262,14 +262,17 @@ describe("scene", () => {
       const [x, y, z] = slot.start.map((value, k) => (value + slot.end[k]) / 2);
       expect(y).toBeLessThan(ceilingHeightAt(place, x, z));
       const bvhs = meshes.map((mesh) => buildBvh(mesh.positions, mesh.indices));
-      const { positions } = meshes.find(({ id }) => id === `e1/${part}`)!;
+      const mesh = meshes.find(({ id }) => id === `e1/${part}`)!;
+      const { positions } = mesh;
+      // By area: a curtain has many more corners where it is sewn than where it hangs.
+      const { area } = buildSurfaces([{ ...mesh, reflectance: [0.5, 0.5, 0.5] }]);
       let seen = 0;
       for (let i = 0; i < positions.length; i += 3) {
         const d = [positions[i] - x, positions[i + 1] - y, positions[i + 2] - z];
         const distance = Math.hypot(...d);
-        if (!bvhs.some((bvh) => closestHit(bvh, x, y, z, d[0] / distance, d[1] / distance, d[2] / distance, distance - 0.03))) seen += 1;
+        if (!bvhs.some((bvh) => closestHit(bvh, x, y, z, d[0] / distance, d[1] / distance, d[2] / distance, distance - 0.03))) seen += area[i / 3];
       }
-      return seen / (positions.length / 3);
+      return seen / area.reduce((sum, value) => sum + value, 0);
     };
     const flat = reached({ type: "flat" });
     expect(flat).toBeGreaterThan(0.4);
