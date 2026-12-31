@@ -512,7 +512,7 @@ function hood(b: ElementBuilder, x: number, wide: number, under: number) {
 function outletSpots(x: number, sink: Cutout | null, cooktop: number | null) {
   const wanted = [
     ...(sink ? [sink.x + sink.w / 2 + 0.2] : []),
-    ...(cooktop === null ? [] : [cooktop + 0.38 + 0.3]),
+    ...(cooktop === null ? [] : [Math.min(cooktop + 0.38 + 0.47, x - 0.2)]),
     ...(sink && sink.x - sink.w / 2 + x > 0.95 ? [sink.x - sink.w / 2 - 0.62] : []),
     ...(!sink && cooktop === null ? [0] : []),
   ];

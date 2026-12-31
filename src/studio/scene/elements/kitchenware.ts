@@ -66,10 +66,10 @@ export function utensils(b: ElementBuilder, x: number, y: number, z: number, woo
   const r = 0.056;
   b.part("stoneware", "ceramic-sand", SOLID).lathe([x, y, z], [[r - 0.006, 0], [r, 0.005], [r * 1.02, 0.08], [r * 0.98, 0.148], [r * 0.93, 0.15], [r * 0.9, 0.144], [r * 0.9, 0.06], [0, 0.058]], 22);
   const sticks = b.part("wood", wood, SOLID);
-  // Away from the wall behind them.
-  const spread = [195, 330, 250, 8];
+  // Away from the wall behind them, and from each other.
+  const spread = [195, 314, 253, 8];
   spread.forEach((degrees, i) => {
-    const angle = ((degrees + random() * 24) * Math.PI) / 180;
+    const angle = ((degrees + random() * 14) * Math.PI) / 180;
     // Foot against one side of the jar, handle over the rim on the other.
     const [dx, dz] = [Math.cos(angle), -Math.sin(angle)];
     const from: Vec3 = [x - dx * r * 0.5, y + 0.062, z - dz * r * 0.5];
