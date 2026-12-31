@@ -30,7 +30,7 @@ export type ModelPart = {
   reflectance: [number, number, number];
   /** Lit from both sides, and some of it comes through. */
   leaves: boolean;
-  /** Whether it throws calculated shadows; see `FLAT`. */
+  /** Whether it throws calculated shadows; see `FLAT` and `fine`. */
   occludes: boolean;
 };
 
@@ -40,6 +40,8 @@ type Surface = Structure & {
   rough?: number;
   /** The soft bloom of cloth, seen along its edges. */
   sheen?: number;
+  /** Too small for calculated shadows, which are only known at corners: they would be blotches. */
+  fine?: boolean;
 };
 
 /**
@@ -51,6 +53,7 @@ type Surface = Structure & {
  */
 const SURFACES: Array<[RegExp, Surface]> = [
   [/glass|photo_|^tea$|wick/i, {}],
+  [/twig_leaves/i, { rough: 0.72, fine: true, clouds: { tone: 0.06, rough: 0.06, wave: 0 } }],
   [/leaves/i, { rough: 0.72, clouds: { tone: 0.06, rough: 0.06, wave: 0 } }],
   [/soil/i, { micro: { kind: "pebble", slope: 0.45, rough: 0.03, tone: 0.28 }, clouds: { tone: 0.12, rough: 0.02, wave: 0.06 } }],
   [/velvet/i, { sheen: 0.8, rough: 1.15, clouds: { tone: 0.08, rough: 0.05, wave: 0 } }],
@@ -162,7 +165,7 @@ export class FurnitureLibrary {
         size.z = Math.max(size.z, Math.abs(part.positions[i + 2]) * 2);
       }
     }
-    for (const part of parts) part.occludes = size.y > FLAT;
+    for (const part of parts) part.occludes &&= size.y > FLAT;
     return { parts, size };
   }
 
@@ -182,7 +185,7 @@ export class FurnitureLibrary {
 
     const { material, leaves } = ownMaterial(source, reflectance);
     for (const texture of [material.map, material.normalMap, material.roughnessMap]) if (texture) texture.anisotropy = this.anisotropy;
-    const { micro, clouds } = surfaceOf(source.name);
+    const { micro, clouds, fine } = surfaceOf(source.name);
     const { uv } = geometry.attributes;
     if (this.details && uv && (micro || clouds)) {
       const metres = metresPerTurn(positions, uv.array, indices);
@@ -191,7 +194,7 @@ export class FurnitureLibrary {
     } else {
       patchMaterial(material, this.shared, { thin: leaves });
     }
-    return { positions, normals, indices, geometry, material, reflectance, leaves, occludes: true };
+    return { positions, normals, indices, geometry, material, reflectance, leaves, occludes: !fine };
   }
 
   materials() {

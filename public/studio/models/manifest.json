@@ -583,7 +583,7 @@
           "use": "wood"
         }
       ],
-      "modified": "Resized; wooden faces given a sharper veneer of the same color; wooden faces given a sharper veneer of the same color; wooden faces given a sharper veneer of the same color"
+      "modified": "Resized; wooden faces given a sharper veneer of the same color"
     },
     {
       "id": "shelving-steel-walnut",
@@ -1192,7 +1192,7 @@
         0.561
       ],
       "triangles": 7918,
-      "bytes": 365508,
+      "bytes": 389880,
       "front": "+z",
       "mount": "surface",
       "sources": [
@@ -1254,7 +1254,7 @@
         0.382
       ],
       "triangles": 8312,
-      "bytes": 375228,
+      "bytes": 375260,
       "front": "+z",
       "mount": "surface",
       "sources": [
@@ -1476,7 +1476,7 @@
         0.34
       ],
       "triangles": 6572,
-      "bytes": 272784,
+      "bytes": 271768,
       "front": "+z",
       "mount": "surface",
       "sources": [
@@ -1561,7 +1561,7 @@
         0.429
       ],
       "triangles": 8944,
-      "bytes": 330976,
+      "bytes": 331040,
       "front": "+z",
       "mount": "floor",
       "sources": [

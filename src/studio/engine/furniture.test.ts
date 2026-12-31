@@ -137,6 +137,7 @@ function shapesOf(id: string) {
   return gltf.meshes.flatMap(({ primitives }) =>
     primitives.map(({ attributes, indices, material }) => ({
       material: gltf.materials[material].name,
+      shaded: attributes.COLOR_0 !== undefined,
       place: numbers(attributes.POSITION, 3),
       normal: numbers(attributes.NORMAL, 3),
       uv: numbers(attributes.TEXCOORD_0, 2),
@@ -238,5 +239,15 @@ describe("the materials of the furniture", () => {
     const cards = ownMaterial(source("fern", { transparent: true }), grey);
     expect(cards.leaves).toBe(true);
     expect(cards.material).toMatchObject({ side: DoubleSide, alphaTest: 0.45, transparent: false });
+  });
+
+  it("leaves out calculated shadows of twigs in a vase, but not those of a tree", () => {
+    expect(surfaceOf("twig_leaves").fine).toBe(true);
+    expect(ownMaterial(source("twig_leaves"), grey).leaves).toBe(true);
+    expect(surfaceOf("leaves").fine).toBeUndefined();
+    const twigs = ["vase-branches", "tray-candle"].flatMap(shapesOf).filter(({ material }) => surfaceOf(material).fine);
+    expect(twigs).toHaveLength(2);
+    // Without shadows the large bunch would look flat, so its file has the shade in it.
+    expect(shapesOf("vase-branches").every(({ shaded }) => shaded)).toBe(true);
   });
 });
