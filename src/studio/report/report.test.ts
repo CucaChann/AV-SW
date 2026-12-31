@@ -92,7 +92,7 @@ describe("the whole report of every starter room", () => {
         expect(new Set(table.columns.map((column) => column.key)).size).toBe(width);
         expect(table.csv).toHaveLength(1 + table.rows.length + (table.total ? 1 : 0));
         for (const cells of [...table.rows, ...table.csv, table.total ?? table.csv[0]]) expect(cells).toHaveLength(width);
-        const everything = [...table.rows.flat(), ...table.footnotes, ...(table.total ?? [])].join("\n");
+        const everything = [...table.rows.flat(), ...table.footnotes, ...table.sources, table.empty, ...(table.total ?? [])].join("\n");
         expect(everything).not.toMatch(/undefined|null|NaN|Infinity|\[object/);
         // House style: no exclamation marks, no long dashes, no doubled punctuation or spaces.
         expect(everything).not.toMatch(/!|\u2014|\u2013|\.\.|,,| {2}/);

@@ -40,8 +40,10 @@ export type ReportTable = {
   empty: string;
   /** Closing row with sums; null for tables that don't add up. */
   total: string[] | null;
-  /** Where the numbers come from and what they leave out. */
+  /** What to know before ordering: what is still open, and what the numbers leave out. */
   footnotes: string[];
+  /** Where it was printed, a line for every document. */
+  sources: string[];
   /** Header, rows and sums for a spreadsheet. */
   csv: CsvCell[][];
 };
@@ -81,8 +83,9 @@ function buildTable<Row>(input: {
   sums?: Record<string, number>;
   empty: string;
   footnotes: string[];
+  sources?: string[];
 }): ReportTable {
-  const { title, columns, rows, sums, empty, footnotes } = input;
+  const { title, columns, rows, sums, empty, footnotes, sources = [] } = input;
   const cells = rows.map((row) => columns.map((column) => column.read(row)));
   const total = sums && rows.length > 0 ? columns.map(({ key }, index) => (index === 0 ? "Total" : sums[key] ?? null)) : null;
   const shown = (row: CsvCell[]) => row.map((cell, index) => (typeof cell === "number" ? columns[index].show(cell) : cell ?? ""));
@@ -94,17 +97,18 @@ function buildTable<Row>(input: {
     empty,
     total: total && shown(total),
     footnotes: rows.length > 0 ? footnotes : [],
+    sources: rows.length > 0 ? sources : [],
     csv: [columns.map(({ label }) => label), ...cells.map(stored), ...(total ? [stored(total)] : [])],
   };
 }
 
 /**
- * The table as a file. The footnotes come after a blank line, so a schedule
- * that travels alone still says which numbers are placeholders or unchecked.
+ * The table as a file. The footnotes and sources come after a blank line, so a
+ * schedule that travels alone still says which numbers are placeholders or unchecked.
  */
 export function toCsv(table: ReportTable, { footnotes = true }: { footnotes?: boolean } = {}) {
-  const notes = footnotes && table.footnotes.length > 0 ? [[], ...table.footnotes.map((note) => [note])] : [];
-  return encodeCsv([...table.csv, ...notes]);
+  const below = footnotes ? [...table.footnotes, ...table.sources].map((note) => [note]) : [];
+  return encodeCsv([...table.csv, ...(below.length > 0 ? [[], ...below] : [])]);
 }
 
 const UNCHECKED = "nobody has compared these numbers with the manufacturer's documents yet";
@@ -193,7 +197,7 @@ function sourcesFor<Row>(rows: readonly Row[], names: Names<Row>, citations: (ro
 }
 
 /** The same for a table whose numbers can't be told apart by row. */
-const sources = (citations: Citation[]) =>
+const sourcesOf = (citations: Citation[]) =>
   groupBy(uniqueCitations(citations), ({ title, url }) => JSON.stringify([title, url])).map(
     (places) => `Source: ${citationText({ ...places[0], locator: places.map(({ locator }) => locator).filter(Boolean).join("; ") })}`,
   );
@@ -246,8 +250,8 @@ export function fixtureScheduleTable({ rows, quantity, totalWatts }: FixtureSche
       ...orderingCaveats(rows, marks, "order code", CODE_FIXED),
       ...remarkCaveats(rows, marks, (row) => row.assumptions),
       ...caveat(rows, marks, (row) => row.unverified, UNCHECKED),
-      ...sourcesFor(rows, marks, (row) => row.citations),
     ],
+    sources: sourcesFor(rows, marks, (row) => row.citations),
   });
 }
 
@@ -290,8 +294,8 @@ export function linearScheduleTable({ rows, units }: LinearSchedule): ReportTabl
       ...placeholderCaveats(rows, itemsFirst),
       ...remarkCaveats(rows, itemsFirst, (row) => row.assumptions),
       ...caveat(rows, itemsFirst, (row) => row.unverified, UNCHECKED),
-      ...sourcesFor(rows, items, (row) => row.citations),
     ],
+    sources: sourcesFor(rows, items, (row) => row.citations),
   });
 }
 
@@ -353,8 +357,8 @@ export function driverPlanTable({ groups, reservePct, units }: DriverPlan): Repo
         : []),
       ...(lowered.length > 0 ? [`Current is at full output. On dimmed zones it is worked out at ${lowered.join(", ")}, as in the voltage drop guidance.`] : []),
       ...(groups.some((group) => group.unverified) ? [DATA_UNCHECKED] : []),
-      ...sources(groups.flatMap((group) => group.citations)),
     ],
+    sources: sourcesOf(groups.flatMap((group) => group.citations)),
   });
 }
 
@@ -415,9 +419,7 @@ export function findingsTable(findings: Finding[]): ReportTable {
     ],
     rows: findings,
     empty: "Nothing to report.",
-    footnotes: [
-      ...(findings.some((finding) => finding.unverified) ? [DATA_UNCHECKED] : []),
-      ...sources(findings.flatMap((finding) => finding.citations)),
-    ],
+    footnotes: findings.some((finding) => finding.unverified) ? [DATA_UNCHECKED] : [],
+    sources: sourcesOf(findings.flatMap((finding) => finding.citations)),
   });
 }

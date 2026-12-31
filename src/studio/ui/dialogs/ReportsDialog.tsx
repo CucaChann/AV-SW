@@ -1,5 +1,6 @@
 /** Checks, schedules, power supplies and loads, worked out from the design. */
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { MAX_DRIVER_RESERVE_PCT } from "../../model/schema";
 import {
   driverPlanTable,
@@ -20,10 +21,13 @@ import { Button, Dialog, Field, NumberInput, Segmented, Select } from "../contro
 import { saveFile, slug } from "../files";
 import { Icon } from "../icons";
 import { CitationNote } from "../ProductFields";
+import "./reports.css";
 
 type Tab = "checks" | "fixtures" | "linear" | "drivers" | "loads";
 
 const SEVERITY: Record<Severity, string> = { problem: "Problem", check: "Check", info: "Note" };
+
+const CONFIRM = "Confirm every item with the maker before ordering.";
 
 /** Saves a table where the person chooses, and says how that went; nothing when they stop. */
 export async function saveTable(room: string, table: ReportTable): Promise<{ done?: string; problem?: string }> {
@@ -72,7 +76,7 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
               {problem}
             </span>
           ) : (
-            <span className="st-note">Confirm every item with the maker before ordering.</span>
+            <span className="st-note">{CONFIRM}</span>
           )}
           <Button icon="save" disabled={table.rows.length === 0} onClick={() => void save()}>
             Save as CSV
@@ -119,7 +123,9 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
           </Field>
         </div>
       ) : null}
-      {tab === "checks" ? (
+      {table.rows.length === 0 ? (
+        <p className="st-empty">{table.empty}</p>
+      ) : tab === "checks" ? (
         <Findings
           findings={report.checks}
           onShow={(finding) => {
@@ -130,12 +136,12 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
       ) : (
         <Table table={table} />
       )}
+      <Printed room={document.name} table={table} />
     </Dialog>
   );
 }
 
 function Findings({ findings, onShow }: { findings: Finding[]; onShow(finding: Finding): void }) {
-  if (findings.length === 0) return <p className="st-empty">Nothing to report.</p>;
   return (
     <ul className="st-findings">
       {findings.map((finding) => (
@@ -170,8 +176,7 @@ function Findings({ findings, onShow }: { findings: Finding[]; onShow(finding: F
 /** Short cells stay on one line, longer ones wrap, and notes get room to spread. */
 const cellWidth = (text: string) => (text.length > 90 ? " is-notes" : text.length > 32 ? " is-long" : "");
 
-function Table({ table }: { table: ReportTable }) {
-  if (table.rows.length === 0) return <p className="st-empty">{table.empty}</p>;
+function Cells({ table }: { table: ReportTable }) {
   // Columns nothing fills only push the others off the screen. The CSV has them all.
   const shown = table.columns.map((column, index) => ({ ...column, index })).filter(({ index }) => table.rows.some((row) => row[index] !== ""));
   const line = (cells: string[]) =>
@@ -181,41 +186,65 @@ function Table({ table }: { table: ReportTable }) {
       </td>
     ));
   return (
+    <table>
+      <thead>
+        <tr>
+          {shown.map((column) => (
+            <th key={column.key} className={`is-${column.align}`} scope="col">
+              {column.label}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((row, index) => (
+          <tr key={index}>{line(row)}</tr>
+        ))}
+      </tbody>
+      {table.total ? (
+        <tfoot>
+          <tr>{line(table.total)}</tr>
+        </tfoot>
+      ) : null}
+    </table>
+  );
+}
+
+const paragraphs = (lines: string[]) => lines.map((line) => <p key={line}>{line}</p>);
+
+/** The notes are part of the order, so only the sources are folded away. */
+function Table({ table }: { table: ReportTable }) {
+  return (
     <>
       <div className="st-table" tabIndex={0} role="region" aria-label={table.title}>
-        <table>
-          <thead>
-            <tr>
-              {shown.map((column) => (
-                <th key={column.key} className={`is-${column.align}`} scope="col">
-                  {column.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {table.rows.map((row, index) => (
-              <tr key={index}>{line(row)}</tr>
-            ))}
-          </tbody>
-          {table.total ? (
-            <tfoot>
-              <tr>{line(table.total)}</tr>
-            </tfoot>
-          ) : null}
-        </table>
+        <Cells table={table} />
       </div>
-      {table.footnotes.length > 0 ? (
-        <details className="st-footnotes" open={table.footnotes.length < 4}>
+      {table.footnotes.length > 0 ? <div className="st-footnotes">{paragraphs(table.footnotes)}</div> : null}
+      {table.sources.length > 0 ? (
+        <details className="st-footnotes">
           <summary>
             <Icon name="chevron" size={14} />
-            Notes and sources ({table.footnotes.length})
+            Sources ({table.sources.length})
           </summary>
-          {table.footnotes.map((note) => (
-            <p key={note}>{note}</p>
-          ))}
+          {paragraphs(table.sources)}
         </details>
       ) : null}
     </>
+  );
+}
+
+/** What the browser prints while the window is open. A window is cut off after one page, so the table gets a sheet of its own. */
+function Printed({ room, table }: { room: string; table: ReportTable }) {
+  return createPortal(
+    <section className="st-print">
+      <h1>
+        {room}: {table.title}
+      </h1>
+      <p>{CONFIRM}</p>
+      {table.rows.length > 0 ? <Cells table={table} /> : <p>{table.empty}</p>}
+      {paragraphs(table.footnotes)}
+      {paragraphs(table.sources)}
+    </section>,
+    window.document.body,
   );
 }

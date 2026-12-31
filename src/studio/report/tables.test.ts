@@ -136,6 +136,8 @@ describe("linear light table", () => {
         "Check its color temperature, finish, mounting, length, location rating (dry, damp or wet) and wire feed before ordering.",
       "Location ratings the makers list (items 1 to 3: dry, wet and submersible). Check what the place needs: a rating can take its own version, lens or trim.",
       "Items 1 to 3: nobody has compared these numbers with the manufacturer's documents yet.",
+    ]);
+    expect(linear.sources).toEqual([
       "Source for items 1 to 3: KURV-SW photometric reports, p.172, https://www.qtl.lighting/Customer-Content/www/products/Files/KURV-SW.pdf",
       "Source for items 1 to 3: Q-CAP KURV, Technical Information > Rated; Technical Information > Length, https://www.qtl.lighting/products/kurv/",
     ]);
@@ -230,8 +232,8 @@ describe("fixture table", () => {
       "A to C: Beam rebuilt from published beam data.",
       "C: The sheet doesn't print lumens for this option.",
       "C: The sheet doesn't print watts for this option.",
-      "Source for A, B: Test sheet, p.1, https://example.com/sheet.pdf",
     ]);
+    expect(fixtures.sources).toEqual(["Source for A, B: Test sheet, p.1, https://example.com/sheet.pdf"]);
     expect(row(fixtures, 0)).toMatchObject({ orderCode: "TS-20", cri: "95", lumens: "810", watts: "12.4", numbersFrom: "Manufacturer" });
     expect(row(fixtures, 2)).toMatchObject({ mark: "C", numbersFrom: "Catalog, no source" });
     expect(row(fixtures, 2)).not.toHaveProperty("watts");
@@ -258,7 +260,7 @@ describe("what an order needs besides the numbers", () => {
     room.run(zone, choose("generic-linear"), 48);
     return tables(room.document, own);
   }
-  const about = (table: ReportTable, word: RegExp) => table.footnotes.filter((note) => word.test(note));
+  const about = (table: ReportTable, word: RegExp) => [...table.footnotes, ...table.sources].filter((note) => word.test(note));
 
   it("never shows part of a code, or an empty cell, as something to order", () => {
     const own = catalogOf(
@@ -298,7 +300,7 @@ describe("what an order needs besides the numbers", () => {
     ]);
     for (const table of [fixtures, linear]) {
       const file = toCsv(table);
-      for (const note of table.footnotes) expect(file).toContain(note.slice(0, 40));
+      for (const note of [...table.footnotes, ...table.sources]) expect(file).toContain(note.slice(0, 40));
       expect(table.csv.flat()).not.toContain("9010D");
       expect(table.csv.flat()).not.toContain("7WDC");
     }
@@ -418,7 +420,7 @@ describe("footnotes", () => {
     room.run(zone, choose("qtl-qcap-kurv"), 72);
     room.run(zone, choose("qtl-qcap-kurv", { optionId: "qtl-qcap-kurv-6he-etl" }), 72);
     room.run(zone, choose("qtl-qcap-kurv"), 48);
-    expect(tables(room.document).linear.footnotes.filter((note) => note.startsWith("Source"))).toEqual([
+    expect(tables(room.document).linear.sources).toEqual([
       "Source for items 1 to 3: KURV-SW photometric reports, https://www.qtl.lighting/Customer-Content/www/products/Files/KURV-SW.pdf (items 1, 3: p.172; item 2: p.69)",
       "Source for items 1 to 3: Q-CAP KURV, Technical Information > Rated; Technical Information > Length, https://www.qtl.lighting/products/kurv/",
     ]);
@@ -450,7 +452,7 @@ describe("power supply table", () => {
     expect(row(drivers, 1)).not.toHaveProperty("notes");
     const feeds = [row(drivers, 0).runs, row(drivers, 1).runs].join(", ");
     for (const part of ["L1", "L2", "L3 piece 1", "L3 piece 2"]) expect(feeds).toContain(part);
-    expect(drivers.footnotes.slice(0, 6)).toEqual([
+    expect(drivers.footnotes).toEqual([
       "Loads are the watts listed for the light. A separate power supply uses some more.",
       "A fixture is only on this list when the product library says that it needs a separate power supply. Check the data sheets of the others.",
       "No spare capacity is set for this project, so a power supply can be loaded up to its full size.",
@@ -459,10 +461,10 @@ describe("power supply table", () => {
       "Current is at full output. On dimmed zones it is worked out at 22 V, as in the voltage drop guidance.",
       "Product data: nobody has compared these numbers with the manufacturer's documents yet.",
     ]);
-    const documents = drivers.footnotes.slice(6).map((note) => note.split(", ")[0]);
+    const documents = drivers.sources.map((note) => note.split(", ")[0]);
     expect(documents.length).toBeGreaterThan(1);
     expect(new Set(documents).size).toBe(documents.length);
-    expect(drivers.footnotes.some((note) => note.includes("Page 1 > Secondary Voltage; Page 2 > PH/010 Dimming, https://"))).toBe(true);
+    expect(drivers.sources.some((note) => note.includes("Page 1 > Secondary Voltage; Page 2 > PH/010 Dimming, https://"))).toBe(true);
   });
 
   it("warns about full supplies only when none of them is kept free", () => {
@@ -496,12 +498,12 @@ describe("power supply table", () => {
     expect(drivers.footnotes).toEqual([
       "Loads are the watts listed for the light. A separate power supply uses some more.",
       "A fixture is only on this list when the product library says that it needs a separate power supply. Check the data sheets of the others.",
-      "Source: Test sheet, p.8, https://example.com/sheet.pdf",
     ]);
+    expect(drivers.sources).toEqual(["Source: Test sheet, p.8, https://example.com/sheet.pdf"]);
     expect(toCsv(drivers)).toContain("To choose,48 V DC power supply for the track,,,,Art,0-10V,Test brand Test spot,D1 to D6,,74.4,,,Ask Test brand");
     // Whoever orders from the fixture schedule alone reads it there as well.
     expect(fixtures.footnotes).toContain("A: order the power supply too (48 V DC power supply for the track).");
-    expect(fixtures.footnotes).toContain("Source for A: Test sheet, p.1; p.8, https://example.com/sheet.pdf");
+    expect(fixtures.sources).toEqual(["Source for A: Test sheet, p.1; p.8, https://example.com/sheet.pdf"]);
   });
 
   it("has one row for a group that still needs a supply", () => {
@@ -606,10 +608,8 @@ describe("checks table", () => {
       ["Info", "LED is shorter than the channel", 'L2: 27 3/16" of LED in a 48" channel. The rest stays dark.', "L2"],
       ["Info", "Placeholder product", "D1 to D3: Downlight stands in for a product still to be picked. Pick it before ordering.", "D1 to D3"],
     ]);
-    expect(checks.footnotes).toEqual([
-      "Product data: nobody has compared these numbers with the manufacturer's documents yet.",
-      "Source: Q-CAP KURV, Technical Information > Length, https://www.qtl.lighting/products/kurv/",
-    ]);
+    expect(checks.footnotes).toEqual(["Product data: nobody has compared these numbers with the manufacturer's documents yet."]);
+    expect(checks.sources).toEqual(["Source: Q-CAP KURV, Technical Information > Length, https://www.qtl.lighting/products/kurv/"]);
   });
 });
 
@@ -633,6 +633,7 @@ describe("tables as files", () => {
       expect(table.rows).toEqual([]);
       expect(table.total).toBeNull();
       expect(table.footnotes).toEqual([]);
+      expect(table.sources).toEqual([]);
       expect(toCsv(table)).toBe(`\uFEFF${labels(table).join(",")}\r\n`);
     }
   });
@@ -648,6 +649,13 @@ describe("tables as files", () => {
     expect(lines[4]).toBe(`A: placeholder with typed-in numbers. Pick the real product before ordering.${",".repeat(width - 1)}`);
     expect(lines[5]).toBe("");
     expect(toCsv(fixtures, { footnotes: false }).slice(1).split("\r\n")).toEqual([...lines.slice(0, 3), ""]);
+  });
+
+  it("puts the sources last", () => {
+    const { linear } = tables(sample());
+    const below = toCsv(linear).split("\r\n").slice(1 + linear.rows.length + 1, -1);
+    expect(below).toHaveLength(linear.footnotes.length + linear.sources.length);
+    expect(below.map((line) => line.includes("Source for "))).toEqual([...linear.footnotes.map(() => false), ...linear.sources.map(() => true)]);
   });
 
   it("disarms names and notes that a spreadsheet would run", () => {
