@@ -279,7 +279,7 @@
 }
 
 .st-button.is-primary:hover:not(:disabled) {
-  filter: brightness(1.1);
+  background: color-mix(in srgb, var(--lamp) 86%, #fff);
 }
 
 .st-button.is-wide {
@@ -885,15 +885,15 @@
   list-style: none;
 }
 
-.st-source summary::-webkit-details-marker {
+:is(.st-source, .st-footnotes, .st-findings) summary::-webkit-details-marker {
   display: none;
 }
 
-.st-source summary:hover {
+:is(.st-source, .st-footnotes, .st-findings) summary:hover {
   color: var(--text);
 }
 
-.st-source[open] summary .st-icon {
+:is(.st-source, .st-footnotes, .st-findings details)[open] summary .st-icon {
   transform: rotate(90deg);
 }
 
@@ -933,6 +933,11 @@
 
 .st-citation q {
   color: var(--muted);
+}
+
+.st-findings li:first-child {
+  padding-top: 2px;
+  border-top: 0;
 }
 
 .is-problem,
@@ -1678,7 +1683,16 @@
 }
 
 .st-dialog.is-wide {
-  width: min(1120px, calc(100vw - 24px));
+  width: min(1280px, calc(100vw - 24px));
+}
+
+/* Keeps its height, so tabs don't jump away from the pointer. */
+.st-dialog:has(.st-table, .st-findings) > div {
+  height: min(860px, calc(100dvh - 24px));
+}
+
+.st-dialog.is-wide .st-dialog-body {
+  flex: 1;
 }
 
 .st-dialog::backdrop {
@@ -1819,6 +1833,8 @@
 }
 
 .st-table {
+  flex: 0 1 auto;
+  min-height: 180px;
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -1845,8 +1861,18 @@
 }
 
 .st-table td {
-  min-width: 64px;
-  max-width: 300px;
+  white-space: nowrap;
+}
+
+.st-table td:is(.is-long, .is-notes) {
+  min-width: 200px;
+  max-width: 320px;
+  white-space: normal;
+}
+
+.st-table td.is-notes {
+  min-width: 440px;
+  max-width: 560px;
 }
 
 .st-table .is-right {
@@ -2034,12 +2060,17 @@
   font-size: 13px;
 }
 
-.st-cards.is-kept .st-iconbutton {
+.st-cards.is-kept :is(.st-iconbutton, .st-button) {
   position: absolute;
   top: 6px;
   right: 6px;
   background: #101113b8;
   color: var(--text);
+}
+
+.st-cards.is-kept .st-button {
+  background: #6d2219;
+  box-shadow: none;
 }
 
 .st-start footer {

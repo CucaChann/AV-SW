@@ -70,7 +70,7 @@ function greatRoom(catalog: Catalog) {
 
   d.linear("cove", "Cove", { kinds: ["cove"], owner: "room" });
   for (const x of [-1.72, 0, 1.72]) for (const z of [-0.75, 1.55]) d.ceiling("downlight", "Downlights", x, z);
-  for (const x of [-0.42, 0.42]) d.ceiling("accent", "Accents", x, -1.62, { at: [x * 0.7, 1.85, -2.96], beamDeg: 24 });
+  for (const x of [-0.42, 0.42]) d.ceiling("accent", "Accents", x, -1.84, { at: [x * 0.7, 1.85, -2.96], beamDeg: 24 });
   for (const z of [-0.65, 0.45]) d.ceiling("accent", "Accents", -3.3, z, { at: [-4.26, 1.7, z * 0.55 - 0.05], beamDeg: 36 });
   d.ceiling("accent", "Accents", 0, 0.4, { beamDeg: 15, lumens: 600 });
   d.linear("shelf", "Shelves", { owner: "shelves-left", kinds: ["shelf"] });
@@ -121,7 +121,7 @@ function kitchen(catalog: Catalog) {
   d.ceiling("globe", "Dining", 2.45, 0.2, { drop: 1.05 });
   d.ceiling("globe", "Dining", 2.95, 0.15, { drop: 0.85 });
   d.ceiling("globe", "Dining", 2.75, 0.6, { drop: 1.2 });
-  for (const x of [2.7, 3.3]) d.ceiling("accent", "Art", x, -1.75, { at: [x, 1.65, -2.86], beamDeg: 30 });
+  for (const x of [2.7, 3.3]) d.ceiling("accent", "Art", x, -1.92, { at: [x, 1.65, -2.86], beamDeg: 30 });
 
   d.scene("Cooking", { Downlights: 0.8, Pendants: 0.8, "Under cabinets": 1, "Above cabinets": 0.7, "Toe-kicks": 0.6, Dining: 0.5, Art: 0.8 }, 3000);
   d.scene("Dinner", { Downlights: 0.08, Pendants: 0.3, "Under cabinets": 0.3, "Above cabinets": 0.25, "Toe-kicks": 0.7, Dining: 0.8, Art: 0.9 }, 2400);

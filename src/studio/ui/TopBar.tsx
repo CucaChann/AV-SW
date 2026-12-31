@@ -65,7 +65,7 @@ export function TopBar({ quality, onQuality, onOpenFile, onSaveFile }: TopBarPro
               {(["imperial", "metric"] as const).map((system) => (
                 <MenuItem
                   key={system}
-                  label={system === "imperial" ? "Feet and footcandles" : "Metres and lux"}
+                  label={system === "imperial" ? "Feet and footcandles" : "Meters and lux"}
                   checked={units === system}
                   onClick={then(() => store.adjust((doc) => ({ ...doc, view: { ...doc.view, units: system } })))}
                 />

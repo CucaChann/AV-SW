@@ -19,7 +19,7 @@ import { AutoLightDialog } from "./dialogs/AutoLightDialog";
 import { ExportDialog } from "./dialogs/ExportDialog";
 import { PhotoDialog } from "./dialogs/PhotoDialog";
 import { ReportsDialog } from "./dialogs/ReportsDialog";
-import { keepRoom, keptRooms, pickTextFiles, readRoom, readTextFiles, roomFile, saveFile, type TextFile } from "./files";
+import { keepPicture, keepRoom, keptRooms, pickTextFiles, readRoom, readTextFiles, roomFile, saveFile, type TextFile } from "./files";
 import { FurnishPanel } from "./FurnishPanel";
 import { Inspector } from "./Inspector";
 import { ProductPanel } from "./ProductPanel";
@@ -266,17 +266,33 @@ function useAutosave(store: StudioStore, engine: StudioEngine | null, hidden: bo
     };
   }, [store, notify]);
 
-  // The start screen shows a picture of each room as it was left.
+  // The start screen shows each room as it was left. The picture waits for a quiet moment.
   useEffect(() => {
-    if (!hidden || !engine) return;
-    const { document } = store;
-    if (!keptRooms().some((room) => room.id === document.id)) return;
-    engine
-      .photograph({ width: 480, height: 300, shots: 6 })
-      .then((canvas) => keepRoom(document, canvas.toDataURL("image/jpeg", 0.72)))
-      .catch(() => {
-        // The room is saved already; only its picture is missing.
-      });
+    if (!engine) return;
+    let pictured: StudioDocument | null = null;
+    let timer = 0;
+    const picture = async () => {
+      const { document, interacting } = store.getState();
+      if (document === pictured || !keptRooms().some((room) => room.id === document.id)) return;
+      if (interacting || !engine.settled) return later(2000);
+      pictured = document;
+      try {
+        const canvas = await engine.photograph({ width: 480, height: 300, shots: 4, display: "picture" });
+        keepPicture(document.id, canvas.toDataURL("image/jpeg", 0.72));
+      } catch {
+        // The room itself is saved already.
+      }
+    };
+    const later = (delay: number) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void picture(), delay);
+    };
+    later(hidden ? 0 : 6000);
+    const stop = store.subscribe(() => later(6000));
+    return () => {
+      window.clearTimeout(timer);
+      stop();
+    };
   }, [hidden, engine, store]);
 }
 

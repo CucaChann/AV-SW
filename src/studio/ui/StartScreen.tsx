@@ -1,11 +1,11 @@
 /** First screen: pick a starter room, continue one kept in this browser, or open a file. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Catalog } from "../catalog/types";
 import { StudioFileError } from "../model/schema";
 import { TEMPLATES } from "../model/templates";
 import type { StudioDocument } from "../model/types";
-import { IconButton } from "./controls";
-import { forgetRoom, keptRoom, keptRooms, pickTextFiles, readRoom, readTextFiles, type KeptRoom, type TextFile } from "./files";
+import { Button, IconButton } from "./controls";
+import { forgetRoom, keptRoom, keptRooms, pickTextFiles, readRoom, readTextFiles, watchRooms, type KeptRoom, type TextFile } from "./files";
 import { Icon } from "./icons";
 
 export type StartScreenProps = {
@@ -32,6 +32,8 @@ export function StartScreen({ base, catalog, brands, products, onOpen, onCancel,
   const [kept, setKept] = useState<KeptRoom[]>(keptRooms);
   const [problem, setProblem] = useState("");
   const [dropping, setDropping] = useState(false);
+  // Pictures can arrive while this screen is open.
+  useEffect(() => watchRooms(() => setKept(keptRooms())), []);
 
   const openFile = (file: TextFile | undefined) => {
     if (!file) return;
@@ -45,8 +47,6 @@ export function StartScreen({ base, catalog, brands, products, onOpen, onCancel,
     const room = keptRoom(item.id);
     if (room) return onOpen(room, item.picture);
     setProblem(`${item.name} can't be read any more`);
-    forgetRoom(item.id);
-    setKept(keptRooms());
   };
 
   return (
@@ -94,14 +94,9 @@ export function StartScreen({ base, catalog, brands, products, onOpen, onCancel,
                     <b>{item.name}</b>
                     <small>{ago(item.savedAt)}</small>
                   </button>
-                  <IconButton
-                    icon="trash"
-                    label={`Delete ${item.name}`}
-                    onClick={() => {
-                      if (!window.confirm(`Delete "${item.name}" from this browser? Files you saved stay.`)) return;
-                      forgetRoom(item.id);
-                      setKept(keptRooms());
-                    }}
+                  <Delete
+                    name={item.name}
+                    onDelete={() => forgetRoom(item.id)}
                   />
                 </li>
               ))}
@@ -131,6 +126,17 @@ export function StartScreen({ base, catalog, brands, products, onOpen, onCancel,
       </main>
     </div>
   );
+}
+
+/** Asks once more in place; files on disk are never touched. */
+function Delete({ name, onDelete }: { name: string; onDelete(): void }) {
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (!asking) return;
+    const timer = window.setTimeout(() => setAsking(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [asking]);
+  return asking ? <Button onClick={onDelete}>Delete for good</Button> : <IconButton icon="trash" label={`Delete ${name}`} onClick={() => setAsking(true)} />;
 }
 
 /** The studio's mark: a downlight and its beam. */

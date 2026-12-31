@@ -16,6 +16,7 @@ import {
 import { useGeometry, useStudio, useStudioState } from "../context";
 import { Button, Dialog, Field, NumberInput, Segmented, Select } from "../controls";
 import { saveFile, slug } from "../files";
+import { Icon } from "../icons";
 import { CitationNote } from "../ProductFields";
 
 type Tab = "checks" | "fixtures" | "linear" | "drivers" | "loads";
@@ -41,8 +42,7 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
   const serious = report.checks.filter((finding) => finding.severity !== "info").length;
 
   const save = async () => {
-    // The byte order mark makes Excel read accents and degree signs correctly.
-    const file = new Blob(["\ufeff", toCsv(table)], { type: "text/csv" });
+    const file = new Blob([toCsv(table)], { type: "text/csv" });
     if (await saveFile(`${slug(document.name)}-${slug(table.title)}.csv`, file)) notify(`${table.title} saved`);
   };
 
@@ -118,7 +118,10 @@ function Findings({ findings, onShow }: { findings: Finding[]; onShow(finding: F
           <p>{finding.detail}</p>
           {finding.citations.length > 0 ? (
             <details>
-              <summary>Source</summary>
+              <summary>
+                <Icon name="chevron" size={14} />
+                Source
+              </summary>
               {finding.citations.map((citation) => (
                 <CitationNote key={`${citation.url}${citation.locator}`} citation={citation} />
               ))}
@@ -130,15 +133,26 @@ function Findings({ findings, onShow }: { findings: Finding[]; onShow(finding: F
   );
 }
 
+/** Short cells stay on one line, longer ones wrap, and notes get room to spread. */
+const cellWidth = (text: string) => (text.length > 90 ? " is-notes" : text.length > 32 ? " is-long" : "");
+
 function Table({ table }: { table: ReportTable }) {
   if (table.rows.length === 0) return <p className="st-empty">Nothing to list yet. Place some lights first.</p>;
+  // Columns nothing fills only push the others off the screen. The CSV has them all.
+  const shown = table.columns.map((column, index) => ({ ...column, index })).filter(({ index }) => table.rows.some((row) => row[index] !== ""));
+  const line = (cells: string[]) =>
+    shown.map(({ key, align, index }) => (
+      <td key={key} className={`is-${align}${cellWidth(cells[index])}`}>
+        {cells[index]}
+      </td>
+    ));
   return (
     <>
       <div className="st-table" tabIndex={0} role="region" aria-label={table.title}>
         <table>
           <thead>
             <tr>
-              {table.columns.map((column) => (
+              {shown.map((column) => (
                 <th key={column.key} className={`is-${column.align}`} scope="col">
                   {column.label}
                 </th>
@@ -147,31 +161,22 @@ function Table({ table }: { table: ReportTable }) {
           </thead>
           <tbody>
             {table.rows.map((row, index) => (
-              <tr key={index}>
-                {row.map((cell, i) => (
-                  <td key={table.columns[i].key} className={`is-${table.columns[i].align}`}>
-                    {cell}
-                  </td>
-                ))}
-              </tr>
+              <tr key={index}>{line(row)}</tr>
             ))}
           </tbody>
           {table.total ? (
             <tfoot>
-              <tr>
-                {table.total.map((cell, i) => (
-                  <td key={table.columns[i].key} className={`is-${table.columns[i].align}`}>
-                    {cell}
-                  </td>
-                ))}
-              </tr>
+              <tr>{line(table.total)}</tr>
             </tfoot>
           ) : null}
         </table>
       </div>
       {table.footnotes.length > 0 ? (
         <details className="st-footnotes" open={table.footnotes.length < 4}>
-          <summary>Notes and sources ({table.footnotes.length})</summary>
+          <summary>
+            <Icon name="chevron" size={14} />
+            Notes and sources ({table.footnotes.length})
+          </summary>
           {table.footnotes.map((note) => (
             <p key={note}>{note}</p>
           ))}

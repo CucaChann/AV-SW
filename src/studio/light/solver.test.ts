@@ -208,6 +208,24 @@ describe("bounced light", () => {
     expect(mix(0, 0).every((value) => value === 0)).toBe(true);
   });
 
+  it("averages each layer over the surfaces without composing a picture", () => {
+    const surfaces = buildSurfaces(boxRoom(3, 3, 3, 0.5, 0.5));
+    const solver = new LightSolver(surfaces);
+    solver.traceBatch();
+    solver.solveLight(downlight({ id: "b", layer: 1, position: [0.8, 2.7, 0.8] }));
+    const field = new LightField(surfaces.sampleCount, surfaces.cellCount, surfaces.blendCell, surfaces.blendWeight);
+    field.setLayer(1, solver.solveLayer(1));
+    const total = surfaces.area.reduce((sum, area) => sum + area, 0);
+    const weights = surfaces.area.map((area) => area / total);
+    const lux = new Float32Array(surfaces.sampleCount * 3);
+    field.compose(new Map([[1, { level: 1, color: [1, 1, 1] }]]), lux);
+    const expected = [0, 0, 0];
+    lux.forEach((value, i) => (expected[i % 3] += value * weights[Math.floor(i / 3)]));
+    const average = field.averages(weights);
+    expect([...average.keys()]).toEqual([1]);
+    average.get(1)!.forEach((value, i) => expect(value / expected[i]).toBeCloseTo(1, 3));
+  });
+
   it("remembers which way the light comes from", () => {
     const surfaces = buildSurfaces(boxRoom(3, 3, 3, 0.5, 0));
     const solver = new LightSolver(surfaces);

@@ -9,6 +9,7 @@
  * Every layer is solved for an output of 1 (white, full brightness). Dimming
  * and color changes are a weighted sum, done by `LightField.compose`.
  */
+import type { Rgb } from "../photometry/color";
 import { closestHit, HIT } from "./bvh";
 import { directLight, type Light, type Receivers, type Vec3 } from "./lights";
 import { NO_CELL, type Surfaces } from "./surfaces";
@@ -452,6 +453,30 @@ export class LightField {
 
   get layerIds() {
     return [...this.layers.keys()];
+  }
+
+  /**
+   * Average light on the surfaces per layer, as RGB lux for white lamps at full
+   * output. The tint is what the room's own colors add. `weights` holds the
+   * share of each sample.
+   */
+  averages(weights: Float32Array): Map<number, Rgb> {
+    const { sampleCount, cellCount, blendCell, blendWeight } = this;
+    const share = new Float32Array(cellCount);
+    for (let k = 0; k < sampleCount * 4; k += 1) share[blendCell[k]] += blendWeight[k] * weights[k >> 2];
+    const result = new Map<number, Rgb>();
+    for (const [layer, { direct, bounced }] of this.layers) {
+      let lamps = 0;
+      for (let i = 0; i < sampleCount; i += 1) lamps += direct[i] * weights[i];
+      const rgb: Rgb = [lamps, lamps, lamps];
+      for (let c = 0; c < cellCount; c += 1) {
+        rgb[0] += bounced[c * 3] * share[c];
+        rgb[1] += bounced[c * 3 + 1] * share[c];
+        rgb[2] += bounced[c * 3 + 2] * share[c];
+      }
+      result.set(layer, rgb);
+    }
+    return result;
   }
 
   /**

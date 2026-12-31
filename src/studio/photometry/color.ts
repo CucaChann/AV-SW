@@ -19,6 +19,12 @@ const XYZ_TO_SRGB = [
   [0.0556434, -0.2040259, 1.0572252],
 ];
 
+const SRGB_TO_XYZ = [
+  [0.4124564, 0.3575761, 0.1804375],
+  [0.2126729, 0.7151522, 0.072175],
+  [0.0193339, 0.119192, 0.9503041],
+];
+
 const BRADFORD = [
   [0.8951, 0.2664, -0.1614],
   [-0.7502, 1.7135, 0.0367],
@@ -85,6 +91,15 @@ export function cctToRgb(cctK: number, whiteBalanceK = 6504): Rgb {
     (cone[2] * target[2]) / source[2],
   ]);
   return unitLuminance(apply(XYZ_TO_SRGB, adapted));
+}
+
+/** Correlated color temperature of a linear sRGB color, by McCamy's (1992) formula. */
+export function rgbToCct(rgb: Rgb) {
+  const [x, y, z] = apply(SRGB_TO_XYZ, rgb);
+  const sum = x + y + z;
+  if (sum <= 0) return 6504;
+  const n = (x / sum - 0.332) / (0.1858 - y / sum);
+  return Math.min(MAX_CCT, Math.max(MIN_CCT, 449 * n ** 3 + 3525 * n ** 2 + 6823.3 * n + 5520.33));
 }
 
 export function srgbToLinear(value: number) {

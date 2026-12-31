@@ -85,8 +85,19 @@ export type KeptRoom = { id: string; name: string; savedAt: number; /** Small pi
 
 const LIST_KEY = "avsw-studio-rooms";
 const roomKey = (id: string) => `avsw-studio-room:${id}`;
-/** Oldest rooms make way, so the browser's few megabytes last. */
-const MOST_ROOMS = 24;
+
+const watchers = new Set<() => void>();
+
+/** Calls `listener` when the kept rooms or their pictures change; returns a function that stops it. */
+export function watchRooms(listener: () => void) {
+  watchers.add(listener);
+  return () => void watchers.delete(listener);
+}
+
+function writeList(list: KeptRoom[]) {
+  localStorage.setItem(LIST_KEY, JSON.stringify(list));
+  for (const listener of watchers) listener();
+}
 
 /** Rooms kept in this browser, latest first. */
 export function keptRooms(): KeptRoom[] {
@@ -111,26 +122,31 @@ export function keptRoom(id: string): StudioDocument | null {
 }
 
 /** False when the browser is full or blocks storage; the user then has to save a file. */
-export function keepRoom(room: StudioDocument, picture?: string): boolean {
+export function keepRoom(room: StudioDocument): boolean {
   const list = keptRooms();
-  const before = list.find((item) => item.id === room.id);
-  const entry: KeptRoom = { id: room.id, name: room.name, savedAt: Date.now(), picture: picture ?? before?.picture };
-  const next = [entry, ...list.filter((item) => item.id !== room.id)];
-  const dropped = next.splice(MOST_ROOMS);
+  const picture = list.find((item) => item.id === room.id)?.picture;
   try {
     localStorage.setItem(roomKey(room.id), JSON.stringify(room));
-    localStorage.setItem(LIST_KEY, JSON.stringify(next));
-    for (const { id } of dropped) localStorage.removeItem(roomKey(id));
+    writeList([{ id: room.id, name: room.name, savedAt: Date.now(), picture }, ...list.filter((item) => item.id !== room.id)]);
     return true;
   } catch {
     return false;
   }
 }
 
+/** Adds the picture the start screen shows to a room that is already kept. */
+export function keepPicture(id: string, picture: string) {
+  try {
+    writeList(keptRooms().map((item) => (item.id === id ? { ...item, picture } : item)));
+  } catch {
+    // The room itself is safe; it only looks plainer in the list.
+  }
+}
+
 export function forgetRoom(id: string) {
   try {
-    localStorage.setItem(LIST_KEY, JSON.stringify(keptRooms().filter((item) => item.id !== id)));
     localStorage.removeItem(roomKey(id));
+    writeList(keptRooms().filter((item) => item.id !== id));
   } catch {
     // Nothing is stored where storage is blocked.
   }

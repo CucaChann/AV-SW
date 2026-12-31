@@ -183,6 +183,25 @@ describe("dimming layers", () => {
     expect(warm).toBeGreaterThan(2700);
     expect(warm).toBeLessThan(cool);
   });
+
+  it("balances for light bounced off warm surfaces once it is known", () => {
+    const set = scene({ a: { level: 1, cctK: null, color: null } });
+    const inLayer = (rgb: [number, number, number]) => new Map(plan.layers.map(({ index, lumens }) => [index, rgb.map((value) => value * lumens) as [number, number, number]]));
+    const lamps = automaticWhiteBalance(plan.layers, set, "night");
+    expect(automaticWhiteBalance(plan.layers, set, "night", new Map())).toBe(lamps);
+    // White surfaces change nothing; a wood floor moves the balance toward its color.
+    expect(automaticWhiteBalance(plan.layers, set, "night", inLayer([0.04, 0.04, 0.04]))).toBe(lamps);
+    expect(automaticWhiteBalance(plan.layers, set, "night", inLayer([0.04, 0.03, 0.022]))).toBeLessThan(lamps - 200);
+    // Zones that are off don't count, whatever they would add.
+    expect(automaticWhiteBalance(plan.layers, scene({}), "night", inLayer([0.04, 0.03, 0.022]))).toBe(3400);
+  });
+
+  it("leaves chosen colors alone", () => {
+    const colored = plan.layers.map((layer) => ({ ...layer, colorMode: "full-color" as const }));
+    const blue = scene({ a: { level: 1, cctK: null, color: "#2040ff" }, b: { level: 1, cctK: 3000, color: null } });
+    const onlyWhite = scene({ b: { level: 1, cctK: 3000, color: null } });
+    expect(automaticWhiteBalance(colored, blue, "night")).toBe(automaticWhiteBalance(colored, onlyWhite, "night"));
+  });
 });
 
 describe("resolving products", () => {

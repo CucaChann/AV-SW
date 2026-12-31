@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cctToRgb, luminanceOf, planckianXy } from "./color";
+import { cctToRgb, luminanceOf, planckianXy, rgbToCct } from "./color";
 import {
   angleAtFraction,
   beamExponent,
@@ -48,6 +48,21 @@ describe("light color", () => {
     expect(warm[0]).toBeGreaterThan(warm[2]);
     const cool = cctToRgb(6500, 4000);
     expect(cool[2]).toBeGreaterThan(cool[0]);
+  });
+});
+
+describe("color temperature of a color", () => {
+  it("finds back the lamp a white came from", () => {
+    // The formula was fitted from 2856 K up; below that it drifts by a few percent.
+    for (const cct of [2200, 2700, 3000, 3500, 4000, 5000, 6500]) {
+      expect(Math.abs(rgbToCct(cctToRgb(cct)) / cct - 1)).toBeLessThan(cct < 2800 ? 0.03 : 0.01);
+    }
+  });
+
+  it("reads light bounced off wood as warmer than the lamp", () => {
+    const lamp = cctToRgb(3000);
+    expect(rgbToCct([lamp[0] * 0.5, lamp[1] * 0.33, lamp[2] * 0.19])).toBeLessThan(2500);
+    expect(rgbToCct([0, 0, 0])).toBe(6504);
   });
 });
 

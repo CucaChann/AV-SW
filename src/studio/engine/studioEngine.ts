@@ -37,6 +37,7 @@ import type { LayerMix, LightField } from "../light/solver";
 import type { SolverMesh, Surfaces } from "../light/surfaces";
 import { activeScene } from "../model/operations";
 import type { SavedView, StudioDocument, Vec3, WallId } from "../model/types";
+import type { Rgb } from "../photometry/color";
 import { sampleTable } from "../photometry/distribution";
 import { SceneBuilder } from "../scene/build";
 import { averageRoughness, getFinish } from "../scene/finishes";
@@ -54,6 +55,7 @@ import { PaneSet } from "./panes";
 import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
 import { Pipeline } from "./pipeline";
 import { PlanarReflection } from "./reflection";
+import { overlapEdges } from "./seams";
 
 export type Quality = "high" | "balanced" | "fast";
 
@@ -90,6 +92,8 @@ export type PhotoOptions = {
   shots: number;
   /** Radius of the lens opening, metres. 0 keeps everything sharp. */
   lens?: number;
+  /** Defaults to what the screen shows. */
+  display?: DisplayMode;
   onProgress?(share: number): void;
   signal?: AbortSignal;
 };
@@ -161,6 +165,8 @@ export class StudioEngine {
   /** Share of each sample in the room's average brightness. */
   private weights = new Float32Array(0);
   private meanLux = 80;
+  /** Average light on the surfaces per layer, for the automatic white balance. */
+  private averages = new Map<number, Rgb>();
   private mix = new Map<number, LayerMix>();
   private fade: { from: Map<number, LayerMix>; to: Map<number, LayerMix>; elapsed: number } | null = null;
   private lightDirty = false;
@@ -183,6 +189,8 @@ export class StudioEngine {
   private frameTime = 1 / 60;
   private moving = false;
   private photographing = false;
+  private photoDisplay: DisplayMode | null = null;
+  private lastPhoto: Promise<unknown> = Promise.resolve();
   private outside = false;
   private status: SolverStatus = { progress: 0, busy: true, error: null };
   private ready = false;
@@ -216,7 +224,11 @@ export class StudioEngine {
 
     this.solver = new SolverClient(options.solver);
     this.solver.onScene = (surfaces, field, tag) => this.adoptField(surfaces, field, tag as Drawn[]);
-    this.solver.onUpdate = () => {
+    this.solver.onUpdate = (field) => {
+      this.averages = field.averages(this.weights);
+      const mix = this.targetMix();
+      if (this.fade) this.fade.to = mix;
+      else this.mix = mix;
       this.lightDirty = true;
       if (!this.ready) this.ready = true;
       this.report();
@@ -291,12 +303,15 @@ export class StudioEngine {
     this.invalidate();
   }
 
-  private setMix(smooth: boolean) {
+  /** Level and color of every layer in the scene that is on. */
+  private targetMix() {
     const { document, plan } = this;
-    if (!document || !plan) return;
-    const scene = activeScene(document);
-    const { exterior, whiteBalanceK } = document.view;
-    const target = layerMix(plan.layers, scene, exterior, whiteBalanceK ?? automaticWhiteBalance(plan.layers, scene, exterior));
+    if (!document || !plan) return this.mix;
+    return layerMix(plan.layers, activeScene(document), document.view.exterior, this.whiteBalance);
+  }
+
+  private setMix(smooth: boolean) {
+    const target = this.targetMix();
     if (smooth && this.mix.size > 0) {
       this.fade = { from: this.mix, to: target, elapsed: 0 };
     } else {
@@ -307,11 +322,16 @@ export class StudioEngine {
     this.refreshRoomPicture();
   }
 
+  /** False while light is still being calculated or furniture is on its way. */
+  get settled() {
+    return this.ready && !this.status.busy && this.loading === 0;
+  }
+
   /** White balance in use, for the readout next to the automatic setting. */
   get whiteBalance() {
     const { document, plan } = this;
     if (!document || !plan) return 3400;
-    return document.view.whiteBalanceK ?? automaticWhiteBalance(plan.layers, activeScene(document), document.view.exterior);
+    return document.view.whiteBalanceK ?? automaticWhiteBalance(plan.layers, activeScene(document), document.view.exterior, this.averages);
   }
 
   // ---------------------------------------------------------------- meshes
@@ -390,12 +410,12 @@ export class StudioEngine {
   }
 
   private drawSceneMesh(source: SceneMesh): Drawn {
+    const { owner } = source;
     const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new BufferAttribute(source.positions, 3));
+    geometry.setAttribute("position", new BufferAttribute(owner.kind === "surface" ? overlapEdges(source) : source.positions, 3));
     geometry.setAttribute("normal", new BufferAttribute(source.normals, 3));
     geometry.setAttribute("uv", new BufferAttribute(source.uvs, 2));
     geometry.setIndex(new BufferAttribute(source.indices, 1));
-    const { owner } = source;
     const use = owner.kind === "surface" && (owner.id === "ceiling" || owner.id === "floor") ? owner.id : "plain";
     const drawn = this.createDrawn(source.id, owner, source.finish, geometry, this.materials.get(source.finish, use, source.twoSided === true), {
       positions: source.positions,
@@ -741,7 +761,7 @@ export class StudioEngine {
     const { camera } = rig;
     camera.updateMatrixWorld();
     const eye = new Vector3().setFromMatrixPosition(camera.matrixWorld);
-    const lux = this.mode === "lux";
+    const lux = (this.photoDisplay ?? this.mode) === "lux";
     shared.uHeat.value = lux ? 1 : 0;
     pipeline.settings.flat = lux;
     pipeline.settings.exposure = this.exposure;
@@ -796,9 +816,15 @@ export class StudioEngine {
     window.clearTimeout(this.roomTimer);
   }
 
-  /** The current view as a finished picture of any size, without marks. */
-  async photograph({ width, height, shots, lens = 0, onProgress, signal }: PhotoOptions): Promise<HTMLCanvasElement> {
-    if (this.photographing) throw new Error("Another photo is still being taken");
+  /** The current view as a finished picture of any size, without marks. Photos are taken one after another. */
+  photograph(options: PhotoOptions): Promise<HTMLCanvasElement> {
+    const next = this.lastPhoto.then(() => this.takePhoto(options));
+    this.lastPhoto = next.catch(() => {});
+    return next;
+  }
+
+  private async takePhoto({ width, height, shots, lens = 0, display = this.mode, onProgress, signal }: PhotoOptions) {
+    if (this.disposed) throw new DOMException("The view was closed", "AbortError");
     const { renderer, rig } = this;
     // Many shifted pictures smooth the edges, so each one can do without.
     const pipeline = new Pipeline(renderer, 0);
@@ -807,6 +833,7 @@ export class StudioEngine {
     const pose = rig.pose();
     const tall = width < height && this.width >= this.height;
     this.photographing = true;
+    this.photoDisplay = display;
     try {
       pipeline.setSize(width, height);
       this.settleLight();
@@ -835,6 +862,7 @@ export class StudioEngine {
       return await film.develop();
     } finally {
       this.photographing = false;
+      this.photoDisplay = null;
       pipeline.dispose();
       film.dispose();
       if (!this.disposed) {
@@ -861,7 +889,7 @@ export class StudioEngine {
       ceiling: eye.y > room.height,
     };
     this.outside = Object.values(beyond).some(Boolean);
-    const lux = this.mode === "lux";
+    const lux = (this.photoDisplay ?? this.mode) === "lux";
     for (const drawn of this.meshes) {
       drawn.visible = !(drawn.hideBehind && beyond[drawn.hideBehind]);
       drawn.mesh.visible = drawn.visible;

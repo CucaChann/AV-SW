@@ -3,6 +3,7 @@ import { studioCatalog } from "../catalog";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
 import { assembleLights, LayerTable } from "../light/assemble";
+import { studioReport } from "../report";
 import { buildScene } from "../scene/build";
 import { ceilingHeightAt } from "../scene/frames";
 import { getFinish } from "../scene/finishes";
@@ -69,6 +70,11 @@ describe("products in starter rooms", () => {
         if (controls.length > 0) expect(controls, `${zone.name}: ${product.familyId}`).toContain(zone.control);
       }
     }
+  });
+
+  it.each(lit)("%s passes the studio's own checks", (_id, document) => {
+    const { checks } = studioReport(document, buildScene(document), full);
+    expect(checks.filter((finding) => finding.severity === "problem").map((finding) => finding.detail)).toEqual([]);
   });
 
   it("shows many makers across the rooms", () => {

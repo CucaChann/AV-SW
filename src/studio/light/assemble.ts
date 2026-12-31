@@ -8,7 +8,7 @@
 import type { Catalog, ColorMode } from "../catalog/types";
 import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
 import type { Exterior, Fixture, LightingScene, LinearRun, StudioDocument, Vec3 } from "../model/types";
-import { cctToRgb, hexToLinear, unitLuminance, type Rgb } from "../photometry/color";
+import { cctToRgb, hexToLinear, luminanceOf, rgbToCct, unitLuminance, type Rgb } from "../photometry/color";
 import { lambertTable } from "../photometry/distribution";
 import { headingToVector, wallFrame, wallNormal } from "../scene/frames";
 import { toWorld } from "../scene/meshBuilder";
@@ -309,22 +309,30 @@ export function layerLevel(info: LayerInfo, scene: LightingScene, exterior: Exte
   return info.zoneId ? scene.zones[info.zoneId]?.level ?? 0 : 0;
 }
 
+/** How far the automatic balance moves toward daylight, so warm light still looks warm. */
+const KEPT_WARMTH = 0.25;
+
 /**
- * White balance a photographer would pick: close to the room's own light, moved
- * a little toward daylight so warm light still looks warm.
+ * White balance a photographer would pick: close to the light in the room.
+ *
+ * With `averages` (what the solver found on the surfaces) that includes light
+ * bounced off oak floors and colored walls, which is warmer than the lamps.
  */
-export function automaticWhiteBalance(layers: LayerInfo[], scene: LightingScene, exterior: Exterior) {
-  let weight = 0;
-  let mired = 0;
+export function automaticWhiteBalance(layers: LayerInfo[], scene: LightingScene, exterior: Exterior, averages?: Map<number, Rgb>) {
+  const solved = averages && averages.size > 0 ? averages : null;
+  const sum: Rgb = [0, 0, 0];
   for (const info of layers) {
     const level = layerLevel(info, scene, exterior);
-    const lumens = info.colorMode === "sky" ? level * 60000 : info.colorMode === "sun" ? level * 20000 : info.lumens * level;
-    weight += lumens;
-    mired += lumens * (1e6 / layerCct(info, scene, exterior));
+    // Color someone chose is meant to be seen, not corrected.
+    if (info.colorMode === "full-color" && info.zoneId && scene.zones[info.zoneId]?.color) continue;
+    const lumens = info.colorMode === "sky" ? 60000 : info.colorMode === "sun" ? 20000 : info.lumens;
+    const light = solved ? solved.get(info.index) ?? [0, 0, 0] : [lumens, lumens, lumens];
+    const tint = cctToRgb(layerCct(info, scene, exterior));
+    for (let i = 0; i < 3; i += 1) sum[i] += level * light[i] * tint[i];
   }
-  if (weight <= 0) return 3400;
-  const room = mired / weight;
-  return Math.round(1e6 / (room * 0.75 + (1e6 / 6000) * 0.25));
+  if (luminanceOf(sum) <= 0) return 3400;
+  const room = 1e6 / rgbToCct(sum);
+  return Math.round(1e6 / (room * (1 - KEPT_WARMTH) + (1e6 / 6000) * KEPT_WARMTH));
 }
 
 export function layerMix(

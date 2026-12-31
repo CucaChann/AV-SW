@@ -3,7 +3,7 @@ import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
 import { StudioFileError } from "../model/schema";
 import { TEMPLATES } from "../model/templates";
-import { forgetRoom, keepRoom, keptRoom, keptRooms, readRoom, roomFile, slug } from "./files";
+import { forgetRoom, keepPicture, keepRoom, keptRoom, keptRooms, readRoom, roomFile, slug, watchRooms } from "./files";
 
 describe("room files", () => {
   const room = TEMPLATES[0].build(createCatalog(GENERIC_FAMILIES));
@@ -45,7 +45,8 @@ describe("rooms kept in the browser", () => {
     storage();
     const [a, b] = [{ ...build("Den"), id: "a" }, { ...build("Library"), id: "b" }];
     vi.spyOn(Date, "now").mockReturnValueOnce(1000).mockReturnValueOnce(2000).mockReturnValueOnce(3000);
-    keepRoom(a, "data:picture");
+    keepRoom(a);
+    keepPicture("a", "data:picture");
     keepRoom(b);
     expect(keptRooms().map((room) => room.name)).toEqual(["Library", "Den"]);
     keepRoom({ ...a, name: "Study" });
@@ -57,12 +58,29 @@ describe("rooms kept in the browser", () => {
     vi.restoreAllMocks();
   });
 
-  it("drops the oldest ones instead of filling the browser", () => {
-    const items = storage();
+  it("never drops a room on its own", () => {
+    storage();
     const room = build("Room");
-    for (let i = 0; i < 30; i += 1) keepRoom({ ...room, id: `room-${i}` });
-    expect(keptRooms()).toHaveLength(24);
-    expect(items.size).toBe(25);
+    for (let i = 0; i < 40; i += 1) keepRoom({ ...room, id: `room-${i}` });
+    expect(keptRooms()).toHaveLength(40);
+    expect(keptRoom("room-0")?.id).toBe("room-0");
+  });
+
+  it("adds a picture later without changing the order, and tells whoever is listening", () => {
+    storage();
+    const heard = vi.fn();
+    const stop = watchRooms(heard);
+    vi.spyOn(Date, "now").mockReturnValueOnce(1000).mockReturnValueOnce(2000);
+    keepRoom({ ...build("Den"), id: "a" });
+    keepRoom({ ...build("Library"), id: "b" });
+    keepPicture("a", "data:picture");
+    keepPicture("unknown", "data:picture");
+    expect(keptRooms().map(({ id, picture }) => [id, picture])).toEqual([["b", undefined], ["a", "data:picture"]]);
+    expect(heard).toHaveBeenCalledTimes(4);
+    stop();
+    forgetRoom("a");
+    expect(heard).toHaveBeenCalledTimes(4);
+    vi.restoreAllMocks();
   });
 
   it("says when it couldn't keep a room, and survives damaged data", () => {
