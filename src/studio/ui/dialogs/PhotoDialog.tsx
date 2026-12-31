@@ -3,7 +3,7 @@ import { zipSync } from "fflate";
 import { useEffect, useRef, useState } from "react";
 import { activeScene } from "../../model/operations";
 import { useStudio, useStudioState } from "../context";
-import { Button, Dialog, Field, Segmented, Select, Toggle } from "../controls";
+import { Button, Dialog, Field, Segmented, Select } from "../controls";
 import { saveFile, slug } from "../files";
 import { photoJobs, sheetSubtitle, type Subject } from "./photoJobs";
 import { PhotoResults, sheetOf, type Photo } from "./PhotoResults";
@@ -20,8 +20,14 @@ const SHAPES: ReadonlyArray<{ value: Shape; label: string; ratio: number }> = [
 ];
 const SIZES = [1920, 2560, 3840];
 
-/** Lens opening of a full-frame camera at about f/2.8, metres. */
-const SOFT_LENS = 0.0065;
+type Background = "sharp" | "slight" | "soft";
+
+/** `lens` is the radius of the opening in metres. Of a full-frame camera these would be 35 mm at f/2.8 and 50 mm at f/1.4. */
+const BACKGROUNDS: ReadonlyArray<{ value: Background; label: string; title?: string; lens: number }> = [
+  { value: "sharp", label: "Sharp", title: "Everything in focus, as in most pictures of rooms", lens: 0 },
+  { value: "slight", label: "A little soft", lens: 0.0065 },
+  { value: "soft", label: "Soft", title: "For close-ups", lens: 0.018 },
+];
 
 type Quality = "draft" | "good" | "best";
 
@@ -68,7 +74,7 @@ export function PhotoDialog({ onClose }: { onClose(): void }) {
   const [subject, setSubject] = useState<Subject>("view");
   const [traced, setTraced] = useState(engine?.display === "traced");
   const [quality, setQuality] = useState<Quality>("good");
-  const [soft, setSoft] = useState(false);
+  const [background, setBackground] = useState<Background>("sharp");
   const [format, setFormat] = useState<Format>("jpg");
   const [progress, setProgress] = useState<number | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -106,7 +112,7 @@ export function PhotoDialog({ onClose }: { onClose(): void }) {
           shots,
           rays: traced ? rays : 0,
           display: traced ? "traced" : engine.display === "lux" ? "lux" : "picture",
-          lens: soft ? SOFT_LENS : 0,
+          lens: BACKGROUNDS.find((item) => item.value === background)!.lens,
           signal: controller.signal,
           onProgress: (share) => setProgress((index + share) / jobs.length),
         });
@@ -248,7 +254,11 @@ export function PhotoDialog({ onClose }: { onClose(): void }) {
                 : `Every ray of light is followed. On this computer that takes ${roughTime(seconds)}${count > 1 ? " for each picture" : ""}.`}
             </p>
           ) : null}
-          <Toggle checked={soft} onChange={setSoft} label="Soft background, focused on the middle of the view" />
+          <div className="st-field">
+            <span>Background</span>
+            <Segmented<Background> wide value={background} onChange={setBackground} label="Background" options={BACKGROUNDS} />
+          </div>
+          {background !== "sharp" ? <p className="st-note">What is in the middle of the picture stays in focus.</p> : null}
         </fieldset>
       )}
       {busy ? (

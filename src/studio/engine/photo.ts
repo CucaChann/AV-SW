@@ -22,12 +22,25 @@ uniform sampler2D tInput;
 uniform float share;
 void main() { gl_FragColor = vec4(texture2D(tInput, vUv).rgb * share, 1.0); }`;
 
-/** Turned upright for the canvas, with a trace of noise so smooth walls don't show steps. */
+/**
+ * Turned upright for the canvas, with a trace of grain. It hides steps in
+ * smooth walls, and a picture without any looks drawn: every camera has some,
+ * most of it in the darker parts.
+ */
 const READ = `varying vec2 vUv;
 uniform sampler2D tInput;
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
 void main() {
-  float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
-  gl_FragColor = vec4(texture2D(tInput, vec2(vUv.x, 1.0 - vUv.y)).rgb + noise / 255.0, 1.0);
+  vec3 color = texture2D(tInput, vec2(vUv.x, 1.0 - vUv.y)).rgb;
+  vec2 at = gl_FragCoord.xy;
+  // Close to a bell curve, with a deviation of 1.
+  float grain = (hash(at) + hash(at + 71.7) + hash(at + 193.3) + hash(at + 311.1) - 2.0) * 1.7320508;
+  float light = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  gl_FragColor = vec4(color + grain * mix(1.5, 0.4, smoothstep(0.1, 0.9, light)) / 255.0, 1.0);
 }`;
 
 /** Even spread of numbers between 0 and 1 in any order of use. */

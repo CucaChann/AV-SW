@@ -58,6 +58,7 @@ import { pictureSize } from "./glowLine";
 import { createSharedUniforms, MaterialLibrary, MAX_HOLES } from "./materials";
 import { averageOf, closestSamples } from "./nearby";
 import { Overlay, type OverlayItem } from "./overlay";
+import { exposureFor, focusOn, SunlitAreas, sunRelief, TYPICAL_LUMINANCE } from "./exposure";
 import { frameShot, PhotoFilm, shotAt } from "./photo";
 import { PaneSet } from "./panes";
 import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
@@ -141,8 +142,6 @@ type Drawn = Pickable & {
 
 type Placed<T, V> = { placed: T; key: string; visual: V };
 
-/** Typical room brightness, cd/m2; darker scenes stay a little darker on screen. */
-const TYPICAL_LUMINANCE = 9;
 /** The eye never gets used to less than this, cd/m2: a room lit by the moon is made visible, one lit by nothing stays black. */
 const DARKEST = 0.004;
 const FADE_SECONDS = 0.8;
@@ -236,6 +235,8 @@ export class StudioEngine {
   private exposure = 0;
   private exposureTarget = 0.02;
   private brightness = TYPICAL_LUMINANCE;
+  /** Taken off the exposure so that sun on the floor isn't just white. */
+  private sunStops = 0;
   /** The same when the picture for reflections was made. */
   private picturedBrightness = TYPICAL_LUMINANCE;
   private mode: DisplayMode = "picture";
@@ -720,8 +721,10 @@ export class StudioEngine {
     const solved = field.layerIds;
     if (awaited.length > 0 && !awaited.some(({ index }) => solved.includes(index))) return;
     field.compose(this.mix, lux, toward);
-    const sun = this.currentSun()?.sun;
+    const current = this.currentSun();
+    const sun = current?.sun;
     const straight = sun ? field.directOf(sun.layer) : null;
+    const sunlit = new SunlitAreas();
     this.solved.forEach((drawn, index) => {
       const offset = surfaces.meshOffset[index];
       if (offset < 0) return;
@@ -733,8 +736,13 @@ export class StudioEngine {
       drawn.toward.needsUpdate = true;
       // In shares of the sun's full light, which the shader knows in color.
       const own = drawn.sun.array as Float32Array;
-      if (straight) for (let i = 0; i < own.length; i += 1) own[i] = straight[offset + i] / sun!.output;
-      else own.fill(0);
+      if (straight) {
+        const reflected = (lumaOf(...drawn.solver.reflectance) * current!.mix.level) / Math.PI;
+        for (let i = 0; i < own.length; i += 1) {
+          own[i] = straight[offset + i] / sun!.output;
+          if (own[i] > 0) sunlit.add(surfaces.area[offset + i], straight[offset + i] * reflected);
+        }
+      } else own.fill(0);
       drawn.sun.needsUpdate = true;
     });
 
@@ -756,7 +764,8 @@ export class StudioEngine {
       if (near?.at !== key) this.near.set(id, (near = { at: key, points: closestSamples(surfaces.samples, at) }));
       return averageOf(lux, near.points);
     });
-    this.setBrightness(Math.max(DARKEST, soft ** 2 / Math.PI));
+    const brightness = Math.max(DARKEST, soft ** 2 / Math.PI);
+    this.setBrightness(brightness, sunRelief(sunlit, brightness, area));
     this.onLight();
   }
 
@@ -814,16 +823,15 @@ export class StudioEngine {
     this.onLight();
   }
 
-  private setBrightness(value: number) {
+  private setBrightness(value: number, sunStops = 0) {
     this.brightness = value;
+    this.sunStops = sunStops;
     // Reflections dim with the room, so nothing glows after the light has gone.
     this.shared.uRoomLevel.value = value / this.picturedBrightness;
   }
 
   private updateExposure(seconds: number): boolean {
-    const compensation = 2 ** (this.document?.view.exposure ?? 0);
-    // Partly adapts: a goodnight scene should still feel darker than a cleaning scene.
-    const target = (0.18 / (this.brightness ** 0.7 * TYPICAL_LUMINANCE ** 0.3)) * compensation;
+    const target = exposureFor(this.brightness, (this.document?.view.exposure ?? 0) - this.sunStops);
     this.exposureTarget = target;
     if (this.exposure === 0 || !this.ready) {
       this.exposure = target;
@@ -1119,7 +1127,7 @@ export class StudioEngine {
     return traced;
   }
 
-  /** What the camera sees now, for the ray tracer. `lens` is the radius of its opening, `focus` the distance that stays sharp. */
+  /** What the camera sees now, for the ray tracer. `lens` is the radius of its opening, `focus` how far ahead it is sharp. */
   private traceView(width: number, height: number, lens = 0, focus = 3): TraceView {
     const { exposure, rig } = this;
     const eye = new Vector3().setFromMatrixPosition(rig.camera.matrixWorld);
@@ -1263,9 +1271,10 @@ export class StudioEngine {
       if (this.disposed) throw new DOMException("The view was closed", "AbortError");
       signal?.throwIfAborted();
       this.settleLight();
-      const { position, target } = pose;
-      const focus = Math.max(0.3, Math.hypot(target[0] - position[0], target[1] - position[1], target[2] - position[2]));
-      const radius = rig.mode === "orbit" ? lens : 0;
+      const radius = rig.mode === "plan" ? 0 : lens;
+      look();
+      const focus = radius > 0 ? this.focusDistance() : 3;
+      lookAway();
       if (rays > 0 && display !== "lux" && this.geometry && this.plan) {
         look();
         const view = this.traceView(width, height, radius, focus);
@@ -1308,6 +1317,24 @@ export class StudioEngine {
         this.invalidate();
       }
     }
+  }
+
+  /** How far away the thing in the middle of the picture is, along the camera's axis. */
+  private focusDistance() {
+    const { rig, raycaster } = this;
+    const eye = new Vector3().setFromMatrixPosition(rig.camera.matrixWorld);
+    this.showFrom(eye);
+    const ahead = rig.camera.getWorldDirection(new Vector3());
+    const steps = [-0.12, -0.06, 0, 0.06, 0.12];
+    const distances = steps.flatMap((x) =>
+      steps.map((y) => {
+        raycaster.setFromCamera(new Vector2(x, y), rig.camera);
+        const { origin, direction } = raycaster.ray;
+        const hit = pickSurface(this.meshes, [origin.x, origin.y, origin.z], [direction.x, direction.y, direction.z]);
+        return hit && hit.distance * direction.dot(ahead);
+      }),
+    );
+    return Math.max(0.2, focusOn(distances, 3));
   }
 
   private floorIsPolished() {
