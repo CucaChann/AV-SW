@@ -26,7 +26,7 @@ export type Traced = {
 
 /** Letters and symbols are smaller than this share of the picture's long side. */
 const LETTER = 0.02;
-/** More separate marks than this are a texture and no letters; the small ones are left out then. */
+/** More separate marks than this are a texture and no letters; following each of the small ones would take too long. */
 const MARKS = 8000;
 /** Arcs looked at; the longest come first. */
 const ARCS = 1500;
