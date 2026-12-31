@@ -47,10 +47,14 @@ const widthOf = ({ x0, x1 }: Unit) => x1 - x0;
 const WASHER = 0.6;
 /** What is left between two cabinets goes to one of them if it is narrower than this. */
 const NARROW = 0.15;
+/** Wider cabinets have two doors. */
+const ONE_DOOR = 0.62;
 
 /** Even cabinets from x0 to x1. The one beside the cooktop has drawers. */
 function evenly(x0: number, x1: number, drawers: "first" | "last" | null): Unit[] {
-  const count = Math.max(1, Math.round((x1 - x0) / 0.52));
+  const near = Math.max(1, Math.round((x1 - x0) / 0.52));
+  // Three with one door each look calmer than two with a pair of narrow ones.
+  const count = near > 1 && (x1 - x0) / near >= ONE_DOOR ? near + 1 : near;
   const wide = (x1 - x0) / count;
   const cooking = drawers === "first" ? 0 : drawers === "last" ? count - 1 : -1;
   return Array.from({ length: count }, (_, i) => ({ x0: x0 + wide * i, x1: x0 + wide * (i + 1), use: i === cooking && wide > 0.3 ? "drawers" : "door" }));
@@ -85,8 +89,11 @@ export function baseUnits(from: number, to: number, sink: Cutout | null, cooktop
   return units;
 }
 
+/** Where the pull of a single door is. Neighbors open away from each other, and the last one is hinged at the end of the wall. */
+const pullSide = (units: Unit[], index: number) => (index % 2 === 0 && index < units.length - 1 ? "right" : "left");
+
 /** Fronts of one cabinet, without the gaps between them. */
-function frontsOf(unit: Unit, y0: number, y1: number, index: number): Front[] {
+function frontsOf(unit: Unit, y0: number, y1: number, single: "left" | "right"): Front[] {
   const { x0, x1, use } = unit;
   if (use === "dishwasher") return [{ x0, x1, y0, y1, pull: "across" }];
   if (use === "drawers" || use === "cooktop") {
@@ -94,7 +101,7 @@ function frontsOf(unit: Unit, y0: number, y1: number, index: number): Front[] {
     const heights = [0, 0.4, 0.8, 1].map((share) => y0 + (y1 - y0) * share);
     return heights.slice(1).map((high, i) => ({ x0, x1, y0: heights[i], y1: high, pull: "across" }));
   }
-  if (use === "door" && x1 - x0 < 0.62) return [{ x0, x1, y0, y1, pull: index % 2 === 0 ? "right" : "left" }];
+  if (use === "door" && x1 - x0 < ONE_DOOR) return [{ x0, x1, y0, y1, pull: single }];
   const middle = (x0 + x1) / 2;
   return [
     { x0, x1: middle, y0, y1, pull: "right" },
@@ -418,7 +425,7 @@ const kitchenElement: ElementDefinition = {
     for (const side of [1, -1] as const) endPanel(cabinets, side, inner, inner + PANEL + (meetsWall(b, x, side) ? PAST_PANEL : 0), 0, under, BASE_FRONT + BOARD, ["-y", "+y"]);
     const [low, high] = [TOE_HEIGHT, under - 0.002];
     const fronts = units.flatMap((unit, i) => {
-      const all = frontsOf(unit, low, high, i);
+      const all = frontsOf(unit, low, high, pullSide(units, i));
       if (unit.use !== "cooktop" || (built !== APPLIANCES.oven && built !== APPLIANCES.both)) return stacks(cabinets, all, i, BASE_FRONT, style);
       const split = high - 0.62;
       oven(b, unit, split, high);
@@ -443,7 +450,7 @@ const kitchenElement: ElementDefinition = {
     );
     for (const at of outletSpots(x, sink, cooktop)) outlet(b, { origin: [at, 1.115, SPLASH], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }, "splash");
 
-    if (uppers === 1) wallCabinets(b, x, units.find(({ use }) => use === "cooktop") ?? null, pull);
+    if (uppers === 1) wallCabinets(b, x, units, pull);
     else if (uppers === 2) {
       [1.42, 1.82].forEach((y, index) => {
         cabinets.box([-x, y, SPLASH], [x, y + 0.045, 0.29], { step: 0.045, bevel: 0.002, grain: "x", skip: ["-z"] });
@@ -463,7 +470,7 @@ function stacks(builder: MeshBuilder, fronts: Front[], unit: number, z: number, 
   return starts.flatMap((x0, i) => stackOfFronts(builder, fronts.filter((front) => front.x0 === x0), z, unit * 2 + i, style));
 }
 
-function wallCabinets(b: ElementBuilder, x: number, cooking: Unit | null, pull: { style: number; reach: number }) {
+function wallCabinets(b: ElementBuilder, x: number, units: Unit[], pull: { style: number; reach: number }) {
   const cabinets = b.part("cabinets", "cabinet", SOLID);
   const height = Math.min(b.p("upperHeight"), b.room.height - UPPER_BOTTOM);
   const top = UPPER_BOTTOM + height;
@@ -475,20 +482,13 @@ function wallCabinets(b: ElementBuilder, x: number, cooking: Unit | null, pull: 
   const low = UPPER_BOTTOM + GAP;
   b.part("dark", "rubber-black", { cellSize: 0.3 }).quad([-inner, low, UPPER_FRONT + 0.001], [inner * 2, 0, 0], [0, top - low, 0], { step: Infinity });
   cabinets.quad([inner, low, UPPER_FRONT], [-inner * 2, 0, 0], [0, VALANCE - GAP, 0], { step: 0.12, turnGrain: true });
-  // The cabinet over the cooktop is as wide as the one below it.
-  const edges = cooking ? [-inner, cooking.x0, cooking.x1, inner] : [-inner, inner];
-  let sheet = 60;
-  const doors = edges.slice(1).flatMap((to, i) => {
-    const from = edges[i];
-    if (to - from < 0.02) return [];
-    const count = to - from < 0.6 ? 1 : 2 * Math.max(1, Math.round((to - from) / 0.98));
-    return Array.from({ length: count }, (_, k) => {
-      const wide = (to - from) / count;
-      sheet += 1;
-      return stackOfFronts(cabinets, [{ x0: from + wide * k, x1: from + wide * (k + 1), y0: UPPER_BOTTOM, y1: top, pull: k % 2 === 0 ? "right" : "left" }], UPPER_FRONT, sheet, b.p("front"));
-    }).flat();
+  // Doors in line with the cabinets below the counter.
+  const doors = units.flatMap((unit, i) => {
+    const above: Unit = { x0: i === 0 ? -inner : unit.x0, x1: i === units.length - 1 ? inner : unit.x1, use: "door" };
+    return frontsOf(above, UPPER_BOTTOM, top, pullSide(units, i)).flatMap((door, k) => stackOfFronts(cabinets, [door], UPPER_FRONT, 60 + i * 2 + k, b.p("front")));
   });
   pulls(b, doors, UPPER_FRONT + 0.002, true, pull);
+  const cooking = units.find(({ use }) => use === "cooktop");
   if (cooking) hood(b, middleOf(cooking), Math.min(0.72, widthOf(cooking) - 0.06), bottom);
   b.slot("under-cabinet", "under-cabinet", "Under the wall cabinets", [-x + 0.02, bottom - LENS, 0.3], [x - 0.02, bottom - LENS, 0.3], [0, -1, -0.25]);
   if (b.room.height - top > 0.12) {
