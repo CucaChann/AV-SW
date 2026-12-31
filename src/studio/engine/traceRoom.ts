@@ -18,7 +18,7 @@ import type { Light } from "../light/lights";
 import type { LayerMix } from "../light/solver";
 import type { SolverMesh } from "../light/surfaces";
 import type { Vec3, WallId } from "../model/types";
-import type { Rgb } from "../photometry/color";
+import { luminanceOf, unitLuminance, type Rgb } from "../photometry/color";
 import { wallNormal } from "../scene/frames";
 import type { Pane } from "../scene/types";
 import { BEHIND, KIND, type TraceLamp, type TraceLight, type TraceMaterial, type TraceObject, type TraceOutside, type TraceRoom, type TraceView } from "../trace/room";
@@ -267,6 +267,8 @@ export class TraceModel {
         const { positions, normals } = placed(geometry, part.matrixWorld);
         const count = positions.length / 3;
         const indices = geometry.index ? Uint32Array.from(geometry.index.array) : everyCorner(count);
+        // In a mirrored frame the corners go around the other way, and the outside would count as the inside.
+        if (part.matrixWorld.determinant() < 0) for (let i = 0; i < indices.length; i += 3) indices.subarray(i + 1, i + 3).reverse();
         const uvs = new Float32Array(count * 2);
         if (part === lens) {
           const { color } = geometry.attributes;
@@ -321,7 +323,7 @@ export class TraceModel {
     };
   }
 
-  /** The light as it is on screen now. Fixtures aren't part of the solution, so they get the room's average. */
+  /** The light as it is on screen now. Fixtures aren't part of the solution, so they get the room's average, in its color. */
   light(lights: readonly Light[], mix: ReadonlyMap<number, LayerMix>, average: number, outside: TraceOutside | null, plain: boolean): TraceLight {
     const lux = new Float32Array(this.corners * 3);
     let at = 0;
@@ -329,7 +331,8 @@ export class TraceModel {
       lux.set(light.array as Float32Array, at);
       at += light.array.length;
     }
-    lux.fill(average, this.litCorners * 3);
+    const tint = averageColor(lux.subarray(0, this.litCorners * 3));
+    for (let i = this.litCorners * 3; i < lux.length; i += 1) lux[i] = average * tint[i % 3];
     const suns = lights.filter(({ kind }) => kind === "sun").map((light) => ({ light, radius: SUN_RADIUS, lensArea: 0, diffuse: false }));
     return {
       lux,
@@ -341,6 +344,13 @@ export class TraceModel {
       plain,
     };
   }
+}
+
+/** Color of all the light in the room together, with luminance 1. */
+function averageColor(lux: Float32Array): Rgb {
+  const sum: Rgb = [0, 0, 0];
+  for (let i = 0; i < lux.length; i += 1) sum[i % 3] += lux[i];
+  return luminanceOf(sum) > 0 ? unitLuminance(sum) : [1, 1, 1];
 }
 
 /** Wall a fixture hangs on, so that it goes when the wall does. */
