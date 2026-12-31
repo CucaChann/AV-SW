@@ -40,6 +40,9 @@ const CONTROLS: Record<DimmingMethod, ControlType> = {
 
 const controlTypes = (methods: readonly DimmingMethod[]) => [...new Set(methods.map((method) => CONTROLS[method]))];
 
+/** Mountings that can't be placed yet; the library may still list such lights. */
+const NOT_PLACED: ReadonlyArray<Family["mounting"]> = ["pendant", "wall", "step", "in-ground", "lamp"];
+
 /** A light source a line is sold with, and the outputs that describe it. */
 type Version = {
   led: LedMode;
@@ -234,7 +237,7 @@ export function libraryLights(library: Library): LightFamily[] {
 
   return library.families.flatMap((family) => {
     const rows = rowsOf.get(family.id);
-    if (!rows || !family.mounting) return [];
+    if (!rows || !family.mounting || NOT_PLACED.includes(family.mounting)) return [];
     const maker = makers.get(family.manufacturerId);
     const manufacturer = maker?.name ?? family.manufacturerId;
     const brand = family.brand ?? maker?.brands[0] ?? manufacturer;

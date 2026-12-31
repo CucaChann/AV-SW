@@ -116,10 +116,19 @@ export const CATEGORIES = [
 export const LIGHT_MOUNTINGS = [
   "recessed-ceiling",
   "surface-ceiling",
+  /** Hangs from the ceiling: cylinders, domes, linear profiles on cables. */
+  "pendant",
   "track",
   "linear-recessed",
   "linear-surface",
   "cove",
+  /** On the wall: cylinders that shine up and down, sconces. */
+  "wall",
+  /** Recessed into a wall close to the floor or a stair. */
+  "step",
+  "in-ground",
+  /** A lamp that screws into a decorative fixture. */
+  "lamp",
 ] as const;
 
 export const LIGHT_DISTRIBUTIONS = [
