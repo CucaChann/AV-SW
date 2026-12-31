@@ -80,7 +80,8 @@ const nicheElement: ElementDefinition = {
 
 /** Narrow edge at the top and the sides that hides the lights behind it. None at the bottom, where water has to run out. */
 function nicheEdge(m: ReturnType<ElementBuilder["part"]>, x: number, h: number) {
-  const z = -0.0015;
+  // Stands out just enough to cover the edge of the wall, which would show as a thin bright line.
+  const z = 0.0018;
   const up = places(h, 0.12);
   for (const [low, high] of [[-x, -x + LENS], [x - LENS, x]]) {
     stile(m, low, high, 0, h, z, LIP.thick, [low, 0]);
