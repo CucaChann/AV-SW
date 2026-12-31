@@ -4,7 +4,7 @@ import { drawPlan, PLAIN, type Style } from "../testing/draw";
 import { BAY, FLAT, VILLA } from "../testing/houses";
 import type { Point } from "../types";
 import { readDxf } from "./dxfRead";
-import { DrawingError, openDrawing } from "./index";
+import { DrawingError, isPlanFile, openDrawing } from "./index";
 import { fileOf, strokesToDxf, writeDxf, type DxfParts, type Written } from "./testing/writeDxf";
 
 const bytes = (text: string) => new TextEncoder().encode(text);
@@ -367,11 +367,17 @@ describe("files that can't be read", () => {
     expect(await says("AutoCAD Binary DXF\r\n\x1a\0", "plan.dxf")).toMatch(/binary DXF/);
     expect(await says("", "plan.dxf")).toMatch(/is empty/);
     expect(await says("PK\x03\x04", "plans.zip")).toMatch(/Unpack it/);
+    expect(await says('<?xml version="1.0"?>\n<svg></svg>', "plan.svg")).toMatch(/print it to a PDF/);
     expect(await says("hello", "plan.txt")).toMatch(/Use a PDF, a DXF file or a picture/);
     expect(await says("0\nSECTION\n2\nHEADER\n0\nENDSEC\n0\nEOF\n", "plan.dxf")).toMatch(/damaged/);
     expect(await says(writeDxf({ entities: [] }), "plan.dxf")).toMatch(/Nothing is drawn/);
     expect(await says(writeDxf({ entities: [["AEC_WALL", 8, "A-WALL"]] }), "plan.dxf")).toMatch(/AutoCAD Architecture/);
     expect(await says(writeDxf({ blocks: [{ name: "X", flags: 4, entities: [] }], entities: [["INSERT", 8, "0", 2, "X", 10, 0, 20, 0]] }), "plan.dxf")).toMatch(/bind the external references/);
+  });
+
+  it("are told from files that are no plans", () => {
+    expect(["A-101.PDF", "house.dxf", "photo.jpeg", "house.dwg", "scan.tif"].filter((name) => isPlanFile({ name }))).toHaveLength(5);
+    expect(["kitchen.studio.json", "notes.txt", "dxf"].filter((name) => isPlanFile({ name }))).toEqual([]);
   });
 
   it("are read as far as they go when their end is missing", () => {

@@ -18,6 +18,7 @@ const OTHERS: Array<[start: string | RegExp, at: number, advice: string]> = [
   ["MM\0*", 0, "Light Studio can't read TIFF pictures. Save it as a PNG or JPEG picture or as a PDF and open that."],
   [/^....ftyp(hei|hev|mif|msf)/s, 0, "Light Studio can't read HEIC photos. Save it as a JPEG picture and open that, or take a screenshot of it."],
   ["PK\x03\x04", 0, "This is a ZIP archive or a document. Unpack it and open the PDF, the DXF file or the picture of the plan."],
+  [/^\s*<(\?xml|svg|!doctype svg)/i, 0, "Light Studio can't read SVG or XML files. If it shows the plan in your browser, print it to a PDF there and open that."],
   ["ISO-10303-21", 0, "Light Studio can't read IFC or STEP models. Export the floor plan as a PDF or a DXF file and open that."],
 ];
 
