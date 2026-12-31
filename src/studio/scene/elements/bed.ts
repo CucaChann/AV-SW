@@ -315,9 +315,9 @@ const bedElement: ElementDefinition = {
     // Only the head end of the mattress shows; the duvet hides where it stops.
     const top = 0.57;
     const sheets = b.part("sheets", "bed-sheet", { cellSize: 0.1 });
-    sheets.box([-x, BASE_TOP - 0.02, 0.006], [x, top, 0.72], { step: 0.06, bevel: 0.036, grain: "x", skip: ["-y", "+z"] });
+    sheets.box([-x, BASE_TOP - 0.02, 0.012], [x, top, 0.72], { step: 0.06, bevel: 0.036, grain: "x", skip: ["-y", "+z"] });
     const cord = top - 0.034;
-    const edge: Vec3[] = roundCorners([[x + 0.0015, cord, 0.72], [x + 0.0015, cord, 0.0045], [-x - 0.0015, cord, 0.0045], [-x - 0.0015, cord, 0.72]], 0.036, 5);
+    const edge: Vec3[] = roundCorners([[x + 0.0015, cord, 0.72], [x + 0.0015, cord, 0.0105], [-x - 0.0015, cord, 0.0105], [-x - 0.0015, cord, 0.72]], 0.036, 5);
     sheets.tube(edge.flatMap((p, i) => (i + 1 < edge.length ? steps(0, 1, 0.09 / Math.hypot(edge[i + 1][0] - p[0], edge[i + 1][2] - p[2])).slice(0, -1).map((k) => p.map((value, axis) => value + (edge[i + 1][axis] - value) * k) as Vec3) : [p])), 0.0045, { segments: 6, caps: false });
 
     const cloth = drape({ half: x + 0.004, foot: long + 0.004, top });
@@ -379,7 +379,7 @@ function drawHeadboard(fabric: MeshBuilder, width: number, height: number, chann
   fabric.quad([-ex, low, 0], [2 * ex, 0, 0], [0, 0, BOARD - 0.004], { step: 0.4 });
   fabric.quad([-ex, low, BOARD - 0.004], [2 * ex, 0, 0], [0, ey - low, 0], { step: 0.2, holes: [{ u0: left + ex, u1: ex - left, v0: 0, v1: high - low }] });
   const [cx, cy] = [x - cord, height - cord];
-  const corners = roundCorners([[-cx, low, BOARD], [-cx, cy, BOARD], [cx, cy, BOARD], [cx, low, BOARD]], 0.012, 4);
+  const corners = roundCorners([[-cx, low - 0.001, BOARD], [-cx, cy, BOARD], [cx, cy, BOARD], [cx, low - 0.001, BOARD]], 0.012, 4);
   fabric.tube(corners.flatMap((p, i) => (i + 1 < corners.length ? between(p, corners[i + 1], 0.1).slice(0, -1) : [p])), cord, { segments: 6 });
 }
 

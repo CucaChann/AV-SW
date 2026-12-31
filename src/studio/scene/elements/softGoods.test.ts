@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getFinish } from "../finishes";
-import { build, corners, outside, sound } from "./testElement";
+import { build, corners, outside, sound } from "./clothTest";
 
 describe("drapery", () => {
   it.each<Record<string, number>>([{}, { rail: 1 }, { width: 0.3, height: 1, pleat: 0.08 }, { width: 9, height: 4.5, pleat: 0.3 }, { width: 9, pleat: 0.08 }, { height: 2.2 }, { height: 2.2, rail: 1 }])("is sound and inside its size: %o", (params) => {

@@ -3,7 +3,7 @@ import { studioCatalog } from "../../catalog";
 import { buildBvh, closestHit } from "../../light/bvh";
 import { TEMPLATES } from "../../model/templates";
 import type { SceneMesh } from "../types";
-import { build, corners, outside, sound } from "./testElement";
+import { build, corners, outside, sound } from "./clothTest";
 
 const named = (meshes: SceneMesh[], name: string) => meshes.find(({ id }) => id === `e1/${name}`)!;
 

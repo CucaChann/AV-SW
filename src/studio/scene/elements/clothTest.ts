@@ -1,5 +1,7 @@
-/** What the tests of single elements have in common. */
+/** What the tests of beds, headboards, drapery and rugs have in common. */
+import { BufferAttribute, BufferGeometry, Mesh } from "three";
 import { expect } from "vitest";
+import { sharedFaces } from "../../export/overlaps";
 import type { Element, Room } from "../../model/types";
 import { elementFrame } from "../frames";
 import { getFinish } from "../finishes";
@@ -40,8 +42,9 @@ export function outside(meshes: SceneMesh[], { width, height, depth }: ElementSi
   return most;
 }
 
-/** Real numbers, known finishes, and triangles that have a size and face the way they are shaded. */
+/** Real numbers, known finishes, triangles that have a size and face the way they are shaded, and no two in one place. */
 export function sound(meshes: SceneMesh[]) {
+  expect(sharedFaces(meshes.map(asMesh))).toEqual([]);
   for (const { id, finish, positions, normals, uvs, indices } of meshes) {
     expect(getFinish(finish).id, id).toBe(finish);
     expect([positions, normals, uvs].every((list) => list.every(Number.isFinite)), id).toBe(true);
@@ -55,4 +58,10 @@ export function sound(meshes: SceneMesh[]) {
     }
     expect({ flipped, empty }, id).toEqual({ flipped: 0, empty: 0 });
   }
+}
+
+function asMesh({ id, positions, indices }: SceneMesh) {
+  const mesh = new Mesh(new BufferGeometry().setAttribute("position", new BufferAttribute(positions, 3)).setIndex(new BufferAttribute(indices, 1)));
+  mesh.name = id;
+  return mesh;
 }
