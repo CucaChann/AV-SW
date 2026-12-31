@@ -159,6 +159,48 @@
           }
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds the color temperature and the finish, for example MT48-PCO-10W-FL-30K-BK",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pico and Pico Zoom order table",
+            "excerpt": "MT48 – PCO – 10W – FL – 30K – BK"
+          }
+        },
+        {
+          "text": "Order the MicroTrack and its power feed too; each has its own code",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.2, order tables of the channels and power feeds",
+            "excerpt": "MTC48 – 1C – 8FT – BK … MTC48 – EP – 4SQ – BK"
+          }
+        }
+      ],
+      "supply": {
+        "text": "48 V DC remote power supply, sold separately",
+        "voltageV": 48,
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.1, Power supply and dimming",
+          "excerpt": "POWER SUPPLY AND DIMMING (SOLD SEPARATELY) 2 x 96W 48VDC, Remote Power"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 926 },
+          { "cctK": 3000, "value": 965 },
+          { "cctK": 3500, "value": 1107 },
+          { "cctK": 4000, "value": 1168 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.7 Pico table, 24° lens",
+          "excerpt": "PICO (WITH SPOT 24° LENS) … 27K 30K 30D 35K 40K … TOTAL LUMENS 926 965 853 1107 1168"
+        },
+        "notes": "Printed for the 24° lens. The other lenses sit on the same LED, so its steps between colors count for them too."
+      },
       "source": { "sourceId": "pureedge-mtc48-2026" },
       "review": {
         "status": "proposed",
@@ -202,6 +244,14 @@
             "excerpt": "4-3/16\" (10.7cm) Ø2\" (5.1cm) 90˚"
           }
         },
+        "finish.options": {
+          "value": ["Black", "Matte White"],
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pico and Pico Zoom order table",
+            "excerpt": "Black Powder Coat Matte White Powder Coat RAL 9003, Matte White stem Satin Brass Satin Nickel *Not available with Pico Zoom"
+          }
+        },
         "led.cctOptionsK": {
           "value": [2700, 3000, 3500, 4000],
           "unit": "K",
@@ -218,6 +268,47 @@
             "locator": "p.1 Power supply",
             "excerpt": "48VDC UNI Driver: Universal Dimming (ELV, TRIAC, 0-10V)"
           }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The full code adds the color temperature and the finish, for example MT48-PCZ-10W-NSFL-30K-BK",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pico and Pico Zoom order table",
+            "excerpt": "NSFL Narrow Spot 15° to Flood 50° (Pico Zoom Only)"
+          }
+        },
+        {
+          "text": "Order the MicroTrack and its power feed too; each has its own code",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.2, order tables of the channels and power feeds",
+            "excerpt": "MTC48 – 1C – 8FT – BK … MTC48 – EP – 4SQ – BK"
+          }
+        }
+      ],
+      "supply": {
+        "text": "48 V DC remote power supply, sold separately",
+        "voltageV": 48,
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.1, Power supply and dimming",
+          "excerpt": "POWER SUPPLY AND DIMMING (SOLD SEPARATELY) 2 x 96W 48VDC, Remote Power"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 720 },
+          { "cctK": 3000, "value": 750 },
+          { "cctK": 3500, "value": 860 },
+          { "cctK": 4000, "value": 908 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.7 Pico Zoom table, 50° beam",
+          "excerpt": "PICO ZOOM (WITH 50° BEAM SPREAD) … 27K 30K 30D 35K 40K … 720 750 578 860 908"
         }
       },
       "source": { "sourceId": "pureedge-mtc48-2026" },
@@ -291,12 +382,30 @@
           "excerpt": "POWER SUPPLY AND DIMMING (SOLD SEPARATELY) 2 x 96W 48VDC, Remote Power"
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds the color temperature and the finish, for example MT48-BWW-9W6-30K-BK",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.12, Light Bar Wall Wash order table",
+            "excerpt": "MT48 – BWW – 9W6 – 30K – BK"
+          }
+        },
+        {
+          "text": "Order the MicroTrack and its power feed too; each has its own code",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.2, order tables of the channels and power feeds",
+            "excerpt": "MTC48 – 1C – 8FT – BK … MTC48 – EP – 4SQ – BK"
+          }
+        }
+      ],
       "source": { "sourceId": "pureedge-mtc48-2026" },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Order: MT48-BWW-(9W6, 16W12)-CCT-finish. Also printed at 3500K and 4000K. The printed lm/W does not equal lumens divided by the printed watts. No beam angle or IES file is published for this head."
+        "notes": "Order: MT48-BWW-(9W6, 16W12)-CCT-finish. Also printed at 3500K and 4000K. The printed lm/W does not equal lumens divided by the printed watts. No beam angle or IES file is published for this head. The page draws no tilt for this bar, while it draws ±15° for the accent bars that tilt, so it is entered as fixed."
       }
     },
     {
@@ -335,6 +444,15 @@
             "excerpt": "4-3/16\" (10.7cm) Ø2-1/2\" (6.4cm) 90˚"
           }
         },
+        "finish.options": {
+          "value": ["Black", "Matte White", "Satin Brass", "Satin Nickel"],
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pop and Pop Zoom order table",
+            "excerpt": "Black Powder Coat Matte White Powder Coat RAL 9003, Matte White stem Satin Brass Satin Nickel … *Not available with Pop Zoom"
+          },
+          "notes": "Pop Zoom comes in black and matte white only."
+        },
         "led.cctOptionsK": {
           "value": [2700, 3000, 3500, 4000],
           "unit": "K",
@@ -351,6 +469,33 @@
             "locator": "p.1 Power supply",
             "excerpt": "48VDC UNI Driver: Universal Dimming (ELV, TRIAC, 0-10V)"
           }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The full code adds the color temperature and the finish, for example MT48-POP-15W-NS-30K-BK",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pop and Pop Zoom order table",
+            "excerpt": "MT48 – POP – 15W – NS – 30K – BK"
+          }
+        },
+        {
+          "text": "Order the MicroTrack and its power feed too; each has its own code",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.2, order tables of the channels and power feeds",
+            "excerpt": "MTC48 – 1C – 8FT – BK … MTC48 – EP – 4SQ – BK"
+          }
+        }
+      ],
+      "supply": {
+        "text": "48 V DC remote power supply, sold separately",
+        "voltageV": 48,
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.1, Power supply and dimming",
+          "excerpt": "POWER SUPPLY AND DIMMING (SOLD SEPARATELY) 2 x 96W 48VDC, Remote Power"
         }
       },
       "source": { "sourceId": "pureedge-mtc48-2026" },
@@ -389,6 +534,14 @@
             "excerpt": "6W12: 11-11/16\" (29.7cm) 11W24: 23-1/4\" (59cm) 17W36: 34-13/16\" (88.4cm)"
           }
         },
+        "finish.options": {
+          "value": ["Black", "Matte White"],
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.9 Light Bar order table",
+            "excerpt": "BK Black Powder Coat … MW Matte White Powder Coat RAL 9003"
+          }
+        },
         "led.cctOptionsK": {
           "value": [2700, 3000, 3500, 4000],
           "unit": "K",
@@ -407,12 +560,30 @@
           }
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds the color temperature and the finish, for example MT48-LB-6W12-30K-BK",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.9, Light Bar order table",
+            "excerpt": "MT48 – LB – 6W12 – 30K – BK"
+          }
+        },
+        {
+          "text": "Order the MicroTrack and its power feed too; each has its own code",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.2, order tables of the channels and power feeds",
+            "excerpt": "MTC48 – 1C – 8FT – BK … MTC48 – EP – 4SQ – BK"
+          }
+        }
+      ],
       "source": { "sourceId": "pureedge-mtc48-2026" },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Order: MT48-LB-(6W12, 11W24, 17W36)-CCT-finish. Lumens are for the whole bar; 2700K prints 384, 768 and 1152 lm. Glare-control versions print far less at 6 W, 3000K: louver 129 lm, hexcell 168 lm."
+        "notes": "Order: MT48-LB-(6W12, 11W24, 17W36)-CCT-finish. Lumens are for the whole bar. The louver and the hexcell louver also come as a 36 in bar (387 and 504 lm at 3000K), which has no IES file and is not entered."
       }
     },
     {
@@ -495,6 +666,16 @@
           }
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds the length in feet and the color, for example TL.5A-5WDC-20FT-ST27K",
+          "source": {
+            "sourceId": "pureedge-tl5a-2026",
+            "locator": "p.1, order table",
+            "excerpt": "TL.5A – 5WDC – 20FT – ST27K"
+          }
+        }
+      ],
       "source": { "sourceId": "pureedge-tl5a-2026" },
       "review": {
         "status": "proposed",
@@ -570,17 +751,27 @@
           "unit": "K",
           "source": {
             "sourceId": "pureedge-reveal-cove-2025",
-            "locator": "p.1 order table, standard output",
+            "locator": "p.2 order table, 2W, 5W and 7W",
             "excerpt": "ST24K ST27K ST30K ST35K ST40K 2400K Very Warm White 2700K Incandescent White 3000K Warm White 3500K Neutral White 4000K Cool White"
           }
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds the length in feet and the color, for example RV-5WDC-20FT-ST27K",
+          "source": {
+            "sourceId": "pureedge-reveal-cove-2025",
+            "locator": "p.2, order table 2W, 5W and 7W",
+            "excerpt": "RV – 5WDC – 20FT – ST27K"
+          }
+        }
+      ],
       "source": { "sourceId": "pureedge-reveal-cove-2025" },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Order: RV-(2WDC, 5WDC, 7WDC, 10WDC)-length-CCT. Mount the light upward for a cove or downward for a pathway (p.4). Also printed at 2400K, 3500K and 4000K. The zip also has 24K files, but none for 10WDC."
+        "notes": "Order: RV-(2WDC, 5WDC, 7WDC, 10WDC)-length-CCT. Mount the light upward for a cove or downward for a pathway (p.4). The zip also has 24K files, but none for 10WDC."
       }
     },
     {
@@ -650,9 +841,27 @@
           "unit": "K",
           "source": {
             "sourceId": "pureedge-rvww2-2024",
-            "locator": "p.1 order table, standard output",
+            "locator": "p.2 order table, 5W and 7W",
             "excerpt": "ST24K ST27K ST30K ST35K ST40K 2400K Very Warm White 2700K Incandescent White 3000K Warm White 3500K Neutral White 4000K Cool White"
           }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The full code adds the length in feet, the color and the reflector finish, for example RVWW2-5WDC-20FT-ST27K-WH",
+          "source": {
+            "sourceId": "pureedge-rvww2-2024",
+            "locator": "p.2, order table 5W and 7W",
+            "excerpt": "RVWW2 – 5WDC – 20FT – ST27K – WH"
+          }
+        }
+      ],
+      "wallWash": {
+        "setbackIn": 24,
+        "source": {
+          "sourceId": "pureedge-rvww2-2024",
+          "locator": "p.1, Description",
+          "excerpt": "mount the slim profile plaster-in extrusions within 5/8\" or thicker drywall, 24\" from the projected wall"
         }
       },
       "source": { "sourceId": "pureedge-rvww2-2024" },
@@ -678,6 +887,7 @@
       "cctK": 2700,
       "cri": 97,
       "lens": "Spot 24° lens",
+      "packageCode": "MT48-PCO-10W-SP",
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.7 Pico 24° table, 27K column",
@@ -712,6 +922,7 @@
       "cctK": 3000,
       "cri": 97,
       "lens": "Spot 24° lens",
+      "packageCode": "MT48-PCO-10W-SP",
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.7 Pico 24° table, 30K column",
@@ -746,6 +957,17 @@
       "cctK": 3000,
       "cri": 97,
       "lens": "Spot 24° lens",
+      "packageCode": "MT48-PCO-10W-SP",
+      "orderingNotes": [
+        {
+          "text": "The color code for warm dim is 30D",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pico and Pico Zoom order table",
+            "excerpt": "30D 3000K Warm Dim"
+          }
+        }
+      ],
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.7 Pico 24° table, 30D column",
@@ -780,6 +1002,7 @@
       "cctK": 4000,
       "cri": 97,
       "lens": "Spot 24° lens",
+      "packageCode": "MT48-PCO-10W-SP",
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.7 Pico 24° table, 40K column",
@@ -804,7 +1027,7 @@
     {
       "id": "pureedge-mt48-pico-15-30k",
       "familyId": "pureedge-mt48-pico",
-      "label": "15° beam, 10 W, 3000K",
+      "label": "15° beam, 10 W",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -812,8 +1035,8 @@
       "inputPowerW": 10,
       "cctK": 3000,
       "lens": "Narrow Spot 15° lens",
-      "orderCode": "MT48-PCO-10W-NS-30K",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "packageCode": "MT48-PCO-10W-NS",
+      "notes": "Lumens from the maker's IES file. The sheet prints them for the 24° lens only: 965 lm, where the file of that lens says 1036.",
       "source": {
         "sourceId": "pureedge-mt48-ies",
         "locator": "Micro_Track_48V/Track Heads/MT48-PCO-10W-NS-30K.IES"
@@ -836,7 +1059,7 @@
     {
       "id": "pureedge-mt48-pico-36-30k",
       "familyId": "pureedge-mt48-pico",
-      "label": "36° beam, 10 W, 3000K",
+      "label": "36° beam, 10 W",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -844,8 +1067,8 @@
       "inputPowerW": 10,
       "cctK": 3000,
       "lens": "Narrow Flood 36° lens",
-      "orderCode": "MT48-PCO-10W-NF-30K",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "packageCode": "MT48-PCO-10W-NF",
+      "notes": "Lumens from the maker's IES file. The sheet prints them for the 24° lens only: 965 lm, where the file of that lens says 1036.",
       "source": {
         "sourceId": "pureedge-mt48-ies",
         "locator": "Micro_Track_48V/Track Heads/MT48-PCO-10W-NF-30K.IES"
@@ -868,7 +1091,7 @@
     {
       "id": "pureedge-mt48-pico-50-30k",
       "familyId": "pureedge-mt48-pico",
-      "label": "50° beam, 10 W, 3000K",
+      "label": "50° beam, 10 W",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -876,8 +1099,8 @@
       "inputPowerW": 10,
       "cctK": 3000,
       "lens": "Flood 50° lens",
-      "orderCode": "MT48-PCO-10W-FL-30K",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "packageCode": "MT48-PCO-10W-FL",
+      "notes": "Lumens from the maker's IES file. The sheet prints them for the 24° lens only: 965 lm, where the file of that lens says 1036.",
       "source": {
         "sourceId": "pureedge-mt48-ies",
         "locator": "Micro_Track_48V/Track Heads/MT48-PCO-10W-FL-30K.IES"
@@ -909,6 +1132,7 @@
       "inputPowerW": 11,
       "cctK": 2700,
       "cri": 97,
+      "packageCode": "MT48-PCZ-10W-NSFL",
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.7 Pico Zoom 50° table, 27K column",
@@ -928,6 +1152,7 @@
       "inputPowerW": 11,
       "cctK": 3000,
       "cri": 97,
+      "packageCode": "MT48-PCZ-10W-NSFL",
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.7 Pico Zoom 50° table, 30K column",
@@ -947,6 +1172,17 @@
       "inputPowerW": 11,
       "cctK": 3000,
       "cri": 97,
+      "packageCode": "MT48-PCZ-10W-NSFL",
+      "orderingNotes": [
+        {
+          "text": "The color code for warm dim is 30D",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pico and Pico Zoom order table",
+            "excerpt": "30D 3000K Warm Dim"
+          }
+        }
+      ],
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.7 Pico Zoom 50° table, 30D column",
@@ -959,14 +1195,14 @@
       "familyId": "pureedge-mt48-bar-wall-wash",
       "label": "Wall wash bar, 6 in, 9 W, 2700K",
       "distribution": "wall-wash",
-      "aiming": "adjustable",
+      "aiming": "fixed",
       "colorMode": "static-white",
       "lumens": 526,
       "inputPowerW": 9,
       "cctK": 2700,
       "cri": 90,
       "lengthIn": 6.535,
-      "packageCode": "9W6",
+      "packageCode": "MT48-BWW-9W6",
       "outputByCct": {
         "unit": "lm",
         "values": [
@@ -993,14 +1229,14 @@
       "familyId": "pureedge-mt48-bar-wall-wash",
       "label": "Wall wash bar, 6 in, 9 W, 3000K",
       "distribution": "wall-wash",
-      "aiming": "adjustable",
+      "aiming": "fixed",
       "colorMode": "static-white",
       "lumens": 548,
       "inputPowerW": 9,
       "cctK": 3000,
       "cri": 90,
       "lengthIn": 6.535,
-      "packageCode": "9W6",
+      "packageCode": "MT48-BWW-9W6",
       "outputByCct": {
         "unit": "lm",
         "values": [
@@ -1027,14 +1263,14 @@
       "familyId": "pureedge-mt48-bar-wall-wash",
       "label": "Wall wash bar, 12 in, 16 W, 2700K",
       "distribution": "wall-wash",
-      "aiming": "adjustable",
+      "aiming": "fixed",
       "colorMode": "static-white",
       "lumens": 1005,
       "inputPowerW": 16,
       "cctK": 2700,
       "cri": 90,
       "lengthIn": 12.835,
-      "packageCode": "16W12",
+      "packageCode": "MT48-BWW-16W12",
       "outputByCct": {
         "unit": "lm",
         "values": [
@@ -1061,14 +1297,14 @@
       "familyId": "pureedge-mt48-bar-wall-wash",
       "label": "Wall wash bar, 12 in, 16 W, 3000K",
       "distribution": "wall-wash",
-      "aiming": "adjustable",
+      "aiming": "fixed",
       "colorMode": "static-white",
       "lumens": 1047,
       "inputPowerW": 16,
       "cctK": 3000,
       "cri": 90,
       "lengthIn": 12.835,
-      "packageCode": "16W12",
+      "packageCode": "MT48-BWW-16W12",
       "outputByCct": {
         "unit": "lm",
         "values": [
@@ -1093,7 +1329,7 @@
     {
       "id": "pureedge-mt48-pop-50-30k",
       "familyId": "pureedge-mt48-pop",
-      "label": "50° beam, 15 W, 3000K",
+      "label": "50° beam, 15 W",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -1103,6 +1339,29 @@
       "cctK": 3000,
       "cri": 95,
       "lens": "Flood 50° lens",
+      "packageCode": "MT48-POP-15W-FL",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 1790 },
+          { "cctK": 3000, "value": 1865 },
+          { "cctK": 3500, "value": 2140 },
+          { "cctK": 4000, "value": 2257 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.7 Pop table, 50° lens",
+          "excerpt": "POP (WITH FLOOD 50° LENS) … 27K 30K 30D* 35K 40K … TOTAL LUMENS 1790 1865 1051 2140 2257"
+        }
+      },
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.7, Pop order table, note under the colors",
+          "excerpt": "*Not compatible with FL (50°) lens"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.7 Pop 50° table, 30K column",
@@ -1123,6 +1382,17 @@
       "cctK": 3000,
       "cri": 97,
       "lens": "Narrow Flood 35° lens",
+      "packageCode": "MT48-POP-15W-NF",
+      "orderingNotes": [
+        {
+          "text": "The color code for warm dim is 30D",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pop and Pop Zoom order table",
+            "excerpt": "30D* 3000K Warm Dim"
+          }
+        }
+      ],
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.7 Pop table, 30D* column and * footnote",
@@ -1133,7 +1403,7 @@
     {
       "id": "pureedge-mt48-pop-zoom-50-30k",
       "familyId": "pureedge-mt48-pop",
-      "label": "Pop Zoom at 50°, 15 W, 3000K",
+      "label": "Pop Zoom at 50°, 15 W",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
@@ -1142,6 +1412,39 @@
       "inputPowerW": 15,
       "cctK": 3000,
       "cri": 98,
+      "packageCode": "MT48-POZ-15W-NSFL",
+      "orderingNotes": [
+        {
+          "text": "One head zooms from 15° to 50°, so every setting has the same code",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pop and Pop Zoom order table",
+            "excerpt": "NSFL Narrow Spot 15° to Flood 50° (Pop Zoom Only)"
+          }
+        },
+        {
+          "text": "Comes in black or matte white only",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pop and Pop Zoom order table",
+            "excerpt": "Black Powder Coat Matte White Powder Coat RAL 9003, Matte White stem Satin Brass Satin Nickel … *Not available with Pop Zoom"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 1020 },
+          { "cctK": 3000, "value": 1062 },
+          { "cctK": 3500, "value": 1218 },
+          { "cctK": 4000, "value": 1285 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.7 Pop Zoom table, 50° beam",
+          "excerpt": "POP ZOOM (WITH 50° BEAM SPREAD) … 27K 30K 30D 35K 40K … 1020 1062 878 1218 1285"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.7 Pop Zoom 50° table, 30K column",
@@ -1166,14 +1469,46 @@
     {
       "id": "pureedge-mt48-pop-zoom-ns-30k",
       "familyId": "pureedge-mt48-pop",
-      "label": "Pop Zoom at its spot setting, 15 W, 3000K",
+      "label": "Pop Zoom at its spot setting, 15 W",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
       "inputPowerW": 15,
       "cctK": 3000,
-      "orderCode": "MT48-POZ-15W-NS-30K",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "packageCode": "MT48-POZ-15W-NSFL",
+      "notes": "Lumens from the maker's IES file. The sheet prints them at 50° only: 1062 lm, where the file of that setting says 940.",
+      "orderingNotes": [
+        {
+          "text": "One head zooms from 15° to 50°, so every setting has the same code",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pop and Pop Zoom order table",
+            "excerpt": "NSFL Narrow Spot 15° to Flood 50° (Pop Zoom Only)"
+          }
+        },
+        {
+          "text": "Comes in black or matte white only",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pop and Pop Zoom order table",
+            "excerpt": "Black Powder Coat Matte White Powder Coat RAL 9003, Matte White stem Satin Brass Satin Nickel … *Not available with Pop Zoom"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 1020 },
+          { "cctK": 3000, "value": 1062 },
+          { "cctK": 3500, "value": 1218 },
+          { "cctK": 4000, "value": 1285 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.7 Pop Zoom table, 50° beam",
+          "excerpt": "POP ZOOM (WITH 50° BEAM SPREAD) … 27K 30K 30D 35K 40K … 1020 1062 878 1218 1285"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mt48-ies",
         "locator": "Micro_Track_48V/Track Heads/MT48-POZ-15W-NS-30K.IES"
@@ -1196,14 +1531,46 @@
     {
       "id": "pureedge-mt48-pop-zoom-sp-30k",
       "familyId": "pureedge-mt48-pop",
-      "label": "Pop Zoom at its narrow setting, 15 W, 3000K",
+      "label": "Pop Zoom at its narrow setting, 15 W",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
       "inputPowerW": 15,
       "cctK": 3000,
-      "orderCode": "MT48-POZ-15W-SP-30K",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "packageCode": "MT48-POZ-15W-NSFL",
+      "notes": "Lumens from the maker's IES file. The sheet prints them at 50° only: 1062 lm, where the file of that setting says 940.",
+      "orderingNotes": [
+        {
+          "text": "One head zooms from 15° to 50°, so every setting has the same code",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pop and Pop Zoom order table",
+            "excerpt": "NSFL Narrow Spot 15° to Flood 50° (Pop Zoom Only)"
+          }
+        },
+        {
+          "text": "Comes in black or matte white only",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pop and Pop Zoom order table",
+            "excerpt": "Black Powder Coat Matte White Powder Coat RAL 9003, Matte White stem Satin Brass Satin Nickel … *Not available with Pop Zoom"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 1020 },
+          { "cctK": 3000, "value": 1062 },
+          { "cctK": 3500, "value": 1218 },
+          { "cctK": 4000, "value": 1285 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.7 Pop Zoom table, 50° beam",
+          "excerpt": "POP ZOOM (WITH 50° BEAM SPREAD) … 27K 30K 30D 35K 40K … 1020 1062 878 1218 1285"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mt48-ies",
         "locator": "Micro_Track_48V/Track Heads/MT48-POZ-15W-SP-30K.IES"
@@ -1226,14 +1593,46 @@
     {
       "id": "pureedge-mt48-pop-zoom-nf-30k",
       "familyId": "pureedge-mt48-pop",
-      "label": "Pop Zoom at its medium setting, 15 W, 3000K",
+      "label": "Pop Zoom at its medium setting, 15 W",
       "distribution": "spot",
       "aiming": "adjustable",
       "colorMode": "static-white",
       "inputPowerW": 15,
       "cctK": 3000,
-      "orderCode": "MT48-POZ-15W-NF-30K",
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "packageCode": "MT48-POZ-15W-NSFL",
+      "notes": "Lumens from the maker's IES file. The sheet prints them at 50° only: 1062 lm, where the file of that setting says 940.",
+      "orderingNotes": [
+        {
+          "text": "One head zooms from 15° to 50°, so every setting has the same code",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pop and Pop Zoom order table",
+            "excerpt": "NSFL Narrow Spot 15° to Flood 50° (Pop Zoom Only)"
+          }
+        },
+        {
+          "text": "Comes in black or matte white only",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.7, Pop and Pop Zoom order table",
+            "excerpt": "Black Powder Coat Matte White Powder Coat RAL 9003, Matte White stem Satin Brass Satin Nickel … *Not available with Pop Zoom"
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 1020 },
+          { "cctK": 3000, "value": 1062 },
+          { "cctK": 3500, "value": 1218 },
+          { "cctK": 4000, "value": 1285 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.7 Pop Zoom table, 50° beam",
+          "excerpt": "POP ZOOM (WITH 50° BEAM SPREAD) … 27K 30K 30D 35K 40K … 1020 1062 878 1218 1285"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mt48-ies",
         "locator": "Micro_Track_48V/Track Heads/MT48-POZ-15W-NF-30K.IES"
@@ -1256,7 +1655,7 @@
     {
       "id": "pureedge-mt48-lb-6w12-30k",
       "familyId": "pureedge-mt48-light-bar",
-      "label": "12 in bar, 140° lens, 6 W, 3000K",
+      "label": "12 in bar, 140° lens, 6 W",
       "distribution": "linear-diffuse",
       "colorMode": "static-white",
       "lumens": 400,
@@ -1265,6 +1664,21 @@
       "cri": 90,
       "lens": "140° lens",
       "lengthIn": 11.6875,
+      "packageCode": "MT48-LB-6W12",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 384 },
+          { "cctK": 3000, "value": 400 },
+          { "cctK": 3500, "value": 459 },
+          { "cctK": 4000, "value": 484 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.9 Light Bar table, 6W columns",
+          "excerpt": "COLOR TEMPERATURE 27K 30K 35K 40K 27K 30K 35K 40K 27K 30K 35K 40K TOTAL LUMENS 384 400 459 484 768 800 918 968 1152 1200 1377 1452"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.9 Light Bar table, 6W 30K column",
@@ -1288,7 +1702,7 @@
     {
       "id": "pureedge-mt48-lb-11w24-30k",
       "familyId": "pureedge-mt48-light-bar",
-      "label": "24 in bar, 140° lens, 11 W, 3000K",
+      "label": "24 in bar, 140° lens, 11 W",
       "distribution": "linear-diffuse",
       "colorMode": "static-white",
       "lumens": 800,
@@ -1297,6 +1711,21 @@
       "cri": 90,
       "lens": "140° lens",
       "lengthIn": 23.25,
+      "packageCode": "MT48-LB-11W24",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 768 },
+          { "cctK": 3000, "value": 800 },
+          { "cctK": 3500, "value": 918 },
+          { "cctK": 4000, "value": 968 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.9 Light Bar table, 11W columns",
+          "excerpt": "COLOR TEMPERATURE 27K 30K 35K 40K 27K 30K 35K 40K 27K 30K 35K 40K TOTAL LUMENS 384 400 459 484 768 800 918 968 1152 1200 1377 1452"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.9 Light Bar table, 11W 30K column",
@@ -1321,7 +1750,7 @@
     {
       "id": "pureedge-mt48-lb-17w36-30k",
       "familyId": "pureedge-mt48-light-bar",
-      "label": "36 in bar, 140° lens, 17 W, 3000K",
+      "label": "36 in bar, 140° lens, 17 W",
       "distribution": "linear-diffuse",
       "colorMode": "static-white",
       "lumens": 1200,
@@ -1330,6 +1759,21 @@
       "cri": 90,
       "lens": "140° lens",
       "lengthIn": 34.8125,
+      "packageCode": "MT48-LB-17W36",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 1152 },
+          { "cctK": 3000, "value": 1200 },
+          { "cctK": 3500, "value": 1377 },
+          { "cctK": 4000, "value": 1452 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.9 Light Bar table, 17W columns",
+          "excerpt": "COLOR TEMPERATURE 27K 30K 35K 40K 27K 30K 35K 40K 27K 30K 35K 40K TOTAL LUMENS 384 400 459 484 768 800 918 968 1152 1200 1377 1452"
+        }
+      },
       "source": {
         "sourceId": "pureedge-mtc48-2026",
         "locator": "p.9 Light Bar table, 17W 30K column",
@@ -1354,18 +1798,34 @@
     {
       "id": "pureedge-mt48-lbl-6w12-30k",
       "familyId": "pureedge-mt48-light-bar",
-      "label": "12 in bar, louver, 6 W, 3000K",
+      "label": "12 in bar, louver, 6 W",
       "distribution": "linear-optic",
       "colorMode": "static-white",
+      "lumens": 129,
       "inputPowerW": 6,
       "cctK": 3000,
+      "cri": 90,
       "lens": "louver",
-      "orderCode": "MT48-LBL-6W12-30K",
+      "packageCode": "MT48-LBL-6W12",
       "lengthIn": 11.6875,
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 124 },
+          { "cctK": 3000, "value": 129 },
+          { "cctK": 3500, "value": 148 },
+          { "cctK": 4000, "value": 156 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.9 Light Bar Louver table, 6W columns",
+          "excerpt": "COLOR TEMPERATURE 27K 30K 35K 40K 27K 30K 35K 40K 27K 30K 35K 40K TOTAL LUMENS 124 129 148 156 248 258 296 312 372 387 444 468"
+        }
+      },
       "source": {
-        "sourceId": "pureedge-mt48-ies",
-        "locator": "Micro_Track_48V/Light Bars/MT48-LBL-6W12-30K.IES"
+        "sourceId": "pureedge-mtc48-2026",
+        "locator": "p.9 Light Bar Louver table, 6W 30K column",
+        "excerpt": "COLOR TEMPERATURE 27K 30K 35K 40K 27K 30K 35K 40K 27K 30K 35K 40K TOTAL LUMENS 124 129 148 156 248 258 296 312 372 387 444 468"
       },
       "measured": {
         "lumens": 129.3,
@@ -1385,18 +1845,34 @@
     {
       "id": "pureedge-mt48-lbl-11w24-30k",
       "familyId": "pureedge-mt48-light-bar",
-      "label": "24 in bar, louver, 11 W, 3000K",
+      "label": "24 in bar, louver, 11 W",
       "distribution": "linear-optic",
       "colorMode": "static-white",
+      "lumens": 258,
       "inputPowerW": 11,
       "cctK": 3000,
+      "cri": 90,
       "lens": "louver",
-      "orderCode": "MT48-LBL-11W24-30K",
+      "packageCode": "MT48-LBL-11W24",
       "lengthIn": 23.25,
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 248 },
+          { "cctK": 3000, "value": 258 },
+          { "cctK": 3500, "value": 296 },
+          { "cctK": 4000, "value": 312 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.9 Light Bar Louver table, 11W columns",
+          "excerpt": "COLOR TEMPERATURE 27K 30K 35K 40K 27K 30K 35K 40K 27K 30K 35K 40K TOTAL LUMENS 124 129 148 156 248 258 296 312 372 387 444 468"
+        }
+      },
       "source": {
-        "sourceId": "pureedge-mt48-ies",
-        "locator": "Micro_Track_48V/Light Bars/MT48-LBL-11W24-30K.IES"
+        "sourceId": "pureedge-mtc48-2026",
+        "locator": "p.9 Light Bar Louver table, 11W 30K column",
+        "excerpt": "COLOR TEMPERATURE 27K 30K 35K 40K 27K 30K 35K 40K 27K 30K 35K 40K TOTAL LUMENS 124 129 148 156 248 258 296 312 372 387 444 468"
       },
       "measured": {
         "lumens": 271.1,
@@ -1409,25 +1885,42 @@
         "source": {
           "sourceId": "pureedge-mt48-ies",
           "locator": "Micro_Track_48V/Light Bars/MT48-LBL-11W24-30K.IES"
-        }
+        },
+        "notes": "Use the beam shape only: this file tests 271.1 lm."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
       "id": "pureedge-mt48-lbh-6w12-30k",
       "familyId": "pureedge-mt48-light-bar",
-      "label": "12 in bar, hexcell, 6 W, 3000K",
+      "label": "12 in bar, hexcell, 6 W",
       "distribution": "linear-optic",
       "colorMode": "static-white",
+      "lumens": 168,
       "inputPowerW": 6,
       "cctK": 3000,
+      "cri": 90,
       "lens": "hexcell",
-      "orderCode": "MT48-LBH-6W12-30K",
+      "packageCode": "MT48-LBH-6W12",
       "lengthIn": 11.6875,
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 161 },
+          { "cctK": 3000, "value": 168 },
+          { "cctK": 3500, "value": 193 },
+          { "cctK": 4000, "value": 203 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.10 Light Bar Hexcell Louver table, 6W columns",
+          "excerpt": "COLOR TEMPERATURE 27K 30K 35K 40K 27K 30K 35K 40K 27K 30K 35K 40K TOTAL LUMENS 161 168 193 203 323 336 385 407 484 504 578 610"
+        }
+      },
       "source": {
-        "sourceId": "pureedge-mt48-ies",
-        "locator": "Micro_Track_48V/Light Bars/MT48-LBH-6W12-30K.IES"
+        "sourceId": "pureedge-mtc48-2026",
+        "locator": "p.10 Light Bar Hexcell Louver table, 6W 30K column",
+        "excerpt": "COLOR TEMPERATURE 27K 30K 35K 40K 27K 30K 35K 40K 27K 30K 35K 40K TOTAL LUMENS 161 168 193 203 323 336 385 407 484 504 578 610"
       },
       "measured": {
         "lumens": 168.7,
@@ -1447,18 +1940,34 @@
     {
       "id": "pureedge-mt48-lbh-11w24-30k",
       "familyId": "pureedge-mt48-light-bar",
-      "label": "24 in bar, hexcell, 11 W, 3000K",
+      "label": "24 in bar, hexcell, 11 W",
       "distribution": "linear-optic",
       "colorMode": "static-white",
+      "lumens": 336,
       "inputPowerW": 11,
       "cctK": 3000,
+      "cri": 90,
       "lens": "hexcell",
-      "orderCode": "MT48-LBH-11W24-30K",
+      "packageCode": "MT48-LBH-11W24",
       "lengthIn": 23.25,
-      "notes": "From the maker's IES file; the sheet doesn't print this version.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 323 },
+          { "cctK": 3000, "value": 336 },
+          { "cctK": 3500, "value": 385 },
+          { "cctK": 4000, "value": 407 }
+        ],
+        "source": {
+          "sourceId": "pureedge-mtc48-2026",
+          "locator": "p.10 Light Bar Hexcell Louver table, 11W columns",
+          "excerpt": "COLOR TEMPERATURE 27K 30K 35K 40K 27K 30K 35K 40K 27K 30K 35K 40K TOTAL LUMENS 161 168 193 203 323 336 385 407 484 504 578 610"
+        }
+      },
       "source": {
-        "sourceId": "pureedge-mt48-ies",
-        "locator": "Micro_Track_48V/Light Bars/MT48-LBH-11W24-30K.IES"
+        "sourceId": "pureedge-mtc48-2026",
+        "locator": "p.10 Light Bar Hexcell Louver table, 11W 30K column",
+        "excerpt": "COLOR TEMPERATURE 27K 30K 35K 40K 27K 30K 35K 40K 27K 30K 35K 40K TOTAL LUMENS 161 168 193 203 323 336 385 407 484 504 578 610"
       },
       "measured": {
         "lumens": 355.4,
@@ -1471,7 +1980,8 @@
         "source": {
           "sourceId": "pureedge-mt48-ies",
           "locator": "Micro_Track_48V/Light Bars/MT48-LBH-11W24-30K.IES"
-        }
+        },
+        "notes": "Use the beam shape only: this file tests 355.4 lm."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -1485,7 +1995,22 @@
       "wattsPerFt": 2.5,
       "cctK": 2700,
       "cri": 92,
-      "orderCode": "2WDC",
+      "packageCode": "2WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 178 },
+          { "cctK": 2700, "value": 180 },
+          { "cctK": 3000, "value": 188 },
+          { "cctK": 3500, "value": 216 },
+          { "cctK": 4000, "value": 227 }
+        ],
+        "source": {
+          "sourceId": "pureedge-tl5a-2026",
+          "locator": "p.1 Static White table, 2.5W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 178 180 188 216 227 330 333 347 398 420 509 515 536 615 649"
+        }
+      },
       "source": {
         "sourceId": "pureedge-tl5a-2026",
         "locator": "p.1 Static White table, 2.5W 27K column",
@@ -1503,7 +2028,22 @@
       "wattsPerFt": 2.5,
       "cctK": 3000,
       "cri": 92,
-      "orderCode": "2WDC",
+      "packageCode": "2WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 178 },
+          { "cctK": 2700, "value": 180 },
+          { "cctK": 3000, "value": 188 },
+          { "cctK": 3500, "value": 216 },
+          { "cctK": 4000, "value": 227 }
+        ],
+        "source": {
+          "sourceId": "pureedge-tl5a-2026",
+          "locator": "p.1 Static White table, 2.5W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 178 180 188 216 227 330 333 347 398 420 509 515 536 615 649"
+        }
+      },
       "source": {
         "sourceId": "pureedge-tl5a-2026",
         "locator": "p.1 Static White table, 2.5W 30K column",
@@ -1521,7 +2061,22 @@
       "wattsPerFt": 4.4,
       "cctK": 2700,
       "cri": 92,
-      "orderCode": "5WDC",
+      "packageCode": "5WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 330 },
+          { "cctK": 2700, "value": 333 },
+          { "cctK": 3000, "value": 347 },
+          { "cctK": 3500, "value": 398 },
+          { "cctK": 4000, "value": 420 }
+        ],
+        "source": {
+          "sourceId": "pureedge-tl5a-2026",
+          "locator": "p.1 Static White table, 4.4W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 178 180 188 216 227 330 333 347 398 420 509 515 536 615 649"
+        }
+      },
       "source": {
         "sourceId": "pureedge-tl5a-2026",
         "locator": "p.1 Static White table, 4.4W 27K column",
@@ -1539,7 +2094,22 @@
       "wattsPerFt": 4.4,
       "cctK": 3000,
       "cri": 92,
-      "orderCode": "5WDC",
+      "packageCode": "5WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 330 },
+          { "cctK": 2700, "value": 333 },
+          { "cctK": 3000, "value": 347 },
+          { "cctK": 3500, "value": 398 },
+          { "cctK": 4000, "value": 420 }
+        ],
+        "source": {
+          "sourceId": "pureedge-tl5a-2026",
+          "locator": "p.1 Static White table, 4.4W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 178 180 188 216 227 330 333 347 398 420 509 515 536 615 649"
+        }
+      },
       "source": {
         "sourceId": "pureedge-tl5a-2026",
         "locator": "p.1 Static White table, 4.4W 30K column",
@@ -1557,7 +2127,22 @@
       "wattsPerFt": 7.5,
       "cctK": 2700,
       "cri": 92,
-      "orderCode": "7WDC",
+      "packageCode": "7WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 509 },
+          { "cctK": 2700, "value": 515 },
+          { "cctK": 3000, "value": 536 },
+          { "cctK": 3500, "value": 615 },
+          { "cctK": 4000, "value": 649 }
+        ],
+        "source": {
+          "sourceId": "pureedge-tl5a-2026",
+          "locator": "p.1 Static White table, 7.5W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 178 180 188 216 227 330 333 347 398 420 509 515 536 615 649"
+        }
+      },
       "source": {
         "sourceId": "pureedge-tl5a-2026",
         "locator": "p.1 Static White table, 7.5W 27K column",
@@ -1575,7 +2160,22 @@
       "wattsPerFt": 7.5,
       "cctK": 3000,
       "cri": 92,
-      "orderCode": "7WDC",
+      "packageCode": "7WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 509 },
+          { "cctK": 2700, "value": 515 },
+          { "cctK": 3000, "value": 536 },
+          { "cctK": 3500, "value": 615 },
+          { "cctK": 4000, "value": 649 }
+        ],
+        "source": {
+          "sourceId": "pureedge-tl5a-2026",
+          "locator": "p.1 Static White table, 7.5W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 178 180 188 216 227 330 333 347 398 420 509 515 536 615 649"
+        }
+      },
       "source": {
         "sourceId": "pureedge-tl5a-2026",
         "locator": "p.1 Static White table, 7.5W 30K column",
@@ -1703,7 +2303,22 @@
       "wattsPerFt": 2.5,
       "cctK": 2700,
       "cri": 92,
-      "orderCode": "2WDC",
+      "packageCode": "2WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 134 },
+          { "cctK": 2700, "value": 135 },
+          { "cctK": 3000, "value": 141 },
+          { "cctK": 3500, "value": 162 },
+          { "cctK": 4000, "value": 171 }
+        ],
+        "source": {
+          "sourceId": "pureedge-reveal-cove-2025",
+          "locator": "p.2 lumen table, 2.5W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 134 135 141 162 171 248 250 261 299 316 383 387 403 462 487 464 509 557 638 693"
+        }
+      },
       "source": {
         "sourceId": "pureedge-reveal-cove-2025",
         "locator": "p.2 lumen table, 2.5W 27K column",
@@ -1732,7 +2347,22 @@
       "wattsPerFt": 2.5,
       "cctK": 3000,
       "cri": 92,
-      "orderCode": "2WDC",
+      "packageCode": "2WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 134 },
+          { "cctK": 2700, "value": 135 },
+          { "cctK": 3000, "value": 141 },
+          { "cctK": 3500, "value": 162 },
+          { "cctK": 4000, "value": 171 }
+        ],
+        "source": {
+          "sourceId": "pureedge-reveal-cove-2025",
+          "locator": "p.2 lumen table, 2.5W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 134 135 141 162 171 248 250 261 299 316 383 387 403 462 487 464 509 557 638 693"
+        }
+      },
       "source": {
         "sourceId": "pureedge-reveal-cove-2025",
         "locator": "p.2 lumen table, 2.5W 30K column",
@@ -1761,7 +2391,22 @@
       "wattsPerFt": 4.4,
       "cctK": 2700,
       "cri": 92,
-      "orderCode": "5WDC",
+      "packageCode": "5WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 248 },
+          { "cctK": 2700, "value": 250 },
+          { "cctK": 3000, "value": 261 },
+          { "cctK": 3500, "value": 299 },
+          { "cctK": 4000, "value": 316 }
+        ],
+        "source": {
+          "sourceId": "pureedge-reveal-cove-2025",
+          "locator": "p.2 lumen table, 4.4W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 134 135 141 162 171 248 250 261 299 316 383 387 403 462 487 464 509 557 638 693"
+        }
+      },
       "source": {
         "sourceId": "pureedge-reveal-cove-2025",
         "locator": "p.2 lumen table, 4.4W 27K column",
@@ -1789,7 +2434,22 @@
       "wattsPerFt": 4.4,
       "cctK": 3000,
       "cri": 92,
-      "orderCode": "5WDC",
+      "packageCode": "5WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 248 },
+          { "cctK": 2700, "value": 250 },
+          { "cctK": 3000, "value": 261 },
+          { "cctK": 3500, "value": 299 },
+          { "cctK": 4000, "value": 316 }
+        ],
+        "source": {
+          "sourceId": "pureedge-reveal-cove-2025",
+          "locator": "p.2 lumen table, 4.4W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 134 135 141 162 171 248 250 261 299 316 383 387 403 462 487 464 509 557 638 693"
+        }
+      },
       "source": {
         "sourceId": "pureedge-reveal-cove-2025",
         "locator": "p.2 lumen table, 4.4W 30K column",
@@ -1818,7 +2478,22 @@
       "wattsPerFt": 7.5,
       "cctK": 2700,
       "cri": 92,
-      "orderCode": "7WDC",
+      "packageCode": "7WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 383 },
+          { "cctK": 2700, "value": 387 },
+          { "cctK": 3000, "value": 403 },
+          { "cctK": 3500, "value": 462 },
+          { "cctK": 4000, "value": 487 }
+        ],
+        "source": {
+          "sourceId": "pureedge-reveal-cove-2025",
+          "locator": "p.2 lumen table, 7.5W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 134 135 141 162 171 248 250 261 299 316 383 387 403 462 487 464 509 557 638 693"
+        }
+      },
       "source": {
         "sourceId": "pureedge-reveal-cove-2025",
         "locator": "p.2 lumen table, 7.5W 27K column",
@@ -1847,7 +2522,22 @@
       "wattsPerFt": 7.5,
       "cctK": 3000,
       "cri": 92,
-      "orderCode": "7WDC",
+      "packageCode": "7WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 383 },
+          { "cctK": 2700, "value": 387 },
+          { "cctK": 3000, "value": 403 },
+          { "cctK": 3500, "value": 462 },
+          { "cctK": 4000, "value": 487 }
+        ],
+        "source": {
+          "sourceId": "pureedge-reveal-cove-2025",
+          "locator": "p.2 lumen table, 7.5W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 134 135 141 162 171 248 250 261 299 316 383 387 403 462 487 464 509 557 638 693"
+        }
+      },
       "source": {
         "sourceId": "pureedge-reveal-cove-2025",
         "locator": "p.2 lumen table, 7.5W 30K column",
@@ -1876,7 +2566,32 @@
       "wattsPerFt": 9.6,
       "cctK": 2700,
       "cri": 92,
-      "orderCode": "10WDC",
+      "packageCode": "10WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 464 },
+          { "cctK": 2700, "value": 509 },
+          { "cctK": 3000, "value": 557 },
+          { "cctK": 3500, "value": 638 },
+          { "cctK": 4000, "value": 693 }
+        ],
+        "source": {
+          "sourceId": "pureedge-reveal-cove-2025",
+          "locator": "p.2 lumen table, 9.6W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 134 135 141 162 171 248 250 261 299 316 383 387 403 462 487 464 509 557 638 693"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "This package takes color codes without ST, such as 27K or 30K",
+          "source": {
+            "sourceId": "pureedge-reveal-cove-2025",
+            "locator": "p.2, order table 10W",
+            "excerpt": "RV – 10WDC – 1-10FT – 27K"
+          }
+        }
+      ],
       "source": {
         "sourceId": "pureedge-reveal-cove-2025",
         "locator": "p.2 lumen table, 9.6W 27K column",
@@ -1905,7 +2620,32 @@
       "wattsPerFt": 9.6,
       "cctK": 3000,
       "cri": 92,
-      "orderCode": "10WDC",
+      "packageCode": "10WDC",
+      "outputByCct": {
+        "unit": "lm/ft",
+        "values": [
+          { "cctK": 2400, "value": 464 },
+          { "cctK": 2700, "value": 509 },
+          { "cctK": 3000, "value": 557 },
+          { "cctK": 3500, "value": 638 },
+          { "cctK": 4000, "value": 693 }
+        ],
+        "source": {
+          "sourceId": "pureedge-reveal-cove-2025",
+          "locator": "p.2 lumen table, 9.6W columns",
+          "excerpt": "LUMENS PER FOOT (lm/ft) 134 135 141 162 171 248 250 261 299 316 383 387 403 462 487 464 509 557 638 693"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "This package takes color codes without ST, such as 27K or 30K",
+          "source": {
+            "sourceId": "pureedge-reveal-cove-2025",
+            "locator": "p.2, order table 10W",
+            "excerpt": "RV – 10WDC – 1-10FT – 27K"
+          }
+        }
+      ],
       "source": {
         "sourceId": "pureedge-reveal-cove-2025",
         "locator": "p.2 lumen table, 9.6W 30K column",
@@ -2137,6 +2877,16 @@
           "excerpt": "10w (9.6 watts) … 24K 27K 30K 35K 40K … 535 588 642 736 800 … 90+ 95+ 95+ 85+ 85+"
         }
       },
+      "orderingNotes": [
+        {
+          "text": "This package takes color codes without ST, such as 27K or 30K",
+          "source": {
+            "sourceId": "pureedge-rvww2-2024",
+            "locator": "p.2, order table 10W",
+            "excerpt": "RVWW2 – 10WDC – 1-10FT – 27K – WH"
+          }
+        }
+      ],
       "source": {
         "sourceId": "pureedge-rvww2-2024",
         "locator": "p.2 lumen table, 9.6W 27K column",
@@ -2184,6 +2934,16 @@
           "excerpt": "10w (9.6 watts) … 24K 27K 30K 35K 40K … 535 588 642 736 800 … 90+ 95+ 95+ 85+ 85+"
         }
       },
+      "orderingNotes": [
+        {
+          "text": "This package takes color codes without ST, such as 27K or 30K",
+          "source": {
+            "sourceId": "pureedge-rvww2-2024",
+            "locator": "p.2, order table 10W",
+            "excerpt": "RVWW2 – 10WDC – 1-10FT – 27K – WH"
+          }
+        }
+      ],
       "source": {
         "sourceId": "pureedge-rvww2-2024",
         "locator": "p.2 lumen table, 9.6W 30K column",

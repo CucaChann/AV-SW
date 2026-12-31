@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { bundledLibrary } from "../../library/load";
 import { lightOutput } from "../../library/query";
 import { defaultChoice } from "../model/operations";
+import { inches } from "../model/units";
 import { resolveProduct } from "./resolve";
 import type { LightOption } from "./types";
 import { studioCatalog } from ".";
@@ -81,5 +82,59 @@ describe("DMF", () => {
     for (const familyId of [...recessed, "dmf-x-series-wall-wash", "dmf-m-series-wall-wash"]) {
       expect(catalog.get(familyId)!.options[0].orderingNotes?.map((note) => note.text).join(), familyId).toMatch(/each has its own code.*D for DALI-2/);
     }
+  });
+});
+
+describe("PureEdge", () => {
+  const rows = library.photometry.filter((row) => row.id.startsWith("pureedge-"));
+
+  it("names the package of every version, and no IES file or package as an order code", () => {
+    for (const row of rows) expect([row.packageCode, row.orderCode], row.id).toEqual([expect.any(String), undefined]);
+    // Every zoom setting is the same head.
+    const zoom = rows.filter((row) => row.id.startsWith("pureedge-mt48-pop-zoom-"));
+    expect(new Set(zoom.map((row) => row.packageCode))).toEqual(new Set(["MT48-POZ-15W-NSFL"]));
+    for (const row of rows) {
+      const [howToOrder] = library.families.find((family) => family.id === row.familyId)!.orderingNotes!;
+      expect(howToOrder.text, row.familyId).toMatch(/^The full code adds .*, for example \S+$/);
+    }
+  });
+
+  it("follows the printed lumens from color to color", () => {
+    const perFoot = (familyId: string, optionId: string, cctK: number) => chosen(familyId, optionId, cctK).option.lumensPerFt;
+    expect(perFoot("pureedge-truline-5a", "pureedge-tl5a-7wdc-30k", 2400)).toBeCloseTo(509, 6);
+    expect(perFoot("pureedge-truline-5a", "pureedge-tl5a-2wdc-27k", 4000)).toBeCloseTo(227, 6);
+    expect(perFoot("pureedge-reveal-cove", "pureedge-reveal-cove-10wdc-30k", 3500)).toBeCloseTo(638, 6);
+    const lumens = (familyId: string, optionId: string, cctK: number) => chosen(familyId, optionId, cctK).lumens;
+    expect(lumens("pureedge-mt48-pico", "pureedge-mt48-pico-24-30k", 3500)).toBeCloseTo(1107, 6);
+    expect(lumens("pureedge-mt48-pico-zoom", "pureedge-mt48-pico-zoom-50-30k", 4000)).toBeCloseTo(908, 6);
+    expect(lumens("pureedge-mt48-pop", "pureedge-mt48-pop-50-30k", 2700)).toBeCloseTo(1790, 6);
+    expect(lumens("pureedge-mt48-pop", "pureedge-mt48-pop-zoom-50-30k", 4000)).toBeCloseTo(1285, 6);
+  });
+
+  it("has the printed lumens of the light bars with a louver", () => {
+    const numbers = (id: string) => {
+      const row = library.photometry.find((item) => item.id === id)!;
+      return [lightOutput(library, row).basis, row.lumens, row.cri];
+    };
+    expect(numbers("pureedge-mt48-lbl-6w12-30k")).toEqual(["printed", 129, 90]);
+    expect(numbers("pureedge-mt48-lbl-11w24-30k")).toEqual(["printed", 258, 90]);
+    expect(numbers("pureedge-mt48-lbh-6w12-30k")).toEqual(["printed", 168, 90]);
+    expect(numbers("pureedge-mt48-lbh-11w24-30k")).toEqual(["printed", 336, 90]);
+  });
+
+  it("says what a track head needs besides itself", () => {
+    for (const familyId of ["pureedge-mt48-pico", "pureedge-mt48-pico-zoom", "pureedge-mt48-pop", "pureedge-mt48-bar-wall-wash"]) {
+      for (const option of versionsOf(familyId)) {
+        expect(option.supply, option.id).toMatchObject({ text: "48 V DC remote power supply, sold separately", voltageV: 48 });
+        expect(option.orderingNotes?.map((note) => note.text), option.id).toContain("Order the MicroTrack and its power feed too; each has its own code");
+      }
+    }
+  });
+
+  it("places wall washers the way the sheets say", () => {
+    const [bar] = versionsOf("pureedge-mt48-bar-wall-wash");
+    expect(bar).toMatchObject({ aims: false, wallWash: { setback: inches(20), spacing: inches(16) } });
+    const [plasterIn] = versionsOf("pureedge-reveal-wall-wash-2");
+    expect(plasterIn.wallWash).toMatchObject({ setback: inches(24) });
   });
 });
