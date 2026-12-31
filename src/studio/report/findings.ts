@@ -2,7 +2,7 @@
 import type { Citation } from "../catalog/types";
 import type { Selection } from "../model/types";
 import { controlText, groupBy, lightList, unique, wordList, zoneLabel } from "./format";
-import type { FixtureFacts, ReportInput, RunFacts } from "./input";
+import { controlDiffers, type FixtureFacts, type ReportInput, type RunFacts } from "./input";
 import { productName } from "./product";
 
 export type Severity =
@@ -69,12 +69,9 @@ export const them = (lights: readonly unknown[]) => (lights.length === 1 ? "it" 
 
 /** Zones whose control type isn't one the product comes with. */
 export function controlFindings(input: ReportInput): Finding[] {
-  const lights = allLights(input).filter(({ zone, product }) => {
-    const { controls } = product.family;
-    // An empty list means nobody recorded the control types, which proves nothing.
-    return zone !== null && !product.missing && controls.length > 0 && !controls.includes(zone.control);
-  });
-  return groupBy(lights, ({ zone, product }) => JSON.stringify([zone?.id, product.family.id])).flatMap((group) => {
+  const lights = allLights(input).filter(controlDiffers);
+  // Versions of one product can take different control types.
+  return groupBy(lights, ({ zone, product: { family } }) => JSON.stringify([zone?.id, family.id, family.controls])).flatMap((group) => {
     const { zone, product } = group[0];
     if (!zone) return [];
     const listed = wordList(product.family.controls.map(controlText));

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog, type LightFamily, type LightOption } from "../catalog/types";
 import { addIes, updateFixture } from "../model/operations";
 import type { StudioDocument } from "../model/types";
@@ -190,7 +191,60 @@ describe("fixture schedule", () => {
     room.zone("Zone 1", "0-10v");
     room.fixture("deleted-zone", choose("test-spot"), 0, 0);
     expect(schedule(room.document).rows[0].zones).toEqual(["No zone"]);
+    // Nobody knows how that one dims, so it doesn't share a row with the 0-10V ones.
     room.fixture(room.zone("", "0-10v"), choose("test-spot"), 1, 0);
-    expect(schedule(room.document).rows[0].zones).toEqual(["Unnamed zone", "No zone"]);
+    expect(schedule(room.document).rows.map((row) => [row.zones, row.controls])).toEqual([
+      [["No zone"], []],
+      [["Unnamed zone"], ["0-10v"]],
+    ]);
+  });
+
+  it("gives every control type its own row, because each needs its own driver", () => {
+    const room = new TestRoom();
+    const [hall, living, dining, den] = [room.zone("Hall", "0-10v"), room.zone("Living", "dali"), room.zone("Dining", "lutron-ecosystem"), room.zone("Den", "0-10v")];
+    const spot = choose("test-spot");
+    [hall, hall, living, dining, den].forEach((zone, x) => room.fixture(zone, spot, x, 0));
+    const { rows, quantity } = schedule(room.document);
+    expect(rows.map((row) => [row.mark, row.quantity, row.controls, row.zones, row.orderCode])).toEqual([
+      ["A", 3, ["0-10v"], ["Hall", "Den"], "TS-20"],
+      ["B", 1, ["dali"], ["Living"], "TS-20"],
+      ["C", 1, ["lutron-ecosystem"], ["Dining"], "TS-20"],
+    ]);
+    expect(quantity).toBe(5);
+  });
+
+  it("leaves a placeholder in one row until the real product is picked", () => {
+    const room = new TestRoom();
+    const [living, hall] = [room.zone("Living", "dali"), room.zone("Hall", "phase")];
+    room.fixture(hall, choose("generic-downlight"), 0, 0);
+    room.fixture(living, choose("generic-downlight"), 1, 0);
+    expect(schedule(room.document).rows.map((row) => [row.quantity, row.zones, row.controls])).toEqual([[2, ["Living", "Hall"], ["dali", "phase"]]]);
+  });
+
+  it("says when the version on the order isn't listed for the control of its zone", () => {
+    const own = createCatalog([
+      {
+        ...TEST_SPOT,
+        controls: ["phase", "0-10v"],
+        // The library knows which dimming this article takes, although the product line comes with more.
+        options: [TEST_SPOT.options[0], { ...TEST_SPOT.options[0], id: "article", orderCode: "TS-20-DALI", controls: ["dali"] }],
+      },
+      ...GENERIC_FAMILIES,
+    ]);
+    const room = new TestRoom();
+    const [living, hall, closet] = [room.zone("Living", "0-10v"), room.zone("Hall", "dali"), room.zone("Closet", "switched")];
+    const article = choose("test-spot", { optionId: "article" });
+    for (const [zone, product] of [[living, article], [hall, article], [hall, choose("test-spot")], [closet, article], [hall, choose("generic-downlight")]] as const) {
+      room.fixture(zone, product, room.document.fixtures.length, 0);
+    }
+    const { rows } = fixtureSchedule(room.document, sceneOf(room.document), own);
+    expect(rows.map((row) => [row.orderCode, row.controls, row.notes])).toEqual([
+      ["TS-20-DALI", ["0-10v"], ["Listed for DALI, but its zone is set to 0-10V"]],
+      ["TS-20-DALI", ["dali"], []],
+      ["TS-20", ["dali"], ["Listed for phase dimming and 0-10V, but its zone is set to DALI"]],
+      // Dimmable lights work on a plain switch, and a placeholder has no code to get wrong.
+      ["TS-20-DALI", ["switched"], []],
+      ["", ["dali"], []],
+    ]);
   });
 });

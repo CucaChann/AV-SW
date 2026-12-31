@@ -5,7 +5,7 @@ import type { UnitSystem } from "../model/units";
 import type { SceneGeometry } from "../scene/types";
 import { planDrivers, type DriverPlan } from "./driverPlan";
 import { groupBy, lengthText, oneLine, preciseLengthText, sortTags, tagList, unique, wholeFeet, zoneLabel } from "./format";
-import { reportInput, type ReportInput, type ReportOptions, type RunFacts } from "./input";
+import { controlNotes, reportInput, type ReportInput, type ReportOptions, type RunFacts } from "./input";
 import { uniqueCitations } from "./library";
 import { isFixedLength, type LengthMode, type OrderableLength } from "./ordering";
 import { describeProduct, type NumbersFrom } from "./product";
@@ -140,6 +140,7 @@ export function scheduleRuns(input: ReportInput, plan: DriverPlan = planDrivers(
     facts,
     powerSupply: supplies.get(facts.run.id) ?? "",
     notes: [
+      ...controlNotes(facts),
       ...(facts.detached ? ["The edge it was mounted on is gone"] : []),
       ...lengthNotes(facts, units),
       ...ledEnd(facts),

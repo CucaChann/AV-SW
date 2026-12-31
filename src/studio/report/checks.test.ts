@@ -120,6 +120,21 @@ describe("checks on the data behind a light", () => {
     expect(titled(quiet.room.document, "Control type doesn't match", createCatalog([silent]))).toEqual([]);
   });
 
+  it("tells versions apart that take different control types", () => {
+    const [narrow] = TEST_SPOT.options;
+    const own = createCatalog([{ ...TEST_SPOT, options: [narrow, { ...narrow, id: "article", controls: ["dali"] }] }]);
+    const { room } = spots();
+    const hall = room.zone("Hall", "phase");
+    room.fixture(hall, spot, 0, 0);
+    room.fixture(hall, choose("test-spot", { optionId: "article" }), 1, 0);
+    const findings = find(room.document, own);
+    expect(brief(findings)).toEqual([
+      ["problem", "Hall is set to phase dimming. Test brand Test spot (D1) lists 0-10V. Change the zone's control or the product."],
+      ["problem", "Hall is set to phase dimming. Test brand Test spot (D2) lists DALI. Change the zone's control or the product."],
+    ]);
+    expect(new Set(findings.map(({ id }) => id)).size).toBe(2);
+  });
+
   it("points out lights that aren't on a zone", () => {
     const { room } = spots();
     room.fixture("deleted-zone", spot, 0, 0);

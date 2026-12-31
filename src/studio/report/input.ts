@@ -10,7 +10,7 @@ import { assembleLights, LayerTable, type PlacedRun } from "../light/assemble";
 import type { Element, Fixture, LedPlacement, LinearRun, StudioDocument, Vec3, Zone } from "../model/types";
 import { getElementDefinition } from "../scene/elements";
 import type { SceneGeometry } from "../scene/types";
-import { inchesOf, oneLine, piecesFor, roundTo, SAME_LENGTH_IN } from "./format";
+import { controlText, inchesOf, oneLine, piecesFor, roundTo, SAME_LENGTH_IN, wordList } from "./format";
 import { lengthOrder, type LengthMode, type LengthOrder } from "./ordering";
 import { productFacts, type ProductFacts } from "./product";
 
@@ -60,6 +60,20 @@ export type RunFacts = {
   /** null when the watts per foot aren't known. */
   watts: number | null;
 };
+
+type Dimmed = Pick<FixtureFacts, "product" | "zone">;
+
+/** The product is listed for other control types than its zone has. An empty list means nobody recorded them, which proves nothing. */
+export function controlDiffers({ product, zone }: Dimmed) {
+  const { controls } = product.family;
+  return zone !== null && !product.missing && controls.length > 0 && !controls.includes(zone.control);
+}
+
+/** For the order: its code can be for a driver the zone can't dim. Most dimmable lights also work on a plain switch. */
+export function controlNotes({ product, zone }: Dimmed): string[] {
+  if (zone === null || zone.control === "switched" || product.placeholder || !controlDiffers({ product, zone })) return [];
+  return [`Listed for ${wordList(product.family.controls.map(controlText))}, but its zone is set to ${controlText(zone.control)}`];
+}
 
 export type ReportInput = {
   document: StudioDocument;

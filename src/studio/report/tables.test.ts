@@ -177,12 +177,33 @@ describe("fixture table", () => {
       totalWatts: "28.5",
       tags: "D1 to D3",
       zones: "Downlights",
+      control: "Phase dimming",
       numbersFrom: "Placeholder",
     });
     expect(fixtures.total?.filter(Boolean)).toEqual(["Total", "3", "28.5"]);
     expect(fixtures.csv).toHaveLength(3);
     expect(fixtures.csv[2].filter((cell) => cell !== null)).toEqual(["Total", 3, 28.5]);
     expect(fixtures.footnotes).toEqual(["A: placeholder with typed-in numbers. Pick the real product before ordering."]);
+  });
+
+  it("shows the control type of every row, also in the file", () => {
+    const room = new TestRoom();
+    for (const [name, control] of [["Hall", "0-10v"], ["Living", "dali"]] as const) {
+      const zone = room.zone(name, control);
+      room.fixture(zone, choose("test-spot"), 0, 0);
+      room.fixture(zone, choose("generic-downlight"), 1, 0);
+    }
+    const { fixtures } = tables(room.document);
+    const cells = (index: number) => {
+      const { mark, product, orderCode = "", quantity, zones, control } = row(fixtures, index);
+      return [mark, product, orderCode, quantity, zones, control];
+    };
+    expect(fixtures.rows.map((_, index) => cells(index))).toEqual([
+      ["A", "Test spot", "TS-20", "1", "Hall", "0-10V"],
+      ["B", "Downlight", "", "2", "Hall, Living", "0-10V and DALI"],
+      ["C", "Test spot", "TS-20", "1", "Living", "DALI"],
+    ]);
+    expect(stored(fixtures, 2)).toMatchObject({ mark: "C", zones: "Living", control: "DALI", notes: "Listed for 0-10V, but its zone is set to DALI." });
   });
 
   it("puts assumptions and sources under the table", () => {
@@ -434,8 +455,8 @@ describe("tables as files", () => {
     const width = fixtures.columns.length;
     const lines = toCsv(fixtures).slice(1).split("\r\n");
     expect(lines).toHaveLength(6);
-    expect(lines[1]).toBe("A,Generic,Downlight,40° beam,,3000 K,,White,750,9.5,3,28.5,D1 to D3,Downlights,Placeholder,");
-    expect(lines[2]).toBe("Total,,,,,,,,,,3,28.5,,,,");
+    expect(lines[1]).toBe("A,Generic,Downlight,40° beam,,3000 K,,White,750,9.5,3,28.5,D1 to D3,Downlights,Phase dimming,Placeholder,");
+    expect(lines[2]).toBe("Total,,,,,,,,,,3,28.5,,,,,");
     expect(lines[3]).toBe(",".repeat(width - 1));
     expect(lines[4]).toBe(`A: placeholder with typed-in numbers. Pick the real product before ordering.${",".repeat(width - 1)}`);
     expect(lines[5]).toBe("");

@@ -1,9 +1,9 @@
 /** Fixture schedule: one row per type, with how many there are and where. */
 import type { Catalog, Citation } from "../catalog/types";
-import type { StudioDocument } from "../model/types";
+import type { ControlType, StudioDocument } from "../model/types";
 import type { SceneGeometry } from "../scene/types";
 import { groupBy, lightList, oneLine, sortTags, typeMark, unique, zoneLabel } from "./format";
-import { reportInput, type FixtureFacts, type ReportInput, type ReportOptions } from "./input";
+import { controlNotes, reportInput, type FixtureFacts, type ReportInput, type ReportOptions } from "./input";
 import type { NumbersFrom } from "./product";
 
 export type FixtureScheduleRow = {
@@ -27,6 +27,8 @@ export type FixtureScheduleRow = {
   tags: string[];
   fixtureIds: string[];
   zones: string[];
+  /** Control types of those zones: one for a real product, none without a zone. */
+  controls: ControlType[];
   notes: string[];
   assumptions: string[];
   citations: Citation[];
@@ -55,11 +57,14 @@ function typedNotes(group: FixtureFacts[]) {
   ).map((same) => (same.length === group.length ? same[0].text : `${lightList(same.map(({ tag }) => tag))}: ${same[0].text}`));
 }
 
+/** Every control type needs its own driver, so it gets its own row. A placeholder isn't ordered; its row is split once the real product is picked. */
+const rowKey = ({ product, zone }: FixtureFacts) => JSON.stringify([product.key, product.placeholder ? null : zone?.control ?? ""]);
+
 export function scheduleFixtures(input: ReportInput): FixtureSchedule {
-  const zoneNames = [...input.document.zones, null].map(zoneLabel);
-  const rows = groupBy(input.fixtures, ({ product }) => product.key).map((group, index): FixtureScheduleRow => {
+  const rows = groupBy(input.fixtures, rowKey).map((group, index): FixtureScheduleRow => {
     const { product } = group[0];
-    const used = new Set(group.map(({ zone }) => zoneLabel(zone)));
+    const used = new Set(group.map(({ zone }) => zone));
+    const zones = [...input.document.zones, null].filter((zone) => used.has(zone));
     return {
       mark: typeMark(index),
       brand: product.brand,
@@ -75,8 +80,9 @@ export function scheduleFixtures(input: ReportInput): FixtureSchedule {
       totalWatts: product.watts === null ? null : product.watts * group.length,
       tags: sortTags(group.map(({ fixture }) => fixture.tag)),
       fixtureIds: group.map(({ fixture }) => fixture.id),
-      zones: unique(zoneNames).filter((name) => used.has(name)),
-      notes: [...product.notes, ...typedNotes(group)],
+      zones: unique(zones.map(zoneLabel)),
+      controls: unique(zones.flatMap((zone) => zone?.control ?? [])),
+      notes: [...controlNotes(group[0]), ...product.notes, ...typedNotes(group)],
       assumptions: product.assumptions,
       citations: product.citations,
       placeholder: product.placeholder,
@@ -92,7 +98,7 @@ export function scheduleFixtures(input: ReportInput): FixtureSchedule {
   };
 }
 
-/** Fixtures grouped by type: same product, option, color temperature, finish and IES file. */
+/** Fixtures grouped by type: same product, option, color temperature, finish, IES file and control type. */
 export function fixtureSchedule(
   document: StudioDocument,
   scene: SceneGeometry,

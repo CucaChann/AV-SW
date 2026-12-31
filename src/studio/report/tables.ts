@@ -22,6 +22,7 @@ import {
   sentences,
   tagList,
   unique,
+  wordList,
 } from "./format";
 import { citationText, uniqueCitations } from "./library";
 import type { LinearSchedule, LinearScheduleRow } from "./linearSchedule";
@@ -199,6 +200,7 @@ export function fixtureScheduleTable({ rows, quantity, totalWatts }: FixtureSche
       number("totalWatts", "Total watts", (row) => row.totalWatts, 1),
       text("tags", "Tags", (row) => tagList(row.tags)),
       text("zones", "Zones", (row) => row.zones.join(", ")),
+      text("control", "Control", (row) => capitalize(wordList(row.controls.map(controlText)))),
       text("numbersFrom", "Numbers from", numbersFromText),
       text("notes", "Notes", (row) => sentences(row.notes)),
     ],
