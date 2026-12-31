@@ -3,6 +3,7 @@ import { OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { Bounds } from "../geometry";
 import type { Point } from "../types";
 import { areasOf } from "./areas";
+import { boxAround, cutArea, cutLine, isEmpty, isInside, isWithin, overlap, partsInside, shapeOf, type Shape } from "./clip";
 import { arcOf, joinSwings, pointsAlong, swingOf, type Swing } from "./curves";
 import { arcEnds } from "./extent";
 import { arcPoints, Collector } from "./ink";
@@ -39,6 +40,7 @@ type Pen = { shade: number | null; pattern: boolean; alpha: number };
 type State = {
   m: Matrix;
   clip: Bounds;
+  shapes: readonly Shape[];
   stroke: Pen;
   fill: Pen;
   pen: number;
@@ -67,6 +69,8 @@ const PATTERN = 0.6;
 const THIN = 1.1;
 /** Milliseconds of work between two rests. */
 const SLICE = 24;
+/** Sides of clip shapes that are compared with lines on one page; after that, the boxes around them have to do. */
+const MOST_COMPARED = 1e8;
 
 const BLACK: Pen = { shade: 0, pattern: false, alpha: 1 };
 const PAINTS: Record<number, [stroke: boolean, fill: boolean, evenOdd: boolean]> = {
@@ -90,50 +94,6 @@ function shadeOf(color: unknown): number | null {
 }
 
 const seen = ({ shade, alpha }: Pen) => (shade === null || alpha <= 0.02 ? 1 : 1 - (1 - shade) * alpha);
-
-const overlap = (one: Bounds, two: Bounds): Bounds => ({ left: Math.max(one.left, two.left), top: Math.max(one.top, two.top), right: Math.min(one.right, two.right), bottom: Math.min(one.bottom, two.bottom) });
-const isEmpty = ({ left, top, right, bottom }: Bounds) => right < left || bottom < top;
-
-export function boxAround(points: Iterable<Point>): Bounds {
-  const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
-  for (const [x, y] of points) {
-    if (x < box.left) box.left = x;
-    if (x > box.right) box.right = x;
-    if (y < box.top) box.top = y;
-    if (y > box.bottom) box.bottom = y;
-  }
-  return box;
-}
-
-const isWithin = (box: Bounds, clip: Bounds) => box.left >= clip.left - NEAR && box.right <= clip.right + NEAR && box.top >= clip.top - NEAR && box.bottom <= clip.bottom + NEAR;
-
-/** What of a line lies inside a box. */
-function cutLine(a: Point, b: Point, { left, top, right, bottom }: Bounds): [Point, Point] | null {
-  let [from, to] = [0, 1];
-  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-  for (const [step, room] of [[-dx, a[0] - left], [dx, right - a[0]], [-dy, a[1] - top], [dy, bottom - a[1]]]) {
-    if (step === 0) {
-      if (room < 0) return null;
-    } else if (step < 0) from = Math.max(from, room / step);
-    else to = Math.min(to, room / step);
-  }
-  if (from > to) return null;
-  return [from > 0 ? [a[0] + dx * from, a[1] + dy * from] : a, to < 1 ? [a[0] + dx * to, a[1] + dy * to] : b];
-}
-
-/** What of an area lies inside a box. */
-function cutArea(outline: Point[], { left, top, right, bottom }: Bounds): Point[] {
-  const sides: Array<[axis: 0 | 1, limit: number, sign: 1 | -1]> = [[0, left, 1], [0, right, -1], [1, top, 1], [1, bottom, -1]];
-  return sides.reduce((points, [axis, limit, sign]) => {
-    const inside = (p: Point) => (p[axis] - limit) * sign >= 0;
-    return points.flatMap((p, i) => {
-      const before = points[(i + points.length - 1) % points.length];
-      const share = (limit - before[axis]) / (p[axis] - before[axis]);
-      const edge: Point[] = inside(p) !== inside(before) ? [[before[0] + (p[0] - before[0]) * share, before[1] + (p[1] - before[1]) * share]] : [];
-      return inside(p) ? [...edge, p] : edge;
-    });
-  }, outline);
-}
 
 type Part = { line: Point } | { swing: Swing; end: Point } | { chain: Point[] };
 type Loop = { start: Point; parts: Part[]; closed: boolean };
@@ -219,12 +179,13 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
   const pieces: Piece[] = [];
   const pictures: Bounds[] = [];
   const fresh = (m: Matrix): State => ({
-    m, clip: page, stroke: BLACK, fill: BLACK, pen: 1, dashed: false,
+    m, clip: page, shapes: [], stroke: BLACK, fill: BLACK, pen: 1, dashed: false,
     font: null, size: 0, flipped: false, letterGap: 0, wordGap: 0, stretch: 1, leading: 0, rise: 0, words: SAME, x: 0, y: 0, lineX: 0, lineY: 0,
   });
   let state = fresh(matrix);
   const stack: State[] = [];
-  let clipping = false;
+  let clipping: "" | "nonzero" | "evenodd" = "";
+  let compared = 0;
   const marked: Array<{ shown: boolean; name: string | null }> = [];
   let hidden = false;
   let layer = "";
@@ -233,13 +194,20 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
     layer = [...marked].reverse().find(({ name }) => name !== null)?.name ?? "";
   };
 
+  const shapesFor = (things: number) => {
+    compared += state.shapes.reduce((sum, { sides }) => sum + sides, 0) * things;
+    return compared < MOST_COMPARED ? state.shapes : [];
+  };
+
   const strokeLoop = (loop: Loop, into: Collector, number: number) => {
     const { clip, dashed } = state;
     const pen = state.pen * sizeOf(state.m);
     let last = loop.start;
+    const shapes = shapesFor(loop.parts.length);
     const line = (p: Point) => {
-      const cut = isWithin(boxAround([last, p]), clip) ? [last, p] : cutLine(last, p, clip);
-      if (cut) into.line(cut[0], cut[1], pen, number, dashed);
+      const cut: [Point, Point] | null = isWithin(boxAround([last, p]), clip) ? [last, p] : cutLine(last, p, clip);
+      const parts = shapes.reduce((rest, shape) => rest.flatMap(([a, b]) => partsInside(a, b, shape)), cut ? [cut] : []);
+      for (const [a, b] of parts) into.line(a, b, pen, number, dashed);
       last = p;
     };
     for (const part of loop.parts) {
@@ -247,8 +215,9 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
       else if ("chain" in part) part.chain.forEach(line);
       else {
         const arc = arcOf(part.swing, pen, number);
-        if (isWithin(boxAround(arcEnds(arc)), clip)) into.arcs.push(dashed ? { ...arc, dashed } : arc);
-        else arcPoints(part.swing.center, part.swing.radius, part.swing.start, part.swing.sweep).slice(1).forEach(line);
+        const points = arcPoints(part.swing.center, part.swing.radius, part.swing.start, part.swing.sweep);
+        if (isWithin(boxAround(arcEnds(arc)), clip) && shapes.every((shape) => points.every((p) => isInside(p, shape)))) into.arcs.push(dashed ? { ...arc, dashed } : arc);
+        else points.slice(1).forEach(line);
         last = part.end;
       }
     }
@@ -259,6 +228,7 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
     const { clip, fill } = state;
     const shade = fill.pattern ? PATTERN : seen(fill);
     if (fill.shade === null && !fill.pattern) return;
+    const shapes = shapesFor(loops.length);
     for (const outline of areasOf(loops.map(cornersOf).filter((points) => points.length > 2), !evenOdd)) {
       const thin = asLine(outline);
       if (thin) {
@@ -267,6 +237,14 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
         continue;
       }
       const box = boxAround(outline);
+      const middle: Point = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+      // A box over all of a clip shape is a way to fill the shape; of other areas, those with their middle in it are kept.
+      const filled = shapes.find((shape) => outline.length === 4 && isWithin(overlap(shape.box, clip), box));
+      if (filled) {
+        for (const inner of areasOf(filled.loops, !filled.evenOdd)) ink.fill(isWithin(filled.box, clip) ? inner : cutArea(inner, clip), shade, number);
+        continue;
+      }
+      if (!shapes.every((shape) => isInside(middle, shape))) continue;
       const cut = isWithin(box, clip) ? outline : isEmpty(overlap(box, clip)) ? [] : cutArea(outline, clip);
       // White over all of the page is only the paper.
       const { left, top, right, bottom } = overlap(box, page);
@@ -285,8 +263,13 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
       if (paint[1]) fillLoops(loops, paint[2], number);
       if (paint[0] && state.stroke.shade !== null) for (const loop of loops) strokeLoop(loop, seen(state.stroke) < UNSEEN || state.stroke.pattern ? ink : pale, number);
     }
-    if (clipping) state.clip = loops.length > 0 ? overlap(state.clip, boxAround(loops.flatMap(cornersOf))) : { left: 1, top: 1, right: 0, bottom: 0 };
-    clipping = false;
+    if (clipping) {
+      const corners = loops.map(cornersOf);
+      const shape = shapeOf(corners.filter((points) => points.length > 2), clipping === "evenodd");
+      state.clip = loops.length > 0 ? overlap(state.clip, boxAround(corners.flat())) : { left: 1, top: 1, right: 0, bottom: 0 };
+      if (shape) state.shapes = [...state.shapes, shape];
+    }
+    clipping = "";
   };
 
   /** How many paths have only whole numbers, by the size of a unit. */
@@ -374,6 +357,13 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
     state = stack.pop() ?? state;
   };
 
+  /** A form: a drawing in a drawing, with its own matrix and edges. */
+  const enter = (inner: ArrayLike<number> | null, area: ArrayLike<number> | null) => {
+    save();
+    if (inner) state.m = times(state.m, inner as unknown as Matrix);
+    if (area) state.clip = overlap(state.clip, box([[area[0], area[1]], [area[2], area[1]], [area[2], area[3]], [area[0], area[3]]]));
+  };
+
   const steps: Record<number, (...args: never[]) => void> = {
     [OPS.save]: save,
     [OPS.restore]: restore,
@@ -395,15 +385,18 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
     [OPS.setFillTransparent]: () => (state.fill = { ...state.fill, shade: null, pattern: false }),
     [OPS.setStrokeColorN]: () => (state.stroke = { ...state.stroke, shade: 0, pattern: true }),
     [OPS.setFillColorN]: () => (state.fill = { ...state.fill, shade: 0, pattern: true }),
-    [OPS.clip]: () => (clipping = true),
-    [OPS.eoClip]: () => (clipping = true),
+    [OPS.clip]: () => (clipping = "nonzero"),
+    [OPS.eoClip]: () => (clipping = "evenodd"),
     [OPS.constructPath]: (op: number, [data]: [ArrayLike<number> | null]) => path(op, data),
-    [OPS.paintFormXObjectBegin]: (inner: number[] | null, area: number[] | null) => {
-      save();
-      if (inner) state.m = times(state.m, inner as unknown as Matrix);
-      if (area) state.clip = overlap(state.clip, box([[area[0], area[1]], [area[2], area[1]], [area[2], area[3]], [area[0], area[3]]]));
-    },
+    [OPS.paintFormXObjectBegin]: enter,
     [OPS.paintFormXObjectEnd]: restore,
+    // Groups say where they are drawn and leave moving things there to the form inside.
+    [OPS.beginGroup]: ({ matrix: inner, bbox }: { matrix?: number[] | null; bbox?: number[] | null }) => {
+      const outer = state.m;
+      enter(inner ?? null, bbox ?? null);
+      state.m = outer;
+    },
+    [OPS.endGroup]: restore,
     [OPS.beginMarkedContent]: () => {
       marked.push({ shown: true, name: null });
       mark();

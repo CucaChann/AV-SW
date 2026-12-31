@@ -4,9 +4,10 @@ import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { Bounds } from "../geometry";
 import { aside } from "./aside";
+import { boxAround } from "./clip";
 import { packLines, unpackLines } from "./pack";
 import { imageOf, LONGEST, newCanvas, type Canvas } from "./paint";
-import { boxAround, walkPage, type Font } from "./pdfWalk";
+import { walkPage, type Font } from "./pdfWalk";
 import { joinPieces, textOf } from "./pdfText";
 import { DrawingError, type Drawing, type Sheet, type SheetPage, type SheetPicture, type SheetText } from "./types";
 import type { Matrix } from "./matrix";
@@ -38,8 +39,8 @@ const LONGEST_DASH = 0.007 / POINT;
 /** Pages with fewer lines than this and a large picture are scans. */
 const FEW_LINES = 60;
 const SCAN_DOTS = 200;
-/** Pixels of a scan; larger sheets are read with fewer dots per inch. */
-const MOST_PIXELS = 26e6;
+/** Pixels of a scan; larger sheets are read with fewer dots per inch, 127 for 36 by 24 inches. That still leaves a dozen across a wall. */
+const MOST_PIXELS = 14e6;
 const PREVIEW = 260;
 /** Milliseconds for previews before a drawing with several pages opens; the rest are drawn when they are asked for. */
 const PREVIEW_TIME = 1200;

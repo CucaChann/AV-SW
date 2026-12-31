@@ -122,6 +122,24 @@ describe("paths on a page", () => {
     expect(new Set(sheet.fills[0].outline.flat().map(Math.round))).toEqual(new Set([150, 200, 250]));
   });
 
+  it("are cut to the shape of their clip, as the hatches of walls are", async () => {
+    // An L of walls, hatched by lines across all of the box around it, and filled by one large box.
+    const corner = "100 100 m 300 100 l 300 120 l 120 120 l 120 300 l 100 300 l h";
+    const sheet = await read({ content: `q ${corner} W n 100 110 m 300 110 l S 100 200 m 300 200 l S 90 90 m 310 310 l S 0.8 g 0 0 400 400 re f 0 g 200 200 10 10 re f 105 200 10 10 re f Q 0 0 m 5 0 l S` });
+    expect(sheet.lines.map(({ a: from, b: to }) => [from, to])).toEqual([
+      [close([100, 290]), close([300, 290])],
+      [close([100, 200]), close([120, 200])],
+      [close([100, 300]), close([120, 280])],
+      [close([0, 400]), close([5, 400])],
+    ]);
+    expect(sheet.fills.map(({ outline, shade }) => [outline.length, shade])).toEqual([[6, near(0.8)], [4, near(0)]]);
+  });
+
+  it("stay inside of groups, which move only once", async () => {
+    const sheet = await read({ content: "/X0 Do", objects: [{ entries: "/Type /XObject /Subtype /Form /BBox [0 0 50 50] /Matrix [1 0 0 1 100 100] /Group << /S /Transparency >>", content: "10 10 m 90 10 l S" }] });
+    expect(sheet.lines).toEqual([expect.objectContaining({ a: close([110, 290]), b: close([150, 290]) })]);
+  });
+
   it("have shades, and white or clear ones can't be seen", async () => {
     const box = (x: number) => `${x} 0 20 20 re f`;
     const sheet = await read({ content: `1 g 0 0 600 400 re f 0 g ${box(0)} 1 0 0 rg ${box(30)} 0.8 g ${box(60)} q /Half gs 0 g ${box(90)} Q 1 G 0 100 m 90 100 l S 0 G 0 110 m 90 110 l S` });
