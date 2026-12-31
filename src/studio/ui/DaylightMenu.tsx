@@ -1,11 +1,11 @@
 /** Time of day, date, sky, place and compass direction of the room. */
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { daylightAt, outdoorsOf } from "../daylight/daylight";
-import { compassName, lookOf, namedTimes, windowsFace } from "../daylight/moments";
+import { compassName, lookOf, namedTimes, SKY_NAMES, windowsFace } from "../daylight/moments";
 import { placeLabel, PLACES } from "../daylight/places";
 import { DAYS, formatClock, formatDay, sunAt, SUNSET, sunTimes } from "../daylight/sun";
-import { activeScene, setSceneOutdoors } from "../model/operations";
-import type { Moment, Site, SkyType, StudioDocument } from "../model/types";
+import { activeScene, atMoment, setSceneOutdoors } from "../model/operations";
+import type { Moment, Site, StudioDocument } from "../model/types";
 import { formatRoughIlluminance } from "../model/units";
 import { luminanceOf } from "../photometry/color";
 import { wallFrame } from "../scene/frames";
@@ -15,11 +15,7 @@ import { Icon, type IconName } from "./icons";
 
 const LOOKS: Record<ReturnType<typeof lookOf>, IconName> = { day: "sun", cloudy: "cloud", twilight: "dusk", night: "moon" };
 
-const SKIES: ReadonlyArray<{ value: SkyType; label: string }> = [
-  { value: "clear", label: "Clear" },
-  { value: "partly", label: "Partly cloudy" },
-  { value: "overcast", label: "Overcast" },
-];
+const SKIES = (["clear", "partly", "overcast"] as const).map((value) => ({ value, label: SKY_NAMES[value] }));
 
 /** Equinoxes and solstices: between them lies everything the sun can do. */
 const SEASONS = [79, 172, 265, 355];
@@ -64,10 +60,9 @@ function DaylightPanel() {
 
   /** Changes the time the scene shows: its own, which belongs to the design, or the room's, which is only a way of looking. */
   const set = (patch: Partial<Moment>, dragging = false) => {
-    const { document: doc } = store;
-    const shown = activeScene(doc);
-    if (shown.outdoors) store.change((d) => setSceneOutdoors(d, shown.id, { ...shown.outdoors!, ...patch }), dragging ? { key: "outdoors" } : {});
-    else store.adjust((d) => ({ ...d, view: { ...d.view, outdoors: { ...d.view.outdoors, ...patch } } }), dragging);
+    const update = (doc: StudioDocument) => atMoment(doc, patch);
+    if (activeScene(store.document).outdoors) store.change(update, dragging ? { key: "outdoors" } : {});
+    else store.adjust(update, dragging);
   };
   const settle = () => store.settle();
   const [playing, setPlaying] = usePlayback(moment.time, (time) => set({ time }, true), settle);

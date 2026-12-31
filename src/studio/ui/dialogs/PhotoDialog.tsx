@@ -2,13 +2,13 @@
 import { zipSync } from "fflate";
 import { useEffect, useRef, useState } from "react";
 import { activeScene } from "../../model/operations";
-import type { StudioDocument } from "../../model/types";
 import { useStudio, useStudioState } from "../context";
 import { Button, Dialog, Field, Segmented, Select, Toggle } from "../controls";
 import { saveFile, slug } from "../files";
+import { photoJobs, sheetSubtitle, type Subject } from "./photoJobs";
+import { PhotoResults, sheetOf, type Photo } from "./PhotoResults";
 
 type Shape = "screen" | "wide" | "classic" | "square" | "tall";
-type Subject = "view" | "scenes" | "views";
 type Format = "jpg" | "png";
 
 const SHAPES: ReadonlyArray<{ value: Shape; label: string; ratio: number }> = [
@@ -60,8 +60,6 @@ export function photoSize(ratio: number, longest: number): { width: number; heig
   return { width: Math.round(w / 2) * 2, height: Math.round(h / 2) * 2 };
 }
 
-type Photo = { name: string; label: string; blob: Blob; url: string };
-
 export function PhotoDialog({ onClose }: { onClose(): void }) {
   const { engine, catalog, notify } = useStudio();
   const { document } = useStudioState();
@@ -80,9 +78,9 @@ export function PhotoDialog({ onClose }: { onClose(): void }) {
   useEffect(() => () => abort.current?.abort(), []);
   useEffect(() => () => photos.forEach(({ url }) => URL.revokeObjectURL(url)), [photos]);
 
-  const views = document.views ?? [];
   const { rays, shots } = QUALITIES.find((item) => item.value === quality)!;
-  const count = subject === "scenes" ? document.scenes.length : subject === "views" ? views.length : 1;
+  const jobs = photoJobs(document, subject);
+  const count = jobs.length;
 
   const sizeNow = () => {
     const { clientWidth, clientHeight } = engine!.canvas;
@@ -97,18 +95,11 @@ export function PhotoDialog({ onClose }: { onClose(): void }) {
     setProgress(0);
     setProblem("");
     const size = sizeNow();
-    const scene = activeScene(document).name;
-    const jobs: Array<{ label: string; document?: StudioDocument; view?: (typeof views)[number] }> =
-      subject === "scenes"
-        ? document.scenes.map((item) => ({ label: item.name, document: { ...document, activeSceneId: item.id } }))
-        : subject === "views"
-          ? views.map((view) => ({ label: view.name, view }))
-          : [{ label: scene }];
     const pose = engine.rig.pose();
     const taken: Photo[] = [];
     try {
       for (const [index, job] of jobs.entries()) {
-        if (job.document) engine.update(job.document, catalog);
+        if (job.document !== document) engine.update(job.document, catalog);
         if (job.view) engine.showView(job.view, false);
         const canvas = await engine.photograph({
           ...size,
@@ -121,7 +112,7 @@ export function PhotoDialog({ onClose }: { onClose(): void }) {
         });
         const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, format === "png" ? "image/png" : "image/jpeg", 0.93));
         if (!blob) throw new Error("The browser couldn't make a picture this large. Try a smaller size.");
-        taken.push({ name: `${slug(document.name)}-${slug(job.label)}.${format}`, label: job.label, blob, url: URL.createObjectURL(blob) });
+        taken.push({ ...size, name: `${slug(document.name)}-${slug(job.label)}.${format}`, label: job.label, detail: job.detail, blob, url: URL.createObjectURL(blob) });
       }
       const names = uniqueNames(taken.map(({ name }) => name));
       setPhotos(taken.map((photo, index) => ({ ...photo, name: names[index] })));
@@ -129,7 +120,7 @@ export function PhotoDialog({ onClose }: { onClose(): void }) {
       taken.forEach(({ url }) => URL.revokeObjectURL(url));
       if (!controller.signal.aborted) setProblem(error instanceof Error ? error.message : "The picture couldn't be taken. Try a smaller size.");
     } finally {
-      if (subject === "scenes") engine.update(document, catalog);
+      engine.update(document, catalog);
       if (subject === "views") engine.showView({ id: "", name: "", ...pose }, false);
       setProgress(null);
       abort.current = null;
@@ -153,6 +144,15 @@ export function PhotoDialog({ onClose }: { onClose(): void }) {
     }
   };
 
+  const saveSheet = async () => {
+    try {
+      const name = `${slug(document.name)}-sheet.jpg`;
+      if (await saveFile(name, await sheetOf(photos, document.name, sheetSubtitle(document, subject)))) notify(`${name} saved`);
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : "The sheet couldn't be saved");
+    }
+  };
+
   const busy = progress !== null;
   return (
     <Dialog
@@ -163,6 +163,7 @@ export function PhotoDialog({ onClose }: { onClose(): void }) {
         photos.length > 0 ? (
           <>
             <Button onClick={() => setPhotos([])}>Change settings</Button>
+            {photos.length > 1 ? <Button onClick={() => void saveSheet()}>Save as one sheet</Button> : null}
             <Button primary icon="save" onClick={() => void save()}>
               {photos.length > 1 ? `Save all ${photos.length} as a zip` : "Save the picture"}
             </Button>
@@ -177,14 +178,7 @@ export function PhotoDialog({ onClose }: { onClose(): void }) {
       }
     >
       {photos.length > 0 ? (
-        <div className={`st-photos${photos.length > 1 ? " is-many" : ""}`}>
-          {photos.map((photo) => (
-            <figure key={photo.name}>
-              <img src={photo.url} alt={`${document.name}, ${photo.label}`} />
-              {photos.length > 1 ? <figcaption>{photo.label}</figcaption> : null}
-            </figure>
-          ))}
-        </div>
+        <PhotoResults photos={photos} room={document.name} alike={subject !== "views"} />
       ) : (
         <fieldset disabled={busy} className="st-form">
           <div className="st-field">
@@ -197,7 +191,8 @@ export function PhotoDialog({ onClose }: { onClose(): void }) {
               options={[
                 { value: "view", label: "This view" },
                 { value: "scenes", label: "Every scene" },
-                ...(views.length > 0 ? [{ value: "views" as const, label: "Every saved view" }] : []),
+                { value: "day", label: "A whole day", title: `${activeScene(document).name} from morning to night` },
+                ...(document.views?.length ? [{ value: "views" as const, label: "Every saved view" }] : []),
               ]}
             />
           </div>

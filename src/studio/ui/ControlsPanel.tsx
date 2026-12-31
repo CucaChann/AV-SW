@@ -3,11 +3,13 @@ import { useState } from "react";
 import type { ColorMode, LightFamily } from "../catalog/types";
 import { resolveProduct } from "../catalog/resolve";
 import { warmDimCct } from "../light/assemble";
-import { activeScene, addScene, addZone, removeScene, removeZone, setZoneInScene, updateZone } from "../model/operations";
+import { outdoorsOf } from "../daylight/daylight";
+import { momentText } from "../daylight/moments";
+import { activeScene, addScene, addZone, removeScene, removeZone, setSceneOutdoors, setZoneInScene, updateZone } from "../model/operations";
 import type { ControlType, LightingScene, StudioDocument, Zone, ZoneSetting } from "../model/types";
 import { capitalize, controlText } from "../report/format";
 import { useStudio, useStudioState } from "./context";
-import { Button, CommitInput, Field, IconButton, Select, Slider } from "./controls";
+import { Button, CommitInput, Field, IconButton, Select, Slider, Toggle } from "./controls";
 import { Icon } from "./icons";
 import { cctRamp } from "./marks";
 
@@ -106,6 +108,11 @@ function SceneList({ document, scene }: { document: StudioDocument; scene: Light
         <CommitInput key={scene.id} value={scene.name} label="Scene name" onCommit={rename} />
         <IconButton icon="trash" label={`Delete ${scene.name}`} disabled={document.scenes.length < 2} onClick={() => store.change((doc) => removeScene(doc, scene.id))} />
       </div>
+      <Toggle
+        checked={scene.outdoors !== undefined}
+        onChange={(own) => store.change((doc) => setSceneOutdoors(doc, scene.id, own ? outdoorsOf(doc) : null))}
+        label={scene.outdoors ? `Always at ${momentText(scene.outdoors, document.view.units === "metric")}` : "Has its own time and sky"}
+      />
     </>
   );
 }

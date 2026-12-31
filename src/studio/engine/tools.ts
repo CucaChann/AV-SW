@@ -47,10 +47,19 @@ type Drag =
   | { kind: "run"; run: LinearRun; grab: Vec3; normal: Vec3 }
   | { kind: "handle"; handle: string };
 
-export type Reading = { id: string; hit: SurfaceHit; geometry: StudioEngine["geometry"]; lux: number };
+export type Reading = {
+  id: string;
+  hit: SurfaceHit;
+  geometry: StudioEngine["geometry"];
+  lux: number;
+  /** Light measured at the very spot over what is drawn there, which comes from the nearest corners of the surface. */
+  share: number;
+};
 
 /** A surface this close to where it was read before is still the same one. */
 const SAME_SURFACE = 0.02;
+/** Readings are measured once the light has been still for this long, milliseconds. */
+const STILL = 150;
 
 export class StudioTools {
   tool: Tool = { kind: "select" };
@@ -71,6 +80,7 @@ export class StudioTools {
   private runStart: { point: Vec3; normal: Vec3 } | null = null;
   private pointer: { x: number; y: number } | null = null;
   private hoverFrame = 0;
+  private measureTimer = 0;
   private readonly root: HTMLElement;
 
   constructor(
@@ -115,10 +125,32 @@ export class StudioTools {
     if (this.readings.length === 0) return;
     this.readings = this.readings.flatMap((reading) => {
       const hit = reading.geometry === engine.geometry ? reading.hit : this.findAgain(reading.hit);
-      return hit ? [{ ...reading, hit, geometry: engine.geometry, lux: engine.luxAt(hit) }] : [];
+      return hit ? [{ ...reading, hit, geometry: engine.geometry, lux: engine.luxAt(hit) * reading.share }] : [];
     });
+    this.measureSoon();
     this.refresh();
   };
+
+  private measureSoon() {
+    window.clearTimeout(this.measureTimer);
+    this.measureTimer = window.setTimeout(() => void this.measureReadings(), STILL);
+  }
+
+  private async measureReadings() {
+    const { engine, readings } = this;
+    if (readings.length === 0) return;
+    const measured = await engine.measure(
+      Float32Array.from(readings.flatMap(({ hit }) => this.lifted(hit))),
+      Float32Array.from(readings.flatMap(({ hit }) => hit.normal)),
+    );
+    // When something changed meanwhile, another measurement is on its way.
+    if (!measured || this.readings !== readings) return;
+    this.readings = readings.map((reading, i) => {
+      const drawn = engine.luxAt(reading.hit);
+      return { ...reading, lux: measured[i], share: drawn > 0.01 ? measured[i] / drawn : 1 };
+    });
+    this.refresh();
+  }
 
   private findAgain({ point, normal }: SurfaceHit) {
     const from = point.map((value, i) => value + normal[i] * SAME_SURFACE) as Vec3;
@@ -320,7 +352,10 @@ export class StudioTools {
         return;
       case "meter": {
         const hit = engine.pick(x, y);
-        if (hit) this.readings = [...this.readings.slice(-11), { id: newId("m"), hit, geometry: engine.geometry, lux: engine.luxAt(hit) }];
+        if (hit) {
+          this.readings = [...this.readings.slice(-11), { id: newId("m"), hit, geometry: engine.geometry, lux: engine.luxAt(hit), share: 1 }];
+          this.measureSoon();
+        }
         this.refresh();
         return;
       }
@@ -703,6 +738,7 @@ export class StudioTools {
 
   dispose() {
     cancelAnimationFrame(this.hoverFrame);
+    window.clearTimeout(this.measureTimer);
     this.root.removeEventListener("pointerdown", this.down, true);
     this.root.removeEventListener("pointermove", this.move);
     this.root.removeEventListener("pointerup", this.up);

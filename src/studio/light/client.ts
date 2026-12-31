@@ -120,6 +120,7 @@ export class SolverClient {
   private dirty = false;
   private closed = false;
   private interactive = false;
+  private done = true;
 
   /** A new field was created (the scene's geometry changed). `tag` is the one given to `setScene`. */
   onScene: (surfaces: Surfaces, field: LightField, tag: unknown) => void = () => {};
@@ -130,6 +131,11 @@ export class SolverClient {
   constructor(options: SolverOptions = {}) {
     this.targetRays = options.rays ?? 256;
     this.ports = options.local ? [new LocalPort()] : createPorts(options.workers);
+  }
+
+  /** Whether the light that was last asked for is there. What may still be going on is for scenes that aren't on. */
+  get finished() {
+    return this.done;
   }
 
   setScene(meshes: SolverMesh[], tag?: unknown) {
@@ -162,6 +168,7 @@ export class SolverClient {
 
   private wake() {
     this.dirty = true;
+    this.done = false;
     if (!this.running) void this.run();
   }
 
@@ -200,6 +207,7 @@ export class SolverClient {
       if (!this.closed && !told) this.status(false);
     } catch (error) {
       if (!this.closed) {
+        this.done = !this.dirty;
         this.onStatus({ progress: 0, busy: false, error: error instanceof Error ? error.message : String(error) });
       }
     } finally {
@@ -209,6 +217,7 @@ export class SolverClient {
   }
 
   private status(busy: boolean) {
+    this.done = !busy;
     this.onStatus({ progress: Math.min(1, this.rays / this.targetRays), busy, error: null });
   }
 

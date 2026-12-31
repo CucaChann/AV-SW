@@ -1,9 +1,9 @@
 /** Times of day people name, worked out from the sun of that day and place, and words for directions. */
-import type { Moment, Site, StudioDocument, WallId } from "../model/types";
+import type { Moment, Site, SkyType, StudioDocument, WallId } from "../model/types";
 import { headingOf, wallNormal } from "../scene/frames";
-import { sunAt, sunTimes } from "./sun";
+import { formatClock, formatDay, sunAt, sunTimes } from "./sun";
 
-export type NamedTime = { id: "morning" | "midday" | "golden" | "blue" | "night"; label: string; /** Minutes after midnight. */ time: number };
+export type NamedTime = { id: "morning" | "midday" | "afternoon" | "golden" | "blue" | "night"; label: string; /** Minutes after midnight. */ time: number };
 
 type Place = Pick<Site, "latitude" | "longitude" | "timeZone">;
 
@@ -32,6 +32,20 @@ export function namedTimes(site: Place, day: number): NamedTime[] {
     { id: "night", label: "Night", time: below(DARK, late) ?? LAST },
   ];
 }
+
+/** A day in six pictures: the named times with the afternoon between them. */
+export function dayInPictures(site: Place, day: number): NamedTime[] {
+  const [morning, midday, golden, ...late] = namedTimes(site, day);
+  return [morning, midday, { id: "afternoon", label: "Afternoon", time: Math.round((midday.time + golden.time) / 2) }, golden, ...late];
+}
+
+export const SKY_NAMES: Record<SkyType, string> = { clear: "Clear", partly: "Partly cloudy", overcast: "Overcast" };
+
+/** "7:15 PM, partly cloudy" */
+export const momentText = ({ time, sky }: Moment, metric: boolean) => `${formatClock(time, metric)}, ${SKY_NAMES[sky].toLowerCase()}`;
+
+/** "New York, Sep 22" */
+export const occasionText = ({ name }: Site, { day }: Moment) => `${name}, ${formatDay(day)}`;
 
 const COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
 

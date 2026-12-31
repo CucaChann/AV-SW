@@ -376,6 +376,13 @@ export function setSceneOutdoors(document: StudioDocument, sceneId: string, outd
   };
 }
 
+/** The same room at another time or under another sky, for the scene that is on. */
+export function atMoment(document: StudioDocument, change: Partial<Moment>): StudioDocument {
+  const scene = activeScene(document);
+  if (scene.outdoors) return setSceneOutdoors(document, scene.id, { ...scene.outdoors, ...change });
+  return { ...document, view: { ...document.view, outdoors: { ...document.view.outdoors, ...change } } };
+}
+
 export function activeScene(document: StudioDocument) {
   return document.scenes.find((scene) => scene.id === document.activeSceneId) ?? document.scenes[0];
 }

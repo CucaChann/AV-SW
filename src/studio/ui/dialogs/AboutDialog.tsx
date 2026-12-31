@@ -1,4 +1,5 @@
 /** Shortcuts, how far to trust the picture, and credits. */
+import { useState } from "react";
 import { Dialog } from "../controls";
 
 const KEYS: ReadonlyArray<[string, string]> = [
@@ -43,6 +44,10 @@ export function AboutDialog({ onClose }: { onClose(): void }) {
             Every light is calculated from its output, beam and color, with light bouncing between surfaces. Beams are rebuilt from published numbers unless you load the maker's IES file, and finishes are typical ones, not
             measured samples.
           </p>
+          <p>
+            The sun stands where it does at that place, day and time. The sky is a typical one, clear or cloudy, over open land: trees and houses nearby aren't counted. That shows how a room feels through the day, but it is no
+            daylight study.
+          </p>
           <p>Use the light levels to compare options. For code compliance or a sealed drawing, have a lighting professional check them with dedicated software.</p>
           <h3>Product data</h3>
           <p>Specs were read from public spec sheets by an AI agent. Each product shows its source. Nothing has been checked by a person yet, so confirm with the maker before ordering.</p>
@@ -54,8 +59,30 @@ export function AboutDialog({ onClose }: { onClose(): void }) {
             </a>
             , CC0. 3D engine: three.js, MIT license. Product and brand names belong to their owners, who don't endorse this tool.
           </p>
+          <Licenses />
         </section>
       </div>
     </Dialog>
+  );
+}
+
+/** The license texts of everything that is built into the program; `vite build` collects them. */
+function Licenses() {
+  const [text, setText] = useState("");
+  const load = async () => {
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}licenses.md`);
+      const found = await response.text();
+      // While developing there is no such file, and the server answers with a page.
+      setText(response.ok && !found.trimStart().startsWith("<") ? found : "Only the finished program comes with this list.");
+    } catch {
+      setText("The list couldn't be loaded.");
+    }
+  };
+  return (
+    <details className="st-licenses" onToggle={(event) => event.currentTarget.open && !text && void load()}>
+      <summary>Licenses of the software inside</summary>
+      <pre tabIndex={0}>{text || "Loading"}</pre>
+    </details>
   );
 }

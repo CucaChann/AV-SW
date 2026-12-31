@@ -1,10 +1,13 @@
 # Textures and furniture in Light Studio
 
-Everything in this folder comes from [Poly Haven](https://polyhaven.com), which publishes its
-assets under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): free to use, change and
-redistribute, credit appreciated but not required. The files were resized and recompressed for the
-web, and some models were recolored or combined; `manifest.json` in each folder records what was
-changed. Check an asset's own page before reusing it outside this project.
+`textures/` and `models/` come from [Poly Haven](https://polyhaven.com), except where a table below
+says otherwise. Poly Haven publishes its assets under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): free to use, change and redistribute,
+credit appreciated but not required. All files were resized and recompressed for the web. What else
+was done to a model is in the last column of its table and in `models/manifest.json`. Check an
+asset's own page before reusing it outside this project.
+
+The pictures in `rooms/` and `thumbs/` were made with Light Studio itself.
 
 ## Textures
 

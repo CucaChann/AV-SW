@@ -149,6 +149,8 @@ const DARK_OUTSIDE = 2;
 /** The view has to be still for this long before it is ray-traced, and then fades in, milliseconds. */
 const STILL = 160;
 const FADE_IN = 260;
+/** A photo waits this long at most for light that is still being worked out, milliseconds. */
+const LONGEST_WAIT = 180_000;
 /** Rays for every pixel until the ray-traced picture on screen is finished. */
 const TRACED_RAYS = 96;
 
@@ -427,7 +429,7 @@ export class StudioEngine {
 
   /** False while light is still being calculated or furniture is on its way. */
   get settled() {
-    return this.ready && !this.status.busy && this.loading === 0;
+    return this.ready && this.solver.finished && this.loading === 0;
   }
 
   /** Nothing lights the room: it has no lamps, and outside it is dark. */
@@ -1133,13 +1135,23 @@ export class StudioEngine {
     window.clearTimeout(this.roomTimer);
   }
 
-  /** The current view as a finished picture of any size, without marks. Photos are taken one after another. */
+  /** Until the light and the furniture that were asked for are there, or for as long as anyone would wait. */
+  private async whenSettled(signal?: AbortSignal) {
+    const end = performance.now() + LONGEST_WAIT;
+    while (!this.settled && performance.now() < end) {
+      signal?.throwIfAborted();
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      if (this.disposed) throw new DOMException("The view was closed", "AbortError");
+    }
+  }
+
   /** Seconds a ray-traced photo takes here, as far as known. */
   tracingTime(width: number, height: number, rays: number): number | null {
     const speed = this.traced?.speed;
     return speed ? (width * height * rays) / speed : null;
   }
 
+  /** The current view as a finished picture of any size, without marks. Photos are taken one after another. */
   photograph(options: PhotoOptions): Promise<HTMLCanvasElement> {
     const next = this.lastPhoto.then(() => this.takePhoto(options));
     this.lastPhoto = next.catch(() => {});
@@ -1148,6 +1160,7 @@ export class StudioEngine {
 
   private async takePhoto({ width, height, shots, rays = 0, lens = 0, display = this.mode, onProgress, signal }: PhotoOptions) {
     if (this.disposed) throw new DOMException("The view was closed", "AbortError");
+    await this.whenSettled(signal);
     if (rays > 0) {
       this.stopTracing();
       this.traceState = "";

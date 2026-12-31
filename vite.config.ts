@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => {
     clearScreen: false,
     build: {
       outDir: site ? "dist-site" : "dist",
+      // The notices that three.js, React and the others ask to be passed on; the About dialog shows them.
+      license: { fileName: "licenses.md" },
       rolldownOptions: {
         input: site ? ["studio.html"] : ["index.html", "studio.html"],
         output: {
