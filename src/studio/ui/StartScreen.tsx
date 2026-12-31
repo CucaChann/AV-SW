@@ -6,6 +6,8 @@ import type { StudioDocument } from "../model/types";
 import { Button, IconButton } from "./controls";
 import { forgetRoom, keptRoom, keptRooms, pickTextFiles, readTextFiles, watchRooms, type KeptRoom, type TextFile } from "./files";
 import { Icon } from "./icons";
+import { isDrawing } from "./plan/PlanImport";
+import { PlanOffer } from "./plan/PlanOffer";
 
 export type StartScreenProps = {
   base: string;
@@ -16,6 +18,8 @@ export type StartScreenProps = {
   onOpen(room: StudioDocument, picture?: string): void;
   /** Gives the reason when the file can't be opened. */
   onOpenFile(file: TextFile): string;
+  /** Starts from a drawing of a floor plan, or from an empty sheet. */
+  onPlan(file: File | null): void;
   /** Back to the room that is already open. */
   onCancel?(): void;
   onHome?(): void;
@@ -29,7 +33,7 @@ const ago = (time: number) => {
   return new Date(time).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 };
 
-export function StartScreen({ base, catalog, brands, products, onOpen, onOpenFile, onCancel, onHome }: StartScreenProps) {
+export function StartScreen({ base, catalog, brands, products, onOpen, onOpenFile, onPlan, onCancel, onHome }: StartScreenProps) {
   const [kept, setKept] = useState<KeptRoom[]>(keptRooms);
   const [problem, setProblem] = useState("");
   const [dropping, setDropping] = useState(false);
@@ -56,7 +60,9 @@ export function StartScreen({ base, catalog, brands, products, onOpen, onOpenFil
       onDrop={(event) => {
         event.preventDefault();
         setDropping(false);
-        void readTextFiles([...event.dataTransfer.files].slice(0, 1)).then(([file]) => openFile(file));
+        const [dropped] = event.dataTransfer.files;
+        if (dropped && isDrawing(dropped)) onPlan(dropped);
+        else void readTextFiles([...event.dataTransfer.files].slice(0, 1)).then(([file]) => openFile(file));
       }}
     >
       <header>
@@ -99,6 +105,7 @@ export function StartScreen({ base, catalog, brands, products, onOpen, onOpenFil
             </ul>
           </section>
         ) : null}
+        <PlanOffer onPlan={onPlan} />
         <section>
           <h2>Start from a room</h2>
           <ul className="st-cards">
