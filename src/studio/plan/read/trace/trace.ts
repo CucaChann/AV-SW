@@ -1,8 +1,8 @@
 /**
  * Finds walls, lines and door swings in a picture of a plan. Dark or gray areas
  * become outlines with straight sides, everything drawn with a thin pen becomes
- * lines and parts of circles. Letters aren't read; small separate marks are kept
- * on a layer of their own.
+ * lines and parts of circles. Letters aren't read; small separate marks are
+ * left out, or they would be taken for bits of walls.
  */
 import { distance, toward } from "../../geometry";
 import type { Point } from "../../types";
@@ -14,14 +14,11 @@ import { joinedLines, liesOn, onArc, overlaps, partsIn, settledArcs, settledLine
 import { quartered, runsOn, swingsAt } from "./swings";
 import { trailsOf } from "./thin";
 
-export const SMALL_MARKS = "Small marks";
-
-/** What is in a picture, in its own pixels. Layer 0 is the drawing, layer 1 holds small separate marks. */
+/** What is in a picture, in its own pixels. */
 export type Traced = {
   lines: SheetLine[];
   arcs: SheetArc[];
   fills: SheetFill[];
-  layers: string[];
   /** Degrees the drawing is turned clockwise on the picture, from its long lines; between -45 and 45. */
   tilt: number;
   inverted: boolean;
@@ -244,15 +241,14 @@ export function trace(pixels: Pixels): Traced {
 
   const tilt = directionOf(lines);
   return {
-    lines: lines.map((line): SheetLine => ({ ...straightened(line, tilt), pen: line.pen, layer: isSmall(line.first) ? 1 : 0, ...(line.dashed ? { dashed: true } : {}) })),
-    arcs: arcs.map((arc) => quartered(arc, tilt)).map(({ x, y, radius, from, to, pen: thickness, first }): SheetArc => ({ center: [x, y], radius, from, to, pen: thickness, layer: isSmall(first) ? 1 : 0 })),
+    lines: lines.filter(({ first }) => !isSmall(first)).map((line): SheetLine => ({ ...straightened(line, tilt), pen: line.pen, layer: 0, ...(line.dashed ? { dashed: true } : {}) })),
+    arcs: arcs.filter(({ first }) => !isSmall(first)).map((arc) => quartered(arc, tilt)).map(({ x, y, radius, from, to, pen: thickness }): SheetArc => ({ center: [x, y], radius, from, to, pen: thickness, layer: 0 })),
     fills: solids.flatMap(({ loops, shade, small }): SheetFill[] => {
       const square = ({ edges, hole }: Loop) => cornersOf({ hole, edges: edges.map((edge): Edge => squared(edge, edge.length, tilt, 0.7)) });
       const outer = loops.find(({ hole }) => !hole);
-      if (!outer) return [];
-      return [{ outline: openRings(square(outer), loops.filter(({ hole }) => hole).map(square)), shade, layer: small ? 1 : 0 }];
+      if (!outer || small) return [];
+      return [{ outline: openRings(square(outer), loops.filter(({ hole }) => hole).map(square)), shade, layer: 0 }];
     }),
-    layers: ["", SMALL_MARKS],
     tilt,
     inverted: map.inverted,
   };

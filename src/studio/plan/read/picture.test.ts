@@ -48,7 +48,7 @@ describe("traceImage", () => {
   it("describes the picture as a sheet in pixels, the same every time", () => {
     const { pixels } = print(drawPlan(HOUSES.flat, { ...PLAIN, walls: "filled" }), { scale: 45 });
     const sheet = traceImage(pixels, { name: "plan.png", paper: 0.0001 });
-    expect(sheet).toMatchObject({ name: "plan.png", source: "picture", unit: null, paper: 0.0001, picture: null, texts: [], layers: ["", "Small marks"] });
+    expect(sheet).toMatchObject({ name: "plan.png", source: "picture", unit: null, paper: 0.0001, picture: null, texts: [], layers: [""] });
     expect(sheet.bounds).toEqual({ left: 0, top: 0, right: pixels.width, bottom: pixels.height });
     expect(sheet.fills.length).toBeGreaterThan(3);
     for (const { from, to } of sheet.arcs) expect(to).toBeGreaterThan(from);

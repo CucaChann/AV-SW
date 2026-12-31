@@ -20,7 +20,7 @@ const LIGHT_FILE = 1_500_000;
 
 type Source = { name: string; paper: number | null };
 
-const sheetOf = ({ lines, arcs, fills, layers }: Traced, { width, height }: Pixels, { name, paper }: Source, picture: SheetPicture | null): Sheet => ({
+const sheetOf = ({ lines, arcs, fills }: Traced, { width, height }: Pixels, { name, paper }: Source, picture: SheetPicture | null): Sheet => ({
   name,
   source: "picture",
   bounds: boundsOf([[0, 0], [width, height]]),
@@ -29,7 +29,7 @@ const sheetOf = ({ lines, arcs, fills, layers }: Traced, { width, height }: Pixe
   fills,
   // Letters aren't read, and their place alone is of no use.
   texts: [],
-  layers,
+  layers: [""],
   unit: null,
   paper,
   picture,
