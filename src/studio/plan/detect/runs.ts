@@ -1,9 +1,9 @@
 /** Joins the pieces of lines that lie on each other or follow each other into whole ones. */
-import { acrossOf, alongOf, wayOf, type Ready, type Way } from "./ready";
+import { acrossOf, alongOf, wayOf, type Ready, type Stroke, type Way } from "./ready";
 import type { LayerSort } from "./layers";
 import type { Point } from "../types";
 
-export type Part = { from: number; to: number; pen: number; sort: LayerSort };
+export type Part = { from: number; to: number; pen: number; sort: LayerSort; stroke?: Stroke };
 
 /** A straight line as long as it goes on, in the terms of its way. */
 export type Run = {
@@ -40,15 +40,15 @@ function joinPieces(way: number, pieces: Piece[], blur: number): Run[] {
     const level = pieces.slice(i, end).sort((one, two) => one.from - two.from);
     let run: Run | null = null;
     let weight = 0;
-    for (const { at, from, to, pen, sort, side } of level) {
+    for (const { at, from, to, pen, sort, side, stroke } of level) {
       const length = to - from;
       if (run && from <= run.to + Math.max(TOUCH, blur)) {
         run.at = (run.at * weight + at * length) / (weight + length);
         weight += length;
         run.to = Math.max(run.to, to);
-        run.parts.push({ from, to, pen, sort });
+        run.parts.push({ from, to, pen, sort, stroke });
       } else {
-        run = { way, at, from, to, parts: [{ from, to, pen, sort }], side, pattern: false };
+        run = { way, at, from, to, parts: [{ from, to, pen, sort, stroke }], side, pattern: false };
         weight = length;
         runs.push(run);
       }
@@ -66,7 +66,10 @@ const span = (way: Way, a: Point, b: Point) => {
 /** The lines of a sheet as whole ones, sorted by their way. */
 export function runsOf({ strokes, ways, blur }: Ready, uses: (sort: LayerSort) => boolean, leaves = true, pens: (pen: number) => boolean = () => true): Run[] {
   const pieces: Piece[][] = ways.map(() => []);
-  for (const { a, b, pen, sort, way, dashed, leaf } of strokes) if (way >= 0 && !dashed && uses(sort) && (leaves || !leaf) && pens(pen)) pieces[way].push({ ...span(ways[way], a, b), pen, sort, side: 0 });
+  for (const stroke of strokes) {
+    const { a, b, pen, sort, way, dashed, leaf, hatch } = stroke;
+    if (way >= 0 && !dashed && !hatch && uses(sort) && (leaves || !leaf) && pens(pen)) pieces[way].push({ ...span(ways[way], a, b), pen, sort, side: 0, stroke });
+  }
   return pieces.flatMap((list, way) => joinPieces(way, list, blur));
 }
 
@@ -120,7 +123,10 @@ function markCrowds(runs: Run[]) {
           if (Math.abs(other.at - run.at) > 0.012 && size > length * 0.6 && size < length * 1.6 && Math.min(run.to, other.to) - Math.max(run.from, other.from) > -length * 0.2) count += 1;
         }
       }
-      if (count >= enough) run.pattern = true;
+      if (count < enough) return;
+      run.pattern = true;
+      // Known once, so that it isn't looked at again: hatching can be most of a drawing.
+      for (const { stroke } of run.parts) if (stroke && !stroke.leaf) stroke.hatch = true;
     });
   }
 }

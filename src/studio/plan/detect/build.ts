@@ -3,7 +3,7 @@ import { boundsOf, cross2, distance, dot2, meetingPoint, toward, type Bounds } f
 import type { Bar } from "./bars";
 import { Grid } from "./grid";
 import { alongOf, placeOn, type Way } from "./ready";
-import { crossingsOf, wholeBar, type Wall } from "./walls";
+import { Pieces, wholeBar, type Wall } from "./walls";
 import type { Point } from "../types";
 
 export type Joined = Wall & { a: Point; b: Point; /** What each end meets: nothing, or other walls by their place in the list. */ meets: [number[], number[]] };
@@ -43,12 +43,13 @@ function bendsOf(walls: readonly Wall[], ways: readonly Way[], blur: number) {
 
 /** Moves the ends of walls to where their middle lines meet those of others. */
 export function joinEnds(walls: readonly Wall[], ways: readonly Way[], blur: number): Joined[] {
-  const pieces: Bar[] = walls.map(wholeBar);
-  const index = new Map(pieces.map((piece, i) => [piece, i]));
+  const bars: Bar[] = walls.map(wholeBar);
+  const index = new Map(bars.map((bar, i) => [bar, i]));
+  const pieces = new Pieces(ways, bars, blur);
   const bends = bendsOf(walls, ways, blur);
   const joined = walls.map((wall, i): Joined => {
     const way = ways[wall.way];
-    const crossings = crossingsOf(ways, wall, pieces, blur);
+    const crossings = pieces.crossings(wall);
     const ends = END.map((end, side) => {
       const bend = bends.get(i * 2 + side);
       if (bend) return { point: bend.point, meets: [bend.other] };
@@ -115,7 +116,11 @@ export function groupsOf(walls: readonly Joined[]): Group[] {
   };
   walls.forEach(({ meets }, i) => meets.flat().forEach((j) => (parent[root(i)] = root(j))));
   const groups = new Map<number, Joined[]>();
-  walls.forEach((wall, i) => groups.set(root(i), [...(groups.get(root(i)) ?? []), wall]));
+  walls.forEach((wall, i) => {
+    const list = groups.get(root(i));
+    if (list) list.push(wall);
+    else groups.set(root(i), [wall]);
+  });
   return [...groups.values()]
     .map((list) => ({ walls: list, length: list.reduce((sum, { a, b }) => sum + distance(a, b), 0), box: boundsOf(list.flatMap(({ a, b }) => [a, b])) }))
     .sort((one, two) => two.length - one.length);

@@ -1,12 +1,11 @@
 /** Guesses how large a drawing is from everything that tells it. */
-import { distance } from "../geometry";
+import { depthInside, distance } from "../geometry";
+import { toPlan } from "../lay";
 import type { Sheet, SheetText } from "../read/types";
+import { placeRooms, pointsOf } from "../rooms";
 import { dimensionsOf } from "./dimensions";
 import { scaleNoteOf, sidesOf } from "./measures";
 import type { Found, ScaleGuess } from "./types";
-import { depthInside } from "../geometry";
-import { placeRooms, pointsOf } from "../rooms";
-import { toPlan } from "../lay";
 
 /** Doors are this wide mostly, metres. */
 const DOOR = 0.81;
@@ -14,6 +13,11 @@ const DOOR = 0.81;
 const HOME = { least: 4, most: 120, usual: 14 };
 /** Guesses this close are the same one. */
 const SAME = 0.03;
+
+/** Dimensions are rounded when they are written. This close to a usual size, the drawing has that size. */
+const ROUNDED = 0.004;
+/** How many times smaller than the building drawings on paper usually are. */
+const USUAL = [12, 16, 24, 32, 48, 64, 96, 128, 192, 240, 20, 25, 50, 75, 100, 125, 150, 200, 250, 500];
 
 /** The common units of drawings. */
 const UNITS: Array<[name: string, meters: number]> = [["inches", 0.0254], ["feet", 0.3048], ["millimeters", 0.001], ["centimeters", 0.01], ["meters", 1]];
@@ -52,7 +56,9 @@ function byDimensions(sheet: Sheet): Hint | null {
   const trust = ([0, 0.55, 0.75, 0.88, 0.94][agreeing.length] ?? 0.97) * (share > 0.6 ? 1 : 0.6 + share * 0.6);
   // The longest one was measured best.
   const longest = agreeing.reduce((one, two) => (two.length > one.length ? two : one));
-  const exact = longest.says.find(({ meters }) => isSame(meters / longest.length, best.value, 0.012))!.meters / longest.length;
+  const measured = longest.says.find(({ meters }) => isSame(meters / longest.length, best.value, 0.012))!.meters / longest.length;
+  const { paper } = sheet;
+  const exact = (paper && USUAL.map((ratio) => ratio * paper).find((usual) => isSame(usual, measured, ROUNDED))) || measured;
   const others = agreeing.length > 1 ? ` and ${agreeing.length - 1} more` : "";
   return { kind: "dimension", meters: exact, because: `Dimension ${longest.text}${others}`, trust };
 }
@@ -177,8 +183,9 @@ function weigh(hints: Hint[]): ScaleGuess[] {
     for (const hint of same) left.splice(left.indexOf(hint), 1);
     const exact = same.reduce((one, two) => (order.indexOf(two.kind) < order.indexOf(one.kind) && two.trust > 0.3 ? two : one));
     const others = same.filter((hint) => hint !== exact && hint.kind !== "size");
+    const whole = same.find((hint) => (hint.kind === "note" || hint.kind === "unit") && isSame(hint.meters, exact.meters, ROUNDED));
     guesses.push({
-      meters: exact.meters,
+      meters: (whole ?? exact).meters,
       because: others.length > 0 ? `${exact.because}. ${others.map(({ because }) => because).join(". ")}` : exact.because,
       trust: 1 - same.reduce((rest, { trust }) => rest * (1 - trust), 1),
       kinds: same.map(({ kind }) => kind),

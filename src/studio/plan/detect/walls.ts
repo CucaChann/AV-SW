@@ -2,7 +2,8 @@
 import { cross2, dot2 } from "../geometry";
 import { leftOf, type Bar } from "./bars";
 import { glassAt, leafAt, swingAt, type Evidence, type Sighting, type Spot } from "./evidence";
-import { acrossOf, alongOf, placeOn, type Way } from "./ready";
+import { Grid } from "./grid";
+import { alongOf, placeOn, type Way } from "./ready";
 
 export type Span = { from: number; to: number; made: Bar["made"] };
 
@@ -85,22 +86,41 @@ function spansOf(bars: readonly Bar[], blur: number): Span[] {
 
 export type Crossing = { from: number; to: number; piece: Bar; /** Where the middle lines meet, along both. */ s: number; q: number; sine: number };
 
-/** Where other pieces of wall go through or end on a line. */
-export function crossingsOf(ways: readonly Way[], line: { way: number; at: number; thick: number }, pieces: readonly Bar[], blur: number): Crossing[] {
-  const way = ways[line.way];
-  return pieces.flatMap((piece) => {
-    const other = ways[piece.way];
-    const sine = Math.abs(cross2(way.along, other.along));
-    if (piece.way === line.way || sine < 0.2) return [];
-    // Points on both middle lines: s along this one, q along the other one.
-    const turn = dot2(way.along, other.across);
-    const s = (piece.at - line.at * dot2(way.across, other.across)) / turn;
-    const q = alongOf(other, placeOn(way, s, line.at));
-    const reach = line.thick / 2 / sine + 0.07 + blur * 1.5;
-    if (q < piece.from - reach || q > piece.to + reach) return [];
-    const half = (piece.thick / 2 + (line.thick / 2) * Math.sqrt(1 - sine * sine)) / sine;
-    return [{ from: s - half, to: s + half, piece, s, q, sine }];
-  });
+/** Pieces of wall by their place, to find those that a line meets. */
+export class Pieces {
+  private readonly grid = new Grid<Bar>(1);
+
+  constructor(
+    private readonly ways: readonly Way[],
+    bars: readonly Bar[],
+    private readonly blur: number,
+  ) {
+    for (const bar of bars) this.grid.addLine(bar, placeOn(ways[bar.way], bar.from, bar.at), placeOn(ways[bar.way], bar.to, bar.at));
+  }
+
+  /** Where other pieces go through a line or end on it, up to `beyond` metres past its ends. */
+  crossings(line: { way: number; at: number; thick: number; from: number; to: number }, beyond = 0.6): Crossing[] {
+    const { ways, blur } = this;
+    const way = ways[line.way];
+    const near = new Set<Bar>();
+    for (let s = line.from - beyond; ; s = Math.min(line.to + beyond, s + 1)) {
+      for (const bar of this.grid.near(placeOn(way, s, line.at), 1)) near.add(bar);
+      if (s >= line.to + beyond) break;
+    }
+    return [...near].flatMap((piece) => {
+      const other = ways[piece.way];
+      const sine = Math.abs(cross2(way.along, other.along));
+      if (piece.way === line.way || sine < 0.2) return [];
+      // Points on both middle lines: s along this one, q along the other one.
+      const turn = dot2(way.along, other.across);
+      const s = (piece.at - line.at * dot2(way.across, other.across)) / turn;
+      const q = alongOf(other, placeOn(way, s, line.at));
+      const reach = line.thick / 2 / sine + 0.07 + blur * 1.5;
+      if (q < piece.from - reach || q > piece.to + reach) return [];
+      const half = (piece.thick / 2 + (line.thick / 2) * Math.sqrt(1 - sine * sine)) / sine;
+      return [{ from: s - half, to: s + half, piece, s, q, sine }];
+    });
+  }
 }
 
 export type Judge = (spot: Spot, ends: { from: boolean; to: boolean }) => Sighting | null;
@@ -127,8 +147,9 @@ export function wallsOf(bars: readonly Bar[], evidence: Evidence): Wall[] {
   const { ways, blur } = evidence.ready;
   const judge = judgeOf(evidence, ways);
   const walls: Wall[] = [];
+  const pieces = new Pieces(ways, bars, blur);
   for (const axis of axesOf(bars, blur)) {
-    const crossings = crossingsOf(ways, axis, bars, blur);
+    const crossings = pieces.crossings(axis);
     const covered = crossings.map(({ from, to }) => [from - 0.035 - blur, to + 0.035 + blur] as [number, number]);
     const isFree = (s: number) => !covered.some(([from, to]) => s >= from && s <= to);
     const spans = spansOf(axis.bars, blur);
@@ -152,7 +173,9 @@ export function wallsOf(bars: readonly Bar[], evidence: Evidence): Wall[] {
       walls.push(wall);
     }
   }
-  for (const wall of walls) settle(wall, bars);
+  const byWay = new Map<number, Bar[]>();
+  for (const bar of bars) byWay.set(bar.way, byWay.get(bar.way) ?? []).get(bar.way)!.push(bar);
+  for (const wall of walls) settle(wall, byWay.get(wall.way) ?? []);
   return withoutDoubles(walls);
 }
 
@@ -160,7 +183,7 @@ export function wallsOf(bars: readonly Bar[], evidence: Evidence): Wall[] {
 function settle(wall: Wall, bars: readonly Bar[]) {
   let [weight, at, thick, proof] = [0, 0, 0, 0];
   for (const bar of bars) {
-    if (bar.way !== wall.way || Math.abs(bar.at - wall.at) > 0.06 || Math.abs(bar.thick - wall.thick) > 0.09) continue;
+    if (Math.abs(bar.at - wall.at) > 0.06 || Math.abs(bar.thick - wall.thick) > 0.09) continue;
     const length = Math.min(bar.to, wall.to) - Math.max(bar.from, wall.from);
     if (length <= 0) continue;
     weight += length * bar.proof;
@@ -206,9 +229,9 @@ export const wholeBar = ({ way, at, from, to, thick, proof }: Wall): Bar => ({ w
 export function reachAcross(walls: Wall[], evidence: Evidence) {
   const { ways, blur } = evidence.ready;
   const judge = judgeOf(evidence, ways);
-  const pieces = walls.map(wholeBar);
+  const pieces = new Pieces(ways, walls.map(wholeBar), blur);
   for (const wall of walls) {
-    const crossings = crossingsOf(ways, wall, pieces, blur);
+    const crossings = pieces.crossings(wall, FAR + 0.6);
     const meets = (place: number) => crossings.some(({ from, to }) => place > from - 0.05 - blur && place < to + 0.05 + blur);
     // Only a wall that hangs on another one leaves a passage; a table in the middle of a room doesn't.
     const hangs = meets(wall.from) || meets(wall.to);
@@ -227,5 +250,3 @@ export function reachAcross(walls: Wall[], evidence: Evidence) {
     }
   }
 }
-
-export { acrossOf, alongOf };

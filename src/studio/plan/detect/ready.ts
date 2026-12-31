@@ -1,5 +1,5 @@
 /** Makes a sheet ready for finding walls: in metres, upright, with its lines sorted by direction. */
-import { boundsOf, distance, dot2, inward, minus, type Bounds } from "../geometry";
+import { distance, dot2, inward, minus, type Bounds } from "../geometry";
 import { toPlan, type Laid } from "../lay";
 import type { Sheet, SheetLine } from "../read/types";
 import type { Point } from "../types";
@@ -9,7 +9,7 @@ import type { FindOptions } from "./types";
 /** A direction that lines of the drawing share. Places are told as `s` along it and `at` across it. */
 export type Way = { along: Point; across: Point; degrees: number };
 
-export type Stroke = { a: Point; b: Point; pen: number; sort: LayerSort; way: number; dashed: boolean; /** The open leaf of a door. */ leaf?: boolean };
+export type Stroke = { a: Point; b: Point; pen: number; sort: LayerSort; way: number; dashed: boolean; /** The open leaf of a door. */ leaf?: boolean; /** One of many short lines side by side. */ hatch?: boolean };
 export type Round = { center: Point; radius: number; from: number; to: number; pen: number; sort: LayerSort };
 export type Shape = { outline: Point[]; shade: number; sort: LayerSort };
 export type Word = { text: string; at: Point; width: number; height: number; turn: number };
@@ -131,20 +131,56 @@ export function makeReady(sheet: Sheet, { meters, within, layers }: FindOptions,
 
   const laid: Laid = { meters, origin: [0, 0], turn };
   const put = toPlan(laid);
-  const strokes = lines.map(({ a, b, pen, sort, dashed }): Stroke => ({ a: put(a), b: put(b), pen: pen * meters, sort, way: -1, dashed: dashed ?? false }));
+  const arcs = sheet.arcs.filter(({ layer, center }) => uses(layer) && (!within || isIn(center, box))).map(({ center, radius, from, to, pen, layer }): Round => ({ center: put(center), radius: radius * meters, from: from + turn, to: to + turn, pen: pen * meters, sort: sorts[layer] ?? "unknown" }));
+  const round = roundWalls(arcs);
+  const strokes = [...lines.map(({ a, b, pen, sort, dashed }): Stroke => ({ a: put(a), b: put(b), pen: pen * meters, sort, way: -1, dashed: dashed ?? false })), ...round.strokes];
   const shapes = fills.map(({ outline, shade, layer }): Shape => ({ outline: outline.map(put), shade, sort: sorts[layer] ?? "unknown" }));
   const edges = shapes.flatMap(({ outline }) => outline.map((p, i) => ({ a: p, b: outline[(i + 1) % outline.length] })));
   const ways = waysOf([...strokes.filter(({ dashed }) => !dashed), ...edges], blur);
   for (const stroke of strokes) stroke.way = wayOf(ways, stroke.a, stroke.b, blur);
   return {
     strokes,
-    rounds: sheet.arcs.filter(({ layer, center }) => uses(layer) && (!within || isIn(center, box))).map(({ center, radius, from, to, pen, layer }) => ({ center: put(center), radius: radius * meters, from: from + turn, to: to + turn, pen: pen * meters, sort: sorts[layer] ?? "unknown" })),
+    rounds: arcs.filter((arc) => !round.used.has(arc)),
     shapes,
     words: texts.map(({ text, at, width, height, turn: own }) => ({ text, at: put(at), width: width * meters, height: height * meters, turn: turnTo(0, own + turn, 360) })),
     ways,
     blur,
     laid,
   };
+}
+
+/** Arcs with a larger radius are no doors, metres. */
+const WIDEST_DOOR = 1.35;
+/** How far the pieces of a round wall may be from the curve, metres. */
+const BULGE = 0.015;
+
+/**
+ * Round walls as short straight pieces. The two faces of a wall are cut at the
+ * same angles, so that their pieces run side by side.
+ */
+function roundWalls(arcs: readonly Round[]) {
+  const strokes: Stroke[] = [];
+  const used = new Set<Round>();
+  const large = arcs.filter(({ radius, sort }) => radius > 0.6 && radius < 60 && sort !== "other" && sort !== "door").slice(0, 2000);
+  for (const arc of large) {
+    const twin = large.find(({ center, radius, from, to }) => {
+      const off = Math.abs(radius - arc.radius);
+      const shared = Math.min(to, arc.to) - Math.max(from, arc.from);
+      return off > 0.05 && off < 0.55 && distance(center, arc.center) < 0.03 && (shared > 20 || arc.to - arc.from >= 360);
+    });
+    if (!twin && arc.radius < WIDEST_DOOR) continue;
+    used.add(arc);
+    const [middle, radius] = [twin ? twin.center : arc.center, twin ? (twin.radius + arc.radius) / 2 : arc.radius];
+    const step = 90 / Math.ceil(90 / Math.min(30, (2 * Math.acos(1 - BULGE / radius) * 180) / Math.PI));
+    const center = twin && large.indexOf(twin) < large.indexOf(arc) ? middle : arc.center;
+    const at = (degrees: number): Point => [center[0] + arc.radius * Math.cos((degrees * Math.PI) / 180), center[1] + arc.radius * Math.sin((degrees * Math.PI) / 180)];
+    // Degrees where the pieces start: the same for both faces, and at the ends of the arc.
+    const cuts = [arc.from];
+    for (let i = Math.floor(arc.from / step) + 1; i * step < arc.to; i += 1) if (i * step > arc.from + 1 && i * step < arc.to - 1) cuts.push(i * step);
+    cuts.push(arc.to);
+    cuts.slice(1).forEach((to, i) => strokes.push({ a: at(cuts[i]), b: at(to), pen: arc.pen, sort: arc.sort, way: -1, dashed: false }));
+  }
+  return { strokes, used };
 }
 
 const makeWay = (degrees: number): Way => {
@@ -197,5 +233,3 @@ function waysOf(lines: Array<{ a: Point; b: Point }>, blur: number): Way[] {
 export const placeOn = ({ along: d, across }: Way, s: number, at: number): Point => [d[0] * s + across[0] * at, d[1] * s + across[1] * at];
 export const alongOf = ({ along: d }: Way, p: Point) => dot2(p, d);
 export const acrossOf = ({ across }: Way, p: Point) => dot2(p, across);
-
-export { boundsOf };

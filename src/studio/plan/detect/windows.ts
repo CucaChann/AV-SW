@@ -1,10 +1,9 @@
 /** Finds windows in walls whose faces run on: by the glass between the faces, or by the lines across at both sides. */
 import { cross2 } from "../geometry";
-import type { Bar } from "./bars";
 import { runsAround, type Evidence, type Sighting } from "./evidence";
 import { acrossOf, alongOf, placeOn } from "./ready";
 import type { Run } from "./runs";
-import { crossingsOf, type Wall } from "./walls";
+import type { Pieces, Wall } from "./walls";
 
 /** Lines across closer to each other than this belong to one frame, metres. */
 const FRAME = 0.13;
@@ -29,14 +28,14 @@ function withoutBars(windows: Sighting[]): Sighting[] {
   return joined;
 }
 
-export const windowsIn = (wall: Wall, pieces: readonly Bar[], evidence: Evidence): Sighting[] => withoutBars(panesIn(wall, pieces, evidence));
+export const windowsIn = (wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] => withoutBars(panesIn(wall, pieces, evidence));
 
-function panesIn(wall: Wall, pieces: readonly Bar[], evidence: Evidence): Sighting[] {
+function panesIn(wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] {
   const { ways, blur } = evidence.ready;
   const way = ways[wall.way];
   const half = wall.thick / 2;
   const near = 0.025 + blur;
-  const joints = crossingsOf(ways, wall, pieces, blur);
+  const joints = pieces.crossings(wall);
   const isJoint = (s: number) => joints.some(({ from, to }) => s > from - 0.03 - blur && s < to + 0.03 + blur);
   const found: Sighting[] = [];
   for (const span of wall.spans) {
@@ -94,19 +93,20 @@ function panesIn(wall: Wall, pieces: readonly Bar[], evidence: Evidence): Sighti
   return found;
 }
 
-/** Panes drawn on both sides of a wall that is only one line. They also tell how thick the wall is. */
+/** Panes drawn on both sides of a wall that is only one line, or on it when their layer says so. They also tell how thick the wall is. */
 function panesBeside(wall: Wall, span: { from: number; to: number }, evidence: Evidence): Sighting[] {
   const { ways, blur } = evidence.ready;
   const found: Sighting[] = [];
-  const panes = [...runsAround(evidence, { way: ways[wall.way], at: wall.at, thick: 0.2, from: span.from, to: span.to }, 0.12)].filter(({ way, at, from, to, parts }) => {
+  const panes = [...runsAround(evidence, { way: ways[wall.way], at: wall.at, thick: 0.2, from: span.from, to: span.to }, 0.12)].flatMap(({ way, at, from, to, parts }) => {
     const off = Math.abs(at - wall.at);
-    const glazed = parts.every(({ sort }) => sort === "window");
-    return way === wall.way && (glazed || off > 0.02) && off < 0.21 && to - from > SMALLEST && to - from < WIDEST && from > span.from - 0.05 - blur && to < span.to + 0.05 + blur;
+    if (way !== wall.way || off > 0.21) return [];
+    const glass = parts.filter(({ sort }) => sort === "window");
+    const pieces = glass.length > 0 ? glass.map((part) => ({ at, from: part.from, to: part.to, glazed: true })) : off > 0.02 ? [{ at, from, to, glazed: false }] : [];
+    return pieces.filter((pane) => pane.to - pane.from > SMALLEST && pane.to - pane.from < WIDEST && pane.from > span.from - 0.05 - blur && pane.to < span.to + 0.05 + blur);
   });
   for (const one of panes) {
     const two = panes.find((other) => (other.at - wall.at) * (one.at - wall.at) < 0 && Math.abs(other.from - one.from) < 0.06 + blur && Math.abs(other.to - one.to) < 0.06 + blur);
-    const glazed = one.parts.every(({ sort }) => sort === "window");
-    if ((!two && !glazed) || found.some(({ from, to }) => from < one.to && to > one.from)) continue;
+    if ((!two && !one.glazed) || found.some(({ from, to }) => from < one.to && to > one.from)) continue;
     found.push({ kind: "window", from: one.from, to: one.to, thick: two ? Math.abs(two.at - one.at) : undefined });
   }
   return found;

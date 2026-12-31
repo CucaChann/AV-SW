@@ -34,6 +34,8 @@ export type Evidence = {
   swingGrid: Grid<Swing>;
   runGrid: Grid<Run>;
   ready: Ready;
+  /** Lines on a layer for doors that no swing goes with. */
+  leaves: Array<{ a: Point; b: Point }>;
   /** Whether a line is the face of a wall, as far as walls are known: then it can't be the leaf of a door. */
   isFace: (run: Run, from: number, to: number) => boolean;
 };
@@ -71,7 +73,8 @@ export function gatherEvidence(ready: Ready, runs: readonly Run[]): Evidence {
   });
   const swingGrid = new Grid<Swing>(1);
   for (const swing of swings) swingGrid.addAt(swing, swing.hinge);
-  return { swings, swingGrid, runGrid, ready, isFace: () => false };
+  const leaves = strokes.filter(({ a, b, sort, leaf, dashed }) => sort === "door" && !leaf && !dashed && distance(a, b) > 0.5 && distance(a, b) < 1.35).slice(0, 2000);
+  return { swings, swingGrid, runGrid, ready, leaves, isFace: () => false };
 }
 
 /** The way a swing closes, given the direction of the wall: which end is on the wall, and which one stands open. */
