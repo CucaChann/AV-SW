@@ -5,16 +5,16 @@ import { createCatalog } from "../catalog/types";
 import { assembleLights, LayerTable } from "../light/assemble";
 import { studioReport } from "../report";
 import { buildScene } from "../scene/build";
-import { ceilingHeightAt } from "../scene/frames";
+import { ceilingHeightAt, wallLength } from "../scene/frames";
 import { getFinish } from "../scene/finishes";
 import { getElementDefinition } from "../scene/elements";
 import * as edit from "./operations";
 import { parseStudioDocument, StudioFileError } from "./schema";
-import { settleFurniture } from "./placement";
+import { elementSize, settleFurniture } from "./placement";
 import { StudioStore } from "./store";
 import { TEMPLATES } from "./templates";
 import type { StudioDocument } from "./types";
-import { formatAbout, formatFeetInches, formatInches, formatLength, inches, parseLength } from "./units";
+import { feet, formatAbout, formatFeetInches, formatInches, formatLength, inches, parseLength } from "./units";
 
 const catalog = createCatalog(GENERIC_FAMILIES);
 const template = (id: string) => TEMPLATES.find((item) => item.id === id)!.build(catalog);
@@ -126,6 +126,93 @@ describe("edits", () => {
     expect(next.fixtures[0].position[2]).toBeCloseTo(-hd - 0.5 + 0.4);
   });
 
+  it("keeps all of a wall piece on its wall when the room gets smaller", () => {
+    const document = template("great-room");
+    const next = edit.updateRoom(document, { width: feet(24), depth: feet(20) });
+    for (const element of next.elements.filter((item) => item.wall)) {
+      const { width } = elementSize(element, next.room);
+      const wall = wallLength(next.room, element.wall!);
+      expect(Math.abs(element.along) + width / 2, element.name).toBeLessThanOrEqual(wall / 2 + 1e-9);
+    }
+    const left = next.elements.find((item) => item.id === "shelves-left")!;
+    expect(left.along).toBeCloseTo(-(feet(24) - elementSize(left, next.room).width) / 2);
+  });
+
+  it("puts a piece that is longer than its wall in the middle, and doesn't shorten it", () => {
+    const document = template("kitchen");
+    const next = edit.updateRoom(document, { width: feet(14) });
+    const [before, after] = [document, next].map((doc) => doc.elements.find((item) => item.id === "kitchen")!);
+    expect(after.along).toBeCloseTo(0);
+    expect(after.params).toEqual(before.params);
+  });
+
+  it("keeps all of a free-standing piece inside, turned as it stands", () => {
+    for (const id of ["bath", "bedroom", "great-room", "kitchen"]) {
+      const document = template(id);
+      const { room, elements } = edit.updateRoom(document, { width: document.room.width * 0.7 });
+      for (const element of elements.filter((item) => !item.wall)) {
+        const { width, depth } = elementSize(element, room);
+        const angle = (element.rotation * Math.PI) / 180;
+        const reach = (width * Math.abs(Math.cos(angle)) + depth * Math.abs(Math.sin(angle))) / 2;
+        expect(Math.abs(element.x) + reach, `${id}: ${element.name}`).toBeLessThanOrEqual(room.width / 2 + 1e-9);
+      }
+    }
+  });
+
+  it("keeps all of a piece on another wall, with what stands on it", () => {
+    const document = template("great-room");
+    const { width } = elementSize(document.elements.find((item) => item.id === "shelves-left")!, document.room);
+    const moved = edit.moveToWall(document, "shelves-left", "east").elements.find((item) => item.id === "shelves-left")!;
+    expect(moved.wall).toBe("east");
+    expect(moved.along).toBeCloseTo((width - document.room.depth) / 2);
+
+    const bedroom = template("bedroom");
+    const lamps = (doc: StudioDocument) => doc.fixtures.filter((item) => item.mount === "floor").map((item) => item.position);
+    const { room } = bedroom;
+    const next = lamps(edit.moveToWall(bedroom, "headboard", "south"));
+    // The other side of the room: everything on the piece is turned half around.
+    lamps(bedroom).forEach(([x, y, z], i) => [-x, y, -z].forEach((value, axis) => expect(next[i][axis]).toBeCloseTo(value)));
+    expect(next[0][2]).toBeLessThan(room.depth / 2);
+  });
+
+  it("lowers what hangs on a wall with the ceiling", () => {
+    const document = template("great-room");
+    const art = document.elements.find((item) => item.name === "Art over the fireplace")!;
+    const next = edit.updateRoom(document, { height: feet(7.5) }).elements.find((item) => item.id === art.id)!;
+    expect(next.elevation).toBeCloseTo(feet(7.5) - elementSize(art, document.room).height);
+    expect(edit.updateRoom(document, { height: feet(9) }).elements.find((item) => item.id === art.id)!.elevation).toBe(art.elevation);
+  });
+
+  it("moves nothing when the room only gets another color or loses its baseboard", () => {
+    const document = template("kitchen");
+    const { room } = document;
+    const outside = edit.updateElement(document, "kitchen", { along: room.width / 2 });
+    for (const next of [edit.updateRoom(outside, { finishes: { ...room.finishes, south: "paint-greige" } }), edit.updateRoom(outside, { baseboard: false, ceiling: { ...room.ceiling } })]) {
+      expect(next.elements).toBe(outside.elements);
+      expect(next.fixtures).toBe(outside.fixtures);
+      expect(next.runs).toBe(outside.runs);
+    }
+  });
+
+  it("moves what stands on a piece along with it", () => {
+    const document = template("bedroom");
+    const { width, depth } = document.room;
+    const next = edit.updateRoom(document, { width: width + 1, depth: feet(20) });
+    const [before, after] = [document, next].map((doc) => doc.fixtures.filter((item) => item.mount === "floor"));
+    expect(before).toHaveLength(2);
+    after.forEach((lamp, i) => {
+      const [x, y, z] = before[i].position;
+      expect(lamp.position[0]).toBeCloseTo(x);
+      expect(lamp.position[1]).toBeCloseTo(y);
+      expect(lamp.position[2]).toBeCloseTo(z - (feet(20) - depth) / 2);
+    });
+    // The vase goes with the sideboard, which stands against the west wall.
+    const [vase, moved] = [document, next].map((doc) => doc.elements.find((item) => item.name === "Vase")!);
+    expect(moved.x).toBeCloseTo(vase.x - 0.5);
+    expect(moved.z).toBeCloseTo(vase.z);
+    expect(moved.elevation).toBeCloseTo(vase.elevation);
+  });
+
   it("moves loose linear light with the ceiling and walls it is on", () => {
     const document = template("empty");
     const { product } = template("great-room").runs[0];
@@ -187,6 +274,10 @@ describe("edits", () => {
     const pushed = edit.updateElement(document, sideboard.id, { along: room.depth / 2 - 0.3 });
     const { document: next } = edit.duplicateSelection(pushed, { kind: "element", id: sideboard.id });
     expect(Math.abs(next.elements[next.elements.length - 1].along)).toBeLessThan(room.depth / 2);
+    // Two feet to the right of this one is the corner, so its copy goes to the left.
+    const { elements } = edit.duplicateSelection(document, { kind: "element", id: "shelves-right" }).document;
+    const copy = elements[elements.length - 1];
+    expect(copy.along + elementSize(copy, room).width / 2).toBeLessThan(room.width / 2);
   });
 
   it("moves fixtures to another zone when theirs is removed, and keeps the last zone", () => {
@@ -309,7 +400,6 @@ describe("lengths", () => {
   });
 
   it("reads what people type", () => {
-    const feet = (value: number) => value * 0.3048;
     expect(parseLength("8' 6 1/2\"", "imperial")).toBeCloseTo(feet(8) + 6.5 * 0.0254, 6);
     expect(parseLength("8'6", "imperial")).toBeCloseTo(feet(8.5), 6);
     expect(parseLength("30in", "imperial")).toBeCloseTo(0.762, 6);

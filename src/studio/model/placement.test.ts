@@ -5,7 +5,7 @@ import { buildScene } from "../scene/build";
 import { ELEMENTS } from "../scene/elements";
 import { elementFrame } from "../scene/frames";
 import { addElement, defaultChoice } from "./operations";
-import { dragElement, dragFixture, elementSize, mountAccepts, placeFixtureAt, planeHit, snapCeiling, wallDistances } from "./placement";
+import { dragElement, dragFixture, elementSize, holdPiece, mountAccepts, nudgeElement, pieceRange, placeFixtureAt, planeHit, snapCeiling, wallDistances } from "./placement";
 import { TEMPLATES } from "./templates";
 import type { Element, StudioDocument } from "./types";
 
@@ -105,6 +105,41 @@ describe("dragging elements", () => {
     // Turned a quarter, its depth points along x.
     expect(move.x).toBeCloseTo(room.width / 2 - 0.25, 6);
     expect(move.z).toBeCloseTo(room.depth / 2 - 0.5, 6);
+  });
+});
+
+describe("holding pieces inside", () => {
+  const size = { width: 1, height: 1, depth: 0.5 };
+  const base: Element = { id: "e", kind: "art", name: "Art", wall: "north", along: 0.5, x: 0, z: 0, rotation: 0, elevation: 1.2, params: {}, finishes: {} };
+
+  it("moves a piece only as far as it has to, and one that is too big to the middle", () => {
+    const { room } = empty();
+    expect(holdPiece(room, base, size)).toEqual(base);
+    expect(holdPiece(room, { ...base, along: -99, elevation: 99 }, size)).toEqual({ ...base, along: 0.5 - room.width / 2, elevation: room.height - 1 });
+    const long = { ...size, width: room.width + 1 };
+    expect(pieceRange(room, base, long).along).toBe(0);
+    expect(holdPiece(room, base, long).along).toBeCloseTo(0);
+    const sofa: Element = { ...base, kind: "model", modelId: "x", wall: null, rotation: 90, elevation: 0, x: 99, z: -99 };
+    expect(holdPiece(room, sofa, size)).toMatchObject({ x: room.width / 2 - 0.25, z: 0.5 - room.depth / 2 });
+  });
+
+  it("goes the way the arrow points on every wall, by exactly one step", () => {
+    const { room } = empty();
+    for (const wall of ["north", "east", "south", "west"] as const) {
+      const start = { ...base, wall };
+      const { origin: from } = elementFrame(room, start);
+      const delta: [number, number, number] = wall === "north" || wall === "south" ? [0.0254, 0, 0] : [0, 0, 0.0254];
+      const { origin: to } = elementFrame(room, { ...start, ...nudgeElement(room, start, delta, size) });
+      to.forEach((value, axis) => expect(value - from[axis]).toBeCloseTo(delta[axis], 9));
+    }
+  });
+
+  it("raises a picture that was let down to the floor, but no sideboard", () => {
+    const { room } = empty();
+    const up: [number, number, number] = [0, 0.0254, 0];
+    const picture: Element = { ...base, kind: "model", modelId: "art-abstract-framed", elevation: 0 };
+    expect(nudgeElement(room, picture, up, size).elevation).toBeCloseTo(0.0254);
+    expect(nudgeElement(room, { ...picture, modelId: "sideboard-slatted-walnut" }, up, size).elevation).toBeUndefined();
   });
 });
 

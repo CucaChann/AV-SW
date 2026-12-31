@@ -3,11 +3,12 @@ import { openingOf, tiltLimit, type Catalog } from "../catalog/types";
 import { resolveProduct } from "../catalog/resolve";
 import { zoneForNew } from "../layout/zoning";
 import { aimAt, aimPoint } from "../light/aiming";
-import { addElement, addFixtures, addRun, newId, updateElement, updateFixture, updateRun } from "../model/operations";
+import { addElement, addFixtures, addRun, moveElement, newId, updateFixture, updateRun } from "../model/operations";
 import {
   dragElement,
   dragFixture,
   elementSize,
+  nudgeElement,
   placeFixtureAt,
   planeHit,
   settleFurniture,
@@ -15,6 +16,7 @@ import {
   type Guide,
   type Ray,
 } from "../model/placement";
+import { loadOf, type Load } from "../model/standing";
 import type { StudioStore } from "../model/store";
 import type { Element, Fixture, LinearRun, ProductChoice, Selection, Vec3 } from "../model/types";
 import { formatIlluminance, formatLength } from "../model/units";
@@ -43,9 +45,10 @@ const DRAG_START = 5;
 type Press = { id: number; x: number; y: number; moved: boolean; touch: boolean };
 type Drag =
   | { kind: "fixture"; fixture: Fixture; plane: Vec3; normal: Vec3; grab: Vec3 }
-  | { kind: "element"; element: Element; plane: Vec3; normal: Vec3; grab: Vec3; size: { width: number; height: number; depth: number } }
+  | { kind: "element"; element: Element; load: Load; plane: Vec3; normal: Vec3; grab: Vec3; size: { width: number; height: number; depth: number } }
   | { kind: "run"; run: LinearRun; grab: Vec3; normal: Vec3 }
-  | { kind: "handle"; handle: string };
+  /** `load` is what turns along with the selected piece. */
+  | { kind: "handle"; handle: string; load: Load | null };
 
 export type Reading = { id: string; hit: SurfaceHit; geometry: StudioEngine["geometry"]; lux: number };
 
@@ -138,12 +141,18 @@ export class StudioTools {
     if (target !== this.engine.canvas && !handle) return;
     this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, touch: event.pointerType !== "mouse" };
     if (this.tool.kind !== "select") return;
-    const drag = handle ? ({ kind: "handle", handle } as Drag) : this.grab(event.clientX, event.clientY);
+    const drag = handle ? this.grabHandle(handle) : this.grab(event.clientX, event.clientY);
     if (!drag) return;
     this.drag = drag;
     this.engine.rig.setEnabled(false);
     this.root.setPointerCapture(event.pointerId);
   };
+
+  private grabHandle(handle: string): Drag {
+    const { selection, document } = this.store.getState();
+    const element = selection?.kind === "element" ? document.elements.find((item) => item.id === selection.id) : undefined;
+    return { kind: "handle", handle, load: element ? loadOf(document, element) : null };
+  }
 
   /** Starts moving the selected object when the press lands on it. */
   private grab(x: number, y: number): Drag | null {
@@ -154,7 +163,7 @@ export class StudioTools {
       const element = document.elements.find((item) => item.id === selection.id);
       if (!element || !hit || hit.owner.kind !== "element" || hit.owner.id !== element.id) return null;
       const normal: Vec3 = element.wall ? elementFrame(document.room, element).z : [0, 1, 0];
-      return { kind: "element", element, plane: hit.point, normal, grab: hit.point, size: this.sizeOf(element) };
+      return { kind: "element", element, load: loadOf(document, element), plane: hit.point, normal, grab: hit.point, size: this.sizeOf(element) };
     }
     const light = this.engine.pickLight(x, y);
     if (!light || light.kind !== selection.kind || light.id !== selection.id) return null;
@@ -255,7 +264,7 @@ export class StudioTools {
         if (!point) return;
         const delta: Vec3 = [point[0] - drag.grab[0], point[1] - drag.grab[1], point[2] - drag.grab[2]];
         const patch = dragElement(store.document.room, drag.element, delta, drag.size);
-        store.change((doc) => updateElement(doc, drag.element.id, patch), { key: `move/${drag.element.id}` });
+        store.change((doc) => moveElement(doc, drag.element.id, patch, drag.load), { key: `move/${drag.element.id}` });
         return;
       }
       case "run": {
@@ -266,11 +275,11 @@ export class StudioTools {
         return;
       }
       case "handle":
-        this.dragHandle(drag.handle, ray, x, y);
+        this.dragHandle(drag, ray, x, y);
     }
   }
 
-  private dragHandle(handle: string, ray: Ray, x: number, y: number) {
+  private dragHandle({ handle, load }: Extract<Drag, { kind: "handle" }>, ray: Ray, x: number, y: number) {
     const { selection, document } = this.store.getState();
     if (!selection) return;
     if (handle === "aim" && selection.kind === "fixture") {
@@ -283,14 +292,14 @@ export class StudioTools {
       this.store.change((doc) => updateFixture(doc, selection.id, { tilt: Math.round(Math.min(limit, tilt)), heading: tidy }), { key: `aim/${selection.id}` });
       return;
     }
-    if (handle === "turn" && selection.kind === "element") {
+    if (handle === "turn" && selection.kind === "element" && load) {
       const element = document.elements.find((item) => item.id === selection.id);
       if (!element) return;
       const point = planeHit(ray, [0, element.elevation, 0], [0, 1, 0]);
       if (!point) return;
       const degrees = (Math.atan2(point[0] - element.x, point[2] - element.z) * 180) / Math.PI;
       const snapped = Math.round(degrees / 5) * 5;
-      this.store.change((doc) => updateElement(doc, element.id, { rotation: (snapped + 360) % 360 }), { key: `turn/${element.id}` });
+      this.store.change((doc) => moveElement(doc, element.id, { rotation: (snapped + 360) % 360 }, load), { key: `turn/${element.id}` });
       return;
     }
     if ((handle === "start" || handle === "end") && selection.kind === "run") {
@@ -687,7 +696,7 @@ export class StudioTools {
       const element = document.elements.find((item) => item.id === selection.id);
       if (!element) return;
       const wallDelta: Vec3 = element.wall ? [side[0] * right * step, up * step, side[2] * right * step] : delta;
-      this.store.change((doc) => updateElement(doc, element.id, nudged(element, wallDelta, document.room, this.sizeOf(element))));
+      this.store.change((doc) => moveElement(doc, element.id, nudgeElement(doc.room, element, wallDelta, this.sizeOf(element))));
     } else if (selection.kind === "fixture") {
       const fixture = document.fixtures.find((item) => item.id === selection.id);
       if (!fixture) return;
@@ -709,20 +718,4 @@ export class StudioTools {
     this.root.removeEventListener("pointercancel", this.cancelPress);
     this.root.removeEventListener("pointerleave", this.leave);
   }
-}
-
-/** Arrow keys move by exactly one step, without snapping back. */
-function nudged(element: Element, delta: Vec3, room: Parameters<typeof dragElement>[0], size: Parameters<typeof dragElement>[3]) {
-  if (!element.wall) {
-    const limitX = Math.max(0, room.width / 2 - 0.1);
-    const limitZ = Math.max(0, room.depth / 2 - 0.1);
-    return {
-      x: Math.min(limitX, Math.max(-limitX, element.x + delta[0])),
-      z: Math.min(limitZ, Math.max(-limitZ, element.z + delta[2])),
-    };
-  }
-  const { x } = elementFrame(room, element);
-  const along = element.along + delta[0] * x[0] + delta[2] * x[2];
-  const top = Math.max(0, roomTop(room) - size.height);
-  return { along, elevation: Math.min(top, Math.max(0, element.elevation + delta[1])) };
 }

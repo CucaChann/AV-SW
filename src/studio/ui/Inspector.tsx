@@ -6,8 +6,8 @@ import { lightArt, lightEdges, productForJob, washWall } from "../layout/apply";
 import { landing } from "../layout/landing";
 import { ART_AIMING_DEG, WALL_WASH_SETBACK_IN } from "../layout/rules";
 import { placeFixture } from "../light/assemble";
-import { anchorRuns, duplicateSelection, removeSelection, replaceProduct, updateElement, updateFixture, updateRoom, updateRun, WALL_LABELS } from "../model/operations";
-import { elementSize } from "../model/placement";
+import { anchorRuns, duplicateSelection, moveElement, moveToWall, removeSelection, replaceProduct, updateElement, updateFixture, updateRoom, updateRun, WALL_LABELS } from "../model/operations";
+import { elementSize, pieceRange } from "../model/placement";
 import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, SurfaceId, Vec3, WallId } from "../model/types";
 import { WALLS } from "../model/types";
 import { formatAbout, formatIlluminance, formatLength } from "../model/units";
@@ -332,8 +332,12 @@ function ElementInspector({ element }: { element: Element }) {
   const { units } = view;
   const definition = getElementDefinition(element.kind);
   const model = getFurniture(element.modelId);
-  const set = (patch: Partial<Element>, key?: string) => store.change((doc) => updateElement(doc, element.id, patch), key ? { key: `${key}/${element.id}` } : {});
+  const set = (patch: Partial<Element>) => store.change((doc) => updateElement(doc, element.id, patch));
+  const move = (patch: Partial<Element>) => store.change((doc) => moveElement(doc, element.id, patch));
   const size = elementSize(element, room);
+  const range = pieceRange(room, element, size);
+  // Positions are shown from a wall or a corner, and kept from the middle.
+  const middle = element.wall ? wallLength(room, element.wall) / 2 : 0;
   const lengths = definition?.params.filter((spec) => spec.kind !== "toggle") ?? [];
   const toggles = definition?.params.filter((spec) => spec.kind === "toggle") ?? [];
   const free = slots.filter((slot) => slot.ownerId === element.id && !runs.some((run) => run.slotId === slot.id));
@@ -346,8 +350,8 @@ function ElementInspector({ element }: { element: Element }) {
     return spec.key === "height" ? Math.min(value, size.height) : value;
   };
   const setParam = (key: string) => (value: number) =>
-    store.change((doc) => updateElement(anchorRuns(doc, slots), element.id, { params: { ...element.params, [key]: value } }));
-  const turn = (degrees: number) => set({ rotation: (Math.round(degrees) + 360) % 360 });
+    store.change((doc) => moveElement(anchorRuns(doc, slots), element.id, { params: { ...element.params, [key]: value } }));
+  const turn = (degrees: number) => move({ rotation: (Math.round(degrees) + 360) % 360 });
 
   const light = () => {
     const result = lightEdges(store.document, catalog, free, slots);
@@ -412,7 +416,7 @@ function ElementInspector({ element }: { element: Element }) {
           {element.wall ? (
             <>
               <Field label="Wall">
-                <Select value={element.wall} onChange={(wall) => set({ wall: wall as WallId })}>
+                <Select value={element.wall} onChange={(wall) => store.change((doc) => moveToWall(doc, element.id, wall as WallId))}>
                   {WALLS.map((wall) => (
                     <option key={wall} value={wall}>
                       {WALL_LABELS[wall]}
@@ -421,22 +425,22 @@ function ElementInspector({ element }: { element: Element }) {
                 </Select>
               </Field>
               <Field label="Middle from left corner">
-                <LengthInput value={element.along + wallLength(room, element.wall) / 2} units={units} min={0} max={wallLength(room, element.wall)} onCommit={(value) => set({ along: value - wallLength(room, element.wall!) / 2 })} />
+                <LengthInput value={element.along + middle} units={units} min={middle - range.along} max={middle + range.along} onCommit={(value) => move({ along: value - middle })} />
               </Field>
             </>
           ) : (
             <>
               <Field label="Middle from west wall">
-                <LengthInput value={element.x + room.width / 2} units={units} min={0} max={room.width} onCommit={(value) => set({ x: value - room.width / 2 })} />
+                <LengthInput value={element.x + room.width / 2} units={units} min={room.width / 2 - range.x} max={room.width / 2 + range.x} onCommit={(value) => move({ x: value - room.width / 2 })} />
               </Field>
               <Field label="Middle from north wall">
-                <LengthInput value={element.z + room.depth / 2} units={units} min={0} max={room.depth} onCommit={(value) => set({ z: value - room.depth / 2 })} />
+                <LengthInput value={element.z + room.depth / 2} units={units} min={room.depth / 2 - range.z} max={room.depth / 2 + range.z} onCommit={(value) => move({ z: value - room.depth / 2 })} />
               </Field>
             </>
           )}
           {raises ? (
             <Field label="Bottom above floor">
-              <LengthInput value={element.elevation} units={units} min={0} max={Math.max(0, roomTop(room) - size.height)} onCommit={(elevation) => set({ elevation })} />
+              <LengthInput value={element.elevation} units={units} min={0} max={range.elevation} onCommit={(elevation) => move({ elevation })} />
             </Field>
           ) : null}
           {element.wall ? null : (
