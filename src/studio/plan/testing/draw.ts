@@ -9,9 +9,10 @@ import type { Sheet, SheetArc, SheetFill, SheetLine, SheetText } from "../read/t
 import type { PlanDraft, PlanOpening, PlanWall, Point } from "../types";
 
 export type Style = {
-  /** Two lines per wall, those lines with the wall blackened or hatched in between, only black walls, or one thick or thin line. */
-  walls: "double" | "double-filled" | "hatched" | "filled" | "single-thick" | "single-thin";
-  doors: "swing" | "leaf" | "gap";
+  /** Two lines per wall, those lines with the wall blackened or hatched in between or with the layers of the wall as more lines, only black walls, or one thick or thin line. */
+  walls: "double" | "double-filled" | "hatched" | "layered" | "filled" | "single-thick" | "single-thin";
+  /** A quarter circle with the open leaf as a line or as a slab, only the leaf, or nothing. */
+  doors: "swing" | "slab" | "leaf" | "gap";
   windows: "glass" | "box" | "gap";
   furniture: boolean;
   dimensions: "none" | "feet" | "mm";
@@ -35,7 +36,8 @@ const THIN = 0.009;
 const THICK = 0.035;
 const degrees = ([x, z]: Point) => (Math.atan2(z, x) * 180) / Math.PI;
 
-export function drawPlan({ plan, openings }: PlanDraft, style: Style): Strokes {
+/** `things` are lines of what else stands in the house: x and z of both ends. */
+export function drawPlan({ plan, openings }: PlanDraft, style: Style, things: ReadonlyArray<readonly [number, number, number, number]> = []): Strokes {
   const out: Strokes = { lines: [], arcs: [], fills: [], texts: [] };
   const line = (a: Point, b: Point, layer: string, pen = THIN) => out.lines.push({ a, b, pen, layer });
   const loop = (points: Point[], layer: string, pen = THIN) => points.forEach((p, i) => line(p, points[(i + 1) % points.length], layer, pen));
@@ -65,7 +67,16 @@ export function drawPlan({ plan, openings }: PlanDraft, style: Style): Strokes {
     return left.map(([x, y]) => [along(a, d, x), along(a, d, y)]);
   };
 
-  const double = style.walls === "double" || style.walls === "double-filled" || style.walls === "hatched";
+  if (style.walls === "layered") {
+    // Half an inch of drywall on both sides.
+    for (const wall of plan.walls) {
+      if (wall.open) continue;
+      const [a, b] = ends(wall);
+      const across = inward(toward(a, b));
+      for (const depth of [-1, 1]) for (const [p, q] of pieces(a, b, [wall.id])) line(along(p, across, depth * (wall.thickness / 2 - 0.0127)), along(q, across, depth * (wall.thickness / 2 - 0.0127)), "A-WALL");
+    }
+  }
+  const double = style.walls === "double" || style.walls === "double-filled" || style.walls === "hatched" || style.walls === "layered";
   if (double) {
     const pen = style.walls === "double" ? THIN * 2 : THIN;
     for (const side of [...outline.areas.flatMap(({ sides, holes }) => [sides, ...holes]), ...outline.outside].flat()) {
@@ -119,15 +130,17 @@ export function drawPlan({ plan, openings }: PlanDraft, style: Style): Strokes {
       opening.kind === "double-door" ? [[start, d, width / 2], [stop, [-d[0], -d[1]], width / 2]] : opening.hinge === "to" ? [[stop, [-d[0], -d[1]], width]] : [[start, d, width]].map(([p, q, r]) => [p, q, r] as [Point, Point, number]);
     for (const [hinge, closed, length] of leaves) {
       const at = face(hinge);
-      line(at, along(at, opens, length), "A-DOOR");
-      if (style.doors !== "swing") continue;
+      if (style.doors === "slab") loop([at, along(at, opens, length), along(along(at, opens, length), closed, 0.0445), along(at, closed, 0.0445)], "A-DOOR");
+      else line(at, along(at, opens, length), "A-DOOR");
+      if (style.doors === "leaf") continue;
       let [from, to] = [degrees(closed), degrees(opens)];
       if ((((to - from) % 360) + 360) % 360 > 180) [from, to] = [to, from];
       out.arcs.push({ center: at, radius: length, from, to: to < from ? to + 360 : to, pen: THIN, layer: "A-DOOR" });
     }
   }
 
-  if (style.furniture) furnish(plan, box, line, out);
+  if (style.furniture && things.length > 0) for (const [x0, z0, x1, z1] of things) line([x0, z0], [x1, z1], "A-FURN");
+  else if (style.furniture) furnish(plan, box, line, out);
   if (style.labels) {
     for (const { name, x, z } of plan.rooms) {
       out.texts.push({ text: name.toUpperCase(), at: [x, z], height: 0.18, turn: 0, layer: "A-ANNO-TEXT" });
@@ -207,6 +220,16 @@ export type OnSheet = {
   layers?: boolean;
 };
 
+/** Where a place on the sheet is in the building. */
+export const placeInBuilding = ({ meters = 0.0254, turn = 0 }: OnSheet) => {
+  const angle = (-turn * Math.PI) / 180;
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return ([x, y]: Point): Point => {
+    const [u, v] = [(x - 100) * meters, (y - 100) * meters];
+    return [u * c - v * s, u * s + v * c];
+  };
+};
+
 /** Where a place in the building ends up on the sheet. */
 export const placeOnSheet = ({ meters = 0.0254, turn = 0 }: OnSheet) => {
   const angle = (turn * Math.PI) / 180;
@@ -225,4 +248,55 @@ export function sheetOf(strokes: Strokes, on: OnSheet = {}): Sheet {
   const texts: SheetText[] = strokes.texts.map((item) => ({ text: item.text, at: put(item.at), height: item.height / meters, width: (item.text.length * item.height * 0.6) / meters, turn: item.turn + turn, layer: layer(item.layer) }));
   const bounds = boundsOf([...lines.flatMap(({ a, b }) => [a, b]), ...fills.flatMap(({ outline }) => outline), ...texts.map(({ at }) => at)]);
   return { name: "test", source, bounds, lines, arcs, fills, texts, layers: layers ? names : [""], unit: says ? { meters, because: "Units in the file" } : null, paper, picture: null };
+}
+
+/** What real files have and clean drawings don't. */
+export type Roughness = {
+  /** Line ends are off by at most this much, metres. */
+  loose?: number;
+  /** Share of the lines drawn twice, a hair apart. */
+  doubled?: number;
+  /** Lines longer than this are broken into pieces, metres. */
+  broken?: number;
+};
+
+/** Numbers from 0 to 1 that look random and are the same every time. */
+export function dice(seed = 1) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function roughen(strokes: Strokes, { loose = 0, doubled = 0, broken = 0 }: Roughness, seed = 1): Strokes {
+  const roll = dice(seed);
+  const off = ([x, z]: Point): Point => [x + (roll() * 2 - 1) * loose, z + (roll() * 2 - 1) * loose];
+  const lines = strokes.lines.flatMap((line) => {
+    const length = distance(line.a, line.b);
+    const count = broken > 0 && length > broken ? Math.ceil(length / (broken * (0.6 + roll() * 0.8))) : 1;
+    const d = toward(line.a, line.b);
+    const pieces = Array.from({ length: count }, (_, i) => ({ ...line, a: off(along(line.a, d, (length * i) / count)), b: off(along(line.a, d, (length * (i + 1)) / count)) }));
+    return roll() < doubled ? [...pieces, { ...line, a: off(line.a), b: off(line.b) }] : pieces;
+  });
+  return { ...strokes, lines };
+}
+
+/** What finding lines in a picture gives: whole pixels, often one off, and no words or circles. */
+export function traced(sheet: Sheet, seed = 1): Sheet {
+  const roll = dice(seed);
+  const off = (value: number) => Math.round(value) + (roll() < 0.25 ? -1 : roll() > 0.75 ? 1 : 0);
+  const pixel = ([x, y]: Point): Point => [off(x), off(y)];
+  return {
+    ...sheet,
+    source: "picture",
+    lines: sheet.lines.map((line) => ({ ...line, a: pixel(line.a), b: pixel(line.b), pen: Math.max(1, Math.round(line.pen)), layer: 0 })),
+    fills: sheet.fills.map((fill) => ({ ...fill, outline: fill.outline.map(pixel), layer: 0 })),
+    texts: [],
+    layers: [""],
+    unit: null,
+  };
 }

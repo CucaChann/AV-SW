@@ -1,15 +1,17 @@
 /** Compares a plan that was found in a drawing with the real one. */
-import { along, distance, distanceToSegment, dot2, toward } from "../geometry";
-import { placeRooms } from "../rooms";
+import { along, depthInside, distance, distanceToSegment, dot2, inward, toward } from "../geometry";
+import { placeRooms, pointsOf } from "../rooms";
 import type { FloorPlan, PlanDraft, PlanOpening, Point } from "../types";
 
 export type Score = {
   /** Share of the real walls that were found, and share of the found walls that are real; by length. */
   walls: { found: number; right: number };
-  /** Rooms with the same place and size within a tenth, against all real rooms and all found rooms. */
+  /** Rooms around the same place and with the same size within a tenth, against all real rooms and all found rooms. */
   rooms: { found: number; right: number };
   /** Openings of the right sort within a hand's width of their place. */
   openings: { found: number; right: number };
+  /** Share of the doors found that turn at the right end and to the right side. */
+  swings: number;
   /** What was missed or made up, in words. */
   missed: string[];
   extra: string[];
@@ -52,10 +54,20 @@ const placeOf = ({ plan }: PlanDraft, { wallId, at }: PlanOpening): Point => {
   return along(a, toward(a, b), at);
 };
 
+/** Where a door has its hinges, and the way it opens. */
+const swingOf = ({ plan }: PlanDraft, { wallId, at, width, hinge, opens }: PlanOpening): { hinge: Point; opens: Point } => {
+  const wall = plan.walls.find(({ id }) => id === wallId)!;
+  const [a, b] = [wall.from, wall.to].map((id) => plan.corners.find((corner) => corner.id === id)!).map(({ x, z }) => [x, z] as Point);
+  const d = toward(a, b);
+  const right = inward(d);
+  return { hinge: along(a, d, at + (hinge === "to" ? width / 2 : -width / 2)), opens: opens === "left" ? [-right[0], -right[1]] : right };
+};
+
 const sort = (kind: PlanOpening["kind"]) => (kind === "window" || kind === "sliding-door" ? "glass" : kind === "passage" ? "passage" : "door");
 
 /** `found` and `real` in the same place: move what was found back with `Found.origin` first. */
 export function scorePlan(found: PlanDraft, real: PlanDraft, near = 0.08): Score {
+  const share = (part: number, whole: number) => (whole > 0 ? part / whole : 1);
   const missed: string[] = [];
   const extra: string[] = [];
   const forward = covered(linesOf(real.plan), linesOf(found.plan), near);
@@ -63,12 +75,21 @@ export function scorePlan(found: PlanDraft, real: PlanDraft, near = 0.08): Score
   missed.push(...forward.bad);
   extra.push(...back.bad);
 
-  const [one, two] = [real, found].map(({ plan }) => placeRooms(plan).rooms);
+  // No drawing shows the lines that only tell two parts of one room apart.
+  const [one, two] = [real, found].map(({ plan }) => placeRooms({ ...plan, walls: plan.walls.filter(({ open }) => !open) }).rooms);
   const same = one.filter(({ room, area }) => {
-    const twin = two.find((other) => distance([room.x, room.z], [other.room.x, other.room.z]) < 0.6 && Math.abs(other.area.size / area.size - 1) < 0.1);
+    const twin = two.find((other) => depthInside(pointsOf(other.area.sides), other.area.holes.map(pointsOf), [room.x, room.z]) > 0 && Math.abs(other.area.size / area.size - 1) < 0.1);
     if (!twin) missed.push(`room ${room.name} (${area.size.toFixed(1)} m²)`);
     return twin;
   }).length;
+
+  const hung = (draft: PlanDraft) => draft.openings.filter(({ kind }) => kind === "door" || kind === "double-door").map((opening) => ({ opening, at: placeOf(draft, opening), ...swingOf(draft, opening) }));
+  const doors = hung(found).flatMap((door) => {
+    const twin = hung(real).find(({ at, opening }) => opening.kind === door.opening.kind && distance(at, door.at) < 0.15);
+    return twin ? [{ door, twin }] : [];
+  });
+  const turned = doors.filter(({ door, twin }) => (door.opening.kind === "double-door" || distance(door.hinge, twin.hinge) < 0.3) && dot2(door.opens, twin.opens) > 0.9);
+  if (turned.length < doors.length) extra.push(`${doors.length - turned.length} doors turn the wrong way`);
 
   const spots = (draft: PlanDraft) => draft.openings.map((opening) => ({ opening, at: placeOf(draft, opening) }));
   const match = (from: ReturnType<typeof spots>, to: ReturnType<typeof spots>, out: string[]) =>
@@ -77,11 +98,11 @@ export function scorePlan(found: PlanDraft, real: PlanDraft, near = 0.08): Score
       if (!twin) out.push(`${opening.kind} ${opening.width.toFixed(2)} at ${at.map((value) => value.toFixed(2)).join(" ")}`);
       return twin;
     }).length;
-  const share = (part: number, whole: number) => (whole > 0 ? part / whole : 1);
   return {
     walls: { found: forward.share, right: back.share },
     rooms: { found: share(same, one.length), right: share(same, two.length) },
     openings: { found: share(match(spots(real), spots(found), missed), real.openings.length), right: share(match(spots(found), spots(real), extra), found.openings.length) },
+    swings: share(turned.length, doors.length),
     missed,
     extra,
   };
