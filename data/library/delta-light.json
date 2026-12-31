@@ -299,6 +299,24 @@
           }
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds color, finish, kit, housing and dimming, for example NIMR-A30MDMP-PR-TLIATD8B-120",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Ordering",
+            "excerpt": "ALL BOXES MUST BE FILLED IN TO CORRECTLY ORDER … Example: NIMR-A30MDMP-PR-TLIATD8B-120"
+          }
+        },
+        {
+          "text": "The end of the code names the dimming: D1 for 0-10V, D5 for DALI, D8A or D8B for phase (120 V only)",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Ordering, Controls; p.4 calls D8 'Phase Control'",
+            "excerpt": "D1-UNV … 0-10V dim 120-277V … D5-277 … Dali dim 277V … D8A-120 … FE ELV dim 120V"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-nime-spec-ver7",
         "locator": "pp.1-4, Trimless (MD/WS) columns"
@@ -356,12 +374,47 @@
           }
         }
       },
+      "orderingNotes": [
+        {
+          "text": "From the international catalog; the US sheet doesn't list it. Ask Delta Light if you can order it for a US project",
+          "warning": true,
+          "source": {
+            "sourceId": "delta-light-nime-ii-wallwash-web",
+            "locator": "Page header",
+            "excerpt": "Contact Deltalight locator International EN Find your product NIME NIME II WALLWASH"
+          }
+        },
+        {
+          "text": "Dimming depends on the driver you choose",
+          "source": {
+            "sourceId": "delta-light-nime-ii-wallwash-930-b-web",
+            "locator": "Electrical",
+            "excerpt": "Dimming type depending on power supply"
+          }
+        },
+        {
+          "text": "The drivers on the maker's page are for 220-240 V only",
+          "source": {
+            "sourceId": "delta-light-nime-ii-wallwash-930-b-web",
+            "locator": "LED power supplies",
+            "excerpt": "LED POWER SUPPLY MULTI POWER 220-240V II non-dimmable … LED POWER SUPPLY MULTI POWER DIM5 220-240V II DALI"
+          }
+        }
+      ],
+      "supply": {
+        "text": "Constant-current driver, 350 to 700 mA, sold separately",
+        "source": {
+          "sourceId": "delta-light-nime-ii-wallwash-930-b-web",
+          "locator": "General, Information",
+          "excerpt": "Information EXCL.LED POWER SUPPLY 350-700mA-DC"
+        }
+      },
       "source": { "sourceId": "delta-light-nime-ii-wallwash-web", "locator": "Product table" },
       "review": {
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "International catalog only: it is not on the US sheet (Ver 7) or the US Nime page, so confirm US availability. Round cut-out 67 mm, minimum recessed depth 90 mm, not adjustable, LED driver not included (350-700mA-DC). IES link is the 3000K black version."
+        "notes": "International catalog only: it is not on the US sheet (Ver 7) or the US Nime page, so confirm US availability. Round cut-out 67 mm, minimum recessed depth 90 mm, not adjustable. IES link is the 3000K black version. The page gives no distance from the wall."
       }
     },
     {
@@ -533,6 +586,32 @@
           }
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds color, finish, inner finish, kit, housing and dimming, for example SPY39-HP30MSA-W-B-SCIAT_RMTD8-120",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Ordering",
+            "excerpt": "ALL BOXES MUST BE FILLED IN TO CORRECTLY ORDER … Example: SPY39-HP30MSA-W-B-SCIAT_RMTD8-120"
+          }
+        },
+        {
+          "text": "The end of the code names the dimming: D1 for 0-10V, D8 for phase (120 V only)",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Ordering, Controls; p.4 calls D8 'Phase Control'",
+            "excerpt": "D1-120 … 0-10V dim 120V … D8-120 … FE ELV dim 120V"
+          }
+        },
+        {
+          "text": "The small trim (ST) comes in High Power (HP) and white only",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Ordering, footnotes 1 and 2",
+            "excerpt": "1 Installation ST only available in Power HP. … 2 Installation ST only available in Finish W.."
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "pp.1-4; facts are for the Trimless (TL) version"
@@ -684,6 +763,24 @@
           }
         }
       },
+      "orderingNotes": [
+        {
+          "text": "The full code adds shape, color, IP rating, finish, kit, housing and dimming, for example ARTA-SPSD60DN4-GC-FLIATD8-120",
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Ordering",
+            "excerpt": "ALL BOXES MUST BE FILLED IN TO CORRECTLY ORDER … Example: ARTA-SPSD60DN4-GC-FLIATD8-120"
+          }
+        },
+        {
+          "text": "The end of the code names the dimming: D1 for 0-10V, D8 for phase (120 V only)",
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Ordering, Controls; p.4 calls D8 'Phase Control'",
+            "excerpt": "D1-120 … 0-10V dim 120V … D8-120 … FE ELV dim 120V"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "pp.1-4; facts are for the Round downlight (R DN), slight-protrusion (PR) version"
@@ -692,7 +789,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Flush mud-in kit (FL): cut-out 4 1/8\" round, 4 3/4\" square. Square/Asymmetric PR cut-out is 2 27/32\" x 2 27/32\". The light itself is 2 11/16\" tall for the downlights, 3 7/16\" for the round Wallwash and 3 3/16\" for the square Wallwash (p.2). The p.1 ordering table calls the second source 'uplight WW', but its polar plot on p.3 shows no light above horizontal. The international Wallwash page prints the split between modules at 3000K: DOWN: 621lm // 10W // 63lm/W and WALLWASH: 359lm // 7W // 54lm/W; its downlight module runs at 10W, against 6.5W on the US sheet. Example order code on p.1: ARTA-SPSD60DN4-GC-FLIATD8-120. Printed dimmer compatibility (p.4): 0-10V Lutron DVTV/DVSTV/DVSCTV/DVSCSTV, phase Lutron DVELV-300P. IES link is the international R Wallwash 3000K."
+        "notes": "Flush mud-in kit (FL): cut-out 4 1/8\" round, 4 3/4\" square. Square/Asymmetric PR cut-out is 2 27/32\" x 2 27/32\". The light itself is 2 11/16\" tall for the downlights, 3 7/16\" for the round Wallwash and 3 3/16\" for the square Wallwash (p.2). The p.1 ordering table calls the second source 'uplight WW', but its polar plot on p.3 shows no light above horizontal. The international Wallwash page prints the split between modules at 3000K: DOWN: 621lm // 10W // 63lm/W and WALLWASH: 359lm // 7W // 54lm/W; its downlight module runs at 10W, against 6.5W on the US sheet. The example order code on p.1 writes the 60° optic as 60, where the table has FL. Printed dimmer compatibility (p.4): 0-10V Lutron DVTV/DVSTV/DVSCTV/DVSCSTV, phase Lutron DVELV-300P. IES link is the international R Wallwash 3000K. The sheet gives no distance from the wall for the Wallwash. The square downlight (S DN) is not entered; its 2700K FL value, 691Lm, looks like a misprint."
       }
     },
     {
@@ -805,7 +902,29 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "MD Medium Spot",
-      "notes": "Same lumens printed for 2700K, 3000K and 3500K.",
+      "packageCode": "MDSP",
+      "dimmingMethods": {
+        "value": ["0-10v", "phase"],
+        "source": {
+          "sourceId": "delta-light-nime-spec-ver7",
+          "locator": "p.1 Ordering, footnote 4 to Controls",
+          "excerpt": "4 Controls D5 only available in Power HP."
+        },
+        "notes": "D5 is DALI."
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 239 },
+          { "cctK": 3000, "value": 239 },
+          { "cctK": 3500, "value": 239 }
+        ],
+        "source": {
+          "sourceId": "delta-light-nime-spec-ver7",
+          "locator": "p.2 Photometric Data, Delivered Lumens table, MD columns",
+          "excerpt": "Delivered Lumens 2700K 3000K 3500K … Nime Standard Power: 239 250 239 250 239 250"
+        }
+      },
       "source": {
         "sourceId": "delta-light-nime-spec-ver7",
         "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K MD column; watts p.1 Performance '*Standard Power: 12W 5W', MD/WS column; beam p.2 caption 'MD 35°'",
@@ -836,8 +955,39 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "MD Medium Spot",
-      "orderCode": "NIMR-A30MDMP-PR-TLIATD8B-120",
-      "notes": "Same lumens printed for 2700K, 3000K and 3500K. Order code is the example printed on p.1. MP needs Application IAT.",
+      "packageCode": "MDMP",
+      "dimmingMethods": {
+        "value": ["0-10v", "phase"],
+        "source": {
+          "sourceId": "delta-light-nime-spec-ver7",
+          "locator": "p.1 Ordering, footnote 4 to Controls",
+          "excerpt": "4 Controls D5 only available in Power HP."
+        },
+        "notes": "D5 is DALI."
+      },
+      "orderingNotes": [
+        {
+          "text": "Medium Power comes only with the IC airtight housing (IAT)",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Ordering, footnote 1 to Power",
+            "excerpt": "1 Power MP only available with Application IAT."
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 322 },
+          { "cctK": 3000, "value": 322 },
+          { "cctK": 3500, "value": 322 }
+        ],
+        "source": {
+          "sourceId": "delta-light-nime-spec-ver7",
+          "locator": "p.2 Photometric Data, Delivered Lumens table, MD columns",
+          "excerpt": "Delivered Lumens 2700K 3000K 3500K … Nime Medium Power: 322 337 322 337 322 337"
+        }
+      },
       "source": {
         "sourceId": "delta-light-nime-spec-ver7",
         "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K MD column; watts p.1 Performance '*Medium Power: 7W'; beam p.2 caption 'MD 35°'",
@@ -868,7 +1018,20 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "MD Medium Spot",
-      "notes": "Same lumens printed for 2700K, 3000K and 3500K.",
+      "packageCode": "MDHP",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 420 },
+          { "cctK": 3000, "value": 420 },
+          { "cctK": 3500, "value": 420 }
+        ],
+        "source": {
+          "sourceId": "delta-light-nime-spec-ver7",
+          "locator": "p.2 Photometric Data, Delivered Lumens table, MD columns",
+          "excerpt": "Delivered Lumens 2700K 3000K 3500K … Nime High Power: 420 437 420 437 420 437"
+        }
+      },
       "source": {
         "sourceId": "delta-light-nime-spec-ver7",
         "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K MD column; watts p.1 Performance '*High Power: 10W'; beam p.2 caption 'MD 35°'",
@@ -899,7 +1062,29 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "WS Wide Spot",
-      "notes": "Same lumens printed for 2700K, 3000K and 3500K.",
+      "packageCode": "WSSP",
+      "dimmingMethods": {
+        "value": ["0-10v", "phase"],
+        "source": {
+          "sourceId": "delta-light-nime-spec-ver7",
+          "locator": "p.1 Ordering, footnote 4 to Controls",
+          "excerpt": "4 Controls D5 only available in Power HP."
+        },
+        "notes": "D5 is DALI."
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 250 },
+          { "cctK": 3000, "value": 250 },
+          { "cctK": 3500, "value": 250 }
+        ],
+        "source": {
+          "sourceId": "delta-light-nime-spec-ver7",
+          "locator": "p.2 Photometric Data, Delivered Lumens table, WS columns",
+          "excerpt": "Delivered Lumens 2700K 3000K 3500K … Nime Standard Power: 239 250 239 250 239 250"
+        }
+      },
       "source": {
         "sourceId": "delta-light-nime-spec-ver7",
         "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K WS column; watts p.1 Performance '*Standard Power: 12W 5W', MD/WS column; beam p.2 caption 'WS 52°'",
@@ -920,7 +1105,39 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "WS Wide Spot",
-      "notes": "Same lumens printed for 2700K, 3000K and 3500K. MP needs Application IAT.",
+      "packageCode": "WSMP",
+      "dimmingMethods": {
+        "value": ["0-10v", "phase"],
+        "source": {
+          "sourceId": "delta-light-nime-spec-ver7",
+          "locator": "p.1 Ordering, footnote 4 to Controls",
+          "excerpt": "4 Controls D5 only available in Power HP."
+        },
+        "notes": "D5 is DALI."
+      },
+      "orderingNotes": [
+        {
+          "text": "Medium Power comes only with the IC airtight housing (IAT)",
+          "source": {
+            "sourceId": "delta-light-nime-spec-ver7",
+            "locator": "p.1 Ordering, footnote 1 to Power",
+            "excerpt": "1 Power MP only available with Application IAT."
+          }
+        }
+      ],
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 337 },
+          { "cctK": 3000, "value": 337 },
+          { "cctK": 3500, "value": 337 }
+        ],
+        "source": {
+          "sourceId": "delta-light-nime-spec-ver7",
+          "locator": "p.2 Photometric Data, Delivered Lumens table, WS columns",
+          "excerpt": "Delivered Lumens 2700K 3000K 3500K … Nime Medium Power: 322 337 322 337 322 337"
+        }
+      },
       "source": {
         "sourceId": "delta-light-nime-spec-ver7",
         "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K WS column; watts p.1 Performance '*Medium Power: 7W'; beam p.2 caption 'WS 52°'",
@@ -941,7 +1158,20 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "WS Wide Spot",
-      "notes": "Same lumens printed for 2700K, 3000K and 3500K.",
+      "packageCode": "WSHP",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 437 },
+          { "cctK": 3000, "value": 437 },
+          { "cctK": 3500, "value": 437 }
+        ],
+        "source": {
+          "sourceId": "delta-light-nime-spec-ver7",
+          "locator": "p.2 Photometric Data, Delivered Lumens table, WS columns",
+          "excerpt": "Delivered Lumens 2700K 3000K 3500K … Nime High Power: 420 437 420 437 420 437"
+        }
+      },
       "source": {
         "sourceId": "delta-light-nime-spec-ver7",
         "locator": "p.2 Photometric Data, Delivered Lumens table, 3000K WS column; watts p.1 Performance '*High Power: 10W'; beam p.2 caption 'WS 52°'",
@@ -960,7 +1190,17 @@
       "cctK": 2700,
       "cri": 90,
       "orderCode": "26416 9200 B",
-      "notes": "International article number. Finish 26416 9200 W prints the same values. LED driver not included.",
+      "notes": "The driver sets the output. At 3000 K the page gives 228 to 404 lm at 2 to 4.3 W for the LED alone, so the lumens here are for the highest setting.",
+      "orderingNotes": [
+        {
+          "text": "Two finishes, each with its own number: 26416 9200 B and 26416 9200 W",
+          "source": {
+            "sourceId": "delta-light-nime-ii-wallwash-web",
+            "locator": "Product table",
+            "excerpt": "26416 9200 B CRI 90 CCT 2700K Luminaire lm 343 Luminaire power 4.9 26416 9200 W CRI 90 CCT 2700K Luminaire lm 343 Luminaire power 4.9"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-nime-ii-wallwash-web",
         "locator": "Product table, row 26416 9200 B",
@@ -993,7 +1233,17 @@
       "cctK": 3000,
       "cri": 90,
       "orderCode": "26416 9300 B",
-      "notes": "International article number. Finish 26416 9300 W prints the same values. LED driver not included.",
+      "notes": "The driver sets the output. At 3000 K the page gives 228 to 404 lm at 2 to 4.3 W for the LED alone, so the lumens here are for the highest setting.",
+      "orderingNotes": [
+        {
+          "text": "Two finishes, each with its own number: 26416 9300 B and 26416 9300 W",
+          "source": {
+            "sourceId": "delta-light-nime-ii-wallwash-web",
+            "locator": "Product table",
+            "excerpt": "26416 9300 B CRI 90 CCT 3000K Luminaire lm 354 Luminaire power 4.9 26416 9300 W CRI 90 CCT 3000K Luminaire lm 354 Luminaire power 4.9"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-nime-ii-wallwash-web",
         "locator": "Product table, row 26416 9300 B",
@@ -1027,6 +1277,19 @@
       "cctK": 2700,
       "cri": 90,
       "lens": "MS Medium Narrow Spot",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 628 },
+          { "cctK": 3000, "value": 657 },
+          { "cctK": 3500, "value": 681 }
+        ],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Delivered Lumens table, MS columns",
+          "excerpt": "Delivered Lumens: 2700K 3000K 3500K 3000-1800K … Spy 39 MP: 628Lm 625Lm 657Lm 653Lm 681Lm 676Lm 508Lm 505Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 2700K MS column; watts p.1 Performance '*MP: 7W 7W'; beam p.3 'MS 20° MD 40°'",
@@ -1057,6 +1320,19 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "MS Medium Narrow Spot",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 628 },
+          { "cctK": 3000, "value": 657 },
+          { "cctK": 3500, "value": 681 }
+        ],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Delivered Lumens table, MS columns",
+          "excerpt": "Delivered Lumens: 2700K 3000K 3500K 3000-1800K … Spy 39 MP: 628Lm 625Lm 657Lm 653Lm 681Lm 676Lm 508Lm 505Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 3000K MS column; watts p.1 Performance '*MP: 7W 7W'; beam p.3 'MS 20° MD 40°'",
@@ -1087,6 +1363,27 @@
       "cctK": 2700,
       "cri": 90,
       "lens": "MS Medium Narrow Spot",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Performance; the order table lists Soft Dim (SD) under MP only",
+          "excerpt": "Performance Fixed CCT Soft Dim … *HP: 10W"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 849 },
+          { "cctK": 3000, "value": 888 },
+          { "cctK": 3500, "value": 920 }
+        ],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Delivered Lumens table, MS columns",
+          "excerpt": "Delivered Lumens: 2700K 3000K 3500K 3000-1800K … Spy 39 HP: 849Lm 844Lm 888Lm 883Lm 920Lm 914Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 2700K MS column; watts p.1 Performance '*HP: 10W'; beam p.3 'MS 20° MD 40°'",
@@ -1118,8 +1415,28 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "MS Medium Narrow Spot",
-      "orderCode": "SPY39-HP30MSA-W-B-SCIAT_RMTD8-120",
-      "notes": "Order code is the example printed on p.1 (SC kit, white, remote driver, 120V phase). The international page 24121 9320 B also prints 888lm // 10W.",
+      "notes": "The international page 24121 9320 B also prints 888lm // 10W.",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Performance; the order table lists Soft Dim (SD) under MP only",
+          "excerpt": "Performance Fixed CCT Soft Dim … *HP: 10W"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 849 },
+          { "cctK": 3000, "value": 888 },
+          { "cctK": 3500, "value": 920 }
+        ],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Delivered Lumens table, MS columns",
+          "excerpt": "Delivered Lumens: 2700K 3000K 3500K 3000-1800K … Spy 39 HP: 849Lm 844Lm 888Lm 883Lm 920Lm 914Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 3000K MS column; watts p.1 Performance '*HP: 10W'; beam p.3 'MS 20° MD 40°'",
@@ -1151,6 +1468,16 @@
       "cri": 90,
       "lens": "MS Medium Narrow Spot",
       "notes": "Warm dim. The sheet does not say at which color temperature these lumens were measured.",
+      "orderingNotes": [
+        {
+          "text": "The color code for Soft Dim is SD",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Ordering, CCT",
+            "excerpt": "SD … 3000- … 1800K"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 3000-1800K MS column; watts p.1 Performance '*MP: 7W 7W', Soft Dim column; beam p.3 'MS 20° MD 40°'",
@@ -1182,6 +1509,19 @@
       "cctK": 2700,
       "cri": 90,
       "lens": "MD Medium Spot",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 625 },
+          { "cctK": 3000, "value": 653 },
+          { "cctK": 3500, "value": 676 }
+        ],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Delivered Lumens table, MD columns",
+          "excerpt": "Delivered Lumens: 2700K 3000K 3500K 3000-1800K … Spy 39 MP: 628Lm 625Lm 657Lm 653Lm 681Lm 676Lm 508Lm 505Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 2700K MD column; watts p.1 Performance '*MP: 7W 7W'; beam p.3 'MS 20° MD 40°'",
@@ -1202,6 +1542,19 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "MD Medium Spot",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 625 },
+          { "cctK": 3000, "value": 653 },
+          { "cctK": 3500, "value": 676 }
+        ],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Delivered Lumens table, MD columns",
+          "excerpt": "Delivered Lumens: 2700K 3000K 3500K 3000-1800K … Spy 39 MP: 628Lm 625Lm 657Lm 653Lm 681Lm 676Lm 508Lm 505Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 3000K MD column; watts p.1 Performance '*MP: 7W 7W'; beam p.3 'MS 20° MD 40°'",
@@ -1222,6 +1575,27 @@
       "cctK": 2700,
       "cri": 90,
       "lens": "MD Medium Spot",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Performance; the order table lists Soft Dim (SD) under MP only",
+          "excerpt": "Performance Fixed CCT Soft Dim … *HP: 10W"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 844 },
+          { "cctK": 3000, "value": 883 },
+          { "cctK": 3500, "value": 914 }
+        ],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Delivered Lumens table, MD columns",
+          "excerpt": "Delivered Lumens: 2700K 3000K 3500K 3000-1800K … Spy 39 HP: 849Lm 844Lm 888Lm 883Lm 920Lm 914Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 2700K MD column; watts p.1 Performance '*HP: 10W'; beam p.3 'MS 20° MD 40°'",
@@ -1242,6 +1616,27 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "MD Medium Spot",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Performance; the order table lists Soft Dim (SD) under MP only",
+          "excerpt": "Performance Fixed CCT Soft Dim … *HP: 10W"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 844 },
+          { "cctK": 3000, "value": 883 },
+          { "cctK": 3500, "value": 914 }
+        ],
+        "source": {
+          "sourceId": "delta-light-spy-39-spec-ver8",
+          "locator": "p.1 Delivered Lumens table, MD columns",
+          "excerpt": "Delivered Lumens: 2700K 3000K 3500K 3000-1800K … Spy 39 HP: 849Lm 844Lm 888Lm 883Lm 920Lm 914Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 3000K MD column; watts p.1 Performance '*HP: 10W'; beam p.3 'MS 20° MD 40°'",
@@ -1263,6 +1658,16 @@
       "cri": 90,
       "lens": "MD Medium Spot",
       "notes": "Warm dim. The sheet does not say at which color temperature these lumens were measured.",
+      "orderingNotes": [
+        {
+          "text": "The color code for Soft Dim is SD",
+          "source": {
+            "sourceId": "delta-light-spy-39-spec-ver8",
+            "locator": "p.1 Ordering, CCT",
+            "excerpt": "SD … 3000- … 1800K"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 3000-1800K MD column; watts p.1 Performance '*MP: 7W 7W', Soft Dim column; beam p.3 'MS 20° MD 40°'",
@@ -1283,6 +1688,28 @@
       "cctK": 2700,
       "cri": 90,
       "lens": "MD Medium Spot",
+      "packageCode": "MDDN",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Delivered Lumens table: Soft Dim (3000-1800K) has values for the FL downlight only",
+          "excerpt": "Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 585 },
+          { "cctK": 3000, "value": 612 },
+          { "cctK": 3500, "value": 634 }
+        ],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Photometric Data, Delivered Lumens table, MD columns",
+          "excerpt": "2700K 3000K 3500K 3000-1800K … Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Photometric Data, Delivered Lumens table, 2700K MD column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
@@ -1303,6 +1730,28 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "MD Medium Spot",
+      "packageCode": "MDDN",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Delivered Lumens table: Soft Dim (3000-1800K) has values for the FL downlight only",
+          "excerpt": "Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 585 },
+          { "cctK": 3000, "value": 612 },
+          { "cctK": 3500, "value": 634 }
+        ],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Photometric Data, Delivered Lumens table, MD columns",
+          "excerpt": "2700K 3000K 3500K 3000-1800K … Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Photometric Data, Delivered Lumens table, 3000K MD column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
@@ -1323,6 +1772,20 @@
       "cctK": 2700,
       "cri": 90,
       "lens": "FL Flood",
+      "packageCode": "FLDN",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 592 },
+          { "cctK": 3000, "value": 619 },
+          { "cctK": 3500, "value": 641 }
+        ],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Photometric Data, Delivered Lumens table, FL columns",
+          "excerpt": "2700K 3000K 3500K 3000-1800K … Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Photometric Data, Delivered Lumens table, 2700K FL column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
@@ -1343,6 +1806,20 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "FL Flood",
+      "packageCode": "FLDN",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 592 },
+          { "cctK": 3000, "value": 619 },
+          { "cctK": 3500, "value": 641 }
+        ],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Photometric Data, Delivered Lumens table, FL columns",
+          "excerpt": "2700K 3000K 3500K 3000-1800K … Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Photometric Data, Delivered Lumens table, 3000K FL column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
@@ -1363,6 +1840,28 @@
       "cri": 90,
       "lens": "LS Linear Spread 50x105°",
       "notes": "Oval beam, printed as 50x105°, so no single beam angle is given.",
+      "packageCode": "LSDN",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Delivered Lumens table: Soft Dim (3000-1800K) has values for the FL downlight only",
+          "excerpt": "Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 584 },
+          { "cctK": 3000, "value": 611 },
+          { "cctK": 3500, "value": 633 }
+        ],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Photometric Data, Delivered Lumens table, LS columns",
+          "excerpt": "2700K 3000K 3500K 3000-1800K … Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Photometric Data, Delivered Lumens table, 2700K LS column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
@@ -1383,6 +1882,28 @@
       "cri": 90,
       "lens": "LS Linear Spread 50x105°",
       "notes": "Oval beam, printed as 50x105°, so no single beam angle is given.",
+      "packageCode": "LSDN",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Delivered Lumens table: Soft Dim (3000-1800K) has values for the FL downlight only",
+          "excerpt": "Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 584 },
+          { "cctK": 3000, "value": 611 },
+          { "cctK": 3500, "value": 633 }
+        ],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Photometric Data, Delivered Lumens table, LS columns",
+          "excerpt": "2700K 3000K 3500K 3000-1800K … Artuur R DN: 585Lm 592Lm 584Lm 612Lm 619Lm 611Lm 634Lm 641Lm 633Lm 354Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Photometric Data, Delivered Lumens table, 3000K LS column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
@@ -1404,6 +1925,17 @@
       "cri": 90,
       "lens": "FL Flood",
       "notes": "Warm dim, offered in FL only. The sheet does not say at which color temperature this was measured.",
+      "packageCode": "FLDN",
+      "orderingNotes": [
+        {
+          "text": "The color code for Soft Dim is SD",
+          "source": {
+            "sourceId": "delta-light-artuur-spec-ver6",
+            "locator": "p.1 Ordering, CCT",
+            "excerpt": "SD … 3000- … 1800K"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Delivered Lumens table, 3000-1800K FL column; watts p.1 '*Artuur SP DN: 10W 7W', Soft Dim column; beam p.3 'MD 30° FL 60° LS 50x105°'",
@@ -1423,6 +1955,28 @@
       "cri": 90,
       "lens": "MD 30° downlight + WW module",
       "notes": "Lumens are the downlight and the wall-wash module together, so this is not a pure wall-wash beam.",
+      "packageCode": "MDWW",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Delivered Lumens table: Soft Dim (3000-1800K) has values for the FL downlight only",
+          "excerpt": "Artuur R WW: 798Lm 834Lm 865Lm"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 798 },
+          { "cctK": 3000, "value": 834 },
+          { "cctK": 3500, "value": 865 }
+        ],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Photometric Data, Delivered Lumens table, one value for each color",
+          "excerpt": "2700K 3000K 3500K 3000-1800K … Artuur R WW: 798Lm 834Lm 865Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Delivered Lumens table, 2700K; p.1 '*Artuur SP WW: 6.5W downlight + 6.5W wallwash'; total 'Wattages 13 W' on delta-light-artuur-r-wallwash-us-web",
@@ -1453,6 +2007,28 @@
       "cri": 90,
       "lens": "MD 30° downlight + WW module",
       "notes": "Lumens are the downlight and the wall-wash module together, so this is not a pure wall-wash beam.",
+      "packageCode": "MDWW",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Delivered Lumens table: Soft Dim (3000-1800K) has values for the FL downlight only",
+          "excerpt": "Artuur R WW: 798Lm 834Lm 865Lm"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 798 },
+          { "cctK": 3000, "value": 834 },
+          { "cctK": 3500, "value": 865 }
+        ],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Photometric Data, Delivered Lumens table, one value for each color",
+          "excerpt": "2700K 3000K 3500K 3000-1800K … Artuur R WW: 798Lm 834Lm 865Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Delivered Lumens table, 3000K; p.1 '*Artuur SP WW: 6.5W downlight + 6.5W wallwash'; total 'Wattages 13 W' on delta-light-artuur-r-wallwash-us-web",
@@ -1482,6 +2058,28 @@
       "cri": 90,
       "lens": "MD 30° downlight + WW module",
       "notes": "Lumens are the downlight and the wall-wash module together, so this is not a pure wall-wash beam.",
+      "packageCode": "MDWW",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Delivered Lumens table: Soft Dim (3000-1800K) has values for the FL downlight only",
+          "excerpt": "Artuur S WW: 846Lm 884Lm 917Lm"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 846 },
+          { "cctK": 3000, "value": 884 },
+          { "cctK": 3500, "value": 917 }
+        ],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Photometric Data, Delivered Lumens table, one value for each color",
+          "excerpt": "2700K 3000K 3500K 3000-1800K … Artuur S WW: 846Lm 884Lm 917Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Delivered Lumens table, 2700K; p.1 '*Artuur SP WW: 6.5W downlight + 6.5W wallwash'; total 'Wattages 13 W' on delta-light-artuur-s-wallwash-us-web",
@@ -1501,6 +2099,28 @@
       "cri": 90,
       "lens": "MD 30° downlight + WW module",
       "notes": "Lumens are the downlight and the wall-wash module together, so this is not a pure wall-wash beam.",
+      "packageCode": "MDWW",
+      "notOfferedIn": {
+        "colorModes": ["warm-dim"],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Delivered Lumens table: Soft Dim (3000-1800K) has values for the FL downlight only",
+          "excerpt": "Artuur S WW: 846Lm 884Lm 917Lm"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          { "cctK": 2700, "value": 846 },
+          { "cctK": 3000, "value": 884 },
+          { "cctK": 3500, "value": 917 }
+        ],
+        "source": {
+          "sourceId": "delta-light-artuur-spec-ver6",
+          "locator": "p.3 Photometric Data, Delivered Lumens table, one value for each color",
+          "excerpt": "2700K 3000K 3500K 3000-1800K … Artuur S WW: 846Lm 884Lm 917Lm"
+        }
+      },
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Delivered Lumens table, 3000K; p.1 '*Artuur SP WW: 6.5W downlight + 6.5W wallwash'; total 'Wattages 13 W' on delta-light-artuur-s-wallwash-us-web",
@@ -1532,11 +2152,19 @@
       },
       "orderingNotes": [
         {
-          "text": "Not dimmable",
+          "text": "Not dimmable; 251 70 811 922 ED8 is the article for phase dimming, for 220-240 V only",
           "source": {
             "sourceId": "delta-light-boxy-r-web",
-            "locator": "Product table, row 251 70 811 922 B-B",
-            "excerpt": "Dimming type non-dimmable"
+            "locator": "Product table, rows 251 70 811 922 B-B and 251 70 811 922 ED8 B-B",
+            "excerpt": "Dimming type non-dimmable … 251 70 811 922 ED8 B-B CRI 90 CCT 2700K Luminaire lm 815 Luminaire power 9.9 Efficacy (min.) 82 Beam angle 33 Voltage 220-240V Dimming type mains (phase cut-off)"
+          }
+        },
+        {
+          "text": "This is the number in the international catalog. Ask Delta Light for the US one",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Page header",
+            "excerpt": "Contact Deltalight locator International EN Find your product BOXY BOXY ROUND BOXY R"
           }
         }
       ],
@@ -1582,11 +2210,19 @@
       },
       "orderingNotes": [
         {
-          "text": "Not dimmable",
+          "text": "Not dimmable; 251 70 811 932 ED8 is the article for phase dimming, for 220-240 V only",
           "source": {
             "sourceId": "delta-light-boxy-r-web",
-            "locator": "Product table, row 251 70 811 932 B-B",
-            "excerpt": "Dimming type non-dimmable"
+            "locator": "Product table, rows 251 70 811 932 B-B and 251 70 811 932 ED8 B-B",
+            "excerpt": "Dimming type non-dimmable … 251 70 811 932 ED8 B-B CRI 90 CCT 3000K Luminaire lm 852 Luminaire power 9.9 Efficacy (min.) 86 Beam angle 33 Voltage 220-240V Dimming type mains (phase cut-off)"
+          }
+        },
+        {
+          "text": "This is the number in the international catalog. Ask Delta Light for the US one",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Page header",
+            "excerpt": "Contact Deltalight locator International EN Find your product BOXY BOXY ROUND BOXY R"
           }
         }
       ],
@@ -1648,6 +2284,14 @@
           }
         }
       ],
+      "notOfferedIn": {
+        "cctK": [3500],
+        "source": {
+          "sourceId": "delta-light-boxy-r-web",
+          "locator": "Product table: articles 10746 and 10749 come in 2700K, 3000K and 4000K",
+          "excerpt": "10746 9220 B-B CRI 90 CCT 2700K … 10746 9320 B-B CRI 90 CCT 3000K … 10746 9420 B-B CRI 90 CCT 4000K"
+        }
+      },
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 10746 9220 B-B",
@@ -1696,6 +2340,14 @@
           }
         }
       ],
+      "notOfferedIn": {
+        "cctK": [3500],
+        "source": {
+          "sourceId": "delta-light-boxy-r-web",
+          "locator": "Product table: articles 10746 and 10749 come in 2700K, 3000K and 4000K",
+          "excerpt": "10746 9220 B-B CRI 90 CCT 2700K … 10746 9320 B-B CRI 90 CCT 3000K … 10746 9420 B-B CRI 90 CCT 4000K"
+        }
+      },
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 10746 9320 B-B",
@@ -1744,6 +2396,14 @@
           }
         }
       ],
+      "notOfferedIn": {
+        "cctK": [3500],
+        "source": {
+          "sourceId": "delta-light-boxy-r-web",
+          "locator": "Product table: articles 10746 and 10749 come in 2700K, 3000K and 4000K",
+          "excerpt": "10746 9230 B-B CRI 90 CCT 2700K … 10746 9330 B-B CRI 90 CCT 3000K … 10746 9430 B-B CRI 90 CCT 4000K"
+        }
+      },
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 10746 9230 B-B",
@@ -1792,6 +2452,14 @@
           }
         }
       ],
+      "notOfferedIn": {
+        "cctK": [3500],
+        "source": {
+          "sourceId": "delta-light-boxy-r-web",
+          "locator": "Product table: articles 10746 and 10749 come in 2700K, 3000K and 4000K",
+          "excerpt": "10746 9230 B-B CRI 90 CCT 2700K … 10746 9330 B-B CRI 90 CCT 3000K … 10746 9430 B-B CRI 90 CCT 4000K"
+        }
+      },
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 10746 9330 B-B",

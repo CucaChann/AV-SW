@@ -160,3 +160,47 @@ describe("Modular", () => {
     }
   });
 });
+
+describe("Delta Light", () => {
+  const nime = "delta-light-nime-ii-trimless";
+
+  it("offers DALI only on the Nime output that has it", () => {
+    for (const { id, watts } of versionsOf(nime)) {
+      expect(chosen(nime, id).family.controls.includes("dali"), id).toBe(watts === 10);
+    }
+  });
+
+  it("follows the printed lumens to 3500 K", () => {
+    const lumens = (familyId: string, optionId: string) => chosen(familyId, optionId, 3500).lumens;
+    expect(lumens("delta-light-spy-39", "delta-light-spy-39-ms-20-7w-3000k")).toBeCloseTo(681, 6);
+    expect(lumens("delta-light-spy-39", "delta-light-spy-39-md-40-10w-2700k")).toBeCloseTo(914, 6);
+    expect(lumens("delta-light-artuur", "delta-light-artuur-r-dn-ls-50x105-3000k")).toBeCloseTo(633, 6);
+    expect(lumens("delta-light-artuur", "delta-light-artuur-s-ww-3000k")).toBeCloseTo(917, 6);
+    // The Nime prints the same lumens for every color.
+    const { option, assumptions } = chosen(nime, `${nime}-md-35-10w`, 2700);
+    expect(option.lumens).toBe(420);
+    expect(assumptions).toContain("Lumens at 2700 K are worked out from the ones at 3000 K with the maker's table");
+  });
+
+  it("shows the example codes of the US sheets as examples", () => {
+    for (const familyId of [nime, "delta-light-spy-39", "delta-light-artuur"]) {
+      for (const option of versionsOf(familyId)) {
+        expect(option.orderCode, option.id).toBeUndefined();
+        expect(option.orderingNotes?.[0].text, option.id).toMatch(/^The full code adds .* for example \S+$/);
+      }
+    }
+  });
+
+  it("says that the Nime II Wallwash needs a driver and may not be sold in the US", () => {
+    for (const option of versionsOf("delta-light-nime-ii-wallwash")) {
+      expect(option.supply?.text).toBe("Constant-current driver, 350 to 700 mA, sold separately");
+      expect(option.orderingNotes?.[0]).toMatchObject({ text: expect.stringMatching(/international catalog/), warning: true });
+    }
+  });
+
+  it("keeps the 220-240 V Boxy R to the colors it is made in", () => {
+    const colors = (optionId: string) => chosen("delta-light-boxy-r", optionId).family.cctOptions;
+    expect(colors("delta-light-boxy-r-40-6-9w-3000k")).toEqual([2700, 3000]);
+    expect(colors("delta-light-boxy-r-33-9-9w-3000k")).toEqual([2700, 3000, 3500]);
+  });
+});
