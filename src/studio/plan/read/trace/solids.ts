@@ -86,7 +86,11 @@ function cleaned(points: Point[], short: number): Point[] {
     const at = (k: number) => ((k % count) + count) % count;
     const [before, a, b, after] = [out[at(i - 1)], out[at(i)], out[at(i + 1)], out[at(i + 2)]];
     let changed = false;
-    if (distance(a, b) < short) {
+    if (distance(before, b) < short && Math.max(distance(before, a), distance(a, b)) < short * 2) {
+      // A thorn: where a line begins that ends at the wall.
+      out.splice(at(i), 1);
+      changed = true;
+    } else if (distance(a, b) < short) {
       const [p, n] = [toward(before, a), toward(b, after)];
       if (dot2(p, n) > 0.9 && Math.max(distanceToSegment(before, after, a), distanceToSegment(before, after, b)) < 1.7) {
         for (const k of [at(i), at(i + 1)].sort((one, two) => two - one)) out.splice(k, 1);
