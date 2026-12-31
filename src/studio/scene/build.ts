@@ -36,15 +36,10 @@ function placeModel(room: Room, element: StudioDocument["elements"][number], mod
   const frame = elementFrame(room, element);
   // Models standing against a wall face the room, whatever their own rotation says.
   const facing = element.wall ? (Math.atan2(frame.z[0], frame.z[2]) * 180) / Math.PI : element.rotation;
-  const offset = element.wall ? element.params.offset ?? 0 : 0;
   return {
     elementId: element.id,
     modelId,
-    position: [
-      frame.origin[0] + frame.z[0] * offset,
-      frame.origin[1],
-      frame.origin[2] + frame.z[2] * offset,
-    ],
+    position: frame.origin,
     rotation: facing + (element.wall ? element.rotation : 0),
     scale: element.params.scale > 0 ? element.params.scale : 1,
     ...(element.wall ? { hideBehind: element.wall } : {}),

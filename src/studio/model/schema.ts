@@ -116,6 +116,7 @@ const documentSchema = z.object({
     workPlane: number.nonnegative(),
   }),
   ies: z.array(z.object({ id, name: label, text: z.string().max(2_000_000) })).max(300),
+  views: z.array(z.object({ id, name: label, position: vec3, target: vec3, fov: number.min(5).max(120) })).max(100).optional(),
 });
 
 export class StudioFileError extends Error {

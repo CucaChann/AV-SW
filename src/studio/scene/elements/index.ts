@@ -11,6 +11,7 @@ import {
   rugElement,
   stairElement,
 } from "./features";
+import { bedElement, glassScreenElement, tableElement, tubElement } from "./furnishings";
 import { islandElement, kitchenElement, vanityElement } from "./kitchenBath";
 import { doorElement, windowElement } from "./openings";
 import { bookcaseElement, closetElement, floatingShelvesElement, nicheElement } from "./storage";
@@ -26,6 +27,8 @@ export const ELEMENTS: readonly ElementDefinition[] = [
   kitchenElement,
   islandElement,
   vanityElement,
+  tubElement,
+  glassScreenElement,
   fireplaceElement,
   featurePanelElement,
   artElement,
@@ -33,6 +36,8 @@ export const ELEMENTS: readonly ElementDefinition[] = [
   headboardElement,
   stairElement,
   plinthElement,
+  bedElement,
+  tableElement,
   rugElement,
 ];
 

@@ -358,6 +358,58 @@ export class MeshBuilder {
     return this;
   }
 
+  /**
+   * Smooth surface through `at(u, v)` for u and v from 0 to 1, facing
+   * dP/du x dP/dv. For cushions, bedding and basins that no box or lathe makes.
+   */
+  surface(columns: number, rows: number, at: (u: number, v: number) => Vec3) {
+    const row = columns + 1;
+    const points: Vec3[] = [];
+    for (let j = 0; j <= rows; j += 1) for (let i = 0; i <= columns; i += 1) points.push(at(i / columns, j / rows));
+    const triangles: Array<[number, number, number]> = [];
+    for (let j = 0; j < rows; j += 1) {
+      for (let i = 0; i < columns; i += 1) {
+        const a = j * row + i;
+        triangles.push([a, a + 1, a + row + 1], [a, a + row + 1, a + row]);
+      }
+    }
+    // Vertex normals are the average of the triangles around them, so they can't
+    // disagree with the shape even where it pinches to a point.
+    const sums = points.map((): Vec3 => [0, 0, 0]);
+    for (const triangle of triangles) {
+      const [p, q, r] = triangle.map((index) => points[index]);
+      const ux = q[0] - p[0];
+      const uy = q[1] - p[1];
+      const uz = q[2] - p[2];
+      const vx = r[0] - p[0];
+      const vy = r[1] - p[1];
+      const vz = r[2] - p[2];
+      for (const index of triangle) {
+        sums[index][0] += uy * vz - uz * vy;
+        sums[index][1] += uz * vx - ux * vz;
+        sums[index][2] += ux * vy - uy * vx;
+      }
+    }
+    // A surface that closes on itself shares normals across its seam.
+    for (let j = 0; j <= rows; j += 1) {
+      const a = j * row;
+      const b = a + columns;
+      if (Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1], points[a][2] - points[b][2]) > 1e-6) continue;
+      const joined: Vec3 = [sums[a][0] + sums[b][0], sums[a][1] + sums[b][1], sums[a][2] + sums[b][2]];
+      sums[a] = joined;
+      sums[b] = joined;
+    }
+    const first = this.vertexCount;
+    points.forEach((p, index) => {
+      const n = sums[index];
+      const l = Math.hypot(...n);
+      // Horizontal position plus height is close enough to metres for cloth textures.
+      this.vertex(p, l > 1e-14 ? [n[0] / l, n[1] / l, n[2] / l] : [0, 1, 0], p[0] + p[1], p[2] + p[1] * 0.6);
+    });
+    for (const [a, b, c] of triangles) this.indices.push(first + a, first + b, first + c);
+    return this;
+  }
+
   build(): MeshData {
     return {
       positions: new Float32Array(this.positions),

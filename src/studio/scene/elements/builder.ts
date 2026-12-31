@@ -76,6 +76,9 @@ export function paramValue(definition: ElementDefinition, element: Element, key:
   const raw = element.params[key];
   if (!spec) return Number.isFinite(raw) ? raw : 0;
   const value = Number.isFinite(raw) ? raw : spec.default;
+  if (spec.options) {
+    return spec.options.reduce((best, option) => (Math.abs(option.value - value) < Math.abs(best - value) ? option.value : best), spec.default);
+  }
   const held = Math.min(spec.max, Math.max(spec.min, value));
   return spec.kind === "length" ? held : Math.round(held);
 }

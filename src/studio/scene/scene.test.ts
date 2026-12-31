@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Element, Room } from "../model/types";
 import { buildSurfaces } from "../light/surfaces";
 import { buildScene } from "./build";
-import { ELEMENTS } from "./elements";
+import { ELEMENTS, getElementDefinition } from "./elements";
+import { paramValue } from "./elements/builder";
 import { getFinish } from "./finishes";
 import { ceilingHeightAt, headingOf, headingToVector, nearestWall, wallFrame } from "./frames";
 import { gridLines, MeshBuilder, type MeshData } from "./meshBuilder";
@@ -196,6 +197,14 @@ describe("scene", () => {
         expect(mesh.positions.every(Number.isFinite)).toBe(true);
       }
     }
+  });
+
+  it("keeps fractional choices such as bed widths", () => {
+    const bed = getElementDefinition("bed")!;
+    const width = (size: number) => paramValue(bed, element("bed", { params: { size } }), "size");
+    expect(width(1.52)).toBe(1.52);
+    // A size nobody offers becomes the closest one that exists.
+    expect(width(1.6)).toBe(1.52);
   });
 
   it("cuts windows and niches out of the wall", () => {

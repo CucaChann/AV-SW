@@ -163,6 +163,16 @@ export type StudioView = {
   workPlane: number;
 };
 
+/** A camera position worth returning to, for reviews and presentations. */
+export type SavedView = {
+  id: string;
+  name: string;
+  position: Vec3;
+  target: Vec3;
+  /** Vertical field of view, degrees. */
+  fov: number;
+};
+
 export type LoadedIes = {
   id: string;
   /** File name as loaded. */
@@ -183,6 +193,8 @@ export type StudioDocument = {
   activeSceneId: string;
   view: StudioView;
   ies: LoadedIes[];
+  /** Saved camera positions. */
+  views?: SavedView[];
 };
 
 /** What the user has selected. */

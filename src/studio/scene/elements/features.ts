@@ -11,7 +11,12 @@ export const artElement: ElementDefinition = {
   mount: "wall",
   hangs: true,
   defaultElevation: 0.95,
-  params: [length("width", "Width", 1.2, 0.2, 4), length("height", "Height", 1.5, 0.2, 3), toggle("frame", "Frame", true)],
+  params: [
+    length("width", "Width", 1.2, 0.2, 4),
+    length("height", "Height", 1.5, 0.2, 3),
+    length("offset", "Off the wall", 0, 0, 1),
+    toggle("frame", "Frame", true),
+  ],
   finishes: [
     { key: "art", label: "Artwork", uses: ["art"], default: "art-horizon" },
     { key: "frame", label: "Frame", uses: ["metal", "cabinet"], default: "metal-black" },
@@ -145,6 +150,7 @@ export const displayElement: ElementDefinition = {
   defaultElevation: 0.65,
   params: [
     choice("diagonal", "Size", 77, [55, 65, 77, 83, 98].map((value) => ({ value, label: `${value}"` }))),
+    length("offset", "Off the wall", 0, 0, 1),
   ],
   finishes: [],
   size: (p) => ({ width: p.diagonal * inch * SCREEN_WIDTH, height: p.diagonal * inch * SCREEN_HEIGHT, depth: 0.06 }),

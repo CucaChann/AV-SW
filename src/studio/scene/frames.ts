@@ -59,7 +59,9 @@ export function floorFrame(x: number, y: number, z: number, rotationDeg: number)
 export function elementFrame(room: Room, element: Element): Frame {
   if (element.wall) {
     const frame = wallFrame(room, element.wall, element.along);
-    return { ...frame, origin: [frame.origin[0], element.elevation, frame.origin[2]] };
+    // Art on a chimney breast, or furniture standing off the wall.
+    const off = element.params.offset > 0 ? element.params.offset : 0;
+    return { ...frame, origin: [frame.origin[0] + frame.z[0] * off, element.elevation, frame.origin[2] + frame.z[2] * off] };
   }
   return floorFrame(element.x, element.elevation, element.z, element.rotation);
 }
