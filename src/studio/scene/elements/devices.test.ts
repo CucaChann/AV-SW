@@ -3,7 +3,8 @@ import type { Element, Room } from "../../model/types";
 import { SceneBuilder } from "../build";
 import { getFinish } from "../finishes";
 import { ceilingHeightAt, elementFrame } from "../frames";
-import { MICRO_KINDS } from "../micro";
+import { traceTexture } from "../../trace/textures";
+import { MICRO_KINDS, MICRO_SIZE, microPicture } from "../micro";
 import { DEVICES } from "./devices";
 import type { ElementDefinition } from "./builder";
 
@@ -120,6 +121,20 @@ describe("devices", () => {
       expect(finish.reflectance[1]).toBeLessThan(getFinish(plate).reflectance[1]);
       expect(finish.reflectance[1]).toBeGreaterThan(getFinish(plate).reflectance[1] * 0.5);
     }
+  });
+
+  it("shows a grille as one even tone from afar, without bands", () => {
+    // The smaller copies of the picture that graphics cards use, down from 512 across.
+    const { data, width } = traceTexture(microPicture("holes"), MICRO_SIZE, MICRO_SIZE);
+    const uneven = (level: number) => {
+      const size = width >> level;
+      let start = 0;
+      for (let i = 0; i < level; i += 1) start += (width >> i) ** 2 * 4;
+      const tones = Array.from({ length: size * size }, (_, i) => data[start + i * 4 + 3]);
+      return Math.max(...tones) - Math.min(...tones);
+    };
+    expect(uneven(1)).toBeGreaterThan(40);
+    for (const level of [2, 3, 4, 5]) expect(uneven(level), `copy ${level}`).toBeLessThanOrEqual(3);
   });
 
   it("writes on the buttons so that it can be read on light and dark plates", () => {

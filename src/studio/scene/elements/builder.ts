@@ -31,6 +31,8 @@ export type ElementDefinition = {
   finishes: FinishSpec[];
   /** Bottom of a newly placed element above the floor. */
   defaultElevation?: number;
+  /** Other words people look for it with. */
+  alsoCalled?: string;
   /** Lets the user raise and lower it. */
   hangs?: boolean;
   /** Its height is given to its middle and stays there when its size changes, as for switches and outlets. */

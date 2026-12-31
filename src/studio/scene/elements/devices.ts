@@ -188,6 +188,7 @@ const MORE_WORDS = ["READ", "FAN", "SHADE", "HEAT", "TEA", "ALL"];
 const keypadElement: ElementDefinition = {
   kind: "keypad",
   label: "Keypad",
+  alsoCalled: "lighting control scene buttons",
   group: "Devices",
   mount: "wall",
   hangs: true,
@@ -234,6 +235,7 @@ const BAY = { width: 0.0335, height: 0.0668 };
 const switchElement: ElementDefinition = {
   kind: "light-switch",
   label: "Switch or dimmer",
+  alsoCalled: "lighting control paddle",
   group: "Devices",
   mount: "wall",
   hangs: true,
@@ -276,6 +278,9 @@ const switchElement: ElementDefinition = {
   },
 };
 
+/** Holes are darker than what they are in, black too. */
+const holes = (b: ElementBuilder, at: Frame) => b.part("gap", brightness(b.finish("insert")) < 0.05 ? "device-hole" : "device-gap", THIN).placed(at);
+
 /** The holes of a receptacle around (x, y): two blades and the round one under them. */
 function receptacle(dark: MeshBuilder, x: number, y: number, z: number) {
   flat(dark, x - 0.0063, y + 0.0026, 0.0017, 0.0082, z);
@@ -287,6 +292,7 @@ function receptacle(dark: MeshBuilder, x: number, y: number, z: number) {
 const outletElement: ElementDefinition = {
   kind: "outlet",
   label: "Outlet",
+  alsoCalled: "receptacle power plug socket",
   group: "Devices",
   mount: "wall",
   hangs: true,
@@ -319,7 +325,7 @@ const outletElement: ElementDefinition = {
       const [w, h] = style === 0 ? [BAY.width / 2, BAY.height / 2] : [0.0225, 0.0225];
       bed(joints(b, at), [x - w, -h, x + w, h], front);
       const top = insert(b.part("insert", "insert", THIN).placed(at), [x - w, -h, x + w, h], front) + PRINT;
-      const dark = b.part("gap", "device-gap", THIN).placed(at);
+      const dark = holes(b, at);
       if (style === 0) for (const y of [0.0172, -0.0172]) receptacle(dark, x, y, top);
       else receptacle(dark, x, style === 1 ? 0.001 : 0.0058, top);
       if (style === 2) for (const side of [-0.0075, 0.0075]) usbPort(dark, x + side, -0.0142, top);
@@ -341,6 +347,7 @@ function dataPort(dark: MeshBuilder, x: number, y: number, z: number) {
 const dataPlateElement: ElementDefinition = {
   kind: "data-plate",
   label: "USB or data plate",
+  alsoCalled: "network ethernet jack charger port",
   group: "Devices",
   mount: "wall",
   hangs: true,
@@ -362,7 +369,7 @@ const dataPlateElement: ElementDefinition = {
     const bay: Box = [-BAY.width / 2, -BAY.height / 2, BAY.width / 2, BAY.height / 2];
     bed(joints(b, at), bay, front);
     const top = insert(b.part("insert", "insert", THIN).placed(at), bay, front) + PRINT;
-    const dark = b.part("gap", "device-gap", THIN).placed(at);
+    const dark = holes(b, at);
     const rows = Math.min(2, b.p("ports"));
     const columns = b.p("ports") / rows;
     for (let i = 0; i < rows * columns; i += 1) {
@@ -378,6 +385,7 @@ const DIAL = inches(3.375);
 const thermostatElement: ElementDefinition = {
   kind: "thermostat",
   label: "Thermostat",
+  alsoCalled: "climate temperature heating cooling",
   group: "Devices",
   mount: "wall",
   hangs: true,
@@ -422,6 +430,7 @@ const screenSize = (diagonal: number) => {
 const touchScreenElement: ElementDefinition = {
   kind: "touch-screen",
   label: "Touch screen",
+  alsoCalled: "control panel tablet",
   group: "Devices",
   mount: "wall",
   hangs: true,
@@ -453,6 +462,7 @@ const INTERCOM = { width: inches(3.75), height: inches(8) };
 const intercomElement: ElementDefinition = {
   kind: "intercom",
   label: "Intercom",
+  alsoCalled: "door station doorbell",
   group: "Devices",
   mount: "wall",
   hangs: true,
@@ -490,6 +500,7 @@ const cones = (sizes: number[]) => sizes.map((value) => ({ value, label: value %
 const wallSpeakerElement: ElementDefinition = {
   kind: "speaker-wall",
   label: "In-wall speaker",
+  alsoCalled: "audio sound music",
   group: "Devices",
   mount: "wall",
   hangs: true,
@@ -510,6 +521,7 @@ const wallSpeakerElement: ElementDefinition = {
 const ceilingSpeakerElement: ElementDefinition = {
   kind: "speaker-ceiling",
   label: "In-ceiling speaker",
+  alsoCalled: "audio sound music",
   group: "Devices",
   mount: "ceiling",
   params: [
@@ -536,6 +548,7 @@ const ACCESS_POINT = inches(8);
 const accessPointElement: ElementDefinition = {
   kind: "access-point",
   label: "Wireless access point",
+  alsoCalled: "wifi wi-fi network wap",
   group: "Devices",
   mount: "ceiling",
   params: [toggle("light", "Status light", true)],
@@ -557,6 +570,7 @@ const DETECTOR = inches(4.5);
 const smokeDetectorElement: ElementDefinition = {
   kind: "smoke-detector",
   label: "Smoke detector",
+  alsoCalled: "fire alarm",
   group: "Devices",
   mount: "ceiling",
   params: [],
@@ -578,6 +592,7 @@ const smokeDetectorElement: ElementDefinition = {
 const sprinklerElement: ElementDefinition = {
   kind: "sprinkler",
   label: "Sprinkler cover",
+  alsoCalled: "fire",
   group: "Devices",
   mount: "ceiling",
   params: [],
@@ -594,6 +609,7 @@ const sprinklerElement: ElementDefinition = {
 const airDiffuserElement: ElementDefinition = {
   kind: "air-diffuser",
   label: "Linear air diffuser",
+  alsoCalled: "climate vent register supply slot",
   group: "Devices",
   mount: "ceiling",
   params: [length("length", "Length", inches(48), 0.3, 6), count("slots", "Slots", 2, 1, 4)],
@@ -603,17 +619,19 @@ const airDiffuserElement: ElementDefinition = {
     const [x, slots] = [b.p("length") / 2, b.p("slots")];
     const y = slotWidth(slots) / 2;
     const t = 0.0045;
+    // Slots are black all the way in. Close behind the front they stay dark lines when seen from the side, too.
+    const dark = t - 0.0018;
     const frame = b.part("plate", "plate", THIN).placed(OVERHEAD);
     // On a long one the light doesn't change much from hand to hand.
     const step = Math.max(0.15, x / 7);
-    rim(frame, x * 2, y * 2, frameSection(FLANGE, t), step);
-    b.part("recess", "device-recess", THIN).placed(OVERHEAD).quad([-x + 0.002, -y + 0.002, 0.0006], [x * 2 - 0.004, 0, 0], [0, y * 2 - 0.004, 0], { step: step * 2 });
+    rim(frame, x * 2, y * 2, frameSection(FLANGE, t, dark - 0.0005), step);
+    b.part("recess", "device-recess", THIN).placed(OVERHEAD).quad([-x + 0.002, -y + 0.002, dark], [x * 2 - 0.004, 0, 0], [0, y * 2 - 0.004, 0], { step: step * 2 });
     const blades = b.part("blades", "metal-black", THIN).placed(OVERHEAD);
     for (let i = 0; i < slots; i += 1) {
       const from = -y + FLANGE + i * (SLOT + BAR);
-      if (i > 0) frame.box([-x + FLANGE, from - BAR, 0], [x - FLANGE, from, t - 0.0004], { step, bevel: 0.0006, skip: ["-z", "-x", "+x"] });
+      if (i > 0) frame.box([-x + FLANGE, from - BAR, dark - 0.0005], [x - FLANGE, from, t - 0.0004], { step, bevel: 0.0006, skip: ["-z", "-x", "+x"] });
       // The blade that steers the air shows as a faint line in the dark.
-      blades.box([-x + FLANGE, from + SLOT * 0.4, 0.0006], [x - FLANGE, from + SLOT * 0.4 + 0.0016, 0.0026], { step: step * 2, bevel: 0.0003, skip: ["-z", "-x", "+x"] });
+      blades.box([-x + FLANGE, from + SLOT * 0.4, dark - 0.0005], [x - FLANGE, from + SLOT * 0.4 + 0.0016, dark + 0.0009], { step: step * 2, bevel: 0.0003, skip: ["-z", "-x", "+x"] });
     }
   },
 };
@@ -626,13 +644,13 @@ const slotWidth = (slots: number) => FLANGE * 2 + SLOT * slots + BAR * (slots - 
 const MARGIN = 0.016;
 const BLADE = 0.0058;
 
-/** Bars in a frame with the dark duct behind them. */
+/** Bars in a frame. Between white ones the light finds its way in, so what is behind them isn't black. */
 function barGrille(b: ElementBuilder, at: Frame, width: number, height: number) {
   const [x, y] = [width / 2 - MARGIN, height / 2 - MARGIN];
   const t = 0.0065;
   const frame = b.part("plate", "plate", THIN).placed(at);
   rim(frame, width, height, frameSection(MARGIN, t));
-  b.part("recess", "device-recess", THIN).placed(at).quad([-x - 0.006, -y - 0.006, 0.0006], [x * 2 + 0.012, 0, 0], [0, y * 2 + 0.012, 0], { step: 0.3 });
+  joints(b, at).quad([-x - 0.006, -y - 0.006, 0.0006], [x * 2 + 0.012, 0, 0], [0, y * 2 + 0.012, 0], { step: 0.3 });
   const bars = Math.max(1, Math.round((y * 2) / 0.0127) - 1);
   const gap = (y * 2 - bars * BLADE) / (bars + 1);
   const step = Math.max(0.3, x);
@@ -647,6 +665,7 @@ const returnParams = [length("width", "Width", inches(16), 0.15, 1.2), length("h
 const airReturnElement: ElementDefinition = {
   kind: "air-return",
   label: "Wall return grille",
+  alsoCalled: "climate vent register exhaust",
   group: "Devices",
   mount: "wall",
   hangs: true,
@@ -661,6 +680,7 @@ const airReturnElement: ElementDefinition = {
 const ceilingReturnElement: ElementDefinition = {
   kind: "air-return-ceiling",
   label: "Ceiling return grille",
+  alsoCalled: "climate vent register exhaust",
   group: "Devices",
   mount: "ceiling",
   params: [returnParams[0], { ...returnParams[1], key: "depth", label: "Depth" }],

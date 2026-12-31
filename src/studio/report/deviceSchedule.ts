@@ -12,7 +12,7 @@ import { capitalize, groupBy, inchesOf, oneLine, unique } from "./format";
 export type DeviceScheduleRow = {
   /** Such as "Keypad". */
   device: string;
-  /** What it is set to: "4 buttons in a column, 1 column, 1 gang, engraved". */
+  /** What it is set to: "4 buttons in a column, 1 gang, engraved". */
   details: string;
   finish: string;
   quantity: number;
@@ -36,6 +36,8 @@ function detailsOf(definition: ElementDefinition, element: Element, units: UnitS
     .filter(({ key }) => !NO_PART.has(key))
     .flatMap(({ key, label, kind, options }) => {
       const value = paramValue(definition, element, key);
+      // One column is what everybody expects.
+      if (key === "columns" && value === 1) return [];
       const name = label.toLowerCase();
       const counted = `${value} ${value === 1 ? name.replace(/s\b/, "") : name}`;
       if (options) {

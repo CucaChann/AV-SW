@@ -55,7 +55,7 @@ describe("device schedule", () => {
 
   it("says what each one is set to", () => {
     const details = (...elements: Element[]) => deviceSchedule(withDevices(...elements)).rows.map((row) => row.details);
-    expect(details(device("keypad", { wall: "north" }))).toEqual(["4 buttons in a column, 1 column, 1 gang, engraved"]);
+    expect(details(device("keypad", { wall: "north" }))).toEqual(["4 buttons in a column, 1 gang, engraved"]);
     expect(details(device("keypad", { wall: "north", params: { buttons: 1, columns: 2, gangs: 2, marks: 0 } }))).toEqual(["1 button in a column, 2 columns, 2 gangs"]);
     expect(details(device("light-switch", { wall: "east" }), device("speaker-ceiling", { ceiling: true, params: { shape: 1, cone: 8 } }))).toEqual(["Dimmer, 1 gang", 'Square, 8"']);
     expect(details(device("data-plate", { wall: "north" }), device("data-plate", { wall: "north", params: { style: 1, ports: 1 } }))).toEqual(["USB, 2 ports", "Data, 1 port"]);

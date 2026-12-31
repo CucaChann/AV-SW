@@ -249,8 +249,8 @@ export function rowsOf(id: string): TextureRows | undefined {
 /** How matte a finish is overall, texture included. */
 export const averageRoughness = ({ texture, roughness }: Finish) => roughness * (texture ? TEXTURE_DATA[texture].roughness : 1);
 
-/** The part of a speaker grille that is holes. */
-const OPEN = 0.34;
+/** How much darker a speaker grille is than its metal: what the holes let in comes back in part. */
+const OPEN = 0.28;
 
 /** A metal as the grille of a speaker. From afar it is one even tone, darker than the metal, as it is behind the holes. */
 function perforated({ id, label, color, reflectance, roughness, metalness, clouds: uneven }: Finish) {
@@ -304,6 +304,7 @@ const INTERNAL: Finish[] = [
   finish({ id: "device-gap", label: "Shadow gap", color: "#262523", uses: [], roughness: 0.9 }),
   finish({ id: "device-joint", label: "Joint in white", color: "#8f8a81", uses: [], roughness: 0.9 }),
   finish({ id: "device-recess", label: "Recess", color: "#1b1a19", uses: [], roughness: 0.95 }),
+  finish({ id: "device-hole", label: "Opening in black", color: "#0b0b0a", uses: [], roughness: 0.95 }),
   finish({ id: "device-mark-dark", label: "Engraving, dark", color: "#6f6a62", uses: [], roughness: 0.7 }),
   finish({ id: "device-mark-light", label: "Engraving, light", color: "#a8a197", uses: [], roughness: 0.7 }),
   finish({ id: "device-light", label: "Indicator", color: "#ffdfae", uses: [], roughness: 0.4 }),
