@@ -10,7 +10,7 @@
  * and color changes are a weighted sum, done by `LightField.compose`.
  */
 import { closestHit, HIT } from "./bvh";
-import { directLight, type Light, type Receivers } from "./lights";
+import { directLight, type Light, type Receivers, type Vec3 } from "./lights";
 import { NO_CELL, type Surfaces } from "./surfaces";
 
 /** Rays per cell are traced in batches of this size. */
@@ -97,13 +97,51 @@ export function traceRays(
 }
 
 export type LayerSolution = {
-  /** Lux per sample, for an output of 1 on every light's own lumens. */
+  /** Lux per sample with every light in the layer at full output. */
   direct: Float32Array;
+  /**
+   * Sum of (direction to light x lux) per sample, xyz. Its length against
+   * `direct` says how one-sided the light is; rough stone and slats need it to
+   * show relief under a grazing light.
+   */
+  toward: Float32Array;
   /** Bounced lux per cell, RGB. */
   bounced: Float32Array;
 };
 
-type Contribution = { index: Uint32Array; value: Float32Array; scale: number; layer: number };
+type Contribution = { light: Light; index: Uint32Array; value: Float32Array; scale: number; layer: number };
+
+/** Point a surface sample "sees" the light at. */
+function lightPoint(light: Light, x: number, y: number, z: number, out: Vec3) {
+  switch (light.kind) {
+    case "point":
+      out[0] = light.position[0];
+      out[1] = light.position[1];
+      out[2] = light.position[2];
+      return;
+    case "line": {
+      const { start, end } = light;
+      const vx = end[0] - start[0];
+      const vy = end[1] - start[1];
+      const vz = end[2] - start[2];
+      const lengthSq = vx * vx + vy * vy + vz * vz || 1;
+      const t = Math.min(1, Math.max(0, ((x - start[0]) * vx + (y - start[1]) * vy + (z - start[2]) * vz) / lengthSq));
+      out[0] = start[0] + vx * t;
+      out[1] = start[1] + vy * t;
+      out[2] = start[2] + vz * t;
+      return;
+    }
+    case "area":
+      out[0] = light.center[0];
+      out[1] = light.center[1];
+      out[2] = light.center[2];
+      return;
+    case "sun":
+      out[0] = x - light.axis[0] * 100;
+      out[1] = y - light.axis[1] * 100;
+      out[2] = z - light.axis[2] * 100;
+  }
+}
 
 export class LightSolver {
   readonly surfaces: Surfaces;
@@ -162,7 +200,7 @@ export class LightSolver {
         k += 1;
       }
     }
-    this.contributions.set(light.id, { index, value, scale: light.output, layer: light.layer });
+    this.contributions.set(light.id, { light, index, value, scale: light.output, layer: light.layer });
   }
 
   /** Changes only the brightness or layer of a light whose shape is unchanged. */
@@ -194,11 +232,27 @@ export class LightSolver {
    */
   solveLayer(layer: number, options: { maxRays?: number; maxBounces?: number } = {}): LayerSolution {
     const { surfaces } = this;
+    const { samples } = surfaces;
     const direct = new Float32Array(surfaces.sampleCount);
+    const toward = new Float32Array(surfaces.sampleCount * 3);
+    const at: Vec3 = [0, 0, 0];
     for (const item of this.contributions.values()) {
       if (item.layer !== layer) continue;
-      const { index, value, scale } = item;
-      for (let k = 0; k < index.length; k += 1) direct[index[k]] += value[k] * scale;
+      const { light, index, value, scale } = item;
+      for (let k = 0; k < index.length; k += 1) {
+        const i = index[k];
+        const o = i * 3;
+        const lux = value[k] * scale;
+        direct[i] += lux;
+        lightPoint(light, samples[o], samples[o + 1], samples[o + 2], at);
+        const dx = at[0] - samples[o];
+        const dy = at[1] - samples[o + 1];
+        const dz = at[2] - samples[o + 2];
+        const share = lux / Math.max(1e-6, Math.sqrt(dx * dx + dy * dy + dz * dz));
+        toward[o] += dx * share;
+        toward[o + 1] += dy * share;
+        toward[o + 2] += dz * share;
+      }
     }
 
     const cellDirect = new Float32Array(surfaces.cellCount);
@@ -209,9 +263,8 @@ export class LightSolver {
 
     const previous = this.layers.get(layer)?.bounced;
     const bounced = this.bounce(cellDirect, previous, options.maxRays ?? Infinity, options.maxBounces ?? 12);
-    const solution = { direct, bounced };
-    this.layers.set(layer, solution);
-    return { direct, bounced: this.smooth(bounced) };
+    this.layers.set(layer, { direct, toward, bounced });
+    return { direct, toward, bounced: this.smooth(bounced) };
   }
 
   private bounce(cellDirect: Float32Array, start: Float32Array | undefined, maxRays: number, maxBounces: number) {
@@ -401,18 +454,21 @@ export class LightField {
     return [...this.layers.keys()];
   }
 
-  /** Lux (RGB) per sample into `out` (3 floats per sample). */
-  compose(mix: Map<number, LayerMix>, out: Float32Array) {
+  /**
+   * Lux (RGB) per sample into `out`, and the direction-weighted direct light
+   * into `toward` when given (both 3 floats per sample).
+   */
+  compose(mix: Map<number, LayerMix>, out: Float32Array, toward?: Float32Array) {
     const { sampleCount, cellCount, cells, blendCell, blendWeight } = this;
     cells.fill(0);
-    const active: Array<{ direct: Float32Array; r: number; g: number; b: number }> = [];
+    const active: Array<{ direct: Float32Array; toward: Float32Array; level: number; r: number; g: number; b: number }> = [];
     for (const [layer, solution] of this.layers) {
       const settings = mix.get(layer);
       if (!settings || settings.level <= 0) continue;
       const r = settings.color[0] * settings.level;
       const g = settings.color[1] * settings.level;
       const b = settings.color[2] * settings.level;
-      active.push({ direct: solution.direct, r, g, b });
+      active.push({ direct: solution.direct, toward: solution.toward, level: settings.level, r, g, b });
       const { bounced } = solution;
       for (let c = 0; c < cellCount; c += 1) {
         cells[c * 3] += bounced[c * 3] * r;
@@ -424,6 +480,9 @@ export class LightField {
       let r = 0;
       let g = 0;
       let b = 0;
+      let x = 0;
+      let y = 0;
+      let z = 0;
       for (let k = i * 4; k < i * 4 + 4; k += 1) {
         const w = blendWeight[k];
         if (w === 0) continue;
@@ -439,10 +498,18 @@ export class LightField {
         r += lux * item.r;
         g += lux * item.g;
         b += lux * item.b;
+        x += item.toward[i * 3] * item.level;
+        y += item.toward[i * 3 + 1] * item.level;
+        z += item.toward[i * 3 + 2] * item.level;
       }
       out[i * 3] = r;
       out[i * 3 + 1] = g;
       out[i * 3 + 2] = b;
+      if (toward) {
+        toward[i * 3] = x;
+        toward[i * 3 + 1] = y;
+        toward[i * 3 + 2] = z;
+      }
     }
   }
 }

@@ -46,6 +46,8 @@ export type QuadOptions = {
   uv?: [number, number];
   /** Turns the texture a quarter turn, for grain running the other way. */
   turnGrain?: boolean;
+  /** Stretches the texture once across the quad instead of tiling it in metres (artwork). */
+  fitTexture?: boolean;
 };
 
 export type BoxFace = "+x" | "-x" | "+y" | "-y" | "+z" | "-z";
@@ -116,8 +118,8 @@ export class MeshBuilder {
         this.vertex(
           [origin[0] + u[0] * s + v[0] * t, origin[1] + u[1] * s + v[1] * t, origin[2] + u[2] * s + v[2] * t],
           normal,
-          options.turnGrain ? baseV + b : baseU + a,
-          options.turnGrain ? baseU + a : baseV + b,
+          options.fitTexture ? s : options.turnGrain ? baseV + b : baseU + a,
+          options.fitTexture ? t : options.turnGrain ? baseU + a : baseV + b,
         );
       }
     }
@@ -314,29 +316,43 @@ export class MeshBuilder {
 
   /**
    * Surface of revolution around a vertical axis through `base`. `profile` lists
-   * [radius, height] from bottom to top along the outside.
+   * [radius, height] from bottom to top along the outside, then down the inside
+   * for open vessels. Shading is smooth except at corners sharper than 50 degrees.
    */
   lathe(base: Vec3, profile: Array<[number, number]>, segments = 32) {
-    const first = this.vertexCount;
-    const count = profile.length;
-    for (let j = 0; j < count; j += 1) {
-      const [r, y] = profile[j];
-      const before = profile[Math.max(0, j - 1)];
-      const after = profile[Math.min(count - 1, j + 1)];
-      const dr = after[0] - before[0];
-      const dy = after[1] - before[1];
+    const count = profile.length - 1;
+    // Outward normal (radial, vertical) of each profile segment.
+    const flat = Array.from({ length: count }, (_, j): [number, number] => {
+      const dr = profile[j + 1][0] - profile[j][0];
+      const dy = profile[j + 1][1] - profile[j][1];
       const l = Math.hypot(dr, dy) || 1;
+      return [dy / l, -dr / l];
+    });
+    const blend = (j: number, other: number): [number, number] => {
+      const own = flat[j];
+      const next = flat[other];
+      if (!next || own[0] * next[0] + own[1] * next[1] < 0.64) return own;
+      const x = own[0] + next[0];
+      const y = own[1] + next[1];
+      const l = Math.hypot(x, y);
+      return [x / l, y / l];
+    };
+    const ring = ([r, y]: [number, number], [nr, ny]: [number, number]) => {
+      const first = this.vertexCount;
       for (let i = 0; i <= segments; i += 1) {
         const angle = (i / segments) * Math.PI * 2;
         const c = Math.cos(angle);
         const s = Math.sin(angle);
-        this.vertex([base[0] + c * r, base[1] + y, base[2] - s * r], [(c * dy) / l, -dr / l, (-s * dy) / l], angle * r, y);
+        this.vertex([base[0] + c * r, base[1] + y, base[2] - s * r], [c * nr, ny, -s * nr], angle * r, y);
       }
-    }
-    for (let j = 0; j + 1 < count; j += 1) {
+      return first;
+    };
+    for (let j = 0; j < count; j += 1) {
+      const low = ring(profile[j], blend(j, j - 1));
+      const high = ring(profile[j + 1], blend(j, j + 1));
       for (let i = 0; i < segments; i += 1) {
-        const a = first + j * (segments + 1) + i;
-        this.indices.push(a, a + 1, a + segments + 2, a, a + segments + 2, a + segments + 1);
+        if (profile[j][0] > 0.002) this.indices.push(low + i, low + i + 1, high + i + 1);
+        if (profile[j + 1][0] > 0.002) this.indices.push(low + i, high + i + 1, high + i);
       }
     }
     return this;

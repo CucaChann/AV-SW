@@ -1,0 +1,215 @@
+import { describe, expect, it } from "vitest";
+import type { Element, Room } from "../model/types";
+import { buildSurfaces } from "../light/surfaces";
+import { buildScene } from "./build";
+import { ELEMENTS } from "./elements";
+import { getFinish } from "./finishes";
+import { ceilingHeightAt, headingOf, headingToVector, nearestWall, wallFrame } from "./frames";
+import { gridLines, MeshBuilder, type MeshData } from "./meshBuilder";
+
+const room = (extra: Partial<Room> = {}): Room => ({
+  width: 7,
+  depth: 5.5,
+  height: 2.75,
+  ceiling: { type: "flat" },
+  finishes: {
+    floor: "oak-wide-plank",
+    ceiling: "paint-white",
+    north: "paint-white",
+    east: "paint-white",
+    south: "paint-white",
+    west: "paint-white",
+  },
+  baseboard: true,
+  ...extra,
+});
+
+const element = (kind: string, extra: Partial<Element> = {}): Element => ({
+  id: "e1",
+  kind,
+  name: kind,
+  wall: "north",
+  along: 0,
+  x: 0,
+  z: 0,
+  rotation: 0,
+  elevation: 0,
+  params: {},
+  finishes: {},
+  ...extra,
+});
+
+/** Every triangle must be real and face the same way as its vertex normals. */
+function checkMesh(mesh: MeshData) {
+  const { positions, normals, indices } = mesh;
+  let flipped = 0;
+  let empty = 0;
+  for (let t = 0; t < indices.length; t += 3) {
+    const [a, b, c] = [indices[t] * 3, indices[t + 1] * 3, indices[t + 2] * 3];
+    const u = [positions[b] - positions[a], positions[b + 1] - positions[a + 1], positions[b + 2] - positions[a + 2]];
+    const v = [positions[c] - positions[a], positions[c + 1] - positions[a + 1], positions[c + 2] - positions[a + 2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const area = Math.hypot(...n);
+    if (area < 1e-10) {
+      empty += 1;
+      continue;
+    }
+    const mean = [0, 1, 2].map((k) => normals[a + k] + normals[b + k] + normals[c + k]);
+    if (n[0] * mean[0] + n[1] * mean[1] + n[2] * mean[2] < 0) flipped += 1;
+  }
+  // One assertion for the whole mesh: per-vertex assertions made this file take 15 s.
+  let worst = 0;
+  for (let i = 0; i < normals.length; i += 3) {
+    worst = Math.max(worst, Math.abs(Math.hypot(normals[i], normals[i + 1], normals[i + 2]) - 1));
+  }
+  expect(worst).toBeLessThan(0.001);
+  return { flipped, empty, triangles: indices.length / 3 };
+}
+
+describe("mesh builder", () => {
+  it("cuts exact holes", () => {
+    const mesh = new MeshBuilder().quad([0, 0, 0], [4, 0, 0], [0, 3, 0], { step: 0.25, holes: [{ u0: 1.1, u1: 2.3, v0: 0.4, v1: 1.9 }] }).build();
+    let area = 0;
+    for (let t = 0; t < mesh.indices.length; t += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => mesh.indices[t + k] * 3);
+      const ux = mesh.positions[b] - mesh.positions[a];
+      const uy = mesh.positions[b + 1] - mesh.positions[a + 1];
+      const vx = mesh.positions[c] - mesh.positions[a];
+      const vy = mesh.positions[c + 1] - mesh.positions[a + 1];
+      area += (ux * vy - uy * vx) / 2;
+    }
+    expect(area).toBeCloseTo(12 - 1.2 * 1.5, 4);
+  });
+
+  it("keeps grid lines in order and on the hole edges", () => {
+    const lines = gridLines(2, 0.3, [0.5, 1.4, 1.4]);
+    expect(lines).toContain(0.5);
+    expect(lines).toContain(1.4);
+    expect([...lines].sort((a, b) => a - b)).toEqual(lines);
+    expect(gridLines(2, Infinity)).toEqual([0, 2]);
+  });
+
+  it("builds closed, outward-facing boxes, beveled or not", () => {
+    for (const bevel of [0, 0.02]) {
+      const mesh = new MeshBuilder().box([-1, 0, -0.5], [1, 0.8, 0.5], { step: 0.2, bevel }).build();
+      expect(checkMesh(mesh).flipped).toBe(0);
+      // Volume by the divergence theorem; only a closed, consistently wound box gets it right.
+      let volume = 0;
+      for (let t = 0; t < mesh.indices.length; t += 3) {
+        const [a, b, c] = [0, 1, 2].map((k) => {
+          const i = mesh.indices[t + k] * 3;
+          return [mesh.positions[i], mesh.positions[i + 1], mesh.positions[i + 2]];
+        });
+        volume +=
+          (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+      }
+      if (bevel === 0) expect(volume).toBeCloseTo(1.6, 3);
+      else {
+        expect(volume).toBeLessThan(1.6);
+        expect(volume).toBeGreaterThan(1.58);
+      }
+    }
+  });
+});
+
+describe("room frames", () => {
+  it("puts x to the right and z into the room on every wall", () => {
+    for (const wall of ["north", "east", "south", "west"] as const) {
+      const f = wallFrame(room(), wall);
+      const cross = [
+        f.x[1] * f.y[2] - f.x[2] * f.y[1],
+        f.x[2] * f.y[0] - f.x[0] * f.y[2],
+        f.x[0] * f.y[1] - f.x[1] * f.y[0],
+      ];
+      for (let k = 0; k < 3; k += 1) expect(cross[k]).toBeCloseTo(f.z[k], 6);
+      // Into the room means toward its centre.
+      expect(f.origin[0] * f.z[0] + f.origin[2] * f.z[2]).toBeLessThan(0);
+    }
+  });
+
+  it("finds the nearest wall and the ceiling height", () => {
+    expect(nearestWall(room(), 0.5, -2.6)).toMatchObject({ wall: "north", along: 0.5 });
+    expect(nearestWall(room(), 3.4, 1)).toMatchObject({ wall: "east", along: 1 });
+    const tray = room({ ceiling: { type: "tray", border: 0.6, rise: 0.25, trough: 0.15, lip: 0.06 } });
+    expect(ceilingHeightAt(tray, 0, 0)).toBeCloseTo(3);
+    expect(ceilingHeightAt(tray, 3.3, 0)).toBeCloseTo(2.75);
+  });
+
+  it("converts headings both ways", () => {
+    for (const heading of [0, 45, 90, 200, 315]) expect(headingOf(headingToVector(heading))).toBeCloseTo(heading, 5);
+    expect(headingOf([1, 0, 0])).toBeCloseTo(90);
+  });
+});
+
+describe("scene", () => {
+  const ceilings: Room["ceiling"][] = [
+    { type: "flat" },
+    { type: "tray", border: 0.7, rise: 0.25, trough: 0.16, lip: 0.06 },
+    { type: "floating", gap: 0.15, drop: 0.15 },
+  ];
+
+  it("builds every ceiling type with faces toward the room", () => {
+    for (const ceiling of ceilings) {
+      const scene = buildScene({ room: room({ ceiling }), elements: [] });
+      for (const mesh of scene.meshes) expect(checkMesh(mesh), mesh.id).toMatchObject({ flipped: 0 });
+      expect(scene.slots).toHaveLength(ceiling.type === "flat" ? 0 : 4);
+    }
+  });
+
+  it.each(ELEMENTS.map((definition) => [definition.kind, definition] as const))("builds %s on every wall", (kind, definition) => {
+    for (const wall of ["north", "east", "south", "west"] as const) {
+      const placed = element(kind, {
+        wall: definition.mount === "wall" ? wall : null,
+        elevation: definition.defaultElevation ?? 0,
+        rotation: 30,
+      });
+      const scene = buildScene({ room: room(), elements: [placed] });
+      const own = scene.meshes.filter((mesh) => mesh.owner.kind === "element");
+      expect(own.length).toBeGreaterThan(0);
+      let vertices = 0;
+      for (const mesh of own) {
+        const result = checkMesh(mesh);
+        expect(result, mesh.id).toMatchObject({ flipped: 0, empty: 0 });
+        expect(mesh.positions.every(Number.isFinite), mesh.id).toBe(true);
+        // Finishes must exist, not fall back to paint.
+        expect(getFinish(mesh.finish).id, mesh.id).toBe(mesh.finish);
+        vertices += mesh.positions.length / 3;
+      }
+      expect(vertices).toBeLessThan(45000);
+      for (const slot of scene.slots) {
+        expect(Math.hypot(...slot.normal)).toBeCloseTo(1, 5);
+        expect(Math.hypot(slot.end[0] - slot.start[0], slot.end[1] - slot.start[1], slot.end[2] - slot.start[2])).toBeGreaterThan(0.1);
+      }
+      expect(new Set(scene.slots.map((slot) => slot.id)).size).toBe(scene.slots.length);
+    }
+  });
+
+  it.each(ELEMENTS.map((definition) => [definition.kind, definition] as const))("survives the extremes of %s", (kind, definition) => {
+    for (const end of ["min", "max"] as const) {
+      const params = Object.fromEntries(definition.params.map((param) => [param.key, param[end]]));
+      const scene = buildScene({
+        room: room({ width: 9.5, depth: 9.5 }),
+        elements: [element(kind, { params, wall: definition.mount === "wall" ? "north" : null })],
+      });
+      for (const mesh of scene.meshes) {
+        expect(checkMesh(mesh).flipped, `${mesh.id} at ${end}`).toBe(0);
+        expect(mesh.positions.every(Number.isFinite)).toBe(true);
+      }
+    }
+  });
+
+  it("cuts windows and niches out of the wall", () => {
+    const solid = buildScene({ room: room(), elements: [] });
+    const cut = buildScene({ room: room(), elements: [element("window", { elevation: 0.5, params: { width: 2, height: 1.5 } })] });
+    const area = (scene: typeof solid) => {
+      const surfaces = buildSurfaces(scene.meshes.filter((mesh) => mesh.id === "room/north").map((mesh) => ({ ...mesh, reflectance: [0.5, 0.5, 0.5] as [number, number, number] })));
+      return surfaces.area.reduce((sum, value) => sum + value, 0);
+    };
+    expect(area(solid) - area(cut)).toBeCloseTo(3, 2);
+    expect(cut.openings[0]).toMatchObject({ wall: "north", window: true, v0: 0.5, v1: 2 });
+  });
+
+  it("keeps elements it doesn't know out of the picture", () => {
+    expect(buildScene({ room: room(), elements: [element("time-machine")] }).meshes.every((mesh) => mesh.owner.kind === "surface")).toBe(true);
+  });
+});

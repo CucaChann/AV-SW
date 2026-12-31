@@ -1,0 +1,157 @@
+/** From "this product with these options" to numbers the light solver can use. */
+import {
+  beamTable,
+  lambertTable,
+  linearOpticTable,
+  omniTable,
+  shadeTable,
+  wallWashTable,
+  type DistributionTable,
+} from "../photometry/distribution";
+import { parseIes, type IesFile } from "../photometry/ies";
+import type { LoadedIes, ProductChoice } from "../model/types";
+import { METERS_PER_FOOT } from "../model/units";
+import type { Catalog, LightFamily, LightOption } from "./types";
+
+export type ResolvedProduct = {
+  family: LightFamily;
+  option: LightOption;
+  table: DistributionTable;
+  /** Point fixtures. */
+  lumens: number;
+  watts: number;
+  /** Linear light. */
+  lumensPerMeter: number;
+  wattsPerMeter: number;
+  cctK: number;
+  /** Beam shape comes from an IES file, not from catalog numbers. */
+  measured: boolean;
+  /** What had to be assumed, in words for the schedule. */
+  assumptions: string[];
+  /** Half the published beam, for aiming cones; null for diffuse light. */
+  beamDeg: number | null;
+};
+
+const MISSING = "Product not in this version's catalog";
+
+/** Placeholder for a product id that no longer exists, so old files still open. */
+const UNKNOWN: LightFamily = {
+  id: "unknown",
+  brand: "Unknown",
+  manufacturer: "Unknown",
+  name: MISSING,
+  description: MISSING,
+  group: "Recessed",
+  colorMode: "static",
+  cctOptions: [3000],
+  controls: ["phase"],
+  finishes: [],
+  review: "generic",
+  options: [{ id: "unknown", label: MISSING, distribution: "spot", form: "downlight", beamDeg: 40, lumens: 0, watts: 0 }],
+};
+
+const parsedFiles = new WeakMap<LoadedIes, IesFile | null>();
+
+/** Parses each loaded file once; a damaged file resolves to null. */
+export function loadedIes(files: LoadedIes[], id: string | undefined): IesFile | null {
+  const file = id ? files.find((item) => item.id === id) : undefined;
+  if (!file) return null;
+  let parsed = parsedFiles.get(file);
+  if (parsed === undefined) {
+    try {
+      parsed = parseIes(file.text);
+    } catch {
+      parsed = null;
+    }
+    parsedFiles.set(file, parsed);
+  }
+  return parsed;
+}
+
+const tableCache = new Map<string, DistributionTable>();
+
+function cached(key: string, make: () => DistributionTable) {
+  let table = tableCache.get(key);
+  if (!table) {
+    table = make();
+    tableCache.set(key, table);
+  }
+  return table;
+}
+
+function catalogTable(option: LightOption, beamDeg: number | undefined, lumens: number): DistributionTable {
+  switch (option.distribution) {
+    case "wall-wash":
+      return cached("wash", () => wallWashTable());
+    case "linear-diffuse":
+      return cached("lambert", () => lambertTable());
+    case "linear-optic":
+      return cached(`optic:${beamDeg ?? 40}`, () => linearOpticTable(beamDeg ?? 40));
+    case "omni":
+      return cached("omni", () => omniTable());
+    case "shade":
+      return cached("shade", () => shadeTable());
+    case "spot": {
+      const input = { beamDeg: beamDeg ?? 40, fieldDeg: option.fieldDeg, centerBeamCd: option.centerBeamCd, lumens };
+      return cached(`spot:${JSON.stringify(input)}`, () => beamTable(input));
+    }
+  }
+}
+
+export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: LoadedIes[] = []): ResolvedProduct {
+  const family = catalog.get(choice.familyId) ?? UNKNOWN;
+  const option = family.options.find((item) => item.id === choice.optionId) ?? family.options[0];
+  const assumptions: string[] = [];
+  const generic = family.review === "generic" ? choice.generic : undefined;
+  const linear = option.form === "linear";
+
+  const beamDeg = generic?.beamDeg ?? option.beamDeg;
+  let lumens = generic?.lumens ?? option.lumens ?? 0;
+  let watts = generic?.watts ?? option.watts ?? 0;
+  let perFoot = generic?.lumens ?? option.lumensPerFt ?? 0;
+  let wattsPerFoot = generic?.watts ?? option.wattsPerFt ?? 0;
+
+  const file = loadedIes(files, choice.iesId);
+  if (choice.iesId && !file) assumptions.push("The loaded IES file can't be read, so the catalog beam is used");
+  if (file) {
+    if (linear) {
+      // A linear sample is measured at some length; the file's opening says which.
+      const sample = Math.max(file.opening.length, file.opening.width);
+      if (sample > 0.05) {
+        perFoot = (file.lumens / sample) * METERS_PER_FOOT;
+        if (file.inputWatts > 0) wattsPerFoot = (file.inputWatts / sample) * METERS_PER_FOOT;
+      } else {
+        assumptions.push("The IES file doesn't say how long the tested sample was, so catalog lumens per foot are used");
+      }
+    } else {
+      lumens = file.lumens;
+      if (file.inputWatts > 0) watts = file.inputWatts;
+    }
+  } else if (family.review !== "generic") {
+    if (option.distribution === "wall-wash") assumptions.push("Typical wall-wash shape; load the IES file for final numbers");
+    else if (option.distribution === "spot") {
+      if (option.fieldDeg || (option.centerBeamCd && option.lumens)) assumptions.push("Beam rebuilt from published beam data");
+      else assumptions.push("Beam rebuilt from the beam angle alone; load the IES file for final numbers");
+    } else if (option.distribution === "linear-optic") {
+      assumptions.push("Lens shape rebuilt from the beam angle; load the IES file for final numbers");
+    }
+    if (linear ? !option.lumensPerFt : !option.lumens) assumptions.push("The sheet doesn't print lumens for this option");
+    if (option.measuredCctK && option.measuredCctK !== choice.cctK && family.colorMode === "static") {
+      assumptions.push(`Lumens were measured at ${option.measuredCctK} K`);
+    }
+  }
+
+  return {
+    family,
+    option,
+    table: file ? (linear ? file.tableAlong : file.table) : catalogTable(option, beamDeg, lumens),
+    lumens,
+    watts,
+    lumensPerMeter: perFoot / METERS_PER_FOOT,
+    wattsPerMeter: wattsPerFoot / METERS_PER_FOOT,
+    cctK: choice.cctK,
+    measured: file !== null,
+    assumptions,
+    beamDeg: file?.beamDeg ?? (option.distribution === "spot" ? beamDeg ?? 40 : option.distribution === "linear-optic" ? beamDeg ?? null : null),
+  };
+}

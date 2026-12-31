@@ -208,6 +208,21 @@ describe("bounced light", () => {
     expect(mix(0, 0).every((value) => value === 0)).toBe(true);
   });
 
+  it("remembers which way the light comes from", () => {
+    const surfaces = buildSurfaces(boxRoom(3, 3, 3, 0.5, 0));
+    const solver = new LightSolver(surfaces);
+    solver.traceBatch();
+    solver.solveLight(downlight({ position: [0, 2.7, 0] }));
+    const { direct, toward } = solver.solveLayer(0);
+    for (let i = 0; i < surfaces.sampleCount; i += 7) {
+      if (direct[i] < 1) continue;
+      const to = [0 - surfaces.samples[i * 3], 2.7 - surfaces.samples[i * 3 + 1], 0 - surfaces.samples[i * 3 + 2]];
+      const length = Math.hypot(...to);
+      // One light: the vector is exactly (direction to it) x lux.
+      for (let k = 0; k < 3; k += 1) expect(toward[i * 3 + k] / direct[i]).toBeCloseTo(to[k] / length, 3);
+    }
+  });
+
   it("gives the same result when only brightness changes as solving again", () => {
     const surfaces = buildSurfaces(boxRoom(3, 3, 3, 0.5, 0.5));
     const solver = new LightSolver(surfaces);

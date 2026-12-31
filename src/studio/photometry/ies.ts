@@ -35,7 +35,10 @@ export type IesFile = {
   fieldDeg: number | null;
   maxCandela: number;
   centerCandela: number;
+  /** Turned so c = 0 is the side the light leans toward (the wall, for a wall washer). */
   table: DistributionTable;
+  /** With the file's own planes: c = 0 runs along the fixture, as linear lights need. */
+  tableAlong: DistributionTable;
 };
 
 const MAX_ANGLES = 1000;
@@ -227,6 +230,8 @@ export function parseIes(text: string): IesFile {
     return a === null || b === null ? null : a + b;
   };
 
+  const turned = (byDeg: number) =>
+    buildTable((gamma, c) => candelaAt(shape, (gamma * 180) / Math.PI, (c * 180) / Math.PI + byDeg), planes, 360);
   const unit = unitsType === 2 ? 1 : 0.3048;
   return {
     keywords,
@@ -243,12 +248,8 @@ export function parseIes(text: string): IesFile {
     fieldDeg: angleAt(0.1),
     maxCandela,
     centerCandela: candelaAt(shape, 0, 0),
-    // Turned so c = 0 is the side the light leans toward (the wall, for a wall washer).
-    table: buildTable(
-      (gamma, c) => candelaAt(shape, (gamma * 180) / Math.PI, (c * 180) / Math.PI + frontDeg),
-      planes,
-      360,
-    ),
+    table: turned(frontDeg),
+    tableAlong: turned(0),
   };
 }
 

@@ -1,0 +1,344 @@
+/**
+ * Turns a design into light sources for the solver, grouped in layers.
+ *
+ * A layer is everything that dims and changes color together: one control zone,
+ * split by color temperature when a zone mixes products. Moving a dimmer then
+ * only changes how layers are added up, so scenes switch instantly.
+ */
+import type { Catalog, ColorMode } from "../catalog/types";
+import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
+import type { Exterior, Fixture, LightingScene, LinearRun, StudioDocument, Vec3 } from "../model/types";
+import { cctToRgb, hexToLinear, unitLuminance, type Rgb } from "../photometry/color";
+import { lambertTable } from "../photometry/distribution";
+import { headingToVector, wallFrame, wallNormal } from "../scene/frames";
+import { toWorld } from "../scene/meshBuilder";
+import type { LightSlot, SceneGeometry } from "../scene/types";
+import { cross, normalize, perpendicular, type Light } from "./lights";
+import type { LayerMix } from "./solver";
+
+export type PlacedFixture = {
+  fixture: Fixture;
+  product: ResolvedProduct;
+  /** Where light leaves the fixture. */
+  position: Vec3;
+  axis: Vec3;
+  front: Vec3;
+  layer: number;
+};
+
+export type PlacedRun = {
+  run: LinearRun;
+  product: ResolvedProduct;
+  slot: LightSlot | null;
+  /** Channel ends. */
+  start: Vec3;
+  end: Vec3;
+  /** Lit part. */
+  litStart: Vec3;
+  litEnd: Vec3;
+  axis: Vec3;
+  length: number;
+  litLength: number;
+  layer: number;
+};
+
+export type LayerInfo = {
+  index: number;
+  key: string;
+  zoneId: string | null;
+  colorMode: ColorMode | "sky" | "sun";
+  cctK: number;
+  cctRange?: [number, number];
+  /** Lumens at full output, for automatic white balance. */
+  lumens: number;
+};
+
+export type LightPlan = {
+  lights: Light[];
+  layers: LayerInfo[];
+  fixtures: PlacedFixture[];
+  runs: PlacedRun[];
+};
+
+/** Keeps layer numbers stable while a design is edited. */
+export class LayerTable {
+  private ids = new Map<string, number>();
+  private next = 0;
+
+  index(key: string) {
+    let id = this.ids.get(key);
+    if (id === undefined) {
+      id = this.next;
+      this.next += 1;
+      this.ids.set(key, id);
+    }
+    return id;
+  }
+}
+
+/** Unit direction a fixture points, and its "front" for asymmetric optics. */
+export function fixtureAxes(fixture: Pick<Fixture, "normal" | "tilt" | "heading">): { axis: Vec3; front: Vec3 } {
+  const n = normalize(fixture.normal);
+  const tilt = (fixture.tilt * Math.PI) / 180;
+  let toward: Vec3;
+  if (Math.abs(n[1]) > 0.7) {
+    toward = perpendicular(n, headingToVector(fixture.heading));
+  } else {
+    // On walls heading 0 is straight down and turns clockwise seen from the room.
+    const down = perpendicular(n, [0, -1, 0]);
+    const side = cross(n, down);
+    const a = (fixture.heading * Math.PI) / 180;
+    toward = [
+      down[0] * Math.cos(a) + side[0] * Math.sin(a),
+      down[1] * Math.cos(a) + side[1] * Math.sin(a),
+      down[2] * Math.cos(a) + side[2] * Math.sin(a),
+    ];
+  }
+  const c = Math.cos(tilt);
+  const s = Math.sin(tilt);
+  const axis = normalize([n[0] * c + toward[0] * s, n[1] * c + toward[1] * s, n[2] * c + toward[2] * s]);
+  return { axis, front: perpendicular(axis, tilt < 0.001 ? toward : [toward[0] * c - n[0] * s, toward[1] * c - n[1] * s, toward[2] * c - n[2] * s]) };
+}
+
+/** Distance from the mounting surface to the light, by form. */
+export const LIGHT_OFFSET: Record<string, number> = {
+  downlight: 0.008,
+  adjustable: 0.008,
+  "wall-washer": 0.008,
+  surface: 0.135,
+  track: 0.1,
+  sconce: 0.11,
+  picture: 0.17,
+  step: 0.008,
+};
+
+/** Bulb height of lamps that stand on something. */
+export const LAMP_HEIGHT: Record<string, number> = { "table-lamp": 0.43, "floor-lamp": 1.48 };
+
+export function placeFixture(fixture: Fixture, product: ResolvedProduct, layer: number): PlacedFixture {
+  const { axis, front } = fixtureAxes(fixture);
+  const { form } = product.option;
+  const p = fixture.position;
+  const n = fixture.normal;
+  let position: Vec3;
+  if (form === "pendant-cone" || form === "pendant-globe") {
+    position = [p[0], p[1] - fixture.drop, p[2]];
+  } else if (LAMP_HEIGHT[form]) {
+    position = [p[0], p[1] + LAMP_HEIGHT[form], p[2]];
+  } else {
+    const d = LIGHT_OFFSET[form] ?? 0.008;
+    position = [p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d];
+  }
+  return { fixture, product, position, axis, front, layer };
+}
+
+const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+/** Rotates a lens direction around the run's own axis. */
+function rolled(normal: Vec3, along: Vec3, degrees: number): Vec3 {
+  if (Math.abs(degrees) < 0.01) return normal;
+  const a = (degrees * Math.PI) / 180;
+  const side = cross(along, normal);
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return normalize([normal[0] * c + side[0] * s, normal[1] * c + side[1] * s, normal[2] * c + side[2] * s]);
+}
+
+export function placeRun(run: LinearRun, product: ResolvedProduct, slots: LightSlot[], layer: number): PlacedRun {
+  const slot = run.slotId ? slots.find((item) => item.id === run.slotId) ?? null : null;
+  const start = slot?.start ?? run.start;
+  const end = slot?.end ?? run.end;
+  const normal = normalize(slot?.normal ?? run.normal);
+  const length = Math.hypot(end[0] - start[0], end[1] - start[1], end[2] - start[2]);
+  const along = normalize([end[0] - start[0], end[1] - start[1], end[2] - start[2]]);
+  const litLength = Math.min(length, run.led === "full" || run.ledLength === null ? length : Math.max(0.02, run.ledLength));
+  const spare = length > 0 ? (length - litLength) / length : 0;
+  const from = run.led === "end" ? spare : run.led === "centered" ? spare / 2 : 0;
+  return {
+    run,
+    product,
+    slot,
+    start,
+    end,
+    litStart: mix(start, end, from),
+    litEnd: mix(start, end, from + (length > 0 ? litLength / length : 1)),
+    axis: rolled(normal, along, run.roll),
+    length,
+    litLength,
+    layer,
+  };
+}
+
+/** Outdoor light is solved once at this level and scaled by the exterior setting. */
+const SKY_REFERENCE_LUX = 10000;
+const GLASS_TRANSMITTANCE = 0.7;
+
+/**
+ * Typical daylight levels for the preview: lux on a vertical window from the
+ * sky, and direct sun. They set a mood; this isn't a daylight study.
+ */
+export const EXTERIOR: Record<Exterior, { sky: number; skyK: number; sun: number }> = {
+  night: { sky: 0.4, skyK: 9000, sun: 0 },
+  dusk: { sky: 25, skyK: 11000, sun: 0 },
+  day: { sky: 5000, skyK: 6800, sun: 0 },
+  sun: { sky: 7000, skyK: 8000, sun: 45000 },
+};
+const SUN_K = 5200;
+
+export function assembleLights(document: StudioDocument, scene: SceneGeometry, catalog: Catalog, table: LayerTable): LightPlan {
+  const lights: Light[] = [];
+  const layers = new Map<number, LayerInfo>();
+  const layerFor = (zoneId: string, product: ResolvedProduct, lumens: number) => {
+    const { colorMode, cctRange } = product.family;
+    const key = colorMode === "static" ? `${zoneId}|${product.cctK}` : `${zoneId}|${colorMode}|${cctRange?.join("-") ?? product.cctK}`;
+    const index = table.index(key);
+    const info = layers.get(index) ?? { index, key, zoneId, colorMode, cctK: product.cctK, cctRange, lumens: 0 };
+    info.lumens += lumens;
+    layers.set(index, info);
+    return index;
+  };
+
+  const fixtures = document.fixtures.map((fixture) => {
+    const product = resolveProduct(catalog, fixture.product, document.ies);
+    const placed = placeFixture(fixture, product, layerFor(fixture.zoneId, product, product.lumens));
+    if (product.lumens > 0) {
+      lights.push({
+        kind: "point",
+        id: `fixture/${fixture.id}`,
+        layer: placed.layer,
+        output: product.lumens,
+        position: placed.position,
+        axis: placed.axis,
+        front: placed.front,
+        table: product.table,
+      });
+    }
+    return placed;
+  });
+
+  const runs = document.runs.map((run) => {
+    const product = resolveProduct(catalog, run.product, document.ies);
+    const placed = placeRun(run, product, scene.slots, 0);
+    const lumens = product.lumensPerMeter * placed.litLength;
+    placed.layer = layerFor(run.zoneId, product, lumens);
+    if (lumens > 0) {
+      lights.push({
+        kind: "line",
+        id: `run/${run.id}`,
+        layer: placed.layer,
+        output: lumens,
+        start: placed.litStart,
+        end: placed.litEnd,
+        axis: placed.axis,
+        table: product.table,
+      });
+    }
+    return placed;
+  });
+
+  const windows = scene.openings.filter((opening) => opening.window);
+  if (windows.length > 0) {
+    const sky = table.index("sky");
+    const sun = table.index("sun");
+    layers.set(sky, { index: sky, key: "sky", zoneId: null, colorMode: "sky", cctK: 6500, lumens: 0 });
+    layers.set(sun, { index: sun, key: "sun", zoneId: null, colorMode: "sun", cctK: SUN_K, lumens: 0 });
+    windows.forEach((opening, index) => {
+      const frame = wallFrame(document.room, opening.wall);
+      const w = opening.u1 - opening.u0;
+      const h = opening.v1 - opening.v0;
+      lights.push({
+        kind: "area",
+        id: `sky/${index}`,
+        layer: sky,
+        output: w * h * SKY_REFERENCE_LUX * GLASS_TRANSMITTANCE,
+        center: toWorld(frame, [(opening.u0 + opening.u1) / 2, (opening.v0 + opening.v1) / 2, -0.1]),
+        halfU: [(frame.x[0] * w) / 2, (frame.x[1] * w) / 2, (frame.x[2] * w) / 2],
+        halfV: [0, h / 2, 0],
+        axis: frame.z,
+        table: SKY_TABLE,
+      });
+    });
+    lights.push({ kind: "sun", id: "sun", layer: sun, output: SKY_REFERENCE_LUX * GLASS_TRANSMITTANCE, axis: sunDirection(windows) });
+  }
+
+  return { lights, layers: [...layers.values()], fixtures, runs };
+}
+
+const SKY_TABLE = lambertTable();
+
+/** Sun low in front of the wall with the most glass, so it reaches into the room. */
+function sunDirection(windows: SceneGeometry["openings"]): Vec3 {
+  const areas = new Map<string, number>();
+  let best = windows[0];
+  for (const opening of windows) {
+    const area = (areas.get(opening.wall) ?? 0) + (opening.u1 - opening.u0) * (opening.v1 - opening.v0);
+    areas.set(opening.wall, area);
+    if (area > (areas.get(best.wall) ?? 0)) best = opening;
+  }
+  const inward = wallNormal(best.wall);
+  const side = cross([0, 1, 0], inward);
+  return normalize([inward[0] + side[0] * 0.55, -0.75, inward[2] + side[2] * 0.55]);
+}
+
+/** Color temperature of a warm-dim light at a given output. */
+export function warmDimCct(range: [number, number], level: number) {
+  // Incandescent lamps drop to roughly half their color temperature as they fade;
+  // the published range sets the ends, this curve only joins them.
+  const t = Math.min(1, Math.max(0, level)) ** 0.32;
+  return range[0] + (range[1] - range[0]) * t;
+}
+
+/** Color temperature a layer shows in a scene. */
+export function layerCct(info: LayerInfo, scene: LightingScene, exterior: Exterior) {
+  if (info.colorMode === "sky") return EXTERIOR[exterior].skyK;
+  if (info.colorMode === "sun") return SUN_K;
+  const setting = info.zoneId ? scene.zones[info.zoneId] : undefined;
+  if (info.colorMode === "warm-dim" && info.cctRange) return warmDimCct(info.cctRange, setting?.level ?? 0);
+  if ((info.colorMode === "tunable" || info.colorMode === "full-color") && setting?.cctK) {
+    const [low, high] = info.cctRange ?? [1400, 10000];
+    return Math.min(high, Math.max(low, setting.cctK));
+  }
+  return info.cctK;
+}
+
+export function layerLevel(info: LayerInfo, scene: LightingScene, exterior: Exterior) {
+  if (info.colorMode === "sky") return EXTERIOR[exterior].sky / SKY_REFERENCE_LUX;
+  if (info.colorMode === "sun") return EXTERIOR[exterior].sun / SKY_REFERENCE_LUX;
+  return info.zoneId ? scene.zones[info.zoneId]?.level ?? 0 : 0;
+}
+
+/**
+ * White balance a photographer would pick: close to the room's own light, moved
+ * a little toward daylight so warm light still looks warm.
+ */
+export function automaticWhiteBalance(layers: LayerInfo[], scene: LightingScene, exterior: Exterior) {
+  let weight = 0;
+  let mired = 0;
+  for (const info of layers) {
+    const level = layerLevel(info, scene, exterior);
+    const lumens = info.colorMode === "sky" ? level * 60000 : info.colorMode === "sun" ? level * 20000 : info.lumens * level;
+    weight += lumens;
+    mired += lumens * (1e6 / layerCct(info, scene, exterior));
+  }
+  if (weight <= 0) return 3400;
+  const room = mired / weight;
+  return Math.round(1e6 / (room * 0.68 + (1e6 / 6000) * 0.32));
+}
+
+export function layerMix(
+  layers: LayerInfo[],
+  scene: LightingScene,
+  exterior: Exterior,
+  whiteBalanceK: number,
+): Map<number, LayerMix> {
+  const result = new Map<number, LayerMix>();
+  for (const info of layers) {
+    const setting = info.zoneId ? scene.zones[info.zoneId] : undefined;
+    const color: Rgb =
+      info.colorMode === "full-color" && setting?.color
+        ? unitLuminance(hexToLinear(setting.color))
+        : cctToRgb(layerCct(info, scene, exterior), whiteBalanceK);
+    result.set(info.index, { level: layerLevel(info, scene, exterior), color });
+  }
+  return result;
+}
