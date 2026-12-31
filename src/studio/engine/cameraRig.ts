@@ -1,11 +1,17 @@
 /** Camera with three ways to look around: orbit, walk and plan. */
-import { MOUSE, OrthographicCamera, PerspectiveCamera, TOUCH, Vector3 } from "three";
+import { MOUSE, OrthographicCamera, PerspectiveCamera, TOUCH, Vector3, type Camera } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Room, Vec3 } from "../model/types";
 import { roomTop } from "../scene/frames";
 
 export type CameraMode = "orbit" | "walk" | "plan";
 export type CameraPose = { position: Vec3; target: Vec3; fov: number };
+
+/** What a camera sees, as text to compare. A camera at rest still flickers in the last decimals, which doesn't count. */
+export function viewKey(camera: Camera) {
+  camera.updateMatrixWorld();
+  return [...camera.matrixWorld.elements, ...camera.projectionMatrix.elements].map((value) => Math.round(value * 1e5)).join(" ");
+}
 
 const EYE_HEIGHT = 1.6;
 const WALK_SPEED = 1.9;

@@ -7,7 +7,7 @@
  */
 import type { RayTree } from "../rays/tree";
 import { TraceCore, type TraceRequest, type TraceResult } from "./core";
-import type { TraceLight, TraceRoom, TraceView } from "./room";
+import type { TraceLight, TraceMaterial, TraceRoom, TraceView } from "./room";
 import type { TraceTexture } from "./textures";
 import type { Tile } from "./tracer";
 
@@ -150,11 +150,9 @@ export class TraceClient {
     return this.spent > 500 ? (this.done / this.spent) * 1000 : null;
   }
 
-  setRoom(room: TraceRoom) {
-    this.stop();
-    const { turn } = this;
-    this.latestRoom = turn;
-    const textures = room.textures.map((texture) => {
+  /** Textures go to each thread only once, and by number after that. */
+  private numbered(pictures: readonly TraceTexture[]) {
+    const textures = pictures.map((texture) => {
       let number = this.numbers.get(texture);
       if (!number) {
         number = this.nextNumber;
@@ -163,15 +161,38 @@ export class TraceClient {
       }
       return number;
     });
-    const give = ({ port, textures: known }: Thread, tree?: RayTree) => {
+    /** Those a thread doesn't have yet. From here on it does. */
+    const missing = ({ textures: known }: Thread) => {
       const added = new Map<number, TraceTexture>();
       textures.forEach((number, i) => {
-        if (!known.has(number)) added.set(number, room.textures[i]);
+        if (!known.has(number)) added.set(number, pictures[i]);
       });
       known.clear();
       for (const number of textures) known.add(number);
-      return port.send({ type: "room", room: { ...room, textures }, added: [...added], tree });
+      return [...added];
     };
+    return { textures, missing };
+  }
+
+  /** Other materials for the shapes that `setRoom` brought. They keep their light. */
+  setLook(materials: TraceMaterial[], pictures: readonly TraceTexture[]) {
+    this.stop();
+    const { latestRoom } = this;
+    const { textures, missing } = this.numbered(pictures);
+    for (const thread of this.threads) {
+      thread.ready = thread.ready.then(async () => {
+        if (this.latestRoom === latestRoom) await thread.port.send({ type: "look", materials, textures, added: missing(thread) });
+      });
+    }
+    this.watch();
+  }
+
+  setRoom(room: TraceRoom) {
+    this.stop();
+    const { turn } = this;
+    this.latestRoom = turn;
+    const { textures, missing } = this.numbered(room.textures);
+    const give = (thread: Thread, tree?: RayTree) => thread.port.send({ type: "room", room: { ...room, textures }, added: missing(thread), tree });
     // Sorting the room for quick ray tests takes a moment. One thread does it for all.
     const [first, ...others] = this.threads;
     const after = (thread: Thread) => thread.ready.catch(() => {});

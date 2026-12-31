@@ -49,7 +49,8 @@ import { roomTop, wallNormal } from "../scene/frames";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import type { TraceOptions } from "../trace/client";
 import { BEHIND, UNLIT, type TraceView } from "../trace/room";
-import { CameraRig, type CameraMode, type CameraPose } from "./cameraRig";
+import { CameraRig, viewKey, type CameraMode, type CameraPose } from "./cameraRig";
+import { coarseTextures, DetailPictures, FineLayers } from "./detail";
 import { ExteriorView } from "./exterior";
 import { buildFixture, buildRun, disposeVisual, fixtureMaterials, type FixtureVisual, type RunVisual } from "./fixtureMeshes";
 import { FurnitureLibrary, placePart } from "./furniture";
@@ -79,12 +80,14 @@ type QualitySettings = {
   tracedPixels: number;
   /** Pixels along each side of the picture that tells where the sun shines. */
   sunPicture: number;
+  /** Structure of materials finer than their textures. */
+  details: boolean;
 };
 
 const QUALITY: Record<Quality, QualitySettings> = {
-  high: { samples: 4, pixelRatio: 2, roomPicture: 256, paneReflections: 2, floorReflection: true, tracedPixels: 1_800_000, sunPicture: 2048 },
-  balanced: { samples: 4, pixelRatio: 1.5, roomPicture: 256, paneReflections: 1, floorReflection: true, tracedPixels: 1_200_000, sunPicture: 2048 },
-  fast: { samples: 0, pixelRatio: 1, roomPicture: 128, paneReflections: 0, floorReflection: false, tracedPixels: 700_000, sunPicture: 1024 },
+  high: { samples: 4, pixelRatio: 2, roomPicture: 256, paneReflections: 2, floorReflection: true, tracedPixels: 1_800_000, sunPicture: 2048, details: true },
+  balanced: { samples: 4, pixelRatio: 1.5, roomPicture: 256, paneReflections: 1, floorReflection: true, tracedPixels: 1_200_000, sunPicture: 2048, details: true },
+  fast: { samples: 0, pixelRatio: 1, roomPicture: 128, paneReflections: 0, floorReflection: false, tracedPixels: 700_000, sunPicture: 1024, details: false },
 };
 
 export type EngineOptions = {
@@ -152,6 +155,8 @@ const STILL = 160;
 const FADE_IN = 260;
 /** A photo waits this long at most for light that is still being worked out, milliseconds. */
 const LONGEST_WAIT = 180_000;
+/** Sharper textures in ray-traced pictures. Every thread needs its own copy, 15 MB each, so small computers do without. */
+const TRACED_LAYERS = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) > 4 ? 3 : 0;
 /** Rays for every pixel until the ray-traced picture on screen is finished. */
 const TRACED_RAYS = 96;
 
@@ -185,6 +190,8 @@ export class StudioEngine {
   private readonly scene = new Scene();
   private readonly fixtureGroup = new Group();
   private readonly shared = createSharedUniforms();
+  private readonly details: DetailPictures;
+  private readonly fine: FineLayers;
   private readonly materials: MaterialLibrary;
   private readonly furniture: FurnitureLibrary;
   private readonly exterior = new ExteriorView();
@@ -260,9 +267,12 @@ export class StudioEngine {
   /** These count up when shapes, materials or lamps change, and when their light does. */
   private roomVersion = 0;
   private lightVersion = 0;
+  /** The view that textures were last sharpened for. */
+  private sharpened = "";
   /** What the ray tracer has been told so far. */
   private tracedRoom = -1;
   private tracedLight = -1;
+  private tracedSharper = "";
   /** What the ray-traced picture shows, when it may begin, and when it was first seen. */
   private traceState = "";
   private traceDue = 0;
@@ -288,11 +298,20 @@ export class StudioEngine {
     this.canvas.addEventListener("webglcontextlost", this.lost);
     const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
 
-    this.materials = new MaterialLibrary(options.base, this.shared, anisotropy, () => {
-      this.roomVersion += 1;
-      this.refreshRoomPicture();
-    });
-    this.furniture = new FurnitureLibrary(options.base, this.shared, anisotropy);
+    this.details = new DetailPictures(anisotropy);
+    this.fine = new FineLayers(options.base, anisotropy, () => this.invalidate());
+    const details = this.settings.details ? { pictures: this.details, fine: this.fine } : null;
+    this.materials = new MaterialLibrary(
+      options.base,
+      this.shared,
+      anisotropy,
+      () => {
+        this.roomVersion += 1;
+        this.refreshRoomPicture();
+      },
+      details,
+    );
+    this.furniture = new FurnitureLibrary(options.base, this.shared, anisotropy, details && this.details);
     this.sunPicture = new SunPicture(this.settings.sunPicture);
     this.panes = new PaneSet(this.scene, this.shared);
     this.pmrem = new PMREMGenerator(this.renderer);
@@ -974,7 +993,22 @@ export class StudioEngine {
       this.draw(this.moving ? this.scale : 1);
     }
     if (this.moving || wasMoving) this.invalidate();
+    else this.sharpen();
   };
+
+  /** Fetches sharper pictures of the textures that are too coarse for the view. */
+  private sharpen(height = this.canvas.height) {
+    if (!this.settings.details || !this.ready) return;
+    const { camera } = this.rig;
+    const view = `${viewKey(camera)} ${height} ${this.roomVersion}`;
+    if (view === this.sharpened) return;
+    this.sharpened = view;
+    const surfaces = this.meshes.flatMap(({ finish, visible, positions }) => {
+      const texture = finish && visible ? getFinish(finish).texture : undefined;
+      return texture ? [{ positions, texture }] : [];
+    });
+    this.fine.want(coarseTextures(surfaces, camera, height));
+  }
 
   /** Lowers the resolution while moving on slow graphics hardware. */
   private adaptResolution(seconds: number) {
@@ -1014,11 +1048,7 @@ export class StudioEngine {
 
   /** Keeps a ray-traced picture of the view going. Returns it once there is something to see. */
   private trace(now: number): Texture | null {
-    const { camera } = this.rig;
-    camera.updateMatrixWorld();
-    const state = [...camera.matrixWorld.elements, ...camera.projectionMatrix.elements, this.exposure, this.width, this.height, this.roomVersion, this.lightVersion]
-      .map((value) => value.toPrecision(7))
-      .join(" ");
+    const state = [viewKey(this.rig.camera), this.exposure.toPrecision(7), this.width, this.height, this.roomVersion, this.lightVersion].join(" ");
     if (state !== this.traceState) {
       this.traceState = state;
       this.stopTracing();
@@ -1026,7 +1056,7 @@ export class StudioEngine {
       this.traceTimer = window.setTimeout(() => this.invalidate(), STILL + 5);
     }
     if (!this.tracing) {
-      if (now < this.traceDue || this.moving || !this.settled || !this.geometry || !this.plan) return null;
+      if (now < this.traceDue || this.moving || !this.settled || this.fine.busy || !this.geometry || !this.plan) return null;
       this.startTracing();
     }
     return this.traced?.picture() ?? null;
@@ -1063,17 +1093,25 @@ export class StudioEngine {
   /** Tells the ray tracer what has changed since it was last used. */
   private prepareTracer() {
     const traced = (this.traced ??= new TracedRoom(this.renderer, this.tracerOptions));
+    const sharper = this.fine.sharpest(TRACED_LAYERS);
+    const names = [...sharper.keys()].join(" ");
     if (this.tracedRoom !== this.roomVersion) {
       this.tracedRoom = this.roomVersion;
       this.tracedLight = -1;
-      traced.setRoom({
-        meshes: this.meshes.map((drawn) => ({ ...drawn, open: drawn.owner.kind === "surface" && drawn.owner.id === "ceiling" })),
-        panes: this.geometry!.panes,
-        fixtures: [...this.fixtures.values()],
-        runs: [...this.runs.values()],
-        plan: this.plan!,
-      });
+      traced.setRoom(
+        {
+          meshes: this.meshes.map((drawn) => ({ ...drawn, open: drawn.owner.kind === "surface" && drawn.owner.id === "ceiling" })),
+          panes: this.geometry!.panes,
+          fixtures: [...this.fixtures.values()],
+          runs: [...this.runs.values()],
+          plan: this.plan!,
+        },
+        sharper,
+      );
+    } else if (this.tracedSharper !== names) {
+      traced.setSharper(sharper);
     }
+    this.tracedSharper = names;
     if (this.tracedLight !== this.lightVersion) {
       this.tracedLight = this.lightVersion;
       traced.setLight((model) => model.light(this.plan!.lights, this.mix, this.around, this.exterior.surroundings(), this.unlit));
@@ -1218,6 +1256,12 @@ export class StudioEngine {
     this.lightDirty = true;
     try {
       pipeline.setSize(width, height);
+      look();
+      this.sharpen(height);
+      lookAway();
+      await this.fine.whenReady();
+      if (this.disposed) throw new DOMException("The view was closed", "AbortError");
+      signal?.throwIfAborted();
       this.settleLight();
       const { position, target } = pose;
       const focus = Math.max(0.3, Math.hypot(target[0] - position[0], target[1] - position[1], target[2] - position[2]));
@@ -1477,6 +1521,8 @@ export class StudioEngine {
     for (const { visual } of [...this.fixtures.values(), ...this.runs.values()]) disposeVisual(visual.group);
     this.materials.dispose();
     this.furniture.dispose();
+    this.fine.dispose();
+    this.details.dispose();
     this.roomPicture?.dispose();
     this.pmrem.dispose();
     this.pipeline.dispose();

@@ -8,7 +8,7 @@ import { TraceFilm, type TileAverages } from "../trace/film";
 import type { TraceLight, TraceView } from "../trace/room";
 import type { Tile } from "../trace/tracer";
 import { Denoiser, pictureTarget, type FilmLayers } from "./denoise";
-import { TraceModel, TraceTextures, type TraceSource } from "./traceRoom";
+import { TraceModel, TraceTextures, type Sharper, type TraceSource } from "./traceRoom";
 
 /** Pixels of a photo worked on at once; their samples take a lot of memory. */
 const BAND_PIXELS = 2_000_000;
@@ -95,10 +95,18 @@ export class TracedRoom {
     this.client = new TraceClient(options);
   }
 
-  setRoom(source: TraceSource) {
+  setRoom(source: TraceSource, sharper: Sharper) {
     this.stop();
-    this.model = new TraceModel(source, this.textures);
+    this.model = new TraceModel(source, this.textures, sharper);
     this.client.setRoom(this.model.room);
+  }
+
+  /** Other sharper pictures for the same room. */
+  setSharper(sharper: Sharper) {
+    if (!this.model) return;
+    this.stop();
+    const { materials, textures } = this.model.look(sharper);
+    this.client.setLook(materials, textures);
   }
 
   /** Has to follow `setRoom`. */

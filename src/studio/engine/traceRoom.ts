@@ -19,10 +19,13 @@ import type { LayerMix } from "../light/solver";
 import type { SolverMesh } from "../light/surfaces";
 import type { Vec3, WallId } from "../model/types";
 import type { Rgb } from "../photometry/color";
+import { TEXTURE_DATA } from "../scene/finishes";
 import { wallNormal } from "../scene/frames";
+import { CLOUD_TILE, MICRO_TILE } from "../scene/micro";
 import type { Pane } from "../scene/types";
 import { BEHIND, KIND, type TraceLamp, type TraceLight, type TraceMaterial, type TraceObject, type TraceOutside, type TraceRoom, type TraceView } from "../trace/room";
 import { powerOfTwo, traceTexture, type TraceTexture } from "../trace/textures";
+import { detailsOf, type FineLayer } from "./detail";
 import type { FixtureVisual, RunVisual } from "./fixtureMeshes";
 
 /** A surface or part of a piece of furniture as the engine draws it. */
@@ -35,6 +38,9 @@ export type TraceMesh = {
   /** The ceiling that lamps are recessed in. */
   open: boolean;
 };
+
+/** Sharper pictures by the texture they belong to. */
+export type Sharper = ReadonlyMap<string, FineLayer>;
 
 export type TraceSource = {
   meshes: TraceMesh[];
@@ -54,6 +60,7 @@ type Channel = { texture: Texture; from: number };
 /** Turns the engine's textures into plain ones, each of them once. */
 export class TraceTextures {
   private readonly made = new Map<string, TraceTexture | null>();
+  private readonly sharper = new WeakMap<FineLayer, TraceTexture>();
   private readonly reader = document.createElement("canvas");
 
   /** Pixels of a texture, first row at v = 0. Null when it can't be read. */
@@ -97,8 +104,8 @@ export class TraceTextures {
     return made;
   }
 
-  /** Relief, roughness and metal in one picture, at half the size. */
-  detail(material: MeshStandardMaterial, limit = LARGEST / 2) {
+  /** Relief, roughness and metal in one picture. */
+  detail(material: MeshStandardMaterial, limit: number) {
     const { normalMap, roughnessMap, metalnessMap } = material;
     const first = normalMap ?? roughnessMap ?? metalnessMap;
     if (!first?.image) return null;
@@ -124,6 +131,15 @@ export class TraceTextures {
       }
       made = traceTexture(out, width, height);
       this.made.set(key, made);
+    }
+    return made;
+  }
+
+  fine(layer: FineLayer) {
+    let made = this.sharper.get(layer);
+    if (!made) {
+      made = traceTexture(layer.data, layer.size, layer.size, false, 2);
+      this.sharper.set(layer, made);
     }
     return made;
   }
@@ -194,6 +210,8 @@ const everyCorner = (count: number) => Uint32Array.from({ length: count }, (_, i
 
 export class TraceModel {
   readonly room: TraceRoom;
+  /** The engine's materials in the order the ray tracer knows them. */
+  private readonly painted: MeshStandardMaterial[] = [];
   /** Corners whose light comes from a drawn mesh, in the same order. */
   private readonly lit: TraceMesh[];
   private readonly corners: number;
@@ -205,20 +223,14 @@ export class TraceModel {
   constructor(
     { meshes, panes, fixtures, runs, plan }: TraceSource,
     private readonly textures: TraceTextures,
+    sharper: Sharper,
   ) {
     const shapes = new Shapes();
-    const materials: TraceMaterial[] = [];
-    const pictures: TraceTexture[] = [];
     const numbersOf = new Map<string, number>();
-    const place = (picture: TraceTexture | null) => {
-      if (!picture) return -1;
-      const at = pictures.indexOf(picture);
-      return at >= 0 ? at : pictures.push(picture) - 1;
-    };
     const materialOf = (material: MeshStandardMaterial) => {
       let number = numbersOf.get(material.uuid);
       if (number === undefined) {
-        number = materials.push(this.describe(material, place)) - 1;
+        number = this.painted.push(material) - 1;
         numbersOf.set(material.uuid, number);
       }
       return number;
@@ -300,28 +312,46 @@ export class TraceModel {
     });
 
     const holes = fixtures.flatMap(({ visual: { hole } }) => (hole ? [hole.x, hole.y, hole.z, hole.square ? -hole.radius : hole.radius, hole.turn] : []));
-    this.room = { geometry: shapes.finish(), objects: shapes.objects, materials, textures: pictures, holes: Float32Array.from(holes) };
+    this.room = { geometry: shapes.finish(), objects: shapes.objects, holes: Float32Array.from(holes), ...this.look(sharper) };
   }
 
-  private describe(material: MeshStandardMaterial, place: (picture: TraceTexture | null) => number): TraceMaterial {
+  /** The room's materials with these sharper pictures. */
+  look(sharper: Sharper): Pick<TraceRoom, "materials" | "textures"> {
+    const textures: TraceTexture[] = [];
+    const place = (picture: TraceTexture | null) => {
+      if (!picture) return -1;
+      const at = textures.indexOf(picture);
+      return at >= 0 ? at : textures.push(picture) - 1;
+    };
+    return { materials: this.painted.map((material) => this.describe(material, sharper, place)), textures };
+  }
+
+  private describe(material: MeshStandardMaterial, sharper: Sharper, place: (picture: TraceTexture | null) => number): TraceMaterial {
     const layered = material instanceof MeshPhysicalMaterial ? material : null;
     const picture = material.map ?? material.normalMap ?? material.roughnessMap;
     if (picture) picture.updateMatrix();
     const m = picture?.matrix.elements;
     const { r, g, b } = material.color;
     const sheen = layered ? layered.sheen : 0;
+    const relief = material.normalMap ? Math.abs(material.normalScale.x) : 0;
+    const { micro, clouds, texture, metres } = detailsOf(material) ?? { metres: 1 };
+    const layer = texture === undefined ? undefined : sharper.get(texture);
     return {
       color: [r, g, b],
       metalness: material.metalness,
       roughness: material.roughness,
-      relief: material.normalMap ? Math.abs(material.normalScale.x) : 0,
+      relief,
       clearcoat: layered?.clearcoat ?? 0,
       sheen: layered && sheen > 0 ? [layered.sheenColor.r * sheen, layered.sheenColor.g * sheen, layered.sheenColor.b * sheen] : [0, 0, 0],
       sheenRoughness: layered?.sheenRoughness ?? 1,
       map: place(this.textures.color(material.map)),
-      detail: place(this.textures.detail(material)),
+      // The sharper picture only has what this one lacks at its full size.
+      detail: place(this.textures.detail(material, layer ? LARGEST : LARGEST / 2)),
       cutout: material.alphaTest,
       uv: m ? [m[0], m[1], m[3], m[4], m[6], m[7]] : [1, 0, 0, 1, 0, 0],
+      ...(micro ? { micro: { ...micro, turns: [metres / MICRO_TILE[micro.kind][0], metres / MICRO_TILE[micro.kind][1]] } } : {}),
+      ...(clouds ? { clouds: { ...clouds, turns: metres / CLOUD_TILE } } : {}),
+      ...(layer ? { fine: { texture: place(this.textures.fine(layer)), tone: TEXTURE_DATA[texture!].fine.tone, slope: TEXTURE_DATA[texture!].fine.height * relief } } : {}),
     };
   }
 

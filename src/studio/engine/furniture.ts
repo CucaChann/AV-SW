@@ -15,6 +15,7 @@ import {
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { ModelPlacement } from "../scene/types";
+import { metresPerTurn, setDetails, type DetailPictures, type Structure } from "./detail";
 import { patchMaterial, type SharedUniforms } from "./materials";
 
 /** One material's worth of a model, in the model's own coordinates. */
@@ -28,6 +29,22 @@ export type ModelPart = {
   reflectance: [number, number, number];
   leaves: boolean;
 };
+
+/**
+ * Small structure for the materials in the files, by what they are called there.
+ * Chosen by eye, like that of the finishes. Pictures that cover a whole piece of
+ * furniture run in all directions, so theirs has none.
+ */
+const STRUCTURES: Array<[RegExp, Structure]> = [
+  [/glass|leaves/i, {}],
+  [/boucle|wool|bark/i, { clouds: { tone: 0.04, rough: 0.03, wave: 0 } }],
+  [/linen|sheet|bedding|fabric|cloth|velvet|canvas|artwork/i, { micro: { kind: "weave", slope: 0.09, rough: 0.03, tone: 0.03 }, clouds: { tone: 0.03, rough: 0.02, wave: 0 } }],
+  [/leather|pillow|sofa|ottoman|lounge/i, { micro: { kind: "pebble", slope: 0.05, rough: 0.07, tone: 0.03 }, clouds: { tone: 0.04, rough: 0.09, wave: 0.002 } }],
+  [/walnut_oiled/i, { micro: { kind: "pores", slope: 0.04, rough: 0.1, tone: 0.06 }, clouds: { tone: 0.035, rough: 0.09, wave: 0.0012 } }],
+  [/brass|steel_black|metal|bronze|whale|horse/i, { micro: { kind: "grit", slope: 0.012, rough: 0.09, tone: 0.01 }, clouds: { tone: 0.03, rough: 0.12, wave: 0.002 } }],
+  [/marble|round|vase|bust|pot|plaster/i, { micro: { kind: "grit", slope: 0.012, rough: 0.1, tone: 0.02 }, clouds: { tone: 0.02, rough: 0.1, wave: 0.001 } }],
+  [/./, { micro: { kind: "grit", slope: 0.025, rough: 0.09, tone: 0.03 }, clouds: { tone: 0.03, rough: 0.09, wave: 0.001 } }],
+];
 
 /** What a corner carries besides its place and direction. */
 const EXTRAS = ["uv", "uv1", "uv2", "color"];
@@ -64,6 +81,8 @@ export class FurnitureLibrary {
     private readonly base: string,
     private readonly shared: SharedUniforms,
     private readonly anisotropy: number,
+    /** Where the small structure comes from; without it there is none. */
+    private readonly details: DetailPictures | null = null,
   ) {
     // Pictures inside the files load as plain images. By default the loader fetches them from memory,
     // which pages with a strict content policy refuse.
@@ -133,7 +152,15 @@ export class FurnitureLibrary {
     material.alphaTest = leaves ? 0.45 : 0;
     if (leaves) material.side = DoubleSide;
     for (const texture of [material.map, material.normalMap, material.roughnessMap]) if (texture) texture.anisotropy = this.anisotropy;
-    patchMaterial(material, this.shared, { thin: leaves });
+    const { uv } = geometry.attributes;
+    const structure = this.details && uv && STRUCTURES.find(([name]) => name.test(source.name))![1];
+    if (structure?.micro || structure?.clouds) {
+      const metres = metresPerTurn(positions, uv.array, indices);
+      patchMaterial(material, this.shared, { thin: leaves, detail: this.details!.uniforms(structure, metres) });
+      setDetails(material, { ...structure, metres });
+    } else {
+      patchMaterial(material, this.shared, { thin: leaves });
+    }
 
     const mean = source.map ? averageColor(source.map) : null;
     const metal = source.metalnessMap ? 0 : source.metalness;

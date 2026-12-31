@@ -5,6 +5,7 @@
 import type { Light, Vec3 } from "../light/lights";
 import type { WallId } from "../model/types";
 import type { Rgb } from "../photometry/color";
+import type { Clouds, Micro } from "../scene/micro";
 import type { TraceTexture } from "./textures";
 
 /** One of these for every triangle; rays can pass some of them. */
@@ -72,6 +73,11 @@ export type TraceMaterial = {
   cutout: number;
   /** Texture coordinates from the object's own: u' = a u + c v + e, v' = b u + d v + f. */
   uv: [number, number, number, number, number, number];
+  /** Structure finer than the textures, and how often its picture repeats for each unit of the object's own coordinates. */
+  micro?: Micro & { turns: [number, number] };
+  clouds?: Clouds & { turns: number };
+  /** The sharper picture of the texture: its place in the list, the largest change of color, and the largest height as a slope. */
+  fine?: { texture: number; tone: number; slope: number };
 };
 
 export type TraceLamp = {

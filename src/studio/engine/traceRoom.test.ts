@@ -18,7 +18,7 @@ function modelOf(id: string, meshes: TraceMesh[] = []) {
   const plan = assembleLights(document, buildScene(document), catalog, new LayerTable());
   const fixtures = plan.fixtures.map((placed) => ({ placed, visual: buildFixture(placed) }));
   const runs = plan.runs.map((placed) => ({ placed, visual: buildRun(placed) }));
-  return { plan, model: new TraceModel({ meshes, panes: [], fixtures, runs, plan }, noTextures) };
+  return { plan, model: new TraceModel({ meshes, panes: [], fixtures, runs, plan }, noTextures, new Map()) };
 }
 
 describe("room for the ray tracer", () => {

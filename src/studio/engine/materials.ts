@@ -28,6 +28,7 @@ import {
 import { TRANSLUCENCY } from "../light/lights";
 import { getFinish, TEXTURE_DATA, type Finish } from "../scene/finishes";
 import { isArtwork, paintArtwork } from "./artwork";
+import { DETAIL_COLOR, DETAIL_NORMAL, DETAIL_PARS, DETAIL_ROUGHNESS, setDetails, type DetailPictures, type DetailUniforms, type FineLayers, type FineUniforms } from "./detail";
 import { createSunUniforms, SUN_GLSL, type SunUniforms } from "./sunlight";
 
 export const MAX_HOLES = 96;
@@ -114,13 +115,18 @@ export type PatchOptions = {
   mirror?: boolean;
   /** Thin enough for light to come through from behind. */
   thin?: boolean;
+  /** Small structure, and the sharper picture of its texture. */
+  detail?: DetailUniforms;
+  fine?: FineUniforms;
 };
 
 /** Teaches a standard material to use the solver's light and the room's reflections. */
 export function patchMaterial(material: MeshStandardMaterial, shared: SharedUniforms, options: PatchOptions = {}) {
   if (options.thin) material.defines = { ...material.defines, STUDIO_THIN: TRANSLUCENCY.toFixed(3) };
+  if (options.detail) material.defines = { ...material.defines, USE_UV: "", STUDIO_DETAIL: "" };
+  if (options.fine) material.defines = { ...material.defines, STUDIO_FINE: "" };
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    Object.assign(shader.uniforms, shared);
+    Object.assign(shader.uniforms, shared, options.detail, options.fine);
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
@@ -164,8 +170,12 @@ ${options.holes ? `uniform vec4 uHoles[${MAX_HOLES}];\nuniform float uHoleTurn[$
 ${options.mirror ? "uniform sampler2D uMirror;\nuniform float uMirrorOn;\nuniform float uMirrorLevels;\nvarying vec4 vMirror;" : ""}
 ${SUN_GLSL}
 ${heatGlsl}
-const vec3 STUDIO_LUMA = vec3(0.2126, 0.7152, 0.0722);`,
+const vec3 STUDIO_LUMA = vec3(0.2126, 0.7152, 0.0722);
+${DETAIL_PARS}`,
       )
+      .replace("#include <map_fragment>", `#include <map_fragment>${DETAIL_COLOR}`)
+      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>${DETAIL_ROUGHNESS}`)
+      .replace("#include <clearcoat_normal_fragment_maps>", `#include <clearcoat_normal_fragment_maps>${DETAIL_NORMAL}`)
       .replace(
         "#include <clipping_planes_fragment>",
         `#include <clipping_planes_fragment>
@@ -276,7 +286,7 @@ ${
 #include <opaque_fragment>`,
       );
   };
-  material.customProgramCacheKey = () => `studio-${options.holes ? "h" : ""}${options.mirror ? "m" : ""}${options.thin ? "t" : ""}`;
+  material.customProgramCacheKey = () => `studio-${options.holes ? "h" : ""}${options.mirror ? "m" : ""}${options.thin ? "t" : ""}${options.detail ? "d" : ""}${options.fine ? "f" : ""}`;
   return material;
 }
 
@@ -294,6 +304,8 @@ export class MaterialLibrary {
     private readonly anisotropy: number,
     /** Called when a texture arrives and the picture should be redrawn. */
     private readonly onChange: () => void,
+    /** Where the smallest details come from; without them surfaces are only as sharp as their textures. */
+    private readonly details: { pictures: DetailPictures; fine: FineLayers } | null = null,
   ) {}
 
   /** Shared material for a finish. `use` picks the variant with ceiling holes or floor reflections. */
@@ -330,7 +342,16 @@ export class MaterialLibrary {
         material.sheenColor.setRGB(...finish.reflectance).lerp(new Color(1, 1, 1), 0.3);
       }
     }
-    patchMaterial(material, this.shared, { holes: use === "ceiling", mirror: use === "floor", thin: twoSided });
+    const { details } = this;
+    const { micro, clouds, texture } = finish;
+    patchMaterial(material, this.shared, {
+      holes: use === "ceiling",
+      mirror: use === "floor",
+      thin: twoSided,
+      detail: micro || clouds ? details?.pictures.uniforms(finish) : undefined,
+      fine: texture ? details?.fine.uniforms(texture, finish.relief) : undefined,
+    });
+    if (details) setDetails(material, { micro, clouds, texture, metres: 1 });
 
     if (isArtwork(finish.id)) {
       const texture = new CanvasTexture(paintArtwork(finish.id));

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { directLight, type Light, type Vec3 } from "../light/lights";
 import { beamTable, buildTable } from "../photometry/distribution";
+import { MICRO_MIDDLE, MICRO_SIZE, MICRO_STEP, microPicture } from "../scene/micro";
+import { TraceCore, type TraceResult } from "./core";
 import { KIND, UNLIT, type TraceLamp } from "./room";
 import { box, bvhOf, darkness, floor, lookAt, makeRoom, matt, seen, type Piece } from "./testRoom";
 import { LINEAR, traceTexture } from "./textures";
@@ -268,6 +270,58 @@ describe("what the camera sees", () => {
     expect(kept).toBeGreaterThan(0.9);
     expect(kept).toBeLessThan(1);
     expect(color[1] / kept).toBeCloseTo(between(1, 2), 4);
+  });
+
+  it("leans and shades surfaces by their small structure", () => {
+    const micro = { kind: "grit", slope: 0.2, rough: 0, tone: 0.3, turns: [1, 1] as [number, number] } as const;
+    const plain = makeRoom([{ corners: floor(0, 1) }]);
+    const { room, lux } = makeRoom([{ corners: floor(0, 1), material: { micro } }]);
+    const picture = microPicture("grit");
+    let steepest = 0;
+    for (const [px, py] of [[100, 300], [411, 17], [255, 255], [30, 480]]) {
+      // The middle of a pixel. The texture's u runs to the right and its v away from the viewer.
+      const at: Vec3 = [((px + 0.5) / MICRO_SIZE) * 2 - 1, 0, 1 - ((py + 0.5) / MICRO_SIZE) * 2];
+      const view = lookAt([at[0], 1, at[2] + 0.01], at);
+      const { normal, color } = seen(room, { ...darkness, lux }, view, 4);
+      const [su, sv, , tone] = [0, 1, 2, 3].map((k) => (picture[(py * MICRO_SIZE + px) * 4 + k] - MICRO_MIDDLE) * MICRO_STEP);
+      const lean = [-su * 0.2, 1, sv * 0.2];
+      const length = Math.hypot(...lean);
+      expect(normal).toEqual(lean.map((value) => expect.closeTo(value / length, 2)));
+      expect(color[0] / seen(plain.room, { ...darkness, lux }, view, 4).color[0]).toBeCloseTo(1 + 0.3 * tone, 2);
+      steepest = Math.max(steepest, Math.abs(su), Math.abs(sv));
+    }
+    expect(steepest).toBeGreaterThan(0.5);
+  });
+
+  it("sharpens a texture from close by, but not in reflections", () => {
+    // Ever lighter to the right, and steadily rising away from the viewer.
+    const fine = traceTexture(Uint8Array.from({ length: 16 * 16 * 2 }, (_, i) => (i % 2 === 0 ? 120 + ((i >> 1) % 16) : 40 + (i >> 5) * 10)), 16, 16, false, 2);
+    const map = traceTexture(new Uint8Array(64).fill(255), 4, 4);
+    const material = { map: 0, detail: -1, fine: { texture: 1, tone: 0.5, slope: 2 } };
+    const { room, lux } = makeRoom([{ corners: floor(0, 1), material }], [map, fine]);
+    const at: Vec3 = [(11.5 / 16) * 2 - 1, 0, 1 - (5.5 / 16) * 2];
+    const { normal, color } = seen(room, { ...darkness, lux }, lookAt([at[0], 1, at[2] + 0.01], at), 4);
+    const rise = (2 * 10) / 127;
+    expect(normal[2] / normal[1]).toBeCloseTo(rise, 2);
+    expect(normal[0]).toBeCloseTo(0, 3);
+    const plain = makeRoom([{ corners: floor(0, 1), material: { map: 0 } }], [map]);
+    expect(color[1] / seen(plain.room, { ...darkness, lux }, lookAt([at[0], 1, at[2] + 0.01], at), 4).color[1]).toBeCloseTo(1 + (0.5 * 3) / 127, 3);
+  });
+
+  it("takes other materials without a new room or new light", () => {
+    const { room, lux } = makeRoom(box([4, 3, 5], { lux: 80 }));
+    const { textures: _, ...rest } = room;
+    const core = new TraceCore();
+    const look = (): TraceResult => core.handle({ type: "trace", view: lookAt([0, 1.5, 0], [0.4, 0, 0.6]), tile: { x: 0, y: 0, width: 1, height: 1 }, from: 0, to: 64 }).result;
+    core.handle({ type: "room", room: { ...rest, textures: [] }, added: [] });
+    core.handle({ type: "light", light: { ...darkness, lux } });
+    const before = look() as Float32Array;
+    const red = [traceTexture(Uint8Array.from({ length: 64 }, (_value, i) => (i % 4 === 0 || i % 4 === 3 ? 255 : 0)), 4, 4)];
+    core.handle({ type: "look", materials: room.materials.map((material) => ({ ...material, map: 0 })), textures: [7], added: [[7, red[0]]] });
+    const after = look() as Float32Array;
+    expect(after[0]).toBeCloseTo(before[0], 3);
+    expect(before[1]).toBeGreaterThan(1);
+    expect(after[1] / before[1]).toBeLessThan(0.05);
   });
 
   it("looks through a hidden wall, and at the backs of others not at all", () => {

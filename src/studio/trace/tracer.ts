@@ -15,12 +15,13 @@
  */
 import { TRANSLUCENCY } from "../light/lights";
 import type { Rays } from "../rays/rays";
+import { CLOUD_SIZE, CLOUD_TILE, cloudPicture, MICRO_KINDS, MICRO_MIDDLE, MICRO_SIZE, MICRO_STEP, MICRO_TILE, type MicroKind, microPicture } from "../scene/micro";
 import { createBoxes } from "./boxes";
 import { createGuide } from "./guide";
 import { ALPHA, AT, COAT, COAT_ALPHA, createLampSet, DIFFUSE, G, GLOSS, highlight, LIT, N, P, THIN, V, type LampSet } from "./lamps";
 import { KIND, UNLIT, type TraceLight, type TraceRoom, type TraceView } from "./room";
 import { cosineDirection, facetNormal, hash, OUT, pair } from "./sampling";
-import { LINEAR, PLAIN, readTexture, TEXEL } from "./textures";
+import { FINE, LINEAR, PLAIN, readFine, readTexture, TEXEL, traceTexture, type TraceTexture } from "./textures";
 
 /** Numbers kept of every pixel, added up over its samples, and their places. */
 export const CHANNELS = 16;
@@ -79,7 +80,26 @@ const MAP = 11;
 const DETAIL = 12;
 const CUTOUT = 13;
 const UV = 14;
-const FIELDS = 20;
+/** Structure: which picture (one of `MICRO_KINDS`, -1 for none), turns along u and v, and its slope, roughness and tone. */
+const MICRO = 20;
+/** Clouds: turns, slope, roughness and tone. No turns for none. */
+const CLOUDS = 26;
+/** Sharper picture: which texture (-1 for none), tone and slope. */
+const SHARP = 30;
+const FIELDS = 33;
+
+/** Deviations of a structure, for each of the 256 steps. */
+const DEVIATION = Float64Array.from({ length: 256 }, (_, i) => (i - MICRO_MIDDLE) * MICRO_STEP);
+/** Pictures for each metre, on average over their two directions. */
+const MICRO_FINENESS = MICRO_KINDS.map((kind) => 1 / Math.sqrt(MICRO_TILE[kind][0] * MICRO_TILE[kind][1]));
+
+/** Each structure is drawn once for all rooms. */
+const structures = new Map<MicroKind | "clouds", TraceTexture>();
+const structure = (kind: MicroKind | "clouds") => {
+  let picture = structures.get(kind);
+  if (!picture) structures.set(kind, (picture = kind === "clouds" ? traceTexture(cloudPicture(), CLOUD_SIZE, CLOUD_SIZE) : traceTexture(microPicture(kind), MICRO_SIZE, MICRO_SIZE)));
+  return picture;
+};
 
 const WINDOW = 1;
 const MIRRORED = 3;
@@ -91,8 +111,14 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
 
   const materials = new Float64Array(Math.max(1, room.materials.length) * FIELDS);
   room.materials.forEach((m, i) => {
+    const { micro, clouds, fine } = m;
     materials.set([...m.color, m.metalness, m.roughness, m.relief, m.clearcoat, ...m.sheen, m.sheenRoughness, m.map, m.detail, m.cutout, ...m.uv], i * FIELDS);
+    materials.set(micro ? [MICRO_KINDS.indexOf(micro.kind), ...micro.turns, micro.slope, micro.rough, micro.tone] : [-1], i * FIELDS + MICRO);
+    if (clouds) materials.set([clouds.turns, clouds.wave, clouds.rough, clouds.tone], i * FIELDS + CLOUDS);
+    materials.set(fine ? [fine.texture, fine.tone, fine.slope] : [-1], i * FIELDS + SHARP);
   });
+  const grain = MICRO_KINDS.map((kind) => (room.materials.some(({ micro }) => micro?.kind === kind) ? structure(kind) : null));
+  const mottling = room.materials.some(({ clouds }) => clouds) ? structure("clouds") : null;
   const material = Int32Array.from(room.objects, (o) => o.material * FIELDS);
   const lampOf = Int32Array.from(room.objects, (o) => o.lamp ?? -1);
   const glass = Uint8Array.from(room.objects, (o) => (o.glass === "window" ? WINDOW : o.glass === "screen" ? 2 : o.glass === "mirror" ? MIRRORED : 0));
@@ -128,7 +154,9 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
   /** Whether a triangle has its back to a ray. */
   const isBack = (t: number, dx: number, dy: number, dz: number) => dx * flat[t * 3] + dy * flat[t * 3 + 1] + dz * flat[t * 3 + 2] > 0;
 
-  /** Texture coordinates of the last hit, for its material. */
+  /** Texture coordinates of the last hit: the object's own, and those for its material. */
+  let ownU = 0;
+  let ownV = 0;
   let s = 0;
   let r = 0;
   const locate = (m: number) => {
@@ -139,10 +167,10 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     const u = hit.u;
     const v = hit.v;
     const w = 1 - u - v;
-    const x = uvs[a] * w + uvs[b] * u + uvs[c] * v;
-    const y = uvs[a + 1] * w + uvs[b + 1] * u + uvs[c + 1] * v;
-    s = materials[m + UV] * x + materials[m + UV + 2] * y + materials[m + UV + 4];
-    r = materials[m + UV + 1] * x + materials[m + UV + 3] * y + materials[m + UV + 5];
+    ownU = uvs[a] * w + uvs[b] * u + uvs[c] * v;
+    ownV = uvs[a + 1] * w + uvs[b + 1] * u + uvs[c + 1] * v;
+    s = materials[m + UV] * ownU + materials[m + UV + 2] * ownV + materials[m + UV + 4];
+    r = materials[m + UV + 1] * ownU + materials[m + UV + 3] * ownV + materials[m + UV + 5];
   };
 
   /** Whether a leaf has a hole where it was met. */
@@ -298,8 +326,22 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     AT[THIN] = thin[object];
   };
 
-  /** Color, gloss and roughness of the place just met, leaving its relief in `TEXEL`. `spread` is the width of the ray there, metres. */
-  const paint = (m: number, spread: number, dx: number, dy: number, dz: number) => {
+  /** How far the surface just painted leans against its shape: what its normal has along u and v for 1 straight up. The lacquer on it only follows the small structure. */
+  let leanU = 0;
+  let leanV = 0;
+  let coatU = 0;
+  let coatV = 0;
+
+  /**
+   * Color, gloss, roughness and relief of the place just met. `spread` is the
+   * width of the ray there, metres. The smallest structure only shows when the
+   * camera looks straight at it (`close`), not in reflections.
+   */
+  const paint = (m: number, spread: number, dx: number, dy: number, dz: number, close: boolean) => {
+    leanU = 0;
+    leanV = 0;
+    coatU = 0;
+    coatV = 0;
     color[0] = materials[m];
     color[1] = materials[m + 1];
     color[2] = materials[m + 2];
@@ -307,12 +349,14 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     roughness = materials[m + ROUGH];
     const map = materials[m + MAP];
     const detail = materials[m + DETAIL];
-    if (map >= 0 || detail >= 0) {
+    const micro = close ? materials[m + MICRO] : -1;
+    const clouds = close ? materials[m + CLOUDS] : 0;
+    if (map >= 0 || detail >= 0 || micro >= 0 || clouds > 0) {
       locate(m);
       // Seen at a slant, a pixel covers more of the surface.
       const t = triangle * 3;
-      const slant = Math.max(0.1, Math.abs(dx * flat[t] + dy * flat[t + 1] + dz * flat[t + 2]));
-      const covered = (spread * density[triangle]) / Math.sqrt(slant);
+      const wide = spread / Math.sqrt(Math.max(0.1, Math.abs(dx * flat[t] + dy * flat[t + 1] + dz * flat[t + 2])));
+      const covered = wide * density[triangle];
       if (map >= 0) {
         readTexture(textures[map], s, r, covered, LINEAR);
         color[0] *= TEXEL[0];
@@ -323,7 +367,45 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
         readTexture(textures[detail], s, r, covered, PLAIN);
         roughness *= TEXEL[2];
         metal *= TEXEL[3];
+        const relief = materials[m + RELIEF];
+        if (close && relief > 0) {
+          const x = TEXEL[0] * 2 - 1;
+          const y = TEXEL[1] * 2 - 1;
+          const steep = relief / Math.sqrt(Math.max(0.01, 1 - x * x - y * y));
+          leanU = x * steep;
+          leanV = y * steep;
+        }
       }
+      let tone = 1;
+      if (close && materials[m + SHARP] >= 0) {
+        readFine(textures[materials[m + SHARP]], s, r, covered);
+        tone += FINE[0] * materials[m + SHARP + 1];
+        leanU -= FINE[1] * materials[m + SHARP + 2];
+        leanV -= FINE[2] * materials[m + SHARP + 2];
+      }
+      if (micro >= 0 || clouds > 0) {
+        let rough = 1;
+        let shade = 1;
+        if (micro >= 0) {
+          readTexture(grain[micro]!, ownU * materials[m + MICRO + 1], ownV * materials[m + MICRO + 2], wide * MICRO_FINENESS[micro], DEVIATION);
+          coatU -= TEXEL[0] * materials[m + MICRO + 3];
+          coatV -= TEXEL[1] * materials[m + MICRO + 3];
+          rough += TEXEL[2] * materials[m + MICRO + 4];
+          shade += (TEXEL[3] * 255 - MICRO_MIDDLE) * MICRO_STEP * materials[m + MICRO + 5];
+        }
+        if (clouds > 0) {
+          readTexture(mottling!, ownU * clouds, ownV * clouds, wide / CLOUD_TILE, DEVIATION);
+          coatU -= TEXEL[0] * materials[m + CLOUDS + 1];
+          coatV -= TEXEL[1] * materials[m + CLOUDS + 1];
+          rough += TEXEL[2] * materials[m + CLOUDS + 2];
+          shade += (TEXEL[3] * 255 - MICRO_MIDDLE) * MICRO_STEP * materials[m + CLOUDS + 3];
+        }
+        leanU += coatU;
+        leanV += coatV;
+        roughness *= rough;
+        tone *= Math.max(0, shade);
+      }
+      for (let k = 0; k < 3; k += 1) color[k] *= tone;
     }
     roughness = Math.min(1, Math.max(0.045, roughness));
     for (let k = 0; k < 3; k += 1) {
@@ -332,11 +414,8 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     }
   };
 
-  /** Leans the normal in `AT` by the relief that `paint` left in `TEXEL`. */
+  /** Leans the normal in `AT` the way `paint` found. */
   const lean = (m: number) => {
-    const x = TEXEL[0] * 2 - 1;
-    const y = TEXEL[1] * 2 - 1;
-    const z = Math.sqrt(Math.max(0.01, 1 - x * x - y * y));
     const t = triangle * 3;
     const i = indices[t];
     const j = indices[t + 1];
@@ -372,10 +451,10 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     const qx = c1x * dv1 + c2x * dv2;
     const qy = c1y * dv1 + c2y * dv2;
     const qz = c1z * dv1 + c2z * dv2;
-    const scale = materials[m + RELIEF] / Math.sqrt(Math.max(1e-20, tx * tx + ty * ty + tz * tz, qx * qx + qy * qy + qz * qz));
-    let lx = (nx * z + (tx * x + qx * y) * scale) * back;
-    let ly = (ny * z + (ty * x + qy * y) * scale) * back;
-    let lz = (nz * z + (tz * x + qz * y) * scale) * back;
+    const scale = 1 / Math.sqrt(Math.max(1e-20, tx * tx + ty * ty + tz * tz, qx * qx + qy * qy + qz * qz));
+    let lx = (nx + (tx * leanU + qx * leanV) * scale) * back;
+    let ly = (ny + (ty * leanU + qy * leanV) * scale) * back;
+    let lz = (nz + (tz * leanU + qz * leanV) * scale) * back;
     let length = Math.sqrt(lx * lx + ly * ly + lz * lz) || 1;
     // Never so far that the eye would see its back.
     const facing = lx * AT[V] + ly * AT[V + 1] + lz * AT[V + 2];
@@ -389,6 +468,14 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     AT[N] = lx / length;
     AT[N + 1] = ly / length;
     AT[N + 2] = lz / length;
+    if (materials[m + LACQUER] === 0 || (coatU === 0 && coatV === 0)) return;
+    const gx = AT[G] + (tx * coatU + qx * coatV) * scale * back;
+    const gy = AT[G + 1] + (ty * coatU + qy * coatV) * scale * back;
+    const gz = AT[G + 2] + (tz * coatU + qz * coatV) * scale * back;
+    const shape = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
+    AT[G] = gx / shape;
+    AT[G + 1] = gy / shape;
+    AT[G + 2] = gz / shape;
   };
 
   /** The solver's light on the place just met, as brightness of a white surface. */
@@ -493,7 +580,7 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
       }
       solved();
       if (reflected) {
-        paint(m, spread * gone, dx, dy, dz);
+        paint(m, spread * gone, dx, dy, dz, false);
         for (let k = 0; k < 3; k += 1) found[k] *= color[k] + shine[k];
       } else {
         for (let k = 0; k < 3; k += 1) found[k] *= reflectance[object * 3 + k];
@@ -639,8 +726,8 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
     const m = material[object];
     const isFitting = (kinds[triangle] & KIND.fitting) !== 0;
     place(dx, dy, dz);
-    paint(m, spread, dx, dy, dz);
-    if (materials[m + RELIEF] > 0 && materials[m + DETAIL] >= 0) lean(m);
+    paint(m, spread, dx, dy, dz, true);
+    if (leanU !== 0 || leanV !== 0) lean(m);
     if (light.plain) {
       solved();
       even.set(found);
