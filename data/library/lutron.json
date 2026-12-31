@@ -289,7 +289,7 @@
       "title": "Lumaris 4 in downlight IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/lumaris_downlight_4in1.ies",
-      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site. The header names no model and gives \"LightTools Simulation\" as the test lab."
     },
     {
       "id": "lutron-rania-d2-ies",
@@ -467,7 +467,7 @@
       "title": "Tape light without extrusion, IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/no%20extrusion%201.ies",
-      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape."
+      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape and gives \"LightTools Simulation\" as the test lab."
     },
     {
       "id": "lutron-tape-sr1-ies",
@@ -475,7 +475,7 @@
       "title": "Tape light in SR1 extrusion, IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/extrusion%20-%20sr1.ies",
-      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape."
+      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape and gives \"LightTools Simulation\" as the test lab."
     },
     {
       "id": "lutron-tape-sr2-ies",
@@ -483,7 +483,7 @@
       "title": "Tape light in SR2 extrusion, IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/extrusion%20-%20sr2%201.ies",
-      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape."
+      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape and gives \"LightTools Simulation\" as the test lab."
     },
     {
       "id": "lutron-tape-sr3-ies",
@@ -491,7 +491,7 @@
       "title": "Tape light in SR3 extrusion, IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/extrusion%20-%20sr3%202.ies",
-      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape."
+      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape and gives \"LightTools Simulation\" as the test lab."
     },
     {
       "id": "lutron-tape-45s-ies",
@@ -499,7 +499,7 @@
       "title": "Tape light in 45S extrusion, IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/extrusion%20-%2045s%201.ies",
-      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape."
+      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape and gives \"LightTools Simulation\" as the test lab."
     },
     {
       "id": "lutron-tape-45t-ies",
@@ -507,7 +507,7 @@
       "title": "Tape light in 45T extrusion, IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/extrusion%20-%2045t%201.ies",
-      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape."
+      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape and gives \"LightTools Simulation\" as the test lab."
     },
     {
       "id": "lutron-tape-rr1-ies",
@@ -515,7 +515,7 @@
       "title": "Tape light in RR1 extrusion, IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/extrusion%20-%20rr1%201.ies",
-      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape."
+      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape and gives \"LightTools Simulation\" as the test lab."
     },
     {
       "id": "lutron-tape-mi1-ies",
@@ -523,7 +523,7 @@
       "title": "Tape light in MI1 extrusion, IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/extrusion%20-%20mi1%201.ies",
-      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape."
+      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no tape and gives \"LightTools Simulation\" as the test lab."
     },
     {
       "id": "lutron-367-2708",
@@ -648,7 +648,7 @@
       "title": "Lumaris 6 in downlight IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/lumaris_downlight_6in1.ies",
-      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no model."
+      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no model and gives \"LightTools Simulation\" as the test lab."
     },
     {
       "id": "lutron-ls0-uniform-lens-ies",
@@ -656,7 +656,7 @@
       "title": "LS0 Lightbar Slim with Uniform Lens, IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/uniform-lens-ies.ies",
-      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no product."
+      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no product and gives \"Radiant Vision Systems ProSource\" as the test lab."
     },
     {
       "id": "lutron-ls0-high-output-ies",
@@ -664,7 +664,7 @@
       "title": "LS0 Lightbar Slim High Output, IES file",
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/high-output-file---raw-ies.ies",
-      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no product."
+      "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no product and gives \"Radiant Vision Systems ProSource\" as the test lab."
     }
   ],
   "ecosystems": [
@@ -2315,6 +2315,16 @@
           "notes": "Through a Lumaris wireless controller."
         }
       },
+      "photometricFiles": [
+        "https://assets.lutron.com/a/documents/no%20extrusion%201.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%20sr1.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%20sr2%201.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%20sr3%202.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%2045s%201.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%2045t%201.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%20rr1%201.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%20mi1%201.ies"
+      ],
       "orderingNotes": [
         {
           "text": "Order the wireless controller, the power interface, LU-CK1-TW connectors and LU-WK1-TW cable too",
@@ -2346,7 +2356,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheet gives lm/ft for bare tape only, so extrusion rows carry the printed light loss instead of net lm/ft. Maximum single series run is 16.4 ft. Order codes are LU-T05-TW-IN and LU-T30-TW-IN; reels come in 16.4 ft and 98.4 ft. P/N 3663305 lists the same tape codes as Orluna Tape Light. The extrusion kit codes (LU-SR1-K and so on) were put together by Claude from the three fields on p. 10."
+        "notes": "The sheet gives lm/ft for bare tape only, so extrusion rows carry the printed light loss instead of net lm/ft. Maximum single series run is 16.4 ft. Order codes are LU-T05-TW-IN and LU-T30-TW-IN; reels come in 16.4 ft and 98.4 ft. P/N 3663305 lists the same tape codes as Orluna Tape Light. The extrusion kit codes (LU-SR1-K and so on) were put together by Claude from the three fields on p. 10. The eight beam files on the maker's site name no product; they were made in 2025 with simulation software, and their light losses are not those of the sheet, so only the beam shapes are used."
       }
     },
     {
@@ -2435,6 +2445,14 @@
             "excerpt": "Voltage 24 V-"
           }
         },
+        "optics.lensOptions": {
+          "value": ["SR1", "SR2", "SR3", "45S", "45T", "RR1", "MI1"],
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 1, LED Tape Extrusions",
+            "excerpt": "LED TAPE EXTRUSIONS … SR1 SR2 SR3 1 … 45S 45T RR1 1 MI1"
+          }
+        },
         "dimming.methods": {
           "value": ["lutron-clear-connect-x"],
           "source": {
@@ -2445,6 +2463,16 @@
           "notes": "Through a Lumaris wireless controller."
         }
       },
+      "photometricFiles": [
+        "https://assets.lutron.com/a/documents/no%20extrusion%201.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%20sr1.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%20sr2%201.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%20sr3%202.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%2045s%201.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%2045t%201.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%20rr1%201.ies",
+        "https://assets.lutron.com/a/documents/extrusion%20-%20mi1%201.ies"
+      ],
       "orderingNotes": [
         {
           "text": "Order the multi-channel wireless controller, the power interface, LU-CK1-6W connectors and LU-WK1-6W cable too",
@@ -2484,7 +2512,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Maximum tape per 96 W power interface is 32.8 ft. The 6-pin connector for this tape does not fit inside the SR3 or RR1 extrusions (P/N 048872, p. 26)."
+        "notes": "Maximum tape per 96 W power interface is 32.8 ft. The 6-pin connector for this tape does not fit inside the SR3 or RR1 extrusions (P/N 048872, p. 26). The sheet gives lm/ft for whites and for bare tape only, so extrusion rows carry the printed light loss instead of net lm/ft. The extrusion kit codes (LU-SR1-K and so on) were put together by Claude from the three fields on p. 10. The eight beam files on the maker's site name no product; they were made in 2025 with simulation software, and their light losses are not those of the sheet, so only the beam shapes are used."
       }
     },
     {
@@ -2607,7 +2635,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Hole size given is for the 4 in canless model; the 6 in canless model needs 5.25 to 5.5 in. Wet rating is for covered ceilings only. Dimming goes to 0.1%, but tunable white performance is maintained only from 100% to 1% (p. 1, footnote 1). The IES file header names no model and lists 1 W and 836 lm (the sheet says 8.5 W and 800 lm); its 390 cd at nadir matches the 4 in foot-candle table (36.2 fc at 1 m), which ties it to the 4 in version. The 6 in file has 823 lm and 363 cd at nadir, which matches the 6 in foot-candle table (33.6 fc at 1 m). The rows have no order code, because one sheet row stands for white and black, canless and retrofit."
+        "notes": "Hole size given is for the 4 in canless model; the 6 in canless model needs 5.25 to 5.5 in. Wet rating is for covered ceilings only. Dimming goes to 0.1%, but tunable white performance is maintained only from 100% to 1% (p. 1, footnote 1). The IES file header names no model and lists 1 W and 836 lm (the sheet says 8.5 W and 800 lm); its 390 cd at nadir matches the 4 in foot-candle table (36.2 fc at 1 m), which ties it to the 4 in version. The 6 in file lists 823 lm and has 363 cd at nadir, which matches the 6 in foot-candle table (33.6 fc at 1 m). Both files are simulations. The rows have no order code, because one sheet row stands for white and black, canless and retrofit."
       }
     },
     {
@@ -11178,6 +11206,16 @@
         "locator": "p. 1, Tunable White",
         "excerpt": "TUNABLE WHITE … Delivered Lumens 200 lm/ft … Power Consumption 1.9 W/ft (6.3 W/m)"
       },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.322,
+        "half": [60.8, 60.8],
+        "tenth": [81.8, 81.8],
+        "sideHalf": 60.8,
+        "sideTenth": 81.8,
+        "source": { "sourceId": "lutron-tape-bare-ies", "locator": "no extrusion 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and has 350 lm, the printed output of Rania High Output tape."
+      },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -11203,6 +11241,16 @@
         "sourceId": "lutron-3663262",
         "locator": "p. 11, Extrusion Options",
         "excerpt": "Light loss: 45% SR1 CCT shift: -100K"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3462,
+        "half": [56.7, 56.7],
+        "tenth": [81.3, 81.3],
+        "sideHalf": 56.7,
+        "sideTenth": 81.3,
+        "source": { "sourceId": "lutron-tape-sr1-ies", "locator": "extrusion - sr1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 170.02 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -11230,6 +11278,16 @@
         "locator": "p. 11, Extrusion Options",
         "excerpt": "Light loss: 40% SR2 (14.5) CCT shift: -100K"
       },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3458,
+        "half": [56.5, 56.5],
+        "tenth": [82.5, 82.5],
+        "sideHalf": 56.5,
+        "sideTenth": 82.5,
+        "source": { "sourceId": "lutron-tape-sr2-ies", "locator": "extrusion - sr2 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 189.5 lm, where the tape without an extrusion gives 350."
+      },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -11255,6 +11313,16 @@
         "sourceId": "lutron-3663262",
         "locator": "p. 11, Extrusion Options",
         "excerpt": "Light loss: 10% SR3 CCT shift: -100K"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3936,
+        "half": [50.8, 50.8],
+        "tenth": [79.2, 79.2],
+        "sideHalf": 50.8,
+        "sideTenth": 79.2,
+        "source": { "sourceId": "lutron-tape-sr3-ies", "locator": "extrusion - sr3 2.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 242 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -11282,6 +11350,16 @@
         "locator": "p. 11, Extrusion Options",
         "excerpt": "Light loss: 25% 45S CCT shift: -100K"
       },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3548,
+        "half": [56.1, 56.1],
+        "tenth": [79.8, 79.8],
+        "sideHalf": 56.1,
+        "sideTenth": 79.8,
+        "source": { "sourceId": "lutron-tape-45s-ies", "locator": "extrusion - 45s 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 244.27 lm, where the tape without an extrusion gives 350."
+      },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -11307,6 +11385,16 @@
         "sourceId": "lutron-3663262",
         "locator": "p. 11, Extrusion Options",
         "excerpt": "Light loss: 30% 45T (30) CCT shift: -65K"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3498,
+        "half": [56.1, 56.1],
+        "tenth": [80.4, 80.4],
+        "sideHalf": 56.1,
+        "sideTenth": 80.4,
+        "source": { "sourceId": "lutron-tape-45t-ies", "locator": "extrusion - 45t 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 246.96 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -11334,6 +11422,16 @@
         "locator": "p. 11, Extrusion Options",
         "excerpt": "Light loss: 25% RR1 (10.7) (12.4) CCT shift: -85K"
       },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3782,
+        "half": [52.8, 52.8],
+        "tenth": [79.6, 79.6],
+        "sideHalf": 52.8,
+        "sideTenth": 79.6,
+        "source": { "sourceId": "lutron-tape-rr1-ies", "locator": "extrusion - rr1 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 234.24 lm, where the tape without an extrusion gives 350."
+      },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -11359,6 +11457,16 @@
         "sourceId": "lutron-3663262",
         "locator": "p. 11, Extrusion Options",
         "excerpt": "Light loss: 65% MI1 (14.7) CCT shift: -275K"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.348,
+        "half": [56.9, 56.9],
+        "tenth": [80.5, 80.5],
+        "sideHalf": 56.9,
+        "sideTenth": 80.5,
+        "source": { "sourceId": "lutron-tape-mi1-ies", "locator": "extrusion - mi1 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 101.8 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -11387,6 +11495,284 @@
         "sourceId": "lutron-3663262",
         "locator": "p. 1, RGB + Tunable White",
         "excerpt": "RGB + TUNABLE WHITE … Delivered Lumens 200 lm/ft … Delivered Output 100 lm/W (whites) … Power Consumption 2.9 W/ft (9.6 W/m)"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.322,
+        "half": [60.8, 60.8],
+        "tenth": [81.8, 81.8],
+        "sideHalf": 60.8,
+        "sideTenth": 81.8,
+        "source": { "sourceId": "lutron-tape-bare-ies", "locator": "no extrusion 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and has 350 lm, the printed output of Rania High Output tape."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-rgb-tunable-white-sr1",
+      "familyId": "lutron-lumaris-tape-rgb-tunable-white",
+      "label": "RGB + Tunable White tape (whites) in SR1 extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "rgb-tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "SR1: semi-diffused, 45% light loss",
+      "lightLoss": { "pct": 45, "fromId": "lutron-lumaris-tape-rgb-tunable-white-bare" },
+      "orderingNotes": [
+        {
+          "text": "Order the tape (LU-T05-RT-IN, a 16.4 ft reel) and the extrusion kit (LU-SR1-K, 8 ft with lens, end caps and clips)",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "pp. 4, 5, 10, the ordering guides",
+            "excerpt": "16.4 ft (5 m) T05- … RGB + Tunable White - LU-T05-RT-IN … SR1 extrusion bundle … The kit includes ( 1 ) 8 ft (2.44 m) aluminum channel and frosted lens and ( 1 ) accessory pack"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 45% SR1 CCT shift: -100K"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3462,
+        "half": [56.7, 56.7],
+        "tenth": [81.3, 81.3],
+        "sideHalf": 56.7,
+        "sideTenth": 81.3,
+        "source": { "sourceId": "lutron-tape-sr1-ies", "locator": "extrusion - sr1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 170.02 lm, where the tape without an extrusion gives 350."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-rgb-tunable-white-sr2",
+      "familyId": "lutron-lumaris-tape-rgb-tunable-white",
+      "label": "RGB + Tunable White tape (whites) in SR2 extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "rgb-tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "SR2: semi-diffused, 40% light loss",
+      "lightLoss": { "pct": 40, "fromId": "lutron-lumaris-tape-rgb-tunable-white-bare" },
+      "orderingNotes": [
+        {
+          "text": "Order the tape (LU-T05-RT-IN, a 16.4 ft reel) and the extrusion kit (LU-SR2-K, 8 ft with lens, end caps and clips)",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "pp. 4, 5, 10, the ordering guides",
+            "excerpt": "16.4 ft (5 m) T05- … RGB + Tunable White - LU-T05-RT-IN … SR2 extrusion bundle … The kit includes ( 1 ) 8 ft (2.44 m) aluminum channel and frosted lens and ( 1 ) accessory pack"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 40% SR2 (14.5) CCT shift: -100K"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3458,
+        "half": [56.5, 56.5],
+        "tenth": [82.5, 82.5],
+        "sideHalf": 56.5,
+        "sideTenth": 82.5,
+        "source": { "sourceId": "lutron-tape-sr2-ies", "locator": "extrusion - sr2 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 189.5 lm, where the tape without an extrusion gives 350."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-rgb-tunable-white-sr3",
+      "familyId": "lutron-lumaris-tape-rgb-tunable-white",
+      "label": "RGB + Tunable White tape (whites) in SR3 extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "rgb-tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "SR3: hot-spotted, 10% light loss",
+      "lightLoss": { "pct": 10, "fromId": "lutron-lumaris-tape-rgb-tunable-white-bare" },
+      "orderingNotes": [
+        {
+          "text": "Order the tape (LU-T05-RT-IN, a 16.4 ft reel) and the extrusion kit (LU-SR3-K, 8 ft with lens, end caps and clips)",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "pp. 4, 5, 10, the ordering guides",
+            "excerpt": "16.4 ft (5 m) T05- … RGB + Tunable White - LU-T05-RT-IN … SR3 extrusion bundle … The kit includes ( 1 ) 8 ft (2.44 m) aluminum channel and frosted lens and ( 1 ) accessory pack"
+          }
+        },
+        {
+          "text": "The LU-CK1-6W connector of this tape doesn't fit in SR3. It has to sit outside of the extrusion",
+          "source": {
+            "sourceId": "lutron-048872",
+            "locator": "p. 26, Lumaris RGB + Tunable White Tape Light",
+            "excerpt": "When using this tape with those extrusion profiles, the connector must be installed or mounted outside of the extrusion."
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 10% SR3 CCT shift: -100K"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3936,
+        "half": [50.8, 50.8],
+        "tenth": [79.2, 79.2],
+        "sideHalf": 50.8,
+        "sideTenth": 79.2,
+        "source": { "sourceId": "lutron-tape-sr3-ies", "locator": "extrusion - sr3 2.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 242 lm, where the tape without an extrusion gives 350."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-rgb-tunable-white-45s",
+      "familyId": "lutron-lumaris-tape-rgb-tunable-white",
+      "label": "RGB + Tunable White tape (whites) in 45S extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "rgb-tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "45S: semi-diffused, 25% light loss",
+      "lightLoss": { "pct": 25, "fromId": "lutron-lumaris-tape-rgb-tunable-white-bare" },
+      "orderingNotes": [
+        {
+          "text": "Order the tape (LU-T05-RT-IN, a 16.4 ft reel) and the extrusion kit (LU-45S-K, 8 ft with lens, end caps and clips)",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "pp. 4, 5, 10, the ordering guides",
+            "excerpt": "16.4 ft (5 m) T05- … RGB + Tunable White - LU-T05-RT-IN … 45S extrusion bundle … The kit includes ( 1 ) 8 ft (2.44 m) aluminum channel and frosted lens and ( 1 ) accessory pack"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 25% 45S CCT shift: -100K"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3548,
+        "half": [56.1, 56.1],
+        "tenth": [79.8, 79.8],
+        "sideHalf": 56.1,
+        "sideTenth": 79.8,
+        "source": { "sourceId": "lutron-tape-45s-ies", "locator": "extrusion - 45s 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 244.27 lm, where the tape without an extrusion gives 350."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-rgb-tunable-white-45t",
+      "familyId": "lutron-lumaris-tape-rgb-tunable-white",
+      "label": "RGB + Tunable White tape (whites) in 45T extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "rgb-tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "45T: uniform, 30% light loss",
+      "lightLoss": { "pct": 30, "fromId": "lutron-lumaris-tape-rgb-tunable-white-bare" },
+      "orderingNotes": [
+        {
+          "text": "Order the tape (LU-T05-RT-IN, a 16.4 ft reel) and the extrusion kit (LU-45T-K, 8 ft with lens, end caps and clips)",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "pp. 4, 5, 10, the ordering guides",
+            "excerpt": "16.4 ft (5 m) T05- … RGB + Tunable White - LU-T05-RT-IN … 45T extrusion bundle … The kit includes ( 1 ) 8 ft (2.44 m) aluminum channel and frosted lens and ( 1 ) accessory pack"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 30% 45T (30) CCT shift: -65K"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3498,
+        "half": [56.1, 56.1],
+        "tenth": [80.4, 80.4],
+        "sideHalf": 56.1,
+        "sideTenth": 80.4,
+        "source": { "sourceId": "lutron-tape-45t-ies", "locator": "extrusion - 45t 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 246.96 lm, where the tape without an extrusion gives 350."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-rgb-tunable-white-rr1",
+      "familyId": "lutron-lumaris-tape-rgb-tunable-white",
+      "label": "RGB + Tunable White tape (whites) in RR1 extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "rgb-tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "RR1: semi-diffused, 25% light loss",
+      "lightLoss": { "pct": 25, "fromId": "lutron-lumaris-tape-rgb-tunable-white-bare" },
+      "orderingNotes": [
+        {
+          "text": "Order the tape (LU-T05-RT-IN, a 16.4 ft reel) and the extrusion kit (LU-RR1-K, 8 ft with lens, end caps and clips)",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "pp. 4, 5, 10, the ordering guides",
+            "excerpt": "16.4 ft (5 m) T05- … RGB + Tunable White - LU-T05-RT-IN … RR1 extrusion bundle … The kit includes ( 1 ) 8 ft (2.44 m) aluminum channel and frosted lens and ( 1 ) accessory pack"
+          }
+        },
+        {
+          "text": "The LU-CK1-6W connector of this tape doesn't fit in RR1. It has to sit outside of the extrusion",
+          "source": {
+            "sourceId": "lutron-048872",
+            "locator": "p. 26, Lumaris RGB + Tunable White Tape Light",
+            "excerpt": "When using this tape with those extrusion profiles, the connector must be installed or mounted outside of the extrusion."
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 25% RR1 (10.7) (12.4) CCT shift: -85K"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3782,
+        "half": [52.8, 52.8],
+        "tenth": [79.6, 79.6],
+        "sideHalf": 52.8,
+        "sideTenth": 79.6,
+        "source": { "sourceId": "lutron-tape-rr1-ies", "locator": "extrusion - rr1 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 234.24 lm, where the tape without an extrusion gives 350."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-lumaris-tape-rgb-tunable-white-mi1",
+      "familyId": "lutron-lumaris-tape-rgb-tunable-white",
+      "label": "RGB + Tunable White tape (whites) in MI1 extrusion",
+      "distribution": "linear-diffuse",
+      "colorMode": "rgb-tunable-white",
+      "cctRangeK": "1800-4000",
+      "lens": "MI1: uniform, 65% light loss",
+      "lightLoss": { "pct": 65, "fromId": "lutron-lumaris-tape-rgb-tunable-white-bare" },
+      "orderingNotes": [
+        {
+          "text": "Order the tape (LU-T05-RT-IN, a 16.4 ft reel) and the extrusion kit (LU-MI1-K, 8 ft with lens, end caps and clips)",
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "pp. 4, 5, 10, the ordering guides",
+            "excerpt": "16.4 ft (5 m) T05- … RGB + Tunable White - LU-T05-RT-IN … MI1 extrusion bundle … The kit includes ( 1 ) 8 ft (2.44 m) aluminum channel and frosted lens and ( 1 ) accessory pack"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "lutron-3663262",
+        "locator": "p. 11, Extrusion Options",
+        "excerpt": "Light loss: 65% MI1 (14.7) CCT shift: -275K"
+      },
+      "measured": {
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.348,
+        "half": [56.9, 56.9],
+        "tenth": [80.5, 80.5],
+        "sideHalf": 56.9,
+        "sideTenth": 80.5,
+        "source": { "sourceId": "lutron-tape-mi1-ies", "locator": "extrusion - mi1 1.ies" },
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 101.8 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -11429,7 +11815,7 @@
           "sourceId": "lutron-lumaris-downlight-4in-ies",
           "locator": "lumaris_downlight_4in1.ies"
         },
-        "notes": "Use the beam shape only: this file tests 839 lm."
+        "notes": "Use the beam shape only: this file is a simulation and gives 839 lm."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -11472,7 +11858,7 @@
           "sourceId": "lutron-lumaris-downlight-6in-ies",
           "locator": "lumaris_downlight_6in1.ies"
         },
-        "notes": "Use the beam shape only: this file tests 823 lm."
+        "notes": "Use the beam shape only: this file is a simulation and gives 826 lm."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16228,7 +16614,7 @@
         "sideHalf": 60.8,
         "sideTenth": 81.8,
         "source": { "sourceId": "lutron-tape-bare-ies", "locator": "no extrusion 1.ies" },
-        "notes": "The file names no tape; its 350 lm are what the sheet prints for a foot of this one."
+        "notes": "The file is a simulation and names no tape; its 350 lm are what the sheet prints for a foot of this one."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16274,7 +16660,7 @@
         "sideHalf": 60.8,
         "sideTenth": 81.8,
         "source": { "sourceId": "lutron-tape-bare-ies", "locator": "no extrusion 1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and has the 350 lm of the High Output one."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and has the 350 lm of the High Output one."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16311,7 +16697,7 @@
         "sideHalf": 56.7,
         "sideTenth": 81.3,
         "source": { "sourceId": "lutron-tape-sr1-ies", "locator": "extrusion - sr1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 170.02 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 170.02 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16348,7 +16734,7 @@
         "sideHalf": 56.5,
         "sideTenth": 82.5,
         "source": { "sourceId": "lutron-tape-sr2-ies", "locator": "extrusion - sr2 1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 189.5 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 189.5 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16385,7 +16771,7 @@
         "sideHalf": 50.8,
         "sideTenth": 79.2,
         "source": { "sourceId": "lutron-tape-sr3-ies", "locator": "extrusion - sr3 2.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 242 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 242 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16422,7 +16808,7 @@
         "sideHalf": 56.1,
         "sideTenth": 79.8,
         "source": { "sourceId": "lutron-tape-45s-ies", "locator": "extrusion - 45s 1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 244.27 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 244.27 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16459,7 +16845,7 @@
         "sideHalf": 56.1,
         "sideTenth": 80.4,
         "source": { "sourceId": "lutron-tape-45t-ies", "locator": "extrusion - 45t 1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 246.96 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 246.96 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16496,7 +16882,7 @@
         "sideHalf": 52.8,
         "sideTenth": 79.6,
         "source": { "sourceId": "lutron-tape-rr1-ies", "locator": "extrusion - rr1 1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 234.24 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 234.24 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16533,7 +16919,7 @@
         "sideHalf": 56.9,
         "sideTenth": 80.5,
         "source": { "sourceId": "lutron-tape-mi1-ies", "locator": "extrusion - mi1 1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 101.8 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 101.8 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16570,7 +16956,7 @@
         "sideHalf": 56.7,
         "sideTenth": 81.3,
         "source": { "sourceId": "lutron-tape-sr1-ies", "locator": "extrusion - sr1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 170.02 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 170.02 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16607,7 +16993,7 @@
         "sideHalf": 56.5,
         "sideTenth": 82.5,
         "source": { "sourceId": "lutron-tape-sr2-ies", "locator": "extrusion - sr2 1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 189.5 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 189.5 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16644,7 +17030,7 @@
         "sideHalf": 50.8,
         "sideTenth": 79.2,
         "source": { "sourceId": "lutron-tape-sr3-ies", "locator": "extrusion - sr3 2.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 242 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 242 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16681,7 +17067,7 @@
         "sideHalf": 56.1,
         "sideTenth": 79.8,
         "source": { "sourceId": "lutron-tape-45s-ies", "locator": "extrusion - 45s 1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 244.27 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 244.27 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16718,7 +17104,7 @@
         "sideHalf": 56.1,
         "sideTenth": 80.4,
         "source": { "sourceId": "lutron-tape-45t-ies", "locator": "extrusion - 45t 1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 246.96 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 246.96 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16755,7 +17141,7 @@
         "sideHalf": 52.8,
         "sideTenth": 79.6,
         "source": { "sourceId": "lutron-tape-rr1-ies", "locator": "extrusion - rr1 1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 234.24 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 234.24 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -16792,7 +17178,7 @@
         "sideHalf": 56.9,
         "sideTenth": 80.5,
         "source": { "sourceId": "lutron-tape-mi1-ies", "locator": "extrusion - mi1 1.ies" },
-        "notes": "Use the beam shape only: the file names no tape and gives 101.8 lm, where the tape without an extrusion gives 350."
+        "notes": "Use the beam shape only: the file is a simulation, names no tape and gives 101.8 lm, where the tape without an extrusion gives 350."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
