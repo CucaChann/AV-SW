@@ -7,7 +7,7 @@ export * from "./types";
 /** Endings of the files that can be opened, for file pickers. */
 export const DRAWING_FILES = ".pdf,.dxf,.png,.jpg,.jpeg,.webp";
 
-/** Each reader is loaded when it is needed: the one for PDF files alone is larger than the rest of the program. */
+/** Each reader is loaded when it is needed: the one for PDF files alone is nearly two megabytes. */
 const READERS: Record<Kind, () => Promise<(file: File) => Promise<Drawing>>> = {
   pdf: async () => (await import("./pdf")).openPdf,
   dxf: async () => (await import("./dxf")).openDxf,

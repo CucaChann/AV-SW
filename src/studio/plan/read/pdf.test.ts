@@ -234,6 +234,10 @@ describe("texts on a page", () => {
   });
 });
 
+/** One line on a small page, locked with the password "x". */
+const LOCKED =
+  "JVBERi0xLjcKJcK1wrYKJSBXcml0dGVuIGJ5IE11UERGIDEuMjguNwoKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZXMgMiAwIFIvSW5mbzw8L1Byb2R1Y2VyPDVCNjgwQkU5RjdBNjk5RDA4NTJCQzlENT4+Pj4+CmVuZG9iagoKMiAwIG9iago8PC9UeXBlL1BhZ2VzL0NvdW50IDEvS2lkc1s0IDAgUl0+PgplbmRvYmoKCjMgMCBvYmoKPDw+PgplbmRvYmoKCjQgMCBvYmoKPDwvVHlwZS9QYWdlL01lZGlhQm94WzAgMCAxMDAgMTAwXS9Sb3RhdGUgMC9SZXNvdXJjZXMgMyAwIFIvUGFyZW50IDIgMCBSL0NvbnRlbnRzWzUgMCBSXT4+CmVuZG9iagoKNSAwIG9iago8PC9MZW5ndGggMzEvRmlsdGVyL0ZsYXRlRGVjb2RlPj4Kc3RyZWFtCnpeWPN9lPDccwCduk94wpcl7BUubZoCJ7ERcJBwSJkKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDQyIDAwMDAwIG4gCjAwMDAwMDAxMzIgMDAwMDAgbiAKMDAwMDAwMDE4NCAwMDAwMCBuIAowMDAwMDAwMjA1IDAwMDAwIG4gCjAwMDAwMDAzMTIgMDAwMDAgbiAKCnRyYWlsZXIKPDwvU2l6ZSA2L1Jvb3QgMSAwIFIvSURbPDYyNTI0RTExODZCMDZBQkM2Qzg5MEMzMTgyQTY2QjVFPjwyQjIwQTczN0EzRTE4NDdCMDc3NkFCRDAyREFDRTY2NT5dL0VuY3J5cHQ8PC9GaWx0ZXIvU3RhbmRhcmQvUiAyL1YgMS9MZW5ndGggNDAvUCAtNC9FbmNyeXB0TWV0YWRhdGEgdHJ1ZS9PPDQwMDhFQjRGOTA5MUJCMjQ1NjEzQUMxRDhBNERBNkYwMkNCMDE1QTgzNkFGRTBGMjg0NDVCMUIzQjUwOTZBQzM+L1U8NzJENzMyNENEQkQxODVCMThBMzc2QTkxRkNBMkZBRUQyNjIyOTA3NjkyRUM1MEYxQ0IyODIwRjJERkZEMThFND4+Pj4+CnN0YXJ0eHJlZgo0MTEKJSVFT0YK";
+
 describe("a PDF file", () => {
   it("has pages with names and shapes", async () => {
     const page = (label: string): PdfPage => ({ size: [600, 400], content: "0 0 m 9 9 l S", label });
@@ -256,5 +260,6 @@ describe("a PDF file", () => {
     expect(await says(text("%PDF-1.7\nnothing else"))).toMatch(/damaged or no PDF/);
     expect(await says(text("not a pdf"))).toMatch(/isn't a PDF/);
     expect(await says(new Uint8Array(0))).toMatch(/is empty/);
+    expect(await says(Uint8Array.from(atob(LOCKED), (c) => c.charCodeAt(0)))).toMatch(/locked with a password/);
   });
 });
