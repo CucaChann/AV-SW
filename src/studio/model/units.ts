@@ -11,6 +11,12 @@ export const feet = (value: number) => value * METERS_PER_FOOT;
 export const toInches = (meters: number) => meters / METERS_PER_INCH;
 export const toFeet = (meters: number) => meters / METERS_PER_FOOT;
 
+/** To a whole inch, or half an inch in small lengths: sizes a builder would draw. */
+export function toBuildable(meters: number) {
+  const step = Math.abs(meters) < feet(1) ? 0.5 : 1;
+  return inches(Math.round(toInches(meters) / step) * step);
+}
+
 const FRACTIONS: Record<number, string> = {
   1: "1/16", 2: "1/8", 3: "3/16", 4: "1/4", 5: "5/16", 6: "3/8", 7: "7/16", 8: "1/2",
   9: "9/16", 10: "5/8", 11: "11/16", 12: "3/4", 13: "13/16", 14: "7/8", 15: "15/16",
@@ -26,13 +32,15 @@ export function formatInches(totalInches: number) {
   return whole === 0 ? `${sign}${part}"` : `${sign}${whole} ${part}"`;
 }
 
-/** 2.74 m -> 9'-0"; small lengths in inches only. */
+/** 2.74 m -> 9'-0", 5.2 m -> 17'-0 3/4"; small lengths in inches only. */
 export function formatFeetInches(meters: number) {
   const sign = meters < 0 ? "-" : "";
   const sixteenths = Math.round((Math.abs(meters) / METERS_PER_INCH) * 16);
   const wholeFeet = Math.floor(sixteenths / 192);
   const rest = (sixteenths - wholeFeet * 192) / 16;
-  return wholeFeet === 0 ? `${sign}${formatInches(rest)}` : `${sign}${wholeFeet}'-${formatInches(rest)}`;
+  if (wholeFeet === 0) return `${sign}${formatInches(rest)}`;
+  // Without the 0, 17'-3/4" reads as seventeen and three quarters.
+  return `${sign}${wholeFeet}'-${rest > 0 && rest < 1 ? "0 " : ""}${formatInches(rest)}`;
 }
 
 export function formatLength(meters: number, units: UnitSystem) {

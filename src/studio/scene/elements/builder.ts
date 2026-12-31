@@ -1,5 +1,6 @@
 /** Shared plumbing for the parametric elements (millwork, openings, features). */
 import type { Element, Room, Vec3 } from "../../model/types";
+import { toBuildable } from "../../model/units";
 import type { FinishUse } from "../finishes";
 import { elementFrame } from "../frames";
 import { directionToWorld, MeshBuilder, toWorld, type Frame } from "../meshBuilder";
@@ -42,7 +43,7 @@ export const length = (key: string, label: string, value: number, min: number, m
   kind: "length",
   min,
   max,
-  default: value,
+  default: Math.min(max, Math.max(min, toBuildable(value))),
 });
 export const count = (key: string, label: string, value: number, min: number, max: number): ParamSpec => ({
   key,

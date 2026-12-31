@@ -70,6 +70,9 @@ export function createSharedUniforms(): SharedUniforms {
   };
 }
 
+/** Where a light level falls on the false-color scale, 0 to 1. A log scale: the eye, and the useful range, both span decades. */
+export const heatPosition = (lux: number, topLux: number) => Math.min(1, Math.log2(1 + Math.max(0, lux)) / Math.log2(1 + topLux));
+
 /** False-color scale from dark blue through green to white-hot. Also drawn in the legend. */
 export const HEAT_STOPS: Array<[number, string]> = [
   [0, "#10103a"],
@@ -229,7 +232,7 @@ ${
         "#include <opaque_fragment>",
         `if (uHeat > 0.5) {
   float heatLux = studioTotal;
-  // Log scale: the eye, and the useful range, both span decades.
+  // Same as heatPosition().
   float t = clamp(log2(1.0 + heatLux) / log2(1.0 + uHeatMax), 0.0, 1.0);
   float edge = 0.88 + 0.12 * abs(dot(normalize(nonPerturbedNormal), geometryViewDir));
   outgoingLight = studioHeat(t) * uHeatGain * edge;

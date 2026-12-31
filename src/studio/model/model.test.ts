@@ -202,6 +202,8 @@ describe("lengths", () => {
     expect(formatFeetInches(0.3048 * 8 + 0.0254 * 6.5)).toBe(`8'-6 1/2"`);
     // Rounding up carries into the next foot instead of printing 12 inches.
     expect(formatFeetInches(0.3048 * 9 - 0.00001)).toBe(`9'-0"`);
+    expect(formatFeetInches(0.3048 * 17 + 0.0254 * 0.75)).toBe(`17'-0 3/4"`);
+    expect(parseLength(`17'-0 3/4"`, "imperial")).toBeCloseTo(0.3048 * 17 + 0.0254 * 0.75, 6);
     expect(formatLength(2.4384, "metric")).toMatch(/2\.44 m|2438 mm/);
   });
 

@@ -1492,7 +1492,7 @@
   z-index: 9;
   top: 58px;
   left: 12px;
-  width: 268px;
+  width: 300px;
   padding: 10px 12px;
   border-radius: 10px;
 }
@@ -1500,14 +1500,30 @@
 .st-levels-scale {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 18px;
   margin-bottom: 6px;
 }
 
-.st-levels-scale > i {
+.st-levels-scale > div {
+  position: relative;
   flex: 1;
+  height: 28px;
+  margin-left: 4px;
+}
+
+.st-levels-scale > div > i {
+  display: block;
   height: 10px;
-  border-radius: 5px;
+  border-radius: 3px;
+}
+
+.st-levels-scale > div > span {
+  position: absolute;
+  top: 13px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  transform: translateX(-50%);
 }
 
 .st-levels-scale .st-select {

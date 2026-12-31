@@ -16,6 +16,16 @@ import { beamWidth, spacingCriterion } from "./spacing";
 const catalog = createCatalog(GENERIC_FAMILIES);
 const template = (id: string): StudioDocument => TEMPLATES.find((item) => item.id === id)!.build(catalog);
 
+/** An empty room in round metric sizes, so the expected numbers can be worked out by hand. */
+function plainRoom(): StudioDocument {
+  const document = template("empty");
+  return {
+    ...document,
+    room: { ...document.room, width: 6, depth: 5, height: 2.75 },
+    view: { ...document.view, workPlane: 0.76 },
+  };
+}
+
 describe("spacing criterion", () => {
   /**
    * Beam angle and spacing criterion printed side by side on manufacturers'
@@ -52,7 +62,7 @@ it("works out how wide a beam lands", () => {
 });
 
 describe("wall washers", () => {
-  const { room } = template("empty");
+  const { room } = plainRoom();
 
   it("stands 36 in off the wall, no wider apart than that, with half a space at the ends", () => {
     const { spots, setback, spacing } = wallWashRow(room, "north");
@@ -82,7 +92,7 @@ describe("lights for art", () => {
   });
 
   it("aims at the middle of the piece at 30 degrees", () => {
-    const document = template("empty");
+    const document = plainRoom();
     const element = art({ width: 0.8, height: 1 });
     const { spots, distance } = artLights(document, element)!;
     expect(spots).toHaveLength(1);
@@ -96,7 +106,7 @@ describe("lights for art", () => {
   });
 
   it("crosses two beams on a wide piece", () => {
-    const { spots } = artLights(template("empty"), art({ width: 2.6, height: 1.1 }))!;
+    const { spots } = artLights(plainRoom(), art({ width: 2.6, height: 1.1 }))!;
     expect(spots).toHaveLength(2);
     // The left light aims right of the middle and the other way round.
     const land = spots.map(({ position, tilt, heading }) => {
@@ -124,7 +134,7 @@ describe("lights for art", () => {
 
 describe("downlight grid", () => {
   it("keeps to the spacing criterion and off the walls", () => {
-    const document = template("empty");
+    const document = plainRoom();
     const grid = downlightGrid(document, { criterion: 0.64 });
     expect(grid.widest).toBeCloseTo(0.64 * (2.75 - 0.76), 6);
     expect(Math.max(...grid.spacing)).toBeLessThanOrEqual(grid.widest * 1.1);
@@ -137,7 +147,7 @@ describe("downlight grid", () => {
   });
 
   it("follows a count someone asked for", () => {
-    const grid = downlightGrid(template("empty"), { criterion: 0.64, columns: 3, rows: 2 });
+    const grid = downlightGrid(plainRoom(), { criterion: 0.64, columns: 3, rows: 2 });
     expect(grid.spots).toHaveLength(6);
   });
 });

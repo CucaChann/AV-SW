@@ -88,19 +88,21 @@ void main() {
   float spin = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
   float perspective = abs(projection[2][3]) > 0.5 ? -p.z : 1.0;
   float reach = radius * projection[1][1] * 0.5 / perspective;
-  float sum = 0.0;
+  float sum = 0.0, count = 0.0;
   const int COUNT = 14;
   for (int i = 0; i < COUNT; i++) {
     float t = (float(i) + 0.5) / float(COUNT);
     float a = float(i) * 2.3999632 + spin;
-    vec2 offset = vec2(cos(a) * texel.y / texel.x * 0.0 + cos(a), sin(a)) * sqrt(t) * reach;
-    offset.x *= texel.x / texel.y;
-    vec3 v = viewAt(vUv + offset) - p;
+    vec2 at = vUv + vec2(cos(a) * texel.x / texel.y, sin(a)) * sqrt(t) * reach;
+    // Nothing is known beyond the edge of the picture.
+    if (at != clamp(at, 0.0, 1.0)) continue;
+    count += 1.0;
+    vec3 v = viewAt(at) - p;
     float d2 = dot(v, v);
     float falloff = max(0.0, 1.0 - d2 / (radius * radius));
     sum += falloff * max(0.0, dot(v, n) / sqrt(d2 + 1e-6) - 0.12);
   }
-  gl_FragColor = vec4(vec3(clamp(1.0 - sum * 2.1 / float(COUNT), 0.0, 1.0)), 1.0);
+  gl_FragColor = vec4(vec3(clamp(1.0 - sum * 2.1 / max(count, 1.0), 0.0, 1.0)), 1.0);
 }`;
 
 const SOFTEN = `varying vec2 vUv;

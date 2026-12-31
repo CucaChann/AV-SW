@@ -53,9 +53,8 @@ describe("light color", () => {
 
 describe("color temperature of a color", () => {
   it("finds back the lamp a white came from", () => {
-    // The formula was fitted from 2856 K up; below that it drifts by a few percent.
-    for (const cct of [2200, 2700, 3000, 3500, 4000, 5000, 6500]) {
-      expect(Math.abs(rgbToCct(cctToRgb(cct)) / cct - 1)).toBeLessThan(cct < 2800 ? 0.03 : 0.01);
+    for (const cct of [2000, 2200, 2700, 3000, 3500, 4000, 5000, 6500]) {
+      expect(Math.abs(rgbToCct(cctToRgb(cct)) / cct - 1)).toBeLessThan(0.01);
     }
   });
 

@@ -76,28 +76,31 @@ export function unitLuminance(rgb: Rgb): Rgb {
   return y > 1e-6 ? [clipped[0] / y, clipped[1] / y, clipped[2] / y] : [1, 1, 1];
 }
 
+/** Moves a color from one white to another, the way the eye adapts (Bradford). */
+function adapt(xyz: Rgb, from: Rgb, to: Rgb): Rgb {
+  const source = apply(BRADFORD, from);
+  const target = apply(BRADFORD, to);
+  const cone = apply(BRADFORD, xyz);
+  return apply(BRADFORD_INVERSE, [(cone[0] * target[0]) / source[0], (cone[1] * target[1]) / source[1], (cone[2] * target[2]) / source[2]]);
+}
+
+/** The balance at which colors are calculated; a black body, so not quite D65. */
+const NEUTRAL_K = 6504;
+
 /**
  * Tint of a light as seen by a camera (or an adapted eye) balanced for
  * `whiteBalanceK`. A 3000 K lamp is neutral at a 3000 K balance and warm at
  * 5000 K, exactly like a photograph.
  */
-export function cctToRgb(cctK: number, whiteBalanceK = 6504): Rgb {
-  const source = apply(BRADFORD, xyToXyz(planckianXy(whiteBalanceK)));
-  const target = apply(BRADFORD, D65);
-  const cone = apply(BRADFORD, xyToXyz(planckianXy(cctK)));
-  const adapted = apply(BRADFORD_INVERSE, [
-    (cone[0] * target[0]) / source[0],
-    (cone[1] * target[1]) / source[1],
-    (cone[2] * target[2]) / source[2],
-  ]);
-  return unitLuminance(apply(XYZ_TO_SRGB, adapted));
+export function cctToRgb(cctK: number, whiteBalanceK = NEUTRAL_K): Rgb {
+  return unitLuminance(apply(XYZ_TO_SRGB, adapt(xyToXyz(planckianXy(cctK)), xyToXyz(planckianXy(whiteBalanceK)), D65)));
 }
 
-/** Correlated color temperature of a linear sRGB color, by McCamy's (1992) formula. */
+/** Undoes cctToRgb: the correlated color temperature of a mix of lights, by McCamy's (1992) formula. */
 export function rgbToCct(rgb: Rgb) {
-  const [x, y, z] = apply(SRGB_TO_XYZ, rgb);
+  const [x, y, z] = adapt(apply(SRGB_TO_XYZ, rgb), D65, xyToXyz(planckianXy(NEUTRAL_K)));
   const sum = x + y + z;
-  if (sum <= 0) return 6504;
+  if (sum <= 0) return NEUTRAL_K;
   const n = (x / sum - 0.332) / (0.1858 - y / sum);
   return Math.min(MAX_CCT, Math.max(MIN_CCT, 449 * n ** 3 + 3525 * n ** 2 + 6823.3 * n + 5520.33));
 }

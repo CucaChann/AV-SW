@@ -1,6 +1,6 @@
 /** The 3D view with its camera, display and status controls. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { HEAT_STOPS } from "../engine/materials";
+import { HEAT_STOPS, heatPosition } from "../engine/materials";
 import type { CameraMode } from "../engine/cameraRig";
 import { StudioEngine, type EngineStatus, type Quality } from "../engine/studioEngine";
 import { StudioTools } from "../engine/tools";
@@ -286,6 +286,17 @@ function Hint() {
 
 const TOPS = { imperial: [5, 10, 20, 50, 100, 200], metric: [50, 100, 200, 500, 1000, 2000] };
 
+/** Round numbers under the scale, from the top down, skipping those that would touch. */
+function scaleMarks(top: number, perUnit: number) {
+  const marks: Array<{ value: number; at: number }> = [];
+  for (const value of [2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2, 1, 0]) {
+    if (value > top) continue;
+    const at = heatPosition(value * perUnit, top * perUnit);
+    if (marks.length === 0 || marks[marks.length - 1].at - at > 0.12) marks.push({ value, at });
+  }
+  return marks;
+}
+
 /** Legend for the false-color view, with the scale and the reading at table height. */
 function Levels({ status }: { status: EngineStatus }) {
   const { engine } = useStudio();
@@ -314,8 +325,14 @@ function Levels({ status }: { status: EngineStatus }) {
   return (
     <div className="st-levels">
       <div className="st-levels-scale">
-        <span>0</span>
-        <i style={{ background: `linear-gradient(90deg, ${HEAT_STOPS.map(([at, color]) => `${color} ${at * 100}%`).join(", ")})` }} />
+        <div>
+          <i style={{ background: `linear-gradient(90deg, ${HEAT_STOPS.map(([at, color]) => `${color} ${at * 100}%`).join(", ")})` }} />
+          {scaleMarks(top, topLux / top).map(({ value, at }) => (
+            <span key={value} style={{ left: `${at * 100}%` }}>
+              {value}
+            </span>
+          ))}
+        </div>
         <Select value={String(step)} onChange={(value) => setStep(Number(value))} label="Top of the scale">
           {TOPS[units].map((value, index) => (
             <option key={value} value={index}>

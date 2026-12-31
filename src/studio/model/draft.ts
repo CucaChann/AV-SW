@@ -3,10 +3,12 @@ import { brandProduct, commonControl, type BrandChoice, type LayoutRole } from "
 import type { Catalog, LightFamily } from "../catalog/types";
 import { aimAt } from "../light/aiming";
 import { buildScene } from "../scene/build";
+import { getElementDefinition } from "../scene/elements";
 import { ceilingHeightAt, wallNormal } from "../scene/frames";
 import type { LightSlot, SlotKind } from "../scene/types";
 import { addFixtures, addRun, defaultChoice, mountFor, newId } from "./operations";
 import type { ControlType, Element, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
+import { inches, toBuildable, toInches } from "./units";
 
 /** What a light is for; each role maps to a product. */
 export type Role =
@@ -83,6 +85,23 @@ function closestWhite({ cctOptions, cctRange }: LightFamily, wanted: number) {
   return cctRange ? Math.min(cctRange[1], Math.max(cctRange[0], wanted)) : wanted;
 }
 
+/** Even inches, so that whole inches from the middle are whole inches from a wall. */
+const evenInches = (meters: number) => inches(Math.round(toInches(meters) / 2) * 2);
+
+/** Rooms and what's in them get sizes and places in whole inches. */
+function buildable(room: Room): Room {
+  const ceiling = Object.fromEntries(
+    Object.entries(room.ceiling).map(([key, value]) => [key, typeof value === "number" ? toBuildable(value) : value]),
+  ) as Room["ceiling"];
+  return { ...room, width: evenInches(room.width), depth: evenInches(room.depth), height: toBuildable(room.height), ceiling };
+}
+
+function buildableParams(kind: string, params: Record<string, number>) {
+  // Furniture models have no definition: their sizes are the maker's own.
+  const lengths = new Set(getElementDefinition(kind)?.params.filter((spec) => spec.kind === "length").map((spec) => spec.key));
+  return Object.fromEntries(Object.entries(params).map(([key, value]) => [key, lengths.has(key) ? toBuildable(value) : value]));
+}
+
 export class Draft {
   private document: StudioDocument;
   private slots: LightSlot[] | null = null;
@@ -102,14 +121,14 @@ export class Draft {
       version: 1,
       id: newId("room"),
       name,
-      room,
+      room: buildable(room),
       elements: [],
       fixtures: [],
       runs: [],
       zones: [],
       scenes: [],
       activeSceneId: "",
-      view: { exterior: "dusk", exposure: 0, whiteBalanceK: null, units: "imperial", workPlane: 0.76 },
+      view: { exterior: "dusk", exposure: 0, whiteBalanceK: null, units: "imperial", workPlane: inches(30) },
       ies: [],
       views: [],
     };
@@ -125,13 +144,18 @@ export class Draft {
 
   private add(element: Omit<Element, "id" | "name" | "params" | "finishes" | "elevation" | "rotation">, label: string, place: Placement) {
     this.slots = null;
+    // Things that stand on furniture keep the exact height of what they stand on.
+    const elevation = place.elevation ?? 0;
     this.document.elements.push({
       ...element,
+      along: toBuildable(element.along),
+      x: toBuildable(element.x),
+      z: toBuildable(element.z),
       id: place.id ?? newId("e"),
       name: place.name ?? label,
       rotation: place.rotation ?? 0,
-      elevation: place.elevation ?? 0,
-      params: place.params ?? {},
+      elevation: element.wall ? toBuildable(elevation) : elevation,
+      params: buildableParams(element.kind, place.params ?? {}),
       finishes: place.finishes ?? {},
     });
     return this;
@@ -195,7 +219,9 @@ export class Draft {
   }
 
   /** Ceiling light at (x, z); `at` aims it. */
-  ceiling(role: Role, zone: string, x: number, z: number, options: { at?: Vec3; heading?: number; drop?: number } & Partial<RoleSpec> = {}) {
+  ceiling(role: Role, zone: string, fromMiddleX: number, fromMiddleZ: number, options: { at?: Vec3; heading?: number; drop?: number } & Partial<RoleSpec> = {}) {
+    const x = toBuildable(fromMiddleX);
+    const z = toBuildable(fromMiddleZ);
     const { at, heading, drop, ...change } = options;
     const product = this.product(role, change);
     const versions = this.catalog.get(product.familyId)!.options;
@@ -203,7 +229,15 @@ export class Draft {
     const position: Vec3 = [x, ceilingHeightAt(this.document.room, x, z), z];
     const aim = at ? aimAt(position, [0, -1, 0], at) : { tilt: 0, heading: heading ?? 0 };
     this.document = addFixtures(this.document, [
-      { product, mount: mount === "pendant" ? "pendant" : "ceiling", position, normal: [0, -1, 0], ...aim, drop, zoneId: this.zoneId(zone) },
+      {
+        product,
+        mount: mount === "pendant" ? "pendant" : "ceiling",
+        position,
+        normal: [0, -1, 0],
+        ...aim,
+        drop: drop === undefined ? undefined : toBuildable(drop),
+        zoneId: this.zoneId(zone),
+      },
     ]).document;
     return this;
   }
@@ -214,10 +248,11 @@ export class Draft {
     const { room } = this.document;
     const normal = wallNormal(wall);
     const right: Vec3 = wall === "north" ? [1, 0, 0] : wall === "south" ? [-1, 0, 0] : wall === "east" ? [0, 0, 1] : [0, 0, -1];
+    const side = toBuildable(along);
     const position: Vec3 = [
-      right[0] * along - normal[0] * (room.width / 2 - offset),
-      height,
-      right[2] * along - normal[2] * (room.depth / 2 - offset),
+      right[0] * side - normal[0] * (room.width / 2 - offset),
+      toBuildable(height),
+      right[2] * side - normal[2] * (room.depth / 2 - offset),
     ];
     this.document = addFixtures(this.document, [{ product: this.product(role, spec), mount: "wall", position, normal, zoneId: this.zoneId(zone) }]).document;
     return this;
