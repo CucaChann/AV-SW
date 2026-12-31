@@ -8,6 +8,7 @@ import {
   Mesh,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  TextureLoader,
   Vector3,
   type Object3D,
   type Texture,
@@ -50,7 +51,14 @@ export class FurnitureLibrary {
     private readonly base: string,
     private readonly shared: SharedUniforms,
     private readonly anisotropy: number,
-  ) {}
+  ) {
+    // Pictures inside the files load as plain images. By default the loader fetches them from memory,
+    // which pages with a strict content policy refuse.
+    this.loader.register((parser) => {
+      parser.textureLoader = new TextureLoader(parser.options.manager);
+      return { name: "plain-images" };
+    });
+  }
 
   /** The model if it has already been loaded. */
   peek(id: string) {
