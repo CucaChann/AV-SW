@@ -13,24 +13,28 @@ const standsFree = (thickness: number, length: number) => thickness >= 0.25 && l
 
 const NEAR = 0.03;
 
-/** Walls that touch each other, in groups; the longest group comes first. */
-function groupsOf({ corners, walls }: FloorPlan): PlanWall[][] {
+/** The middle lines of all walls, and the numbers of the walls that a place touches. */
+function touching({ corners, walls }: FloorPlan) {
   const places = new Map(corners.map(({ id, x, z }) => [id, [x, z] as Point]));
-  const lines = walls.flatMap(({ from, to }): Segment[] => [[places.get(from) ?? [0, 0], places.get(to) ?? [0, 0]]]);
+  const lines = walls.map(({ from, to }): Segment => [places.get(from) ?? [0, 0], places.get(to) ?? [0, 0]]);
   const number = new Map(lines.map((line, i) => [line, i]));
   const index = new LineIndex(lines);
-  const reach = Math.max(0, ...walls.map(({ thickness }) => thickness)) / 2 + NEAR;
+  const reach = walls.reduce((most, { thickness }) => Math.max(most, thickness), 0) / 2 + NEAR;
+  const at = (p: Point) => index.near(p, reach).flatMap((line) => number.get(line) ?? []).filter((i) => distanceToSegment(...lines[i], p) <= walls[i].thickness / 2 + NEAR);
+  return { lines, at };
+}
+
+/** Walls that touch each other, in groups; the longest group comes first. */
+function groupsOf(plan: FloorPlan): PlanWall[][] {
+  const { walls } = plan;
+  const { lines, at } = touching(plan);
   const next = walls.map((_, i) => i);
   const last = (i: number) => {
     while (next[i] !== i) i = next[i];
     return i;
   };
-  lines.forEach((line, i) => {
-    for (const end of line)
-      for (const other of index.near(end, reach)) {
-        const k = number.get(other) ?? i;
-        if (distanceToSegment(...other, end) <= walls[k].thickness / 2 + NEAR) next[last(i)] = last(k);
-      }
+  lines.forEach((ends, i) => {
+    for (const end of ends) for (const k of at(end)) next[last(i)] = last(k);
   });
   const groups = new Map<number, { walls: PlanWall[]; long: number }>();
   walls.forEach((wall, i) => {
@@ -52,20 +56,10 @@ export function sortWalls(plan: FloorPlan, rooms: readonly PlacedRoom[]): { hous
 
 /** Ends of walls that touch nothing. */
 export function looseEnds({ plan }: PlanDraft): Array<{ corner: string; wall: string; at: Point }> {
-  const places = new Map(plan.corners.map(({ id, x, z }) => [id, [x, z] as Point]));
-  const count = new Map<string, number>();
-  for (const { from, to } of plan.walls) for (const id of [from, to]) count.set(id, (count.get(id) ?? 0) + 1);
-  return plan.walls.flatMap((wall) => {
-    const ends = [wall.from, wall.to].flatMap((corner) => {
-      const at = places.get(corner);
-      if (!at || (count.get(corner) ?? 0) > 1) return [];
-      const held = plan.walls.some((other) => {
-        const [a, b] = [places.get(other.from), places.get(other.to)];
-        return other !== wall && a && b && distanceToSegment(a, b, at) <= other.thickness / 2 + NEAR;
-      });
-      return held ? [] : [{ corner, wall: wall.id, at }];
-    });
-    return ends.length === 2 && standsFree(wall.thickness, distance(ends[0].at, ends[1].at)) ? [] : ends;
+  const { lines, at } = touching(plan);
+  return plan.walls.flatMap((wall, i) => {
+    const ends = [wall.from, wall.to].map((corner, k) => ({ corner, wall: wall.id, at: lines[i][k] })).filter((end) => at(end.at).every((k) => k === i));
+    return ends.length === 2 && standsFree(wall.thickness, distance(...lines[i])) ? [] : ends;
   });
 }
 
@@ -78,13 +72,21 @@ export function checksOf(draft: PlanDraft, rooms: readonly PlacedRoom[]): Check[
   const checks: Check[] = [];
   const { walls } = draft.plan;
   if (walls.length === 0) return [];
-  const away = ({ area }: PlacedRoom, p: Point) => Math.min(...[area.sides, ...area.holes].flat().map(({ a, b }) => distanceToSegment(a, b, p)));
-  const nearest = (p: Point) => rooms.map((item) => ({ item, away: away(item, p) })).sort((one, two) => one.away - two.away)[0]?.item;
+  const outlines = rooms.map(({ room, area }) => ({ name: room.name, sides: [area.sides, ...area.holes].flat() }));
+  const nearest = (p: Point) => {
+    let [name, least] = ["", Infinity];
+    for (const outline of outlines)
+      for (const { a, b } of outline.sides) {
+        const away = distanceToSegment(a, b, p);
+        if (away < least) [name, least] = [outline.name, away];
+      }
+    return name;
+  };
   // One line for what is near the same room.
   const gather = <T extends { at: Point }>(items: readonly T[], say: (some: T[]) => string, pick: (one: T) => Picked) => {
     const places = new Map<string, T[]>();
     for (const item of items) {
-      const name = nearest(item.at)?.room.name ?? "";
+      const name = nearest(item.at);
       places.set(name, [...(places.get(name) ?? []), item]);
     }
     for (const [name, some] of places) checks.push({ text: `${say(some)}${name ? ` near ${name}` : ""}`, at: some[0].at, picked: pick(some[0]) });
