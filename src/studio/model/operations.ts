@@ -1,5 +1,6 @@
 /** Edits to a studio document. Every function returns a new document and leaves the old one alone. */
 import type { Catalog, LightFamily, LightOption } from "../catalog/types";
+import { needsFlip } from "../light/aiming";
 import type { LightSlot } from "../scene/types";
 import type {
   ControlType,
@@ -120,15 +121,19 @@ export function addRun(
   document: StudioDocument,
   item: { product: ProductChoice; slot?: LightSlot; start?: Vec3; end?: Vec3; normal?: Vec3; zoneId?: string },
 ): { document: StudioDocument; id: string } {
+  const start = item.slot?.start ?? item.start ?? [0, 0, 0];
+  const end = item.slot?.end ?? item.end ?? [1, 0, 0];
+  const normal = item.slot?.normal ?? item.normal ?? [0, -1, 0];
   const run: LinearRun = {
     id: newId("r"),
     tag: nextTag(document, "L"),
     product: item.product,
     slotId: item.slot?.id ?? null,
-    start: item.slot?.start ?? item.start ?? [0, 0, 0],
-    end: item.slot?.end ?? item.end ?? [1, 0, 0],
-    normal: item.slot?.normal ?? item.normal ?? [0, -1, 0],
+    start,
+    end,
+    normal,
     roll: 0,
+    ...(needsFlip(document.room, start, end, normal) ? { flip: true } : {}),
     led: "full",
     ledLength: null,
     zoneId: item.zoneId ?? document.zones[0].id,

@@ -1,5 +1,6 @@
 /** Lighting products as the studio offers them. */
 import type { ControlType } from "../model/types";
+import type { MeasuredBeam } from "../photometry/distribution";
 
 /** How light leaves the product. */
 export type Distribution = "spot" | "wall-wash" | "linear-diffuse" | "linear-optic" | "omni" | "shade";
@@ -47,6 +48,9 @@ export type LightOption = {
   lens?: string;
   orderCode?: string;
   citation?: Citation;
+  /** Beam shape read from the maker's own IES file. */
+  measured?: MeasuredBeam;
+  measuredCitation?: Citation;
 };
 
 export type ColorMode = "static" | "warm-dim" | "tunable" | "full-color";

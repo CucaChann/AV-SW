@@ -5,7 +5,7 @@ import { createCatalog, type LightFamily } from "../catalog/types";
 import type { Fixture, LightingScene, LinearRun, StudioDocument, Vec3 } from "../model/types";
 import { TEMPLATES } from "../model/templates";
 import { buildScene } from "../scene/build";
-import { aimAt } from "./aiming";
+import { aimAt, needsFlip } from "./aiming";
 import { assembleLights, automaticWhiteBalance, fixtureAxes, layerCct, layerMix, LayerTable, placeRun, warmDimCct } from "./assemble";
 
 const tunable: LightFamily = {
@@ -79,6 +79,27 @@ describe("linear runs", () => {
 
   it("never lights more than the channel holds", () => {
     expect(placeRun(run({ led: "centered", ledLength: 9 }), product, [], 0).litLength).toBeCloseTo(2);
+  });
+
+  it("throws an asymmetric lens at the wall from above and into the room from a cove", () => {
+    const room = { width: 6, depth: 5 };
+    const down: Vec3 = [0, -1, 0];
+    const up: Vec3 = [0, 1, 0];
+    const ways: Array<{ start: Vec3; end: Vec3; normal: Vec3; toward: Vec3 }> = [
+      { start: [-2, 2.7, -2.3], end: [2, 2.7, -2.3], normal: down, toward: [0, 0, -1] },
+      { start: [2, 2.7, -2.3], end: [-2, 2.7, -2.3], normal: down, toward: [0, 0, -1] },
+      { start: [2.8, 2.7, -2], end: [2.8, 2.7, 2], normal: down, toward: [1, 0, 0] },
+      { start: [-2, 2.6, -2.3], end: [2, 2.6, -2.3], normal: up, toward: [0, 0, 1] },
+      { start: [-2.8, 2.6, 2], end: [-2.8, 2.6, -2], normal: up, toward: [1, 0, 0] },
+    ];
+    for (const { start, end, normal, toward } of ways) {
+      const placed = placeRun(run({ start, end, normal, flip: needsFlip(room, start, end, normal) }), product, [], 0);
+      // The solver puts an asymmetric lens's brighter side at cross(axis, along).
+      const along = placed.litEnd.map((value, index) => value - placed.litStart[index]) as Vec3;
+      const [ax, ay, az] = placed.axis;
+      close([ay * along[2] - az * along[1], az * along[0] - ax * along[2], ax * along[1] - ay * along[0]].map((v) => v / placed.length + 0), toward);
+      close(placed.axis, normal);
+    }
   });
 
   it("carries the right total output", () => {

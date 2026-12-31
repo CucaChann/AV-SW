@@ -6,13 +6,19 @@ import {
   beamTable,
   lambertTable,
   linearOpticTable,
+  measuredTable,
   omniTable,
   sampleTable,
   shadeTable,
   tableLumens,
   wallWashTable,
+  type DistributionTable,
+  type MeasuredBeam,
 } from "./distribution";
 import { candelaAt, IesError, parseIes, writeIes } from "./ies";
+
+/** Leans 20 degrees to the front. */
+const LEANING: MeasuredBeam = { peakDeg: 20, peakCdPerLumen: 1, half: [22, 24], tenth: [45, 44], sideHalf: 30, sideTenth: 60 };
 
 describe("light color", () => {
   it("matches published black-body chromaticities", () => {
@@ -54,6 +60,8 @@ describe("beam shapes", () => {
       wallWashTable(),
       lambertTable(),
       linearOpticTable(30, 20),
+      measuredTable(LEANING),
+      measuredTable(LEANING, true),
       omniTable(),
       shadeTable(),
     ];
@@ -92,6 +100,42 @@ describe("beam shapes", () => {
     const toWall = sampleTable(table, 0.5, 0);
     const away = sampleTable(table, 0.5, Math.PI);
     expect(toWall).toBeGreaterThan(away * 4);
+  });
+});
+
+describe("beams rebuilt from measured numbers", () => {
+  /** Candela per lumen at a lean toward the front, in the plane of the lean. */
+  const inPlane = (table: DistributionTable, degrees: number, frontDeg = 0) =>
+    sampleTable(table, (Math.abs(degrees) * Math.PI) / 180, ((degrees < 0 ? frontDeg + 180 : frontDeg) * Math.PI) / 180);
+
+  it("keeps the measured peak, half and tenth angles", () => {
+    const table = measuredTable(LEANING);
+    const peak = inPlane(table, 20);
+    for (const [degrees, fraction] of [[-2, 0.5], [44, 0.5], [-25, 0.1], [64, 0.1]]) {
+      expect(inPlane(table, degrees) / peak).toBeGreaterThan(fraction - 0.03);
+      expect(inPlane(table, degrees) / peak).toBeLessThan(fraction + 0.05);
+    }
+  });
+
+  it("keeps center candela true to the lumens, narrow beams included", () => {
+    // 15 degree spot that spills a fifth of its light outside the beam.
+    const spot: MeasuredBeam = { peakDeg: 0, peakCdPerLumen: 7.5, half: [8.6, 8.6], tenth: [16.1, 16.1], sideHalf: 8.6, sideTenth: 16.1 };
+    const table = measuredTable(spot);
+    expect(Math.abs(table.cdPerLumen[0] / 7.5 - 1)).toBeLessThan(0.03);
+    expect(Math.abs(angleAtFraction(table, 0.5)! - 17.2)).toBeLessThan(0.6);
+    expect(table.cPlanes).toBe(1);
+  });
+
+  it("follows a plain diffuse emitter", () => {
+    const table = measuredTable({ peakDeg: 0, peakCdPerLumen: 1 / Math.PI, half: [60, 60], tenth: [84.3, 84.3], sideHalf: 60, sideTenth: 84.3 });
+    for (const gamma of [0, 0.5, 1, 1.3]) expect(sampleTable(table, gamma, 0)).toBeCloseTo(sampleTable(lambertTable(), gamma, 0), 2);
+  });
+
+  it("turns linear light so the lean is across the run", () => {
+    const table = measuredTable(LEANING, true);
+    expect(inPlane(table, 20, 90)).toBeGreaterThan(inPlane(table, -20, 90) * 4);
+    // Both ends of a run look the same.
+    expect(inPlane(table, 30, 0)).toBeCloseTo(inPlane(table, -30, 0), 5);
   });
 });
 
@@ -170,6 +214,54 @@ describe("IES files", () => {
     expect(front).toBeGreaterThan(sampleTable(file.table, Math.PI / 4, Math.PI) * 5);
   });
 
+  /** Linear sample whose light leans, given in the maker's own directions. */
+  const linearIes = (candela: (gammaDeg: number, cDeg: number) => number, width: number, length: number) => {
+    const vertical = Array.from({ length: 37 }, (_, i) => i * 5);
+    const horizontal = Array.from({ length: 25 }, (_, i) => i * 15);
+    return [
+      "IESNA:LM-63-2002",
+      "TILT=NONE",
+      `1 -1 1 ${vertical.length} ${horizontal.length} 1 1 ${width} ${length} 0`,
+      "1 1 5",
+      vertical.join(" "),
+      horizontal.join(" "),
+      ...horizontal.map((c) => vertical.map((g) => candela(g, c).toFixed(2)).join(" ")),
+    ].join("\n");
+  };
+  const rad = Math.PI / 180;
+  /** 300 cd toward `front`, leaning 30 degrees off straight down (or up). */
+  const leaning = (front: number, up = false) => (g: number, c: number) => {
+    const down = Math.cos(g * rad) * (up ? -1 : 1);
+    const facing = down * Math.cos(30 * rad) + Math.sin(g * rad) * Math.cos((c - front) * rad) * Math.sin(30 * rad);
+    return 300 * Math.max(0, facing) ** 8;
+  };
+
+  it("finds which way a linear sample runs, however its maker measured it", () => {
+    const across = (table: DistributionTable, c: number) => sampleTable(table, 30 * rad, c * rad);
+    // The lens throws toward 0, 90 or 270 in these files; the run is always across that.
+    for (const front of [0, 90, 180, 270]) {
+      const file = parseIes(linearIes(leaning(front), 0.1, 1));
+      expect(across(file.tableAlong, 90)).toBeGreaterThan(across(file.tableAlong, 270) * 5);
+      expect(across(file.tableAlong, 0)).toBeCloseTo(across(file.tableAlong, 180), 3);
+      expect(file.linearBeam.peakDeg).toBeCloseTo(30, 0);
+    }
+    // No lean: the longer side of the opening is the run, whatever it is called.
+    const oval = (along: number) => (g: number, c: number) =>
+      g < 90 ? 300 * Math.cos(g * rad) * Math.exp(-(((g * Math.sin((c - along) * rad)) / 15) ** 2)) : 0;
+    for (const file of [parseIes(linearIes(oval(0), 0.1, 1)), parseIes(linearIes(oval(90), 1, 0.1))]) {
+      expect(across(file.tableAlong, 0)).toBeGreaterThan(across(file.tableAlong, 90) * 5);
+      expect(file.linearBeam.half[1]).toBeLessThan(file.linearBeam.sideHalf / 2);
+    }
+  });
+
+  it("turns over cove lights measured shining up", () => {
+    const file = parseIes(linearIes(leaning(90, true), 0.1, 1));
+    const front = sampleTable(file.tableAlong, 30 * rad, 90 * rad);
+    expect(front).toBeGreaterThan(sampleTable(file.tableAlong, 30 * rad, 270 * rad) * 5);
+    expect(sampleTable(file.tableAlong, 150 * rad, 90 * rad)).toBeLessThan(front / 20);
+    expect(file.linearBeam.peakDeg).toBeCloseTo(30, 0);
+  });
+
   it("round-trips through the writer", () => {
     const table = beamTable({ beamDeg: 25 });
     const file = parseIes(writeIes(table, { lumens: 900, watts: 12, name: "25 degree beam" }));
@@ -186,5 +278,7 @@ describe("IES files", () => {
     expect(() => parseIes(lambertIes({ type: 2 }))).toThrow(/Type C/);
     expect(() => parseIes(lambertIes().split("\r\n").slice(0, -1).join("\n"))).toThrow(/cut short/);
     expect(() => parseIes(lambertIes().replace("TILT=NONE", "TILT=lamp.tlt"))).toThrow(/TILT file/);
+    const [head, body] = lambertIes().split("TILT=NONE");
+    expect(() => parseIes(`${head}TILT=NONE${body.replace(/(\d)\.(\d)/g, "$1,$2")}`)).toThrow(/commas as decimal points/);
   });
 });

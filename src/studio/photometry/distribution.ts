@@ -154,43 +154,99 @@ export function beamTable(input: BeamInput): DistributionTable {
   return buildTable(superGaussian(beamDeg, beamExponent({ ...input, beamDeg })), 1, 720);
 }
 
-export type WallWashShape = {
-  /** Angle of the brightest direction from straight down, toward the wall. */
+/**
+ * A beam as measured: standard numbers any IES viewer shows, enough to rebuild
+ * the light closely without shipping the maker's file.
+ *
+ * Angles are in degrees from the brightest direction. "Front" is the side the
+ * light leans toward: the wall for a wall washer, one side of a linear run.
+ */
+export type MeasuredBeam = {
+  /** Brightest direction, from the aim axis toward the front. 0 when the light doesn't lean. */
   peakDeg: number;
-  /** Half-width of the beam below the peak (toward the floor) and above it (toward the ceiling). */
-  lowerHalfDeg: number;
-  upperHalfDeg: number;
-  /** Half-width along the wall. */
-  lateralHalfDeg: number;
+  /** Candela in that direction for each lumen the fixture gives. */
+  peakCdPerLumen: number;
+  /** To half the peak: back across the axis, and on toward the front. */
+  half: [number, number];
+  /** To a tenth of the peak, the same two ways. */
+  tenth: [number, number];
+  /** The same at right angles to the lean (along the run, for linear light). */
+  sideHalf: number;
+  sideTenth: number;
 };
 
-/** Typical recessed wall washer; replace with the fixture's IES file for final numbers. */
-export const TYPICAL_WALL_WASH: WallWashShape = {
-  peakDeg: 28,
-  lowerHalfDeg: 24,
-  upperHalfDeg: 26,
-  lateralHalfDeg: 34,
+/** How intensity falls away from the peak, from the angles where it reaches 50% and 10%. */
+function falloff(halfDeg: number, tenthDeg: number): (degrees: number) => number {
+  const half = Math.min(89, Math.max(1, halfDeg));
+  // Diffuse light follows a cosine power; its 10% angle gives it away.
+  const power = Math.log(0.5) / Math.log(Math.cos(half * RAD));
+  const cosineTenth = Math.acos(0.1 ** (1 / power)) / RAD;
+  if (half > 35 && Math.abs(Math.min(90, tenthDeg) - cosineTenth) < 6) {
+    return (degrees) => (degrees < 90 ? Math.cos(degrees * RAD) ** power : 0);
+  }
+  const exponent =
+    tenthDeg > half * 1.03 ? Math.min(12, Math.max(0.7, Math.log(Math.log2(10)) / Math.log(tenthDeg / half))) : 12;
+  return (degrees) => Math.exp(-LN2 * (degrees / half) ** exponent);
+}
+
+/** Rebuilds a measured beam. `linear` turns it so c = 0 runs along the fixture and it leans toward c = 90. */
+export function measuredTable(beam: MeasuredBeam, linear = false): DistributionTable {
+  const [back, front] = [falloff(beam.half[0], beam.tenth[0]), falloff(beam.half[1], beam.tenth[1])];
+  const side = falloff(beam.sideHalf, beam.sideTenth);
+  const round =
+    !linear &&
+    beam.peakDeg === 0 &&
+    beam.half[0] === beam.half[1] &&
+    beam.half[0] === beam.sideHalf &&
+    beam.tenth[0] === beam.sideTenth;
+  const shape: IntensityFunction = (gamma, c) => {
+    if (gamma >= Math.PI / 2) return 0;
+    const horizon = Math.min(1, (Math.PI / 2 - gamma) / (4 * RAD));
+    if (round) return front(gamma / RAD) * horizon;
+    const turned = linear ? c - Math.PI / 2 : c;
+    const lean = Math.atan2(Math.sin(gamma) * Math.cos(turned), Math.cos(gamma)) / RAD - beam.peakDeg;
+    const across = Math.asin(Math.min(1, Math.abs(Math.sin(gamma) * Math.sin(turned)))) / RAD;
+    return (lean < 0 ? back(-lean) : front(lean)) * side(across) * horizon;
+  };
+  const planes = round ? 1 : 72;
+  const steps = round ? 720 : 360;
+
+  // What the 50% and 10% angles leave unexplained is spill: faint light far
+  // outside the beam. Without it a narrow beam's center comes out too bright.
+  const cells = 180;
+  let flux = 0;
+  for (let k = 0; k < planes; k += 1) {
+    for (let i = 0; i < cells; i += 1) {
+      const gamma = ((i + 0.5) / cells) * (Math.PI / 2);
+      flux += shape(gamma, (k / planes) * 2 * Math.PI) * Math.sin(gamma) * (Math.PI / 2 / cells) * ((2 * Math.PI) / planes);
+    }
+  }
+  const missing = 1 / beam.peakCdPerLumen - flux;
+  const spill = Math.min(0.08, Math.max(0, missing / Math.PI));
+  return buildTable(
+    (gamma, c) => shape(gamma, c) + (gamma < Math.PI / 2 ? spill * Math.cos(gamma) : 0),
+    planes,
+    steps,
+  );
+}
+
+/**
+ * Typical recessed wall washer, for products whose maker publishes no IES file.
+ * Medians of six measured ones (Lutron Rania D2, Delta Light Nime II, and
+ * Visual Comfort Element 2 and 3, ENTRA 3 and ENTRA CL 2).
+ */
+export const TYPICAL_WALL_WASH: MeasuredBeam = {
+  peakDeg: 14,
+  peakCdPerLumen: 1.04,
+  half: [22, 25],
+  tenth: [45, 57],
+  sideHalf: 29,
+  sideTenth: 63,
 };
 
 /** Asymmetric distribution; c = 0 points at the wall. */
-export function wallWashTable(shape: WallWashShape = TYPICAL_WALL_WASH): DistributionTable {
-  return buildTable(
-    (gamma, c) => {
-      if (gamma >= Math.PI / 2) return 0;
-      const down = Math.cos(gamma);
-      const toWall = Math.sin(gamma) * Math.cos(c);
-      const along = Math.sin(gamma) * Math.sin(c);
-      const tilt = Math.atan2(toWall, down) / RAD - shape.peakDeg;
-      const lateral = Math.asin(Math.min(1, Math.abs(along))) / RAD;
-      const half = tilt > 0 ? shape.upperHalfDeg : shape.lowerHalfDeg;
-      const horizon = Math.min(1, (Math.PI / 2 - gamma) / (12 * RAD));
-      return (
-        Math.exp(-LN2 * (tilt / half) ** 2) * Math.exp(-LN2 * (lateral / shape.lateralHalfDeg) ** 2) * horizon
-      );
-    },
-    48,
-    180,
-  );
+export function wallWashTable(): DistributionTable {
+  return measuredTable(TYPICAL_WALL_WASH);
 }
 
 /** Flat diffuse emitter: frosted linear lenses, luminous panels, windows. */

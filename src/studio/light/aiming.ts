@@ -1,5 +1,5 @@
 /** Aiming math: which tilt and heading point a fixture at a target. */
-import type { Vec3 } from "../model/types";
+import type { Room, Vec3 } from "../model/types";
 import { headingOf } from "../scene/frames";
 import { cross, dot, normalize, perpendicular } from "./lights";
 
@@ -33,4 +33,21 @@ export function aimPoint(position: Vec3, axis: Vec3, size: { width: number; dept
   limit(position[2], axis[2], -size.depth / 2, size.depth / 2);
   const t = Math.max(0, reach);
   return [position[0] + axis[0] * t, position[1] + axis[1] * t, position[2] + axis[2] * t];
+}
+
+/**
+ * Whether a run needs turning end for end so an asymmetric lens throws the
+ * useful way: at the nearest wall from a ceiling or cabinet, but into the room
+ * from a cove that shines up.
+ */
+export function needsFlip(room: Pick<Room, "width" | "depth">, start: Vec3, end: Vec3, normal: Vec3): boolean {
+  const along: Vec3 = [end[0] - start[0], end[1] - start[1], end[2] - start[2]];
+  if (Math.hypot(...along) < 1e-6) return false;
+  const throws = cross(normalize(normal), normalize(along));
+  // Only walls the run is parallel to count; a run across a room ends at two others.
+  const eastWest = Math.abs(along[0]) >= Math.abs(along[2]);
+  const middle = eastWest ? (start[2] + end[2]) / 2 : (start[0] + end[0]) / 2;
+  const toWall = middle < 0 ? -1 : 1;
+  const wanted = normal[1] > 0.5 ? -toWall : toWall;
+  return throws[eastWest ? 2 : 0] * wanted < -1e-6;
 }

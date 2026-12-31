@@ -4,7 +4,7 @@
  * Reads the 1986, 1991, 1995, 2002 and 2019 revisions of the text format with
  * Type C photometry, which is what architectural fixtures use.
  */
-import { buildTable, type DistributionTable } from "./distribution";
+import { buildTable, type DistributionTable, type MeasuredBeam } from "./distribution";
 
 export class IesError extends Error {
   constructor(message: string) {
@@ -26,18 +26,22 @@ export type IesFile = {
   candela: number[][];
   /** Luminous opening in metres (0 = point). */
   opening: { width: number; length: number; height: number };
-  /** True when the light is not the same all the way around the axis. */
+  /** True when the light leans to one side, as a wall washer's does. */
   asymmetric: boolean;
   /** Direction (degrees) the light leans toward, 0 when it doesn't lean. */
   frontDeg: number;
-  /** Full beam (50%) and field (10%) angles measured from the brightest direction near the axis. */
-  beamDeg: number | null;
-  fieldDeg: number | null;
+  /** Beam as measured, turned so the lean is toward the front. */
+  beam: MeasuredBeam;
+  /** The same for a linear fixture: the lean is across the run. */
+  linearBeam: MeasuredBeam;
+  /** Full beam (50%) and field (10%) angles through the front. */
+  beamDeg: number;
+  fieldDeg: number;
   maxCandela: number;
   centerCandela: number;
   /** Turned so c = 0 is the side the light leans toward (the wall, for a wall washer). */
   table: DistributionTable;
-  /** With the file's own planes: c = 0 runs along the fixture, as linear lights need. */
+  /** Turned so c = 0 runs along the fixture and any lean is toward c = 90, as linear lights need. */
   tableAlong: DistributionTable;
 };
 
@@ -118,9 +122,8 @@ export function parseIes(text: string): IesFile {
   }
 
   const tilt = lines[tiltLine].split("=")[1]?.trim().toUpperCase() ?? "NONE";
-  const numbers = lines
-    .slice(tiltLine + 1)
-    .join(" ")
+  const body = lines.slice(tiltLine + 1).join(" ");
+  const numbers = body
     .split(/[\s,]+/)
     .filter(Boolean)
     .map(Number);
@@ -168,7 +171,15 @@ export function parseIes(text: string): IesFile {
   const readAngles = (n: number, what: string) => {
     const angles = Array.from({ length: n }, () => next(what));
     for (let i = 1; i < n; i += 1) {
-      if (!(angles[i] > angles[i - 1])) throw new IesError(`The IES file's ${what} are out of order.`);
+      if (!(angles[i] > angles[i - 1])) {
+        // "2,5" for 2.5 splits one number in two; the file can't be repaired reliably.
+        const commas = (body.match(/\d,\d/g) ?? []).length;
+        throw new IesError(
+          commas > numbers.length / 6
+            ? "This IES file was saved with commas as decimal points, which the format doesn't allow. Ask the maker for a corrected file."
+            : `The IES file's ${what} are out of order.`,
+        );
+      }
     }
     return angles;
   };
@@ -195,9 +206,14 @@ export function parseIes(text: string): IesFile {
   }
   if (!(lumens > 0)) throw new IesError("The IES file contains no light output.");
 
-  // Where the light leans: the sideways part of the flux vector.
+  const unit = unitsType === 2 ? 1 : 0.3048;
+  const opening = { width: Math.abs(width) * unit, length: Math.abs(length) * unit, height: Math.abs(height) * unit };
+
+  // Where the light leans: the sideways part of the average direction, 0 to 1.
   let leanX = 0;
   let leanY = 0;
+  let total = 0;
+  let upward = 0;
   let maxCandela = 0;
   for (let c = 0; c < planes; c += 1) {
     const angle = (c / planes) * 2 * Math.PI;
@@ -205,34 +221,31 @@ export function parseIes(text: string): IesFile {
       const value = candelaAt(shape, g, (c / planes) * 360);
       if (value > maxCandela) maxCandela = value;
       const s = Math.sin((g * Math.PI) / 180);
+      total += value * s;
+      if (g > 90) upward += value * s;
       leanX += value * s * s * Math.cos(angle);
       leanY += value * s * s * Math.sin(angle);
     }
   }
-  const lean = Math.hypot(leanX, leanY) / (planes * maxCandela * 90);
-  const leans = planes > 1 && lean > 0.01;
-  const frontDeg = leans ? (((Math.atan2(leanY, leanX) * 180) / Math.PI) + 360) % 360 : 0;
+  const lean = planes > 1 ? Math.hypot(leanX, leanY) / total : 0;
+  const leanDeg = ((Math.atan2(leanY, leanX) * 180) / Math.PI + 360) % 360;
+  const frontDeg = lean > ROUND_LEAN ? leanDeg : 0;
+  const at = (gamma: number, c: number) => candelaAt(shape, gamma, c);
 
-  const angleAt = (fraction: number) => {
-    const plane = (c: number) => {
-      let peak = 0;
-      for (let g = 0; g <= 45; g += 0.5) peak = Math.max(peak, candelaAt(shape, g, c));
-      let wasAbove = false;
-      for (let g = 0; g <= 180; g += 0.1) {
-        const value = candelaAt(shape, g, c);
-        if (value >= peak * fraction) wasAbove = true;
-        else if (wasAbove && g > 1) return g;
-      }
-      return null;
-    };
-    const a = plane(frontDeg);
-    const b = plane(frontDeg + 180);
-    return a === null || b === null ? null : a + b;
-  };
+  // Cove lights are tested the way they are installed, shining up. A run here
+  // aims along its own axis, so such a file is turned over.
+  const upside = upward > total * 0.6;
+  const look = upside ? (gamma: number, c: number) => at(180 - gamma, -c) : at;
+  // A linear fixture is the same toward both of its ends, so light that leans
+  // does so across the run. Otherwise the longer side of the opening is the run;
+  // makers differ on whether they call it the length or the width.
+  const across = Math.round((upside ? 360 - leanDeg : leanDeg) / 90) * 90;
+  const runDeg = lean > LINEAR_LEAN ? across - 90 : opening.width > opening.length ? 90 : 0;
 
-  const turned = (byDeg: number) =>
-    buildTable((gamma, c) => candelaAt(shape, (gamma * 180) / Math.PI, (c * 180) / Math.PI + byDeg), planes, 360);
-  const unit = unitsType === 2 ? 1 : 0.3048;
+  const turned = (from: typeof look, byDeg: number) =>
+    buildTable((gamma, c) => from((gamma * 180) / Math.PI, (c * 180) / Math.PI + byDeg), planes, 360);
+  const beam = measureBeam(at, frontDeg, lumens, lean > ROUND_LEAN);
+  const linearBeam = measureBeam(look, runDeg + 90, lumens, lean > LINEAR_LEAN);
   return {
     keywords,
     lumens,
@@ -241,15 +254,82 @@ export function parseIes(text: string): IesFile {
     verticalAngles,
     horizontalAngles,
     candela,
-    opening: { width: Math.abs(width) * unit, length: Math.abs(length) * unit, height: Math.abs(height) * unit },
-    asymmetric: leans,
+    opening,
+    asymmetric: lean > ROUND_LEAN,
     frontDeg,
-    beamDeg: angleAt(0.5),
-    fieldDeg: angleAt(0.1),
+    beam,
+    linearBeam,
+    beamDeg: beam.half[0] + beam.half[1],
+    fieldDeg: beam.tenth[0] + beam.tenth[1],
     maxCandela,
-    centerCandela: candelaAt(shape, 0, 0),
-    table: turned(frontDeg),
-    tableAlong: turned(0),
+    centerCandela: at(0, 0),
+    table: turned(at, frontDeg),
+    tableAlong: turned(look, runDeg),
+  };
+}
+
+/**
+ * Leans smaller than this are noise in the measurement. Read from about 4,500
+ * manufacturer files: plain optics stay under 0.03 (0.05 for linear), while the
+ * weakest lens made to throw sideways reaches 0.08.
+ */
+const ROUND_LEAN = 0.04;
+const LINEAR_LEAN = 0.07;
+
+/** Beam angles in the plane of the lean and at right angles to it. */
+function measureBeam(
+  candela: (gammaDeg: number, cDeg: number) => number,
+  frontDeg: number,
+  lumens: number,
+  leans: boolean,
+): MeasuredBeam {
+  const tidy = (value: number) => Math.round(value * 10) / 10;
+  const plane = (cDeg: number, centered: boolean) => {
+    const cd = (degrees: number) => (degrees >= 0 ? candela(degrees, cDeg) : candela(-degrees, cDeg + 180));
+    let peak = 0;
+    let best = cd(0);
+    for (let a = -90; a <= 90; a += 0.5) {
+      const value = cd(a);
+      if (value > best * 1.0005) {
+        best = value;
+        peak = a;
+      }
+    }
+    // Without a lean, a peak a few degrees off is noise: measure from the axis.
+    const from = centered ? 0 : peak;
+    const width = (direction: 1 | -1, fraction: number) => {
+      for (let a = 0; a <= 120; a += 0.1) if (cd(from + a * direction) < best * fraction) return a;
+      return 120;
+    };
+    return { peak: from, best, half: [width(-1, 0.5), width(1, 0.5)], tenth: [width(-1, 0.1), width(1, 0.1)] };
+  };
+  const main = plane(frontDeg, !leans);
+  const side = plane(frontDeg + 90, true);
+  const mean = ([a, b]: number[]) => (a + b) / 2;
+  const peakCdPerLumen = main.best / lumens;
+  if (leans) {
+    return {
+      peakDeg: tidy(main.peak),
+      peakCdPerLumen,
+      half: [tidy(main.half[0]), tidy(main.half[1])],
+      tenth: [tidy(main.tenth[0]), tidy(main.tenth[1])],
+      sideHalf: tidy(mean(side.half)),
+      sideTenth: tidy(mean(side.tenth)),
+    };
+  }
+  // Round beams measure a little differently in each plane; oval ones clearly so.
+  const [half, tenth] = [mean(main.half), mean(main.tenth)];
+  const [sideHalf, sideTenth] = [mean(side.half), mean(side.tenth)];
+  const oval = Math.abs(half / sideHalf - 1) > 0.12 || Math.abs(tenth / sideTenth - 1) > 0.12;
+  const a = tidy(oval ? half : (half + sideHalf) / 2);
+  const b = tidy(oval ? tenth : (tenth + sideTenth) / 2);
+  return {
+    peakDeg: 0,
+    peakCdPerLumen,
+    half: [a, a],
+    tenth: [b, b],
+    sideHalf: oval ? tidy(sideHalf) : a,
+    sideTenth: oval ? tidy(sideTenth) : b,
   };
 }
 

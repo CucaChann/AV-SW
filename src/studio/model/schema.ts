@@ -76,6 +76,7 @@ const run = z.object({
   end: vec3,
   normal: vec3,
   roll: number,
+  flip: z.boolean().optional(),
   led: z.enum(["full", "centered", "start", "end"]),
   ledLength: number.positive().nullable(),
   zoneId: id,

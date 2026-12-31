@@ -111,6 +111,8 @@ export type LinearRun = {
   normal: Vec3;
   /** Lean around the run's own axis, degrees. */
   roll: number;
+  /** Turned end for end, so an asymmetric lens throws to the other side. */
+  flip?: boolean;
   /** Where the lit part sits inside the channel when it is shorter than the channel. */
   led: LedPlacement;
   /** Lit length, metres; null = as long as the channel allows. */

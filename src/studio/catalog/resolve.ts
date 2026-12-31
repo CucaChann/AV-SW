@@ -3,6 +3,7 @@ import {
   beamTable,
   lambertTable,
   linearOpticTable,
+  measuredTable,
   omniTable,
   shadeTable,
   wallWashTable,
@@ -24,7 +25,7 @@ export type ResolvedProduct = {
   lumensPerMeter: number;
   wattsPerMeter: number;
   cctK: number;
-  /** Beam shape comes from an IES file, not from catalog numbers. */
+  /** Beam shape comes from an IES file the user loaded, not from catalog numbers. */
   measured: boolean;
   /** What had to be assumed, in words for the schedule. */
   assumptions: string[];
@@ -80,6 +81,11 @@ function cached(key: string, make: () => DistributionTable) {
 }
 
 function catalogTable(option: LightOption, beamDeg: number | undefined, lumens: number): DistributionTable {
+  const { measured } = option;
+  if (measured) {
+    const linear = option.form === "linear";
+    return cached(`measured:${linear}:${JSON.stringify(measured)}`, () => measuredTable(measured, linear));
+  }
   switch (option.distribution) {
     case "wall-wash":
       return cached("wash", () => wallWashTable());
@@ -128,7 +134,8 @@ export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: L
       if (file.inputWatts > 0) watts = file.inputWatts;
     }
   } else if (family.review !== "generic") {
-    if (option.distribution === "wall-wash") assumptions.push("Typical wall-wash shape; load the IES file for final numbers");
+    if (option.measured) assumptions.push("Beam rebuilt from angles measured in the maker's IES file");
+    else if (option.distribution === "wall-wash") assumptions.push("Typical wall-wash shape; load the IES file for final numbers");
     else if (option.distribution === "spot") {
       if (option.fieldDeg || (option.centerBeamCd && option.lumens)) assumptions.push("Beam rebuilt from published beam data");
       else assumptions.push("Beam rebuilt from the beam angle alone; load the IES file for final numbers");

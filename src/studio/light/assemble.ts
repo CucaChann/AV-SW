@@ -33,7 +33,7 @@ export type PlacedRun = {
   /** Channel ends. */
   start: Vec3;
   end: Vec3;
-  /** Lit part. */
+  /** Lit part. Its direction decides which side an asymmetric lens throws to. */
   litStart: Vec3;
   litEnd: Vec3;
   axis: Vec3;
@@ -154,14 +154,16 @@ export function placeRun(run: LinearRun, product: ResolvedProduct, slots: LightS
   const litLength = Math.min(length, run.led === "full" || run.ledLength === null ? length : Math.max(0.02, run.ledLength));
   const spare = length > 0 ? (length - litLength) / length : 0;
   const from = run.led === "end" ? spare : run.led === "centered" ? spare / 2 : 0;
+  const lit = [mix(start, end, from), mix(start, end, from + (length > 0 ? litLength / length : 1))];
+  if (run.flip) lit.reverse();
   return {
     run,
     product,
     slot,
     start,
     end,
-    litStart: mix(start, end, from),
-    litEnd: mix(start, end, from + (length > 0 ? litLength / length : 1)),
+    litStart: lit[0],
+    litEnd: lit[1],
     axis: rolled(normal, along, run.roll),
     length,
     litLength,
