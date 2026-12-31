@@ -288,6 +288,7 @@ const bedElement: ElementDefinition = {
   label: "Bed",
   group: "Furniture",
   mount: "wall",
+  standsAlone: true,
   params: [
     choice("size", "Size", 1.93, [
       { value: 0.97, label: "Twin" },

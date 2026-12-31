@@ -54,6 +54,11 @@ describe("bed", () => {
     expect(b).toEqual(a);
     expect(c).not.toEqual(a);
   });
+
+  it("stays when a view from above leaves out the wall it is at", () => {
+    expect(build("bed", {}).meshes.every(({ hideBehind }) => hideBehind === undefined)).toBe(true);
+    expect(build("headboard", {}).meshes.every(({ hideBehind }) => hideBehind !== undefined)).toBe(true);
+  });
 });
 
 describe("headboard", () => {

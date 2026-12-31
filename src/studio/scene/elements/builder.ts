@@ -39,6 +39,8 @@ export type ElementDefinition = {
   alsoCalled?: string;
   /** Lets the user raise and lower it. */
   hangs?: boolean;
+  /** Whole from behind as well: it stays when a view from above leaves out the wall it is at. */
+  standsAlone?: true;
   /** Only makes sense in a wall between two rooms. */
   betweenRooms?: true;
   /** Its height is given to its middle and stays there when its size changes, as for switches and outlets. */
@@ -204,7 +206,7 @@ export class ElementBuilder {
         occludes: true,
         receives: true,
         cellSize: 0.12,
-        ...(this.element.wall ? { hideBehind: this.element.wall } : this.element.ceiling ? { hideBehind: "ceiling" as const } : {}),
+        ...(this.definition.standsAlone ? {} : this.element.wall ? { hideBehind: this.element.wall } : this.element.ceiling ? { hideBehind: "ceiling" as const } : {}),
         ...options,
       });
     }
