@@ -80,7 +80,7 @@ export function band(m: MeshBuilder, along: "x" | "y", start: number, at: number
   weave(m, first, along === "x" ? at.length : profile.length, along === "x" ? profile.length : at.length);
 }
 
-export type ShelfOptions = {
+type ShelfOptions = {
   /** Lip that hides a light under the front edge. */
   lip?: boolean;
   /** Draws the ends too, where the board isn't let in between two others. */

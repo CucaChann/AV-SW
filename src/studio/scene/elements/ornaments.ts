@@ -4,7 +4,7 @@ import { roundCorners, turned, type MeshBuilder } from "../meshBuilder";
 import type { ElementBuilder } from "./builder";
 
 /** Outline of a turned piece from its foot up: radius and height. */
-export type Profile = Array<[number, number]>;
+type Profile = Array<[number, number]>;
 
 /** Small parts: seen well, but too small to throw a shadow worth calculating. */
 const SMALL = { cellSize: 0.12 };

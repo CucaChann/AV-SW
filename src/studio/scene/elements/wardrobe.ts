@@ -8,7 +8,7 @@ const CLOTHES = { cellSize: 0.12 };
 const THIN = { cellSize: 0.3, occludes: false };
 
 /** Radius of the round rail, and of the wire of the hooks on it. */
-export const RAIL = 0.0125;
+const RAIL = 0.0125;
 const WIRE = 0.0016;
 
 /** Rail between two sides, in a small cup at each end. */
@@ -34,7 +34,7 @@ const CUTS = {
 export type Garment = keyof typeof CUTS | "trousers";
 
 /** What hangs together: tidy people sort by kind, then from light to dark. */
-export type Outfit = Array<{ kind: Garment; finish: string; count: number }>;
+type Outfit = Array<{ kind: Garment; finish: string; count: number }>;
 
 export const LONG: readonly Outfit[] = [
   [{ kind: "dress", finish: "garment-light", count: 3 }, { kind: "dress", finish: "garment-blue", count: 1 }, { kind: "coat", finish: "garment-camel", count: 2 }, { kind: "coat", finish: "garment-dark", count: 2 }],
