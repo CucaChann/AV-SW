@@ -1,0 +1,378 @@
+/**
+ * The reports as tables: text ready to show or print, and the same cells for a
+ * spreadsheet with numbers left as numbers.
+ */
+import type { Citation } from "../catalog/types";
+import type { Zone } from "../model/types";
+import { formatInches, METERS_PER_FOOT, toFeet, type UnitSystem } from "../model/units";
+import { encodeCsv, type CsvCell } from "./csv";
+import type { DriverGroup, DriverLoad, DriverOutput, DriverPlan, DriverSupply } from "./driverPlan";
+import type { Finding, Severity } from "./findings";
+import type { FixtureSchedule, FixtureScheduleRow } from "./fixtureSchedule";
+import {
+  capitalize,
+  controlText,
+  decimal,
+  groupBy,
+  lightList,
+  millimeters,
+  oneLine,
+  rangeList,
+  roundTo,
+  sentences,
+  tagList,
+  unique,
+} from "./format";
+import { citationText, uniqueCitations } from "./library";
+import type { LinearSchedule, LinearScheduleRow } from "./linearSchedule";
+import type { LoadSummary, ZoneLoad } from "./loadSummary";
+
+export type TableColumn = { key: string; label: string; align: "left" | "right" };
+
+export type ReportTable = {
+  title: string;
+  columns: TableColumn[];
+  /** Text ready to show, one entry per column; empty where nothing is known. */
+  rows: string[][];
+  /** Closing row with sums; null for tables that don't add up. */
+  total: string[] | null;
+  /** Where the numbers come from and what they leave out. */
+  footnotes: string[];
+  /** Header, rows and sums for a spreadsheet. */
+  csv: CsvCell[][];
+};
+
+/** A column reads one value from a row; a number then prints one way on paper and another in a spreadsheet. */
+type Column<Row> = TableColumn & {
+  read: (row: Row) => CsvCell;
+  show: (value: number) => string;
+  store: (value: number) => number;
+};
+
+function columnsFor<Row>(units: UnitSystem = "imperial") {
+  const number = (key: string, label: string, read: (row: Row) => number | null, digits = 0): Column<Row> => ({
+    key,
+    label,
+    align: "right",
+    read,
+    show: (value) => decimal(value, digits),
+    store: (value) => roundTo(value, digits),
+  });
+  return {
+    number,
+    text: (key: string, label: string, read: (row: Row) => string): Column<Row> => ({ ...number(key, label, () => null), align: "left", read }),
+    /** Inches: sixteenths on paper, decimals in a spreadsheet. Metric rooms: whole millimetres in both. */
+    length: (key: string, label: string, read: (row: Row) => number | null): Column<Row> =>
+      units === "imperial"
+        ? { ...number(key, `${label} (in)`, read, 2), show: formatInches }
+        : { ...number(key, `${label} (mm)`, read), show: (value) => String(millimeters(value)), store: millimeters },
+  };
+}
+
+function buildTable<Row>(input: {
+  title: string;
+  columns: Column<Row>[];
+  rows: Row[];
+  /** By column key; the first column says "Total". */
+  sums?: Record<string, number>;
+  footnotes: string[];
+}): ReportTable {
+  const { title, columns, rows, sums, footnotes } = input;
+  const cells = rows.map((row) => columns.map((column) => column.read(row)));
+  const total = sums && rows.length > 0 ? columns.map(({ key }, index) => (index === 0 ? "Total" : sums[key] ?? null)) : null;
+  const shown = (row: CsvCell[]) => row.map((cell, index) => (typeof cell === "number" ? columns[index].show(cell) : cell ?? ""));
+  const stored = (row: CsvCell[]) => row.map((cell, index) => (typeof cell === "number" ? columns[index].store(cell) : cell));
+  return {
+    title,
+    columns: columns.map(({ key, label, align }) => ({ key, label, align })),
+    rows: cells.map(shown),
+    total: total && shown(total),
+    footnotes: rows.length > 0 ? footnotes : [],
+    csv: [columns.map(({ label }) => label), ...cells.map(stored), ...(total ? [stored(total)] : [])],
+  };
+}
+
+/**
+ * The table as a file. The footnotes come after a blank line, so a schedule
+ * that travels alone still says which numbers are placeholders or unchecked.
+ */
+export function toCsv(table: ReportTable, { footnotes = true }: { footnotes?: boolean } = {}) {
+  const notes = footnotes && table.footnotes.length > 0 ? [[], ...table.footnotes.map((note) => [note])] : [];
+  return encodeCsv([...table.csv, ...notes]);
+}
+
+const UNCHECKED = "nobody has compared these numbers with the manufacturer's documents yet";
+/** For a table whose numbers can't be told apart by row. */
+const DATA_UNCHECKED = `Product data: ${UNCHECKED}.`;
+/** The catalog has one code per option, so it can't follow every choice. */
+const CODE_FIXED = "the order code is the one listed for the option. Check it against the color temperature and finish chosen here";
+/** A linear part # also names the clip or channel it was tested with, which nobody chooses here. */
+const PART_FIXED = "the part # is the one listed for the option. Check its color temperature, finish, mounting and length before ordering";
+const LENGTH_OPEN = "no length from the product library, so the actual run length is left open";
+const PIECES_OPEN = "the length of each piece isn't known, so the feet can't be rounded up yet";
+const TYPE_OPEN = "the product library names no length type. If the maker sells both Optimal and Exact lengths, choose one on the order";
+
+/** Turns rows into the words a footnote names them by: "A to F, H". */
+type Names<Row> = (about: readonly Row[]) => string;
+
+function namesFor<Row>(rows: readonly Row[], name: (row: Row) => string): Names<Row> {
+  return (about) => rangeList(about.map(name), (index) => rows.indexOf(about[index + 1]) === rows.indexOf(about[index]) + 1);
+}
+
+/** Which rows a caveat is about, "A, B: ..."; nothing when it is about none. */
+function caveat<Row>(rows: readonly Row[], names: Names<Row>, applies: (row: Row) => boolean, note: string) {
+  const about = rows.filter(applies);
+  return about.length > 0 ? [`${names(about)}: ${note}.`] : [];
+}
+
+/** What the numbers assume, each with the rows it is about. */
+const assumptionCaveats = <Row extends Pick<FixtureScheduleRow, "assumptions">>(rows: readonly Row[], names: Names<Row>) =>
+  unique(rows.flatMap((row) => row.assumptions)).flatMap((assumption) =>
+    caveat(rows, names, (row) => row.assumptions.includes(assumption), assumption),
+  );
+
+/** An IES file gives a placeholder real numbers, but still no product to order. */
+const placeholderCaveats = <Row extends Pick<FixtureScheduleRow, "placeholder" | "numbersFrom">>(rows: readonly Row[], names: Names<Row>) =>
+  [false, true].flatMap((fromFile) =>
+    caveat(
+      rows,
+      names,
+      (row) => row.placeholder && (row.numbersFrom === "ies") === fromFile,
+      `placeholder with ${fromFile ? "numbers from an IES file" : "typed-in numbers"}. Pick the real product before ordering`,
+    ),
+  );
+
+/** One line for every document; when rows use different places in it, each place says whose it is. */
+function sourcesFor<Row>(rows: readonly Row[], names: Names<Row>, citations: (row: Row) => Citation[]) {
+  const uses = rows.flatMap((row) => citations(row).map((citation) => ({ row, citation })));
+  const rowsOf = (some: typeof uses) => unique(some.map(({ row }) => row));
+  return groupBy(uses, ({ citation }) => JSON.stringify([citation.title, citation.url])).map((document) => {
+    const { citation } = document[0];
+    const places = groupBy(document, (use) => use.citation.locator);
+    const about = `Source for ${names(rowsOf(document))}`;
+    if (places.length === 1) return `${about}: ${citationText(citation)}`;
+    const where = places
+      .filter(([use]) => use.citation.locator !== "")
+      .map((some) => `${names(rowsOf(some))}: ${some[0].citation.locator}`);
+    return `${about}: ${citationText({ ...citation, locator: "" })} (${where.join("; ")})`;
+  });
+}
+
+/** The same for a table whose numbers can't be told apart by row. */
+const sources = (citations: Citation[]) =>
+  groupBy(uniqueCitations(citations), ({ title, url }) => JSON.stringify([title, url])).map(
+    (places) => `Source: ${citationText({ ...places[0], locator: places.map(({ locator }) => locator).filter(Boolean).join("; ") })}`,
+  );
+
+function numbersFromText({ numbersFrom, iesFile }: Pick<FixtureScheduleRow, "numbersFrom" | "iesFile">) {
+  switch (numbersFrom) {
+    case "ies":
+      return `IES file ${iesFile}`.trim();
+    case "sheet":
+      return "Manufacturer";
+    case "placeholder":
+      return "Placeholder";
+    case "uncited":
+      return "Catalog, no source";
+    case "missing":
+      return "Not known";
+  }
+}
+
+export function fixtureScheduleTable({ rows, quantity, totalWatts }: FixtureSchedule): ReportTable {
+  const marks = namesFor(rows, (row) => row.mark);
+  const { number, text } = columnsFor<FixtureScheduleRow>();
+  return buildTable({
+    title: "Fixture schedule",
+    columns: [
+      text("mark", "Type", (row) => row.mark),
+      text("brand", "Brand", (row) => row.brand),
+      text("product", "Product", (row) => row.product),
+      text("option", "Option", (row) => row.option),
+      text("orderCode", "Order code", (row) => row.orderCode),
+      text("cct", "CCT", (row) => row.cct),
+      number("cri", "CRI", (row) => row.cri, 1),
+      text("finish", "Finish", (row) => row.finish),
+      number("lumens", "Lumens each", (row) => row.lumens),
+      number("watts", "Watts each", (row) => row.watts, 2),
+      number("quantity", "Qty", (row) => row.quantity),
+      number("totalWatts", "Total watts", (row) => row.totalWatts, 1),
+      text("tags", "Tags", (row) => tagList(row.tags)),
+      text("zones", "Zones", (row) => row.zones.join(", ")),
+      text("numbersFrom", "Numbers from", numbersFromText),
+      text("notes", "Notes", (row) => sentences(row.notes)),
+    ],
+    rows,
+    sums: { quantity, totalWatts },
+    footnotes: [
+      ...placeholderCaveats(rows, marks),
+      ...caveat(rows, marks, (row) => row.watts === null, "no watts are listed, so the total leaves them out"),
+      ...caveat(rows, marks, (row) => row.orderCode !== "", CODE_FIXED),
+      ...assumptionCaveats(rows, marks),
+      ...caveat(rows, marks, (row) => row.unverified, UNCHECKED),
+      ...sourcesFor(rows, marks, (row) => row.citations),
+    ],
+  });
+}
+
+export function linearScheduleTable({ rows, units }: LinearSchedule): ReportTable {
+  const numbers = namesFor(rows, (row) => String(row.item));
+  const items: Names<LinearScheduleRow> = (about) => `${about.length > 1 ? "items" : "item"} ${numbers(about)}`;
+  const itemsFirst: Names<LinearScheduleRow> = (about) => capitalize(items(about));
+  const { number, text, length } = columnsFor<LinearScheduleRow>(units);
+  return buildTable({
+    title: "Linear light schedule",
+    columns: [
+      number("item", "Item no.", (row) => row.item),
+      text("location", "Location", (row) => row.location),
+      text("position", "Location within area", (row) => row.position),
+      text("description", "Description", (row) => row.description),
+      length("requested", "Requested run length", (row) => row.requestedIn),
+      number("quantity", "Qty", (row) => row.quantity),
+      text("partNumber", "Product part #", (row) => row.partNumber),
+      text("lengthMode", "Optimal/Exact", (row) => capitalize(row.lengthMode ?? "")),
+      length("actual", "Actual run length", (row) => row.actualIn),
+      length("tapeCentered", "LED tape length centered", (row) => row.tapeCenteredIn),
+      length("tapeOffset", "LED tape length offset", (row) => row.tapeOffsetIn),
+      text("offsetPosition", "Offset position", (row) => capitalize(row.offsetPosition ?? "")),
+      number("watts", "Run watts", (row) => row.watts, 1),
+      number("feet", "Ft", (row) => row.feet, 2),
+      number("roundedFeet", "Rounded-up ft", (row) => row.roundedFeet),
+      number("totalFeet", "Total ft", (row) => row.totalFeet),
+      text("powerSupply", "Power supply", (row) => row.powerSupply),
+      text("notes", "Notes", (row) => sentences(row.notes)),
+    ],
+    rows,
+    footnotes: [
+      "Ft is the length of the LED, not of the channel. Every cut is rounded up to the next whole foot.",
+      ...caveat(rows, itemsFirst, (row) => row.actualIn === null, LENGTH_OPEN),
+      ...caveat(rows, itemsFirst, (row) => row.roundedFeet === null, PIECES_OPEN),
+      ...caveat(rows, itemsFirst, (row) => row.actualIn !== null && row.lengthMode === null, TYPE_OPEN),
+      ...caveat(rows, itemsFirst, (row) => row.partNumber !== "", PART_FIXED),
+      ...caveat(rows, itemsFirst, (row) => row.watts === null, "no watts are listed"),
+      ...placeholderCaveats(rows, itemsFirst),
+      ...assumptionCaveats(rows, itemsFirst),
+      ...caveat(rows, itemsFirst, (row) => row.unverified, UNCHECKED),
+      ...sourcesFor(rows, items, (row) => row.citations),
+    ],
+  });
+}
+
+type DriverRow = { group: DriverGroup; supply: DriverSupply | null; output: DriverOutput | null; first: boolean };
+
+const loadText = (loads: DriverLoad[]) => {
+  const whole = lightList(loads.filter((load) => load.piece === null).map((load) => load.tag));
+  const pieces = loads.filter((load) => load.piece !== null).map((load) => `${oneLine(load.tag) || "unmarked light"} piece ${load.piece}`);
+  return [whole, ...pieces].filter(Boolean).join(", ");
+};
+
+const zoneControl = (zone: Zone | null) => (zone ? capitalize(controlText(zone.control)) : "");
+
+/** One row for every supply output in use, and one for every group still without a supply. */
+export function driverPlanTable({ groups, units }: DriverPlan): ReportTable {
+  const rows = groups.flatMap((group): DriverRow[] =>
+    group.supplies.length === 0
+      ? [{ group, supply: null, output: null, first: true }]
+      : group.supplies
+          .flatMap((supply) => supply.outputs.map((output) => ({ group, supply, output })))
+          .map((row, index) => ({ ...row, first: index === 0 })),
+  );
+  const drop = ({ group, output }: DriverRow) => (output ? output.voltageDrop : group.voltageDrop);
+  const { number, text, length } = columnsFor<DriverRow>(units);
+  const drops = rows.flatMap((row) => drop(row) ?? []);
+  const targets = unique(drops.map(({ percent, nominalV }) => `${decimal(percent, 1)}% of ${decimal(nominalV, 1)} V`));
+  const lowered = unique(drops.filter(({ calculationV, nominalV }) => calculationV < nominalV).map(({ calculationV }) => `${decimal(calculationV, 1)} V`));
+  return buildTable({
+    title: "Power supplies",
+    columns: [
+      text("mark", "Power supply", ({ group, supply }) => supply?.mark ?? (group.status === "no-load" ? "None needed" : "To choose")),
+      text("model", "Model", ({ supply }) => (supply ? `${supply.brand} ${supply.model}` : "")),
+      number("capacity", "Size (W)", ({ supply }) => supply && supply.capacityW),
+      number("output", "Output", ({ output }) => output && output.number),
+      number("limit", "Most per output (W)", ({ supply }) => supply && supply.maxPerOutputW),
+      text("zone", "Zone", ({ group }) => group.zoneName),
+      text("control", "Control", ({ group }) => zoneControl(group.zone)),
+      text("product", "Linear light", ({ group }) => group.product),
+      text("runs", "Runs", ({ group, output }) => (output ? loadText(output.loads) : lightList(group.tags))),
+      length("led", "LED length", ({ group, output }) =>
+        output ? output.loads.reduce((sum, load) => sum + load.ledIn, 0) : group.ledIn,
+      ),
+      number("watts", "Load (W)", ({ group, output }) => (output ? output.watts : group.status === "watts-missing" ? null : group.watts), 1),
+      number("current", "Current (A)", (row) => drop(row)?.currentA ?? null, 2),
+      number("maxDrop", "Max voltage drop (V)", (row) => drop(row)?.maxDropV ?? null, 2),
+      text("notes", "Notes", ({ group, first }) => (first ? sentences(group.notes) : "")),
+    ],
+    rows,
+    footnotes: [
+      "Loads are the watts listed for the light. A separate power supply uses some more.",
+      ...(targets.length > 0
+        ? [`The max voltage drop is a design target (${targets.join(", ")}). Choose the cable so that no more than that is lost on the way to the light.`]
+        : []),
+      ...(lowered.length > 0 ? [`Current is at full output. On dimmed zones it is worked out at ${lowered.join(", ")}, as in the voltage drop guidance.`] : []),
+      ...(groups.some((group) => group.unverified) ? [DATA_UNCHECKED] : []),
+      ...sources(groups.flatMap((group) => group.citations)),
+    ],
+  });
+}
+
+const SQUARE_FEET = 1 / METERS_PER_FOOT ** 2;
+
+export function loadSummaryTable(summary: LoadSummary): ReportTable {
+  const { zones, total, floorArea, units } = summary;
+  const lengthOf = (meters: number) => (units === "imperial" ? toFeet(meters) : meters);
+  const { number, text } = columnsFor<ZoneLoad>();
+  // Energy forms ask for either unit, so both are printed, the room's own first.
+  const area = [`${decimal(floorArea * SQUARE_FEET, 0)} ft²`, `${decimal(floorArea, 1)} m²`];
+  const density = [`${decimal(summary.wattsPerSquareFoot, 2)} W per ft²`, `${decimal(summary.wattsPerSquareMeter, 1)} W per m²`];
+  const both = ([imperial, metric]: string[]) => (units === "imperial" ? `${imperial} (${metric})` : `${metric} (${imperial})`);
+  return buildTable({
+    title: "Connected load",
+    columns: [
+      text("zone", "Zone", (row) => row.zoneName),
+      text("control", "Control", (row) => zoneControl(row.zone)),
+      number("fixtures", "Fixtures", (row) => row.fixtureCount),
+      number("fixtureWatts", "Fixture watts", (row) => row.fixtureWatts, 1),
+      number("runs", "Linear runs", (row) => row.runCount),
+      number("runLength", units === "imperial" ? "Linear length (ft)" : "Linear length (m)", (row) => lengthOf(row.runLength), units === "imperial" ? 1 : 2),
+      number("runWatts", "Linear watts", (row) => row.runWatts, 1),
+      number("watts", "Total watts", (row) => row.watts, 1),
+    ],
+    rows: zones,
+    sums: {
+      fixtures: total.fixtureCount,
+      fixtureWatts: total.fixtureWatts,
+      runs: total.runCount,
+      runLength: lengthOf(total.runLength),
+      runWatts: total.runWatts,
+      watts: total.watts,
+    },
+    footnotes: [
+      `Floor: ${both(area)}. Connected load: ${both(density)}.`,
+      ...(total.watts > 0 ? ["Watts are the ones listed for each light. A separate driver or power supply can use some more."] : []),
+      ...(total.placeholders.length > 0 ? [`${lightList(total.placeholders)}: placeholder, so the watts can still change.`] : []),
+      ...(total.unknown.length > 0 ? [`${lightList(total.unknown)}: no watts are listed, so the real load is higher.`] : []),
+      ...(summary.unverified ? [DATA_UNCHECKED] : []),
+      ...summary.findings.map((finding) => finding.detail),
+    ],
+  });
+}
+
+const SEVERITY_WORDS: Record<Severity, string> = { problem: "Problem", check: "Check", info: "Info" };
+
+export function findingsTable(findings: Finding[]): ReportTable {
+  const { text } = columnsFor<Finding>();
+  return buildTable({
+    title: "Checks",
+    columns: [
+      text("severity", "Level", (row) => SEVERITY_WORDS[row.severity]),
+      text("title", "What", (row) => row.title),
+      text("detail", "Details", (row) => row.detail),
+      text("tags", "Lights", (row) => tagList(row.tags)),
+    ],
+    rows: findings,
+    footnotes: [
+      ...(findings.some((finding) => finding.unverified) ? [DATA_UNCHECKED] : []),
+      ...sources(findings.flatMap((finding) => finding.citations)),
+    ],
+  });
+}

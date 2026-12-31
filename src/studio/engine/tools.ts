@@ -1,6 +1,7 @@
 /** What the pointer does in the 3D view: select, move, aim, place and measure. */
 import { openingOf, tiltLimit, type Catalog } from "../catalog/types";
 import { resolveProduct } from "../catalog/resolve";
+import { zoneForNew } from "../layout/zoning";
 import { aimAt, aimPoint } from "../light/aiming";
 import { addElement, addFixtures, addRun, newId, updateElement, updateFixture, updateRun } from "../model/operations";
 import {
@@ -9,6 +10,7 @@ import {
   elementSize,
   placeFixtureAt,
   planeHit,
+  settleFurniture,
   wallDistances,
   type Guide,
   type Ray,
@@ -28,7 +30,8 @@ export type Tool =
   | { kind: "select" }
   | { kind: "fixture"; product: ProductChoice }
   | { kind: "run"; product: ProductChoice }
-  | { kind: "element"; element: NewElement; mount: "wall" | "floor" }
+  /** `surface` pieces go on whatever is under the pointer: a table, a shelf or the floor. */
+  | { kind: "element"; element: NewElement; mount: "wall" | "floor" | "surface" }
   | { kind: "meter" };
 
 const ACCENT = "#ffb454";
@@ -304,7 +307,8 @@ export class StudioTools {
         const placed = this.fixtureAt(tool.product, x, y);
         if (!placed) return;
         const { guides: _guides, ...item } = placed;
-        const { document, ids } = addFixtures(store.document, [{ ...item, zoneId: this.zoneFor(store.document.fixtures) }]);
+        const zone = zoneForNew(store.document, this.catalog(), tool.product);
+        const { document, ids } = addFixtures(zone.document, [{ ...item, zoneId: zone.zoneId }]);
         store.change(() => document, { selection: { kind: "fixture", id: ids[0] } });
         this.onPlaced({ kind: "fixture", id: ids[0] });
         return;
@@ -322,11 +326,6 @@ export class StudioTools {
         if (!keepTool) this.setTool({ kind: "select" });
       }
     }
-  }
-
-  /** New lights join the zone of the last one placed. */
-  private zoneFor(items: Array<{ zoneId: string }>) {
-    return items[items.length - 1]?.zoneId;
   }
 
   private find(x: number, y: number): Selection {
@@ -356,14 +355,17 @@ export class StudioTools {
 
   private elementAt(tool: Extract<Tool, { kind: "element" }>, x: number, y: number): NewElement | null {
     const { room } = this.store.document;
-    const hit = this.engine.pick(x, y, (mesh) => mesh.owner.kind === "surface");
+    const { element, mount } = tool;
+    const hit = this.engine.pick(x, y, mount === "surface" ? undefined : (mesh) => mesh.owner.kind === "surface");
     if (!hit) return null;
-    const { element } = tool;
-    if (tool.mount === "floor") {
+    if (mount !== "wall") {
       if (hit.normal[1] < 0.7) return null;
       const size = elementSize({ ...element, id: "" }, room);
       const base: Element = { ...element, id: "", x: 0, z: 0 };
-      return { ...element, wall: null, ...dragElement(room, base, [hit.point[0], 0, hit.point[2]], size) };
+      const at = dragElement(room, base, [hit.point[0], 0, hit.point[2]], size);
+      if (mount === "surface") return { ...element, wall: null, x: at.x ?? hit.point[0], z: at.z ?? hit.point[2], elevation: hit.point[1] };
+      const settled = element.kind === "model" ? settleFurniture(room, at.x ?? 0, at.z ?? 0, size.depth) : {};
+      return { ...element, wall: null, ...at, ...settled };
     }
     if (Math.abs(hit.normal[1]) > 0.4) return null;
     const { wall, along } = nearestWall(room, hit.point[0], hit.point[2]);
@@ -403,11 +405,11 @@ export class StudioTools {
 
   private placeRun(product: ProductChoice, x: number, y: number) {
     const { store, engine } = this;
-    const zoneId = this.zoneFor(store.document.runs);
     if (!this.runStart) {
       const slot = this.slotAt(x, y, this.press?.touch ? 34 : 22);
       if (slot) {
-        const { document, id } = addRun(store.document, { product, slot, zoneId });
+        const zone = zoneForNew(store.document, this.catalog(), product, slot);
+        const { document, id } = addRun(zone.document, { product, slot, zoneId: zone.zoneId });
         store.change(() => document, { selection: { kind: "run", id } });
         this.onPlaced({ kind: "run", id });
         return;
@@ -426,7 +428,8 @@ export class StudioTools {
       return;
     }
     const lift = (p: Vec3): Vec3 => [p[0] + normal[0] * 0.012, p[1] + normal[1] * 0.012, p[2] + normal[2] * 0.012];
-    const { document, id } = addRun(store.document, { product, start: lift(start), end: lift(end), normal, zoneId });
+    const zone = zoneForNew(store.document, this.catalog(), product);
+    const { document, id } = addRun(zone.document, { product, start: lift(start), end: lift(end), normal, zoneId: zone.zoneId });
     store.change(() => document, { selection: { kind: "run", id } });
     this.onPlaced({ kind: "run", id });
   }

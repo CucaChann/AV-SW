@@ -2,6 +2,7 @@
 import { tiltLimit, type LightFamily, type LightOption } from "../catalog/types";
 import { ceilingHeightAt, headingOf, nearestWall, wallHeight, wallLength, wallNormal } from "../scene/frames";
 import { getElementDefinition } from "../scene/elements";
+import { getFurniture } from "../scene/furniture";
 import { cross, normalize } from "../light/lights";
 import { mountFor, type NewFixture } from "./operations";
 import type { Element, Fixture, FixtureMount, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
@@ -130,12 +131,12 @@ export function dragFixture(document: StudioDocument, fixture: Fixture, point: V
   return { patch: { position: onWall(room, point, fixture.normal) }, guides: [] };
 }
 
-/** Footprint and height of an element, from its kind; models report their own size. */
+/** Footprint and height of an element, from its kind or its furniture model. */
 export function elementSize(element: Element, room: Room, modelSize?: Vec3) {
   const definition = getElementDefinition(element.kind);
   if (definition) return definition.size(element.params, room);
   const scale = element.params.scale > 0 ? element.params.scale : 1;
-  const [width, height, depth] = modelSize ?? [0.8, 0.8, 0.8];
+  const [width, height, depth] = modelSize ?? getFurniture(element.modelId)?.size ?? [0.8, 0.8, 0.8];
   return { width: width * scale, height: height * scale, depth: depth * scale };
 }
 
@@ -184,4 +185,14 @@ export function wallDistances(room: Room, point: Vec3): Array<{ wall: WallId; di
     ? { wall: "south" as const, distance: room.depth / 2 - z, to: [x, y, room.depth / 2] as Vec3 }
     : { wall: "north" as const, distance: z + room.depth / 2, to: [x, y, -room.depth / 2] as Vec3 };
   return [eastWest, northSouth].map((item) => ({ ...item, from: point }));
+}
+
+/** Turns new furniture away from the closest wall, and stands it against that wall when it is dropped right by it. */
+export function settleFurniture(room: Room, x: number, z: number, depth: number): { x: number; z: number; rotation: number } {
+  const { wall, distance } = nearestWall(room, x, z);
+  const [nx, , nz] = wallNormal(wall);
+  const rotation = (Math.round((Math.atan2(nx, nz) * 180) / Math.PI) + 360) % 360;
+  if (distance > depth / 2 + 0.3) return { x, z, rotation };
+  const shift = depth / 2 + 0.02 - distance;
+  return { x: x + nx * shift, z: z + nz * shift, rotation };
 }

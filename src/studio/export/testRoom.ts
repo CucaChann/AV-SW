@@ -1,0 +1,61 @@
+/** Rooms for the export tests. */
+import { GENERIC_FAMILIES } from "../catalog/generic";
+import { createCatalog, type Catalog } from "../catalog/types";
+import { assembleLights, LayerTable } from "../light/assemble";
+import { activeScene, addFixtures, defaultChoice } from "../model/operations";
+import { TEMPLATES } from "../model/templates";
+import type { Fixture, ProductChoice, StudioDocument } from "../model/types";
+import { buildScene } from "../scene/build";
+import type { BlenderKitInput } from "./blenderKit";
+
+export const catalog = createCatalog(GENERIC_FAMILIES);
+
+type Generic = Partial<NonNullable<ProductChoice["generic"]>>;
+
+export function template(id: string): StudioDocument {
+  const found = TEMPLATES.find((item) => item.id === id);
+  if (!found) throw new Error(`There is no template ${id}`);
+  return found.build(catalog);
+}
+
+/** Bare room, 5 x 4 x 2.7 m, with every zone at `level`. */
+export function bareRoom(level = 0.5): StudioDocument {
+  const document = template("empty");
+  const scene = activeScene(document);
+  scene.zones = Object.fromEntries(document.zones.map((zone) => [zone.id, { level, cctK: null, color: null }]));
+  return {
+    ...document,
+    elements: [],
+    fixtures: [],
+    runs: [],
+    room: { ...document.room, width: 5, depth: 4, height: 2.7, ceiling: { type: "flat" } },
+    view: { ...document.view, exterior: "night", whiteBalanceK: null },
+  };
+}
+
+export function choice(familyId: string, generic: Generic = {}) {
+  const family = catalog.get(familyId);
+  if (!family) throw new Error(`There is no family ${familyId}`);
+  const product = defaultChoice(family);
+  return product.generic ? { ...product, generic: { ...product.generic, ...generic } } : product;
+}
+
+type Placement = Partial<Pick<Fixture, "mount" | "position" | "normal" | "tilt" | "heading">>;
+
+export function withFixture(document: StudioDocument, familyId: string, generic: Generic = {}, placement: Placement = {}) {
+  return addFixtures(document, [
+    { product: choice(familyId, generic), mount: "ceiling", position: [0, 2.7, 0], normal: [0, -1, 0], ...placement },
+  ]).document;
+}
+
+export function kitInput(document: StudioDocument, products: Catalog = catalog): BlenderKitInput {
+  const geometry = buildScene(document);
+  return {
+    document,
+    geometry,
+    plan: assembleLights(document, geometry, products, new LayerTable()),
+    assetBase: "/studio/",
+    models: () => Promise.resolve(null),
+    camera: { position: [0, 1.5, 1.8], target: [0, 1.2, -2], fov: 55, aspect: 1.6 },
+  };
+}

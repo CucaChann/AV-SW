@@ -7,6 +7,7 @@ import type {
   Element,
   Fixture,
   FixtureMount,
+  LightingScene,
   LinearRun,
   LoadedIes,
   ProductChoice,
@@ -237,14 +238,19 @@ export function updateRoom(document: StudioDocument, patch: Partial<Room>, ceili
   };
 }
 
+/** New zone. It joins each scene at the brightest level already used there, so a late-night scene stays dim. */
 export function addZone(document: StudioDocument, name: string, control: ControlType = "phase"): { document: StudioDocument; id: string } {
   const zone: Zone = { id: newId("z"), name, control };
-  const setting: ZoneSetting = { level: 1, cctK: null, color: null };
+  const levelIn = (scene: LightingScene) => {
+    const brightest = Object.values(scene.zones).reduce((most, { level }) => Math.max(most, level), 0);
+    // In a dark scene a new light would seem broken, so the one on screen turns it on.
+    return brightest > 0 ? brightest : scene.id === document.activeSceneId ? 1 : 0;
+  };
   return {
     document: {
       ...document,
       zones: [...document.zones, zone],
-      scenes: document.scenes.map((scene) => ({ ...scene, zones: { ...scene.zones, [zone.id]: setting } })),
+      scenes: document.scenes.map((scene) => ({ ...scene, zones: { ...scene.zones, [zone.id]: { level: levelIn(scene), cctK: null, color: null } } })),
     },
     id: zone.id,
   };

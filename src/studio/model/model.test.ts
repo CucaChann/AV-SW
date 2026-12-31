@@ -9,6 +9,7 @@ import { getFinish } from "../scene/finishes";
 import { getElementDefinition } from "../scene/elements";
 import * as edit from "./operations";
 import { parseStudioDocument, StudioFileError } from "./schema";
+import { settleFurniture } from "./placement";
 import { StudioStore } from "./store";
 import { TEMPLATES } from "./templates";
 import type { StudioDocument } from "./types";
@@ -206,5 +207,21 @@ describe("lengths", () => {
     expect(parseLength("2.4m", "imperial")).toBeCloseTo(2.4, 6);
     expect(parseLength("2400mm", "metric")).toBeCloseTo(2.4, 6);
     expect(parseLength("nonsense", "imperial")).toBeNull();
+  });
+});
+
+describe("new furniture", () => {
+  const { room } = TEMPLATES.find((item) => item.id === "empty")!.build(createCatalog(GENERIC_FAMILIES));
+
+  it("turns its back to the closest wall", () => {
+    expect(settleFurniture(room, 0, -room.depth / 2 + 1.5, 0.9).rotation).toBe(0);
+    expect(settleFurniture(room, room.width / 2 - 1.5, 0, 0.9).rotation).toBe(270);
+    expect(settleFurniture(room, 0, room.depth / 2 - 1.5, 0.9).rotation).toBe(180);
+    expect(settleFurniture(room, -room.width / 2 + 1.5, 0, 0.9).rotation).toBe(90);
+  });
+
+  it("stands against a wall it is dropped next to", () => {
+    const { x } = settleFurniture(room, -room.width / 2 + 0.1, 0, 0.5);
+    expect(x).toBeCloseTo(-room.width / 2 + 0.27, 6);
   });
 });

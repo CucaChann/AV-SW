@@ -1,0 +1,163 @@
+/**
+ * What every report starts from: each light with its product in words, its
+ * zone, and for linear light the lengths that go on the bill of materials.
+ * Worked out in one place so the schedules, the driver plan and the loads agree.
+ */
+import { bundledLibrary } from "../../library/load";
+import type { Library } from "../../library/schema";
+import type { Catalog } from "../catalog/types";
+import { assembleLights, LayerTable, type PlacedRun } from "../light/assemble";
+import type { Element, Fixture, LedPlacement, LinearRun, StudioDocument, Vec3, Zone } from "../model/types";
+import { getElementDefinition } from "../scene/elements";
+import type { SceneGeometry } from "../scene/types";
+import { inchesOf, oneLine, piecesFor, roundTo, SAME_LENGTH_IN } from "./format";
+import { lengthOrder, type LengthMode, type LengthOrder } from "./ordering";
+import { productFacts, type ProductFacts } from "./product";
+
+export type ReportOptions = {
+  /** Product library with the makers' rules; the one that ships with the app when left out. */
+  library?: Library;
+  /** Length type to order where a product comes in both. Default: exact. */
+  lengthMode?: LengthMode;
+  /** Part of every power supply to leave unused, percent, 0 to below 100. A project choice, not a maker's rule. Default: 0. */
+  driverReservePct?: number;
+};
+
+export type FixtureFacts = { fixture: Fixture; product: ProductFacts; zone: Zone | null };
+
+/** LED in one fixture piece, counted from the start of the run. */
+type Cut = { piece: number; ledIn: number };
+
+export type RunFacts = {
+  run: LinearRun;
+  product: ProductFacts;
+  zone: Zone | null;
+  /** What the run is mounted on, or "Room". */
+  location: string;
+  /** Which edge of it, or "Free run". */
+  position: string;
+  /** The edge it was mounted on no longer exists. */
+  detached: boolean;
+  start: Vec3;
+  end: Vec3;
+  /** Channel length as drawn. */
+  requestedIn: number;
+  order: LengthOrder;
+  /** Length type to order; null when the maker doesn't name one. */
+  lengthMode: LengthMode | null;
+  /** Channel length to order; null when the maker has to confirm it. */
+  actualIn: number | null;
+  /** Fixture pieces from the start of the run; empty when not known. */
+  piecesIn: number[];
+  minimumPieces: number | null;
+  /** Length to buy when installers cut it to size; null when it arrives as `actualIn`. */
+  cutFromIn: number | null;
+  /** Lit length, and where it sits; "full" when it fills the channel. */
+  ledIn: number;
+  placement: LedPlacement;
+  /** Lit length in each piece that has any; null when the pieces aren't known. */
+  cuts: Cut[] | null;
+  /** null when the watts per foot aren't known. */
+  watts: number | null;
+};
+
+export type ReportInput = {
+  document: StudioDocument;
+  scene: SceneGeometry;
+  library: Library;
+  driverReservePct: number;
+  fixtures: FixtureFacts[];
+  runs: RunFacts[];
+};
+
+/** Lit stretch in each fixture piece, for LED that may start or stop partway along. */
+function ledCuts(channelIn: number, ledIn: number, placement: LedPlacement, pieces: number[]) {
+  const spare = channelIn - ledIn;
+  const from = placement === "end" ? spare : placement === "centered" ? spare / 2 : 0;
+  const cuts: Cut[] = [];
+  let at = 0;
+  pieces.forEach((length, index) => {
+    const lit = roundTo(Math.min(at + length, from + ledIn) - Math.max(at, from), 3);
+    if (lit > 0) cuts.push({ piece: index + 1, ledIn: lit });
+    at += length;
+  });
+  return cuts;
+}
+
+function place(run: LinearRun, slot: PlacedRun["slot"], elements: Map<string, Element>) {
+  // Slot ids are "<owner>/<edge>", so the owner is still known when the edge is gone.
+  const owner = run.slotId ? elements.get(run.slotId.slice(0, run.slotId.indexOf("/"))) : undefined;
+  return {
+    location: owner ? oneLine(owner.name) || getElementDefinition(owner.kind)?.label || "Unnamed element" : "Room",
+    position: slot?.label ?? "Free run",
+    detached: run.slotId !== null && slot === null,
+  };
+}
+
+function runFacts(
+  placed: PlacedRun,
+  context: { product: ProductFacts; zone: Zone | null; elements: Map<string, Element>; library: Library; lengthMode: LengthMode },
+): RunFacts {
+  const { run } = placed;
+  const { product, zone } = context;
+  const requestedIn = inchesOf(placed.length);
+  const order = lengthOrder(context.library, product.family, product.option, requestedIn);
+  const chosen = order.lengths.find((item) => item.mode === context.lengthMode) ?? order.lengths[0];
+  const actualIn = chosen?.lengthIn ?? null;
+  const piecesIn = chosen?.piecesIn ?? [];
+  const minimumPieces = chosen?.minimumPieces ?? (order.longest ? piecesFor(requestedIn, order.longest.value) : null);
+
+  const channelIn = actualIn ?? requestedIn;
+  const drawnLedIn = inchesOf(placed.litLength);
+  const ledIn = drawnLedIn >= requestedIn ? channelIn : Math.min(channelIn, drawnLedIn);
+  const placement = channelIn - ledIn < SAME_LENGTH_IN ? "full" : run.led;
+  const oneCut = (minimumPieces ?? 1) < 2;
+  const cuts = piecesIn.length > 0 ? ledCuts(channelIn, ledIn, placement, piecesIn) : oneCut ? [{ piece: 1, ledIn }] : null;
+
+  return {
+    run,
+    product,
+    zone,
+    ...place(run, placed.slot, context.elements),
+    start: placed.start,
+    end: placed.end,
+    requestedIn,
+    order,
+    lengthMode: chosen?.mode ?? null,
+    actualIn,
+    piecesIn,
+    minimumPieces,
+    cutFromIn: chosen?.cutFromIn ?? null,
+    ledIn,
+    placement,
+    cuts,
+    watts: product.watts === null ? null : (product.watts * ledIn) / 12,
+  };
+}
+
+export function reportInput(document: StudioDocument, scene: SceneGeometry, catalog: Catalog, options: ReportOptions = {}): ReportInput {
+  const library = options.library ?? bundledLibrary();
+  const plan = assembleLights(document, scene, catalog, new LayerTable());
+  const zones = new Map(document.zones.map((zone) => [zone.id, zone]));
+  const elements = new Map(document.elements.map((element) => [element.id, element]));
+  return {
+    document,
+    scene,
+    library,
+    driverReservePct: options.driverReservePct ?? 0,
+    fixtures: plan.fixtures.map(({ fixture, product }) => ({
+      fixture,
+      product: productFacts({ catalog, files: document.ies, choice: fixture.product, product, perFoot: false }),
+      zone: zones.get(fixture.zoneId) ?? null,
+    })),
+    runs: plan.runs.map((placed) =>
+      runFacts(placed, {
+        product: productFacts({ catalog, files: document.ies, choice: placed.run.product, product: placed.product, perFoot: true }),
+        zone: zones.get(placed.run.zoneId) ?? null,
+        elements,
+        library,
+        lengthMode: options.lengthMode ?? "exact",
+      }),
+    ),
+  };
+}

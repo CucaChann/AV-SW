@@ -1,0 +1,382 @@
+/** The 3D view with its camera, display and status controls. */
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { HEAT_STOPS } from "../engine/materials";
+import type { CameraMode } from "../engine/cameraRig";
+import { StudioEngine, type EngineStatus, type Quality } from "../engine/studioEngine";
+import { StudioTools } from "../engine/tools";
+import { newId } from "../model/operations";
+import type { Exterior, SavedView, StudioDocument } from "../model/types";
+import { formatIlluminance, formatLength, LUX_PER_FOOTCANDLE } from "../model/units";
+import { useStudio, useStudioState } from "./context";
+import { Button, CommitInput, Field, IconButton, Menu, MenuItem, Segmented, Select, Slider, Toggle } from "./controls";
+import { Icon, type IconName } from "./icons";
+import { SceneKeypad } from "./SceneKeypad";
+import { readPlane, type PlaneReading } from "./workPlane";
+
+const EXTERIORS: ReadonlyArray<{ value: Exterior; label: string; icon: IconName; title: string }> = [
+  { value: "night", label: "", icon: "moon", title: "Night outside" },
+  { value: "dusk", label: "", icon: "dusk", title: "Dusk outside" },
+  { value: "day", label: "", icon: "cloud", title: "Overcast day outside" },
+  { value: "sun", label: "", icon: "sun", title: "Sun through the windows" },
+];
+
+const CAMERA_MODES: ReadonlyArray<{ value: CameraMode; label: string; icon: IconName; title: string }> = [
+  { value: "orbit", label: "", icon: "orbit", title: "Orbit around the room" },
+  { value: "walk", label: "", icon: "walk", title: "Walk through the room" },
+  { value: "plan", label: "", icon: "plan", title: "Look down at the plan (P)" },
+];
+
+const IDLE: EngineStatus = { progress: 0, busy: true, error: null, loading: 0, missing: [], ready: false };
+
+/** First saved view, or a corner of the room for files without one. */
+export function openingView(document: StudioDocument): SavedView {
+  const { width, depth, height } = document.room;
+  return document.views?.[0] ?? { id: "corner", name: "Corner", position: [width * 0.36, 1.55, depth * 0.38], target: [-width * 0.12, height * 0.42, -depth * 0.3], fov: 58 };
+}
+
+export type ViewportProps = {
+  quality: Quality;
+  cameraMode: CameraMode;
+  onCameraMode(mode: CameraMode): void;
+  onReady(engine: StudioEngine | null, tools: StudioTools | null): void;
+  /** Picture to show until the first light arrives. */
+  poster?: string;
+};
+
+export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }: ViewportProps) {
+  const { store, catalog, engine, tools, base, notify } = useStudio();
+  const { document, selection, interacting } = useStudioState();
+  const host = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<EngineStatus>(IDLE);
+  const [failure, setFailure] = useState<"start" | "lost" | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [display, setDisplay] = useState<"picture" | "lux">("picture");
+  const [labels, setLabels] = useState(false);
+
+  useEffect(() => {
+    let live: StudioEngine;
+    setStatus(IDLE);
+    try {
+      live = new StudioEngine(host.current!, { base, quality });
+    } catch {
+      setFailure("start");
+      return;
+    }
+    setFailure(null);
+    const liveTools = new StudioTools(live, store, () => catalog);
+    live.onStatus = setStatus;
+    live.onContextLost = () => setFailure("lost");
+    onReady(live, liveTools);
+    return () => {
+      onReady(null, null);
+      liveTools.dispose();
+      live.dispose();
+    };
+    // The engine lives as long as its settings; everything else reaches it through updates.
+  }, [base, quality, attempt]);
+
+  const shown = useRef<{ engine: StudioEngine; id: string } | null>(null);
+  useEffect(() => {
+    if (!engine) return;
+    engine.update(document, catalog, interacting);
+    if (shown.current?.engine !== engine || shown.current.id !== document.id) {
+      shown.current = { engine, id: document.id };
+      engine.showView(openingView(document), false);
+      onCameraMode("orbit");
+    }
+  }, [engine, document, catalog, interacting, onCameraMode]);
+  useEffect(() => tools?.refresh(), [tools, document, selection]);
+  useEffect(() => tools?.setLabels(labels), [tools, labels]);
+  useEffect(() => engine?.setMode(cameraMode), [engine, cameraMode]);
+
+  const { missing } = status;
+  useEffect(() => {
+    if (missing.length > 0) notify(`${missing.length === 1 ? "One piece" : `${missing.length} pieces`} of furniture couldn't be loaded. Check the connection and reload.`);
+  }, [missing.length, notify]);
+
+  const showView = (view: SavedView) => {
+    onCameraMode("orbit");
+    engine?.showView(view);
+  };
+
+  return (
+    <div className="st-viewport">
+      <div className="st-canvas" ref={host} />
+      {poster && !status.ready && !failure ? <div className="st-poster" style={{ backgroundImage: `url("${poster}")` }} /> : null}
+
+      <div className="st-hud is-top-left">
+        <Views onShow={showView} />
+        <Segmented value={cameraMode} options={CAMERA_MODES} onChange={onCameraMode} label="Camera" />
+      </div>
+      <div className="st-hud is-top-right">
+        <Segmented<"picture" | "lux">
+          value={display}
+          options={[
+            { value: "picture", label: "Picture", icon: "eye" },
+            { value: "lux", label: "Light levels", icon: "heat", title: "Show light levels in false color" },
+          ]}
+          onChange={setDisplay}
+          label="Display"
+        />
+        <Look labels={labels} onLabels={setLabels} />
+      </div>
+
+      <Hint />
+      {display === "lux" ? <Levels status={status} /> : <LevelsOff />}
+      {cameraMode === "walk" ? <WalkPad /> : null}
+      <SceneKeypad />
+      <Progress status={status} />
+
+      {failure ? (
+        <div className="st-failure" role="alert">
+          <h2>{failure === "start" ? "This browser can't show 3D" : "The 3D view stopped"}</h2>
+          <p>
+            {failure === "start"
+              ? "Light Studio needs WebGL 2. Turn on hardware acceleration in the browser's settings, or open the page in a current version of Chrome, Edge, Safari or Firefox."
+              : "The graphics card took back its memory, usually because another program needed it. Your room is safe."}
+          </p>
+          <Button primary onClick={() => setAttempt((count) => count + 1)}>
+            {failure === "start" ? "Try again" : "Start the view again"}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Progress({ status }: { status: EngineStatus }) {
+  const percent = Math.round(status.progress * 100);
+  if (status.error) return <p className="st-progress is-error" role="alert">{status.error}</p>;
+  if (!status.busy && status.loading === 0) return null;
+  const text = status.loading > 0 ? "Loading furniture" : status.ready && percent > 0 ? `Refining light ${percent}%` : "Calculating light";
+  return (
+    <p className="st-progress" role="status">
+      <i style={{ width: `${status.loading > 0 ? 4 : Math.max(4, percent)}%` }} />
+      {text}
+    </p>
+  );
+}
+
+function Views({ onShow }: { onShow(view: SavedView): void }) {
+  const { store, engine } = useStudio();
+  const { document } = useStudioState();
+  const views = document.views ?? [];
+  const save = (name: string) => {
+    if (!engine) return;
+    const { position, target, fov } = engine.rig.pose();
+    store.change((doc) => ({ ...doc, views: [...(doc.views ?? []), { id: newId("v"), name, position, target, fov }] }));
+  };
+  return (
+    <Menu
+      label="Saved views"
+      align="left"
+      button={
+        <>
+          <Icon name="camera" />
+          <span>Views</span>
+          <Icon name="down" size={12} />
+        </>
+      }
+    >
+      {(close) => (
+        <>
+          {views.map((view) => (
+            <div className="st-menu-row" key={view.id}>
+              <MenuItem
+                label={view.name}
+                onClick={() => {
+                  onShow(view);
+                  close();
+                }}
+              />
+              <IconButton icon="trash" label={`Delete ${view.name}`} onClick={() => store.change((doc) => ({ ...doc, views: (doc.views ?? []).filter((item) => item.id !== view.id) }))} />
+            </div>
+          ))}
+          <div className="st-menu-form">
+            <CommitInput
+              value=""
+              label="Name for this view"
+              placeholder="Name this view to save it"
+              onCommit={(text) => {
+                if (!text.trim()) return false;
+                save(text.trim());
+                close();
+              }}
+            />
+          </div>
+        </>
+      )}
+    </Menu>
+  );
+}
+
+const WHITE_BALANCES = [2400, 2700, 3000, 3500, 4000, 5000, 6500];
+
+function Look({ labels, onLabels }: { labels: boolean; onLabels(on: boolean): void }) {
+  const { store, engine } = useStudio();
+  const { view } = useStudioState().document;
+  const set = (patch: Partial<StudioDocument["view"]>) => store.adjust((doc) => ({ ...doc, view: { ...doc.view, ...patch } }));
+  return (
+    <Menu panel label="Daylight and exposure" button={<Icon name={EXTERIORS.find((item) => item.value === view.exterior)!.icon} />}>
+      {() => (
+        <>
+          <div className="st-field">
+            <span>Outside</span>
+            <Segmented wide value={view.exterior} options={EXTERIORS} onChange={(exterior) => set({ exterior })} label="Outside" />
+          </div>
+          <div className="st-field">
+            <span>
+              Exposure <b>{view.exposure === 0 ? "automatic" : `${view.exposure > 0 ? "+" : ""}${view.exposure.toFixed(1)}`}</b>
+            </span>
+            <Slider value={view.exposure} min={-2} max={2} step={0.1} onChange={(exposure) => set({ exposure: Math.abs(exposure) < 0.05 ? 0 : exposure })} label="Exposure" />
+          </div>
+          <Field label="White balance">
+            <Select value={String(view.whiteBalanceK ?? "auto")} onChange={(value) => set({ whiteBalanceK: value === "auto" ? null : Number(value) })}>
+              <option value="auto">Automatic{view.whiteBalanceK === null && engine ? `, ${Math.round(engine.whiteBalance / 50) * 50} K` : ""}</option>
+              {WHITE_BALANCES.map((kelvin) => (
+                <option key={kelvin} value={kelvin}>
+                  {kelvin} K
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Toggle checked={labels} onChange={onLabels} label="Show marks next to the lights" />
+        </>
+      )}
+    </Menu>
+  );
+}
+
+/** What a click does while a placing or measuring tool is active. */
+function Hint() {
+  const { tool, setTool, tools, catalog, openDialog } = useStudio();
+  const { fixtures, runs } = useStudioState().document;
+  if (tool.kind === "select") {
+    if (fixtures.length + runs.length > 0) return null;
+    return (
+      <div className="st-hint" role="status">
+        <span>No lights yet. Pick one to place, or start from a full layout.</span>
+        <Button icon="wand" onClick={() => openDialog("auto")}>
+          Light this room
+        </Button>
+      </div>
+    );
+  }
+  let text: ReactNode;
+  if (tool.kind === "meter") text = "Click any surface to read the light on it";
+  else if (tool.kind === "element") text = tool.mount === "wall" ? `Click a wall to place the ${tool.element.name.toLowerCase()}` : `Click the floor to place the ${tool.element.name.toLowerCase()}`;
+  else {
+    const family = catalog.get(tool.product.familyId);
+    const option = family?.options.find((item) => item.id === tool.product.optionId);
+    const name = family ? `${family.review === "generic" ? "" : `${family.brand} `}${family.name}` : "the light";
+    if (tool.kind === "run") text = `${name}: click a blue edge, or click twice to draw your own run`;
+    else {
+      const where = option?.form === "sconce" || option?.form === "picture" || option?.form === "step" ? "a wall" : option?.form === "table-lamp" || option?.form === "floor-lamp" ? "a table or the floor" : "the ceiling";
+      text = `${name}: click ${where} to place one, again for more`;
+    }
+  }
+  return (
+    <div className="st-hint" role="status">
+      <span>{text}</span>
+      {tool.kind === "meter" ? <Button onClick={() => tools?.clearReadings()}>Clear</Button> : null}
+      <Button onClick={() => setTool({ kind: "select" })}>Done</Button>
+    </div>
+  );
+}
+
+const TOPS = { imperial: [5, 10, 20, 50, 100, 200], metric: [50, 100, 200, 500, 1000, 2000] };
+
+/** Legend for the false-color view, with the scale and the reading at table height. */
+function Levels({ status }: { status: EngineStatus }) {
+  const { engine } = useStudio();
+  const { document } = useStudioState();
+  const { units, workPlane } = document.view;
+  const [step, setStep] = useState(3);
+  const [plane, setPlane] = useState<PlaneReading | null>(null);
+  const top = TOPS[units][step];
+  const topLux = units === "imperial" ? top * LUX_PER_FOOTCANDLE : top;
+  useEffect(() => engine?.setDisplay("lux", topLux), [engine, topLux]);
+
+  const settled = status.ready && !status.busy;
+  const { activeSceneId, scenes, view } = document;
+  useEffect(() => {
+    if (!engine || !settled) return;
+    let current = true;
+    // After the fade between scenes, which measuring would catch halfway.
+    const timer = window.setTimeout(() => void readPlane(engine, document).then((reading) => current && setPlane(reading)), 700);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+    // Only what changes the light at the table counts.
+  }, [engine, settled, activeSceneId, scenes, view.exterior]);
+
+  return (
+    <div className="st-levels">
+      <div className="st-levels-scale">
+        <span>0</span>
+        <i style={{ background: `linear-gradient(90deg, ${HEAT_STOPS.map(([at, color]) => `${color} ${at * 100}%`).join(", ")})` }} />
+        <Select value={String(step)} onChange={(value) => setStep(Number(value))} label="Top of the scale">
+          {TOPS[units].map((value, index) => (
+            <option key={value} value={index}>
+              {value} {units === "imperial" ? "fc" : "lx"}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <p>
+        At table height ({formatLength(workPlane, units)}):{" "}
+        {plane ? (
+          <>
+            <b>{formatIlluminance(plane.average, units)}</b> average, {formatIlluminance(plane.low, units)} to {formatIlluminance(plane.high, units)}
+          </>
+        ) : (
+          "measuring"
+        )}
+      </p>
+    </div>
+  );
+}
+
+function LevelsOff() {
+  const { engine } = useStudio();
+  useEffect(() => engine?.setDisplay("picture"), [engine]);
+  return null;
+}
+
+/** Thumb control for walking on touch screens; hidden where there is a mouse. */
+function WalkPad() {
+  const { engine } = useStudio();
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const move = (event: React.PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - box.left) / box.width) * 2 - 1;
+    const y = ((event.clientY - box.top) / box.height) * 2 - 1;
+    const length = Math.max(1, Math.hypot(x, y));
+    setAt({ x: x / length, y: y / length });
+    engine?.rig.setPad(x / length, -y / length);
+  };
+  const stop = () => {
+    setAt(null);
+    engine?.rig.setPad(0, 0);
+  };
+  useEffect(() => () => engine?.rig.setPad(0, 0), [engine]);
+  return (
+    <>
+      <p className="st-walk-keys">W A S D to walk, drag to look around</p>
+      <div
+        className="st-walkpad"
+        aria-label="Walk"
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          move(event);
+        }}
+        onPointerMove={(event) => at && move(event)}
+        onPointerUp={stop}
+        onPointerCancel={stop}
+      >
+        <i style={{ transform: `translate(${(at?.x ?? 0) * 26}px, ${(at?.y ?? 0) * 26}px)` }} />
+      </div>
+    </>
+  );
+}

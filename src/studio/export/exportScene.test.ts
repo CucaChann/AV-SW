@@ -1,0 +1,245 @@
+import {
+  Box3,
+  BoxGeometry,
+  DirectionalLight,
+  Group,
+  Light,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  Object3D,
+  PointLight,
+  SpotLight,
+  Vector3,
+  type Material,
+} from "three";
+import { describe, expect, it } from "vitest";
+import { activeScene, addRun } from "../model/operations";
+import { getFinish, TEXTURE_DATA } from "../scene/finishes";
+import { buildExportScene, spotCone } from "./exportScene";
+import { runLumens, sceneLighting } from "./lighting";
+import { bareRoom, choice, kitInput, template, withFixture } from "./testRoom";
+
+const all = (root: Object3D) => {
+  const objects: Object3D[] = [];
+  root.traverse((object) => objects.push(object));
+  return objects;
+};
+const meshesOf = (root: Object3D) => all(root).filter((object): object is Mesh => object instanceof Mesh);
+const kindOf = (object: Object3D) => object.userData.studio_kind as string | undefined;
+
+/** A stool: two meshes in a folder that is itself moved, like real furniture files. */
+function stool() {
+  const seat = new Mesh(new BoxGeometry(0.4, 0.05, 0.4), new MeshStandardMaterial({ name: "boucle_ivory" }));
+  seat.position.y = 0.45;
+  const leg = new Mesh(new BoxGeometry(0.05, 0.45, 0.05), new MeshBasicMaterial({ name: "leg", color: "#202020" }));
+  leg.position.y = 0.225;
+  const folder = new Group();
+  folder.scale.setScalar(2);
+  folder.add(seat, leg);
+  const root = new Group();
+  root.add(folder);
+  return root;
+}
+
+describe("room for other programs", () => {
+  it("has the five folders, plus the sun by day", async () => {
+    const document = template("great-room");
+    const night = await buildExportScene(kitInput({ ...document, view: { ...document.view, exterior: "night" } }));
+    expect(night.scene.children.map(({ name }) => name)).toEqual(["Room", "Millwork", "Furniture", "Fixtures", "Linear"]);
+    const sunny = await buildExportScene(kitInput({ ...document, view: { ...document.view, exterior: "sun" } }));
+    const sun = sunny.scene.children[5];
+    expect(sun).toBeInstanceOf(DirectionalLight);
+    expect(sun.name).toBe("Sun");
+  });
+
+  it("uses only standard materials without shader patches", async () => {
+    for (const id of ["great-room", "bath", "gallery"]) {
+      const { scene } = await buildExportScene(kitInput(template(id)));
+      const materials = new Set(meshesOf(scene).flatMap((mesh) => mesh.material as Material | Material[]));
+      expect(materials.size).toBeGreaterThan(5);
+      for (const material of materials) {
+        expect(material).toBeInstanceOf(MeshStandardMaterial);
+        expect(Object.keys(material), material.name).not.toContain("onBeforeCompile");
+        expect(material.name).not.toBe("");
+        const { color, emissive } = material as MeshStandardMaterial;
+        for (const value of [...color.toArray(), ...emissive.toArray()]) expect(value).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("gives every object its own readable name", async () => {
+    const document = template("great-room");
+    const { scene } = await buildExportScene(kitInput(document));
+    const names = all(scene).slice(1).filter((object) => object.visible).map(({ name }) => name);
+    const bookcase = document.elements.find(({ kind }) => kind === "bookcase");
+    expect(names).toEqual(expect.arrayContaining(["North wall", "Floor", bookcase?.name]));
+    // Its parts, such as "Bookcase, left fronts".
+    expect(names.filter((name) => name.startsWith(`${bookcase?.name} `)).length).toBeGreaterThan(1);
+    expect(new Set(names.map((name) => name.toLowerCase())).size).toBe(names.length);
+    expect(names.every((name) => /^[A-Z]/.test(name))).toBe(true);
+  });
+
+  it("names lights by their mark", async () => {
+    const lit = withFixture(bareRoom(), "generic-downlight");
+    const { document } = addRun(lit, { product: choice("generic-linear"), start: [-1, 1, 0], end: [1, 1, 0], normal: [0, -1, 0] });
+    const { scene } = await buildExportScene(kitInput(document));
+    const inside = (folder: string) => all(scene.getObjectByName(folder) as Object3D).slice(1).filter((object) => object.visible).map(({ name }) => name);
+    expect(inside("Fixtures")).toEqual(["D1 Downlight", "D1 body", "D1 reflector", "D1 lens", "D1 light"]);
+    expect(inside("Linear")).toEqual(["L1 Linear light", "L1 channel", "L1 lens"]);
+  });
+
+  it("leaves every surface where the app has it", async () => {
+    const input = kitInput(template("kitchen"));
+    const { scene } = await buildExportScene(input);
+    scene.updateMatrixWorld(true);
+    const surfaces = meshesOf(scene).filter((mesh) => kindOf(mesh) === "surface");
+    expect(surfaces).toHaveLength(input.geometry.meshes.length);
+    const boxes = surfaces.map((mesh) => new Box3().setFromObject(mesh, true));
+    for (const { positions, id } of input.geometry.meshes) {
+      const wanted = new Box3().setFromArray(positions);
+      const found = boxes.some((box) => box.min.distanceTo(wanted.min) < 1e-4 && box.max.distanceTo(wanted.max) < 1e-4);
+      expect(found, id).toBe(true);
+    }
+  });
+
+  it("repeats textures by their real size", async () => {
+    const input = kitInput(bareRoom());
+    const { scene } = await buildExportScene(input);
+    const floor = meshesOf(scene).find(({ name }) => name === "Floor");
+    const source = input.geometry.meshes.find(({ id }) => id === "room/floor");
+    if (!floor || !source) throw new Error("There is no floor");
+    const { texture } = getFinish(source.finish);
+    if (!texture) throw new Error("The floor has no texture");
+    const { tileMeters } = TEXTURE_DATA[texture];
+    const uv = floor.geometry.getAttribute("uv");
+    expect(uv.count * 2).toBe(source.uvs.length);
+    for (let i = 0; i < uv.count; i += 1) {
+      expect(uv.getX(i) * tileMeters).toBeCloseTo(source.uvs[i * 2], 4);
+      expect(uv.getY(i) * tileMeters).toBeCloseTo(source.uvs[i * 2 + 1], 4);
+    }
+  });
+
+  it("cuts the ceiling open where fixtures are recessed", async () => {
+    const triangles = async (document = bareRoom()) => {
+      const { scene } = await buildExportScene(kitInput(document));
+      const ceiling = meshesOf(scene).find(({ name }) => name === "Ceiling");
+      return ceiling?.geometry.index?.count ?? 0;
+    };
+    expect(await triangles(withFixture(bareRoom(), "generic-downlight"))).toBeGreaterThan(await triangles());
+  });
+});
+
+describe("lights in the 3D file", () => {
+  it("puts a spot light at every beam, aimed and as bright as in the app", async () => {
+    const document = withFixture(bareRoom(0.4), "generic-adjustable", { lumens: 800, beamDeg: 24 }, { position: [1, 2.7, 0.5], tilt: 30, heading: 60 });
+    const input = kitInput(document);
+    const [placed] = input.plan.fixtures;
+    const { scene } = await buildExportScene(input);
+    scene.updateMatrixWorld(true);
+    const [light] = all(scene).filter((object): object is SpotLight => object instanceof SpotLight);
+    const position = light.getWorldPosition(new Vector3());
+    const aim = light.target.getWorldPosition(new Vector3()).sub(position).normalize();
+    placed.position.forEach((value, i) => expect(position.getComponent(i)).toBeCloseTo(value, 5));
+    placed.axis.forEach((value, i) => expect(aim.getComponent(i)).toBeCloseTo(value, 5));
+    // glTF reads the direction from the light itself, along -z.
+    const own = new Vector3(0, 0, -1).applyQuaternion(light.getWorldQuaternion(light.quaternion.clone()));
+    expect(own.distanceTo(aim)).toBeLessThan(1e-5);
+    const { color } = sceneLighting(document, input.plan, activeScene(document)).layer(placed.layer);
+    const candela = light.intensity * (0.2126 * light.color.r + 0.7152 * light.color.g + 0.0722 * light.color.b);
+    expect(candela).toBeCloseTo(placed.product.table.peak * 800 * 0.4, 0);
+    expect(light.color.r * light.intensity).toBeCloseTo(candela * color[0], 0);
+    expect(light.userData).toMatchObject({ studio_tag: "D1", studio_lumens: 800, studio_level: 0.4 });
+  });
+
+  it("points a wall washer's spot where the wash is brightest", async () => {
+    const { scene } = await buildExportScene(kitInput(withFixture(bareRoom(), "generic-wall-washer", {}, { position: [0, 2.7, -1.2], heading: 0 })));
+    scene.updateMatrixWorld(true);
+    const [light] = all(scene).filter((object): object is SpotLight => object instanceof SpotLight);
+    const aim = light.target.getWorldPosition(new Vector3()).sub(light.getWorldPosition(new Vector3())).normalize();
+    // Down and toward the north wall.
+    expect(aim.y).toBeLessThan(-0.7);
+    expect(aim.z).toBeLessThan(-0.1);
+    expect(aim.x).toBeCloseTo(0, 5);
+  });
+
+  it("uses a point light for lamps that shine everywhere", async () => {
+    const { scene } = await buildExportScene(kitInput(withFixture(bareRoom(1), "generic-pendant-globe", { lumens: 600 }, { mount: "pendant" })));
+    const [light] = all(scene).filter((object): object is Light => object instanceof Light);
+    expect(light).toBeInstanceOf(PointLight);
+    const candela = light.intensity * (0.2126 * light.color.r + 0.7152 * light.color.g + 0.0722 * light.color.b);
+    expect(candela * 4 * Math.PI).toBeCloseTo(600, 0);
+  });
+
+  it("makes cones that hold exactly the lumens of the beam", () => {
+    for (const candelaPerLumen of [20, 3, 0.8, 0.4]) {
+      const { inner, outer } = spotCone(candelaPerLumen);
+      expect(inner).toBeLessThan(outer);
+      expect(outer).toBeLessThanOrEqual(Math.PI / 2);
+      const lumens = 2 * Math.PI * candelaPerLumen * (1 - Math.cos(inner) + (Math.cos(inner) - Math.cos(outer)) / 3);
+      expect(lumens).toBeCloseTo(1, 6);
+    }
+  });
+
+  it("lets linear light glow with its real luminance", async () => {
+    const document = template("great-room");
+    const input = kitInput(document);
+    const { scene } = await buildExportScene(input);
+    const [placed] = input.plan.runs;
+    const { level } = sceneLighting(document, input.plan, activeScene(document)).layer(placed.layer);
+    const lens = meshesOf(scene).find((mesh) => mesh.userData.studio_id === `run/${placed.run.id}` && kindOf(mesh) === "lens");
+    if (!lens) throw new Error("The run has no lens");
+    const { emissive, emissiveIntensity } = lens.material as MeshStandardMaterial;
+    const luminance = emissiveIntensity * (0.2126 * emissive.r + 0.7152 * emissive.g + 0.0722 * emissive.b);
+    const size = new Box3().setFromObject(lens, true).getSize(new Vector3()).toArray().sort((a, b) => b - a);
+    expect(size[0]).toBeCloseTo(placed.litLength, 4);
+    expect((luminance * Math.PI * size[0] * size[1]) / (runLumens(placed) * level)).toBeCloseTo(1, 2);
+  });
+});
+
+describe("furniture", () => {
+  it("copies models into place without changing them", async () => {
+    const input = kitInput(template("kitchen"));
+    const source = stool();
+    source.updateMatrixWorld(true);
+    const before = JSON.stringify(source.toJSON());
+    const { scene, missing } = await buildExportScene({ ...input, models: () => Promise.resolve(source) });
+    expect(missing).toEqual([]);
+    expect(JSON.stringify(source.toJSON())).toBe(before);
+    scene.updateMatrixWorld(true);
+    const [placement] = input.geometry.models;
+    const name = input.document.elements.find(({ id }) => id === placement.elementId)?.name ?? "";
+    const parts = meshesOf(scene).filter((mesh) => mesh.name.startsWith(`${name} part`));
+    expect(parts).toHaveLength(2);
+    const seat = new Matrix4()
+      .makeRotationY((placement.rotation * Math.PI) / 180)
+      .scale(new Vector3().setScalar(placement.scale))
+      .setPosition(...placement.position);
+    const wanted = new Vector3(0, 0.9, 0).applyMatrix4(seat);
+    expect(parts[0].getWorldPosition(new Vector3()).distanceTo(wanted)).toBeLessThan(1e-5);
+    // Plain materials become standard ones that keep their color.
+    expect(parts[1].material).toBeInstanceOf(MeshStandardMaterial);
+    expect((parts[0].material as Material).name).toBe("Boucle ivory");
+  });
+
+  it("goes on without models that aren't there, and names them", async () => {
+    const input = kitInput(template("kitchen"));
+    const { scene, missing } = await buildExportScene({ ...input, models: (id) => (id.includes("stool") ? Promise.reject(new Error("404")) : Promise.resolve(null)) });
+    const names = input.geometry.models.map(({ elementId }) => input.document.elements.find(({ id }) => id === elementId)?.name);
+    expect(new Set(missing)).toEqual(new Set(names));
+    expect(meshesOf(scene).some((mesh) => kindOf(mesh) === "model")).toBe(false);
+  });
+
+  it("lets go of everything it made, and of nothing else", async () => {
+    const source = stool();
+    const disposed: string[] = [];
+    for (const mesh of meshesOf(source)) mesh.geometry.addEventListener("dispose", () => disposed.push("source"));
+    const { scene, dispose } = await buildExportScene({ ...kitInput(template("kitchen")), models: () => Promise.resolve(source) });
+    const geometries = new Set(meshesOf(scene).map(({ geometry }) => geometry));
+    for (const geometry of geometries) geometry.addEventListener("dispose", () => disposed.push("copy"));
+    dispose();
+    expect(disposed).toHaveLength(geometries.size);
+    expect(disposed).not.toContain("source");
+  });
+});

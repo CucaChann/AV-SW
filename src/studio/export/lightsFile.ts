@@ -1,0 +1,398 @@
+/**
+ * lights.json: every light in the room in plain numbers, for the Blender script
+ * and for anyone who wants to rebuild the lighting somewhere else.
+ *
+ * Coordinates are the app's own, which are also glTF's: metres, x to the east,
+ * y up, z to the south.
+ */
+import { openingOf, type FixtureForm } from "../catalog/types";
+import { buildFixture, buildRun, disposeVisual } from "../engine/fixtureMeshes";
+import type { LightPlan, PlacedFixture } from "../light/assemble";
+import { activeScene } from "../model/operations";
+import type { Exterior, LightingScene, Room, StudioDocument, Vec3 } from "../model/types";
+import type { Rgb } from "../photometry/color";
+import { lightList } from "../report/format";
+import { ceilingHeightAt } from "../scene/frames";
+import { isDiffuse, lensLuminance, runLumens, sceneLighting, type SceneLighting } from "./lighting";
+import { exportIesFiles, productLabel, type IesSet } from "./sceneFiles";
+
+export type ExportCamera = {
+  position: Vec3;
+  target: Vec3;
+  /** Vertical field of view, degrees. */
+  fov: number;
+  /** Width over height of the picture. */
+  aspect?: number;
+};
+
+/** Output of one light in one lighting scene. */
+export type LightState = {
+  /** 0 to 1, light output rather than dimmer position. */
+  level: number;
+  cctK: number;
+  /** Linear sRGB with a luminance of 1, as seen by a camera with the scene's white balance. */
+  color: Rgb;
+};
+
+type IesReference = {
+  /** Path inside the kit. */
+  file: string;
+  /** Lumens that file adds up to. */
+  lumens: number;
+  /** Degrees from the file's 0 plane to `front` (or to the run's direction). */
+  turnDeg: number;
+};
+
+export type FixtureEntry = LightState & {
+  id: string;
+  tag: string;
+  product: string;
+  form: FixtureForm;
+  zone: string;
+  /** Where light leaves the fixture. */
+  position: Vec3;
+  /** Aim. */
+  axis: Vec3;
+  /** Direction of the 0 degree plane: toward the wall for a wall washer. */
+  front: Vec3;
+  /** At full output, as are watts and candela. */
+  lumens: number;
+  watts: number;
+  /** In the brightest direction. */
+  candela: number;
+  /** Full angle that holds all of the light, degrees; 360 for lamps that shine everywhere. */
+  spreadDeg: number;
+  /** Size of the light source, for soft shadows. */
+  radius: number;
+  ies: IesReference | null;
+  /**
+   * The glowing part at full output: m2, cd/m2 at its brightest, and whether it
+   * glows the same from every side (shades, globes) or follows the beam.
+   */
+  lens: { area: number; luminance: number; even: boolean } | null;
+  /** Round or square cutout the fixture leaves in the ceiling; `radius` is half its width. */
+  opening: { center: Vec3; radius: number } | null;
+  /** How numbers came about that the maker doesn't publish. */
+  assumptions: string[];
+};
+
+export type RunEntry = LightState & {
+  id: string;
+  tag: string;
+  product: string;
+  zone: string;
+  /** Ends of the lit part. */
+  start: Vec3;
+  end: Vec3;
+  /** Middle of the lit part. */
+  position: Vec3;
+  /** Direction the lens faces. */
+  axis: Vec3;
+  /** Direction along the run, which is also the 0 degree plane. */
+  front: Vec3;
+  /** Channel length and lit length, metres. */
+  length: number;
+  litLength: number;
+  lensWidth: number;
+  /** Whole lit length at full output. */
+  lumens: number;
+  lumensPerMeter: number;
+  /** A plain diffuse lens shines evenly and needs no IES file. */
+  diffuse: boolean;
+  /** For 1 m of light. */
+  ies: IesReference | null;
+  /** How numbers came about that the maker doesn't publish. */
+  assumptions: string[];
+};
+
+export type WindowEntry = {
+  id: string;
+  center: Vec3;
+  /** Into the room. */
+  axis: Vec3;
+  right: Vec3;
+  up: Vec3;
+  width: number;
+  height: number;
+  /** Sky light that gets through the glass, lux. */
+  lux: number;
+};
+
+export type SceneEntry = {
+  name: string;
+  active: boolean;
+  whiteBalanceK: number;
+  /** Rough picture brightness per cd/m2, from lumens and room size. */
+  exposureGuess: number;
+  sky: Omit<LightState, "level">;
+  sun: Omit<LightState, "level">;
+  lights: Record<string, LightState>;
+};
+
+export type LightsFile = {
+  format: "light-studio-lights";
+  version: 1;
+  about: string;
+  room: { name: string; width: number; depth: number; height: number };
+  exterior: Exterior;
+  /** Lighting scene the levels below belong to. */
+  scene: string;
+  fixtures: FixtureEntry[];
+  runs: RunEntry[];
+  windows: WindowEntry[];
+  /** Direct sun behind the glass, lux facing it. */
+  sun: { axis: Vec3; lux: number } | null;
+  scenes: SceneEntry[];
+  camera: Required<ExportCamera>;
+  views: Array<{ name: string; position: Vec3; target: Vec3; fov: number }>;
+  exposure: {
+    /** Picture brightness per cd/m2 the app shows for this scene and view; null when unknown. */
+    fromApp: number | null;
+    /** The user's own correction in stops, already part of `fromApp`. */
+    stops: number;
+  };
+  /** Panorama seen through the windows; `brightness` is how bright its white looks in the picture. */
+  backdrop: { file: string; brightness: number } | null;
+  notes: string[];
+};
+
+export type LightsFileInput = {
+  document: StudioDocument;
+  plan: LightPlan;
+  camera: ExportCamera;
+  ies?: IesSet;
+  exposure?: number | null;
+  backdrop?: { file: string; brightness: number } | null;
+  /** Names of furniture that couldn't be exported. */
+  missing?: string[];
+};
+
+const ABOUT =
+  "Metres and degrees; x east, y up, z south, as in scene.glb. Lumens are for full output; multiply by level. " +
+  "Colors are linear sRGB with luminance 1, so they never change the lumens.";
+
+const RAD = Math.PI / 180;
+const number = (value: number, digits = 4) => Number(value.toFixed(digits));
+const vector = (v: readonly number[]): Vec3 => [number(v[0], 5), number(v[1], 5), number(v[2], 5)];
+
+export function buildLightsFile(input: LightsFileInput): LightsFile {
+  const { document, plan, camera } = input;
+  const ies = input.ies ?? exportIesFiles(document, plan);
+  const zones = new Map(document.zones.map((zone) => [zone.id, zone.name]));
+  const current = activeScene(document);
+  const lighting = sceneLighting(document, plan, current);
+  const reference = (id: string): IesReference | null => {
+    const entry = ies.byLight.get(id);
+    return entry ? { file: `ies/${entry.file}`, lumens: number(entry.lumens, 3), turnDeg: number(entry.turnDeg, 2) } : null;
+  };
+
+  const fixtures = plan.fixtures.map((placed): FixtureEntry => {
+    const { fixture, product } = placed;
+    const id = `fixture/${fixture.id}`;
+    const visual = buildFixture(placed);
+    disposeVisual(visual.group);
+    const cutoff = product.table.cutoff / RAD;
+    return {
+      id,
+      tag: fixture.tag,
+      product: productLabel(product),
+      form: product.option.form,
+      zone: zones.get(fixture.zoneId) ?? "",
+      position: vector(placed.position),
+      axis: vector(placed.axis),
+      front: vector(placed.front),
+      lumens: number(product.lumens, 2),
+      watts: number(product.watts, 2),
+      candela: number(product.table.peak * product.lumens, 1),
+      spreadDeg: cutoff > 90 ? 360 : number(Math.min(180, cutoff * 2), 2),
+      radius: number(lampRadius(placed, document.room)),
+      ...state(lighting, placed.layer),
+      ies: reference(id),
+      lens: visual.lens
+        ? { area: number(visual.lensArea, 6), luminance: number(lensLuminance(placed, visual), 1), even: visual.diffuse }
+        : null,
+      opening: visual.hole ? { center: vector([visual.hole.x, visual.hole.y, visual.hole.z]), radius: number(visual.hole.radius) } : null,
+      assumptions: product.assumptions,
+    };
+  });
+
+  const runs = plan.runs
+    .filter((placed) => placed.litLength > 0)
+    .map((placed): RunEntry => {
+      const { run, product, litStart: a, litEnd: b } = placed;
+      const id = `run/${run.id}`;
+      const visual = buildRun(placed);
+      disposeVisual(visual.group);
+      return {
+        id,
+        tag: run.tag,
+        product: productLabel(product),
+        zone: zones.get(run.zoneId) ?? "",
+        start: vector(a),
+        end: vector(b),
+        position: vector([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]),
+        axis: vector(placed.axis),
+        front: vector(placed.litLength > 0 ? [0, 1, 2].map((k) => (b[k] - a[k]) / placed.litLength) : [1, 0, 0]),
+        length: number(placed.length),
+        litLength: number(placed.litLength),
+        lensWidth: number(visual.lensWidth),
+        lumens: number(runLumens(placed), 2),
+        lumensPerMeter: number(product.lumensPerMeter, 2),
+        ...state(lighting, placed.layer),
+        diffuse: isDiffuse(product.table),
+        ies: reference(id),
+        assumptions: product.assumptions,
+      };
+    });
+
+  const windows: WindowEntry[] = [];
+  let sun: LightsFile["sun"] = null;
+  let skyLayer = -1;
+  let sunLayer = -1;
+  for (const light of plan.lights) {
+    if (light.kind === "area") {
+      skyLayer = light.layer;
+      const halfWidth = Math.hypot(...light.halfU);
+      const halfHeight = Math.hypot(...light.halfV);
+      windows.push({
+        id: light.id,
+        center: vector(light.center),
+        axis: vector(light.axis),
+        right: vector(light.halfU.map((value) => value / halfWidth)),
+        up: vector(light.halfV.map((value) => value / halfHeight)),
+        width: number(halfWidth * 2),
+        height: number(halfHeight * 2),
+        lux: number((light.output * lighting.layer(light.layer).level) / (4 * halfWidth * halfHeight), 3),
+      });
+    } else if (light.kind === "sun") {
+      sunLayer = light.layer;
+      const lux = light.output * lighting.layer(light.layer).level;
+      if (lux > 0) sun = { axis: vector(light.axis), lux: number(lux, 1) };
+    }
+  }
+
+  const daylight = windows.reduce((sum, item) => sum + item.lux * item.width * item.height, 0);
+  const scenes = document.scenes.map((scene) => sceneEntry(input, scene, scene.id === current.id, { skyLayer, sunLayer, daylight }));
+
+  return {
+    format: "light-studio-lights",
+    version: 1,
+    about: ABOUT,
+    room: { name: document.name, width: document.room.width, depth: document.room.depth, height: document.room.height },
+    exterior: document.view.exterior,
+    scene: current.name,
+    fixtures,
+    runs,
+    windows,
+    sun,
+    scenes,
+    camera: { position: vector(camera.position), target: vector(camera.target), fov: number(camera.fov, 2), aspect: pictureShape(camera.aspect) },
+    views: (document.views ?? []).map(({ name, position, target, fov }) => ({ name, position: vector(position), target: vector(target), fov: number(fov, 2) })),
+    exposure: {
+      fromApp: input.exposure && input.exposure > 0 ? Number(input.exposure.toPrecision(5)) : null,
+      stops: number(document.view.exposure, 2),
+    },
+    backdrop: input.backdrop ?? null,
+    notes: notesFor(input),
+  };
+}
+
+/** A view that isn't on screen has no width or height to divide. */
+const pictureShape = (aspect: number | undefined) => number(aspect && Number.isFinite(aspect) ? aspect : 16 / 9);
+
+function state(lighting: SceneLighting, layer: number): LightState {
+  const { level, color, cctK } = lighting.layer(layer);
+  return { level: number(level), cctK: Math.round(cctK), color: vector(color) };
+}
+
+function sceneEntry(
+  { document, plan }: LightsFileInput,
+  scene: LightingScene,
+  active: boolean,
+  outside: { skyLayer: number; sunLayer: number; daylight: number },
+): SceneEntry {
+  const lighting = sceneLighting(document, plan, scene);
+  const lights: Record<string, LightState> = {};
+  let lumens = outside.daylight;
+  for (const { fixture, product, layer } of plan.fixtures) {
+    const light = state(lighting, layer);
+    lights[`fixture/${fixture.id}`] = light;
+    lumens += product.lumens * light.level;
+  }
+  for (const placed of plan.runs) {
+    const light = state(lighting, placed.layer);
+    lights[`run/${placed.run.id}`] = light;
+    lumens += runLumens(placed) * light.level;
+  }
+  const tint = (layer: number) => {
+    const { color, cctK } = state(lighting, layer);
+    return { color, cctK };
+  };
+  return {
+    name: scene.name,
+    active,
+    whiteBalanceK: Math.round(lighting.whiteBalanceK),
+    exposureGuess: Number(guessExposure(document.room, lumens).toPrecision(3)),
+    sky: tint(outside.skyLayer),
+    sun: tint(outside.sunLayer),
+    lights,
+  };
+}
+
+/**
+ * Picture brightness per cd/m2 that puts the average surface at middle gray.
+ * Light bounces around until surfaces absorb it, so the average lux is lumens
+ * over the absorbing area; half of what lands is taken to come back.
+ */
+export function guessExposure(room: Pick<Room, "width" | "depth" | "height">, lumens: number) {
+  const { width: w, depth: d, height: h } = room;
+  const surface = 2 * (w * d + w * h + d * h);
+  const reflectance = 0.5;
+  const averageLux = Math.max(lumens, 1) / (surface * (1 - reflectance));
+  return 0.18 / ((averageLux * reflectance) / Math.PI);
+}
+
+/** Half the width of what glows, kept smaller where the fixture sits close to a surface. */
+function lampRadius({ fixture, product }: PlacedFixture, room: Room) {
+  const opening = Math.min(0.12, Math.max(0.012, openingOf(product) / 2));
+  const [x, y, z] = fixture.position;
+  switch (product.option.form) {
+    case "downlight":
+    case "adjustable":
+    case "wall-washer":
+      // Away from the ceiling the light sits 8 mm off a closed surface. In the ceiling its upper half is inside
+      // the opening, and small enough that the edge doesn't take light away until 80 degrees from straight down.
+      return Math.abs(ceilingHeightAt(room, x, z) - y) < 0.03 ? Math.min(opening * 0.6, 0.008 + opening * 0.17) : 0.006;
+    case "surface":
+    case "track":
+      return Math.min(0.03, opening * 0.6);
+    case "pendant-cone":
+      return 0.03;
+    case "pendant-globe":
+      return 0.1;
+    case "sconce":
+      return 0.05;
+    case "table-lamp":
+    case "floor-lamp":
+      return 0.06;
+    case "picture":
+      return 0.01;
+    default:
+      return 0.005;
+  }
+}
+
+/** What someone who opens the kit has to know, because it changes the picture. */
+function notesFor({ plan, missing = [] }: LightsFileInput) {
+  const notes: string[] = [];
+  const lights = [
+    ...plan.fixtures.map(({ fixture, product }) => ({ light: fixture, product, lumens: product.lumens })),
+    ...plan.runs.map(({ run, product }) => ({ light: run, product, lumens: product.lumensPerMeter })),
+  ];
+  const dark = lights.filter(({ lumens }) => !(lumens > 0)).map(({ light }) => light.tag);
+  if (dark.length > 0) notes.push(`No lumens are known for ${lightList(dark)}, so ${dark.length === 1 ? "it stays" : "they stay"} dark.`);
+  const unread = lights.filter(({ light, product }) => light.product.iesId && !product.measured).map(({ light }) => light.tag);
+  if (unread.length > 0) notes.push(`The IES file for ${lightList(unread)} can't be read, so the catalog beam is used.`);
+  if (missing.length > 0) notes.push(`This furniture could not be loaded and is left out: ${missing.join(", ")}.`);
+  return notes;
+}

@@ -45,6 +45,5 @@ export function useStudioState() {
 export function useGeometry() {
   const { document } = useStudioState();
   // Built from the parts it depends on, so moving a light doesn't rebuild the room.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => buildScene(document), [document.room, document.elements]);
 }

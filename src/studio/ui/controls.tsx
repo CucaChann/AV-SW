@@ -257,8 +257,20 @@ export function Section({ title, children, actions, open = true }: { title: stri
   );
 }
 
-/** Button that opens a small menu; closes on an outside press or Escape. */
-export function Menu({ button, children, label, align = "right" }: { button: ReactNode; children(close: () => void): ReactNode; label: string; align?: "left" | "right" }) {
+/** Button that opens a small menu, or a `panel` of settings; closes on an outside press or Escape. */
+export function Menu({
+  button,
+  children,
+  label,
+  align = "right",
+  panel,
+}: {
+  button: ReactNode;
+  children(close: () => void): ReactNode;
+  label: string;
+  align?: "left" | "right";
+  panel?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -281,11 +293,11 @@ export function Menu({ button, children, label, align = "right" }: { button: Rea
   }, [open]);
   return (
     <div className="st-menu" ref={root}>
-      <button type="button" className={`st-iconbutton has-text${open ? " is-active" : ""}`} aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen(!open)}>
+      <button type="button" className={`st-iconbutton has-text${open ? " is-active" : ""}`} aria-haspopup={panel ? "dialog" : "menu"} aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen(!open)}>
         {button}
       </button>
       {open ? (
-        <div className={`st-menu-list is-${align}`} role="menu">
+        <div className={`st-menu-list is-${align}${panel ? " is-panel" : ""}`} role={panel ? "dialog" : "menu"} aria-label={label}>
           {children(() => setOpen(false))}
         </div>
       ) : null}
@@ -293,14 +305,58 @@ export function Menu({ button, children, label, align = "right" }: { button: Rea
   );
 }
 
-export function MenuItem({ icon, label, detail, onClick, disabled }: { icon?: IconName; label: string; detail?: string; onClick(): void; disabled?: boolean }) {
+export function MenuItem({ icon, label, detail, onClick, disabled, checked }: { icon?: IconName; label: string; detail?: string; onClick(): void; disabled?: boolean; checked?: boolean }) {
   return (
-    <button type="button" role="menuitem" onClick={onClick} disabled={disabled}>
-      {icon ? <Icon name={icon} size={16} /> : null}
+    <button type="button" role={checked === undefined ? "menuitem" : "menuitemradio"} aria-checked={checked} onClick={onClick} disabled={disabled}>
+      {checked === undefined ? icon ? <Icon name={icon} size={16} /> : null : <Icon name={checked ? "check" : (icon ?? "blank")} size={16} />}
       <span>
         {label}
         {detail ? <small>{detail}</small> : null}
       </span>
+    </button>
+  );
+}
+
+/** Window over the studio. The browser keeps the focus inside and closes it on Escape. */
+export function Dialog({ title, children, onClose, wide, footer }: { title: string; children: ReactNode; onClose(): void; wide?: boolean; footer?: ReactNode }) {
+  const root = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  useEffect(() => {
+    const dialog = root.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog
+      ref={root}
+      className={`st-dialog${wide ? " is-wide" : ""}`}
+      aria-labelledby={id}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onPointerDown={(event) => {
+        if (event.target === root.current) onClose();
+      }}
+      onKeyDown={(event) => event.stopPropagation()}
+    >
+      <div>
+        <header>
+          <h2 id={id}>{title}</h2>
+          <IconButton icon="close" label="Close" onClick={onClose} />
+        </header>
+        <div className="st-dialog-body">{children}</div>
+        {footer ? <footer>{footer}</footer> : null}
+      </div>
+    </dialog>
+  );
+}
+
+export function Button({ children, onClick, icon, primary, disabled, wide }: { children: ReactNode; onClick(): void; icon?: IconName; primary?: boolean; disabled?: boolean; wide?: boolean }) {
+  return (
+    <button type="button" className={`st-button${primary ? " is-primary" : ""}${wide ? " is-wide" : ""}`} onClick={onClick} disabled={disabled}>
+      {icon ? <Icon name={icon} size={16} /> : null}
+      {children}
     </button>
   );
 }

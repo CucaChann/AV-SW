@@ -1,0 +1,88 @@
+/** One-step layouts: wash a wall, light the art, fill the ceiling, fit the millwork. */
+import { resolveProduct } from "../catalog/resolve";
+import { productFor, type LayoutRole } from "../catalog/roles";
+import { tiltLimit, type Catalog } from "../catalog/types";
+import { addFixtures, addRun } from "../model/operations";
+import type { Element, ProductChoice, StudioDocument, WallId } from "../model/types";
+import type { LightSlot } from "../scene/types";
+import { artLights, downlightGrid, wallWashRow, type Spot } from "./assist";
+import { SLOT_LAYER } from "./autoLight";
+import { spacingCriterion } from "./spacing";
+import { zoneForNew } from "./zoning";
+
+export type Applied = { document: StudioDocument; ids: string[] };
+
+function placeSpots(document: StudioDocument, catalog: Catalog, product: ProductChoice, spots: Spot[]): Applied {
+  if (spots.length === 0) return { document, ids: [] };
+  const zone = zoneForNew(document, catalog, product);
+  return addFixtures(
+    zone.document,
+    spots.map((spot) => ({ product, mount: "ceiling", normal: [0, -1, 0], zoneId: zone.zoneId, ...spot })),
+  );
+}
+
+/** Even row along one wall. Aimable heads turn toward the wall; washers are built for it and stay straight. */
+export function washWall(document: StudioDocument, catalog: Catalog, product: ProductChoice, wall: WallId): Applied & { spacing: number; setback: number } {
+  const { spots, spacing, setback } = wallWashRow(document.room, wall);
+  const resolved = resolveProduct(catalog, product, document.ies);
+  const tilt = resolved.option.distribution === "wall-wash" ? 0 : Math.min(30, tiltLimit(resolved).degrees);
+  return { ...placeSpots(document, catalog, product, spots.map((spot) => ({ ...spot, tilt }))), spacing, setback };
+}
+
+/** One or two aimed lights per piece of art. */
+export function lightArt(document: StudioDocument, catalog: Catalog, product: ProductChoice, art: Element[]): Applied {
+  const limit = tiltLimit(resolveProduct(catalog, product, document.ies)).degrees;
+  const spots = art.flatMap((element) => artLights(document, element)?.spots ?? []).map((spot) => ({ ...spot, tilt: Math.min(limit, spot.tilt) }));
+  return placeSpots(document, catalog, product, spots);
+}
+
+/** Even grid spaced for the product's own beam, skipping spots where a light already is. */
+export function fillCeiling(document: StudioDocument, catalog: Catalog, product: ProductChoice): Applied & { columns: number; rows: number; widest: number } {
+  const { table } = resolveProduct(catalog, product, document.ies);
+  const { spots, columns, rows, widest } = downlightGrid(document, { criterion: spacingCriterion(table) });
+  const free = spots.filter((spot) => document.fixtures.every(({ position }) => Math.hypot(position[0] - spot.position[0], position[2] - spot.position[2]) > 0.35));
+  return { ...placeSpots(document, catalog, product, free), columns, rows, widest };
+}
+
+/** Linear light on each edge that has none yet. */
+export function fitSlots(document: StudioDocument, catalog: Catalog, product: ProductChoice, slots: LightSlot[]): Applied {
+  const ids: string[] = [];
+  let next = document;
+  for (const slot of slots) {
+    if (next.runs.some((run) => run.slotId === slot.id)) continue;
+    const zone = zoneForNew(next, catalog, product, slot);
+    const added = addRun(zone.document, { product, slot, zoneId: zone.zoneId });
+    next = added.document;
+    ids.push(added.id);
+  }
+  return { document: next, ids };
+}
+
+/** What the room already uses for a job, else a product with the right numbers for it. */
+export function productForJob(document: StudioDocument, catalog: Catalog, role: "wash" | "accent"): ProductChoice {
+  const does = ({ product }: { product: ProductChoice }) => {
+    const { option } = resolveProduct(catalog, product, document.ies);
+    return role === "wash" ? option.distribution === "wall-wash" && option.form === "wall-washer" : option.form === "adjustable" && option.distribution === "spot";
+  };
+  return document.fixtures.filter(does).pop()?.product ?? productFor(role, catalog);
+}
+
+/** Lights edges with what the room already uses in the same kind of place. */
+export function lightEdges(document: StudioDocument, catalog: Catalog, slots: LightSlot[], all: LightSlot[]): Applied {
+  const layerOf = new Map(all.map((slot) => [slot.id, SLOT_LAYER[slot.kind].layer]));
+  const products = new Map<LayoutRole, ProductChoice>();
+  const pick = (slot: LightSlot) => {
+    const { layer, role } = SLOT_LAYER[slot.kind];
+    const alike = document.runs.find((run) => run.slotId && layerOf.get(run.slotId) === layer);
+    if (alike) return alike.product;
+    if (!products.has(role)) products.set(role, productFor(role, catalog));
+    return products.get(role)!;
+  };
+  return slots.reduce<Applied>(
+    (done, slot) => {
+      const added = fitSlots(done.document, catalog, pick(slot), [slot]);
+      return { document: added.document, ids: [...done.ids, ...added.ids] };
+    },
+    { document, ids: [] },
+  );
+}

@@ -13,7 +13,8 @@ import { spacingCriterion } from "./spacing";
 /** One zone per layer. Each holds a single product, because one dimmer can't mix dimming types. */
 type Layer = "Downlights" | "Accents" | "Grazing" | "Cove" | "Shelves" | "Counters" | "Glow" | "Low glow";
 
-const SLOT_LAYER: Record<SlotKind, { layer: Layer; role: LayoutRole }> = {
+/** Which layer of light an edge belongs to, and what kind of product suits it. */
+export const SLOT_LAYER: Record<SlotKind, { layer: Layer; role: LayoutRole }> = {
   cove: { layer: "Cove", role: "cove" },
   perimeter: { layer: "Cove", role: "cove" },
   shelf: { layer: "Shelves", role: "shelf" },

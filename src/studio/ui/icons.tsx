@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 
 const PATHS = {
+  blank: null,
   select: <path d="M5 3l10 7-4.6.9L8 15.5z" />,
   downlight: (
     <>
@@ -100,6 +101,15 @@ const PATHS = {
       <circle cx="5" cy="10" r="1.2" fill="currentColor" />
       <circle cx="10" cy="10" r="1.2" fill="currentColor" />
       <circle cx="15" cy="10" r="1.2" fill="currentColor" />
+    </>
+  ),
+  back: <path d="M12.5 5l-5 5 5 5" />,
+  swap: <path d="M4 7h11M12 4l3 3-3 3M16 13H5M8 10l-3 3 3 3" />,
+  target: (
+    <>
+      <circle cx="10" cy="10" r="5.5" />
+      <circle cx="10" cy="10" r="1.4" fill="currentColor" />
+      <path d="M10 2.5v3M10 14.5v3M2.5 10h3M14.5 10h3" />
     </>
   ),
   home: <path d="M3.5 9.5L10 3.5l6.5 6M5.5 8.5V16h9V8.5M8.5 16v-4h3v4" />,

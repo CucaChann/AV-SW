@@ -49,6 +49,7 @@ import { FurnitureLibrary, placePart } from "./furniture";
 import { pictureSize } from "./glowLine";
 import { createSharedUniforms, MaterialLibrary, MAX_HOLES } from "./materials";
 import { Overlay, type OverlayItem } from "./overlay";
+import { frameShot, PhotoFilm, shotAt } from "./photo";
 import { PaneSet } from "./panes";
 import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
 import { Pipeline } from "./pipeline";
@@ -81,6 +82,17 @@ export type EngineStatus = SolverStatus & {
 };
 
 export type DisplayMode = "picture" | "lux";
+
+export type PhotoOptions = {
+  width: number;
+  height: number;
+  /** Pictures to average; more give cleaner edges and smoother blur. */
+  shots: number;
+  /** Radius of the lens opening, metres. 0 keeps everything sharp. */
+  lens?: number;
+  onProgress?(share: number): void;
+  signal?: AbortSignal;
+};
 
 type Drawn = Pickable & {
   mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
@@ -170,6 +182,7 @@ export class StudioEngine {
   private scale = 1;
   private frameTime = 1 / 60;
   private moving = false;
+  private photographing = false;
   private outside = false;
   private status: SolverStatus = { progress: 0, busy: true, error: null };
   private ready = false;
@@ -263,6 +276,11 @@ export class StudioEngine {
       this.plan = assembleLights(document, this.geometry, catalog, this.layers);
       this.syncFixtures(this.plan);
       this.solver.setLights(this.plan.lights, interacting);
+      // Nothing to wait for in an unlit room.
+      if (this.plan.lights.length === 0 && !this.ready) {
+        this.ready = true;
+        this.report();
+      }
     }
     const newLook = newLights || before.scenes !== document.scenes || before.activeSceneId !== document.activeSceneId || before.view !== document.view;
     if (newLook) {
@@ -683,7 +701,7 @@ export class StudioEngine {
 
   private frame = (now: number) => {
     this.raf = 0;
-    if (this.disposed || !this.document) return;
+    if (this.disposed || !this.document || this.photographing) return;
     const seconds = this.moving ? Math.min(0.1, (now - this.last) / 1000) : 1 / 60;
     if (this.moving) this.adaptResolution((now - this.last) / 1000);
     this.last = now;
@@ -764,6 +782,69 @@ export class StudioEngine {
     pipeline.render(this.scene, camera, target);
   }
 
+  /** Ends fades at once, so a photo shows the scene as it will settle. */
+  private settleLight() {
+    if (this.fade) {
+      this.mix = this.fade.to;
+      this.fade = null;
+      this.lightDirty = true;
+    }
+    if (this.lightDirty) this.composeLight();
+    this.updateExposure(0);
+    this.exposure = this.exposureTarget;
+    while (this.ready && this.roomPasses > 0) this.captureRoom();
+    window.clearTimeout(this.roomTimer);
+  }
+
+  /** The current view as a finished picture of any size, without marks. */
+  async photograph({ width, height, shots, lens = 0, onProgress, signal }: PhotoOptions): Promise<HTMLCanvasElement> {
+    if (this.photographing) throw new Error("Another photo is still being taken");
+    const { renderer, rig } = this;
+    // Many shifted pictures smooth the edges, so each one can do without.
+    const pipeline = new Pipeline(renderer, 0);
+    const film = new PhotoFilm(renderer, width, height);
+    const screen = this.pipeline;
+    const pose = rig.pose();
+    const tall = width < height && this.width >= this.height;
+    this.photographing = true;
+    try {
+      pipeline.setSize(width, height);
+      this.settleLight();
+      rig.setAspect(width / height);
+      if (tall && rig.mode !== "plan") rig.jumpTo(pose);
+      const { position, target } = pose;
+      const focus = Math.max(0.3, Math.hypot(target[0] - position[0], target[1] - position[1], target[2] - position[2]));
+      const radius = rig.mode === "orbit" ? lens : 0;
+      for (let i = 0; i < shots; i += 1) {
+        signal?.throwIfAborted();
+        rig.camera.updateMatrixWorld();
+        const putBack = frameShot(rig.camera, width, height, shotAt(i, radius), focus);
+        this.pipeline = pipeline;
+        try {
+          this.renderPicture(width, height, film.frame);
+        } finally {
+          this.pipeline = screen;
+          putBack();
+        }
+        film.expose(shots);
+        onProgress?.((i + 1) / shots);
+        // Lets the page answer clicks between pictures.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        if (this.disposed) throw new DOMException("The view was closed", "AbortError");
+      }
+      return await film.develop();
+    } finally {
+      this.photographing = false;
+      pipeline.dispose();
+      film.dispose();
+      if (!this.disposed) {
+        rig.setAspect(this.width / this.height);
+        if (tall && rig.mode !== "plan") rig.jumpTo(pose);
+        this.invalidate();
+      }
+    }
+  }
+
   private floorIsPolished() {
     const finish = this.document ? getFinish(this.document.room.finishes.floor) : null;
     return finish !== null && averageRoughness(finish) < 0.45;
@@ -806,6 +887,7 @@ export class StudioEngine {
     if (clientWidth < 2 || clientHeight < 2) return;
     this.width = clientWidth;
     this.height = clientHeight;
+    if (this.photographing) return;
     this.rig.setAspect(clientWidth / clientHeight);
     this.overlay.setSize(clientWidth, clientHeight);
     this.invalidate();

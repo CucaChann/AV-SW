@@ -80,24 +80,58 @@ export function readRoom(text: string): StudioDocument {
   return parseStudioDocument(data);
 }
 
-const AUTOSAVE_KEY = "avsw-studio-room";
+/** What the start screen lists for a room kept in this browser. */
+export type KeptRoom = { id: string; name: string; savedAt: number; /** Small picture as a data address. */ picture?: string };
 
-/** The room that was open last time in this browser, if it can still be read. */
-export function lastRoom(): StudioDocument | null {
+const LIST_KEY = "avsw-studio-rooms";
+const roomKey = (id: string) => `avsw-studio-room:${id}`;
+/** Oldest rooms make way, so the browser's few megabytes last. */
+const MOST_ROOMS = 24;
+
+/** Rooms kept in this browser, latest first. */
+export function keptRooms(): KeptRoom[] {
   try {
-    const text = localStorage.getItem(AUTOSAVE_KEY);
+    const list: unknown = JSON.parse(localStorage.getItem(LIST_KEY) ?? "[]");
+    if (!Array.isArray(list)) return [];
+    return (list as Partial<KeptRoom>[])
+      .filter((item): item is KeptRoom => typeof item?.id === "string" && typeof item.name === "string" && typeof item.savedAt === "number")
+      .sort((a, b) => b.savedAt - a.savedAt);
+  } catch {
+    return [];
+  }
+}
+
+export function keptRoom(id: string): StudioDocument | null {
+  try {
+    const text = localStorage.getItem(roomKey(id));
     return text ? readRoom(text) : null;
   } catch {
     return null;
   }
 }
 
-/** False when the browser has no room left or blocks storage; the user then has to save a file. */
-export function rememberRoom(room: StudioDocument): boolean {
+/** False when the browser is full or blocks storage; the user then has to save a file. */
+export function keepRoom(room: StudioDocument, picture?: string): boolean {
+  const list = keptRooms();
+  const before = list.find((item) => item.id === room.id);
+  const entry: KeptRoom = { id: room.id, name: room.name, savedAt: Date.now(), picture: picture ?? before?.picture };
+  const next = [entry, ...list.filter((item) => item.id !== room.id)];
+  const dropped = next.splice(MOST_ROOMS);
   try {
-    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(room));
+    localStorage.setItem(roomKey(room.id), JSON.stringify(room));
+    localStorage.setItem(LIST_KEY, JSON.stringify(next));
+    for (const { id } of dropped) localStorage.removeItem(roomKey(id));
     return true;
   } catch {
     return false;
+  }
+}
+
+export function forgetRoom(id: string) {
+  try {
+    localStorage.setItem(LIST_KEY, JSON.stringify(keptRooms().filter((item) => item.id !== id)));
+    localStorage.removeItem(roomKey(id));
+  } catch {
+    // Nothing is stored where storage is blocked.
   }
 }

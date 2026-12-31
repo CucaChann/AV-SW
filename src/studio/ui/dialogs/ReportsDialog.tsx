@@ -1,0 +1,182 @@
+/** Checks, schedules, power supplies and loads, worked out from the design. */
+import { useMemo, useState } from "react";
+import {
+  driverPlanTable,
+  findingsTable,
+  fixtureScheduleTable,
+  linearScheduleTable,
+  loadSummaryTable,
+  studioReport,
+  toCsv,
+  type Finding,
+  type LengthMode,
+  type ReportTable,
+  type Severity,
+} from "../../report";
+import { useGeometry, useStudio, useStudioState } from "../context";
+import { Button, Dialog, Field, NumberInput, Segmented, Select } from "../controls";
+import { saveFile, slug } from "../files";
+import { CitationNote } from "../ProductFields";
+
+type Tab = "checks" | "fixtures" | "linear" | "drivers" | "loads";
+
+const SEVERITY: Record<Severity, string> = { problem: "Problem", check: "Check", info: "Note" };
+
+export function ReportsDialog({ onClose }: { onClose(): void }) {
+  const { store, catalog, notify } = useStudio();
+  const { document } = useStudioState();
+  const geometry = useGeometry();
+  const [tab, setTab] = useState<Tab>("checks");
+  const [lengthMode, setLengthMode] = useState<LengthMode>("exact");
+  const [reserve, setReserve] = useState(0);
+  const report = useMemo(() => studioReport(document, geometry, catalog, { lengthMode, driverReservePct: reserve }), [document, geometry, catalog, lengthMode, reserve]);
+  const tables: Record<Tab, ReportTable> = {
+    checks: findingsTable(report.checks),
+    fixtures: fixtureScheduleTable(report.fixtures),
+    linear: linearScheduleTable(report.linear),
+    drivers: driverPlanTable(report.drivers),
+    loads: loadSummaryTable(report.loads),
+  };
+  const table = tables[tab];
+  const serious = report.checks.filter((finding) => finding.severity !== "info").length;
+
+  const save = async () => {
+    // The byte order mark makes Excel read accents and degree signs correctly.
+    const file = new Blob(["\ufeff", toCsv(table)], { type: "text/csv" });
+    if (await saveFile(`${slug(document.name)}-${slug(table.title)}.csv`, file)) notify(`${table.title} saved`);
+  };
+
+  return (
+    <Dialog
+      wide
+      title="Schedules and checks"
+      onClose={onClose}
+      footer={
+        <>
+          <span className="st-note">Confirm every item with the maker before ordering.</span>
+          <Button icon="save" disabled={table.rows.length === 0} onClick={() => void save()}>
+            Save as CSV
+          </Button>
+        </>
+      }
+    >
+      <Segmented<Tab>
+        value={tab}
+        onChange={setTab}
+        label="Report"
+        options={[
+          { value: "checks", label: serious > 0 ? `Checks (${serious})` : "Checks" },
+          { value: "fixtures", label: "Fixtures" },
+          { value: "linear", label: "Linear" },
+          { value: "drivers", label: "Power supplies" },
+          { value: "loads", label: "Loads" },
+        ]}
+      />
+      {tab === "linear" || tab === "drivers" ? (
+        <div className="st-row is-tight">
+          <Field label="Length to order where there is a choice">
+            <Select value={lengthMode} onChange={(value) => setLengthMode(value as LengthMode)}>
+              <option value="exact">Exact</option>
+              <option value="optimal">Optimal</option>
+            </Select>
+          </Field>
+          <Field label="Spare capacity on every power supply">
+            <NumberInput value={reserve} min={0} max={80} suffix="%" onCommit={setReserve} />
+          </Field>
+        </div>
+      ) : null}
+      {tab === "checks" ? (
+        <Findings
+          findings={report.checks}
+          onShow={(finding) => {
+            store.select(finding.target);
+            onClose();
+          }}
+        />
+      ) : (
+        <Table table={table} />
+      )}
+    </Dialog>
+  );
+}
+
+function Findings({ findings, onShow }: { findings: Finding[]; onShow(finding: Finding): void }) {
+  if (findings.length === 0) return <p className="st-empty">Nothing to report.</p>;
+  return (
+    <ul className="st-findings">
+      {findings.map((finding) => (
+        <li key={finding.id} className={`is-${finding.severity}`}>
+          <header>
+            <em>{SEVERITY[finding.severity]}</em>
+            <b>{finding.title}</b>
+            {finding.target ? (
+              <button type="button" className="st-link" onClick={() => onShow(finding)}>
+                Show {finding.tags[0] ?? "it"}
+              </button>
+            ) : null}
+          </header>
+          <p>{finding.detail}</p>
+          {finding.citations.length > 0 ? (
+            <details>
+              <summary>Source</summary>
+              {finding.citations.map((citation) => (
+                <CitationNote key={`${citation.url}${citation.locator}`} citation={citation} />
+              ))}
+            </details>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Table({ table }: { table: ReportTable }) {
+  if (table.rows.length === 0) return <p className="st-empty">Nothing to list yet. Place some lights first.</p>;
+  return (
+    <>
+      <div className="st-table" tabIndex={0} role="region" aria-label={table.title}>
+        <table>
+          <thead>
+            <tr>
+              {table.columns.map((column) => (
+                <th key={column.key} className={`is-${column.align}`} scope="col">
+                  {column.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row, index) => (
+              <tr key={index}>
+                {row.map((cell, i) => (
+                  <td key={table.columns[i].key} className={`is-${table.columns[i].align}`}>
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+          {table.total ? (
+            <tfoot>
+              <tr>
+                {table.total.map((cell, i) => (
+                  <td key={table.columns[i].key} className={`is-${table.columns[i].align}`}>
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
+          ) : null}
+        </table>
+      </div>
+      {table.footnotes.length > 0 ? (
+        <details className="st-footnotes" open={table.footnotes.length < 4}>
+          <summary>Notes and sources ({table.footnotes.length})</summary>
+          {table.footnotes.map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+        </details>
+      ) : null}
+    </>
+  );
+}

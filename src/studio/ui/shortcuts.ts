@@ -1,0 +1,126 @@
+/** Keys for people who don't want to reach for the mouse. */
+import { useEffect } from "react";
+import type { CameraMode } from "../engine/cameraRig";
+import type { StudioEngine } from "../engine/studioEngine";
+import type { StudioTools, Tool } from "../engine/tools";
+import { duplicateSelection, removeSelection } from "../model/operations";
+import type { StudioStore } from "../model/store";
+import type { DialogId, PanelId } from "./context";
+
+export type ShortcutTargets = {
+  store: StudioStore;
+  engine: StudioEngine | null;
+  tools: StudioTools | null;
+  tool: Tool;
+  setTool(tool: Tool): void;
+  panel: PanelId | null;
+  openPanel(panel: PanelId | null): void;
+  openDialog(dialog: DialogId | null): void;
+  cameraMode: CameraMode;
+  setCameraMode(mode: CameraMode): void;
+  saveRoom(): void;
+};
+
+const PANEL_KEYS: Record<string, PanelId> = { l: "lights", k: "linear", f: "furnish", r: "room", z: "controls" };
+const WALK_CODES = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight"]);
+const FOOT = 0.3048;
+const INCH = 0.0254;
+
+/** Handles one key press; false when the key means nothing here. */
+export function press(event: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">, targets: ShortcutTargets): boolean {
+  const { store, engine, tools, tool, setTool, panel, openPanel, openDialog, cameraMode, setCameraMode, saveRoom } = targets;
+  const key = event.key.toLowerCase();
+  const { selection } = store.getState();
+
+  if (event.ctrlKey || event.metaKey) {
+    if (key === "z") {
+      if (event.shiftKey) store.redo();
+      else store.undo();
+    } else if (key === "y") store.redo();
+    else if (key === "s") saveRoom();
+    else if (key === "d") {
+      const next = duplicateSelection(store.document, selection);
+      store.change(() => next.document, { selection: next.selection });
+    } else return false;
+    return true;
+  }
+  if (event.altKey) return false;
+
+  if (cameraMode === "walk" && WALK_CODES.has(event.code)) {
+    engine?.rig.setKey(event.code, true);
+    return true;
+  }
+  if (key === "escape") {
+    if (tool.kind !== "select") setTool({ kind: "select" });
+    else if (selection) store.select(null);
+    else openPanel(null);
+    return true;
+  }
+  if (key === "delete" || key === "backspace") {
+    if (!selection || selection.kind === "surface") return false;
+    store.change((doc) => removeSelection(doc, selection));
+    return true;
+  }
+  const arrow = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, 1], arrowdown: [0, -1] }[key];
+  if (arrow) {
+    if (!selection) return false;
+    tools?.nudge(arrow[0], arrow[1], event.shiftKey ? FOOT : INCH);
+    return true;
+  }
+  if (/^[1-9]$/.test(key)) {
+    const scene = store.document.scenes[Number(key) - 1];
+    if (!scene) return false;
+    store.adjust((doc) => ({ ...doc, activeSceneId: scene.id }));
+    return true;
+  }
+  if (PANEL_KEYS[key]) {
+    openPanel(panel === PANEL_KEYS[key] ? null : PANEL_KEYS[key]);
+    return true;
+  }
+  switch (key) {
+    case "v":
+      setTool({ kind: "select" });
+      return true;
+    case "m":
+      setTool({ kind: tool.kind === "meter" ? "select" : "meter" });
+      return true;
+    case "p":
+      setCameraMode(cameraMode === "plan" ? "orbit" : "plan");
+      return true;
+    case "o":
+      setCameraMode("orbit");
+      return true;
+    case "w":
+      setCameraMode("walk");
+      return true;
+    case "?":
+      openDialog("about");
+      return true;
+    default:
+      return false;
+  }
+}
+
+export function useShortcuts(targets: ShortcutTargets, enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    const typing = (target: EventTarget | null) => target instanceof HTMLElement && target.closest("input, select, textarea, [contenteditable]") !== null;
+    const down = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || typing(event.target)) return;
+      if (press(event, targets)) event.preventDefault();
+    };
+    const up = (event: KeyboardEvent) => {
+      if (WALK_CODES.has(event.code)) targets.engine?.rig.setKey(event.code, false);
+    };
+    const leave = () => targets.engine?.rig.releaseKeys();
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", leave);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", leave);
+      leave();
+    };
+  });
+}

@@ -1,0 +1,446 @@
+import { describe, expect, it } from "vitest";
+import { createCatalog, type LightFamily } from "../catalog/types";
+import { addIes, updateRun } from "../model/operations";
+import type { StudioDocument } from "../model/types";
+import { inches } from "../model/units";
+import { beamTable } from "../photometry/distribution";
+import { writeIes } from "../photometry/ies";
+import {
+  driverPlanTable,
+  findingsTable,
+  fixtureScheduleTable,
+  linearScheduleTable,
+  loadSummaryTable,
+  studioReport,
+  toCsv,
+  type ReportTable,
+} from "./index";
+import { catalog, choose, emptyRoom, KURV, sceneOf, TEST_BAR, TestRoom } from "./testRoom";
+
+function tables(document: StudioDocument, own = catalog) {
+  const report = studioReport(document, sceneOf(document), own);
+  return {
+    fixtures: fixtureScheduleTable(report.fixtures),
+    linear: linearScheduleTable(report.linear),
+    drivers: driverPlanTable(report.drivers),
+    loads: loadSummaryTable(report.loads),
+    checks: findingsTable(report.checks),
+  };
+}
+
+const labels = (table: ReportTable) => table.columns.map((column) => column.label);
+
+/** One row by column key, empty cells left out. */
+function row(table: ReportTable, index: number) {
+  const cells = table.rows[index].map((cell, i) => [table.columns[i].key, cell] as const);
+  return Object.fromEntries(cells.filter(([, cell]) => cell !== ""));
+}
+
+/** The same row as the spreadsheet gets it. */
+function stored(table: ReportTable, index: number) {
+  const cells = table.csv[index + 1].map((cell, i) => [table.columns[i].key, cell] as const);
+  return Object.fromEntries(cells.filter(([, cell]) => cell !== null && cell !== ""));
+}
+
+const metric = (document: StudioDocument): StudioDocument => ({ ...document, view: { ...document.view, units: "metric" } });
+
+/** A cove in QTL light with one LED that stops short, and a few downlights. */
+function sample() {
+  const room = new TestRoom();
+  const lights = room.zone("Downlights");
+  const cove = room.zone("Cove");
+  const downlight = choose("generic-downlight", { generic: { beamDeg: 40, lumens: 750, watts: 9.5 } });
+  for (let i = 0; i < 3; i += 1) room.fixture(lights, downlight, i, 0);
+  room.run(cove, choose("qtl-qcap-kurv"), 72.98);
+  room.run(cove, choose("qtl-qcap-kurv"), 48, { led: "end", ledLength: inches(27.1875) });
+  room.run(cove, choose("qtl-qcap-kurv"), 240);
+  return room.document;
+}
+
+describe("linear light table", () => {
+  it("has QTL's columns in QTL's order", () => {
+    const { linear } = tables(sample());
+    expect(linear.title).toBe("Linear light schedule");
+    expect(labels(linear)).toEqual([
+      "Item no.",
+      "Location",
+      "Location within area",
+      "Description",
+      "Requested run length (in)",
+      "Qty",
+      "Product part #",
+      "Optimal/Exact",
+      "Actual run length (in)",
+      "LED tape length centered (in)",
+      "LED tape length offset (in)",
+      "Offset position",
+      "Run watts",
+      "Ft",
+      "Rounded-up ft",
+      "Total ft",
+      "Power supply",
+      "Notes",
+    ]);
+    expect(linear.columns.find((column) => column.key === "requested")?.align).toBe("right");
+    expect(linear.columns.find((column) => column.key === "notes")?.align).toBe("left");
+    expect(linear.total).toBeNull();
+  });
+
+  it("prints sixteenths and stores decimals", () => {
+    const { linear } = tables(sample());
+    // 27.1875 in = 27 3/16". 27.1875 / 12 = 2.27 ft -> 3 ft. 2.2656 x 5 = 11.33 W.
+    expect(row(linear, 1)).toMatchObject({
+      item: "2",
+      requested: '48"',
+      actual: '48"',
+      tapeOffset: '27 3/16"',
+      offsetPosition: "End",
+      watts: "11.3",
+      feet: "2.27",
+      roundedFeet: "3",
+      totalFeet: "3",
+    });
+    expect(row(linear, 1)).not.toHaveProperty("tapeCentered");
+    expect(stored(linear, 1)).toMatchObject({ item: 2, requested: 48, tapeOffset: 27.19, watts: 11.3, feet: 2.27, roundedFeet: 3 });
+    // 72.98 in prints as 73" and is stored as 72.98.
+    expect(row(linear, 0)).toMatchObject({ requested: '73"', actual: '72"', tapeCentered: '72"' });
+    expect(stored(linear, 0)).toMatchObject({ requested: 72.98, actual: 72 });
+    expect(row(linear, 0).notes).toBe('L1. Zone: Cove. Shortened from 72.98" to a length QTL makes.');
+    // The zone: 6 ft + 2.27 ft + 20 ft at 5 W/ft = 141.3 W. The largest supply takes 288 W, two outputs of 96 W give 192 W.
+    expect(row(linear, 2).powerSupply).toBe("PS1: QTL QZ-PRO-PH/0-10V, 192 W");
+  });
+
+  it("switches to millimetres in a metric room, on paper and in the file", () => {
+    const { linear } = tables(metric(sample()));
+    expect(labels(linear).slice(4, 11)).toEqual([
+      "Requested run length (mm)",
+      "Qty",
+      "Product part #",
+      "Optimal/Exact",
+      "Actual run length (mm)",
+      "LED tape length centered (mm)",
+      "LED tape length offset (mm)",
+    ]);
+    // 72.98 x 25.4 = 1853.7, 72 x 25.4 = 1828.8, 27.1875 x 25.4 = 690.6. LED is still sold by the foot.
+    expect(row(linear, 0)).toMatchObject({ requested: "1854", actual: "1829", feet: "6" });
+    expect(stored(linear, 1)).toMatchObject({ requested: 1219, tapeOffset: 691, feet: 2.27 });
+  });
+
+  it("says what is left open and where the numbers come from", () => {
+    const { linear } = tables(sample());
+    expect(linear.footnotes).toEqual([
+      "Ft is the length of the LED, not of the channel. Every cut is rounded up to the next whole foot.",
+      "Items 1 to 3: the product library names no length type. If the maker sells both Optimal and Exact lengths, choose one on the order.",
+      "Items 1 to 3: the part # is the one listed for the option. Check its color temperature, finish, mounting and length before ordering.",
+      "Items 1 to 3: nobody has compared these numbers with the manufacturer's documents yet.",
+      "Source for items 1 to 3: KURV-SW photometric reports, p.172, https://www.qtl.lighting/Customer-Content/www/products/Files/KURV-SW.pdf",
+      "Source for items 1 to 3: Q-CAP KURV, Technical Information > Length, https://www.qtl.lighting/products/kurv/",
+    ]);
+    const room = new TestRoom();
+    room.run(room.zone("Cove"), choose("qtl-vers-flush-02"), 240);
+    const open = tables(room.document).linear;
+    expect(row(open, 0)).not.toHaveProperty("actual");
+    expect(row(open, 0)).not.toHaveProperty("roundedFeet");
+    expect(open.footnotes.slice(1, 3)).toEqual([
+      "Item 1: no length from the product library, so the actual run length is left open.",
+      "Item 1: the length of each piece isn't known, so the feet can't be rounded up yet.",
+    ]);
+  });
+
+  it("explains watts that are missing or worked out", () => {
+    const unlisted: LightFamily = { ...KURV, options: [{ ...KURV.options[0], wattsPerFt: undefined }] };
+    const room = new TestRoom();
+    const zone = room.zone("Cove", "0-10v");
+    room.run(zone, choose("qtl-qcap-kurv"), 48);
+    room.run(zone, choose("test-bar"), 96);
+    const { linear } = tables(room.document, createCatalog([unlisted, TEST_BAR]));
+    expect(row(linear, 0)).not.toHaveProperty("watts");
+    expect(linear.footnotes).toContain("Item 1: no watts are listed.");
+    expect(linear.footnotes).toContain("Item 2: Sold as one 25.04 in piece; its output is spread over that length.");
+  });
+});
+
+describe("fixture table", () => {
+  it("prints one row per type and the totals", () => {
+    const { fixtures } = tables(sample());
+    expect(row(fixtures, 0)).toEqual({
+      mark: "A",
+      brand: "Generic",
+      product: "Downlight",
+      option: "40° beam",
+      cct: "3000 K",
+      finish: "White",
+      lumens: "750",
+      watts: "9.5",
+      quantity: "3",
+      // 3 x 9.5 W.
+      totalWatts: "28.5",
+      tags: "D1 to D3",
+      zones: "Downlights",
+      numbersFrom: "Placeholder",
+    });
+    expect(fixtures.total?.filter(Boolean)).toEqual(["Total", "3", "28.5"]);
+    expect(fixtures.csv).toHaveLength(3);
+    expect(fixtures.csv[2].filter((cell) => cell !== null)).toEqual(["Total", 3, 28.5]);
+    expect(fixtures.footnotes).toEqual(["A: placeholder with typed-in numbers. Pick the real product before ordering."]);
+  });
+
+  it("puts assumptions and sources under the table", () => {
+    const room = new TestRoom();
+    const zone = room.zone("Art", "0-10v");
+    room.fixture(zone, choose("test-spot"), 0, 0);
+    room.fixture(zone, choose("test-spot", { finish: "Black" }), 1, 0);
+    room.fixture(zone, choose("test-spot", { optionId: "bare" }), 2, 0);
+    const { fixtures } = tables(room.document);
+    expect(fixtures.footnotes).toEqual([
+      "C: no watts are listed, so the total leaves them out.",
+      "A, B: the order code is the one listed for the option. Check it against the color temperature and finish chosen here.",
+      "A to C: Beam rebuilt from published beam data.",
+      "C: The sheet doesn't print lumens for this option.",
+      "C: The sheet doesn't print watts for this option.",
+      "Source for A, B: Test sheet, p.1, https://example.com/sheet.pdf",
+    ]);
+    expect(row(fixtures, 0)).toMatchObject({ orderCode: "TS-20", cri: "95", lumens: "810", watts: "12.4", numbersFrom: "Manufacturer" });
+    expect(row(fixtures, 2)).toMatchObject({ mark: "C", numbersFrom: "Catalog, no source" });
+    expect(row(fixtures, 2)).not.toHaveProperty("watts");
+  });
+});
+
+describe("footnotes", () => {
+  it("shortens types in a row, also across the letters that marks skip", () => {
+    const room = new TestRoom();
+    const zone = room.zone("Hall");
+    // Nine types: A to H, then J.
+    for (let i = 0; i < 9; i += 1) {
+      room.fixture(zone, choose("generic-downlight", { generic: { beamDeg: 40, lumens: 500 + i, watts: 8 } }), i / 2, 0);
+    }
+    const { fixtures } = tables(room.document);
+    expect(fixtures.rows.map((cells) => cells[0]).join("")).toBe("ABCDEFGHJ");
+    expect(fixtures.footnotes).toEqual(["A to J: placeholder with typed-in numbers. Pick the real product before ordering."]);
+  });
+
+  it("never claims a type in between", () => {
+    const room = new TestRoom();
+    const zone = room.zone("Hall", "0-10v");
+    // B is a real product, so "A to D" would be wrong.
+    room.fixture(zone, choose("generic-downlight"), 0, 0);
+    room.fixture(zone, choose("test-spot"), 1, 0);
+    room.fixture(zone, choose("generic-adjustable"), 2, 0);
+    room.fixture(zone, choose("generic-surface"), 3, 0);
+    expect(tables(room.document).fixtures.footnotes[0]).toBe(
+      "A, C, D: placeholder with typed-in numbers. Pick the real product before ordering.",
+    );
+  });
+
+  it("asks for a real product, also when an IES file gives the placeholder its numbers", () => {
+    const room = new TestRoom();
+    const zone = room.zone("Hall");
+    const added = addIes(room.document, { name: "spot.ies", text: writeIes(beamTable({ beamDeg: 25 }), { lumens: 900, watts: 11, name: "Spot" }) });
+    room.document = added.document;
+    room.fixture(zone, choose("generic-downlight"), 0, 0);
+    room.fixture(zone, choose("generic-downlight", { iesId: added.id }), 1, 0);
+    const { fixtures } = tables(room.document);
+    expect(row(fixtures, 1).numbersFrom).toBe("IES file spot.ies");
+    expect(fixtures.footnotes).toEqual([
+      "A: placeholder with typed-in numbers. Pick the real product before ordering.",
+      "B: placeholder with numbers from an IES file. Pick the real product before ordering.",
+    ]);
+  });
+
+  it("names a document once and says who uses which page", () => {
+    const room = new TestRoom();
+    const zone = room.zone("Cove");
+    room.run(zone, choose("qtl-qcap-kurv"), 72);
+    room.run(zone, choose("qtl-qcap-kurv", { optionId: "qtl-qcap-kurv-6he-etl" }), 72);
+    room.run(zone, choose("qtl-qcap-kurv"), 48);
+    expect(tables(room.document).linear.footnotes.filter((note) => note.startsWith("Source"))).toEqual([
+      "Source for items 1 to 3: KURV-SW photometric reports, https://www.qtl.lighting/Customer-Content/www/products/Files/KURV-SW.pdf (items 1, 3: p.172; item 2: p.69)",
+      "Source for items 1 to 3: Q-CAP KURV, Technical Information > Length, https://www.qtl.lighting/products/kurv/",
+    ]);
+  });
+});
+
+describe("power supply table", () => {
+  it("has a row for every output in use", () => {
+    const { drivers } = tables(sample());
+    // 141.3 W in all: the 240 in run is over one output, so its two 50 W pieces are fed apart.
+    // Largest first: 50 + 30 + 11.3 = 91.3 W on the first output, 50 W on the second.
+    expect(row(drivers, 0)).toMatchObject({
+      mark: "PS1",
+      model: "QTL QZ-PRO-PH/0-10V",
+      capacity: "192",
+      output: "1",
+      limit: "96",
+      zone: "Cove",
+      control: "Phase dimming",
+      product: "QTL Q-CAP KURV",
+      maxDrop: "0.72",
+    });
+    expect(drivers.rows).toHaveLength(2);
+    const watts = drivers.csv.slice(1).map((cells) => Number(cells[drivers.columns.findIndex((column) => column.key === "watts")]));
+    expect(watts[0] + watts[1]).toBeCloseTo(141.3, 1);
+    expect(Math.max(...watts)).toBeLessThanOrEqual(96);
+    // The notes are about the group, so they appear once.
+    expect(row(drivers, 0).notes).toContain("L3: more than one output can carry");
+    expect(row(drivers, 1)).not.toHaveProperty("notes");
+    const feeds = [row(drivers, 0).runs, row(drivers, 1).runs].join(", ");
+    for (const part of ["L1", "L2", "L3 piece 1", "L3 piece 2"]) expect(feeds).toContain(part);
+    expect(drivers.footnotes.slice(0, 4)).toEqual([
+      "Loads are the watts listed for the light. A separate power supply uses some more.",
+      "The max voltage drop is a design target (3% of 24 V). Choose the cable so that no more than that is lost on the way to the light.",
+      // 24 V x 0.917 = 22.008 V.
+      "Current is at full output. On dimmed zones it is worked out at 22 V, as in the voltage drop guidance.",
+      "Product data: nobody has compared these numbers with the manufacturer's documents yet.",
+    ]);
+    const documents = drivers.footnotes.slice(4).map((note) => note.split(", ")[0]);
+    expect(documents.length).toBeGreaterThan(1);
+    expect(new Set(documents).size).toBe(documents.length);
+    expect(drivers.footnotes.some((note) => note.includes("Page 1 > Secondary Voltage; Page 2 > PH/010 Dimming, https://"))).toBe(true);
+  });
+
+  it("has one row for a group that still needs a supply", () => {
+    const room = new TestRoom();
+    room.run(room.zone("Cove"), choose("generic-linear"), 96);
+    room.run(room.zone("Fire", "switched"), choose("generic-flame"), 48);
+    const { drivers } = tables(room.document);
+    // 8 ft x 2.5 W/ft = 20 W.
+    expect(row(drivers, 0)).toEqual({
+      mark: "To choose",
+      zone: "Cove",
+      control: "Phase dimming",
+      product: "Generic Linear, diffused",
+      runs: "L1",
+      led: '96"',
+      watts: "20",
+      notes: "Placeholder product. Choose the power supply once the real product is picked.",
+    });
+    expect(row(drivers, 1)).toMatchObject({ mark: "None needed", watts: "0", notes: "Draws no power." });
+  });
+
+  it("leaves the current open while some watts aren't known", () => {
+    const unlisted: LightFamily = { ...KURV, options: [{ ...KURV.options[0], wattsPerFt: undefined }, KURV.options[1]] };
+    const room = new TestRoom();
+    const zone = room.zone("Cove");
+    room.run(zone, choose("qtl-qcap-kurv"), 48);
+    room.run(zone, choose("qtl-qcap-kurv", { optionId: "qtl-qcap-kurv-6he-etl" }), 48);
+    const { drivers } = tables(room.document, createCatalog([unlisted]));
+    expect(row(drivers, 0)).toMatchObject({ mark: "To choose", runs: "L1, L2" });
+    for (const key of ["watts", "current", "maxDrop"]) expect(row(drivers, 0)).not.toHaveProperty(key);
+  });
+
+  it("only explains a lower voltage where a dimmer causes it", () => {
+    const room = new TestRoom();
+    room.run(room.zone("Closet", "switched"), choose("qtl-qcap-kurv"), 48);
+    // 20 W / 24 V = 0.83 A.
+    expect(row(tables(room.document).drivers, 0).current).toBe("0.83");
+    expect(tables(room.document).drivers.footnotes.filter((note) => note.startsWith("Current"))).toEqual([]);
+  });
+
+  it("has words for runs without a mark", () => {
+    const design = sample();
+    const cleared = design.runs.reduce((next, run) => updateRun(next, run.id, { tag: "" }), design);
+    const { drivers, linear } = tables(cleared);
+    expect([row(drivers, 0).runs, row(drivers, 1).runs]).toEqual(["2 unmarked lights, unmarked light piece 1", "unmarked light piece 2"]);
+    expect(row(drivers, 0).notes).toMatch(/^1 unmarked light: more than one output can carry/);
+    expect(row(linear, 0).notes).toMatch(/^Zone: Cove\./);
+    const waiting = new TestRoom();
+    waiting.run(waiting.zone("Cove"), choose("generic-linear"), 48, { tag: "" });
+    expect(row(tables(waiting.document).drivers, 0)).toMatchObject({ mark: "To choose", runs: "1 unmarked light" });
+  });
+});
+
+describe("load table", () => {
+  it("lists zones, the total and the load per area", () => {
+    const { loads } = tables(sample());
+    // Downlights: 3 x 9.5 = 28.5 W. Cove: 30 + 11.33 + 100 = 141.33 W, 72.98 + 48 + 240 = 360.98 in = 30.1 ft.
+    expect(row(loads, 0)).toEqual({
+      zone: "Downlights",
+      control: "Phase dimming",
+      fixtures: "3",
+      fixtureWatts: "28.5",
+      runs: "0",
+      runLength: "0",
+      runWatts: "0",
+      watts: "28.5",
+    });
+    expect(row(loads, 1)).toMatchObject({ zone: "Cove", runs: "3", runLength: "30.1", runWatts: "141.3", watts: "141.3" });
+    expect(loads.total).toEqual(["Total", "", "3", "28.5", "3", "30.1", "141.3", "169.8"]);
+    // 169.83 W / 50 m2 = 3.4 W/m2; 169.83 / 538.2 ft2 = 0.316 W/ft2.
+    expect(loads.footnotes[0]).toBe("Floor: 538 ft² (50 m²). Connected load: 0.32 W per ft² (3.4 W per m²).");
+    const inMetric = tables(metric(sample())).loads;
+    expect(labels(inMetric)).toContain("Linear length (m)");
+    // 360.98 in = 9.17 m.
+    expect(row(inMetric, 1).runLength).toBe("9.17");
+    expect(inMetric.footnotes[0]).toBe("Floor: 50 m² (538 ft²). Connected load: 3.4 W per m² (0.32 W per ft²).");
+  });
+
+  it("says which watts can still change and that nobody has checked the rest", () => {
+    expect(tables(sample()).loads.footnotes.slice(1)).toEqual([
+      "Watts are the ones listed for each light. A separate driver or power supply can use some more.",
+      "D1 to D3: placeholder, so the watts can still change.",
+      "Product data: nobody has compared these numbers with the manufacturer's documents yet.",
+    ]);
+    const room = new TestRoom();
+    const zone = room.zone("Art", "0-10v");
+    room.fixture(zone, choose("test-spot", { optionId: "bare" }), 0, 0, { tag: "" });
+    room.fixture(zone, choose("generic-downlight"), 1, 0, { tag: "" });
+    expect(tables(room.document).loads.footnotes.slice(2)).toEqual([
+      "1 unmarked light: placeholder, so the watts can still change.",
+      "1 unmarked light: no watts are listed, so the real load is higher.",
+    ]);
+  });
+});
+
+describe("checks table", () => {
+  it("lists findings with their lights", () => {
+    const { checks } = tables(sample());
+    expect(labels(checks)).toEqual(["Level", "What", "Details", "Lights"]);
+    expect(checks.rows).toEqual([
+      ["Check", "Run needs more than one piece", 'L3: the longest QTL Q-CAP KURV in this version is 191", so the run takes at least 2 pieces. Check where the joints land.', "L3"],
+      ["Info", "LED is shorter than the channel", 'L2: 27 3/16" of LED in a 48" channel. The rest stays dark.', "L2"],
+      ["Info", "Placeholder product", "D1 to D3: Downlight stands in for a product still to be picked. Pick it before ordering.", "D1 to D3"],
+    ]);
+    expect(checks.footnotes).toEqual([
+      "Product data: nobody has compared these numbers with the manufacturer's documents yet.",
+      "Source: Q-CAP KURV, Technical Information > Length, https://www.qtl.lighting/products/kurv/",
+    ]);
+  });
+});
+
+describe("tables as files", () => {
+  it("keeps the header and nothing else for an empty room", () => {
+    const { fixtures, linear, drivers, loads, checks } = tables(emptyRoom());
+    for (const table of [fixtures, linear, drivers, loads, checks]) {
+      expect(table.rows).toEqual([]);
+      expect(table.total).toBeNull();
+      expect(table.footnotes).toEqual([]);
+      expect(toCsv(table)).toBe(`\uFEFF${labels(table).join(",")}\r\n`);
+    }
+  });
+
+  it("puts the footnotes after a blank line, unless asked not to", () => {
+    const { fixtures } = tables(sample());
+    const width = fixtures.columns.length;
+    const lines = toCsv(fixtures).slice(1).split("\r\n");
+    expect(lines).toHaveLength(6);
+    expect(lines[1]).toBe("A,Generic,Downlight,40° beam,,3000 K,,White,750,9.5,3,28.5,D1 to D3,Downlights,Placeholder,");
+    expect(lines[2]).toBe("Total,,,,,,,,,,3,28.5,,,,");
+    expect(lines[3]).toBe(",".repeat(width - 1));
+    expect(lines[4]).toBe(`A: placeholder with typed-in numbers. Pick the real product before ordering.${",".repeat(width - 1)}`);
+    expect(lines[5]).toBe("");
+    expect(toCsv(fixtures, { footnotes: false }).slice(1).split("\r\n")).toEqual([...lines.slice(0, 3), ""]);
+  });
+
+  it("disarms names and notes that a spreadsheet would run", () => {
+    const room = new TestRoom();
+    const zone = room.zone('=HYPERLINK("https://example.com")');
+    room.run(zone, choose("generic-linear"), 48, { notes: "=1+1" });
+    room.fixture(zone, choose("generic-downlight", { finish: "@SUM(A1)" }), 0, 0);
+    const { fixtures, loads } = tables(room.document);
+    expect(toCsv(fixtures)).toContain(",'@SUM(A1),");
+    expect(toCsv(fixtures)).toContain(`,"'=HYPERLINK(""https://example.com"")",`);
+    expect(toCsv(loads)).toContain(`\r\n"'=HYPERLINK(""https://example.com"")",`);
+    // On paper it stays as typed.
+    expect(row(loads, 0).zone).toBe('=HYPERLINK("https://example.com")');
+  });
+});

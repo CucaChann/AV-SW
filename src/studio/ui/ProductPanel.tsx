@@ -1,0 +1,329 @@
+/** Finding, configuring and placing lights: recessed, track and decorative in one panel, linear in another. */
+import { useMemo, useState } from "react";
+import type { LightFamily } from "../catalog/types";
+import { fillCeiling, fitSlots, lightArt, washWall, type Applied } from "../layout/apply";
+import { ART_AIMING_DEG, SPACING_CRITERION, WALL_WASH_SETBACK_IN } from "../layout/rules";
+import { defaultChoice, replaceProduct, WALL_LABELS } from "../model/operations";
+import { WALLS, type ProductChoice, type StudioDocument } from "../model/types";
+import { formatLength } from "../model/units";
+import type { Citation } from "../catalog/types";
+import { useGeometry, useStudio, useStudioState } from "./context";
+import { Button, Field, IconButton, Menu, MenuItem, Section, Select } from "./controls";
+import { Icon } from "./icons";
+import { BeamMark } from "./marks";
+import { ProductFields } from "./ProductFields";
+import { beamRange, brandsOf, filterLines, lightSourceLabel, outputRange, type ProductLine } from "./productView";
+
+const LIGHT_GROUPS: ReadonlyArray<LightFamily["group"]> = ["Recessed", "Track and surface", "Wall and step", "Decorative"];
+
+export function ProductPanel({ linear }: { linear: boolean }) {
+  const { lines, tool } = useStudio();
+  const [text, setText] = useState("");
+  const [brand, setBrand] = useState("");
+  const [group, setGroup] = useState<LightFamily["group"] | "">("");
+  // Reopening the panel while placing something returns to that product.
+  const placing = tool.kind === "fixture" || tool.kind === "run" ? tool.product : null;
+  const [choice, setChoice] = useState<ProductChoice | null>(placing);
+
+  const offered = useMemo(() => lines.filter((line) => (line.group === "Linear") === linear), [lines, linear]);
+  const brands = useMemo(() => brandsOf(offered), [offered]);
+  const found = useMemo(() => filterLines(offered, { text, brand, groups: group ? [group] : undefined }), [offered, text, brand, group]);
+  const open = choice && offered.find((line) => line.families.some((family) => family.id === choice.familyId));
+
+  if (choice && open) return <ProductDetail line={open} choice={choice} onChoice={setChoice} onBack={() => setChoice(null)} linear={linear} />;
+  return (
+    <div className="st-panel-body">
+      <div className="st-search">
+        <Icon name="search" size={16} />
+        <input type="search" value={text} placeholder={linear ? "Search linear light" : "Search lights"} aria-label="Search products" onChange={(event) => setText(event.target.value)} onKeyDown={(event) => event.stopPropagation()} />
+      </div>
+      <div className="st-filters">
+        <Select value={brand} onChange={setBrand} label="Brand">
+          <option value="">All brands</option>
+          {brands.map((item) => (
+            <option key={item.brand} value={item.brand}>
+              {item.brand} ({item.count})
+            </option>
+          ))}
+        </Select>
+        {linear ? null : (
+          <Select value={group} onChange={(value) => setGroup(value as LightFamily["group"] | "")} label="Type">
+            <option value="">All types</option>
+            {LIGHT_GROUPS.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </Select>
+        )}
+      </div>
+      <InThisRoom linear={linear} />
+      <ul className="st-products">
+        {found.map((line) => (
+          <li key={line.id}>
+            <LineRow line={line} onOpen={() => setChoice(defaultChoice(line.families[0]))} />
+          </li>
+        ))}
+      </ul>
+      {found.length === 0 ? <p className="st-empty">Nothing matches. Try fewer words, or another brand.</p> : null}
+    </div>
+  );
+}
+
+function LineRow({ line, onOpen }: { line: ProductLine; onOpen(): void }) {
+  const { catalog } = useStudio();
+  const [family] = line.families;
+  const facts = [outputRange(line), beamRange(line)].filter(Boolean).join(", ");
+  const sources = line.families.length > 1 ? `${line.families.length} light sources` : lightSourceLabel(family);
+  return (
+    <button type="button" className="st-product" onClick={onOpen}>
+      <BeamMark catalog={catalog} family={family} option={family.options[0]} />
+      <span>
+        <small>{line.brand}</small>
+        <b>{line.name}</b>
+        <em>{[facts, sources].filter(Boolean).join(" · ")}</em>
+      </span>
+    </button>
+  );
+}
+
+/** What is already placed, grouped by product, so it can be found and selected. */
+function InThisRoom({ linear }: { linear: boolean }) {
+  const { store, catalog } = useStudio();
+  const { document, selection } = useStudioState();
+  const items = linear ? document.runs : document.fixtures;
+  const groups = useMemo(() => {
+    const map = new Map<string, { key: string; name: string; detail: string; tags: string[]; ids: string[] }>();
+    for (const item of linear ? document.runs : document.fixtures) {
+      const { familyId, optionId } = item.product;
+      const family = catalog.get(familyId);
+      const key = `${familyId}/${optionId}`;
+      const group = map.get(key) ?? {
+        key,
+        name: family ? (family.review === "generic" ? family.name : `${family.brand} ${family.name}`) : "Unknown product",
+        detail: family?.options.find((option) => option.id === optionId)?.label ?? "",
+        tags: [],
+        ids: [],
+      };
+      group.tags.push(item.tag);
+      group.ids.push(item.id);
+      map.set(key, group);
+    }
+    return [...map.values()];
+  }, [document.runs, document.fixtures, catalog, linear]);
+  if (items.length === 0) return null;
+  const kind = linear ? ("run" as const) : ("fixture" as const);
+  return (
+    <Section title={`In this room (${items.length})`} open={false}>
+      <ul className="st-inroom">
+        {groups.map((group) => (
+          <li key={group.key}>
+            <button
+              type="button"
+              className={selection?.kind === kind && group.ids.includes(selection.id) ? "is-active" : ""}
+              onClick={() => {
+                // Clicking again steps through the ones that are alike.
+                const at = selection?.kind === kind ? group.ids.indexOf(selection.id) : -1;
+                store.select({ kind, id: group.ids[(at + 1) % group.ids.length] });
+              }}
+            >
+              <b>{group.ids.length}</b>
+              <span>
+                {group.name}
+                <small>{group.detail}</small>
+              </span>
+              <i>{group.tags.length > 2 ? `${group.tags[0]}…${group.tags[group.tags.length - 1]}` : group.tags.join(", ")}</i>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function ProductDetail({ line, choice, onChoice, onBack, linear }: { line: ProductLine; choice: ProductChoice; onChoice(choice: ProductChoice): void; onBack(): void; linear: boolean }) {
+  const { store, catalog, tool, setTool, notify } = useStudio();
+  const { document, selection } = useStudioState();
+  const family = catalog.get(choice.familyId) ?? line.families[0];
+  const placing = tool.kind === "fixture" || tool.kind === "run";
+
+  const update = (next: ProductChoice) => {
+    onChoice(next);
+    if (placing) setTool({ kind: linear ? "run" : "fixture", product: next });
+  };
+
+  const selected =
+    selection?.kind === "fixture" && !linear
+      ? document.fixtures.find((item) => item.id === selection.id)
+      : selection?.kind === "run" && linear
+        ? document.runs.find((item) => item.id === selection.id)
+        : undefined;
+  const alike = selected
+    ? [...document.fixtures, ...document.runs].filter((item) => item.product.familyId === selected.product.familyId && item.product.optionId === selected.product.optionId).map((item) => item.id)
+    : [];
+
+  return (
+    <div className="st-panel-body">
+      <header className="st-detail-head">
+        <IconButton icon="back" label="Back to all products" onClick={onBack} />
+        <div>
+          <small>{line.brand}</small>
+          <h3>{line.name}</h3>
+        </div>
+      </header>
+      <p className="st-description">{family.description}</p>
+      <ProductFields choice={choice} onChange={update} />
+      <div className="st-actions">
+        <Button primary wide icon="plus" onClick={() => setTool({ kind: linear ? "run" : "fixture", product: choice })}>
+          {linear ? "Place in the room" : "Place one by one"}
+        </Button>
+        {linear ? <FitMenu choice={choice} /> : <LayoutMenu choice={choice} />}
+        {selected ? (
+          <>
+            <Button wide icon="swap" onClick={() => store.change((doc) => replaceProduct(doc, [selected.id], choice, catalog))}>
+              Swap into {selected.tag}
+            </Button>
+            {alike.length > 1 ? (
+              <Button
+                wide
+                icon="swap"
+                onClick={() => {
+                  store.change((doc) => replaceProduct(doc, alike, choice, catalog));
+                  notify(`Replaced ${alike.length} lights like ${selected.tag}`);
+                }}
+              >
+                Swap all {alike.length} like {selected.tag}
+              </Button>
+            ) : null}
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Runs a layout step and says what it did. */
+function useApply() {
+  const { store, notify } = useStudio();
+  return <T extends Applied>(make: (document: StudioDocument) => T, message: (result: T) => string, nothing: string, citation?: Citation) => {
+    const result = make(store.document);
+    if (result.ids.length === 0) {
+      notify(nothing);
+      return;
+    }
+    store.change(() => result.document);
+    notify(message(result), citation);
+  };
+}
+
+function LayoutMenu({ choice }: { choice: ProductChoice }) {
+  const { catalog, setTool } = useStudio();
+  const { document } = useStudioState();
+  const apply = useApply();
+  const { units } = document.view;
+  const option = catalog.get(choice.familyId)?.options.find((item) => item.id === choice.optionId);
+  if (!option || ["sconce", "picture", "step", "table-lamp", "floor-lamp", "pendant-cone", "pendant-globe"].includes(option.form)) return null;
+  const art = document.elements.filter((element) => element.kind === "art" && element.wall);
+  const run = (close: () => void, action: () => void) => () => {
+    action();
+    setTool({ kind: "select" });
+    close();
+  };
+  return (
+    <Menu
+      label="Lay out a group"
+      align="left"
+      button={
+        <>
+          <Icon name="wand" size={16} />
+          <span>Lay out a group</span>
+          <Icon name="down" size={12} />
+        </>
+      }
+    >
+      {(close) => (
+        <>
+          {WALLS.map((wall) => (
+            <MenuItem
+              key={wall}
+              icon="linear"
+              label={`Wash the ${WALL_LABELS[wall].toLowerCase()}`}
+              onClick={run(close, () =>
+                apply(
+                  (doc) => washWall(doc, catalog, choice, wall),
+                  ({ ids, spacing, setback }) => `${ids.length} lights, ${formatLength(spacing, units)} apart and ${formatLength(setback, units)} off the ${WALL_LABELS[wall].toLowerCase()}`,
+                  "There is no room for a row there",
+                  WALL_WASH_SETBACK_IN.citation,
+                ),
+              )}
+            />
+          ))}
+          <MenuItem
+            icon="target"
+            label={art.length === 1 ? "Light the art" : `Light all ${art.length} pieces of art`}
+            disabled={art.length === 0}
+            onClick={run(close, () =>
+              apply((doc) => lightArt(doc, catalog, choice, art), ({ ids }) => `${ids.length} ${ids.length === 1 ? "light" : "lights"} aimed at the art, ${ART_AIMING_DEG.value}° from straight down`, "There is no art on the walls", ART_AIMING_DEG.citation),
+            )}
+          />
+          <MenuItem
+            icon="plan"
+            label="Fill the ceiling evenly"
+            onClick={run(close, () =>
+              apply(
+                (doc) => fillCeiling(doc, catalog, choice),
+                ({ columns, rows, widest }) => `${columns} by ${rows} grid. With this beam, up to ${formatLength(widest, units)} apart stays even`,
+                "The ceiling already has lights at every grid point",
+                SPACING_CRITERION.citation,
+              ),
+            )}
+          />
+        </>
+      )}
+    </Menu>
+  );
+}
+
+/** Millwork edges that still have no light, grouped by what they belong to. */
+function FitMenu({ choice }: { choice: ProductChoice }) {
+  const { catalog, setTool } = useStudio();
+  const { document } = useStudioState();
+  const { slots } = useGeometry();
+  const apply = useApply();
+  const { units } = document.view;
+  const used = new Set(document.runs.map((run) => run.slotId));
+  const groups = new Map<string, typeof slots>();
+  for (const slot of slots) if (!used.has(slot.id)) groups.set(slot.ownerId, [...(groups.get(slot.ownerId) ?? []), slot]);
+  const nameOf = (ownerId: string) => document.elements.find((element) => element.id === ownerId)?.name ?? "Ceiling cove";
+  const length = (slot: (typeof slots)[number]) => Math.hypot(slot.end[0] - slot.start[0], slot.end[1] - slot.start[1], slot.end[2] - slot.start[2]);
+  return (
+    <Menu
+      label="Fit to millwork"
+      align="left"
+      button={
+        <>
+          <Icon name="linear" size={16} />
+          <span>Fit to millwork</span>
+          <Icon name="down" size={12} />
+        </>
+      }
+    >
+      {(close) =>
+        groups.size === 0 ? (
+          <p className="st-menu-note">Every edge has a light. Add a cove, shelves or cabinets for more.</p>
+        ) : (
+          [...groups].map(([ownerId, free]) => (
+            <MenuItem
+              key={ownerId}
+              label={nameOf(ownerId)}
+              detail={`${free.length} ${free.length === 1 ? "edge" : "edges"}, ${formatLength(free.reduce((sum, slot) => sum + length(slot), 0), units)}`}
+              onClick={() => {
+                apply((doc) => fitSlots(doc, catalog, choice, free), ({ ids }) => `${ids.length} ${ids.length === 1 ? "run" : "runs"} fitted to ${nameOf(ownerId).toLowerCase()}`, "Those edges already have lights");
+                setTool({ kind: "select" });
+                close();
+              }}
+            />
+          ))
+        )
+      }
+    </Menu>
+  );
+}

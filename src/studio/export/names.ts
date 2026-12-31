@@ -1,0 +1,107 @@
+/** Readable names for the object list in Blender, Unity or Unreal. */
+import type { FixtureForm } from "../catalog/types";
+import { WALL_LABELS } from "../model/operations";
+import { WALLS, type Element } from "../model/types";
+import { getFinish } from "../scene/finishes";
+import { getElementDefinition } from "../scene/elements";
+import type { Pane, SceneMesh } from "../scene/types";
+
+/** Top-level folders of an exported scene. */
+export type ExportGroup = "Room" | "Millwork" | "Furniture" | "Fixtures" | "Linear";
+export const EXPORT_GROUPS: ExportGroup[] = ["Room", "Millwork", "Furniture", "Fixtures", "Linear"];
+
+const SURFACE_NAMES: Record<string, string> = {
+  floor: "Floor",
+  ceiling: "Ceiling",
+  soffit: "Ceiling border",
+  raised: "Raised ceiling",
+  "cove-lip": "Cove lip",
+  "cove-trough": "Cove trough",
+  "cove-riser": "Cove sides",
+  panel: "Ceiling panel",
+  "panel-edge": "Ceiling panel edge",
+  slab: "Upper ceiling",
+};
+
+export const FORM_NAMES: Record<FixtureForm, string> = {
+  downlight: "Downlight",
+  adjustable: "Adjustable accent",
+  "wall-washer": "Wall washer",
+  surface: "Surface cylinder",
+  track: "Track head",
+  "pendant-cone": "Pendant",
+  "pendant-globe": "Globe pendant",
+  sconce: "Sconce",
+  picture: "Picture light",
+  step: "Step light",
+  "table-lamp": "Table lamp",
+  "floor-lamp": "Floor lamp",
+  linear: "Linear light",
+};
+
+const PANE_NAMES: Record<Pane["kind"], string> = { window: "window glass", glass: "glass", mirror: "mirror" };
+
+/** Pieces that are carried into the room rather than built into it. */
+const LOOSE_KINDS = new Set(["art", "display", "plinth"]);
+
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const spaced = (id: string) => id.replace(/[-_]+/g, " ").trim();
+
+/** "boucle_ivory" -> "Boucle ivory". */
+export const readable = (id: string) => sentence(spaced(id));
+
+/** "room/north-baseboard" -> "North baseboard", "e3/shelves" of a bookcase -> "Bookcase shelves". */
+export function meshName(mesh: Pick<SceneMesh, "id" | "owner">, element: Pick<Element, "name"> | undefined) {
+  const part = mesh.id.slice(mesh.id.indexOf("/") + 1);
+  if (mesh.owner.kind === "surface") {
+    const wall = WALLS.find((id) => part === id || part.startsWith(`${id}-`));
+    if (wall) return part === wall ? WALL_LABELS[wall] : readable(part);
+    return SURFACE_NAMES[part] ?? readable(part);
+  }
+  return partName(element, spaced(part.replace(/^decor-/, "")));
+}
+
+export function paneName(pane: Pick<Pane, "kind">, element: Pick<Element, "name"> | undefined) {
+  return partName(element, PANE_NAMES[pane.kind]);
+}
+
+function partName(element: Pick<Element, "name"> | undefined, part: string) {
+  const owner = element?.name.trim();
+  if (!owner) return sentence(part);
+  // "Window window glass" helps nobody.
+  const [first, ...others] = part.split(" ");
+  const rest = owner.toLowerCase().endsWith(first) ? others.join(" ") : part;
+  return rest ? `${owner} ${rest}` : owner;
+}
+
+export function elementGroup(element: Pick<Element, "kind">): ExportGroup {
+  if (LOOSE_KINDS.has(element.kind)) return "Furniture";
+  switch (getElementDefinition(element.kind)?.group) {
+    case "Openings":
+      return "Room";
+    case "Millwork":
+    case "Kitchen and bath":
+    case "Features":
+      return "Millwork";
+    default:
+      return "Furniture";
+  }
+}
+
+/** Menu name of a finish; parts the app decorates with share one label, so those use their id. */
+export function materialName(finishId: string) {
+  const finish = getFinish(finishId);
+  return finish.uses.length > 0 ? finish.label : readable(finish.id);
+}
+
+/** Adds 2, 3... to names that repeat, so every object can be told apart. */
+export function createNamer() {
+  const used = new Set<string>();
+  return (name: string) => {
+    const base = name.trim() || "Object";
+    let candidate = base;
+    for (let n = 2; used.has(candidate.toLowerCase()); n += 1) candidate = `${base} ${n}`;
+    used.add(candidate.toLowerCase());
+    return candidate;
+  };
+}

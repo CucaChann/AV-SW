@@ -1,0 +1,188 @@
+/**
+ * Lights that aren't on the surface they are meant to be on. Moving walls or
+ * changing the ceiling can leave them behind, and a saved file can hold anything.
+ */
+import { dot } from "../light/lights";
+import { WALLS, type Room, type Vec3 } from "../model/types";
+import { formatLength } from "../model/units";
+import { ceilingHeightAt, roomTop, wallFrame, wallHeight, wallNormal } from "../scene/frames";
+import type { SceneGeometry, SceneMesh } from "../scene/types";
+import { findingFor, lightNames, them, type Finding, type LightFacts } from "./findings";
+import { groupBy } from "./format";
+import type { FixtureFacts, ReportInput } from "./input";
+
+/** Metres a light may sit off its surface before it is worth mentioning. */
+const SLACK = 0.02;
+/** Lights this close to a piece of millwork count as mounted on it. */
+const REACH = 0.03;
+/** Fixtures closer than this are on the same spot. */
+const SAME_SPOT = 0.05;
+
+type Box = { min: Vec3; max: Vec3 };
+
+function boundsOf({ positions }: SceneMesh): Box {
+  const box: Box = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
+  positions.forEach((value, index) => {
+    const axis = index % 3;
+    box.min[axis] = Math.min(box.min[axis], value);
+    box.max[axis] = Math.max(box.max[axis], value);
+  });
+  return box;
+}
+
+/** Height of the lowest level face of a mesh over a floor position; Infinity where it has none. */
+function lowestFace({ positions: p, indices }: SceneMesh, x: number, z: number) {
+  let lowest = Infinity;
+  for (let i = 0; i < indices.length; i += 3) {
+    const [a, b, c] = [indices[i] * 3, indices[i + 1] * 3, indices[i + 2] * 3];
+    const level = Math.abs(p[b + 1] - p[a + 1]) < 1e-4 && Math.abs(p[c + 1] - p[a + 1]) < 1e-4;
+    if (!level) continue;
+    // In plan, a point inside a triangle is on the same side of all three edges.
+    const side = (from: number, to: number) => (p[to] - p[from]) * (z - p[from + 2]) - (p[to + 2] - p[from + 2]) * (x - p[from]);
+    const sides = [side(a, b), side(b, c), side(c, a)];
+    if (sides.every((value) => value >= -1e-6) || sides.every((value) => value <= 1e-6)) lowest = Math.min(lowest, p[a + 1]);
+  }
+  return lowest;
+}
+
+/** Answers "is there something at this point to mount a light on"; reads the meshes only when asked. */
+function surfaces(scene: SceneGeometry) {
+  let boxes: Box[] | null = null;
+  return {
+    /** Judged by the box around each part, so this says yes too often rather than too rarely. */
+    onElement(point: Vec3) {
+      boxes ??= scene.meshes.filter((mesh) => mesh.owner.kind === "element").map(boundsOf);
+      return boxes.some(({ min, max }) => point.every((value, axis) => value >= min[axis] - REACH && value <= max[axis] + REACH));
+    },
+    /** The ceiling as seen from below: a floating panel hides the slab above it. */
+    ceilingOver: (x: number, z: number) =>
+      Math.min(
+        ...scene.meshes.filter(({ owner }) => owner.kind === "surface" && owner.id === "ceiling").map((mesh) => lowestFace(mesh, x, z)),
+      ),
+  };
+}
+
+type Surfaces = ReturnType<typeof surfaces>;
+
+/** Points of a light that have to be inside the room, and the height it ends at for them. */
+function anchors(light: LightFacts, room: Room): { points: Vec3[]; top: number } {
+  if (light.kind === "run") {
+    // A run on a millwork edge follows that edge, which can be inside a wall niche.
+    return { points: light.run.slotId !== null && !light.detached ? [] : [light.start, light.end], top: roomTop(room) };
+  }
+  const { mount, position } = light.fixture;
+  // For ceiling lights the distance to the ceiling says more than "outside", see offSurface.
+  if (mount === "ceiling" || mount === "pendant") return { points: [position], top: Infinity };
+  return { points: [position], top: mount === "wall" ? wallHeight(room) : roomTop(room) };
+}
+
+function outsideRoom(room: Room, [x, y, z]: Vec3, top: number) {
+  return Math.abs(x) > room.width / 2 + SLACK || Math.abs(z) > room.depth / 2 + SLACK || y < -SLACK || y > top + SLACK;
+}
+
+type OffSurface = { surface: "ceiling" | "wall"; hidden: boolean; where: string };
+
+/** How far a fixture is from its surface; null when it is where it should be or nobody can tell. */
+function offSurface({ document: { room, view } }: ReportInput, { fixture }: FixtureFacts, found: Surfaces): OffSurface | null {
+  const { position, normal, mount } = fixture;
+  if (mount === "ceiling" || mount === "pendant") {
+    const [x, y, z] = position;
+    // Placing tools use the planned height. In a small room the ceiling is built a little differently, so either counts.
+    const planned = ceilingHeightAt(room, x, z);
+    if (Math.abs(planned - y) <= SLACK || found.onElement(position)) return null;
+    const built = found.ceilingOver(x, z);
+    const gap = (Number.isFinite(built) ? built : planned) - y;
+    if (Math.abs(gap) <= SLACK) return null;
+    // Above the ceiling none of its light gets into the room.
+    return { surface: "ceiling", hidden: gap < 0, where: `${formatLength(Math.abs(gap), view.units)} ${gap < 0 ? "above" : "below"} the ceiling` };
+  }
+  if (mount === "wall") {
+    const wall = WALLS.find((item) => dot(wallNormal(item), normal) > 0.9);
+    if (!wall) return null;
+    const { origin, z: inward } = wallFrame(room, wall);
+    const gap = dot([position[0] - origin[0], position[1] - origin[1], position[2] - origin[2]], inward);
+    if (Math.abs(gap) <= SLACK || found.onElement(position)) return null;
+    return { surface: "wall", hidden: false, where: `${formatLength(Math.abs(gap), view.units)} in front of the ${wall} wall` };
+  }
+  // Lamps stand on furniture whose size isn't known here.
+  return null;
+}
+
+/** Fixtures that share a spot, directly or through one between them. */
+function sharedSpots(fixtures: FixtureFacts[]) {
+  let spots: FixtureFacts[][] = [];
+  for (const facts of fixtures) {
+    const [x, y, z] = facts.fixture.position;
+    const near = spots.filter((spot) =>
+      spot.some(({ fixture: { position: p } }) => Math.hypot(p[0] - x, p[1] - y, p[2] - z) <= SAME_SPOT + 1e-6),
+    );
+    spots = [...spots.filter((spot) => !near.includes(spot)), [...near.flat(), facts]];
+  }
+  return spots.filter((spot) => spot.length > 1);
+}
+
+const asLight = (facts: FixtureFacts): LightFacts => ({ ...facts, kind: "fixture" });
+
+export function mountingFindings(input: ReportInput, lights: LightFacts[]): Finding[] {
+  const { room } = input.document;
+  const found = surfaces(input.scene);
+  const findings: Finding[] = [];
+
+  const outside = lights.filter((light) => {
+    const { points, top } = anchors(light, room);
+    return points.some((point) => outsideRoom(room, point, top) && !found.onElement(point));
+  });
+  if (outside.length > 0) {
+    findings.push(
+      findingFor(outside, {
+        topic: "outside",
+        severity: "problem",
+        title: "Outside the room",
+        detail: `${lightNames(outside)}: past the walls, the floor or the ceiling. Move ${them(outside)} back into the room.`,
+      }),
+    );
+  }
+
+  const loose = input.fixtures.flatMap((facts) => {
+    const reported = outside.some((light) => light.kind === "fixture" && light.fixture === facts.fixture);
+    const off = reported ? null : offSurface(input, facts, found);
+    return off ? [{ light: asLight(facts), off }] : [];
+  });
+  for (const group of groupBy(loose, ({ off }) => off.where)) {
+    const members = group.map(({ light }) => light);
+    const { surface, hidden, where } = group[0].off;
+    findings.push(
+      findingFor(members, {
+        topic: "surface",
+        severity: hidden ? "problem" : "check",
+        title: `Not on the ${surface}`,
+        detail: `${lightNames(members)}: ${where}. Move ${them(members)} back onto the ${surface}.`,
+      }),
+    );
+  }
+
+  const sunken = input.fixtures.filter(({ fixture }) => fixture.mount === "pendant" && fixture.position[1] - fixture.drop < -SLACK).map(asLight);
+  if (sunken.length > 0) {
+    findings.push(
+      findingFor(sunken, {
+        topic: "drop",
+        severity: "problem",
+        title: "Pendant hangs into the floor",
+        detail: `${lightNames(sunken)}: the drop is longer than the ceiling is high. Shorten it.`,
+      }),
+    );
+  }
+
+  for (const spot of sharedSpots(input.fixtures)) {
+    const members = spot.map(asLight);
+    findings.push(
+      findingFor(members, {
+        topic: "spot",
+        severity: "check",
+        title: "Fixtures on the same spot",
+        detail: `${lightNames(members)}: on top of each other. Keep one, or move them apart.`,
+      }),
+    );
+  }
+  return findings;
+}

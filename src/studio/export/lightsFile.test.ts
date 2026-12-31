@@ -1,0 +1,235 @@
+import { describe, expect, it } from "vitest";
+import { createCatalog, type LightFamily } from "../catalog/types";
+import { cross } from "../light/lights";
+import { activeScene, addFixtures, addIes, addRun, updateFixture, updateRun } from "../model/operations";
+import type { StudioDocument, Vec3 } from "../model/types";
+import { buildLightsFile, guessExposure, type LightsFile } from "./lightsFile";
+import { exportIesFiles } from "./sceneFiles";
+import { bareRoom, catalog, choice, kitInput, template, withFixture } from "./testRoom";
+
+const lightsOf = (document: StudioDocument) => buildLightsFile(kitInput(document));
+const luminance = ([r, g, b]: Vec3) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const length = (v: Vec3) => Math.hypot(...v);
+
+/** Every number in the file, so that nothing undefined or infinite slips through. */
+function numbers(value: unknown): number[] {
+  if (typeof value === "number") return [value];
+  if (value && typeof value === "object") return Object.values(value).flatMap(numbers);
+  return [];
+}
+
+describe("lights.json", () => {
+  const document = template("great-room");
+  const { plan } = kitInput(document);
+  const lights = lightsOf(document);
+
+  it("lists every fixture and run where the app has it", () => {
+    expect(lights.fixtures.map(({ tag }) => tag)).toEqual(plan.fixtures.map(({ fixture }) => fixture.tag));
+    expect(lights.runs.map(({ tag }) => tag)).toEqual(plan.runs.map(({ run }) => run.tag));
+    lights.fixtures.forEach((entry, i) => {
+      const placed = plan.fixtures[i];
+      entry.position.forEach((value, k) => expect(value).toBeCloseTo(placed.position[k], 4));
+      entry.axis.forEach((value, k) => expect(value).toBeCloseTo(placed.axis[k], 4));
+      expect(entry.lumens).toBeCloseTo(placed.product.lumens, 1);
+    });
+    lights.runs.forEach((entry, i) => {
+      const { litStart, litEnd, litLength, product } = plan.runs[i];
+      entry.start.forEach((value, k) => expect(value).toBeCloseTo(litStart[k], 4));
+      entry.end.forEach((value, k) => expect(value).toBeCloseTo(litEnd[k], 4));
+      expect(entry.lumens).toBeCloseTo(product.lumensPerMeter * litLength, 1);
+      expect(entry.lensWidth).toBeGreaterThan(0);
+    });
+  });
+
+  it("gives directions of length 1 and colors of luminance 1", () => {
+    for (const entry of [...lights.fixtures, ...lights.runs]) {
+      expect(length(entry.axis)).toBeCloseTo(1, 4);
+      expect(length(entry.front)).toBeCloseTo(1, 4);
+      expect(entry.axis[0] * entry.front[0] + entry.axis[1] * entry.front[1] + entry.axis[2] * entry.front[2]).toBeCloseTo(0, 4);
+      expect(luminance(entry.color)).toBeCloseTo(1, 3);
+    }
+  });
+
+  it("has only real numbers, and survives being saved", () => {
+    expect(numbers(lights).every(Number.isFinite)).toBe(true);
+    expect(JSON.parse(JSON.stringify(lights))).toEqual(lights);
+  });
+
+  it("points at IES files that exist and says what they add up to", () => {
+    const files = new Map(exportIesFiles(document, plan).files.map((item) => [`ies/${item.file}`, item]));
+    for (const entry of [...lights.fixtures, ...lights.runs]) {
+      const file = files.get(entry.ies?.file ?? "");
+      expect(file?.lumens ?? 0).toBeCloseTo(entry.ies?.lumens ?? -1, 2);
+      expect(file?.tags).toContain(entry.tag);
+    }
+  });
+
+  it("carries all lighting scenes, with the one on screen first in the lists above", () => {
+    expect(lights.scenes.map(({ name }) => name)).toEqual(document.scenes.map(({ name }) => name));
+    expect(lights.scenes.filter(({ active }) => active).map(({ name }) => name)).toEqual([activeScene(document).name]);
+    const active = lights.scenes.find((scene) => scene.active);
+    for (const { id, level, cctK, color } of [...lights.fixtures, ...lights.runs]) expect(active?.lights[id]).toEqual({ level, cctK, color });
+    for (const scene of lights.scenes) expect(Object.keys(scene.lights)).toHaveLength(plan.fixtures.length + plan.runs.length);
+  });
+
+  it("knows the zone levels of a scene that isn't on screen", () => {
+    const [first] = document.fixtures;
+    for (const scene of document.scenes) {
+      const entry = lights.scenes.find(({ name }) => name === scene.name);
+      expect(entry?.lights[`fixture/${first.id}`].level).toBeCloseTo(scene.zones[first.zoneId]?.level ?? 0, 3);
+    }
+  });
+});
+
+describe("lights.json details", () => {
+  it("keeps the side an asymmetric run throws to", () => {
+    const product = choice("generic-grazer");
+    const { document, id } = addRun(bareRoom(), { product, start: [-1, 2.6, -1.5], end: [1, 2.6, -1.5], normal: [0, -1, 0] });
+    for (const flip of [false, true]) {
+      const turned = updateRun(document, id, { flip });
+      const [entry] = lightsOf(turned).runs;
+      const [light] = kitInput(turned).plan.lights;
+      if (light.kind !== "line") throw new Error("A run should be a line of light");
+      const along = [0, 1, 2].map((k) => (light.end[k] - light.start[k]) / 2) as Vec3;
+      const side = cross(light.axis, along);
+      cross(entry.axis, entry.front).forEach((value, k) => expect(value).toBeCloseTo(side[k], 4));
+    }
+  });
+
+  it("sends plain frosted light without a file and measured light with one", () => {
+    const linear = catalog.get("generic-linear") as LightFamily;
+    const measured: LightFamily = {
+      ...linear,
+      id: "test-measured",
+      options: [
+        {
+          ...linear.options[0],
+          measured: { peakDeg: 0, peakCdPerLumen: 0.42, half: [48, 48], tenth: [74, 74], sideHalf: 55, sideTenth: 80 },
+        },
+      ],
+    };
+    const products = createCatalog([linear, measured]);
+    const line = { start: [-1, 2.6, 0] as Vec3, end: [1, 2.6, 0] as Vec3 };
+    const document = [linear.id, measured.id].reduce(
+      (room, familyId) => addRun(room, { product: { ...choice(linear.id), familyId }, ...line }).document,
+      bareRoom(),
+    );
+    expect(buildLightsFile(kitInput(document, products)).runs.map(({ diffuse }) => diffuse)).toEqual([true, false]);
+  });
+
+  it("notes the opening a recessed fixture leaves in the ceiling", () => {
+    const document = withFixture(withFixture(bareRoom(), "generic-downlight", {}, { position: [1, 2.7, -0.5] }), "generic-pendant-cone", {}, { mount: "pendant" });
+    const [recessed, pendant] = lightsOf(document).fixtures;
+    expect(recessed.opening?.center).toEqual([1, 2.7, -0.5]);
+    expect(recessed.opening?.radius).toBeGreaterThan(0.01);
+    expect(pendant.opening).toBeNull();
+  });
+
+  it("keeps a recessed light clear of the edge of its opening", () => {
+    for (const aperture of [0.02, 0.05, 0.1016, 0.15]) {
+      const family: LightFamily = { ...(catalog.get("generic-downlight") as LightFamily), id: "generic-downlight", aperture };
+      const document = withFixture(bareRoom(), "generic-downlight");
+      const [{ radius, position, opening }] = buildLightsFile(kitInput(document, createCatalog([family]))).fixtures;
+      const above = position[1] + radius * Math.sin((80 * Math.PI) / 180) - 2.7;
+      expect(above * Math.tan((80 * Math.PI) / 180)).toBeLessThan(opening?.radius ?? 0);
+    }
+  });
+
+  it("gives the brightest candela and the spread of a beam", () => {
+    const [entry] = lightsOf(withFixture(bareRoom(), "generic-downlight", { lumens: 1000, beamDeg: 30 })).fixtures;
+    const [{ product }] = kitInput(withFixture(bareRoom(), "generic-downlight", { lumens: 1000, beamDeg: 30 })).plan.fixtures;
+    expect(entry.candela).toBeCloseTo(product.table.peak * 1000, 0);
+    expect(entry.spreadDeg).toBeGreaterThan(30);
+    expect(entry.spreadDeg).toBeLessThanOrEqual(180);
+    const [globe] = lightsOf(withFixture(bareRoom(), "generic-pendant-globe", {}, { mount: "pendant" })).fixtures;
+    expect(globe.spreadDeg).toBe(360);
+  });
+
+  it("puts sky and sun behind the windows", () => {
+    const room = template("great-room");
+    const at = (exterior: StudioDocument["view"]["exterior"]) => lightsOf({ ...room, view: { ...room.view, exterior } });
+    const [night, day, sun] = [at("night"), at("day"), at("sun")];
+    expect(night.sun).toBeNull();
+    expect(sun.sun?.lux).toBeGreaterThan(1000);
+    expect(sun.sun?.axis[1]).toBeLessThan(0);
+    expect(day.windows.length).toBeGreaterThan(0);
+    expect(day.windows).toHaveLength(kitInput(room).plan.lights.filter(({ kind }) => kind === "area").length);
+    expect(day.windows[0].lux).toBeGreaterThan(night.windows[0].lux * 50);
+    const [{ axis, center, width, height }] = day.windows;
+    // Into the room.
+    expect(axis[0] * center[0] + axis[2] * center[2]).toBeLessThan(0);
+    expect(width * height).toBeGreaterThan(1);
+  });
+
+  it("passes on the camera, the saved views and the exposure", () => {
+    const document = template("gallery");
+    const input = kitInput(document);
+    const given = buildLightsFile({ ...input, exposure: 0.0123456789, backdrop: { file: "exterior.jpg", brightness: 0.36 } });
+    expect(given.camera).toEqual({ position: [0, 1.5, 1.8], target: [0, 1.2, -2], fov: 55, aspect: 1.6 });
+    expect(given.views.map(({ name }) => name)).toEqual(document.views?.map(({ name }) => name));
+    expect(given.exposure.fromApp).toBe(0.012346);
+    expect(given.backdrop).toEqual({ file: "exterior.jpg", brightness: 0.36 });
+    const bare = buildLightsFile({ ...input, camera: { position: [0, 1, 2], target: [0, 1, 0], fov: 50 } });
+    expect(bare.camera.aspect).toBeCloseTo(16 / 9, 3);
+    for (const aspect of [0, NaN, Infinity]) expect(buildLightsFile({ ...input, camera: { ...input.camera, aspect } }).camera.aspect).toBeCloseTo(16 / 9, 3);
+    expect(bare.exposure.fromApp).toBeNull();
+    expect(bare.backdrop).toBeNull();
+  });
+
+  it("says what is missing in plain words", () => {
+    let document = bareRoom();
+    for (const lumens of [0, 700, 0, 0, 0]) document = withFixture(document, "generic-downlight", { lumens });
+    const { document: loaded, id } = addIes(document, { name: "broken.ies", text: "not an IES file" });
+    const [, second] = loaded.fixtures;
+    const { notes } = buildLightsFile({
+      ...kitInput(updateFixture(loaded, second.id, { product: { ...second.product, iesId: id } })),
+      missing: ["Side table", "Bowl"],
+    });
+    expect(notes).toEqual([
+      "No lumens are known for D1, D3 to D5, so they stay dark.",
+      "The IES file for D2 can't be read, so the catalog beam is used.",
+      "This furniture could not be loaded and is left out: Side table, Bowl.",
+    ]);
+    expect(lightsOf(withFixture(bareRoom(), "generic-downlight", { lumens: 0 })).notes).toEqual(["No lumens are known for D1, so it stays dark."]);
+    expect(lightsOf(withFixture(bareRoom(), "generic-downlight")).notes).toEqual([]);
+  });
+
+  it("keeps what a product's numbers rest on with the light itself", () => {
+    const downlight = catalog.get("generic-downlight") as LightFamily;
+    const real: LightFamily = {
+      ...downlight,
+      id: "test-real",
+      review: "proposed",
+      aperture: 0.1,
+      options: [
+        { id: "a", label: "25\u00b0", distribution: "spot", form: "downlight", beamDeg: 25, lumens: 600, watts: 9 },
+        { id: "b", label: "25\u00b0, small", distribution: "spot", form: "downlight", beamDeg: 25, lumens: 600, watts: 9, aperture: 0.03 },
+      ],
+    };
+    const products = createCatalog([real]);
+    const document = real.options.reduce((room, option) => {
+      const { generic: _, ...product } = choice(downlight.id);
+      return addFixtures(room, [{ product: { ...product, familyId: real.id, optionId: option.id }, mount: "ceiling", position: [0, 2.7, 0], normal: [0, -1, 0] }]).document;
+    }, bareRoom());
+    const { fixtures, notes } = buildLightsFile(kitInput(document, products));
+    expect(notes).toEqual([]);
+    expect(fixtures[0].assumptions).toEqual(["Beam rebuilt from the beam angle alone; load the IES file for final numbers"]);
+    // The opening of the version itself counts, not the one of its family.
+    expect(fixtures[0].radius).toBeCloseTo(0.0165, 6);
+    expect(fixtures[1].radius).toBeCloseTo(0.009, 6);
+  });
+
+  it("guesses a brighter picture for a darker room", () => {
+    const room = { width: 5, depth: 4, height: 2.7 };
+    expect(guessExposure(room, 1000) / guessExposure(room, 4000)).toBeCloseTo(4, 6);
+    expect(guessExposure(room, 0)).toBeLessThan(Infinity);
+    // 6000 lm in 88.6 m2 of half-gray surfaces: 135 lux, 21.6 cd/m2 on average.
+    expect(guessExposure(room, 6000) * 21.56).toBeCloseTo(0.18, 2);
+  });
+
+  it("works for a room without lights", () => {
+    const empty: LightsFile = lightsOf(bareRoom());
+    expect([empty.fixtures, empty.runs, empty.windows]).toEqual([[], [], []]);
+    expect(empty.scenes[0].exposureGuess).toBeGreaterThan(0);
+  });
+});
