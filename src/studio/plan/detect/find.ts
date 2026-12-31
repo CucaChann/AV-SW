@@ -541,7 +541,7 @@ function finish(ready: Ready, best: Result | null): Found {
 
   const size = Math.max(box.right - box.left, box.bottom - box.top);
   if (size < LIKELY_SIZE.least || size > LIKELY_SIZE.most) notes.unshift(`The building would be ${size < 10 ? size.toFixed(1) : Math.round(size)} m long. Check the scale of the drawing.`);
-  if (best.others.some(({ length }) => length > best.walls.reduce((sum, { a, b }) => sum + distance(a, b), 0) * 0.35)) notes.unshift("There is more than one plan in this drawing. The largest one was used. To use another one, mark that part of the drawing.");
+  if (best.others.some(({ length }) => length > best.walls.reduce((sum, { a, b }) => sum + distance(a, b), 0) * 0.35)) notes.unshift("There is more than one plan in this drawing. The largest one was used. To use another one, go back and put a frame around it.");
   if (alone) notes.push("The walls are drawn as single lines, so their thickness is a guess.");
   const guessed = openings.filter(({ id }) => best.guessed.has(id));
   const guesses = (kind: OpeningKind) => guessed.filter((opening) => opening.kind === kind).length;

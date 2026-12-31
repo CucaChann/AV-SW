@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { removeOpening, removeWall, roomsOf } from "../../plan/edit";
+import { addWall, removeOpening, removeWall, roomsOf, setOpening, setRoom } from "../../plan/edit";
 import type { Point, PlanDraft, PlanOpening } from "../../plan/types";
 import { drawPlan, PLAIN, sheetOf } from "../../plan/testing/draw";
 import { FLAT, VILLA } from "../../plan/testing/houses";
 import { planOf } from "../../plan/testing/planOf";
-import { aroundRoom } from "./aroundRoom";
+import { aroundRoom, placeAround } from "./aroundRoom";
 import { checksOf, isChecked, looseEnds } from "./checks";
 import { begin, record, redo, rest, undo } from "./history";
 import { nearestWall, pickAt } from "./pick";
-import { buildingOn, doorIn, doorOf, onLines, type Door } from "./size";
-import { betweenLines, jambsAt, LineIndex, snap, snapAcross, swingAt, thicknessAlong, type Segment, type Swing } from "./snap";
+import { buildingOn, doorIn, doorOf, edgesOf, onLines, type Door } from "./size";
+import { lostOpenings, withKnownNames, type Written } from "./roomNames";
+import { betweenLines, doorAt, jambsAt, LineIndex, snap, snapAcross, squared, swingAt, thicknessAlong, type Segment, type Swing } from "./snap";
 import { symbolOf } from "./symbols";
 import { fitView, fromScreen, onScreen, pinched, zoomAt } from "./view";
 
@@ -91,6 +92,25 @@ describe("exact places", () => {
     expect(at[0]).toBeCloseTo(at[1], 9);
   });
 
+  it("keeps a long wall straight though the hand isn't", () => {
+    const from: Point[] = [[1, 1]];
+    const alone = { corners: [], walls: [], reach: 0.2 };
+    // Three degrees off over nine meters, far more than the pointer reaches.
+    expect(snap([10, 1.45], { ...alone, from })).toMatchObject({ at: [10, 1], on: "square" });
+    expect(snap([10, 2], { ...alone, from }).on).toBe("free");
+    // What is drawn right here counts more than being level.
+    const lines = new LineIndex([[[8, 1.5], [12, 1.5]]]);
+    expect(snap([10, 1.45], { ...alone, lines, from }).at[1]).toBeCloseTo(1.5, 9);
+  });
+
+  it("makes a line straight whose length is typed", () => {
+    expect(squared([1, 1], [5, 1.9])).toEqual([near(1 + Math.hypot(4, 0.9)), 1]);
+    expect(squared([1, 1], [0.2, -3])).toEqual([1, near(1 - Math.hypot(0.8, 4))]);
+    expect(squared([0, 0], [3, 2.8]).map((value) => Number(value.toFixed(6)))).toEqual([2.901724, 2.901724]);
+    // Twenty-five degrees are meant.
+    expect(squared([0, 0], [4, 1.9])).toEqual([4, 1.9]);
+  });
+
   it("lines up with other corners and shows why", () => {
     const { at, guides } = snap([2, 3.9], to);
     expect(at).toEqual([2, 4]);
@@ -108,6 +128,24 @@ describe("exact places", () => {
     expect(jambsAt(lines, [[0, 0], [6, 0]], 4.5, 0.2)).toBeNull();
   });
 
+  it("finds walls that are filled with black as well", () => {
+    const wall: Point[] = [[0, -0.1], [6, -0.1], [6, 0.1], [0, 0.1]];
+    const lines = new LineIndex(edgesOf({ lines: [], fills: [{ outline: wall, shade: 0, layer: 0 }] }));
+    expect(thicknessAlong(lines, [0, 0], [6, 0])).toBeCloseTo(0.2, 9);
+    expect(onLines([5.93, 0.15], lines, 0.2)).toEqual([6, 0.1]);
+  });
+
+  it("starts at the wall that is there and not between it and the bed next to it", () => {
+    // The faces of a wall, a bed 10 cm away from it, and farther in a wall that is only drawn so far.
+    const lines = new LineIndex([[[0, 0.1], [6, 0.1]], [[0, -0.1], [6, -0.1]], [[2, 0.2], [4, 0.2]], [[0, 1.5], [6, 1.5]], [[0, 1.6], [6, 1.6]]]);
+    const wall: [Point, Point] = [[0, 0], [6, 0]];
+    const drawn = { corners: [], walls: [wall], lines, reach: 0.25 };
+    for (const z of [0.05, 0.12, 0.15, 0.19, 0.24]) expect(snap([3, z], drawn)).toMatchObject({ at: [3, 0], on: "wall" });
+    expect(snap([3, 1.52], drawn).at[1]).toBeCloseTo(1.55, 9);
+    // Without the wall the lines count.
+    expect(snap([3, 0.15], { ...drawn, walls: [] }).at[1]).toBeCloseTo(0.15, 9);
+  });
+
   it("reads the swing of a door from the drawing", () => {
     const wall: Segment = [[0, 0], [6, 0]];
     const middle = (x: number, y: number): Swing => ({ center: [x, y > 0 ? 0.1 : -0.1], middle: [x + (x < 2.5 ? 0.636 : -0.636), y] });
@@ -115,6 +153,15 @@ describe("exact places", () => {
     expect(swingAt([middle(2.9, -0.736)], wall, 2.45, 0.9)).toEqual({ hinge: "to", opens: "left" });
     // Another door along the wall, and a round table in the doorway.
     expect(swingAt([middle(4.5, 0.736), { center: [2, 0.1], middle: [2.2, 0.3] }], wall, 2.45, 0.9)).toBeNull();
+  });
+
+  it("tells which kind of door is drawn", () => {
+    const wall: Segment = [[0, 0], [6, 0]];
+    const swing = (x: number, way: number, wide: number): Swing => ({ center: [x, 0.1], middle: [x + way * wide * 0.707, 0.1 + wide * 0.707] });
+    expect(doorAt([swing(2, 1, 0.9)], wall, 2.45, 0.9)).toEqual({ kind: "door", hinge: "from", opens: "right" });
+    expect(doorAt([swing(2, 1, 0.8), swing(3.6, -1, 0.8)], wall, 2.8, 1.6)).toEqual({ kind: "double-door", hinge: "from", opens: "right" });
+    expect(doorAt([], wall, 3, 3.6)).toEqual({ kind: "sliding-door" });
+    expect(doorAt([], wall, 3, 0.8)).toEqual({ kind: "door" });
   });
 
   it("looks only at lines nearby", () => {
@@ -127,6 +174,48 @@ describe("exact places", () => {
   it("stops a wall where it is in line with something", () => {
     expect(snapAcross(0.52, [0, 0.5, 1], 0.05)).toBe(0.5);
     expect(snapAcross(0.7, [0, 0.5, 1], 0.05)).toBe(0.7);
+  });
+});
+
+describe("names of rooms", () => {
+  const named = (draft: PlanDraft) => draft.plan.rooms.map(({ name }) => name).sort();
+  /** A word 20 cm high, written at a place in the plan. */
+  const word = (text: string, at: Point): Written => ({ word: { text, at, width: text.length * 0.13, height: 0.2, turn: 0 }, at });
+  const wallAt = (p: Point) => pickAt(FLAT, roomsOf(FLAT.plan).rooms, p, 0.05, "wall")!.id;
+
+  it("come back with the wall that made the room", () => {
+    const bath = FLAT.plan.rooms.find(({ name }) => name === "Bath")!;
+    const before = setRoom(FLAT, bath.id, { height: 2.4 });
+    const open = removeWall(before, wallAt([8.2, 6.5]));
+    const kept = withKnownNames([], before, open);
+    expect(named(kept)).toHaveLength(5);
+    const closed = withKnownNames([before], kept, addWall(kept, [8.2, 5.1], [8.2, 8.4]));
+    expect(named(closed)).toEqual(named(before));
+    expect(closed.plan.rooms.find(({ name }) => name === "Bath")).toMatchObject({ height: 2.4, id: bath.id });
+  });
+
+  it("come from the drawing when a room is closed or an open space is divided", () => {
+    const words = [word("LIVING", [1.5, 2]), word("DINING", [4.5, 2]), word("12'-0\" x 9'-0\"", [4.5, 2.4])];
+    const around: Array<[Point, Point]> = [[[0, 0], [6, 0]], [[6, 0], [6, 4]], [[6, 4], [0, 4]], [[0, 4], [0, 0]]];
+    let draft: PlanDraft = { plan: { corners: [], walls: [], rooms: [] }, openings: [] };
+    for (const [a, b] of around) draft = withKnownNames([], draft, addWall(draft, a, b), words);
+    expect(named(draft)).toEqual(["Living, dining"]);
+    draft = withKnownNames([], draft, addWall(draft, [3, 0], [3, 4], { open: true }), words);
+    expect(named(draft)).toEqual(["Dining", "Living"]);
+  });
+
+  it("stay as they are when a person gave them", () => {
+    const words = [word("LIVING", [3, 2])];
+    const wall = FLAT.plan.walls[3];
+    expect(withKnownNames([], FLAT, removeOpening(FLAT, FLAT.openings[0].id), words).plan).toBe(FLAT.plan);
+    expect(named(withKnownNames([], FLAT, removeWall(FLAT, wall.id), words))).not.toContain("Living");
+  });
+
+  it("tells when a door is gone that nobody took away", () => {
+    const [first] = FLAT.openings;
+    expect(lostOpenings(FLAT, removeOpening(FLAT, first.id))).toBe("A door no longer fits and is gone. Undo brings it back.");
+    expect(lostOpenings(FLAT, removeWall(FLAT, first.wallId))).toBe("");
+    expect(lostOpenings(FLAT, FLAT)).toBe("");
   });
 });
 
@@ -179,6 +268,19 @@ describe("what is around a room", () => {
     expect(top.length).toBeGreaterThan(4.5);
     expect(top.length).toBeLessThan(4.8);
     expect(pieces.find(({ text }) => text === "Window")!.length).toBe(2);
+  });
+});
+
+describe("the place for a name", () => {
+  it("is as wide as the room where the name stands", () => {
+    // An L: 6 m wide at the top, and a leg of 2 m on the left.
+    const outline: Point[] = [[0, 0], [6, 0], [6, 2], [2, 2], [2, 5], [0, 5]];
+    expect(placeAround([outline], [3, 1])).toEqual({ width: 6, height: 2 });
+    expect(placeAround([outline], [1, 3.5])).toEqual({ width: 2, height: 3 });
+    // A shaft in the middle of a room is in the way.
+    const box: Point[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
+    const shaft: Point[] = [[4, 4], [6, 4], [6, 6], [4, 6]];
+    expect(placeAround([box, shaft], [2, 5])).toEqual({ width: 4, height: 10 });
   });
 });
 
@@ -243,6 +345,17 @@ describe("things to check", () => {
     const [left, top] = [Math.min(...FLAT.plan.corners.map((corner) => corner.x)), Math.min(...FLAT.plan.corners.map((corner) => corner.z))];
     const line = withPieces([left - 2, top - 1.5, left + 4, top - 1.5]);
     expect(buildingOn({ draft: line, laid, notes: [] })).toEqual(buildingOn({ draft: FLAT, laid, notes: [] }));
+  });
+});
+
+describe("doors and the ceiling", () => {
+  it("tells of what is higher than the ceiling of its room", () => {
+    const window = FLAT.openings.find(({ kind, width }) => kind === "window" && width === 1.2)!;
+    const texts = (draft: PlanDraft, floor: number) => checksOf(draft, roomsOf(draft.plan).rooms, floor).map(({ text }) => text).filter((text) => text.includes("ceiling"));
+    expect(texts(FLAT, 2.7)).toEqual([]);
+    expect(texts(setOpening(FLAT, window.id, { head: 2.9 }), 2.7)).toEqual(["A door or window is higher than the ceiling near Bedroom 1"]);
+    const room = FLAT.plan.rooms.find(({ name }) => name === "Bedroom 1")!;
+    expect(texts(setRoom(setOpening(FLAT, window.id, { head: 2.9 }), room.id, { height: 3.2 }), 2.7)).toEqual([]);
   });
 });
 

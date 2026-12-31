@@ -1,27 +1,37 @@
 /** Beside the plan: what is picked, or the whole floor. */
-import { useId, type ReactNode } from "react";
-import { formatAbout, formatArea, formatLength, inches, type UnitSystem } from "../../model/units";
-import { canRemoveCorner, moveOpening, removeCorner, setLength, setOpening, setRoom, setWall, THICKNESS } from "../../plan/edit";
+import { useId, type KeyboardEvent, type ReactNode } from "react";
+import { feet, formatAbout, formatArea, formatLength, inches, type UnitSystem } from "../../model/units";
+import { canRemoveCorner, freeStretches, moveOpening, removeCorner, setLength, setOpening, setRoom, setWall } from "../../plan/edit";
 import { distance, dot2, minus, toward } from "../../plan/geometry";
 import { OPENINGS } from "../../plan/openings";
 import type { PlacedRoom } from "../../plan/rooms";
 import { wallEnds } from "../../plan/tidy";
 import type { OpeningKind, PlanDraft, PlanWall, Point } from "../../plan/types";
 import { Button, CommitInput, Field, IconButton, LengthInput, Section, Segmented, Select, Slider, Toggle } from "../controls";
-import { aroundRoom, besides } from "./aroundRoom";
+import { aroundRoom, besides, ceilingOver } from "./aroundRoom";
 import type { Check } from "./checks";
 import { PlanIcon } from "./icons";
 import { roomSize } from "./PlanCanvas";
 import type { Picked } from "./pick";
 
-/** Floors in homes, metres. */
-export const CEILINGS = { least: 1.8, most: 9, usual: 2.7432 };
+/** Nine feet, metres. */
+export const USUAL_CEILING = 2.7432;
 const USUAL_NAMES = ["Living room", "Great room", "Kitchen", "Dining room", "Primary bedroom", "Bedroom", "Primary bath", "Bath", "Powder room", "Hall", "Entry", "Closet", "Pantry", "Laundry", "Office", "Mudroom", "Media room", "Gym", "Stairs", "Garage"];
-const THICKNESSES: Record<UnitSystem, number[]> = { imperial: [4.5, 6.5, 8, 10, 12].map(inches), metric: [0.1, 0.15, 0.2, 0.25, 0.3] };
+export const THICKNESSES: Record<UnitSystem, number[]> = { imperial: [4.5, 6.5, 8, 10, 12].map(inches), metric: [0.1, 0.15, 0.2, 0.25, 0.3] };
+
+/** Limits of the fields in numbers that people can read, metres. */
+const LIMITS: Record<UnitSystem, { wall: [number, number]; thick: [number, number]; opening: number; high: number; ceiling: [number, number] }> = {
+  imperial: { wall: [inches(2), feet(600)], thick: [inches(1), feet(3)], opening: inches(8), high: inches(4), ceiling: [feet(6), feet(30)] },
+  metric: { wall: [0.05, 200], thick: [0.02, 1], opening: 0.2, high: 0.1, ceiling: [1.8, 9] },
+};
 
 export type Change = (change: (draft: PlanDraft) => PlanDraft) => void;
 
 type PartProps = { draft: PlanDraft; rooms: readonly PlacedRoom[]; units: UnitSystem; onChange: Change; /** Null for no selection. */ onPick(picked: Picked | null): void; onRemove(): void };
+
+/** A finger taps, and has no keys to hold. */
+const onTouch = () => window.matchMedia("(pointer: coarse)").matches;
+const click = () => (onTouch() ? "Tap" : "Click");
 
 /** What people call the ends of a wall on the screen. */
 export function endNames([a, b]: [Point, Point]): [string, string] {
@@ -45,7 +55,7 @@ function Head({ title, detail, children, onClose }: { title: string; detail?: st
   );
 }
 
-export function WallPart({ draft, rooms, units, onChange, onPick, onRemove, wall, stays, onStays, onSplit }: PartProps & { wall: PlanWall; stays: "from" | "to"; onStays(stays: "from" | "to"): void; onSplit(): void }) {
+export function WallPart({ draft, rooms, units, onChange, onPick, onRemove, wall, stays, onStays, onSplit, onAdd }: PartProps & { wall: PlanWall; stays: "from" | "to"; onStays(stays: "from" | "to"): void; onSplit(): void; onAdd(kind: OpeningKind): void }) {
   const ends = wallEnds(draft, wall);
   if (!ends) return null;
   const length = distance(...ends);
@@ -65,17 +75,18 @@ export function WallPart({ draft, rooms, units, onChange, onPick, onRemove, wall
       <div className="pl-panel-body">
         <div className="st-row">
           <Field label="Length">
-            <LengthInput value={length} units={units} min={0.05} max={200} label="Length" onCommit={(meters) => onChange((now) => setLength(now, wall.id, meters, stays))} />
+            <LengthInput value={length} units={units} min={LIMITS[units].wall[0]} max={LIMITS[units].wall[1]} label="Length" onCommit={(meters) => onChange((now) => setLength(now, wall.id, meters, stays))} />
           </Field>
           {wall.open ? null : (
             <Field label="Thickness">
-              <LengthInput value={wall.thickness} units={units} min={THICKNESS.least} max={THICKNESS.most} label="Thickness" onCommit={(thickness) => onChange((now) => setWall(now, wall.id, { thickness }))} />
+              <LengthInput value={wall.thickness} units={units} min={LIMITS[units].thick[0]} max={LIMITS[units].thick[1]} label="Thickness" onCommit={(thickness) => onChange((now) => setWall(now, wall.id, { thickness }))} />
             </Field>
           )}
         </div>
+        {wall.open ? null : <Thicknesses units={units} value={wall.thickness} onChange={(thickness) => onChange((now) => setWall(now, wall.id, { thickness }))} />}
         {clear.map((side) => (
           <Field key={side.id} label={`Clear length in ${side.name}`}>
-            <LengthInput value={side.length} units={units} min={0.05} max={200} label={`Clear length in ${side.name}`} onCommit={(meters) => onChange((now) => setLength(now, wall.id, length + meters - side.length, stays))} />
+            <LengthInput value={side.length} units={units} min={LIMITS[units].wall[0]} max={LIMITS[units].wall[1]} label={`Clear length in ${side.name}`} onCommit={(meters) => onChange((now) => setLength(now, wall.id, length + meters - side.length, stays))} />
           </Field>
         ))}
         <p className="st-note">Length is measured between the middles of the walls it meets.</p>
@@ -83,17 +94,14 @@ export function WallPart({ draft, rooms, units, onChange, onPick, onRemove, wall
           <span>When the length changes</span>
           <Segmented wide label="When the length changes" value={stays} options={names.map((name, i) => ({ value: (["from", "to"] as const)[i], label: `${name} stays` })).sort((one, two) => (/Left|Top/.test(one.label) ? -1 : /Left|Top/.test(two.label) ? 1 : 0))} onChange={onStays} />
         </div>
-        {wall.open ? null : (
-          <div className="st-chips" role="group" aria-label="Usual thicknesses">
-            {THICKNESSES[units].map((thickness) => (
-              <button key={thickness} type="button" className={Math.abs(thickness - wall.thickness) < 0.001 ? "is-active" : ""} onClick={() => onChange((now) => setWall(now, wall.id, { thickness }))}>
-                {formatLength(thickness, units)}
-              </button>
-            ))}
-          </div>
-        )}
         <Toggle label="Only a line between two rooms, no wall" checked={wall.open === true} onChange={(open) => onChange((now) => setWall(now, wall.id, { open }))} />
         <div className="pl-buttons">
+          {wall.open ? null : (
+            <>
+              <Tool icon="door" label="Add a door" onClick={() => onAdd("door")} />
+              <Tool icon="window" label="Add a window" onClick={() => onAdd("window")} />
+            </>
+          )}
           <Tool icon="split" label="Split in two" onClick={onSplit} />
           <Button icon="trash" onClick={onRemove}>
             Delete
@@ -103,6 +111,20 @@ export function WallPart({ draft, rooms, units, onChange, onPick, onRemove, wall
     </>
   );
 }
+
+/** Thicknesses that walls often have, under the field for it. */
+const Thicknesses = ({ units, value, onChange }: { units: UnitSystem; value: number; onChange(thickness: number): void }) => (
+  <div className="st-field">
+    <small>Usual thicknesses</small>
+    <div className="st-chips pl-thick" role="group" aria-label="Usual thicknesses">
+      {THICKNESSES[units].map((usual) => (
+        <button key={usual} type="button" className={Math.abs(usual - value) < 0.001 ? "is-active" : ""} onClick={() => onChange(usual)}>
+          {formatLength(usual, units)}
+        </button>
+      ))}
+    </div>
+  </div>
+);
 
 /** A button with one of the plan's own icons. */
 export const Tool = ({ icon, label, onClick, disabled }: { icon: Parameters<typeof PlanIcon>[0]["name"]; label: string; onClick(): void; disabled?: boolean }) => (
@@ -123,6 +145,8 @@ export function OpeningPart({ draft, rooms, units, onChange, onPick, onRemove, i
   // Counted from the left or from the top, whichever way the wall was drawn.
   const first = /Left|Top/.test(names[0]);
   const length = distance(...ends);
+  const free = freeStretches(draft, wall.id, id).find(([from, to]) => opening.at > from - 0.001 && opening.at < to + 0.001);
+  const widest = free ? free[1] - free[0] : length;
   const start = first ? opening.at - opening.width / 2 : length - opening.at - opening.width / 2;
   const change = (part: Parameters<typeof setOpening>[2]) => onChange((now) => setOpening(now, id, part));
   const ordered = <T,>(list: [T, T]): [T, T] => (first ? list : [list[1], list[0]]);
@@ -141,18 +165,18 @@ export function OpeningPart({ draft, rooms, units, onChange, onPick, onRemove, i
         </Field>
         <div className="st-row">
           <Field label="Width">
-            <LengthInput value={opening.width} units={units} min={0.2} max={Math.max(0.2, length - 0.04)} label="Width" onCommit={(width) => change({ width })} />
+            <LengthInput value={opening.width} units={units} min={LIMITS[units].opening} max={Math.max(LIMITS[units].opening, widest)} label="Width" onCommit={(width) => change({ width })} />
           </Field>
           <Field label={`From the ${first ? names[0] : names[1]} end`.replace(/the (\w)/, (_, letter: string) => `the ${letter.toLowerCase()}`)}>
             <LengthInput value={start} units={units} max={length} label="Distance to the end of the wall" onCommit={(meters) => onChange((now) => moveOpening(now, id, first ? meters + opening.width / 2 : length - meters - opening.width / 2))} />
           </Field>
         </div>
         <div className="st-row">
-          <Field label={opening.kind === "window" ? "Bottom above the floor" : "Step above the floor"}>
-            <LengthInput value={opening.sill} units={units} max={Math.max(0, opening.head - 0.1)} label="Bottom above the floor" onCommit={(sill) => change({ sill })} />
+          <Field label={opening.kind === "window" ? "Bottom above floor" : "Step above floor"}>
+            <LengthInput value={opening.sill} units={units} max={Math.max(0, opening.head - LIMITS[units].high)} label="Bottom above the floor" onCommit={(sill) => change({ sill })} />
           </Field>
-          <Field label="Top above the floor">
-            <LengthInput value={opening.head} units={units} min={opening.sill + 0.1} max={ceiling} label="Top above the floor" onCommit={(head) => change({ head })} />
+          <Field label="Top above floor">
+            <LengthInput value={opening.head} units={units} min={opening.sill + LIMITS[units].high} max={ceilingOver(draft, rooms, wall, opening.at, ceiling)} label="Top above the floor" onCommit={(head) => change({ head })} />
           </Field>
         </div>
         {opening.kind === "door" ? (
@@ -194,6 +218,32 @@ export function freeName(name: string, taken: readonly string[]) {
   return `${name} ${number}`;
 }
 
+const STEPS: Record<string, number | undefined> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+/** Names to choose from. One stop for the Tab key: the arrow keys go from name to name. */
+function UsualNames({ value, onPick }: { value: string; onPick(name: string): void }) {
+  const first = Math.max(0, USUAL_NAMES.indexOf(value));
+  const go = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = STEPS[event.key];
+    if (!step) return;
+    // The plan would move too.
+    event.preventDefault();
+    event.stopPropagation();
+    const names = [...event.currentTarget.querySelectorAll("button")];
+    const at = names.findIndex((name) => name === document.activeElement);
+    names[(at + step + names.length) % names.length]?.focus();
+  };
+  return (
+    <div className="st-chips pl-names" role="toolbar" aria-label="Usual names" onKeyDown={go}>
+      {USUAL_NAMES.map((name, i) => (
+        <button key={name} type="button" tabIndex={i === first ? 0 : -1} className={value === name ? "is-active" : ""} onClick={() => onPick(name)}>
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function RoomPart({ draft, rooms, units, onChange, onPick, placed, ceiling }: PartProps & { placed: PlacedRoom; ceiling: number }) {
   const { room } = placed;
   const id = useId();
@@ -206,15 +256,9 @@ export function RoomPart({ draft, rooms, units, onChange, onPick, placed, ceilin
         <Field label="Name">
           <CommitInput key={room.id} value={room.name} label="Name" onCommit={(name) => (name.trim() ? onChange((now) => setRoom(now, room.id, { name })) : false)} />
         </Field>
-        <div className="st-chips pl-names" role="group" aria-label="Usual names">
-          {USUAL_NAMES.map((name) => (
-            <button key={name} type="button" className={room.name === name ? "is-active" : ""} onClick={() => onChange((now) => setRoom(now, room.id, { name: freeName(name, others) }))}>
-              {name}
-            </button>
-          ))}
-        </div>
+        <UsualNames value={room.name} onPick={(name) => onChange((now) => setRoom(now, room.id, { name: freeName(name, others) }))} />
         <Field label="Ceiling height" hint={room.height === undefined ? "Same as the whole floor" : undefined}>
-          <LengthInput value={room.height ?? ceiling} units={units} min={CEILINGS.least} max={CEILINGS.most} label="Ceiling height" onCommit={(height) => onChange((now) => setRoom(now, room.id, { height: Math.abs(height - ceiling) < 0.0005 ? null : height }))} />
+          <LengthInput value={room.height ?? ceiling} units={units} min={LIMITS[units].ceiling[0]} max={LIMITS[units].ceiling[1]} label="Ceiling height" onCommit={(height) => onChange((now) => setRoom(now, room.id, { height: Math.abs(height - ceiling) < 0.0005 ? null : height }))} />
         </Field>
         {room.height !== undefined ? (
           <button type="button" className="st-link" onClick={() => onChange((now) => setRoom(now, room.id, { height: null }))}>
@@ -294,7 +338,7 @@ export function FloorPart({ rooms, units, onUnits, ceiling, onCeiling, checks, o
       <Head title="The floor" detail={rooms.length === 0 ? "No rooms yet" : `${rooms.length === 1 ? "1 room" : `${rooms.length} rooms`}, ${floor}`} />
       <div className="pl-panel-body">
         <Field label="Ceiling height">
-          <LengthInput value={ceiling} units={units} min={CEILINGS.least} max={CEILINGS.most} label="Ceiling height of the floor" onCommit={onCeiling} />
+          <LengthInput value={ceiling} units={units} min={LIMITS[units].ceiling[0]} max={LIMITS[units].ceiling[1]} label="Ceiling height of the floor" onCommit={onCeiling} />
         </Field>
         {onStrength ? (
           <div className="st-field">
@@ -348,7 +392,7 @@ export function FloorPart({ rooms, units, onUnits, ceiling, onCeiling, checks, o
             <Tool icon="turn" label="Turn" onClick={onTurn} />
             <Tool icon="measure" label="Fix the size" onClick={onMeasure} />
           </div>
-          <Segmented wide label="Units" value={units} options={[{ value: "imperial", label: "Feet and inches" }, { value: "metric", label: "Meters" }]} onChange={onUnits} />
+          <Units units={units} onUnits={onUnits} />
         </Section>
       </div>
     </>
@@ -359,10 +403,10 @@ export function FloorPart({ rooms, units, onUnits, ceiling, onCeiling, checks, o
 export function MeasurePart({ measured, units, onSize, onClose }: { measured: number | null; units: UnitSystem; onSize(meters: number): void; onClose(): void }) {
   return (
     <>
-      <Head title="Measure" detail={measured === null ? "Click two places" : formatAbout(measured, units)} onClose={onClose} />
+      <Head title="Measure" detail={measured === null ? `${click()} two places` : formatAbout(measured, units)} onClose={onClose} />
       <div className="pl-panel-body">
         {measured === null ? (
-          <p className="st-note">Click both ends of what you want to measure.</p>
+          <p className="st-note">{click()} both ends of what you want to measure.</p>
         ) : (
           <>
             <Field label="Real distance" hint="Type another distance here only if the whole plan has the wrong size. Everything becomes larger or smaller with it.">
@@ -375,29 +419,38 @@ export function MeasurePart({ measured, units, onSize, onClose }: { measured: nu
   );
 }
 
+export const Units = ({ units, onUnits }: { units: UnitSystem; onUnits(units: UnitSystem): void }) => (
+  <Segmented wide label="Units" value={units} options={[{ value: "imperial", label: "Feet and inches" }, { value: "metric", label: "Meters" }]} onChange={onUnits} />
+);
+
+type WallToolPartProps = { units: UnitSystem; onUnits(units: UnitSystem): void; thickness: number; onThickness(thickness: number): void; divider: boolean; onClose(): void };
+
 /** Settings of the tool that is in use. */
-export function WallToolPart({ units, thickness, onThickness, divider, onClose }: { units: UnitSystem; thickness: number; onThickness(thickness: number): void; divider: boolean; onClose(): void }) {
+export function WallToolPart({ units, onUnits, thickness, onThickness, divider, onClose }: WallToolPartProps) {
   return (
     <>
-      <Head title={divider ? "New dividing line" : "New wall"} detail="Click from corner to corner" onClose={onClose} />
+      <Head title={divider ? "New dividing line" : "New wall"} detail={`${click()} from corner to corner`} onClose={onClose} />
       <div className="pl-panel-body">
         {divider ? (
           <p className="st-note">A line tells two rooms apart where there is no wall, as between an open kitchen and the living room.</p>
         ) : (
           <>
             <Field label="Thickness">
-              <LengthInput value={thickness} units={units} min={THICKNESS.least} max={THICKNESS.most} label="Thickness" onCommit={onThickness} />
+              <LengthInput value={thickness} units={units} min={LIMITS[units].thick[0]} max={LIMITS[units].thick[1]} label="Thickness" onCommit={onThickness} />
             </Field>
-            <div className="st-chips" role="group" aria-label="Usual thicknesses">
-              {THICKNESSES[units].map((usual) => (
-                <button key={usual} type="button" className={Math.abs(thickness - usual) < 0.001 ? "is-active" : ""} onClick={() => onThickness(usual)}>
-                  {formatLength(usual, units)}
-                </button>
-              ))}
-            </div>
+            <Thicknesses units={units} value={thickness} onChange={onThickness} />
           </>
         )}
-        <p className="st-note">Type a length while you draw to make it exact. Hold Alt to place a corner anywhere. Esc or a double click ends.</p>
+        <Units units={units} onUnits={onUnits} />
+        {onTouch() ? (
+          <p className="st-note">{divider ? "Tap the last corner twice to end." : "To make a wall exact, select it afterwards and type its length."}</p>
+        ) : (
+          <>
+            {divider ? null : <p className="st-note">Type a length while you draw to make a wall exact. It goes from the middle of one wall to the middle of the next.</p>}
+            <p className="st-note">Hold Alt to place a corner anywhere. Esc or a double click ends.</p>
+            <p className="st-note">With the keyboard: go to the start with the arrow keys and press Enter. Then press an arrow key, type the length and press Enter.</p>
+          </>
+        )}
       </div>
     </>
   );

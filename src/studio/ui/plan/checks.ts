@@ -3,6 +3,7 @@ import { along, distance, distanceToSegment, toward } from "../../plan/geometry"
 import type { PlacedRoom } from "../../plan/rooms";
 import { wallEnds } from "../../plan/tidy";
 import type { FloorPlan, PlanDraft, PlanWall, Point } from "../../plan/types";
+import { ceilingOver } from "./aroundRoom";
 import type { Picked } from "./pick";
 import { LineIndex, type Segment } from "./snap";
 
@@ -68,7 +69,8 @@ export const isChecked = (note: string) => /\bends? in the open\b|^No closed roo
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : `${count} ${many}`);
 
-export function checksOf(draft: PlanDraft, rooms: readonly PlacedRoom[]): Check[] {
+/** `floor` is the height of the ceiling, where a room doesn't have its own. */
+export function checksOf(draft: PlanDraft, rooms: readonly PlacedRoom[], floor = Infinity): Check[] {
   const checks: Check[] = [];
   const { walls } = draft.plan;
   if (walls.length === 0) return [];
@@ -101,6 +103,12 @@ export function checksOf(draft: PlanDraft, rooms: readonly PlacedRoom[]): Check[
   // Picked at once, so that Delete takes it away.
   gather(alone, ({ length }) => (length === 1 ? "A piece of wall stands alone" : `${length} pieces of wall stand alone`), ({ ids }) => ({ kind: "wall", id: ids[0] }));
   if (rooms.length === 0) checks.push({ text: "The walls don't close around a room yet", at: [draft.plan.corners[0].x, draft.plan.corners[0].z] });
+  const high = draft.openings.flatMap(({ id, wallId, at, head }) => {
+    const wall = walls.find((item) => item.id === wallId);
+    const ends = wall && wallEnds(draft, wall);
+    return ends && head > ceilingOver(draft, rooms, wall, at, floor) + 0.005 ? [{ id, at: along(ends[0], toward(...ends), at) }] : [];
+  });
+  gather(high, ({ length }) => (length === 1 ? "A door or window is higher than the ceiling" : `${length} doors or windows are higher than the ceiling`), ({ id }) => ({ kind: "opening", id }));
   const ways = draft.openings.flatMap(({ kind, wallId, at }) => {
     const wall = walls.find(({ id }) => id === wallId);
     const ends = kind !== "window" && wall && wallEnds(draft, wall);

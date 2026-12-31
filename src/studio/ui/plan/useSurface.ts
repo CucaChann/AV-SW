@@ -38,6 +38,10 @@ export type Surface = {
   fit(bounds?: Bounds): void;
   zoom(factor: number): void;
   pan(x: number, y: number): void;
+  /** Whether a tool holds something right now. */
+  holds(): boolean;
+  /** Puts it back; the pointer does nothing more until it is pressed again. */
+  letGo(): void;
 };
 
 const MARGIN = 48;
@@ -56,6 +60,7 @@ export function useSurface(options: SurfaceOptions): Surface {
   const root = useRef<HTMLDivElement>(null);
   const latest = useRef(options);
   latest.current = options;
+  const held = useRef<Pick<Surface, "holds" | "letGo">>({ holds: () => false, letGo: () => {} });
   const state = useRef<{ view: View; size: Size; fitted: boolean; frame: number }>({ view: { scale: 1, x: 0, y: 0 }, size: { width: 0, height: 0 }, fitted: false, frame: 0 });
 
   const show = useCallback((view: View) => {
@@ -89,6 +94,8 @@ export function useSurface(options: SurfaceOptions): Surface {
         const { view } = state.current;
         show({ ...view, x: view.x + x, y: view.y + y });
       },
+      holds: () => held.current.holds(),
+      letGo: () => held.current.letGo(),
     }),
     [show],
   );
@@ -126,6 +133,13 @@ export function useSurface(options: SurfaceOptions): Surface {
     let drag: { from: Press; moved: boolean; action: Drag | null } | null = null;
     let pinching = false;
     let space = false;
+    held.current = {
+      holds: () => Boolean(drag?.action),
+      letGo() {
+        drag?.action?.cancel?.();
+        drag = null;
+      },
+    };
 
     const where = (event: PointerEvent | WheelEvent): Point => {
       const box = element.getBoundingClientRect();
@@ -150,8 +164,7 @@ export function useSurface(options: SurfaceOptions): Surface {
       event.preventDefault();
       fingers.set(event.pointerId, where(event));
       if (fingers.size > 1) {
-        drag?.action?.cancel?.();
-        drag = null;
+        held.current.letGo();
         pinching = true;
         return;
       }

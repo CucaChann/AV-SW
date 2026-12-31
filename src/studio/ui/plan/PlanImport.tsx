@@ -1,8 +1,8 @@
 /** From a file to a plan that can be built: open it, choose the page, set the size, correct what was found. */
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import type { UnitSystem } from "../../model/units";
 import type { ScaleGuess } from "../../plan/detect";
-import { emptyDraft } from "../../plan/edit";
+import { emptyDraft, joinPieces } from "../../plan/edit";
 import { underlayOf } from "../../plan/lay";
 import { DRAWING_FILES, DrawingError, openDrawing, type Drawing, type Sheet } from "../../plan/read";
 import type { PlanDraft } from "../../plan/types";
@@ -13,6 +13,8 @@ import { askPlan, askSize } from "./find";
 import { PlanIcon } from "./icons";
 import { smallPicture } from "./picture";
 import { PlanEditor, type DrawnLines, type FinishedPlan } from "./PlanEditor";
+import { Rescue } from "./Rescue";
+import { edgesOf } from "./size";
 import { SizeStep, type Choices, type Sized } from "./SizeStep";
 import "./plan.css";
 
@@ -37,12 +39,7 @@ export function pickDrawing(): Promise<File | null> {
   });
 }
 
-/** Files that plans come in too: the readers say what to do with those they can't open. */
-const TRIED = ".dwg,.dgn,.skp,.rvt,.ifc,.tif,.tiff,.heic,.heif,.gif,.bmp,.avif,.svg,.zip";
-
-export const isDrawing = ({ name }: Pick<File, "name">) => `${DRAWING_FILES},${TRIED}`.split(",").some((ending) => name.toLowerCase().endsWith(ending));
-
-type Editing = { draft: PlanDraft; name: string; notes: readonly string[]; picture?: string; lines?: DrawnLines };
+type Editing = { draft: PlanDraft; name: string; height?: number; notes: readonly string[]; picture?: string; lines?: DrawnLines; /** Something was done on it already. */ worked?: boolean };
 type Step =
   | { at: "problem"; text: string }
   | { at: "busy"; text: string }
@@ -51,7 +48,9 @@ type Step =
   | { at: "edit"; editing: Editing };
 
 /** "Lake house_A-101.pdf" -> "Lake house A-101". */
-const titleOf = (name: string) => name.replace(/\.(pdf|dxf|png|jpe?g|webp)$/i, "").replace(/[_\s]+/g, " ").trim().slice(0, 60) || "Floor plan";
+const titleOf = (name: string) => name.replace(/\.(pdf|dxf|png|jpe?g|webp)$/i, "").replace(/[_\s]+/g, " ").trim().slice(0, 60).trim() || "Floor plan";
+/** The name of a page counts when somebody gave it: "Page 2" says nothing about a floor. */
+const titleOn = (file: string, page: string) => (/^Page \d+$/.test(page) || titleOf(file).includes(page) ? titleOf(file) : `${titleOf(file).slice(0, 40).trim()}, ${titleOf(page)}`);
 
 export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDone, onCancel }: PlanImportProps) {
   const [step, setStep] = useState<Step>(() => (file ? { at: "busy", text: `Opening ${file.name}` } : { at: "edit", editing: { draft: emptyDraft(), name: "Floor plan", notes: [] } }));
@@ -59,6 +58,11 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
   const drawing = useRef<Drawing | null>(null);
   const title = useRef("");
   const small = useRef<Promise<string | null>>(Promise.resolve(null));
+  /** The plan as it was shown last, to go on with after something failed. */
+  const kept = useRef<FinishedPlan | null>(null);
+  const keep = (plan: FinishedPlan) => {
+    kept.current = plan;
+  };
   /** Where "Back" and "Cancel" lead; null leaves the import. */
   const back = useRef<Step | null>(null);
   /** Counts up with everything that is started; what belongs to an older number is no longer wanted. */
@@ -84,7 +88,7 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
   };
   const readPage = (from: Drawing, page: number) => {
     const several = from.pages.length > 1;
-    title.current = titleOf(several ? from.pages[page].name : from.name);
+    title.current = several ? titleOn(from.name, from.pages[page].name) : titleOf(from.name);
     back.current = several ? { at: "pages", drawing: from } : null;
     return run(several ? `Reading ${from.pages[page].name}` : "Reading the drawing", async (wanted) => {
       const sheet = await from.read(page);
@@ -114,9 +118,11 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
     run("Looking for walls, doors and rooms", async (wanted) => {
       const asked = known ? null : askPlan(sheet, { meters, ...(within ? { within } : {}) });
       stop.current = asked?.stop ?? (() => {});
-      const { draft, laid, notes } = known ?? (await asked!.answer);
+      const { draft: found, laid, notes } = known ?? (await asked!.answer);
+      const draft = joinPieces(found);
       const image = await small.current;
       if (!wanted()) return null;
+      kept.current = null;
       const placed = underlayOf(sheet, laid);
       const underlay = placed && image ? { ...placed, image } : undefined;
       const none = draft.plan.walls.length === 0 ? ["No walls were found. Draw them over the drawing with the wall tool."] : [];
@@ -127,7 +133,7 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
           name: title.current,
           notes: [...none, ...notes],
           picture: sheet.picture?.image,
-          lines: { segments: sheet.lines.map(({ a, b }) => [a, b] as const), arcs: sheet.arcs, bounds: sheet.bounds, laid },
+          lines: { segments: edgesOf(sheet), arcs: sheet.arcs, texts: sheet.texts, bounds: sheet.bounds, laid },
         },
       };
     });
@@ -163,7 +169,26 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
     const { editing } = step;
     return (
       <div {...drop}>
-        <PlanEditor {...editing} units={units} onUnits={setUnits} onDone={onDone} onCancel={() => (back.current ? setStep(back.current) : onCancel())} />
+        <Rescue
+          instead={(retry) => (
+            <Simple title="Floor plan" onBack={onCancel}>
+              <Problem text="Something went wrong here. Your plan is kept as it was before the last step.">
+                <Button
+                  primary
+                  onClick={() => {
+                    if (kept.current) setStep({ at: "edit", editing: { ...editing, ...kept.current, worked: true } });
+                    retry();
+                  }}
+                >
+                  Go on with the plan
+                </Button>
+                <Button onClick={onCancel}>Leave</Button>
+              </Problem>
+            </Simple>
+          )}
+        >
+          <PlanEditor {...editing} units={units} onUnits={setUnits} onKeep={keep} onDone={onDone} onCancel={() => (back.current ? setStep(back.current) : onCancel())} />
+        </Rescue>
       </div>
     );
   }
@@ -191,26 +216,17 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
     );
   }
   return (
-    <section className="pl-steps pl-simple" aria-label="Floor plan" {...drop}>
-      <header className="st-topbar pl-top">
-        <IconButton icon="back" label="Back" onClick={cancel} />
-        <h1 ref={arrive} tabIndex={-1} key={step.at}>
-          {step.at === "pages" ? "Which page is the plan?" : "Floor plan"}
-        </h1>
-      </header>
-      {step.at === "busy" ? (
-        <div className="pl-busy" role="status">
-          <Lamp />
-          <p>{step.text}</p>
-          <i />
-          <Button onClick={cancel}>Cancel</Button>
-        </div>
-      ) : step.at === "problem" ? (
-        <div className="pl-busy">
-          <p className="st-problem" role="alert">
-            {step.text}
-          </p>
-          <div className="pl-buttons">
+    <div {...drop}>
+      <Simple title={step.at === "pages" ? "Which page is the plan?" : "Floor plan"} onBack={cancel}>
+        {step.at === "busy" ? (
+          <div className="pl-busy" role="status">
+            <Lamp />
+            <p>{step.text}</p>
+            <i />
+            <Button onClick={cancel}>Cancel</Button>
+          </div>
+        ) : step.at === "problem" ? (
+          <Problem text={step.text}>
             <Button primary icon="open" onClick={() => void pickDrawing().then((chosen) => chosen && open(chosen))}>
               Choose another file
             </Button>
@@ -218,20 +234,65 @@ export function PlanImport({ file, units: givenUnits = "imperial", onUnits, onDo
               <PlanIcon name="pencil" size={16} />
               Draw one yourself
             </button>
-          </div>
-        </div>
-      ) : (
-        <ul className="pl-pages">
-          {step.drawing.pages.map((page, i) => (
-            <li key={i}>
-              <button type="button" onClick={() => void readPage(step.drawing, i)}>
-                <span style={{ aspectRatio: Math.min(2.4, Math.max(0.5, page.aspect)) }}>{page.preview ? <img src={page.preview} alt="" /> : <PlanIcon name="fit" size={28} />}</span>
-                <b>{page.name}</b>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+          </Problem>
+        ) : (
+          <Pages drawing={step.drawing} onPick={(page) => void readPage(step.drawing, page)} />
+        )}
+      </Simple>
+    </div>
+  );
+}
+
+/** A screen with nothing but a title and what is under it. */
+function Simple({ title, onBack, children }: { title: string; onBack(): void; children: ReactNode }) {
+  return (
+    <section className="pl-steps pl-simple" aria-label="Floor plan">
+      <header className="st-topbar pl-top">
+        <IconButton icon="back" label="Back" onClick={onBack} />
+        <h1 ref={arrive} tabIndex={-1} key={title}>
+          {title}
+        </h1>
+      </header>
+      {children}
     </section>
+  );
+}
+
+const Problem = ({ text, children }: { text: string; children: ReactNode }) => (
+  <div className="pl-busy">
+    <p className="st-problem" role="alert">
+      {text}
+    </p>
+    <div className="pl-buttons">{children}</div>
+  </div>
+);
+
+/** The pages of a drawing. Small pictures of the later ones come one after the other. */
+function Pages({ drawing, onPick }: { drawing: Drawing; onPick(page: number): void }) {
+  const [, draw] = useState(0);
+  useEffect(() => {
+    let gone = false;
+    void (async () => {
+      for (let i = 0; i < drawing.pages.length && !gone; i += 1) {
+        if (drawing.pages[i].preview || !drawing.preview) continue;
+        await drawing.preview(i).catch(() => null);
+        if (!gone) draw(i + 1);
+      }
+    })();
+    return () => {
+      gone = true;
+    };
+  }, [drawing]);
+  return (
+    <ul className="pl-pages">
+      {drawing.pages.map((page, i) => (
+        <li key={i}>
+          <button type="button" onClick={() => onPick(i)}>
+            <span style={{ aspectRatio: Math.min(2.4, Math.max(0.5, page.aspect)) }}>{page.preview ? <img src={page.preview} alt="" /> : <PlanIcon name="fit" size={28} />}</span>
+            <b>{page.name}</b>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }

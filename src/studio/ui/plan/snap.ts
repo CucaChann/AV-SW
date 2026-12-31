@@ -60,9 +60,13 @@ export type Snapped = {
   guides: Segment[];
 };
 
-type Track = { p: Point; d: Point; rank: number; on: Snapped["on"]; guide?: Point };
+type Track = { p: Point; d: Point; rank: number; on: Snapped["on"]; guide?: Point; /** How far off it a place may be, metres. */ wide: number };
 
 const DIRECTIONS: Point[] = [[1, 0], [0, 1], [Math.SQRT1_2, Math.SQRT1_2], [Math.SQRT1_2, -Math.SQRT1_2]];
+/** Walls are hardly ever built a few degrees off: a line this close to a direction gets it, however long it is. Sine of the angle. */
+const SQUARE = Math.sin((4 * Math.PI) / 180);
+/** Whoever types a length looks at the number and not at the line. */
+const SQUARE_WHEN_TYPED = Math.cos((15 * Math.PI) / 180);
 /** Walls are between these, metres. */
 const WALL = [0.05, 0.6];
 
@@ -100,20 +104,24 @@ export function snap(p: Point, { corners, walls, lines, from = [], reach, step }
   if (nearest) return { at: nearest, on: "corner", guides: [] };
 
   const tracks: Track[] = [];
-  const add = (track: Track) => {
-    const d = track.d;
-    if (Math.abs(cross2(d, minus(p, track.p))) <= reach) tracks.push(track);
+  const off = (track: Pick<Track, "p" | "d">) => Math.abs(cross2(track.d, minus(p, track.p)));
+  const add = (track: Omit<Track, "wide">, wide = reach) => {
+    if (off(track) <= wide) tracks.push({ ...track, wide });
   };
-  for (const start of from) DIRECTIONS.forEach((d, i) => add({ p: start, d, rank: i < 2 ? 0 : 1.2, on: "square", guide: start }));
-  for (const [a, b] of walls) if (distanceToSegment(a, b, p) <= reach) add({ p: a, d: toward(a, b), rank: 0.2, on: "wall" });
+  for (const start of from) DIRECTIONS.forEach((d, i) => add({ p: start, d, rank: i < 2 ? 0 : 1.2, on: "square", guide: start }, i < 2 ? Math.max(reach, distance(start, p) * SQUARE) : reach));
+  const here = walls.filter(([a, b]) => distanceToSegment(a, b, p) <= reach).map(([a, b]) => ({ p: a, d: toward(a, b) }));
+  for (const wall of here) add({ ...wall, rank: 0.2, on: "wall" });
   if (lines) {
     const middle = betweenLines(p, lines);
-    if (middle && Math.abs(cross2(middle.d, minus(p, middle.p))) <= Math.max(reach, middle.thickness / 2)) tracks.push({ p: middle.p, d: middle.d, rank: 0.4, on: "line" });
-    for (const [a, b] of lines.near(p, reach)) if (distance(a, b) > 0.1) add({ p: a, d: toward(a, b), rank: middle ? 1.6 : 0.8, on: "line" });
+    // What is drawn beside a wall that is there, its faces or the bed next to it, would leave a gap between the two.
+    const rankOf = (d: Point, rank: number) => (here.some((wall) => Math.abs(cross2(wall.d, d)) < 0.05) ? 1.6 : rank);
+    if (middle && Math.abs(cross2(middle.d, minus(p, middle.p))) <= Math.max(reach, middle.thickness / 2)) tracks.push({ p: middle.p, d: middle.d, rank: rankOf(middle.d, 0.4), on: "line", wide: reach });
+    for (const [a, b] of lines.near(p, reach)) if (distance(a, b) > 0.1) add({ p: a, d: toward(a, b), rank: rankOf(toward(a, b), middle ? 1.6 : 0.8), on: "line" });
   }
   for (const corner of corners) for (const d of DIRECTIONS.slice(0, 2)) add({ p: corner, d, rank: 1, on: "square", guide: corner });
 
-  const away = (track: Track) => Math.abs(cross2(track.d, minus(p, track.p))) / reach;
+  // What is farther away than usual comes after all that is near.
+  const away = (track: Track) => (off(track) <= reach ? off(track) / reach : 1 + off(track) / track.wide);
   const best = tracks.sort((one, two) => one.rank + away(one) - (two.rank + away(two))).slice(0, 10);
   const guidesOf = (at: Point, used: Track[]) => used.flatMap(({ guide }): Segment[] => (guide && distance(guide, at) > 1e-6 && !from.includes(guide) ? [[guide, at]] : []));
   const [first] = best;
@@ -123,7 +131,7 @@ export function snap(p: Point, { corners, walls, lines, from = [], reach, step }
     for (const two of best.slice(i + 1)) {
       if (Math.abs(cross2(one.d, two.d)) < 0.2) continue;
       const at = meetingPoint(one.p, one.d, two.p, two.d);
-      if (!at || distance(at, p) > reach * 1.5) continue;
+      if (!at || distance(at, p) > Math.max(one.wide, two.wide) * 1.5) continue;
       const score = one.rank + two.rank + distance(at, p) / reach;
       if (!crossing || score < crossing.score) crossing = { at, used: [one, two], score };
     }
@@ -138,6 +146,13 @@ export function snap(p: Point, { corners, walls, lines, from = [], reach, step }
   const start = from.find((item) => item === first.guide);
   if (start && step) at = along(start, first.d, Math.round(dot2(minus(at, start), first.d) / step) * step);
   return { at, on: first.on, guides: guidesOf(at, [first]) };
+}
+
+/** The end of a line whose length is typed: nearly level, upright or halfway between becomes exactly that. */
+export function squared(from: Point, to: Point): Point {
+  const d = toward(from, to);
+  const [best] = DIRECTIONS.map((one): Point => (dot2(one, d) < 0 ? [-one[0], -one[1]] : one)).sort((one, two) => dot2(two, d) - dot2(one, d));
+  return dot2(best, d) >= SQUARE_WHEN_TYPED ? along(from, best, distance(from, to)) : to;
 }
 
 /** How far a wall has to move so that it is in line with something near: distances across it, from where it was. */
@@ -159,6 +174,18 @@ export function swingAt(swings: readonly Swing[], [a, b]: Segment, at: number, w
     .filter(({ away }) => away < width * 0.3)
     .sort((one, two) => one.away - two.away)[0];
   return near ? { hinge: near.i === 0 ? "from" : "to", opens: dot2(minus(near.middle, a), inward(d)) > 0 ? "right" : "left" } : null;
+}
+
+/** Wider doors have two leaves or slide, metres. */
+const ONE_LEAF = 1.3;
+
+/** The kind of door that is drawn in a gap: with one swing, with two, or a wide one without any. */
+export function doorAt(swings: readonly Swing[], wall: Segment, at: number, width: number): { kind: "door" | "double-door" | "sliding-door"; hinge?: "from" | "to"; opens?: "left" | "right" } {
+  const one = swingAt(swings, wall, at, width);
+  if (one) return { kind: "door", ...one };
+  const [left, right] = [-1, 1].map((side) => swingAt(swings, wall, at + (side * width) / 4, width / 2));
+  if (left && right) return { kind: "double-door", hinge: "from", opens: left.opens };
+  return { kind: width > ONE_LEAF ? "sliding-door" : "door" };
 }
 
 /** The opening that is drawn at a place in a wall: from the nearest line across the wall on one side to the one on the other. */

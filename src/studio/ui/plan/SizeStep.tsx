@@ -7,12 +7,13 @@ import { toSheet } from "../../plan/lay";
 import { wallBars } from "../../plan/outline";
 import type { Sheet } from "../../plan/read";
 import type { Point } from "../../plan/types";
-import { Button, CommitInput, Field, IconButton, Segmented } from "../controls";
+import { Button, CommitInput, Field, IconButton } from "../controls";
 import { arrive } from "./arrive";
 import { askPlan } from "./find";
 import { PlanIcon } from "./icons";
 import { Drawing, Fixed } from "./PlanCanvas";
-import { buildingOn, doorIn, doorOf, onLines, type Door } from "./size";
+import { Units } from "./PlanPanel";
+import { buildingOn, doorIn, doorOf, edgesOf, onLines, type Door } from "./size";
 import { LineIndex } from "./snap";
 import { lineOf } from "./symbols";
 import { useSurface, type Drag, type Press } from "./useSurface";
@@ -86,7 +87,7 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
     const put = toSheet(found.laid);
     return wallBars(found.draft.plan).map(({ corners }) => lineOf(corners.map(put), true)).join("");
   }, [found]);
-  const index = useMemo(() => new LineIndex(sheet.lines.map(({ a, b }) => [a, b] as const), Math.max(1e-6, (sheet.bounds.right - sheet.bounds.left) / 60)), [sheet]);
+  const index = useMemo(() => new LineIndex(edgesOf(sheet), Math.max(1e-6, (sheet.bounds.right - sheet.bounds.left) / 60)), [sheet]);
   const plain = useMemo(() => (sheet.picture ? "" : sheet.lines.slice(0, 20000).map(({ a, b }) => lineOf([a, b])).join("")), [sheet]);
   const { left, right, top, bottom } = sheet.bounds;
   const width = Math.max(right - left, bottom - top, 1e-6);
@@ -158,8 +159,10 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
     return () => window.removeEventListener("keydown", escape);
   }, [start]);
 
-  const sizeAt = (scale: number) => `${formatAbout((area.right - area.left) * scale, units)} × ${formatAbout((area.bottom - area.top) * scale, units)}`;
-  const what = known.current ? "Building" : frame ? "Inside the frame" : "Whole sheet";
+  // Until the building is found for the first time there is no size to tell, and the one of the sheet would only confuse.
+  const waiting = busy && known.current === null;
+  const sizeAt = (scale: number) => (waiting ? "…" : `${formatAbout((area.right - area.left) * scale, units)} × ${formatAbout((area.bottom - area.top) * scale, units)}`);
+  const what = known.current || waiting ? "Building" : frame ? "Inside the frame" : "Whole sheet";
   const doorWidth = door && meters !== null ? distance(door.a, door.b) * meters : null;
   const odd = doorWidth !== null && (doorWidth < 0.5 || doorWidth > 1.4);
   const measuring = mode === "measure";
@@ -200,7 +203,13 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
             ) : null}
             {door && doorWidth !== null ? <Dimension a={door.a} b={door.b} text={formatLength(Math.round(doorWidth / 0.0127) * 0.0127, units)} away={18} strong /> : null}
             {ruler ? <Dimension a={ruler.a} b={ruler.b} text={ruler.meters ? formatLength(ruler.meters, units) : "?"} away={0} strong ends={touch ? 12 : 7} /> : null}
-            {start && aim ? <Dimension a={start} b={aim} text="" away={0} strong ends={4} /> : null}
+            {start && aim ? <Dimension a={start} b={aim} text="" away={0} strong /> : null}
+            {/* A finger leaves nothing behind: the first place has to be seen until the second one is set. */}
+            {start ? (
+              <Fixed at={start} className="pl-start">
+                <circle r={touch ? 9 : 5} />
+              </Fixed>
+            ) : null}
             {measuring && aim ? (
               <Fixed at={aim} className="pl-snap">
                 <path d="M-9 0H9M0 -9V9" />
@@ -275,6 +284,7 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
                   }}
                 />
               </Field>
+              <small className="st-note">Not quite the right places? Zoom in and drag the ends.</small>
               <button
                 type="button"
                 className="st-link"
@@ -301,10 +311,15 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
               ) : null}
             </dl>
           ) : null}
-          {building && !odd ? <p className="st-note">The walls that were found are orange. If the building or the door has the wrong size, choose another one or measure.</p> : null}
-          {odd ? <p className="st-note is-warning">Doors are usually between {units === "imperial" ? `2'-0" and 4'-0"` : "60 and 120 cm"} wide, so this size is probably wrong.</p> : null}
-          {meters !== null && !busy && !building ? <p className="st-note is-warning">No walls were found at this size. Try another one, or go on and draw them over the drawing.</p> : null}
-          {busy ? <p className="st-note" role="status">Looking for walls at this size…</p> : null}
+          {building && !odd && door ? <p className="st-note pl-result">The walls that were found are orange. If the building or the door has the wrong size, choose another one or measure.</p> : null}
+          {building && !door ? <p className="st-note pl-result is-warning">No doors were found. Check that this page is the plan, and that the building has the right size.</p> : null}
+          {odd ? <p className="st-note pl-result is-warning">Doors are usually between {units === "imperial" ? `2'-0" and 4'-0"` : "60 and 120 cm"} wide, so this size is probably wrong.</p> : null}
+          {meters !== null && !busy && !building ? <p className="st-note pl-result is-warning">No walls were found at this size. Try another one, or go on and draw them over the drawing.</p> : null}
+          {busy && !odd ? (
+            <p className="st-note pl-result" role="status">
+              Looking for walls at this size…
+            </p>
+          ) : null}
           <hr />
           <div className="st-field">
             <span>Is there more on the sheet than the plan?</span>
@@ -333,7 +348,7 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
               ) : null}
             </div>
           </div>
-          <Segmented wide label="Units" value={units} options={[{ value: "imperial", label: "Feet and inches" }, { value: "metric", label: "Meters" }]} onChange={onUnits} />
+          <Units units={units} onUnits={onUnits} />
         </div>
       </aside>
     </section>

@@ -6,6 +6,7 @@ import { wallBars } from "../../plan/outline";
 import { pointsOf, type PlacedRoom } from "../../plan/rooms";
 import { wallEnds } from "../../plan/tidy";
 import type { PlanDraft, PlanOpening, PlanUnderlay, Point } from "../../plan/types";
+import { placeAround } from "./aroundRoom";
 import type { Picked } from "./pick";
 import { lineOf, symbolOf } from "./symbols";
 
@@ -62,12 +63,14 @@ export type PlanCanvasProps = {
   hovered: Picked | null;
   /** The tool in use removes what is hovered. */
   removing?: boolean;
+  /** What will be removed with it. */
+  going?: readonly Picked[];
   /** Under everything else, and over it. */
   under?: ReactNode;
   children?: ReactNode;
 };
 
-export function PlanCanvas({ draft, rooms, units, scale, picked, hovered, removing, under, children }: PlanCanvasProps) {
+export function PlanCanvas({ draft, rooms, units, scale, picked, hovered, removing, going = [], under, children }: PlanCanvasProps) {
   const { plan, openings } = draft;
   const bars = useMemo(() => wallBars(plan), [plan.corners, plan.walls]);
   const walls = useMemo(() => bars.map(({ corners }) => lineOf(corners, true)).join(""), [bars]);
@@ -78,10 +81,10 @@ export function PlanCanvas({ draft, rooms, units, scale, picked, hovered, removi
   const dividers = plan.walls.filter(({ open }) => open);
   const stateOf = (kind: Picked["kind"], id: string) => {
     const is = (other: Picked | null) => other?.kind === kind && other.id === id;
-    return `${is(picked) ? "is-picked " : ""}${is(hovered) ? (removing ? "is-going" : "is-hovered") : ""}`;
+    return `${is(picked) ? "is-picked " : ""}${going.some(is) || (removing && is(hovered)) ? "is-going" : is(hovered) ? "is-hovered" : ""}`;
   };
   /** Walls that stand out are drawn once more over the others. */
-  const marked = [hovered, picked].filter((item): item is Picked => item?.kind === "wall" && !plan.walls.find(({ id }) => id === item.id)?.open);
+  const marked = [hovered, picked, ...going].filter((item): item is Picked => item?.kind === "wall" && !plan.walls.find(({ id }) => id === item.id)?.open);
   return (
     <svg className="pl-plan" aria-hidden="true">
       <g className="pl-world">
@@ -125,16 +128,28 @@ function halves(name: string): string[] {
   return cuts.reduce((best, cut) => (longest(cut) < longest(best) ? cut : best), [name]);
 }
 
+/** The start of a name that is too long for its room. */
+const shortened = (name: string, letters: number, width: number) => {
+  const count = Math.floor(width / (letters * 0.54)) - 1;
+  return name.length <= count ? name : `${name.slice(0, count).trimEnd()}…`;
+};
+/** Fewer letters than this say nothing; a room that is picked shows as much. */
+const FEWEST = 6;
+
 const Label = memo(function Label({ placed, units, scale, picked }: { placed: PlacedRoom; units: UnitSystem; scale: number; picked: boolean }) {
   const { room, area } = placed;
-  const { left, right, top, bottom } = boundsOf(pointsOf(area.sides));
-  const [width, height] = [(right - left) * scale, (bottom - top) * scale];
+  const clear = useMemo(() => placeAround([area.sides, ...area.holes].map(pointsOf), [room.x, room.z]), [area, room.x, room.z]);
+  // Less the edge around the letters: names of narrow rooms next to each other would cover one another.
+  const [width, height] = [clear.width * scale - 6, clear.height * scale];
   const size = roomSize(placed, units);
   const second = room.shaft ? "Closed" : (size.sides ?? size.area);
   // Small rooms get two lines and smaller letters before they lose their name.
   const ways = [[room.name], halves(room.name)].flatMap((lines) => LETTERS.map((letters) => ({ lines, letters })));
   const fits = ({ lines, letters }: (typeof ways)[number]) => Math.max(...lines.map((line) => wide(line, letters))) < width && lines.length * letters * 1.2 < height;
-  const way = ways.find(fits) ?? (picked ? ways[0] : null);
+  const small = LETTERS[LETTERS.length - 1];
+  const least = picked ? Math.max(width, wide("m".repeat(FEWEST * 3), small)) : width;
+  const cut = { lines: [shortened(room.name, small, least)], letters: small };
+  const way = ways.find(fits) ?? (picked || (cut.lines[0].length > FEWEST && small * 1.2 < height) ? cut : null);
   if (!way) return null;
   const { lines, letters } = way;
   const both = wide(second, 11) < width && (lines.length * letters + 11) * 1.25 < height;

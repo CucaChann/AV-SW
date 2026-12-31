@@ -52,7 +52,7 @@ export function formatLength(meters: number, units: UnitSystem) {
 export function formatAbout(meters: number, units: UnitSystem, limit = false) {
   const step = units === "imperial" ? METERS_PER_INCH : 0.01;
   const steps = meters / step;
-  return formatLength((limit ? Math.floor(steps + 1e-6) : Math.round(steps)) * step, units);
+  return formatLength((limit ? Math.floor(steps + 1e-6) : Math.round(steps + 1e-6)) * step, units);
 }
 
 /** Floor area, for telling. */

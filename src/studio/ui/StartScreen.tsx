@@ -6,7 +6,7 @@ import type { StudioDocument } from "../model/types";
 import { Button, IconButton } from "./controls";
 import { forgetRoom, keptRoom, keptRooms, pickTextFiles, readTextFiles, watchRooms, type KeptRoom, type TextFile } from "./files";
 import { Icon } from "./icons";
-import { isDrawing } from "./plan/PlanImport";
+import { isPlanFile } from "../plan/read";
 import { PlanOffer } from "./plan/PlanOffer";
 
 export type StartScreenProps = {
@@ -61,7 +61,8 @@ export function StartScreen({ base, catalog, brands, products, onOpen, onOpenFil
         event.preventDefault();
         setDropping(false);
         const [dropped] = event.dataTransfer.files;
-        if (dropped && isDrawing(dropped)) onPlan(dropped);
+        if (dropped && isPlanFile(dropped)) onPlan(dropped);
+        else if (dropped && !/\.json$/i.test(dropped.name)) setProblem(`${dropped.name} can't be opened here. A floor plan has to be a PDF, a DXF file or a picture.`);
         else void readTextFiles([...event.dataTransfer.files].slice(0, 1)).then(([file]) => openFile(file));
       }}
     >

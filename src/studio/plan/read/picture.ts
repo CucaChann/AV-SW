@@ -57,7 +57,7 @@ function canvasOf(width: number, height: number) {
 }
 
 /** Draws a picture smaller. Never by more than half at once, or thin lines would fall through the gaps. */
-function drawnAt(image: ImageBitmap, scale: number) {
+function drawnAt(image: ImageBitmap | HTMLCanvasElement, scale: number) {
   let from: { image: CanvasImageSource; width: number; height: number } = { image, width: image.width, height: image.height };
   const [width, height] = [Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale))];
   for (;;) {
@@ -109,7 +109,8 @@ export async function openPicture(file: File): Promise<Drawing> {
   let preview: string;
   try {
     drawn = drawnAt(bitmap, scale);
-    preview = await packed(drawnAt(bitmap, Math.min(1, PREVIEW / Math.max(width, height))).canvas, 0.8);
+    // From the small one: going through every pixel of a large scan again would hold the page.
+    preview = await packed(drawnAt(drawn.canvas, Math.min(1, PREVIEW / Math.max(drawn.canvas.width, drawn.canvas.height))).canvas, 0.8);
   } catch {
     throw new DrawingError(`${name} is too large for this browser. Save it at half the size and try again.`);
   } finally {

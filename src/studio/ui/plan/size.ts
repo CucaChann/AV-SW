@@ -7,11 +7,17 @@ import type { Found } from "../../plan/detect";
 import type { Sheet } from "../../plan/read";
 import type { Point } from "../../plan/types";
 import { sortWalls } from "./checks";
-import type { LineIndex } from "./snap";
+import type { LineIndex, Segment } from "./snap";
 
 export type Door = { /** Both sides of the doorway, in units of the sheet. */ a: Point; b: Point };
 
 const within = ({ left, right, top, bottom }: Bounds, [x, y]: Point) => x >= left && x <= right && y >= top && y <= bottom;
+
+/** Everything on a sheet that a pointer can hold on to: its lines, and the edges of what is filled, as walls often are. */
+export const edgesOf = ({ lines, fills }: Pick<Sheet, "lines" | "fills">): Segment[] => [
+  ...lines.map(({ a, b }): Segment => [a, b]),
+  ...fills.flatMap(({ outline }) => outline.map((p, i): Segment => [p, outline[(i + 1) % outline.length]])),
+];
 
 /** One of the doors that were found: as wide as most of them, near the middle. */
 export function doorIn({ draft, laid }: Found): Door | null {
@@ -59,7 +65,8 @@ export function buildingOn({ draft, laid }: Found): Bounds | null {
 
 /** The end or crossing of lines next to a place, or the nearest place on one. Level or upright from `from`, when it nearly is. */
 export function onLines(p: Point, lines: LineIndex | null, reach: number, from?: Point | null): Point {
-  const near = lines?.near(p, reach).slice(0, 40) ?? [];
+  // Of many lines, as in a hatch, only the nearest count.
+  const near = (lines?.near(p, reach) ?? []).map((line) => ({ line, away: distanceToSegment(...line, p) })).sort((one, two) => one.away - two.away).slice(0, 40).map(({ line }) => line);
   const level = from ? ([0, 1] as const).find((i) => Math.abs(p[i] - from[i]) < reach * 0.7 && distance(p, from) > reach * 2) : undefined;
   if (from && level !== undefined) {
     const straight: Point = level === 0 ? [from[0], p[1]] : [p[0], from[1]];

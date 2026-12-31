@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addOpening, addWall, canRemoveCorner, emptyDraft, freeStretches, joinPieces, moveCorner, moveOpening, moveWall, removeCorner, removeOpening, removeWall, resizeOpening, roomsOf, scalePlan, setLength, setOpening, setRoom, setWall, splitWall, turnPlan } from "./edit";
-import { along, depthInside, distance, toward } from "./geometry";
+import { addOpening, addWall, canRemoveCorner, emptyDraft, freeStretches, joinPieces, moveCorner, moveOpening, moveWall, removeAll, removeCorner, removeOpening, removeWall, resizeOpening, roomsOf, scalePlan, setLength, setOpening, setRoom, settle, setWall, splitWall, turnPlan } from "./edit";
+import { along, cross2, depthInside, distance, toward } from "./geometry";
 import { outlineOf } from "./outline";
 import { placeRooms, pointsOf, SMALLEST_ROOM } from "./rooms";
 import { BAY, FLAT, HOUSES, VILLA } from "./testing/houses";
@@ -146,6 +146,16 @@ describe("walls", () => {
     expect(removeWall(draft, "nothing")).toBe(draft);
   });
 
+  it("removes everything that was wiped over at once, a door on its own among it", () => {
+    const draft = draftOf([...PAIR, [2, 0, 2, 4]], [opening("a", "w4", 1), opening("b", "w0", 3), opening("c", "w1", 2)]);
+    const next = removeAll(draft, new Set(["w4", "w5", "b", "gone already"]));
+    expect(next.plan.walls.map(({ id }) => id)).toEqual(["w0", "w1", "w2", "w3"]);
+    expect(next.openings.map(({ id }) => id)).toEqual(["c"]);
+    expect(next.plan.rooms).toHaveLength(1);
+    expect(removeAll(draft, new Set(["gone already"]))).toBe(draft);
+    expect(removeAll(draft, new Set(["b"])).plan).toBe(draft.plan);
+  });
+
   it("sets the thickness, and makes a wall a dividing line and back", () => {
     const draft = draftOf(PAIR, [opening("b", "w4", 2)]);
     const thick = setWall(draft, "w4", { thickness: 0.3 });
@@ -179,6 +189,65 @@ describe("walls", () => {
     expect(sizes(next)).toEqual(sizes(draft));
     expect(next.plan.rooms).toEqual(draft.plan.rooms);
     for (const house of Object.values(HOUSES)) expect(joinPieces(house)).toBe(house);
+  });
+});
+
+describe("walls that are hard to tell apart", () => {
+  const shapes = (draft: PlanDraft) => draft.plan.walls.map(({ id }) => ends(draft, id).map((p) => p.map((value) => Number(value.toFixed(3)))));
+
+  it("puts no second wall where one runs already, only the rest of a longer one", () => {
+    const draft = draftOf(PAIR);
+    expect(addWall(draft, [1, 0], [4, 0])).toBe(draft);
+    expect(addWall(draft, [8, 3], [8, 1])).toBe(draft);
+    const next = addWall(draft, [6, 4], [10, 4], { id: "new" });
+    expect(ends(next, "new")).toEqual([[8, 4], [10, 4]]);
+    expect(next.plan.walls).toHaveLength(6);
+  });
+
+  it("takes a real wall instead of a dividing line in the same place", () => {
+    const draft = addWall(draftOf(PAIR), [1, 0], [1, 4], { open: true, id: "line" });
+    expect(addWall(draft, [1, 0], [1, 4], { open: true })).toBe(draft);
+    const next = addWall(draft, [1, 4], [1, 0], { id: "wall" });
+    expect(next.plan.walls.filter(({ id }) => id === "line" || id === "wall")).toMatchObject([{ id: "wall", thickness: 0.1143 }]);
+    expect(next.plan.rooms.map(({ id }) => id)).toEqual(draft.plan.rooms.map(({ id }) => id));
+  });
+
+  it("keeps the doors of a wall that is moved onto another one, opening to the same side", () => {
+    const draft = draftOf([[0, 0, 9, 0], [9, 0, 9, 4], [9, 4, 0, 4], [0, 4, 0, 0], [3, 0, 3, 4], [6, 4, 6, 0]], [opening("one", "w4", 1), opening("two", "w5", 1)]);
+    const next = moveWall(draft, "w5", -3);
+    expect(next.plan.walls).toHaveLength(5);
+    expect(place(next, "one")).toEqual([3, 1]);
+    // It ran the other way: from the bottom up, hinged below and opening to its right.
+    expect(place(next, "two")).toEqual([3, 3]);
+    expect(next.openings.find(({ id }) => id === "two")).toMatchObject({ wallId: "w4", hinge: "to", opens: "left" });
+  });
+
+  it("makes a wall longer when what ends on it is moved past its end", () => {
+    const draft = draftOf([[0, 0, 8, 0], [8, 0, 8, 6], [8, 6, 0, 6], [0, 6, 0, 0], [0, 3, 5, 3], [5, 0, 5, 3], [4, 3, 4, 6]]);
+    const next = moveWall(draft, "w6", -2);
+    expect(shapes(next)).toContainEqual([[5, 3], [6, 3]]);
+    expect(next.plan.rooms).toHaveLength(3);
+    expect(roomNames(next)).toEqual(roomNames(draft));
+  });
+
+  it("leaves short pieces at the end of a wall square when it moves", () => {
+    // The wall at the left goes on 14 cm to the side: its corner is within the thickness of the one that moves.
+    const draft = draftOf([[0, 0, 6, 0, 0.36], [6, 0, 6, 5, 0.36], [6, 5, 0, 5, 0.36], [0, 5, 0, 2.14, 0.36], [0, 2.14, 0.14, 2.14, 0.36], [0.14, 2.14, 0.14, 2, 0.36], [0.14, 2, 0, 2, 0.36], [0, 2, 0, 0, 0.36]]);
+    const next = moveWall(draft, "w5", 0.5);
+    for (const [a, b] of shapes(next)) expect(Math.min(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]))).toBe(0);
+  });
+
+  it("keeps a wall level when its end is put onto a corner a hair beside it", () => {
+    const draft = draftOf([[0, 0, 6, 0], [6, 0, 6, 4], [6, 4, 0, 4], [0, 4, 0, 0], [3, 0, 3, 2.003], [6, 2, 3, 2]]);
+    const next = settle(draft, { ...draft, plan: { ...draft.plan } });
+    expect(ends(next, "w5").map(([, z]) => z)).toEqual([2.003, 2.003]);
+  });
+
+  it("takes walls along that end on a corner that goes", () => {
+    const draft = draftOf([[0, 0, 4, 1], [4, 1, 8, 0], [8, 0, 8, 5], [8, 5, 0, 5], [0, 5, 0, 0], [2, 0.5, 2, 5]]);
+    const next = removeCorner(draft, draft.plan.walls[0].to);
+    expect(shapes(next)).toContainEqual([[2, 0], [2, 5]]);
+    expect(next.plan.rooms).toHaveLength(2);
   });
 });
 
@@ -224,6 +293,20 @@ describe("doors and windows", () => {
     expect(setOpening(draft, "a", { head: 0 }).openings[0].head).toBeCloseTo(0.1, 9);
     expect(setOpening(draft, "a", { hinge: "to", opens: "left" }).openings[0]).toMatchObject({ hinge: "to", opens: "left" });
     expect(setOpening(draft, "a", { hinge: "from" })).toBe(draft);
+  });
+
+  it("keeps a height that was set when it becomes something else", () => {
+    const tall = setOpening(draftOf(PAIR, [opening("a", "w0", 2)]), "a", { head: 2.4 });
+    expect(setOpening(tall, "a", { kind: "double-door" }).openings[0]).toMatchObject({ sill: 0, head: 2.4 });
+    // One that was never touched gets what is usual there.
+    expect(setOpening(draftOf(PAIR, [opening("a", "w0", 2)]), "a", { kind: "window" }).openings[0]).toMatchObject({ sill: 0.61, head: 2.134 });
+  });
+
+  it("opens to the same side of the building when one end of its wall goes past the other", () => {
+    const draft = draftOf([[0, 0, 3, 0], [3, 0, 3, 4]], [opening("a", "w0", 1.5)]);
+    const next = moveCorner(draft, "c0", [6, 0]);
+    // The wall runs to the west now: its right side is in the north.
+    expect(next.openings[0]).toMatchObject({ hinge: "to", opens: "left" });
   });
 
   it("removes one", () => {
@@ -282,6 +365,62 @@ function chance(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+describe("a plan that is opened again", () => {
+  it("is what was put in, a wall that was split on purpose included", () => {
+    for (const house of Object.values(HOUSES)) {
+      const draft = splitWall(house, house.plan.walls[0].id, 0.5);
+      expect(settle(draft, { ...draft, plan: { ...draft.plan } })).toBe(draft);
+    }
+  });
+});
+
+describe("walls that are moved about", () => {
+  it("leave all others as straight as they were, at a bay too", () => {
+    const slope = (draft: PlanDraft, id: string) => toward(...ends(draft, id));
+    for (const house of [BAY, FLAT, VILLA])
+      for (const { id } of house.plan.walls)
+        for (const across of [0.15, -0.15]) {
+          const next = moveWall(house, id, across);
+          for (const wall of house.plan.walls) expect(Math.abs(cross2(slope(house, wall.id), slope(next, wall.id))), `${wall.id} when ${id} moves by ${across}`).toBeLessThan(0.001);
+          expect(roomNames(next)).toEqual(roomNames(house));
+          expect(next.openings).toHaveLength(house.openings.length);
+        }
+  });
+
+  it("stay level and upright, and come back when a corner does", () => {
+    let seed = 7;
+    const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const crooked = (draft: PlanDraft) => draft.plan.walls.filter(({ id }) => {
+      const [a, b] = ends(draft, id);
+      return Math.min(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) > 2e-4;
+    }).length;
+    for (const house of [FLAT, VILLA]) {
+      for (let run = 0; run < 12; run += 1) {
+        let draft: PlanDraft = house;
+        for (let i = 0; i < 14; i += 1) {
+          const { id } = draft.plan.walls[Math.floor(random() * draft.plan.walls.length)];
+          const by = (random() - 0.5) * 0.8;
+          const way = Math.floor(random() * 4);
+          if (way === 0) draft = splitWall(draft, id, random() * lengthOf(draft, id));
+          else if (way === 1) draft = setLength(draft, id, Math.max(0.3, lengthOf(draft, id) + by), random() < 0.5 ? "from" : "to");
+          else if (way === 2) draft = moveWall(draft, id, by);
+          else {
+            const { corners } = draft.plan;
+            const corner = corners[Math.floor(random() * corners.length)];
+            const back = moveCorner(moveCorner(draft, corner.id, [corner.x + 0.3, corner.z + 0.2]), corner.id, [corner.x, corner.z]);
+            for (const { id: other, x, z } of corners) {
+              const now = back.plan.corners.find((item) => item.id === other);
+              // What ends on the side of a wall may go to its middle: half of 30 cm.
+              if (now) expect(distance([x, z], [now.x, now.z])).toBeLessThan(0.16);
+            }
+          }
+          expect(crooked(draft)).toBe(0);
+        }
+      }
+    }
+  }, 60000);
+});
 
 describe("a thousand changes in a row", () => {
   it("keeps numbers, openings and rooms in order", () => {

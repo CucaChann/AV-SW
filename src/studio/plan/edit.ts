@@ -5,10 +5,10 @@
  * its side; those have no corner in common with it and follow when it moves.
  */
 import { newId } from "../model/operations";
-import { along, boundsOf, distance, distanceToSegment, dot2, inward, meetingPoint, minus, toward } from "./geometry";
+import { along, boundsOf, cross2, distance, distanceToSegment, dot2, inward, meetingPoint, minus, toward } from "./geometry";
 import { OPENINGS } from "./openings";
 import { placeRooms } from "./rooms";
-import { JAMB, NARROWEST, tidyDraft, wallEnds } from "./tidy";
+import { JAMB, NARROWEST, tidyDraft, turnedOpening, wallEnds } from "./tidy";
 import type { FloorPlan, OpeningKind, PlanCorner, PlanDraft, PlanOpening, PlanRoom, PlanWall, Point } from "./types";
 
 export const emptyDraft = (): PlanDraft => ({ plan: { corners: [], walls: [], rooms: [] }, openings: [] });
@@ -39,6 +39,9 @@ function linesOf({ corners, walls }: FloorPlan): Line[] {
 const endsAt = ({ wall }: Line, corner: string) => wall.from === corner || wall.to === corner;
 /** Whether a place is on a wall, so that what ends there ends on it. */
 const carries = ({ wall, a, b }: Line, p: Point) => distanceToSegment(a, b, p) <= (wall.open ? 0 : wall.thickness / 2) + 0.01;
+
+/** The same for a corner with these walls. One that a short wall joins to the end of the other doesn't rest on it, however near it is. */
+const restsOn = (line: Line, { id, x, z }: PlanCorner, here: Line[]) => carries(line, [x, z]) && !here.some(({ wall }) => endsAt(line, wall.from === id ? wall.to : wall.from));
 
 /** Compares plain data. */
 function same(a: unknown, b: unknown): boolean {
@@ -111,7 +114,9 @@ function rebuilt(draft: PlanDraft, plan: FloorPlan, places: ReadonlyMap<string, 
   const openings = draft.openings.map((opening) => {
     const [was, is] = [before.get(opening.wallId), after.get(opening.wallId)];
     if (!was || !is || (distance(was.a, is.a) === 0 && distance(was.b, is.b) === 0)) return opening;
-    return { ...opening, at: round(dot2(minus(along(was.a, was.d, opening.at), is.a), is.d)) };
+    const moved = { ...opening, at: round(dot2(minus(along(was.a, was.d, opening.at), is.a), is.d)) };
+    // One end went past the other: the door still opens to the same side of the building.
+    return dot2(was.d, is.d) < 0 ? turnedOpening(moved) : moved;
   });
   return { plan: next, openings };
 }
@@ -120,9 +125,33 @@ function rebuilt(draft: PlanDraft, plan: FloorPlan, places: ReadonlyMap<string, 
 
 export type WallOptions = { thickness?: number; open?: boolean; /** Id for the new wall. */ id?: string };
 
-/** Adds a wall or a dividing line. It may cross others and end on them. */
-export function addWall(draft: PlanDraft, a: Point, b: Point, { thickness = THICKNESS.usual, open, id = newId("wall") }: WallOptions = {}): PlanDraft {
+/** The parts of a line that no wall runs along yet. A dividing line needs none where a wall is; a wall takes the place of a dividing line. */
+function bare(plan: FloorPlan, a: Point, b: Point, open: boolean): Array<[Point, Point]> {
+  const d = toward(a, b);
+  const long = distance(a, b);
+  const taken = linesOf(plan).flatMap((line): Array<[number, number]> => {
+    if ((line.wall.open && !open) || Math.abs(dot2(line.d, inward(d))) > 0.01) return [];
+    const near = [line.a, line.b].every((p) => Math.abs(dot2(minus(p, a), inward(d))) < 0.02);
+    const [from, to] = [line.a, line.b].map((p) => dot2(minus(p, a), d)).sort((x, y) => x - y);
+    return near && to > 0.02 && from < long - 0.02 ? [[from, to]] : [];
+  }).sort((one, two) => one[0] - two[0]);
+  const free: Array<[number, number]> = [];
+  let at = 0;
+  for (const [from, to] of taken) {
+    if (from - at >= SHORTEST_WALL) free.push([at, from]);
+    at = Math.max(at, to);
+  }
+  if (long - at >= SHORTEST_WALL) free.push([at, long]);
+  return free.map(([from, to]) => [from === 0 ? a : along(a, d, from), to === long ? b : along(a, d, to)]);
+}
+
+/** Adds a wall or a dividing line. It may cross others and end on them; where a wall runs already, no second one is put. */
+export function addWall(draft: PlanDraft, a: Point, b: Point, options: WallOptions = {}): PlanDraft {
   if (!(distance(a, b) >= SHORTEST_WALL)) return draft;
+  return bare(draft.plan, a, b, options.open === true).reduce((next, [from, to], i) => withNewWall(next, from, to, i === 0 ? options : { ...options, id: undefined }), draft);
+}
+
+function withNewWall(draft: PlanDraft, a: Point, b: Point, { thickness = THICKNESS.usual, open, id = newId("wall") }: WallOptions): PlanDraft {
   const { plan } = draft;
   const corner = ([x, z]: Point): PlanCorner => plan.corners.find((item) => distance([item.x, item.z], [x, z]) < 0.005) ?? { id: newId("corner"), x: round(x), z: round(z) };
   const [from, to] = [corner(a), corner(b)];
@@ -132,10 +161,13 @@ export function addWall(draft: PlanDraft, a: Point, b: Point, { thickness = THIC
 }
 
 /** Removes a wall with the openings in it. */
-export function removeWall(draft: PlanDraft, id: string): PlanDraft {
-  const walls = draft.plan.walls.filter((wall) => wall.id !== id);
-  if (walls.length === draft.plan.walls.length) return draft;
-  return settle(draft, { ...draft, plan: { ...draft.plan, walls } });
+export const removeWall = (draft: PlanDraft, id: string): PlanDraft => removeAll(draft, new Set([id]));
+
+/** Removes walls, with the openings in them, and other openings. */
+export function removeAll(draft: PlanDraft, ids: ReadonlySet<string>): PlanDraft {
+  const [walls, openings] = [draft.plan.walls.filter(({ id }) => !ids.has(id)), draft.openings.filter(({ id }) => !ids.has(id))];
+  if (walls.length === draft.plan.walls.length) return openings.length === draft.openings.length ? draft : { ...draft, openings };
+  return settle(draft, { plan: { ...draft.plan, walls }, openings });
 }
 
 /** Changes the thickness, or makes a wall a dividing line and back. */
@@ -169,8 +201,11 @@ function withCorner(draft: PlanDraft, id: string, to: Point): PlanDraft {
     const [a, b] = line.wall.from === id ? [to, line.b] : [line.a, to];
     for (const corner of plan.corners) {
       const p: Point = [corner.x, corner.z];
-      if (endsAt(line, corner.id) || !carries(line, p)) continue;
-      const guide = steepest(lines.filter((other) => endsAt(other, corner.id)), inward(line.d));
+      const others = lines.filter((other) => endsAt(other, corner.id));
+      if (others.includes(line) || !restsOn(line, corner, others)) continue;
+      // What runs beside the wall stays as it is: it would become crooked.
+      const n = inward(line.d);
+      const guide = others.every(({ d }) => Math.abs(dot2(d, n)) > ALONGSIDE) ? steepest(others, n) : undefined;
       const next = guide && meetingPoint(a, minus(b, a), p, guide.d);
       if (next && distanceToSegment(a, b, next) < 1e-6) places.set(corner.id, next);
     }
@@ -213,25 +248,72 @@ function shifted(draft: PlanDraft, ids: ReadonlySet<string>, by: Point): PlanDra
   const ends = new Map<string, { from?: string; to?: string }>();
   const hang = ({ wall }: Line, was: string, is: string) => ends.set(wall.id, { ...ends.get(wall.id), [wall.from === was ? "from" : "to"]: is });
 
+  /**
+   * Walls that run in several directions, as at a bay, can't all follow one of
+   * them: each keeps its own. The thickest one stays at the end of the wall that
+   * moves, and the others end on one of the two.
+   */
+  const meetApart = (id: string, p: Point, mover: Line, crossing: Line[]): boolean => {
+    const alike = (one: Line, two: Line) => Math.abs(cross2(one.d, two.d)) < 0.02;
+    if (crossing.every((line) => alike(line, crossing[0]))) return false;
+    const m = mover.wall.from === id ? mover.d : minus([0, 0], mover.d);
+    for (const lead of [...crossing].sort((one, two) => two.wall.thickness - one.wall.thickness)) {
+      const end = slide(p, lead);
+      const rest = crossing.filter((line) => !alike(line, lead));
+      const covered = crossing.some(({ wall, a, b, d }) => alike({ wall, a, b, d }, lead) && dot2(minus(end, p), wall.to === id ? d : minus([0, 0], d)) > 0);
+      if (!covered && rest.some((line) => dot2(minus(slide(p, line), end), m) < 0)) continue;
+      const cornerAt = ([x, z]: Point) => {
+        const made = { id: newId("corner"), x: round(x), z: round(z) };
+        corners.push(made);
+        return made.id;
+      };
+      const reached = cornerAt(end);
+      for (const line of [...moving.filter((item) => endsAt(item, id)), ...crossing.filter((item) => alike(item, lead))]) hang(line, id, reached);
+      if (!covered) for (const line of rest) hang(line, id, cornerAt(slide(p, line)));
+      return true;
+    }
+    return false;
+  };
+
   for (const corner of plan.corners) {
     const p: Point = [corner.x, corner.z];
     const others = staying.filter((line) => endsAt(line, corner.id));
     const mine = moving.filter((line) => endsAt(line, corner.id));
+    const crossing = others.filter(({ d }) => Math.abs(dot2(d, n)) > ALONGSIDE);
     if (mine.length === 0) {
-      const guide = moving.some((line) => carries(line, p)) ? steepest(others, n) : undefined;
-      if (guide) places.set(corner.id, slide(p, guide));
+      const guide = moving.some((line) => restsOn(line, corner, others)) ? steepest(crossing, n) : undefined;
+      if (!guide) continue;
+      const to = slide(p, guide);
+      if (crossing.length === others.length) {
+        places.set(corner.id, to);
+        continue;
+      }
+      // What runs beside the moving wall stays. The others only have to reach it.
+      const longer = crossing.filter(({ wall, d }) => dot2(minus(to, p), d) > 0 === (wall.to === corner.id));
+      if (longer.length === 0) continue;
+      const reached = { id: newId("corner"), x: round(to[0]), z: round(to[1]) };
+      corners.push(reached);
+      for (const line of longer) hang(line, corner.id, reached.id);
       continue;
     }
-    const crossing = others.filter(({ d }) => Math.abs(dot2(d, n)) > ALONGSIDE);
-    const below = steepest(staying.filter((line) => !others.includes(line) && carries(line, p)), n);
+    const below = steepest(staying.filter((line) => !others.includes(line) && restsOn(line, corner, others)), n);
     const guide = steepest(crossing, n) ?? below;
     const to = guide ? slide(p, guide) : along(p, n, far);
+    /** The wall it ends on is made longer when it goes past the end of that. */
+    const extend = (end: string) => {
+      if (!below || guide !== below || carries(below, to)) return;
+      const { from, to: last, thickness, open } = below.wall;
+      steps.push({ id: newId("wall"), from: distance(to, below.a) < distance(to, below.b) ? from : last, to: end, thickness, ...(open ? { open } : {}) });
+    };
     if (crossing.length === others.length) {
+      if (meetApart(corner.id, p, mine[0], crossing)) continue;
       places.set(corner.id, to);
+      extend(corner.id);
       continue;
     }
     const step = { id: newId("corner"), x: round(to[0]), z: round(to[1]) };
     corners.push(step);
+    extend(step.id);
     for (const line of mine) hang(line, corner.id, step.id);
     if (guide === below && below) continue;
     if (crossing.some(({ a, b }) => distanceToSegment(a, b, to) < 0.005)) continue;
@@ -289,8 +371,7 @@ function joined(draft: PlanDraft, corner: string, one: Line, two: Line): PlanDra
     const was = [one, two].find(({ wall: { id } }) => id === opening.wallId);
     if (!was) return opening;
     const moved = { ...opening, wallId: wall.id, at: round(dot2(minus(along(was.a, was.d, opening.at), line.a), line.d)) };
-    if (dot2(was.d, line.d) > 0) return moved;
-    return { ...moved, ...(opening.hinge ? { hinge: opening.hinge === "from" ? "to" : "from" } : {}), ...(opening.opens ? { opens: opening.opens === "left" ? "right" : "left" } : {}) };
+    return dot2(was.d, line.d) > 0 ? moved : turnedOpening(moved);
   });
   return { plan: next, openings };
 }
@@ -304,8 +385,15 @@ export function canRemoveCorner({ walls }: FloorPlan, id: string) {
 /** Takes a corner out: its two walls become one straight wall. */
 export function removeCorner(draft: PlanDraft, id: string): PlanDraft {
   if (!canRemoveCorner(draft.plan, id)) return draft;
-  const [one, two] = linesOf(draft.plan).filter((line) => endsAt(line, id)).sort((x, y) => distance(y.a, y.b) - distance(x.a, x.b));
-  return one && two ? settle(draft, joined(draft, id, one, two)) : draft;
+  const pairOf = ({ plan }: PlanDraft) => linesOf(plan).filter((line) => endsAt(line, id)).sort((x, y) => distance(y.a, y.b) - distance(x.a, x.b));
+  const [one, two] = pairOf(draft);
+  if (!one || !two) return draft;
+  const [start, stop, corner] = [one.wall.from === id ? one.b : one.a, two.wall.from === id ? two.b : two.a, one.wall.from === id ? one.a : one.b];
+  // First onto the line between the far ends, so that walls that end on the two come along.
+  const d = toward(start, stop);
+  const straight = withCorner(draft, id, along(start, d, between(dot2(minus(corner, start), d), 0, distance(start, stop))));
+  const [first, second] = pairOf(straight);
+  return settle(draft, joined(straight, id, first, second));
 }
 
 /**
@@ -390,11 +478,12 @@ export function resizeOpening(draft: PlanDraft, id: string, side: "from" | "to",
 
 export type OpeningChange = Partial<Pick<PlanOpening, "kind" | "width" | "sill" | "head" | "hinge" | "opens">>;
 
-/** Changes what an opening is and how large. A door made of a window reaches the floor, and the width stays as it was drawn. */
+/** Changes what an opening is and how large. A door made of a window reaches the floor; the width stays as it was drawn, and so does a height that isn't the usual one. */
 export function setOpening(draft: PlanDraft, id: string, change: OpeningChange): PlanDraft {
   const opening = draft.openings.find((item) => item.id === id);
   if (!opening) return draft;
-  const turned = change.kind && change.kind !== opening.kind ? { sill: OPENINGS[change.kind].sill, head: OPENINGS[change.kind].head } : {};
+  const [was, is] = [OPENINGS[opening.kind], OPENINGS[change.kind ?? opening.kind]];
+  const turned = was === is ? {} : { sill: is.sill, ...(Math.abs(opening.head - was.head) < 0.001 ? { head: is.head } : {}) };
   const next = { ...opening, ...turned, ...change };
   if (next.kind !== "door" && next.kind !== "double-door") {
     delete next.hinge;
@@ -409,10 +498,7 @@ export function setOpening(draft: PlanDraft, id: string, change: OpeningChange):
   return changed(draft, id, () => next);
 }
 
-export function removeOpening(draft: PlanDraft, id: string): PlanDraft {
-  const openings = draft.openings.filter((opening) => opening.id !== id);
-  return openings.length === draft.openings.length ? draft : { ...draft, openings };
-}
+export const removeOpening = (draft: PlanDraft, id: string): PlanDraft => removeAll(draft, new Set([id]));
 
 /* ------------------------------------------------------------- rooms and the whole plan */
 

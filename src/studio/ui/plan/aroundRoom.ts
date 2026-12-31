@@ -9,18 +9,30 @@ import type { Picked } from "./pick";
 /** The room at a place; undefined outside. */
 export const roomAt = (rooms: readonly PlacedRoom[], p: Point) => rooms.find(({ area }) => isInside(pointsOf(area.sides), p) && !area.holes.some((hole) => isInside(pointsOf(hole), p)));
 
-/** The rooms on both sides of a place in a wall: to the left of its direction, and to the right. */
-export function besides(draft: PlanDraft, rooms: readonly PlacedRoom[], wall: PlanWall, at: number): [string, string] {
+type Sides<T> = [left: T, right: T];
+
+/** What is on both sides of a place in a wall: to the left of its direction, and to the right. Undefined outside. */
+export function beside(draft: PlanDraft, rooms: readonly PlacedRoom[], wall: PlanWall, at: number): Sides<PlacedRoom | undefined> {
   const ends = wallEnds(draft, wall);
-  if (!ends) return ["", ""];
+  if (!ends) return [undefined, undefined];
   const place = along(ends[0], toward(...ends), at);
   const side = inward(toward(...ends));
   const away = (wall.open ? 0 : wall.thickness / 2) + 0.08;
-  const name = (depth: number) => {
-    const found = roomAt(rooms, along(place, side, depth));
-    return draft.plan.rooms.find(({ id }) => id === found?.room.id)?.name ?? "Outside";
-  };
-  return [name(-away), name(away)];
+  return [roomAt(rooms, along(place, side, -away)), roomAt(rooms, along(place, side, away))];
+}
+
+/** The names of these rooms. */
+export function besides(draft: PlanDraft, rooms: readonly PlacedRoom[], wall: PlanWall, at: number): Sides<string> {
+  if (!wallEnds(draft, wall)) return ["", ""];
+  const name = (found?: PlacedRoom) => draft.plan.rooms.find(({ id }) => id === found?.room.id)?.name ?? "Outside";
+  const [left, right] = beside(draft, rooms, wall, at);
+  return [name(left), name(right)];
+}
+
+/** The ceiling over a door or a window: the lower one of its two rooms. */
+export function ceilingOver(draft: PlanDraft, rooms: readonly PlacedRoom[], wall: PlanWall, at: number, floor: number): number {
+  const heights = beside(draft, rooms, wall, at).flatMap((found) => (found ? [draft.plan.rooms.find(({ id }) => id === found.room.id)?.height ?? floor] : []));
+  return heights.length > 0 ? Math.min(...heights) : floor;
 }
 
 export type RoomPiece = { picked: Picked; text: string; /** Clear length of a wall, width of an opening. */ length: number };
@@ -59,4 +71,20 @@ export function aroundRoom(draft: PlanDraft, rooms: readonly PlacedRoom[], { roo
       return [{ picked: { kind: "wall", id }, text: `${where} ${wall.open ? "dividing line" : "wall"}`, length: distance(long.a, long.b) }, ...openings];
     }),
   );
+}
+
+/** How wide and how high a room is where its name stands: a corner far away has no place for letters. */
+export function placeAround(outlines: ReadonlyArray<readonly Point[]>, [x, z]: Point): { width: number; height: number } {
+  /** The nearest sides before and behind the place, along one axis. */
+  const across = (axis: 0 | 1, middle: number, level: number) => {
+    let near = Infinity;
+    for (const points of outlines)
+      points.forEach((a, i) => {
+        const b = points[(i + 1) % points.length];
+        const other = axis === 0 ? 1 : 0;
+        if (a[other] > level !== b[other] > level) near = Math.min(near, Math.abs(a[axis] + ((level - a[other]) / (b[other] - a[other])) * (b[axis] - a[axis]) - middle));
+      });
+    return near === Infinity ? 0 : near * 2;
+  };
+  return { width: across(0, x, z), height: across(1, z, x) };
 }

@@ -2,30 +2,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { newId } from "../../model/operations";
 import { formatAbout, formatLength, METERS_PER_FOOT, METERS_PER_INCH, parseLength, type UnitSystem } from "../../model/units";
-import { addOpening, addWall, joinPieces, loose, moveCorner, moveOpening, moveWall, removeCorner, removeOpening, removeWall, resizeOpening, roomsOf, scalePlan, settle, SHORTEST_WALL, splitWall, THICKNESS, turnPlan } from "../../plan/edit";
-import { along, boundsOf, distance, dot2, inward, minus, toward, type Bounds } from "../../plan/geometry";
+import { addOpening, addWall, freeStretches, loose, moveCorner, moveOpening, moveWall, removeAll, removeCorner, removeOpening, removeWall, resizeOpening, roomsOf, scalePlan, settle, SHORTEST_WALL, splitWall, THICKNESS, turnPlan } from "../../plan/edit";
+import { along, boundsOf, distance, distanceToSegment, dot2, inward, minus, toward, type Bounds } from "../../plan/geometry";
 import { toPlan, type Laid } from "../../plan/lay";
 import { wallBars } from "../../plan/outline";
 import { placeRooms, pointsOf } from "../../plan/rooms";
 import { wallEnds } from "../../plan/tidy";
+import type { SheetText } from "../../plan/read";
 import type { OpeningKind, PlanDraft, Point } from "../../plan/types";
 import { Button, CommitInput, Dialog, IconButton } from "../controls";
 import { fieldNeeds } from "../shortcuts";
-import { besides } from "./aroundRoom";
+import { beside, besides } from "./aroundRoom";
 import { checksOf, isChecked, looseEnds } from "./checks";
 import { begin, record, redo, rest, undo } from "./history";
 import { PlanIcon, type PlanIconName } from "./icons";
 import { Drawing, Fixed, PlanCanvas } from "./PlanCanvas";
-import { CEILINGS, CornerPart, FloorPart, MeasurePart, OpeningPart, RoomPart, WallPart, WallToolPart, type Change } from "./PlanPanel";
+import { CornerPart, FloorPart, MeasurePart, OpeningPart, RoomPart, THICKNESSES, USUAL_CEILING, WallPart, WallToolPart, type Change } from "./PlanPanel";
 import { nearestWall, pickAt, samePick, type Picked } from "./pick";
-import { jambsAt, LineIndex, snap, snapAcross, swingAt, thicknessAlong, type Segment, type Snapped, type Swing } from "./snap";
+import { lostOpenings, withKnownNames, type Written } from "./roomNames";
+import { doorAt, jambsAt, LineIndex, snap, snapAcross, squared, thicknessAlong, type Segment, type Snapped, type Swing } from "./snap";
 import { lineOf } from "./symbols";
 import { useSurface, type Drag, type Press } from "./useSurface";
-import type { View } from "./view";
+import { fromScreen, type View } from "./view";
 import "./plan.css";
 
 /** The lines of the drawing in its own units, to help the pointer to exact places. */
-export type DrawnLines = { segments: Segment[]; /** Door swings among others: angles in degrees. */ arcs?: ReadonlyArray<{ center: Point; radius: number; from: number; to: number }>; bounds: Bounds; laid: Laid };
+export type DrawnLines = { segments: Segment[]; /** Door swings among others: angles in degrees. */ arcs?: ReadonlyArray<{ center: Point; radius: number; from: number; to: number }>; /** What is written in it: names of rooms among others. */ texts?: readonly SheetText[]; bounds: Bounds; laid: Laid };
 export type FinishedPlan = { draft: PlanDraft; name: string; /** Ceiling height of the floor, metres. */ height: number };
 
 export type PlanEditorProps = {
@@ -41,8 +43,12 @@ export type PlanEditorProps = {
   picture?: string;
   lines?: DrawnLines;
   doneLabel?: string;
+  /** Something was done on the plan before: leaving asks first. */
+  worked?: boolean;
   onDone(plan: FinishedPlan): void;
   onCancel(): void;
+  /** Tells every change once it is on the screen, to come back to it when something fails. */
+  onKeep?(plan: FinishedPlan): void;
 };
 
 type ToolId = "select" | "wall" | "divider" | "door" | "window" | "passage" | "measure" | "erase";
@@ -55,7 +61,7 @@ const TOOLS: ReadonlyArray<{ id: ToolId; label: string; key: string; icon: PlanI
   { id: "window", label: "Window", key: "N", icon: "window", hint: "Click a wall to put a window in" },
   { id: "passage", label: "Passage", key: "P", icon: "passage", hint: "Click a wall to open it up" },
   { id: "measure", label: "Measure", key: "M", icon: "measure", hint: "Click both ends of what you want to measure" },
-  { id: "erase", label: "Delete", key: "X", icon: "erase", hint: "Click what should go" },
+  { id: "erase", label: "Delete", key: "X", icon: "erase", hint: "Click what should go, or drag across it" },
 ];
 const OPENING_TOOLS: Partial<Record<ToolId, OpeningKind>> = { door: "door", window: "window", passage: "passage" };
 const ZOOM = { least: 4, most: 2400 };
@@ -64,8 +70,10 @@ const ARROWS: Record<string, Point> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], 
 /** A line that is being drawn or measured. */
 type Pen = { from: Point | null; to: Snapped | null };
 const NO_PEN: Pen = { from: null, to: null };
+/** The second click of a double click comes within this, milliseconds. */
+const DOUBLE = 450;
 
-const prepared = (draft: PlanDraft) => joinPieces(settle(draft, { ...draft, plan: { ...draft.plan } }));
+const prepared = (draft: PlanDraft) => settle(draft, { ...draft, plan: { ...draft.plan } });
 
 const removed = (draft: PlanDraft, { kind, id }: Picked) => (kind === "wall" ? removeWall(draft, id) : kind === "opening" ? removeOpening(draft, id) : kind === "corner" ? removeCorner(draft, id) : draft);
 
@@ -107,11 +115,13 @@ function usualThickness({ plan }: PlanDraft) {
   return list[Math.floor(list.length / 3)] ?? THICKNESS.usual;
 }
 
-export function PlanEditor({ draft: given, name: givenName = "Floor plan", height: givenHeight = CEILINGS.usual, units: givenUnits = "imperial", onUnits, notes: givenNotes = [], picture, lines, doneLabel = "Build in 3D", onDone, onCancel }: PlanEditorProps) {
+export function PlanEditor({ draft: given, name: givenName = "Floor plan", height: givenHeight = USUAL_CEILING, units: givenUnits = "imperial", onUnits, notes: givenNotes = [], picture, lines, doneLabel = "Build in 3D", worked = false, onDone, onCancel, onKeep }: PlanEditorProps) {
   const [history, setHistory] = useState(() => begin(prepared(given)));
   const [live, setLive] = useState<PlanDraft | null>(null);
   const [choice, setPicked] = useState<Picked | null>(null);
   const [hovered, setHovered] = useState<Picked | null>(null);
+  /** Under the eraser until it is lifted. */
+  const [going, setGoing] = useState<readonly Picked[]>([]);
   const [tool, showTool] = useState<ToolId>(given.plan.walls.length === 0 ? "wall" : "select");
   const [pen, setPen] = useState<Pen>(NO_PEN);
   const [ruler, setRuler] = useState<Segment | null>(null);
@@ -173,24 +183,26 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     actions: { press: (press) => press_(press), tap: (press) => tap(press), hover: (press) => hover(press) },
     keep: () => (picked ? placeOf(now, picked) : null),
   });
-  /** Shows a part of the plan if it is out of sight or tiny. */
-  const reveal = (box: Bounds, close = false) => {
+  const inSight = ({ left, right, top, bottom }: Bounds) => {
     const { width, height } = surface.size();
     const { scale: s, x, y } = surface.view();
-    const inSight = box.left * s + x > 0 && box.right * s + x < width && box.top * s + y > 0 && box.bottom * s + y < height;
-    if (close || !inSight) surface.fit(box);
+    return left * s + x > 0 && right * s + x < width && top * s + y > 0 && bottom * s + y < height;
+  };
+  /** Shows a part of the plan if it is out of sight or tiny. */
+  const reveal = (box: Bounds, close = false) => {
+    if (close || !inSight(box)) surface.fit(box);
   };
   const around = ([x, z]: Point, far: number): Bounds => ({ left: x - far, right: x + far, top: z - far, bottom: z + far });
 
   /* ---------------------------------------------------------------- changes */
 
-  const commit = (next: PlanDraft, mark: string | null = null) => {
-    setMessage("");
-    setHistory((was) => record(was, next, mark));
+  const commit = (next: PlanDraft, mark: string | null = null, told = lostOpenings(now, next)) => {
+    setMessage(told);
+    setHistory((was) => record(was, withKnownNames(was.past, was.now, next, words), mark));
   };
   const change: Change = (make) => {
-    setMessage("");
-    setHistory((was) => record(was, make(was.now)));
+    setMessage(lostOpenings(now, make(now)));
+    setHistory((was) => record(was, withKnownNames(was.past, was.now, make(was.now), words)));
   };
   const goBack = (way: typeof undo) => {
     setHistory(way);
@@ -213,7 +225,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     if (item.kind === "room") return setMessage("A room goes when its walls do. Delete one of them instead.");
     const next = removed(now, item);
     if (next === now) return setMessage("More than two walls meet here. Delete one of them instead.");
-    commit(next);
+    commit(next, null, "");
     if (samePick(item, picked)) pick(null);
     setHovered(null);
   };
@@ -221,8 +233,8 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
   /* ---------------------------------------------------------------- exact places */
 
   const step = units === "imperial" ? METERS_PER_INCH : 0.01;
-  const { index, swings } = useMemo((): { index: LineIndex | null; swings: Swing[] } => {
-    if (!lines) return { index: null, swings: [] };
+  const { index, swings, words } = useMemo((): { index: LineIndex | null; swings: Swing[]; words: Written[] } => {
+    if (!lines) return { index: null, swings: [], words: [] };
     const { bounds, laid } = lines;
     const middle: Point = [(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2];
     const put = underlay ? toPlan({ meters: underlay.width / (bounds.right - bounds.left), origin: middle, turn: underlay.turn }) : toPlan(laid);
@@ -236,7 +248,13 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
       return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
     };
     const quarters = (lines.arcs ?? []).filter(({ from, to }) => Math.abs(Math.abs(to - from) - 90) < 20);
-    return { index: new LineIndex(lines.segments.map(([a, b]) => [place(a), place(b)] as const)), swings: quarters.map((arc) => ({ center: place(arc.center), middle: place(middleOf(arc)) })) };
+    // Words are read the way the sheet lay when it was opened, however the plan was turned since.
+    const upright = toPlan(laid);
+    return {
+      index: new LineIndex(lines.segments.map(([a, b]) => [place(a), place(b)] as const)),
+      swings: quarters.map((arc) => ({ center: place(arc.center), middle: place(middleOf(arc)) })),
+      words: (lines.texts ?? []).map(({ text, at, width, height, turn }) => ({ word: { text, at: upright(at), width: width * laid.meters, height: height * laid.meters, turn: turn + laid.turn }, at: place(at) })),
+    };
   }, [lines, underlay?.x, underlay?.z, underlay?.width, underlay?.turn]);
   const targets = useMemo(() => ({ corners: now.plan.corners.map(({ id, x, z }) => ({ id, at: [x, z] as Point })), walls: now.plan.walls.flatMap((wall) => {
     const ends = wallEnds(now, wall);
@@ -339,8 +357,37 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     return (["from", "to"] as const).map((side) => ({ side, id: opening.id, a: ends[0], d, at: along(ends[0], d, opening.at + (side === "from" ? -0.5 : 0.5) * opening.width) }));
   }, [picked, shown]);
 
+  /** What the eraser takes away at a place: never a room, and a wall instead of its corner. */
+  const erasable = ({ place, reach }: Press): Picked | null => {
+    const item = pickAt(now, rooms, place, reach);
+    return item?.kind === "room" ? null : item?.kind === "corner" ? pickAt(now, rooms, place, reach, "wall") : item;
+  };
+  /** Everything the eraser is dragged across goes at once. */
+  const erasing = (start: Press): Drag => {
+    const going = new Map<string, Picked>();
+    let last = start.place;
+    return {
+      move(press) {
+        // A quick hand skips places between two moves: thin walls there count too.
+        const [d, far] = [toward(last, press.place), distance(last, press.place)];
+        const steps = Math.min(60, Math.ceil(far / press.reach) + 1);
+        for (let i = 0; i <= steps; i += 1) {
+          const item = erasable({ ...press, place: along(last, d, (far * i) / steps), reach: press.reach / 2 });
+          if (item) going.set(item.id, item);
+        }
+        last = press.place;
+        setHovered(null);
+        setGoing([...going.values()]);
+      },
+      end() {
+        setGoing([]);
+        commit(removeAll(now, new Set(going.keys())), null, "");
+      },
+      cancel: () => setGoing([]),
+    };
+  };
   const press_ = (press: Press): Drag | null => {
-    if (tool === "erase") return null;
+    if (tool === "erase") return erasing(press);
     if (tool !== "select" && !OPENING_TOOLS[tool]) return drawing(press);
     const handle = handles.filter(({ at }) => distance(at, press.place) < press.reach).sort((one, two) => distance(one.at, press.place) - distance(two.at, press.place))[0];
     if (handle) {
@@ -367,8 +414,8 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
   const tap = (press: Press) => {
     if (tool === "select") return pick(pickAt(now, rooms, press.place, press.reach));
     if (tool === "erase") {
-      const item = pickAt(now, rooms, press.place, press.reach);
-      return item ? remove(item.kind === "corner" ? (pickAt(now, rooms, press.place, press.reach, "wall") ?? item) : item) : undefined;
+      const item = erasable(press);
+      return item ? remove(item) : undefined;
     }
     if (OPENING_TOOLS[tool]) {
       const there = pickAt(now, rooms, press.place, press.reach, "opening");
@@ -377,6 +424,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     place(exact(press, pen.from ? [pen.from] : []));
   };
   const hover = (press: Press | null) => {
+    pointer.current = press;
     if (!press) {
       setHovered(null);
       if (OPENING_TOOLS[tool]) setLive(null);
@@ -384,9 +432,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
       return;
     }
     if (tool === "select" || tool === "erase") {
-      const item = pickAt(now, rooms, press.place, press.reach);
-      const next = tool === "erase" && item?.kind === "corner" ? pickAt(now, rooms, press.place, press.reach, "wall") : item;
-      const wanted = tool === "erase" && next?.kind === "room" ? null : next;
+      const wanted = tool === "erase" ? erasable(press) : pickAt(now, rooms, press.place, press.reach);
       return samePick(wanted, hovered) ? undefined : setHovered(wanted);
     }
     if (OPENING_TOOLS[tool]) {
@@ -405,10 +451,16 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     const drawn = index && tool === "wall" ? thicknessAlong(index, from, to) : null;
     return drawn === null ? thickness : Math.round(drawn / (step / 2)) * (step / 2);
   };
+  /** Where the pointer was last, and where and when a run of walls ended. */
+  const pointer = useRef<Press | null>(null);
+  const ended = useRef<{ at: Point; time: number }>({ at: [0, 0], time: -DOUBLE });
   /** Sets the next corner of a run of walls, or the end of what is measured. */
   const place = (to: Snapped, from = pen.from) => {
     setTyped(null);
+    const time = performance.now();
     if (!from) {
+      // The run was closed by the first click of a double click: the second one is not a new start.
+      if (time - ended.current.time < DOUBLE && distance(ended.current.at, to.at) < 0.3) return;
       setRuler(null);
       return setPen({ from: to.at, to });
     }
@@ -424,7 +476,23 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     if (next === now) setMessage("There is a wall here already");
     if (tool === "wall") setThickness(wide);
     // At another wall the run is complete, and the next one starts somewhere else.
-    setPen(to.on === "corner" || to.on === "wall" ? NO_PEN : { from: to.at, to });
+    if (to.on === "corner" || to.on === "wall" || targets.walls.some(({ ends: [a, b] }) => distanceToSegment(a, b, to.at) < 0.01)) {
+      ended.current = { at: to.at, time };
+      return setPen(NO_PEN);
+    }
+    // A length that is typed can lead past the edge of the screen.
+    if (inSight(around(to.at, 0))) return setPen({ from: to.at, to: pointer.current ? exact(pointer.current, [to.at]) : to });
+    surface.fit(boundsOf(next.plan.corners.map(({ x, z }) => [x, z])));
+    setPen({ from: to.at, to });
+  };
+  /** Without a pointer: arrows move the place where a line starts, and then say where it goes. */
+  const steer = (arrow: Point, far: number) => {
+    if (pen.from) return setPen({ from: pen.from, to: { at: along(pen.from, arrow, length || 1), on: "free", guides: [] } });
+    const { width, height } = surface.size();
+    const [x, z] = pen.to?.at ?? fromScreen(surface.view(), [width / 2, height / 2]).map((value) => Math.round(value / step) * step);
+    const to = exact({ at: [0, 0], place: [x + arrow[0] * far, z + arrow[1] * far], touch: false, free: false, reach: step / 2 });
+    setPen({ from: null, to });
+    return to;
   };
   const drawing = (press: Press): Drag => {
     if (OPENING_TOOLS[tool]) return { move: showOpening, end: putOpening, cancel: () => setLive(null) };
@@ -434,9 +502,16 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     return { move: (next) => setPen({ from, to: exact(next, [from]) }), end: (next) => place(exact(next, [from]), from), cancel: () => setPen(was) };
   };
   const length = pen.from && pen.to ? distance(pen.from, pen.to.at) : 0;
+  /** A line whose length is typed is meant to be straight, unless it leads to a corner. */
+  const startTyping = (text: string) => {
+    const { from, to } = pen;
+    if (from && to && to.on !== "corner" && length > 0) setPen({ from, to: { ...to, at: squared(from, to.at) } });
+    setTyped(text);
+  };
   const typeLength = (text: string) => {
     const meters = parseLength(text, units);
-    if (!pen.from || !pen.to || length === 0) return setTyped(null);
+    if (!pen.from || !pen.to) return setTyped(null);
+    if (length === 0) return setMessage("Point to where the wall goes first, or press an arrow key");
     if (meters === null || meters < SHORTEST_WALL) return setMessage(units === "imperial" ? `Type a length like 12'6 or 150"` : "Type a length like 3.8 or 380 cm");
     place({ at: along(pen.from, toward(pen.from, pen.to.at), meters), on: "free", guides: [] });
     surface.root.current?.focus({ preventScroll: true });
@@ -452,9 +527,12 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     const long = distance(a, b);
     const right = dot2(minus(press.place, a), inward(toward(a, b))) > 0;
     const drawn = index && !press.free ? jambsAt(index, near.ends, near.at, near.wall.thickness) : null;
+    const shown = drawn && kind === "door" ? doorAt(swings, near.ends, drawn.at, drawn.width) : { kind };
     // As it is drawn, or hinged at the nearer end of the wall and opening to where the pointer is.
-    const swing = (drawn && swingAt(swings, near.ends, drawn.at, drawn.width)) ?? { hinge: near.at < long / 2 ? "from" : "to", opens: right ? "right" : "left" };
-    const next = addOpening(now, near.wall.id, kind, drawn?.at ?? near.at, { id, ...(drawn ? { width: drawn.width } : {}), ...(kind === "door" ? swing : {}) });
+    const swing = { hinge: near.at < long / 2 ? ("from" as const) : ("to" as const), opens: right ? ("right" as const) : ("left" as const) };
+    const swings_ = shown.kind === "door" || shown.kind === "double-door";
+    const { kind: found, ...sides } = shown;
+    const next = addOpening(now, near.wall.id, found, drawn?.at ?? near.at, { id, ...(drawn ? { width: drawn.width } : {}), ...(swings_ ? { ...swing, ...sides } : {}) });
     return next === now ? null : next;
   };
   const showOpening = (press: Press) => {
@@ -499,8 +577,14 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     if (field && (field.tagName === "DIALOG" || fieldNeeds(field, event))) return;
     const key = event.key.toLowerCase();
     const done = () => event.preventDefault();
+    // What is held can only be put back: another key would change it under the hand.
+    if (surface.holds()) {
+      if (key !== "escape") return;
+      surface.letGo();
+      return done();
+    }
+    const draws = tool === "wall" || tool === "divider" || tool === "measure";
     if (event.ctrlKey || event.metaKey) {
-      if (live) return;
       if (key === "z" || key === "y") {
         goBack(key === "y" || event.shiftKey ? redo : undo);
         done();
@@ -509,7 +593,9 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     }
     if (event.altKey) return;
     if (ARROWS[event.key]) {
-      nudge(ARROWS[event.key], event.shiftKey ? (units === "imperial" ? METERS_PER_FOOT : 0.1) : step);
+      const far = event.shiftKey ? (units === "imperial" ? METERS_PER_FOOT : 0.1) : step;
+      if (draws) steer(ARROWS[event.key], far);
+      else nudge(ARROWS[event.key], far);
       return done();
     }
     if (key === "escape") {
@@ -518,16 +604,18 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
       else pick(null);
       return done();
     }
-    if (key === "enter" && pen.from && field === null && !(event.target instanceof HTMLButtonElement)) {
-      setPen(NO_PEN);
+    if (key === "enter" && draws && field === null && !(event.target instanceof HTMLButtonElement)) {
+      const start = pen.from ? null : (pen.to ?? steer([0, 0], 0));
+      if (start) place(start);
+      else setPen(NO_PEN);
       return done();
     }
     if ((key === "delete" || key === "backspace") && picked) {
       remove(picked);
       return done();
     }
-    if (pen.from && /^[\d.']$/.test(key)) {
-      setTyped(key);
+    if (pen.from && tool !== "measure" && /^[\d.']$/.test(key)) {
+      startTyping(key);
       return done();
     }
     if (key === "+" || key === "=") surface.zoom(1.25);
@@ -541,6 +629,20 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     done();
   };
   useEffect(() => surface.root.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    onKeep?.({ draft: now, name, height: ceiling });
+  }, [now, name, ceiling]);
+  const touched = worked || history.past.length > 0 || name !== givenName || ceiling !== givenHeight;
+  // Closing the page would lose the plan: the browser asks first.
+  useEffect(() => {
+    if (!touched) return;
+    const closing = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", closing);
+    return () => window.removeEventListener("beforeunload", closing);
+  }, [touched]);
   const latestKeys = useRef(keys);
   latestKeys.current = keys;
   useEffect(() => {
@@ -571,7 +673,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
 
   /* ---------------------------------------------------------------- what is on the screen */
 
-  const checks = useMemo(() => checksOf(now, roomsOf(now.plan).rooms).filter(({ text }) => !seen.includes(text)), [now, seen]);
+  const checks = useMemo(() => checksOf(now, roomsOf(now.plan).rooms, ceiling).filter(({ text }) => !seen.includes(text)), [now, seen, ceiling]);
   const notes = useMemo(() => read.filter((note) => !seen.includes(note)), [read, seen]);
   const ends = useMemo(() => looseEnds(now), [now]);
   const touch = useMemo(() => window.matchMedia("(pointer: coarse)").matches, []);
@@ -581,6 +683,12 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
   const wall = picked?.kind === "wall" ? shown.plan.walls.find(({ id }) => id === picked.id) : undefined;
   const placed = picked?.kind === "room" ? rooms.find(({ room }) => room.id === picked.id) : undefined;
   const parts = { draft: shown, rooms, units, onChange: change, onPick: pick, onRemove: () => picked && remove(picked) };
+  const setUnits = (next: UnitSystem) => {
+    showUnits(next);
+    onUnits?.(next);
+    // The first walls get a thickness that is usual there.
+    if (now.plan.walls.length === 0) setThickness(THICKNESSES[next][0]);
+  };
   const finish = () => (now.plan.rooms.length > 0 ? onDone({ draft: now, name, height: ceiling }) : setMessage("Draw walls all the way around a room first"));
   // A long list of rooms isn't made anew for every move of the pointer.
   const floor = useMemo(
@@ -588,10 +696,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
       <FloorPart
         rooms={rooms}
         units={units}
-        onUnits={(next) => {
-          showUnits(next);
-          onUnits?.(next);
-        }}
+        onUnits={setUnits}
         ceiling={ceiling}
         onCeiling={setCeiling}
         checks={checks}
@@ -630,9 +735,9 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
   const marks = shown.plan.corners.filter(({ id }) => cornerMarks.includes(id) || (picked?.kind === "corner" && picked.id === id) || (hovered?.kind === "corner" && hovered.id === id));
 
   return (
-    <section className="pl-editor" aria-label="Floor plan">
+    <section className="pl-editor" aria-label="Floor plan" onDrop={(event) => event.dataTransfer.files.length > 0 && setMessage("Go back first to open another drawing")}>
       <header className="st-topbar pl-top">
-        <IconButton icon="back" label="Back" onClick={() => (history.past.length > 0 ? setLeaving(true) : onCancel())} />
+        <IconButton icon="back" label="Back" onClick={() => (touched ? setLeaving(true) : onCancel())} />
         <div className="st-roomname">
           <CommitInput value={name} label="Name of the floor" onCommit={(text) => (text.trim() ? setName(text.trim()) : false)} />
         </div>
@@ -651,9 +756,9 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
           </button>
         ))}
       </nav>
-      <div className={`pl-surface is-${tool}${live && tool === "select" ? " is-dragging" : ""}${hovered && hovered.kind !== "room" ? " is-over-item" : ""}`} ref={surface.root} tabIndex={0} role="application" aria-label="Floor plan. Arrow keys move what is picked, or the view.">
+      <div className={`pl-surface is-${tool}${live && tool === "select" ? " is-dragging" : ""}${hovered && hovered.kind !== "room" ? " is-over-item" : ""}`} ref={surface.root} tabIndex={0} role="application" aria-label={tool === "wall" || tool === "divider" ? "Floor plan. Arrow keys move the start of a wall, Enter sets it. Then an arrow key and a length draw the wall." : "Floor plan. Arrow keys move what is picked, or the view."}>
         {image && underlay ? <Drawing image={image} place={underlay} strength={strength} /> : null}
-        <PlanCanvas draft={shown} rooms={rooms} units={units} scale={scale} picked={picked} hovered={hovered} removing={tool === "erase"} under={<Grid units={units} scale={scale} />}>
+        <PlanCanvas draft={shown} rooms={rooms} units={units} scale={scale} picked={picked} hovered={hovered} going={going} removing={tool === "erase"} under={<Grid units={units} scale={scale} />}>
           {live ? null : ends.map(({ corner, at }) => (
             <Fixed key={corner} at={at}>
               <circle className="pl-loose" r={7} />
@@ -728,6 +833,17 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
             wall={wall}
             stays={stays}
             onStays={setStays}
+            onAdd={(kind) => {
+              const id = newId("opening");
+              const [from, to] = freeStretches(now, wall.id).sort((one, two) => two[1] - two[0] - (one[1] - one[0]))[0] ?? [0, 0];
+              // A door opens into the smaller room, and never to the outside.
+              const [left, right] = beside(now, rooms, wall, (from + to) / 2);
+              const opens = !right || (left && left.area.size < right.area.size) ? "left" : "right";
+              const next = addOpening(now, wall.id, kind, (from + to) / 2, { id, ...(kind === "door" ? { opens } : {}) });
+              if (next === now) return setMessage("There is no room for it in this wall");
+              commit(next);
+              pick({ kind: "opening", id });
+            }}
             onSplit={() => {
               const next = wallLine ? splitWall(now, wall.id, distance(...wallLine) / 2) : now;
               commit(next);
@@ -754,7 +870,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
             }}
           />
         ) : tool === "wall" || tool === "divider" ? (
-          <WallToolPart units={units} thickness={thickness} onThickness={setThickness} divider={tool === "divider"} onClose={() => setTool("select")} />
+          <WallToolPart units={units} onUnits={setUnits} thickness={thickness} onThickness={setThickness} divider={tool === "divider"} onClose={() => setTool("select")} />
         ) : (
           floor
         )}
@@ -765,14 +881,14 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
           onClose={() => setLeaving(false)}
           footer={
             <>
-              <Button onClick={() => setLeaving(false)}>Keep working</Button>
-              <Button primary onClick={onCancel}>
-                Leave
+              <Button onClick={onCancel}>Leave</Button>
+              <Button primary onClick={() => setLeaving(false)}>
+                Keep working
               </Button>
             </>
           }
         >
-          <p>The changes you made to this plan are lost.</p>
+          <p>Your changes to this plan are lost when you leave.</p>
         </Dialog>
       ) : null}
     </section>
