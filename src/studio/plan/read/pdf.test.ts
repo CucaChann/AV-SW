@@ -191,6 +191,13 @@ describe("white areas on a page", () => {
     expect(sheet.arcs.map(({ radius }) => Math.round(radius))).toEqual([6]);
   });
 
+  it("hide an older drawing when they fill the page", async () => {
+    const sheet = await read({ content: "0 100 m 300 100 l S BT /F 12 Tf 50 50 Td (OLD) Tj ET 1 g 0 0 600 400 re f 0 g 0 200 m 300 200 l S BT /F 12 Tf 50 150 Td (NEW) Tj ET" });
+    expect(sheet.lines.map(({ a }) => a)).toEqual([close([0, 200])]);
+    expect(sheet.texts.map(({ text }) => text)).toEqual(["NEW"]);
+    expect(sheet.fills).toEqual([]);
+  });
+
   it("can be broad white lines", async () => {
     const sheet = await read({ content: "8 w 0 100 m 300 100 l S 1 G 10 w 100 100 m 140 100 l S 0.5 w 200 90 m 200 110 l S" });
     expect(sheet.fills).toEqual([]);

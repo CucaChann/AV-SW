@@ -272,10 +272,15 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
       }
       if (!shapes.every((shape) => isInside(middle, shape))) continue;
       const cut = isWithin(box, clip) ? outline : isEmpty(overlap(box, clip)) ? [] : cutArea(outline, clip);
-      // White over all of the page is only the paper.
+      // White over all of the page is only the paper, and hides what some programs leave under it.
       const { left, top, right, bottom } = overlap(box, page);
       const whole = (right - left) * (bottom - top) > 0.9 * (page.right - page.left) * (page.bottom - page.top);
-      if (whole && shade > UNSEEN) continue;
+      if (whole && shade > UNSEEN) {
+        if (shapes.length > 0 || !isCover(fill)) continue;
+        ink.cover(cut, shade);
+        pieces.length = 0;
+        continue;
+      }
       if (shapes.length > 0) ink.fill(cut, shade, number);
       else area(cut);
     }
