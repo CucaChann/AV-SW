@@ -38,6 +38,14 @@
       "notes": "Read by Claude in December 2026. Older revision than the live page."
     },
     {
+      "id": "visual-comfort-el3-fixed-page",
+      "kind": "manufacturer-web",
+      "title": "ELEMENT 3\" LED Fixed Downlight product page",
+      "publisher": "visual-comfort",
+      "url": "https://www.visualcomfort.com/element-3-led-fixed-downlight/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
       "id": "visual-comfort-el3-ww-sheet",
       "kind": "spec-sheet",
       "title": "ELEMENT 3\" LED Wall Wash",
@@ -47,12 +55,28 @@
       "notes": "Read by Claude in December 2026."
     },
     {
+      "id": "visual-comfort-el3-ww-page",
+      "kind": "manufacturer-web",
+      "title": "ELEMENT 3\" LED Wall Wash product page",
+      "publisher": "visual-comfort",
+      "url": "https://www.visualcomfort.com/element-3-led-wall-wash/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
       "id": "visual-comfort-el4-adj-sheet",
       "kind": "spec-sheet",
       "title": "ELEMENT 4\" LED Adjustable Downlight",
       "publisher": "visual-comfort",
       "url": "https://www.lightology.com/img/prod/pdf/4_LED_AdjDownlight.022223.pdf",
       "documentRevision": "UPDATED 12/19/22",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "visual-comfort-el4-adj-page",
+      "kind": "manufacturer-web",
+      "title": "ELEMENT 4\" LED Adjustable Downlight product page",
+      "publisher": "visual-comfort",
+      "url": "https://www.visualcomfort.com/element-4-led-adjustable-downlight/",
       "notes": "Read by Claude in December 2026."
     },
     {
@@ -280,6 +304,14 @@
       "notes": "Read by Claude in December 2026."
     },
     {
+      "id": "visual-comfort-el3-remodel-non-ic-page",
+      "kind": "manufacturer-web",
+      "title": "ELEMENT 3\" LED Remodel Adjustable Non-IC Downlight product page",
+      "publisher": "visual-comfort",
+      "url": "https://www.visualcomfort.com/element-3-led-remodel-adjustable-non-ic-downlight/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
       "id": "visual-comfort-el3-shallow-adj-sheet",
       "kind": "spec-sheet",
       "title": "ELEMENT 3\" LED Shallow Adjustable Downlight",
@@ -334,12 +366,28 @@
       "notes": "Read by Claude in December 2026."
     },
     {
+      "id": "visual-comfort-el4-ww-page",
+      "kind": "manufacturer-web",
+      "title": "ELEMENT 4\" LED Wall Wash product page",
+      "publisher": "visual-comfort",
+      "url": "https://www.visualcomfort.com/element-4-led-wall-wash/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
       "id": "visual-comfort-el4-pro-adj-sheet",
       "kind": "spec-sheet",
       "title": "ELEMENT 4\" Pro Series LED Adjustable Downlight",
       "publisher": "visual-comfort",
       "url": "https://www.lightology.com/img/prod/pdf/4_led_pro_series_adj.pdf",
       "documentRevision": "UPDATED 12/19/22",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "visual-comfort-el4-pro-adj-page",
+      "kind": "manufacturer-web",
+      "title": "ELEMENT 4\" Pro Series LED Adjustable Downlight product page",
+      "publisher": "visual-comfort",
+      "url": "https://www.visualcomfort.com/element-4-pro-series-led-adjustable-downlight/",
       "notes": "Read by Claude in December 2026."
     },
     {
@@ -352,12 +400,28 @@
       "notes": "Read by Claude in December 2026."
     },
     {
+      "id": "visual-comfort-el4-pro-ww-page",
+      "kind": "manufacturer-web",
+      "title": "ELEMENT 4\" Pro Series LED Wall Wash product page",
+      "publisher": "visual-comfort",
+      "url": "https://www.visualcomfort.com/element-4-pro-series-led-wall-wash/",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
       "id": "visual-comfort-en3-adjustable-sheet",
       "kind": "spec-sheet",
       "title": "ENTRA 3\" LED Adjustable Downlight & Wall Wash",
       "publisher": "visual-comfort",
       "url": "https://www.lightology.com/img/prod/pdf/vcarch-3_Entra_LED_AdjDownlight-spec-20240313.pdf",
       "documentRevision": "UPDATED 3/11/24",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "visual-comfort-en3-adjustable-page",
+      "kind": "manufacturer-web",
+      "title": "ENTRA 3\" LED Adjustable Downlight & Wall Wash product page",
+      "publisher": "visual-comfort",
+      "url": "https://www.visualcomfort.com/entra-3-led-adjustable-downlight-wall-wash/",
       "notes": "Read by Claude in December 2026."
     },
     {
@@ -993,6 +1057,14 @@
             "locator": "p.2 Housing, Driver, and note 8",
             "excerpt": "REMOTE DRIVERS 120V/277V8 … -ELDD ELDOLED 0.1% DALI-2 … -HLECO LUTRON HI-LUME 0.1% ECOSYSTEM … Remote drivers ship in 4.3\" x 1.8\" x 2.3\" black enclosure for remote location mounting."
           }
+        },
+        {
+          "text": "In a ceiling thicker than 1/2 in the flanged trim needs an extender: F6, F7, F8 or F1, by thickness",
+          "source": {
+            "sourceId": "visual-comfort-el2-shallow-sheet",
+            "locator": "p.2 Trim, note 2",
+            "excerpt": "F6/F7/F8/F1 - Flanged trims with extenders for use with ceiling thickness greater than 0.500\"."
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-el2-shallow-sheet" },
@@ -1110,7 +1182,7 @@
           }
         },
         "optics.lensOptions": {
-          "value": ["Plain glass", "Soft focus", "Linear spread", "Eggcrate louver", "Snoot"],
+          "value": ["Plain glass", "Soft glass", "Linear spread", "Eggcrate louver", "Snoot"],
           "source": {
             "sourceId": "visual-comfort-el2-remodel-sheet",
             "locator": "p.2 Lenses/Louvers",
@@ -1125,6 +1197,16 @@
             "locator": "p.1 Ceiling Aperture",
             "excerpt": "2-3/4\" ceiling cutout"
           }
+        },
+        "physical.housingHeightIn": {
+          "value": 5.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-el2-remodel-sheet",
+            "locator": "p.4 2\" Mechanism drawing",
+            "excerpt": "5.25\" MIN PLENUM HEIGHT"
+          },
+          "notes": "The light itself is drawn 4.5 in high at no tilt and 3.9 in at full tilt"
         },
         "environment.ratings": {
           "value": ["damp", "wet"],
@@ -1183,7 +1265,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2022 revision. The sheet repeats the beam tests of the adjustable ELEMENT 2, so the beam shapes come from the IES files of that light. Low Output static white follows the rule used there: the sheet prints one value, 1163 lm, and the maker's tests give 902 to 1100 lm, so the rows keep the tests. The sheet prints no lumens for the wall wash trim and no distance or spacing; the wall wash row has the maker's test of the same trim and optic. Not entered: static white in 90 CRI (p.1: 1250 lm at 17 W, 930 lm at 12 W). The drawing asks for 5.25 in of room above the ceiling; the sheet prints no housing height. The drawing notes a full tilt of 40°, p.1 says 45°."
+        "notes": "2022 revision. The sheet repeats the beam tests of the adjustable ELEMENT 2, so the beam shapes come from the IES files of that light. Low Output static white follows the rule used there: the sheet prints one value, 1163 lm, and the maker's tests give 902 to 1100 lm, so the rows keep the tests. The sheet prints no lumens for the wall wash trim and no distance or spacing; the wall wash row has the maker's test of the same trim and optic. Not entered: static white in 90 CRI (p.1: 1250 lm at 17 W, 930 lm at 12 W). The drawing notes a full tilt of 40°, p.1 says 45°."
       }
     },
     {
@@ -1384,6 +1466,14 @@
             "locator": "p.2 Ordering Grids, Housing",
             "excerpt": "Trims are required and must be ordered separately."
           }
+        },
+        {
+          "text": "Lutron Hi-Lume and eldoLED drivers don't fit round flangeless housings",
+          "source": {
+            "sourceId": "visual-comfort-el3-adj-sheet",
+            "locator": "p.3 Plaster Plates, note 1",
+            "excerpt": "1Ships standard with flangeless housings. Round not compatible with Lutron Hi-lume or eldoLED drivers."
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-el3-adj-sheet" },
@@ -1531,13 +1621,14 @@
           }
         },
         "physical.housingHeightIn": {
-          "value": 3.9,
+          "value": 5.6,
           "unit": "in",
           "source": {
             "sourceId": "visual-comfort-el3-remodel-ic-sheet",
-            "locator": "p.4 Housing drawing",
-            "excerpt": "3.9\"3.9\""
-          }
+            "locator": "p.4 IC Remodel Housing drawing (round)",
+            "excerpt": "5.6\""
+          },
+          "notes": "Measured from the face of a 1/2 in ceiling. Square: 5.5 in; with the new construction mounting: 5 in"
         },
         "environment.ratings": {
           "value": ["damp", "wet"],
@@ -1591,6 +1682,14 @@
             "locator": "p.2 Housing, Driver, and note 3",
             "excerpt": "REMOTE DRIVER 120/277V3 … -ELD0 ELDOLED 0.1% 0-10V LINEAR … -HLECO LUTRON HI-LUME 0.1% ECOSYSTEM … Remote drivers ship in 4.3\" x 1.8\" x 2.3\" black enclosure for remote location mounting."
           }
+        },
+        {
+          "text": "The sheet rules out Lutron Hi-Lume and eldoLED drivers for round flangeless housings; ask the maker if you need one",
+          "source": {
+            "sourceId": "visual-comfort-el3-remodel-ic-sheet",
+            "locator": "p.2 Plaster Plates, note 1",
+            "excerpt": "1Ships standard with flangeless housings. Round not compatible with Lutron Hi-lume or eldoLED drivers."
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-el3-remodel-ic-sheet" },
@@ -1598,7 +1697,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The static white rows are the sheet's own beam tests; p.1 prints one value, 814 lm at 11 W (90 CRI). The 40° test is the only one in 80 CRI. The maker's IES files for this light are in a folder its site closes to automated readers, so the rows have no measured beam. Not entered: new construction mounting (NC) as rows of its own; the sheet prints the same light for it."
+        "notes": "The static white rows are the sheet's own beam tests; p.1 prints one value, 814 lm at 11 W (90 CRI). The 40° test is the only one in 80 CRI. The maker's IES files for this light are in a folder its site closes to automated readers, so the rows have no measured beam. Not entered: new construction mounting (NC) as rows of its own; the sheet prints the same light for it. The note on Lutron and eldoLED drivers (p.2, Plaster Plates) also stands on the sheets of the lights with the driver in the housing; here these drivers are remote, so ask the maker whether it holds."
       }
     },
     {
@@ -1731,6 +1830,16 @@
           },
           "notes": "Flanged; the flangeless version needs 5 in"
         },
+        "physical.housingHeightIn": {
+          "value": 5.8,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-el3-remodel-non-ic-sheet",
+            "locator": "p.4 3\" Mechanism drawing",
+            "excerpt": "5.8\" 5.7\" … 147 mm 145 mm"
+          },
+          "notes": "At full tilt, measured from the face of a 1/2 in ceiling; 5.7 in at no tilt"
+        },
         "environment.ratings": {
           "value": ["damp", "wet"],
           "source": {
@@ -1791,6 +1900,30 @@
             "locator": "p.1 Ceiling Aperture",
             "excerpt": "Flanged: 4\" ceiling cutout | Flangeless: 5\" ceiling cutout"
           }
+        },
+        {
+          "text": "The round flanged version fits ceilings up to 1 in thick, the square one up to 2-1/2 in",
+          "source": {
+            "sourceId": "visual-comfort-el3-remodel-non-ic-sheet",
+            "locator": "p.1 Ceiling Thickness",
+            "excerpt": "Flanged square: Up to 2-1/2\" | Flanged round: Up to 1\""
+          }
+        },
+        {
+          "text": "The maker's page lists only the standard phase and 0-10V driver; ask before planning on DALI",
+          "source": {
+            "sourceId": "visual-comfort-el3-remodel-non-ic-page",
+            "locator": "Configurator, Voltage",
+            "excerpt": "Universal Phase/0-10V 1%-120V (Leave Blank)"
+          }
+        },
+        {
+          "text": "eldoLED drivers don't fit round flangeless housings",
+          "source": {
+            "sourceId": "visual-comfort-el3-remodel-non-ic-sheet",
+            "locator": "p.2 Plaster Plates, note 1",
+            "excerpt": "1Ships standard with flangeless housings. Round not compatible with Lutron Hi-lume or eldoLED drivers."
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-el3-remodel-non-ic-sheet" },
@@ -1798,7 +1931,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The beam tests on p.6 and p.7 are those of the adjustable ELEMENT 3, number for number, so the beam shapes come from the IES files of that light. p.1 says \"Up to 19,414 CBCP delivered\" in its text and 24,575 cd for the 10° optic in its table; the test confirms the table. The p.1 candela for warm dim fit High Output, so only those rows have them. Not entered: static white in 80 CRI (1697 lm at 16 W, 1303 lm at 12 W) and the Xicato modules (1129 and 945 lm at 15 W). Wall wash trims fit this housing, but the sheet prints no output for them."
+        "notes": "The beam tests on p.6 and p.7 are those of the adjustable ELEMENT 3, number for number, so the beam shapes come from the IES files of that light. p.1 says \"Up to 19,414 CBCP delivered\" in its text and 24,575 cd for the 10° optic in its table; the test confirms the table. The p.1 candela for warm dim fit High Output, so only those rows have them. Not entered: static white in 80 CRI (1697 lm at 16 W, 1303 lm at 12 W) and the Xicato modules (1129 and 945 lm at 15 W). Wall wash trims fit this housing, but the sheet prints no output for them. The sheet also has eldoLED drivers with DALI-2, which the maker's page doesn't list."
       }
     },
     {
@@ -2812,6 +2945,22 @@
             "locator": "p.2 Housing, note 7",
             "excerpt": "7EldoLED drivers not compatible with round flangeless (E3RLF) or round wood ceiling (E3RWC) housings."
           }
+        },
+        {
+          "text": "For Lutron EcoSystem ask for the Hi-Lume driver (HLECO); the maker's page lists it, the 2022 sheet doesn't",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-page",
+            "locator": "Configurator, Driver",
+            "excerpt": "-HLECO … Lutron Hi-Lume 0.1% EcoSystem"
+          }
+        },
+        {
+          "text": "Lutron Hi-Lume drivers don't fit round flangeless housings",
+          "source": {
+            "sourceId": "visual-comfort-el3-fixed-sheet",
+            "locator": "p.2 Plaster Plates, note 1",
+            "excerpt": "1Ships standard with flangeless housings. Round not compatible with Lutron Hi-lume or eldoLED drivers."
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-el3-fixed-sheet" },
@@ -3010,6 +3159,22 @@
             "locator": "p.2 Housing, note 3",
             "excerpt": "3EldoLED drivers not compatible with round flangeless (E3RL) or round wood ceiling (E3RWC) housings."
           }
+        },
+        {
+          "text": "For Lutron EcoSystem ask for the Hi-Lume driver (HLECO); the maker's page lists it, the 2022 sheet doesn't",
+          "source": {
+            "sourceId": "visual-comfort-el3-ww-page",
+            "locator": "Configurator, Driver",
+            "excerpt": "-HLECO … Lutron Hi-Lume 0.1% EcoSystem"
+          }
+        },
+        {
+          "text": "Lutron Hi-Lume drivers don't fit round flangeless housings",
+          "source": {
+            "sourceId": "visual-comfort-el3-ww-sheet",
+            "locator": "p.2 Plaster Plates, note 1",
+            "excerpt": "1Ships standard with flangeless housings. Round not compatible with Lutron Hi‑lume or eldoLED drivers."
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-el3-ww-sheet" },
@@ -3201,6 +3366,14 @@
             "sourceId": "visual-comfort-el4-adj-sheet",
             "locator": "p.2 Ordering Grids, Housing",
             "excerpt": "Trims are required and must be ordered separately."
+          }
+        },
+        {
+          "text": "For Lutron EcoSystem ask for the Hi-Lume driver (HLECO); the maker's page lists it, the 2022 sheet doesn't",
+          "source": {
+            "sourceId": "visual-comfort-el4-adj-page",
+            "locator": "Configurator, Driver",
+            "excerpt": "-HLECO … Lutron Hi-Lume 0.1% EcoSystem-120V"
           }
         }
       ],
@@ -3498,6 +3671,15 @@
             "excerpt": "4-1/2\" ceiling cutout"
           }
         },
+        "physical.housingHeightIn": {
+          "value": 5.3,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-el4-ww-sheet",
+            "locator": "p.4 Housing drawing",
+            "excerpt": "5.3\" … 135 mm"
+          }
+        },
         "environment.ratings": {
           "value": ["wet"],
           "source": {
@@ -3565,6 +3747,14 @@
             "locator": "p.2 Housing, note 4",
             "excerpt": "EldoLED drivers not available in LH high output and I IC housing."
           }
+        },
+        {
+          "text": "For Lutron EcoSystem ask for the Hi-Lume driver (HLECO); the maker's page lists it, the 2022 sheet doesn't",
+          "source": {
+            "sourceId": "visual-comfort-el4-ww-page",
+            "locator": "Configurator, Driver",
+            "excerpt": "-HLECO … Lutron Hi-Lume 0.1% EcoSystem-120V"
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-el4-ww-sheet" },
@@ -3572,7 +3762,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2022 revision. No IES file of this light was found, so the studio draws a typical wall wash. The sheet's one report (p.6, 90 CRI, 32.7 W, 2039 lm) repeats the candela of the 18° downlight, 8192 cd straight down, so it is not used. Both tunable columns are headed by one color temperature, 5000K or 4000K; the sheet doesn't say if the lumens belong to it, so these rows have none. p.5 charts 2.5, 3 and 3.5 ft from the wall and apart and recommends none, so no distance is entered. The sheet lists the Lutron LTEA and PEQ eco drivers as on hold. The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row."
+        "notes": "2022 revision. No IES file of this light was found, so the studio draws a typical wall wash. The sheet's one report (p.6, 90 CRI, 32.7 W, 2039 lm) repeats the candela of the 18° downlight, 8192 cd straight down, so it is not used. Both tunable columns are headed by one color temperature, 5000K or 4000K; the sheet doesn't say if the lumens belong to it, so these rows have none. p.5 charts 2.5, 3 and 3.5 ft from the wall and apart and recommends none, so no distance is entered. The sheet lists the Lutron LTEA and PEQ eco drivers as on hold; the live page offers the Lutron Hi-Lume 0.1% EcoSystem driver (-HLECO). The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row."
       }
     },
     {
@@ -3694,6 +3884,16 @@
             "excerpt": "4-1/2\" ceiling cutout"
           }
         },
+        "physical.housingHeightIn": {
+          "value": 5.3,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-adj-sheet",
+            "locator": "p.4 Housings drawing (E4NGH)",
+            "excerpt": "5.3\" 6.2\" … 135 mm 157 mm"
+          },
+          "notes": "With the emergency battery: 6.2 in"
+        },
         "environment.ratings": {
           "value": ["damp"],
           "source": {
@@ -3752,6 +3952,14 @@
             "locator": "p.2 Housing, note 6",
             "excerpt": "The standard universal phase/0-10V driver dims to 1% with L12 and L17, and to 5% with L08, L24, L29"
           }
+        },
+        {
+          "text": "For Lutron EcoSystem ask for the Hi-Lume driver (HLECO); the maker's page lists it, the 2022 sheet doesn't",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-adj-page",
+            "locator": "Configurator, Driver",
+            "excerpt": "-HLECO … Lutron Hi-Lume 0.1% EcoSystem-120V"
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-el4-pro-adj-sheet" },
@@ -3759,7 +3967,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2022 revision. p.1 prints one lumen value for each output, not one per beam, and the sheet has no beam tests; no IES file was found, so rows have no candela and no measured beam. Both tunable ranges share one printed value; the sheet doesn't say at which color temperature it was measured. The table has no factor for 4000K. Not entered: 8 W (675 lm; warm dim 551, tunable 464) and 36 W (2880 lm, non-IC and Chicago Plenum housings only, static white only), and warm dim and tunable white in every beam and output. The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row."
+        "notes": "2022 revision. p.1 prints one lumen value for each output, not one per beam, and the sheet has no beam tests; no IES file was found, so rows have no candela and no measured beam. Both tunable ranges share one printed value; the sheet doesn't say at which color temperature it was measured. The table has no factor for 4000K. Not entered: 8 W (675 lm; warm dim 551, tunable 464) and 36 W (2880 lm, non-IC and Chicago Plenum housings only, static white only), and warm dim and tunable white in every beam and output. The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row. The sheet lists the Lutron LTEA and PEQ eco drivers as on hold; the live page offers the Lutron Hi-Lume 0.1% EcoSystem driver (-HLECO)."
       }
     },
     {
@@ -3872,6 +4080,16 @@
             "excerpt": "4-1/2\" ceiling cutout"
           }
         },
+        "physical.housingHeightIn": {
+          "value": 5.3,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-ww-sheet",
+            "locator": "p.4 Housings drawing (E4NGH)",
+            "excerpt": "3.5\" … 89 mm 5.3\" … 135 mm"
+          },
+          "notes": "The smaller housing (E4PH, up to 24 W): 3.5 in"
+        },
         "environment.ratings": {
           "value": ["damp"],
           "source": {
@@ -3947,6 +4165,14 @@
             "locator": "p.2 Housing, note 3",
             "excerpt": "The standard universal phase/0-10V driver dims to 1% with L12 and L17, and to 5% with L08, L24, and … L29."
           }
+        },
+        {
+          "text": "For Lutron EcoSystem ask for the Hi-Lume driver (HLECO); the maker's page lists it, the 2022 sheet doesn't",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-ww-page",
+            "locator": "Configurator, Driver",
+            "excerpt": "-HLECO … Lutron Hi-Lume 0.1% EcoSystem-120V"
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-el4-pro-ww-sheet" },
@@ -3954,7 +4180,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2022 revision. The sheet has no beam test and no IES file was found, so the studio draws a typical wall wash. The table has no factor for 4000K. The sheet doesn't say at which color temperature the tunable lumens were measured. It recommends no distance or spacing in its text. The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row."
+        "notes": "2022 revision. The sheet has no beam test and no IES file was found, so the studio draws a typical wall wash. The table has no factor for 4000K. The sheet doesn't say at which color temperature the tunable lumens were measured. It recommends no distance or spacing in its text. The sheet prints one set of numbers and doesn't say for which shape, so square rows repeat those of the round light. Not every output has a square row. The sheet lists the Lutron LTEA and PEQ eco drivers as on hold; the live page offers the Lutron Hi-Lume 0.1% EcoSystem driver (-HLECO)."
       }
     },
     {
@@ -4049,6 +4275,15 @@
             "sourceId": "visual-comfort-multiples-trimmed-sheet",
             "locator": "p.2 Lenses/Louvers",
             "excerpt": "PLAIN GLASS … SOFT FOCUS … LINEAR SPREAD … EGGCRATE LOUVER"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 5.8,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-multiples-trimmed-sheet",
+            "locator": "p.3 Housing drawing",
+            "excerpt": "5.8\" 5.8\" … 146 mm 146 mm"
           }
         },
         "environment.ratings": {
@@ -5058,6 +5293,16 @@
             "excerpt": "2-3/4\" ceiling cutout"
           }
         },
+        "physical.housingHeightIn": {
+          "value": 3.8,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-encl2-remodel-sheet",
+            "locator": "p.4 2\" Mechanism drawing",
+            "excerpt": "3.7\" 3.8\" 3.7\" 3.8\""
+          },
+          "notes": "At no tilt, measured from the face of a 1/2 in ceiling; 3.7 in at full tilt"
+        },
         "environment.ratings": {
           "value": ["wet", "damp"],
           "source": {
@@ -5120,7 +5365,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2022 revision. The sheet's beam reports repeat those of the 3-inch ENCL, so the beams here come from the maker's IES files of the new construction ENCL 2, which has the same printed outputs. Rows keep the lumens of those tests, because they are 8 to 23% below the one value p.1 prints for each output (static white 1100 lm at 12 W and 700 at 8 W, warm dim 800 and 600). p.1 prints one value for the adjustable and the fixed light together; the tests are of the fixed one. The sheet recommends no distance or spacing for wall washing. p.2 writes the 8 W code \"-LO8\", with the letter O, where the other sheets have L08, so its rows have no code."
+        "notes": "2022 revision. The sheet's beam reports repeat those of the 3-inch ENCL, so the beams here come from the maker's IES files of the new construction ENCL 2, which has the same printed outputs. Rows keep the lumens of those tests, because they are 8 to 23% below the one value p.1 prints for each output (static white 1100 lm at 12 W and 700 at 8 W, warm dim 800 and 600). p.1 prints one value for the adjustable and the fixed light together; the tests are of the fixed one. The sheet recommends no distance or spacing for wall washing. p.2 writes the 8 W code \"-LO8\", with the letter O; the maker's product page and the new construction sheet have L08."
       }
     },
     {
@@ -5400,6 +5645,16 @@
             "locator": "p.1 Ceiling Aperture",
             "excerpt": "3-3/4\" ceiling cutout"
           }
+        },
+        "physical.housingHeightIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-encl3-remodel-sheet",
+            "locator": "p.4 3\" Mechanism drawing",
+            "excerpt": "3.8\" 4\" … 98 mm 101 mm"
+          },
+          "notes": "At no tilt, measured from the face of a 1/2 in ceiling; 3.8 in at full tilt"
         },
         "environment.ratings": {
           "value": ["wet", "damp"],
@@ -5792,7 +6047,7 @@
         "source": {
           "sourceId": "visual-comfort-en-cylinder-sheet",
           "locator": "PDF p.7 Lumen Multiplier (CRI/CCT)",
-          "excerpt": "80 CRI 90 CRI … 2700K — 0.75 … 3000K — 0.80 … 3500K 1.00 —"
+          "excerpt": "80 CRI 90 CRI … 2700K … 0.75 … 3000K … 0.80 … 3500K 1.00"
         },
         "notes": "The sheet has 90 CRI at 2700 and 3000 K only, and 80 CRI at 3500 K only."
       },
@@ -5810,7 +6065,7 @@
           "source": {
             "sourceId": "visual-comfort-en-cylinder-sheet",
             "locator": "PDF p.8 Drivers, and note 7",
-            "excerpt": "-ELD0 ELDOLED 0.1% 0-10V LINEAR … -ELDD ELDOLED 0.1% DALI … LUTRON HI-LUME 0.1% ECOSYSTEM … 7Remote drivers ship in 4\" x 8\" x 1.8\" black enclosure for remote location mounting."
+            "excerpt": "ELDOLED 0.1% 0-10V LINEAR … -ELDD ELDOLED 0.1% DALI … LUTRON HI-LUME 0.1% ECOSYSTEM … 7Remote drivers ship in 4\" x 8\" x 1.8\" black enclosure for remote location mounting."
           }
         },
         {
@@ -5827,7 +6082,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The fixed ENTRA 2\" cylinder (pp.1-6) prints the same photometry. The zip has one warm dim file (40°, 12 W: 837 lm); the other rows use the static white beam or this one. Not entered: static white at 8 W with the 20°, 30° and 60° optics, which the sheet doesn't print per beam. The live page adds 2200K and 2400K. Page numbers are PDF pages."
+        "notes": "The fixed ENTRA 2\" cylinder (pp.1-6) prints the same photometry. The zip has one warm dim file (40°, 12 W: 837 lm); the other rows use the static white beam or this one. Not entered: static white at 8 W with the 20°, 30° and 60° optics, which the sheet doesn't print per beam. The live page adds 2200K and 2400K. The maker's files test the fixed cylinder. Page numbers are PDF pages."
       }
     },
     {
@@ -5990,7 +6245,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheet prints the same outputs for the fixed and the adjustable cylinder and for every mounting, so rows whose lumens come from an IES file have the maker's test of the adjustable cylinder on a surface mount. Not entered: static white at 8 W with the 20°, 30° and 60° optics, and warm dim at 8 W with those optics. The live page adds 2200K and 2400K. Page numbers are PDF pages."
+        "notes": "The sheet prints the same outputs for the fixed and the adjustable cylinder and for every mounting, so rows whose lumens come from an IES file have the maker's test of the fixed cylinder on a surface mount. Not entered: static white at 8 W with the 20°, 30° and 60° optics, and warm dim at 8 W with those optics. The live page adds 2200K and 2400K. Page numbers are PDF pages."
       }
     },
     {
@@ -6161,7 +6416,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheet prints the same outputs for the fixed and the adjustable cylinder and for every mounting, so rows whose lumens come from an IES file have the maker's test of the adjustable cylinder on a surface mount. Not entered: static white at 8 W with the 20°, 30° and 60° optics, and warm dim at 8 W with those optics. A head with 0-45° tilt comes on the same stem, with the same printed outputs. The live page adds 2200K and 2400K. Page numbers are PDF pages."
+        "notes": "The sheet prints the same outputs for the fixed and the adjustable cylinder and for every mounting, so rows whose lumens come from an IES file have the maker's test of the fixed cylinder on a surface mount. Not entered: static white at 8 W with the 20°, 30° and 60° optics, and warm dim at 8 W with those optics. A head with 0-45° tilt comes on the same stem, with the same printed outputs. The live page adds 2200K and 2400K. Page numbers are PDF pages."
       }
     },
     {
@@ -6342,7 +6597,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheet prints no lumens per beam, so static white rows are the maker's tests. The zip has one warm dim file: 1872 lm at 27 W and 40°, 22% below the 2400 lm of p.19. So warm dim at 27 W has that row only; the rows for 12, 15 and 19 W have the printed lumens. p.19 repeats the candela of the ELEMENT 4\" sheet without naming an output, so no row has them. For static white at 15 W there is no test, so those rows have the printed 1800 lm at 3500K and 80 CRI. Not entered: static white at 12 W and 27 W with the 18°, 25° and 60° optics. The live page adds 2200K and 2400K. Page numbers are PDF pages."
+        "notes": "The sheet prints no lumens per beam, so static white rows are the maker's tests. The zip has one warm dim file: 1872 lm at 27 W and 40°, 22% below the 2400 lm of p.19. So warm dim at 27 W has that row only; the rows for 12, 15 and 19 W have the printed lumens. p.19 repeats the candela of the ELEMENT 4\" sheet without naming an output, so no row has them. For static white at 15 W the maker has one test, 40° in 90 CRI: 1605 lm at 15.4 W. Its file name says 2700K and its text 3000K, so the 15 W rows have the printed 1800 lm at 3500K and 80 CRI. Not entered: static white at 12 W and 27 W with the 18°, 25° and 60° optics. The live page adds 2200K and 2400K. The maker's files test the fixed cylinder. Page numbers are PDF pages."
       }
     },
     {
@@ -6497,7 +6752,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheet prints the same outputs for the fixed and the adjustable cylinder and for every mounting, so rows whose lumens come from an IES file have the maker's test of the adjustable cylinder on a surface mount. The sheet's own beam tests are at 31 to 33 W, more than any output it sells, so no row has them. For static white at 15 W the rows have the printed 1800 lm at 3500K and 80 CRI. Not entered: static white at 12 W and 27 W with the 18°, 25° and 60° optics, and warm dim at 15 W. The live page adds 2200K and 2400K. Page numbers are PDF pages."
+        "notes": "The sheet prints the same outputs for the fixed and the adjustable cylinder and for every mounting, so rows whose lumens come from an IES file have the maker's test of the fixed cylinder on a surface mount. The sheet's own beam tests are at 31 to 33 W, more than any output it sells, so no row has them. For static white at 15 W the maker has one test, 40° in 90 CRI: 1605 lm at 15.4 W. Its file name says 2700K and its text 3000K, so the 15 W rows have the printed 1800 lm at 3500K and 80 CRI. Not entered: static white at 12 W and 27 W with the 18°, 25° and 60° optics, and warm dim at 15 W. The live page adds 2200K and 2400K. Page numbers are PDF pages."
       }
     },
     {
@@ -6668,7 +6923,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheet prints the same outputs for the fixed and the adjustable cylinder and for every mounting, so rows whose lumens come from an IES file have the maker's test of the adjustable cylinder on a surface mount. The sheet's own beam tests are at 31 to 33 W, more than any output it sells, so no row has them. For static white at 15 W the rows have the printed 1800 lm at 3500K and 80 CRI. Not entered: static white at 12 W and 27 W with the 18°, 25° and 60° optics, and warm dim at 15 W. A head with 0-45° tilt comes on the same stem, with the same printed outputs. The live page adds 2200K and 2400K. Page numbers are PDF pages."
+        "notes": "The sheet prints the same outputs for the fixed and the adjustable cylinder and for every mounting, so rows whose lumens come from an IES file have the maker's test of the fixed cylinder on a surface mount. The sheet's own beam tests are at 31 to 33 W, more than any output it sells, so no row has them. For static white at 15 W the maker has one test, 40° in 90 CRI: 1605 lm at 15.4 W. Its file name says 2700K and its text 3000K, so the 15 W rows have the printed 1800 lm at 3500K and 80 CRI. Not entered: static white at 12 W and 27 W with the 18°, 25° and 60° optics, and warm dim at 15 W. A head with 0-45° tilt comes on the same stem, with the same printed outputs. The live page adds 2200K and 2400K. Page numbers are PDF pages."
       }
     },
     {
@@ -7098,6 +7353,16 @@
             "excerpt": "LIGHT DISTRIBUTION Lambertian"
           }
         },
+        "physical.housingHeightIn": {
+          "value": 5.2,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-reflections-remodel-sheet",
+            "locator": "p.2 drawing (12 in size)",
+            "excerpt": "5.2\" 4.6\" 5.2\" 4.6\""
+          },
+          "notes": "12 in size; 8 in size: 4.1 in, 5 in size: 3.1 in"
+        },
         "environment.ratings": {
           "value": ["damp"],
           "source": {
@@ -7123,6 +7388,14 @@
             "locator": "p.1 Ordering Information",
             "excerpt": "PRODUCT SERIES CEILING APPEARANCE CRI/CCT DOME HOUSING RATING DRIVER FINISH … 927 90 CRI, 2700K … 930 90 CRI, 3000K"
           }
+        },
+        {
+          "text": "The flanged version fits ceilings 1/2 to 1 in thick",
+          "source": {
+            "sourceId": "visual-comfort-reflections-remodel-sheet",
+            "locator": "p.1 Ceiling Appearance",
+            "excerpt": "Flanged (Trims accommodate a 1/2” to 1” ceiling thickness)"
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-reflections-remodel-sheet" },
@@ -7130,7 +7403,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2019 sheet of the Bloom dome; the maker still lists the product, with Skye, Torus, Bloom, Fleur and Dune domes. The outputs are those of the new construction REFLECTIONS, so the measured beams come from the IES files of that light. The sheet lists warm dim but prints no output for it, so it has no rows. The live page's warm dim range may differ (the new construction page says 3000-1800K). Lumens are printed at 3000K only; the maker's test of the new construction 5 in dome gives 31% less light at 2700K, so ask the maker before choosing 2700K."
+        "notes": "2019 sheet of the Bloom dome; the maker still lists the product, with Skye, Torus, Bloom, Fleur and Dune domes. The outputs are those of the new construction REFLECTIONS, so the measured beams come from the IES files of that light. The sheet lists warm dim but prints no output for it, so it has no rows. The maker's page gives the warm dim range as 3000-1800K, where this sheet has 3000-2000K. 5, 8 and 12 are size names: the domes are drawn 4, 6.1 and 10.6 in wide. Lumens are printed at 3000K only; the maker's test of the new construction 5 in dome gives 31% less light at 2700K, so ask the maker before choosing 2700K."
       }
     },
     {
@@ -7210,7 +7483,18 @@
             "sourceId": "visual-comfort-reflections-retrofit-sheet",
             "locator": "p.2 Retrofit Housing drawing",
             "excerpt": "Aperture 6\" - Mounts with tension springs"
-          }
+          },
+          "notes": "The maker's size name, for 6 in housings; the opening is drawn 5.8 in wide and the trim 7.4 in"
+        },
+        "physical.housingHeightIn": {
+          "value": 4.3,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-reflections-retrofit-sheet",
+            "locator": "p.2 Retrofit Housing drawing",
+            "excerpt": "4.3\" … 109 mm"
+          },
+          "notes": "The light itself; it sits inside the existing 6 in housing"
         },
         "environment.ratings": {
           "value": ["damp"],
@@ -7252,7 +7536,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2019 sheet; the maker still lists the product. The light has the lumens and watts of the 5 inch new construction REFLECTIONS, so the measured beam comes from the IES file of that light. The sheet lists warm dim but prints no output for it, and no lowest dimming level or housing list."
+        "notes": "2019 sheet; the maker still lists the product. The light has the lumens and watts of the 5 inch new construction REFLECTIONS, so the measured beam comes from the IES file of that light. The sheet lists warm dim but prints no output for it, and no lowest dimming level or housing list. The maker's page gives the warm dim range as 3000-1800K, where this sheet has 3000-2000K."
       }
     },
     {
@@ -7261,7 +7545,7 @@
       "name": "VERSE 3\" LED Fixed & Wall Wash Downlight",
       "brand": "Verse",
       "category": "lighting.downlight",
-      "description": "Low-cost 3-inch downlight with a wide, diffused beam for closets, baths, laundry and service rooms. LED and driver are part of the housing; fire-rated, wet-rated and insulation-rated.",
+      "description": "Low-cost 3-inch downlight with a wide, diffused beam for homes, apartments and hotels. LED and driver are part of the housing; fire-rated, wet-rated and insulation-rated.",
       "mounting": "recessed-ceiling",
       "productPage": "https://www.visualcomfort.com/verse-3-led-fixed-downlight-and-wall-wash/",
       "specs": {
@@ -7381,6 +7665,14 @@
             "sourceId": "visual-comfort-verse3-sheet",
             "locator": "p.2 Ordering Information",
             "excerpt": "All modules are 120V."
+          }
+        },
+        {
+          "text": "It fits ceilings up to 3/4 in thick",
+          "source": {
+            "sourceId": "visual-comfort-verse3-sheet",
+            "locator": "p.1 Ceiling Appearance",
+            "excerpt": "Flanged up to 3/4\" ceiling thickness"
           }
         }
       ],
@@ -7519,6 +7811,14 @@
             "locator": "p.2 Ordering Information",
             "excerpt": "All modules are 120V."
           }
+        },
+        {
+          "text": "It fits ceilings up to 3/4 in thick",
+          "source": {
+            "sourceId": "visual-comfort-verse3-remodel-sheet",
+            "locator": "p.1 Ceiling Appearance",
+            "excerpt": "Flanged up to 3/4\" ceiling thickness"
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-verse3-remodel-sheet" },
@@ -7526,7 +7826,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "2022 revision. p.1 prints lumens for each color temperature. The maker's test of the fixed light (p.3, 3000K) gives 936 lm at 8.85 W and 509 cd, the same as on the new construction sheet, though this sheet calls the beam 70° and that one 85°. For the wall washer p.1 prints 750 lm (713 lm at 2700K), but the maker's test gives 660 lm, so its rows have the test. No IES file was read. The sheet recommends no distance or spacing for wall washing. It gives the lowest dimming level as 2 to 4%, depending on the dimmer."
+        "notes": "2022 revision. p.1 prints lumens for each color temperature. The maker's test of the fixed light (p.3, 3000K) gives 936 lm at 8.85 W and 509 cd, the same as on the new construction sheet, though this sheet calls the beam 70° and that one 85°. The test itself is about 88° wide, so at 70° the studio draws the center about 20% too bright; confirm the beam with the maker. For the wall washer p.1 prints 750 lm (713 lm at 2700K), but the maker's test gives 660 lm, so its rows have the test. No IES file was read. The sheet recommends no distance or spacing for wall washing. It gives the lowest dimming level as 2 to 4%, depending on the dimmer."
       }
     },
     {
@@ -8052,7 +8352,7 @@
       "name": "ENTRA 3\" LED Adjustable Downlight & Wall Wash (EN3R, EN3S)",
       "brand": "Entra",
       "category": "lighting.downlight",
-      "description": "Adjustable 3-inch downlight at a moderate cost, with three interchangeable optics in the box and fire-rated, insulation-rated and Chicago Plenum housings.",
+      "description": "Adjustable 3-inch downlight at a moderate cost, with three interchangeable optics in the box. Insulation-rated and Chicago Plenum housings.",
       "mounting": "recessed-ceiling",
       "productPage": "https://www.visualcomfort.com/entra-3-led-adjustable-downlight-wall-wash/",
       "photometricFiles": [
@@ -8167,6 +8467,16 @@
             "excerpt": "4\" ceiling cutout"
           }
         },
+        "physical.housingHeightIn": {
+          "value": 5.4,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-en3-adjustable-sheet",
+            "locator": "p.3 Housing drawing",
+            "excerpt": "5.4\" 3.5\" … 137 mm 89 mm"
+          },
+          "notes": "High Output housing; the Low Output housing is 3.5 in high"
+        },
         "environment.ratings": {
           "value": ["damp", "wet"],
           "source": {
@@ -8225,6 +8535,14 @@
             "locator": "p.2 Housing, note 4",
             "excerpt": "Fire-Rated, IC Airtight is available in LH high output only."
           }
+        },
+        {
+          "text": "The maker's page lists only the insulation-rated and Chicago Plenum housings; ask before planning on the fire-rated one",
+          "source": {
+            "sourceId": "visual-comfort-en3-adjustable-page",
+            "locator": "Configurator, Housing Rating",
+            "excerpt": "HOUSING RATING I IC Airtight C Chicago Plenum"
+          }
         }
       ],
       "source": { "sourceId": "visual-comfort-en3-adjustable-sheet" },
@@ -8232,7 +8550,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The generation of ENTRA 3 before the ball-catch module; the maker still lists it. The 20° and 40° beams come from the maker's IES files for the code EN3S, which test the light at 18.3 W and 11.9 W, where this sheet has 14.7 W and 11 W. In High Output they give the same candela for each lumen as this sheet's tests, within 2%. The 65° file doesn't: its beam is wider (half the peak at 32°, in this sheet's test at about 28°), so the 65° rows have no measured beam. The 20° optic prints 4,213 cd on p.1 and 4110 cd in its test. The sheet prints no lumens for the wall wash trim; its row has the maker's test in Low Output. p.5 charts 2, 2.5 and 3 ft from the wall and recommends none. The housing is drawn 5.4 in high in High Output and 3.5 in in Low Output."
+        "notes": "The generation of ENTRA 3 before the ball-catch module. The maker still lists it, but only in Low Output (12 W on its page, 11 W on this sheet) and without the fire-rated housing, and adds 2200K and 2400K. The page links a newer sheet, ss_3_entra_led_adj_downlight_LEGACY_101526.pdf, which its site closes to automated readers: check these rows against it. The 20° and 40° beams come from the maker's IES files for the code EN3S, which test the light at 18.3 W and 11.9 W, where this sheet has 14.7 W and 11 W. In High Output they give the same candela for each lumen as this sheet's tests, within 2%. The 65° file doesn't: its beam is wider (half the peak at 32°, in this sheet's test at about 27°), so the 65° rows have no measured beam. The 20° optic prints 4,213 cd on p.1 and 4110 cd in its test. The sheet prints no lumens for the wall wash trim; its row has the maker's test in Low Output. p.5 charts 2, 2.5 and 3 ft from the wall and recommends none."
       }
     }
   ],
@@ -12163,7 +12481,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LHWD",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-fixed-sheet",
         "locator": "p.1 Specifications, 5th lumen value (Warm Dim, High Output)",
@@ -12307,7 +12625,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LOWD",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-fixed-sheet",
         "locator": "p.1 Specifications, 6th lumen value (Warm Dim, Low Output)",
@@ -12460,7 +12778,7 @@
           }
         }
       ],
-      "notes": "The sheet prints one lumen value for this output, not one per beam. The sheet heads this column 5000K and doesn't say at which color temperature it was measured.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam. The sheet heads this column 5000K and doesn't say at which color temperature it was measured.",
       "source": {
         "sourceId": "visual-comfort-el3-fixed-sheet",
         "locator": "p.1 Specifications, 7th lumen value (Tunable White, High Output, 5000K)",
@@ -12640,7 +12958,7 @@
           }
         }
       ],
-      "notes": "The sheet prints one lumen value for this output, not one per beam. The sheet heads this column 4000K and doesn't say at which color temperature it was measured.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam. The sheet heads this column 4000K and doesn't say at which color temperature it was measured.",
       "source": {
         "sourceId": "visual-comfort-el3-fixed-sheet",
         "locator": "p.1 Specifications, 8th lumen value (Tunable White, High Output, 4000K)",
@@ -12810,7 +13128,7 @@
       "cctK": 3000,
       "cri": 80,
       "packageCode": "LO",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In High Output this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-fixed-sheet",
         "locator": "p.1 Specifications, 2nd column (Static White, Low Output, 80 CRI)",
@@ -13101,7 +13419,7 @@
           }
         }
       ],
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-fixed-sheet",
         "locator": "p.1 Specifications, 5th lumen value (Warm Dim, High Output)",
@@ -14602,7 +14920,7 @@
           }
         }
       ],
-      "notes": "The sheet prints 19,414 cd for this beam, but no lumens of its own (p.1 has 1450 lm at 17 W for Low Output in 90 CRI). The lumens here are the maker's test filed under this code for the fixed light (E4SF-LO93010DN); inside, the file names an ELEMENT 3\" remodel light with this optic.",
+      "notes": "The sheet prints 19,414 cd for this beam, but no lumens of its own (p.1 has 1450 lm at 17 W for Low Output in 90 CRI). The lumens here are the maker's test filed under this code for the fixed light (E4SF-LO93010DN); inside, the file names an ELEMENT 3\" remodel light with this optic. The ELEMENT 3\" sheets print the same candela as a test in 80 CRI (1337 lm). If that is right, 90 CRI gives about 15% less than the lumens here (calculated).",
       "source": {
         "sourceId": "visual-comfort-element-4-adjustable-ies",
         "locator": "E4SF-LO93010DN.zip > E4SF-LO93010DN/103017649CHI-045 GB E4SF-LO93010DN.ies"
@@ -14783,6 +15101,14 @@
             "locator": "p.2 Housing, note 2",
             "excerpt": "LV - Max output not available in I IC housing with WD warm dim or TW tunable white. Standard phase dimming"
           }
+        },
+        {
+          "text": "Phase dimming stops at 5% in Max Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-adj-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "LV - Max output not available in I IC housing with WD warm dim or TW tunable white. Standard phase dimming … down to 5% min."
+          }
         }
       ],
       "notes": "The sheet prints one lumen value for this output, not one per beam. The maker's one test of this output, 40° at 3500K, gives 3284 lm at 31.8 W; confirm before final calculations.",
@@ -14827,6 +15153,14 @@
             "sourceId": "visual-comfort-el4-adj-sheet",
             "locator": "p.2 Housing, note 2",
             "excerpt": "LV - Max output not available in I IC housing with WD warm dim or TW tunable white. Standard phase dimming"
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in Max Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-adj-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "LV - Max output not available in I IC housing with WD warm dim or TW tunable white. Standard phase dimming … down to 5% min."
           }
         }
       ],
@@ -14873,6 +15207,14 @@
             "locator": "p.2 Housing, note 2",
             "excerpt": "LV - Max output not available in I IC housing with WD warm dim or TW tunable white. Standard phase dimming"
           }
+        },
+        {
+          "text": "Phase dimming stops at 5% in Max Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-adj-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "LV - Max output not available in I IC housing with WD warm dim or TW tunable white. Standard phase dimming … down to 5% min."
+          }
         }
       ],
       "notes": "The sheet prints one lumen value for this output, not one per beam. The maker's one test of this output, 40° at 3500K, gives 3284 lm at 31.8 W; confirm before final calculations.",
@@ -14917,6 +15259,14 @@
             "sourceId": "visual-comfort-el4-adj-sheet",
             "locator": "p.2 Housing, note 2",
             "excerpt": "LV - Max output not available in I IC housing with WD warm dim or TW tunable white. Standard phase dimming"
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in Max Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-adj-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "LV - Max output not available in I IC housing with WD warm dim or TW tunable white. Standard phase dimming … down to 5% min."
           }
         }
       ],
@@ -15374,7 +15724,7 @@
       "cri": 90,
       "lens": "Asymmetric wall wash",
       "packageCode": "L12",
-      "notes": "311 cd at nadir. CRI from p.1.",
+      "notes": "p.1 prints the same 730 lm. The report with its 311 cd at nadir repeats the 3-inch light's; the maker's test of the 2-inch light gives 611.8 lm at 10.8 W, 16% less. CRI from p.1.",
       "source": {
         "sourceId": "visual-comfort-encl2-sheet",
         "locator": "p.6 Photometrics, 2nd report",
@@ -16202,7 +16552,7 @@
           }
         }
       ],
-      "notes": "311 cd at nadir. CRI from p.1.",
+      "notes": "p.1 prints the same 730 lm. The report with its 311 cd at nadir repeats the 3-inch light's; the maker's test of the 2-inch light gives 611.8 lm at 10.8 W, 16% less. CRI from p.1.",
       "source": {
         "sourceId": "visual-comfort-encl2-sheet",
         "locator": "p.6 Photometrics, 2nd report",
@@ -16497,7 +16847,7 @@
           }
         }
       ],
-      "notes": "The sheet prints one value for this output, 1300 lm at 15 W (p.1), not one per beam. The lumens here are the maker's test of this beam.",
+      "notes": "The sheet prints one value for this output, 1300 lm at 15 W (p.1), not one per beam. The lumens here come from the maker's file for this beam, which scales the maker's test at 12 W up by 25% and isn't a test of its own.",
       "source": {
         "sourceId": "visual-comfort-encl-3-ies",
         "locator": "ies_ENTRA_CL_3_LED_Adjustable,_Fixed_Wall_Wash/ENCL3RFD-930-W - 15W - 20deg.ies"
@@ -21205,7 +21555,8 @@
         "source": {
           "sourceId": "visual-comfort-element-2-adjustable-ies",
           "locator": "E2SL-LH83040AI.zip > E2SL-LH83040AI/102171228CHI-090 GB E2SL-LH83040AI-.ies"
-        }
+        },
+        "notes": "Use the beam shape only: this file tests 1494 lm."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -22066,7 +22417,8 @@
         "source": {
           "sourceId": "visual-comfort-element-2-adjustable-ies",
           "locator": "E2SL-LH83040AI.zip > E2SL-LH83040AI/102171228CHI-090 GB E2SL-LH83040AI-.ies"
-        }
+        },
+        "notes": "Use the beam shape only: this file tests 1494 lm."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -22431,7 +22783,8 @@
         "source": {
           "sourceId": "visual-comfort-element-2-adjustable-ies",
           "locator": "E2SL-LH83040AI.zip > E2SL-LH83040AI/102171228CHI-090 GB E2SL-LH83040AI-.ies"
-        }
+        },
+        "notes": "Use the beam shape only: this file tests 1494 lm."
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -22914,7 +23267,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LOWD",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 14% less than the 30° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-remodel-ic-sheet",
         "locator": "p.1 Specifications, 4th lumen value (Warm Dim, Low Output)",
@@ -23011,7 +23364,7 @@
           }
         }
       ],
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 14% less than the 30° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-remodel-ic-sheet",
         "locator": "p.1 Specifications, 3rd lumen value (Tunable White, 5000K–2700K)",
@@ -23135,7 +23488,7 @@
           }
         }
       ],
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 14% less than the 30° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-remodel-ic-sheet",
         "locator": "p.1 Specifications, 2nd lumen value (Tunable White, 4000K–1800K)",
@@ -24025,7 +24378,7 @@
       "cctK": 3000,
       "cri": 80,
       "packageCode": "LO",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In High Output this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-shallow-adj-sheet",
         "locator": "p.1 Specifications, 3rd lumen value (Static White, Low Output, 80 CRI)",
@@ -24164,7 +24517,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LHWD",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-shallow-adj-sheet",
         "locator": "p.1 Specifications, 5th lumen value (Warm Dim, High Output)",
@@ -24308,7 +24661,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LOWD",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-shallow-adj-sheet",
         "locator": "p.1 Specifications, 6th lumen value (Warm Dim, Low Output)",
@@ -24610,7 +24963,7 @@
       "cctK": 3000,
       "cri": 80,
       "packageCode": "LO",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In High Output this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-low-profile-sheet",
         "locator": "p.1 Specifications, 3rd lumen value (Static White, Low Output, 80 CRI)",
@@ -24749,7 +25102,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LHWD",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-low-profile-sheet",
         "locator": "p.1 Specifications, 5th lumen value (Warm Dim, High Output)",
@@ -24893,7 +25246,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LOWD",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-low-profile-sheet",
         "locator": "p.1 Specifications, 6th lumen value (Warm Dim, Low Output)",
@@ -25195,7 +25548,7 @@
       "cctK": 3000,
       "cri": 80,
       "packageCode": "LO",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In High Output this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-remodel-fixed-sheet",
         "locator": "p.1 Specifications, 3rd lumen value (Low Output, 80 CRI)",
@@ -25334,7 +25687,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LHWD",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-remodel-fixed-sheet",
         "locator": "p.1 Specifications, 5th lumen value (Warm Dim, High Output)",
@@ -25478,7 +25831,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LOWD",
-      "notes": "The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-remodel-fixed-sheet",
         "locator": "p.1 Specifications, 6th lumen value (Warm Dim, Low Output)",
@@ -25621,7 +25974,7 @@
       "cctK": 3000,
       "cri": 80,
       "packageCode": "LH",
-      "notes": "Light and watts of both apertures together. The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "Light and watts of both apertures together. p.1 prints one lumen value for this output. The sheet's report for one aperture with this beam gives 1598 lm (p.5), so two give about 3200 lm (calculated).",
       "source": {
         "sourceId": "visual-comfort-el3-dual-sheet",
         "locator": "p.1 Specifications, 1st column (Static White, High Output, 80 CRI)",
@@ -25656,7 +26009,7 @@
       "cctK": 3000,
       "cri": 80,
       "packageCode": "LH",
-      "notes": "Light and watts of both apertures together. The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "Light and watts of both apertures together. p.1 prints one lumen value for this output. The sheet's report for one aperture with this beam gives 1754 lm (p.5), so two give about 3510 lm (calculated).",
       "source": {
         "sourceId": "visual-comfort-el3-dual-sheet",
         "locator": "p.1 Specifications, 1st column (Static White, High Output, 80 CRI)",
@@ -25691,7 +26044,7 @@
       "cctK": 3000,
       "cri": 80,
       "packageCode": "LH",
-      "notes": "Light and watts of both apertures together. The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "Light and watts of both apertures together. p.1 prints one lumen value for this output. The sheet's report for one aperture with this beam gives 1774 lm (p.6), so two give about 3550 lm (calculated).",
       "source": {
         "sourceId": "visual-comfort-el3-dual-sheet",
         "locator": "p.1 Specifications, 1st column (Static White, High Output, 80 CRI)",
@@ -25726,7 +26079,7 @@
       "cctK": 3000,
       "cri": 80,
       "packageCode": "LH",
-      "notes": "Light and watts of both apertures together. The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "Light and watts of both apertures together. p.1 prints one lumen value for this output. The sheet's report for one aperture with this beam gives 1536 lm (p.6), so two give about 3070 lm (calculated).",
       "source": {
         "sourceId": "visual-comfort-el3-dual-sheet",
         "locator": "p.1 Specifications, 1st column (Static White, High Output, 80 CRI)",
@@ -25761,7 +26114,7 @@
       "cctK": 3000,
       "cri": 80,
       "packageCode": "LO",
-      "notes": "Light and watts of both apertures together. The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "Light and watts of both apertures together. The sheet prints one lumen value for this output, not one per beam. In High Output this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-dual-sheet",
         "locator": "p.1 Specifications, 2nd column (Static White, Low Output, 80 CRI)",
@@ -25902,7 +26255,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LHWD",
-      "notes": "Light and watts of both apertures together. The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "Light and watts of both apertures together. The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-dual-sheet",
         "locator": "p.1 Specifications, 3rd column (Warm Dim, High Output)",
@@ -26046,7 +26399,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LOWD",
-      "notes": "Light and watts of both apertures together. The sheet prints one lumen value for this output, not one per beam.",
+      "notes": "Light and watts of both apertures together. The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 10% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-el3-dual-sheet",
         "locator": "p.1 Specifications, 4th column (Warm Dim, Low Output)",
@@ -26376,7 +26729,7 @@
           }
         }
       ],
-      "notes": "The sheet prints 19,414 cd for this beam, but no lumens of its own (p.1 has 1450 lm at 17 W for Low Output in 90 CRI). The lumens here are the maker's test filed under this code (E4SF-LO93010DN); inside, the file names an ELEMENT 3\" remodel light with this optic.",
+      "notes": "The sheet prints 19,414 cd for this beam, but no lumens of its own (p.1 has 1450 lm at 17 W for Low Output in 90 CRI). The lumens here are the maker's test filed under this code (E4SF-LO93010DN); inside, the file names an ELEMENT 3\" remodel light with this optic. The ELEMENT 3\" sheets print the same candela as a test in 80 CRI (1337 lm). If that is right, 90 CRI gives about 15% less than the lumens here (calculated).",
       "source": {
         "sourceId": "visual-comfort-element-4-adjustable-ies",
         "locator": "E4SF-LO93010DN.zip > E4SF-LO93010DN/103017649CHI-045 GB E4SF-LO93010DN.ies"
@@ -26557,6 +26910,14 @@
             "locator": "p.2 Housing, note 2",
             "excerpt": "LV - Max output not available in I IC Housing with HLECO Luton driver, WD warm dim or TW tunable white. Standard phase dimming down to 5% min."
           }
+        },
+        {
+          "text": "Phase dimming stops at 5% in Max Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "LV - Max output not available in I IC Housing with HLECO Luton driver, WD warm dim or TW tunable white. Standard phase dimming down to 5% min."
+          }
         }
       ],
       "notes": "The sheet prints one lumen value for this output, not one per beam. The maker's one test of this output, 40° at 3500K, gives 3284 lm at 31.8 W; confirm before final calculations.",
@@ -26597,6 +26958,14 @@
       "orderingNotes": [
         {
           "text": "Max Output doesn't come with warm dim or tunable white, nor with the EcoSystem driver in the insulation-rated housing",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "LV - Max output not available in I IC Housing with HLECO Luton driver, WD warm dim or TW tunable white. Standard phase dimming down to 5% min."
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in Max Output",
           "source": {
             "sourceId": "visual-comfort-el4-fixed-sheet",
             "locator": "p.2 Housing, note 2",
@@ -26647,6 +27016,14 @@
             "locator": "p.2 Housing, note 2",
             "excerpt": "LV - Max output not available in I IC Housing with HLECO Luton driver, WD warm dim or TW tunable white. Standard phase dimming down to 5% min."
           }
+        },
+        {
+          "text": "Phase dimming stops at 5% in Max Output",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "LV - Max output not available in I IC Housing with HLECO Luton driver, WD warm dim or TW tunable white. Standard phase dimming down to 5% min."
+          }
         }
       ],
       "notes": "The sheet prints one lumen value for this output, not one per beam. The maker's one test of this output, 40° at 3500K, gives 3284 lm at 31.8 W; confirm before final calculations.",
@@ -26687,6 +27064,14 @@
       "orderingNotes": [
         {
           "text": "Max Output doesn't come with warm dim or tunable white, nor with the EcoSystem driver in the insulation-rated housing",
+          "source": {
+            "sourceId": "visual-comfort-el4-fixed-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "LV - Max output not available in I IC Housing with HLECO Luton driver, WD warm dim or TW tunable white. Standard phase dimming down to 5% min."
+          }
+        },
+        {
+          "text": "Phase dimming stops at 5% in Max Output",
           "source": {
             "sourceId": "visual-comfort-el4-fixed-sheet",
             "locator": "p.2 Housing, note 2",
@@ -28645,6 +29030,16 @@
       "cri": 80,
       "lens": "Luminit turning film",
       "packageCode": "L08",
+      "orderingNotes": [
+        {
+          "text": "With the standard driver the lowest level depends on the dimmer, from under 1% to over 10%; check the maker's dimmer list",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-ww-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "L08 - Dimming performance with standard universal phase/0-10V driver varies dramatically from <1% to >10% depending on the dimmer; please refer to Dimmer Compatibility chart."
+          }
+        }
+      ],
       "source": {
         "sourceId": "visual-comfort-el4-pro-ww-sheet",
         "locator": "p.1 Specifications, 8W row, Static White",
@@ -28702,6 +29097,16 @@
       "cri": 80,
       "lens": "Luminit turning film",
       "packageCode": "L24",
+      "orderingNotes": [
+        {
+          "text": "At 24 W the smaller housing (E4PH) isn't rated for contact with insulation; the larger one (E4NG) is",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-ww-sheet",
+            "locator": "p.2 Driver and Wattage Housing Compatibility Chart",
+            "excerpt": "E4PH HOUSING E4NG HOUSING … L08 L12 L17 L24 L24 L29 … 0-10V DIMMING 1% OR 5%+ DEPENDING ON WATTAGE IC IC IC NON-IC IC IC"
+          }
+        }
+      ],
       "source": {
         "sourceId": "visual-comfort-el4-pro-ww-sheet",
         "locator": "p.1 Specifications, 24W row, Static White",
@@ -28741,6 +29146,16 @@
       "cri": 90,
       "lens": "Luminit turning film",
       "packageCode": "L08",
+      "orderingNotes": [
+        {
+          "text": "With the standard driver the lowest level depends on the dimmer, from under 1% to over 10%; check the maker's dimmer list",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-ww-sheet",
+            "locator": "p.2 Housing, note 2",
+            "excerpt": "L08 - Dimming performance with standard universal phase/0-10V driver varies dramatically from <1% to >10% depending on the dimmer; please refer to Dimmer Compatibility chart."
+          }
+        }
+      ],
       "source": {
         "sourceId": "visual-comfort-el4-pro-ww-sheet",
         "locator": "p.1 Specifications, 8W row, Warm Dim",
@@ -28801,6 +29216,16 @@
       "cri": 90,
       "lens": "Luminit turning film",
       "packageCode": "L24",
+      "orderingNotes": [
+        {
+          "text": "At 24 W the smaller housing (E4PH) isn't rated for contact with insulation; the larger one (E4NG) is",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-ww-sheet",
+            "locator": "p.2 Driver and Wattage Housing Compatibility Chart",
+            "excerpt": "E4PH HOUSING E4NG HOUSING … L08 L12 L17 L24 L24 L29 … 0-10V DIMMING 1% OR 5%+ DEPENDING ON WATTAGE IC IC IC NON-IC IC IC"
+          }
+        }
+      ],
       "source": {
         "sourceId": "visual-comfort-el4-pro-ww-sheet",
         "locator": "p.1 Specifications, 24W row, Warm Dim",
@@ -28935,6 +29360,14 @@
             "locator": "p.2 Housing, note 4",
             "excerpt": "Tunable white TW52 available with -ELT0 (0-10V, linear) or ELTD (DALI-2) only."
           }
+        },
+        {
+          "text": "At 24 W the smaller housing (E4PH) isn't rated for contact with insulation; the larger one (E4NG) is",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-ww-sheet",
+            "locator": "p.2 Driver and Wattage Housing Compatibility Chart",
+            "excerpt": "E4PH HOUSING E4NG HOUSING … L08 L12 L17 L24 L24 L29 … 0-10V DIMMING 1% OR 5%+ DEPENDING ON WATTAGE IC IC IC NON-IC IC IC"
+          }
         }
       ],
       "source": {
@@ -29024,6 +29457,14 @@
             "locator": "p.2 Ordering Grids, Trim",
             "excerpt": "E4PS ELEMENT 4\" PRO SERIES SQUARE"
           }
+        },
+        {
+          "text": "At 24 W the smaller housing (E4PH) isn't rated for contact with insulation; the larger one (E4NG) is",
+          "source": {
+            "sourceId": "visual-comfort-el4-pro-ww-sheet",
+            "locator": "p.2 Driver and Wattage Housing Compatibility Chart",
+            "excerpt": "E4PH HOUSING E4NG HOUSING … L08 L12 L17 L24 L24 L29 … 0-10V DIMMING 1% OR 5%+ DEPENDING ON WATTAGE IC IC IC NON-IC IC IC"
+          }
         }
       ],
       "source": {
@@ -29078,6 +29519,17 @@
       "centerBeamCd": 4110,
       "cri": 90,
       "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The maker's page now lists only Low Output (LO); ask the maker whether High Output can still be ordered",
+          "warning": true,
+          "source": {
+            "sourceId": "visual-comfort-en3-adjustable-page",
+            "locator": "Configurator, Output",
+            "excerpt": "Output -LO Low Output, 12W"
+          }
+        }
+      ],
       "notes": "p.1 prints 4,213 cd.",
       "source": {
         "sourceId": "visual-comfort-en3-adjustable-sheet",
@@ -29114,6 +29566,17 @@
       "centerBeamCd": 2322,
       "cri": 90,
       "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The maker's page now lists only Low Output (LO); ask the maker whether High Output can still be ordered",
+          "warning": true,
+          "source": {
+            "sourceId": "visual-comfort-en3-adjustable-page",
+            "locator": "Configurator, Output",
+            "excerpt": "Output -LO Low Output, 12W"
+          }
+        }
+      ],
       "source": {
         "sourceId": "visual-comfort-en3-adjustable-sheet",
         "locator": "p.6 Photometrics, 2nd report",
@@ -29149,6 +29612,17 @@
       "centerBeamCd": 1237,
       "cri": 90,
       "packageCode": "LH",
+      "orderingNotes": [
+        {
+          "text": "The maker's page now lists only Low Output (LO); ask the maker whether High Output can still be ordered",
+          "warning": true,
+          "source": {
+            "sourceId": "visual-comfort-en3-adjustable-page",
+            "locator": "Configurator, Output",
+            "excerpt": "Output -LO Low Output, 12W"
+          }
+        }
+      ],
       "source": {
         "sourceId": "visual-comfort-en3-adjustable-sheet",
         "locator": "p.6 Photometrics, 3rd report",
@@ -29261,6 +29735,17 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LH9WD",
+      "orderingNotes": [
+        {
+          "text": "The maker's page now lists only Low Output (LO); ask the maker whether High Output can still be ordered",
+          "warning": true,
+          "source": {
+            "sourceId": "visual-comfort-en3-adjustable-page",
+            "locator": "Configurator, Output",
+            "excerpt": "Output -LO Low Output, 12W"
+          }
+        }
+      ],
       "notes": "The sheet prints one lumen value for this output, not one per beam. In static white this beam gives 7% less than the 40° beam.",
       "source": {
         "sourceId": "visual-comfort-en3-adjustable-sheet",
@@ -29297,6 +29782,17 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LH9WD",
+      "orderingNotes": [
+        {
+          "text": "The maker's page now lists only Low Output (LO); ask the maker whether High Output can still be ordered",
+          "warning": true,
+          "source": {
+            "sourceId": "visual-comfort-en3-adjustable-page",
+            "locator": "Configurator, Output",
+            "excerpt": "Output -LO Low Output, 12W"
+          }
+        }
+      ],
       "notes": "The sheet prints one lumen value for this output, not one per beam.",
       "source": {
         "sourceId": "visual-comfort-en3-adjustable-sheet",
@@ -29333,6 +29829,17 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "LH9WD",
+      "orderingNotes": [
+        {
+          "text": "The maker's page now lists only Low Output (LO); ask the maker whether High Output can still be ordered",
+          "warning": true,
+          "source": {
+            "sourceId": "visual-comfort-en3-adjustable-page",
+            "locator": "Configurator, Output",
+            "excerpt": "Output -LO Low Output, 12W"
+          }
+        }
+      ],
       "notes": "The sheet prints one lumen value for this output, not one per beam.",
       "source": {
         "sourceId": "visual-comfort-en3-adjustable-sheet",
@@ -29802,6 +30309,7 @@
       "inputPowerW": 7.4,
       "cctK": 3000,
       "cri": 90,
+      "packageCode": "L08",
       "notes": "The sheet prints one value for this output, 700 lm at 8 W (p.1), not one per beam. The lumens here are the maker's test of this beam in the fixed new construction ENCL 2.",
       "source": {
         "sourceId": "visual-comfort-encl-2-ies",
@@ -29867,6 +30375,7 @@
       "cctK": 3000,
       "cctRangeK": "1800-3000",
       "cri": 90,
+      "packageCode": "L08",
       "notes": "The sheet prints one value for this output, 600 lm at 8 W (p.1), not one per beam. The lumens here are the maker's test of this beam in the fixed new construction ENCL 2.",
       "source": {
         "sourceId": "visual-comfort-encl-2-ies",
@@ -29899,7 +30408,7 @@
       "cri": 90,
       "lens": "Asymmetric wall wash",
       "packageCode": "L12",
-      "notes": "311 cd at nadir. CRI from p.1.",
+      "notes": "p.1 prints the same 730 lm. The report with its 311 cd at nadir repeats the 3-inch light's; the maker's test of the 2-inch light gives 611.8 lm at 10.8 W, 16% less. CRI from p.1.",
       "source": {
         "sourceId": "visual-comfort-encl2-remodel-sheet",
         "locator": "p.6 Photometrics, 2nd report",
@@ -29932,6 +30441,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "Asymmetric wall wash",
+      "packageCode": "L08",
       "source": {
         "sourceId": "visual-comfort-encl2-remodel-sheet",
         "locator": "p.1 Specifications, 8W row, Wall Wash, Static White",
@@ -29999,6 +30509,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "lens": "Asymmetric wall wash",
+      "packageCode": "L08",
       "source": {
         "sourceId": "visual-comfort-encl2-remodel-sheet",
         "locator": "p.1 Specifications, 8W row, Wall Wash, Warm Dim",
@@ -30382,7 +30893,7 @@
           }
         }
       ],
-      "notes": "The sheet prints one value for this output, 1300 lm at 15 W (p.1), not one per beam. The lumens here are the maker's test of this beam in the new construction ENCL 3.",
+      "notes": "The sheet prints one value for this output, 1300 lm at 15 W (p.1), not one per beam. The lumens here come from the maker's file for this beam in the new construction ENCL 3, which scales the maker's test at 12 W up by 25% and isn't a test of its own.",
       "source": {
         "sourceId": "visual-comfort-encl-3-ies",
         "locator": "ies_ENTRA_CL_3_LED_Adjustable,_Fixed_Wall_Wash/ENCL3RFD-930-W - 15W - 20deg.ies"
@@ -30652,6 +31163,7 @@
       "lumens": 950,
       "inputPowerW": 9,
       "cctK": 3000,
+      "centerBeamCd": 509,
       "cri": 90,
       "lens": "Diffused lens",
       "orderCode": "V3RDWH",
@@ -30677,11 +31189,11 @@
           }
         }
       ],
-      "notes": "The maker's test on p.3 gives 936 lm at 8.85 W and 509 cd straight down.",
+      "notes": "The 509 cd straight down are from the maker's test on p.3, which gives 936 lm at 8.85 W.",
       "source": {
         "sourceId": "visual-comfort-verse3-sheet",
-        "locator": "p.1 Specifications, Fixed, 3000K",
-        "excerpt": "2700K 3000K 2700K 3000K … DELIVERED LUMENS 903 950 713 750 … WATTS 9W … CRI 90+"
+        "locator": "p.1 Specifications, Fixed, 3000K; center beam from the report on p.3",
+        "excerpt": "2700K 3000K 2700K 3000K … DELIVERED LUMENS 903 950 713 750 … WATTS 9W … CRI 90+ … 0° 509 509 509"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -30696,6 +31208,7 @@
       "lumens": 950,
       "inputPowerW": 9,
       "cctK": 3000,
+      "centerBeamCd": 509,
       "cri": 90,
       "lens": "Diffused lens",
       "orderCode": "V3SDWH",
@@ -30721,11 +31234,11 @@
           }
         }
       ],
-      "notes": "The maker's test on p.3 gives 936 lm at 8.85 W and 509 cd straight down.",
+      "notes": "The 509 cd straight down are from the maker's test on p.3, which gives 936 lm at 8.85 W.",
       "source": {
         "sourceId": "visual-comfort-verse3-sheet",
-        "locator": "p.1 Specifications, Fixed, 3000K",
-        "excerpt": "2700K 3000K 2700K 3000K … DELIVERED LUMENS 903 950 713 750 … WATTS 9W … CRI 90+"
+        "locator": "p.1 Specifications, Fixed, 3000K; center beam from the report on p.3",
+        "excerpt": "2700K 3000K 2700K 3000K … DELIVERED LUMENS 903 950 713 750 … WATTS 9W … CRI 90+ … 0° 509 509 509"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -30849,7 +31362,7 @@
           }
         }
       ],
-      "notes": "The maker's test on p.3 gives 936 lm at 8.85 W and 509 cd straight down.",
+      "notes": "The maker's test on p.3 gives 936 lm at 8.85 W and 509 cd straight down. That test is wider than the printed 70°: it falls to half about 44° from the center, 88° across (calculated), and the new construction sheet calls the same light 85°.",
       "source": {
         "sourceId": "visual-comfort-verse3-remodel-sheet",
         "locator": "p.1 Specifications, Fixed, 3000K",
@@ -30893,7 +31406,7 @@
           }
         }
       ],
-      "notes": "The maker's test on p.3 gives 936 lm at 8.85 W and 509 cd straight down.",
+      "notes": "The maker's test on p.3 gives 936 lm at 8.85 W and 509 cd straight down. That test is wider than the printed 70°: it falls to half about 44° from the center, 88° across (calculated), and the new construction sheet calls the same light 85°.",
       "source": {
         "sourceId": "visual-comfort-verse3-remodel-sheet",
         "locator": "p.1 Specifications, Fixed, 3000K",
@@ -31112,7 +31625,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L08",
-      "notes": "The sheet prints one value for this output, 806 lm at 3500K and 80 CRI (p.1), which is about 645 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 806 lm at 3500K and 80 CRI (p.1), which is about 645 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam.",
       "source": {
         "sourceId": "visual-comfort-entra-2-cylinder-ies",
         "locator": "ENCY2RS-90 CRI 3000K 8W 40 degree UNV WW.ies"
@@ -31462,7 +31975,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L08",
-      "notes": "The sheet prints one value for this output, 806 lm at 3500K and 80 CRI (p.1), which is about 645 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 806 lm at 3500K and 80 CRI (p.1), which is about 645 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the fixed cylinder on a surface mount.",
       "source": {
         "sourceId": "visual-comfort-entra-2-cylinder-ies",
         "locator": "ENCY2RS-90 CRI 3000K 8W 40 degree UNV WW.ies"
@@ -31673,7 +32186,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L19",
-      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L19 Watt 90 CRI 3000K 18 Degree.ies"
@@ -31705,7 +32218,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L19",
-      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L19 Watt 90 CRI 3000K 25 Degree.ies"
@@ -31737,7 +32250,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L19",
-      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L19 Watt 90 CRI 3000K 40 Degree.ies"
@@ -31769,7 +32282,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L19",
-      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L19 Watt 90 CRI 3000K 60 Degree.ies"
@@ -31801,7 +32314,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L12",
-      "notes": "The sheet prints one value for this output, 1400 lm at 3500K and 80 CRI (p.13), which is about 1120 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 1400 lm at 3500K and 80 CRI (p.13), which is about 1120 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L12 Watt 90 CRI 3000K 40 Degree.ies"
@@ -31833,7 +32346,7 @@
       "cctK": 3500,
       "cri": 80,
       "packageCode": "L27",
-      "notes": "The sheet prints one value for this output, 2900 lm at 27 W (p.13), not one per beam. The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2900 lm at 27 W (p.13), not one per beam. The lumens here are the maker's test of this beam.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L27 Watt 80 CRI 3500K 40 Degree .ies"
@@ -32154,7 +32667,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "L279WD",
-      "notes": "The sheet prints one value for this output, 2400 lm at 27 W (p.13), not one per beam. The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2400 lm at 27 W (p.13), not one per beam. The lumens here are the maker's test of this beam.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L27 Watt 90 CRI Warm Dim 40 Degree.ies"
@@ -32326,7 +32839,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L19",
-      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the fixed cylinder on a surface mount.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L19 Watt 90 CRI 3000K 18 Degree.ies"
@@ -32358,7 +32871,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L19",
-      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the fixed cylinder on a surface mount.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L19 Watt 90 CRI 3000K 25 Degree.ies"
@@ -32390,7 +32903,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L19",
-      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the fixed cylinder on a surface mount.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L19 Watt 90 CRI 3000K 40 Degree.ies"
@@ -32422,7 +32935,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L19",
-      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2250 lm at 3500K and 80 CRI (p.13), which is about 1800 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the fixed cylinder on a surface mount.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L19 Watt 90 CRI 3000K 60 Degree.ies"
@@ -32454,7 +32967,7 @@
       "cctK": 3000,
       "cri": 90,
       "packageCode": "L12",
-      "notes": "The sheet prints one value for this output, 1400 lm at 3500K and 80 CRI (p.13), which is about 1120 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 1400 lm at 3500K and 80 CRI (p.13), which is about 1120 lm at 3000K and 90 CRI (calculated). The lumens here are the maker's test of this beam in the fixed cylinder on a surface mount.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L12 Watt 90 CRI 3000K 40 Degree.ies"
@@ -32486,7 +32999,7 @@
       "cctK": 3500,
       "cri": 80,
       "packageCode": "L27",
-      "notes": "The sheet prints one value for this output, 2900 lm at 27 W (p.13), not one per beam. The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2900 lm at 27 W (p.13), not one per beam. The lumens here are the maker's test of this beam in the fixed cylinder on a surface mount.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L27 Watt 80 CRI 3500K 40 Degree .ies"
@@ -32807,7 +33320,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "packageCode": "L279WD",
-      "notes": "The sheet prints one value for this output, 2400 lm at 27 W (p.13), not one per beam. The lumens here are the maker's test of this beam in the adjustable cylinder.",
+      "notes": "The sheet prints one value for this output, 2400 lm at 27 W (p.13), not one per beam. The lumens here are the maker's test of this beam in the fixed cylinder on a surface mount.",
       "source": {
         "sourceId": "visual-comfort-entra-3-cylinder-ies",
         "locator": "ENCY3RS-L27 Watt 90 CRI Warm Dim 40 Degree.ies"
