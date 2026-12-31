@@ -16,7 +16,7 @@ const MOST_SIDES = 200;
 /** An area hides another one only when it is this much lighter. */
 const LIGHTER = 0.1;
 
-type Known = Cover & { shape: Shape; edge: number; loops: Point[][] };
+type Known = Cover & { shape: Shape; edge: number; loops: Point[][]; number: number };
 
 /** Finds the covers around a place without looking at all of them. */
 function gridOf(covers: Known[]): (box: Bounds) => Known[] {
@@ -159,11 +159,25 @@ export function cutOut(loops: Point[][], hole: Point[]): Point[][] {
   return whole;
 }
 
+const sizeOf = (loops: Point[][]) => loops.reduce((sum, loop) => sum + signedArea(loop), 0);
+
+/** Parts of the edge that a cover is made larger by. Boxes in a plan share their sides; each a little larger than the next, no two lie on each other. */
+const growths = (number: number) => [0, 1, 2, 3].map((i) => 0.6 + 0.4 * (((number + 1) * 0.6180339887 + i * 0.27) % 1));
+
 function cutFill(fill: SheetFill, covers: Known[]): SheetFill[] {
   let loops = sameHand(loopsFrom(fill.outline));
-  for (const { loops: own, edge } of covers) {
+  for (const { loops: own, edge, number } of covers) {
     if (own.length !== 1 || own[0].length > MOST_SIDES || !isSimple(own[0])) continue;
-    loops = cutOut(loops, grown(sameHand(own)[0], edge));
+    const before = sizeOf(loops);
+    for (const growth of growths(number)) {
+      const hole = grown(sameHand(own)[0], edge * growth);
+      const left = cutOut(loops, hole);
+      const gone = before - sizeOf(left);
+      // A cut takes away no more than the hole is large; anything else went wrong on sides that lie on each other.
+      if (gone < -1e-6 * before || gone > signedArea(hole) + 1e-6 * before) continue;
+      loops = left;
+      break;
+    }
   }
   return areasOf(loops, true).map((outline) => ({ ...fill, outline }));
 }
@@ -201,11 +215,11 @@ export type Eyes = {
  * areas. Stops now and then so that the page can go on.
  */
 export function* uncover(ink: Collector, { most = Infinity, broad = 0 }: Eyes = {}): Generator<void> {
-  const covers = ink.covers.slice(0, MOST_COVERS).map((cover): Known => {
+  const covers = ink.covers.slice(0, MOST_COVERS).map((cover, number): Known => {
     const loops = loopsFrom(cover.outline);
     const box = boxAround(cover.outline);
     const [short, long] = [box.right - box.left, box.bottom - box.top].sort((one, two) => one - two);
-    return { ...cover, loops, edge: Math.min(short * 0.02, long * 0.002, most), shape: { loops, evenOdd: true, box, sides: cover.outline.length } };
+    return { ...cover, number, loops, edge: Math.min(short * 0.02, long * 0.002, most), shape: { loops, evenOdd: true, box, sides: cover.outline.length } };
   });
   if (covers.length === 0) return;
   const near = gridOf(covers);
