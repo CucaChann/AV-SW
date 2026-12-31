@@ -10,7 +10,7 @@ import { assembleLights, LayerTable, type PlacedRun } from "../light/assemble";
 import type { Element, Fixture, LedPlacement, LinearRun, StudioDocument, Vec3, Zone } from "../model/types";
 import { getElementDefinition } from "../scene/elements";
 import type { SceneGeometry } from "../scene/types";
-import { inchesOf, oneLine, piecesFor, roundTo, SAME_LENGTH_IN } from "./format";
+import { controlText, inchesOf, oneLine, piecesFor, roundTo, SAME_LENGTH_IN, wordList } from "./format";
 import { lengthOrder, type LengthMode, type LengthOrder } from "./ordering";
 import { productFacts, type ProductFacts } from "./product";
 
@@ -19,7 +19,7 @@ export type ReportOptions = {
   library?: Library;
   /** Length type to order where a product comes in both. Default: exact. */
   lengthMode?: LengthMode;
-  /** Part of every power supply to leave unused, percent, 0 to below 100. A project choice, not a maker's rule. Default: 0. */
+  /** Part of every power supply to leave unused, percent, 0 to below 100. A project choice, not a maker's rule. Default: what the room says, else 0. */
   driverReservePct?: number;
 };
 
@@ -60,6 +60,20 @@ export type RunFacts = {
   /** null when the watts per foot aren't known. */
   watts: number | null;
 };
+
+type Dimmed = Pick<FixtureFacts, "product" | "zone">;
+
+/** The product is listed for other control types than its zone has. An empty list means nobody recorded them, which proves nothing. */
+export function controlDiffers({ product, zone }: Dimmed) {
+  const { controls } = product.family;
+  return zone !== null && !product.missing && controls.length > 0 && !controls.includes(zone.control);
+}
+
+/** For the order: its code can be for a driver the zone can't dim. Most dimmable lights also work on a plain switch. */
+export function controlNotes({ product, zone }: Dimmed): string[] {
+  if (zone === null || zone.control === "switched" || product.placeholder || !controlDiffers({ product, zone })) return [];
+  return [`Listed for ${wordList(product.family.controls.map(controlText))}, but its zone is set to ${controlText(zone.control)}`];
+}
 
 export type ReportInput = {
   document: StudioDocument;
@@ -144,15 +158,15 @@ export function reportInput(document: StudioDocument, scene: SceneGeometry, cata
     document,
     scene,
     library,
-    driverReservePct: options.driverReservePct ?? 0,
+    driverReservePct: options.driverReservePct ?? document.driverReservePct ?? 0,
     fixtures: plan.fixtures.map(({ fixture, product }) => ({
       fixture,
-      product: productFacts({ catalog, files: document.ies, choice: fixture.product, product, perFoot: false }),
+      product: productFacts({ library, catalog, files: document.ies, choice: fixture.product, product, perFoot: false }),
       zone: zones.get(fixture.zoneId) ?? null,
     })),
     runs: plan.runs.map((placed) =>
       runFacts(placed, {
-        product: productFacts({ catalog, files: document.ies, choice: placed.run.product, product: placed.product, perFoot: true }),
+        product: productFacts({ library, catalog, files: document.ies, choice: placed.run.product, product: placed.product, perFoot: true }),
         zone: zones.get(placed.run.zoneId) ?? null,
         elements,
         library,

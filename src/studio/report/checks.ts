@@ -16,7 +16,7 @@ import {
   type LightFacts,
   type Severity,
 } from "./findings";
-import { decimal, groupBy, lengthText, sentences } from "./format";
+import { decimal, groupBy, lengthText, sentences, unique } from "./format";
 import { reportInput, type ReportInput, type ReportOptions } from "./input";
 import { uniqueCitations } from "./library";
 import { mountingFindings } from "./mounting";
@@ -43,6 +43,24 @@ function each<T extends LightFacts>(lights: T[], key: (light: T) => unknown, tel
 
 const choiceOf = (light: LightFacts) => (light.kind === "fixture" ? light.fixture.product : light.run.product);
 
+/** What the library says nobody should miss: once for each product, with the lights it is about. */
+const warningFindings = (lights: LightFacts[]) =>
+  unique(lights.flatMap(({ product }) => product.warnings.map(({ text }) => text))).flatMap((text) => {
+    const said = (light: LightFacts) => light.product.warnings.filter((warning) => warning.text === text);
+    return each(
+      lights.filter((light) => said(light).length > 0),
+      ({ product: { family } }) => family.libraryId ?? family.id,
+      (light, names) => ({
+        topic: `order ${text}`,
+        severity: "check",
+        title: "Read before ordering",
+        detail: sentences([`${names}, ${productName(light.product)}: ${text}`]),
+        citations: said(light).map(({ citation }) => citation),
+        unverified: light.product.unverified,
+      }),
+    );
+  });
+
 function productFindings(lights: LightFacts[]): Finding[] {
   const listed = lights.filter(({ product }) => !product.missing);
   // By product, not by option: asking the maker once is enough.
@@ -68,6 +86,21 @@ function productFindings(lights: LightFacts[]): Finding[] {
         detail: `${names}: the chosen ${productName(product)} option is gone, so ${product.option.label} is used. Pick one again.`,
       }),
     ),
+    ...each(
+      // The start of warm dimming comes with the product, and tunable light has no fixed color.
+      listed.filter((light) => light.product.family.colorMode === "static" && light.product.option.unavailableCctK?.includes(choiceOf(light).cctK)),
+      (light) => [byFamily(light), choiceOf(light).cctK],
+      (light, names) => ({
+        topic: "color",
+        severity: "problem",
+        title: "Color temperature not sold",
+        detail:
+          `${names}: the sheet doesn't offer ${productName(light.product)} in ${choiceOf(light).cctK} K in this version. ` +
+          "Pick another color temperature or version.",
+        unverified: light.product.unverified,
+      }),
+    ),
+    ...warningFindings(listed),
     ...each(
       listed.filter(({ product }) => product.iesUnreadable),
       (light) => [choiceOf(light).iesId, light.product.placeholder],
@@ -246,19 +279,22 @@ function runFindings(input: ReportInput, runs: RunLight[]): Finding[] {
   ];
 }
 
-/** Runs still waiting for a power supply. Placeholders are left to their own finding: the product comes first. */
-function driverFindings(runs: RunLight[], { groups }: DriverPlan): Finding[] {
-  const byId = new Map(runs.map((light) => [light.run.id, light]));
-  return groups.flatMap(({ status, runIds, zoneName, product, watts, notes, basis }) => {
+/** Lights still waiting for a power supply. Placeholders are left to their own finding: the product comes first. */
+function driverFindings(lights: LightFacts[], { groups }: DriverPlan): Finding[] {
+  return groups.flatMap(({ status, runIds, fixtureIds, needs, zoneName, product, watts, notes, basis }) => {
     if (status !== "choose" && status !== "watts-missing") return [];
-    const members = runIds.flatMap((id) => byId.get(id) ?? []).filter((light) => light.watts !== 0);
+    const members = lights.filter((light) =>
+      light.kind === "run" ? runIds.includes(light.run.id) && light.watts !== 0 : fixtureIds.includes(light.fixture.id),
+    );
     if (members.length === 0 || members[0].product.placeholder || members[0].product.missing) return [];
     return [
       findingFor(members, {
         topic: "driver",
         severity: "check",
         title: "Power supply still to choose",
-        detail: `${zoneName}: ${product} (${lightNames(members)}), ${status === "choose" ? `${decimal(watts, 1)} W` : "watts not known"}. ${sentences(notes)}`,
+        detail:
+          `${zoneName}: ${product} (${lightNames(members)}), ${status === "choose" ? `${decimal(watts, 1)} W` : "watts not known"}. ` +
+          sentences(needs ? [needs, ...notes] : notes),
         ...basis,
       }),
     ];
@@ -291,7 +327,7 @@ export function findChecks(input: ReportInput, plan: DriverPlan = planDrivers(in
     ...controlFindings(input),
     ...tiltFindings(fixtures),
     ...runFindings(input, runs),
-    ...driverFindings(runs, plan),
+    ...driverFindings(lights, plan),
     ...each(
       lights.filter(({ zone }) => zone === null),
       () => null,

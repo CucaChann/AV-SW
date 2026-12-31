@@ -1,10 +1,11 @@
 /** One product choice in the words and numbers that go on paper. */
+import type { Library } from "../../library/schema";
 import { loadedIes, type ResolvedProduct } from "../catalog/resolve";
-import type { Catalog, Citation, LightFamily, LightOption } from "../catalog/types";
+import type { Catalog, Citation, CitedText, LightFamily, LightOption } from "../catalog/types";
 import type { LoadedIes, ProductChoice } from "../model/types";
 import { METERS_PER_FOOT } from "../model/units";
-import { decimal, roundTo } from "./format";
-import { uniqueCitations } from "./library";
+import { decimal, roundTo, unique } from "./format";
+import { locationRatings, uniqueCitations } from "./library";
 
 /** Where a product's light output comes from. */
 export type NumbersFrom =
@@ -18,6 +19,30 @@ export type NumbersFrom =
   | "uncited"
   /** Nowhere: this version's catalog doesn't have the product. */
   | "missing";
+
+/** What the code on an order can tell the maker. */
+export type CodeStatus =
+  /** Nothing: there is no real product yet, or it is gone. */
+  | "open"
+  /** Nothing: the library has no code. */
+  | "missing"
+  /** Only the output, by the package in the option's text. */
+  | "package"
+  /** The version, as far as the maker's list goes. */
+  | "listed"
+  /** One of several versions that have this code. */
+  | "shared";
+
+/** What the person who orders has to know besides the numbers. */
+export type OrderingFacts = {
+  code: CodeStatus;
+  /** Without the warnings, which are in the notes of the light itself. */
+  remarks: string[];
+  /** What to buy with a fixture that doesn't run from the line; null when the library names nothing. */
+  supply: string | null;
+  /** Location ratings of the product line, to choose from. */
+  ratings: string[];
+};
 
 export type ProductFacts = {
   /** Equal for lights that are ordered the same way. */
@@ -48,6 +73,9 @@ export type ProductFacts = {
   watts: number | null;
   /** To settle before ordering. */
   notes: string[];
+  ordering: OrderingFacts;
+  /** What the library says nobody should miss; `notes` has the words too. */
+  warnings: CitedText[];
   /** What the light model had to assume. */
   assumptions: string[];
   citations: Citation[];
@@ -77,18 +105,28 @@ function optionText(facts: Pick<ProductFacts, "option" | "missing" | "placeholde
   const { option } = facts;
   if (facts.missing) return "";
   if (facts.placeholder) return product.beamDeg === null ? "" : `${decimal(product.beamDeg, 0)}° beam`;
-  return option.lens && !option.label.toLowerCase().includes(option.lens.toLowerCase()) ? `${option.label}, ${option.lens}` : option.label;
+  const lens = option.lens && !option.label.toLowerCase().includes(option.lens.toLowerCase()) ? option.lens : "";
+  // Named here, because in the column for codes it would pass for a whole one.
+  return [option.label, lens, option.packageCode && `package ${option.packageCode}`].filter(Boolean).join(", ");
+}
+
+function codeStatus({ option, missing, placeholder }: Pick<ProductFacts, "option" | "missing" | "placeholder">, versions: LightOption[]): CodeStatus {
+  const { orderCode, packageCode } = option;
+  if (missing || placeholder) return "open";
+  if (!orderCode) return packageCode ? "package" : "missing";
+  return versions.some((other) => other.id !== option.id && other.orderCode === orderCode) ? "shared" : "listed";
 }
 
 /** `perFoot` for linear light, whose lumens and watts are counted by the foot. */
 export function productFacts(input: {
+  library: Library;
   catalog: Catalog;
   files: LoadedIes[];
   choice: ProductChoice;
   product: ResolvedProduct;
   perFoot: boolean;
 }): ProductFacts {
-  const { catalog, files, choice, product, perFoot } = input;
+  const { library, catalog, files, choice, product, perFoot } = input;
   const { family, option } = product;
   const missing = catalog.get(choice.familyId) === undefined;
   const optionMissing = !missing && !family.options.some((item) => item.id === choice.optionId);
@@ -108,13 +146,25 @@ export function productFacts(input: {
   const numbersFrom: NumbersFrom = measured ? "ies" : missing ? "missing" : placeholder ? "placeholder" : option.citation ? "sheet" : "uncited";
   const cct = cctText(family, choice.cctK);
 
-  // The beam can come from another document than the lumens; a loaded file replaces that beam.
-  const documents = [option.citation, option.measured && !file ? option.measuredCitation : undefined];
+  const otherColor = option.measuredCctK !== undefined && option.measuredCctK !== choice.cctK && family.colorMode === "static";
+  const told = option.orderingNotes ?? [];
+  const warnings = told.filter(({ warning }) => warning);
+  const rated = locationRatings(library, family);
+  const documents = [
+    option.citation,
+    // The beam can come from another document than the lumens, and another color temperature from a table; a loaded file replaces both.
+    option.measured && !file ? option.measuredCitation : undefined,
+    otherColor && !measured ? option.outputByCct?.citation : undefined,
+    ...told.map(({ citation }) => citation),
+    option.supply?.citation,
+    rated?.citation,
+  ];
 
   const notes: string[] = [];
   if (missing) notes.push(`Saved as "${choice.familyId}", which this version's catalog doesn't have`);
   if (optionMissing) notes.push(`The chosen option isn't in the catalog any more; ${option.label} is used instead`);
-  if (option.measuredCctK && option.measuredCctK !== choice.cctK && family.colorMode === "static") {
+  notes.push(...warnings.map(({ text }) => text));
+  if (otherColor) {
     // Codes and many option names are for one color temperature, and the choice made here can be another.
     const named = option.orderCode ? "order code" : option.label.includes(String(option.measuredCctK)) ? "option" : "";
     if (named) notes.push(`The ${named} is listed with ${option.measuredCctK} K data; confirm it for ${choice.cctK} K`);
@@ -144,7 +194,15 @@ export function productFacts(input: {
     lumens,
     watts,
     notes,
-    assumptions: product.assumptions,
+    ordering: {
+      code: codeStatus({ option, missing, placeholder }, family.options),
+      remarks: told.filter(({ warning }) => !warning).map(({ text }) => text),
+      supply: option.supply?.text ?? null,
+      ratings: rated?.ratings ?? [],
+    },
+    warnings,
+    // A file that only lends its beam leaves the catalog's lumens, with what they assume.
+    assumptions: file && !measured ? unique([...product.assumptions, ...(option.assumptions ?? [])]) : product.assumptions,
     citations: missing ? [] : uniqueCitations(documents.flatMap((citation) => citation ?? [])),
     unverified: !missing && family.review === "proposed",
   };

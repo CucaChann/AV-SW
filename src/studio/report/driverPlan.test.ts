@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { bundledLibrary } from "../../library/load";
 import type { Compatibility, Library } from "../../library/schema";
+import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog, type LightFamily } from "../catalog/types";
+import { parseStudioDocument } from "../model/schema";
+import { StudioStore } from "../model/store";
+import { TEMPLATES } from "../model/templates";
 import type { ControlType, StudioDocument } from "../model/types";
 import { driverPlan } from "./driverPlan";
 import type { ReportOptions } from "./input";
-import { catalog, choose, emptyRoom, KURV, sceneOf, TestRoom, VERS } from "./testRoom";
+import { catalog, choose, emptyRoom, KURV, sceneOf, TEST_SPOT, TestRoom, VERS } from "./testRoom";
 
 const plan = (document: StudioDocument, options?: ReportOptions, own = catalog) =>
   driverPlan(document, sceneOf(document), own, options).groups;
@@ -23,7 +27,7 @@ function zoneOf(lengths: number[], control: ControlType = "phase", product = kur
 
 describe("power supplies from QTL's rules", () => {
   it("is empty for an empty room", () => {
-    expect(driverPlan(emptyRoom(), sceneOf(emptyRoom()), catalog)).toEqual({ groups: [], units: "imperial" });
+    expect(driverPlan(emptyRoom(), sceneOf(emptyRoom()), catalog)).toEqual({ groups: [], reservePct: 0, units: "imperial" });
   });
 
   it("feeds the pieces of a long run from separate outputs", () => {
@@ -112,7 +116,7 @@ describe("power supplies from QTL's rules", () => {
   });
 
   it("asks for help where no supply lists the control", () => {
-    for (const [control, words] of [["dali", "DALI"], ["lutron-ecosystem", "Lutron EcoSystem"], ["lutron-ketra", "Lutron Ketra"], ["dmx", "DMX"]] as const) {
+    for (const [control, words] of [["dali", "DALI"], ["lutron-ecosystem", "Lutron EcoSystem"], ["lutron-ketra", "Lutron Clear Connect Type X"], ["dmx", "DMX"]] as const) {
       const [group] = plan(zoneOf([48], control));
       expect(group).toMatchObject({ status: "choose", supplies: [], watts: 20 });
       expect(group.notes).toEqual([`The library has no QTL supply for this light that lists ${words}. Choose one with QTL`]);
@@ -297,7 +301,7 @@ describe("power supplies from QTL's rules", () => {
       expect(new Set(loads.map((load) => `${load.runId}/${load.piece}`)).size).toBe(loads.length);
       expect(new Set(loads.map((load) => load.runId)).size).toBe(lengths.length);
       expect(loads.reduce((sum, load) => sum + load.watts, 0)).toBeCloseTo(group.watts, 6);
-      expect(loads.reduce((sum, load) => sum + load.ledIn, 0)).toBeCloseTo(group.ledIn, 2);
+      expect(loads.reduce((sum, load) => sum + load.ledIn, 0)).toBeCloseTo(group.ledIn ?? NaN, 2);
     }
   });
 });
@@ -348,5 +352,104 @@ describe("power supplies without a rule", () => {
     const [group] = plan(room.document);
     expect(group).toMatchObject({ zone: null, zoneName: "No zone", status: "choose", basis: { citations: [], unverified: false } });
     expect(group.notes).toEqual(["Not on a zone, so the control type isn't known"]);
+  });
+});
+
+describe("fixtures that don't run from the line", () => {
+  const cite = (locator: string) => ({ title: "Test sheet", url: "https://example.com/sheet.pdf", locator });
+  const track = { text: "48 V DC power supply for the track", voltageV: 48, citation: cite("p.8") };
+  const driver = { text: "Constant-current driver, 350 mA, sold separately", citation: cite("p.9") };
+  const [narrow, bare] = TEST_SPOT.options;
+  const own = createCatalog([
+    { ...TEST_SPOT, options: [narrow, { ...narrow, id: "head", supply: track }, { ...narrow, id: "small", watts: 5, supply: driver }, { ...bare, supply: track }] },
+    { ...TEST_SPOT, id: "test-pendant", name: "Test pendant", options: [{ ...narrow, id: "pendant", supply: { ...track, citation: cite("p.4") } }] },
+    { ...TEST_SPOT, id: "other-spot", brand: "Another brand", options: [{ ...narrow, id: "other", supply: track }] },
+    KURV,
+  ]);
+  const head = choose("test-spot", { optionId: "head" });
+
+  it("have their supply on the list, although the library can't size it", () => {
+    const room = new TestRoom();
+    const [art, hall] = [room.zone("Art", "0-10v"), room.zone("Hall", "phase")];
+    for (const [zone, product] of [[hall, head], [art, head], [art, choose("test-spot", { optionId: "small" })], [art, head], [art, choose("test-spot")]] as const) {
+      room.fixture(zone, product, room.document.fixtures.length, 0);
+    }
+    room.run(art, kurv, 48);
+    const groups = plan(room.document, undefined, own);
+    // By zone, and by what has to be bought. D5 runs from the line.
+    expect(groups.map((group) => [group.zoneName, group.product, group.tags, group.needs, group.watts, group.status])).toEqual([
+      ["Art", "QTL Q-CAP KURV", ["L1"], "", 20, "sized"],
+      ["Art", "Test brand Test spot", ["D2", "D4"], "48 V DC power supply for the track", 24.8, "choose"],
+      ["Art", "Test brand Test spot", ["D3"], "Constant-current driver, 350 mA, sold separately", 5, "choose"],
+      ["Hall", "Test brand Test spot", ["D1"], "48 V DC power supply for the track", 12.4, "choose"],
+    ]);
+    expect(groups[1]).toMatchObject({ runIds: [], ledIn: null, supplies: [], voltageDrop: null, unknown: [], unverified: false });
+    expect(groups[1].fixtureIds).toEqual([room.document.fixtures[1].id, room.document.fixtures[3].id]);
+    expect(groups[1].citations).toEqual([track.citation]);
+    expect(groups.map(({ notes }) => notes).slice(1)).toEqual([
+      ["Ask Test brand which model works with 0-10V and how many are needed"],
+      ["Ask Test brand which model works with 0-10V and how many are needed"],
+      ["Ask Test brand which model works with phase dimming and how many are needed"],
+    ]);
+  });
+
+  it("share a row when the same thing has to be bought from the same maker", () => {
+    const room = new TestRoom();
+    const zone = room.zone("Art", "0-10v");
+    room.fixture(zone, head, 0, 0);
+    room.fixture(zone, { ...head, familyId: "other-spot", optionId: "other" }, 1, 0);
+    // Another head for the same track.
+    room.fixture(zone, { ...head, familyId: "test-pendant", optionId: "pendant" }, 2, 0);
+    const [together, other] = plan(room.document, undefined, own);
+    expect(together).toMatchObject({ product: "Test brand Test spot, Test brand Test pendant", tags: ["D1", "D3"], watts: 24.8, citations: [cite("p.8"), cite("p.4")] });
+    expect(other).toMatchObject({ product: "Another brand Test spot", maker: "Another brand", tags: ["D2"] });
+  });
+
+  it("say what is still open: watts, the zone and the spare capacity", () => {
+    const room = new TestRoom();
+    room.fixture(room.zone("Art", "0-10v"), choose("test-spot", { optionId: "bare" }), 0, 0);
+    room.fixture("deleted-zone", head, 1, 0);
+    const [unlisted, loose] = plan({ ...room.document, driverReservePct: 20 }, undefined, own);
+    expect(unlisted).toMatchObject({ status: "watts-missing", unknown: ["D1"], watts: 0 });
+    expect(unlisted.notes).toEqual([
+      "No watts are listed for D1, so the supply can't be sized",
+      "Ask Test brand which model works with 0-10V and how many are needed",
+      "Keep 20% of its capacity free, as set for this project",
+    ]);
+    expect(loose).toMatchObject({ zone: null, status: "choose", watts: 12.4 });
+    expect(loose.notes).toEqual([
+      "Not on a zone, so the control type isn't known",
+      "Ask Test brand which model fits and how many are needed",
+      "Keep 20% of its capacity free, as set for this project",
+    ]);
+  });
+});
+
+describe("spare capacity kept with the room", () => {
+  const room = TEMPLATES.find(({ id }) => id === "empty")!.build(createCatalog(GENERIC_FAMILIES));
+  const reopened = (document: object) => parseStudioDocument(JSON.parse(JSON.stringify(document)));
+
+  it("counts in every plan of the room", () => {
+    // 62 in = 25.83 W fits 30 W, but not the 24 W that 20% spare leaves of it.
+    const document = { ...zoneOf([62]), driverReservePct: 20 };
+    expect(plan(document)[0].supplies[0].capacityW).toBe(60);
+    // Whoever asks for a report can still try another number.
+    expect(plan(document, { driverReservePct: 0 })[0].supplies[0].capacityW).toBe(30);
+  });
+
+  it("is saved with the room, and older rooms open without it", () => {
+    expect(reopened({ ...room, driverReservePct: 20 }).driverReservePct).toBe(20);
+    expect(reopened(room)).toEqual(room);
+    expect(room).not.toHaveProperty("driverReservePct");
+    for (const driverReservePct of [-1, 81]) expect(() => reopened({ ...room, driverReservePct })).toThrow(/driverReservePct/);
+  });
+
+  it("can be undone", () => {
+    const store = new StudioStore(room);
+    store.change((document) => ({ ...document, driverReservePct: 20 }));
+    store.undo();
+    expect(store.document.driverReservePct).toBeUndefined();
+    store.redo();
+    expect(store.document.driverReservePct).toBe(20);
   });
 });

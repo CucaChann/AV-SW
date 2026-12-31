@@ -5,10 +5,10 @@ import type { UnitSystem } from "../model/units";
 import type { SceneGeometry } from "../scene/types";
 import { planDrivers, type DriverPlan } from "./driverPlan";
 import { groupBy, lengthText, oneLine, preciseLengthText, sortTags, tagList, unique, wholeFeet, zoneLabel } from "./format";
-import { reportInput, type ReportInput, type ReportOptions, type RunFacts } from "./input";
+import { controlNotes, reportInput, type ReportInput, type ReportOptions, type RunFacts } from "./input";
 import { uniqueCitations } from "./library";
 import { isFixedLength, type LengthMode, type OrderableLength } from "./ordering";
-import { describeProduct, type NumbersFrom } from "./product";
+import { describeProduct, type NumbersFrom, type OrderingFacts } from "./product";
 
 /** Lengths, feet and watts are for one run; `totalFeet` is for the whole row. */
 export type LinearScheduleRow = {
@@ -43,6 +43,7 @@ export type LinearScheduleRow = {
   totalFeet: number | null;
   powerSupply: string;
   notes: string[];
+  ordering: OrderingFacts;
   tags: string[];
   runIds: string[];
   zoneName: string;
@@ -140,6 +141,7 @@ export function scheduleRuns(input: ReportInput, plan: DriverPlan = planDrivers(
     facts,
     powerSupply: supplies.get(facts.run.id) ?? "",
     notes: [
+      ...controlNotes(facts),
       ...(facts.detached ? ["The edge it was mounted on is gone"] : []),
       ...lengthNotes(facts, units),
       ...ledEnd(facts),
@@ -181,6 +183,7 @@ export function scheduleRuns(input: ReportInput, plan: DriverPlan = planDrivers(
         totalFeet: roundedFeet === null ? null : roundedFeet * same.length,
         powerSupply,
         notes: [...(tagList(tags) ? [tagList(tags)] : []), facts.zone ? `Zone: ${zoneName}` : zoneName, ...notes],
+        ordering: product.ordering,
         tags,
         runIds: same.map((line) => line.facts.run.id),
         zoneName,
@@ -193,6 +196,9 @@ export function scheduleRuns(input: ReportInput, plan: DriverPlan = planDrivers(
     });
   return { rows, units };
 }
+
+/** Some light in the room is sold in more than one length type, so somebody has to pick one. */
+export const hasLengthChoice = ({ rows }: LinearSchedule) => rows.some(({ lengthOptions }) => lengthOptions.length > 1);
 
 /** Linear bill of materials: one row per run, or per set of identical runs. */
 export function linearSchedule(

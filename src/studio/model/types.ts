@@ -220,6 +220,8 @@ export type StudioDocument = {
   zones: Zone[];
   scenes: LightingScene[];
   activeSceneId: string;
+  /** Part of every power supply to leave unused, percent. None when left out. */
+  driverReservePct?: number;
   view: StudioView;
   ies: LoadedIes[];
   /** Saved camera positions. */

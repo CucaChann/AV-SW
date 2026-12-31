@@ -6,7 +6,7 @@ import type { StudioDocument } from "../model/types";
 import { inches } from "../model/units";
 import { lambertTable } from "../photometry/distribution";
 import { writeIes } from "../photometry/ies";
-import { linearSchedule } from "./linearSchedule";
+import { hasLengthChoice, linearSchedule } from "./linearSchedule";
 import type { ReportOptions } from "./input";
 import { catalog, choose, emptyRoom, KURV, sceneOf, TestRoom } from "./testRoom";
 
@@ -51,7 +51,11 @@ describe("linear schedule with QTL's own length rules", () => {
       unverified: true,
     });
     expect(row.notes).toEqual(["L1", "Zone: Cove", 'Shortened from 72.98" to a length QTL makes']);
-    expect(row.citations.map((citation) => citation.title)).toEqual(["KURV-SW photometric reports", "Q-CAP KURV"]);
+    expect(row.citations.map(({ title, locator }) => [title, locator])).toEqual([
+      ["KURV-SW photometric reports", "p.172"],
+      ["Q-CAP KURV", "Technical Information > Rated"],
+      ["Q-CAP KURV", "Technical Information > Length"],
+    ]);
   });
 
   it("rounds each piece of a long run up on its own", () => {
@@ -185,6 +189,10 @@ describe("linear schedule with QTL's own length rules", () => {
       ["exact", 240],
       ["optimal", null],
     ]);
+    // Nobody has to choose while every light in the room comes in one length type.
+    expect(hasLengthChoice(linearSchedule(room.document, sceneOf(room.document), own))).toBe(true);
+    expect(hasLengthChoice(linearSchedule(room.document, sceneOf(room.document), catalog))).toBe(false);
+    expect(hasLengthChoice(linearSchedule(emptyRoom(), sceneOf(emptyRoom()), own))).toBe(false);
   });
 });
 
@@ -257,6 +265,15 @@ describe("linear schedule without a length rule", () => {
     expect(schedule(removeSelection(room.document, { kind: "element", id: niche.id }))).toEqual([]);
   });
 
+  it("says when the light isn't listed for the control of its zone", () => {
+    const room = new TestRoom();
+    for (const [name, control] of [["Cove", "phase"], ["Bar", "dali"]] as const) room.run(room.zone(name, control), kurv, 48);
+    expect(schedule(room.document).map((row) => row.notes)).toEqual([
+      ["L1", "Zone: Cove"],
+      ["L2", "Zone: Bar", "Listed for phase dimming, 0-10V and on/off switching, but its zone is set to DALI"],
+    ]);
+  });
+
   it("merges runs only when everything matches, zone and notes too", () => {
     const room = new TestRoom();
     const cove = room.zone("Cove");
@@ -316,6 +333,16 @@ describe("linear schedule without a length rule", () => {
     expect(single(kurv, 48).placeholder).toBe(false);
   });
 
+  it("keeps what the catalog's lumens assume when an IES file only lends its beam", () => {
+    const room = new TestRoom();
+    const zone = room.zone("Cove");
+    // This sample has no length, so nobody can tell its lumens per foot.
+    const added = addIes(room.document, { name: "strip.ies", text: writeIes(lambertTable(), { lumens: 1200, watts: 12, name: "Sample" }) });
+    room.document = added.document;
+    room.run(zone, { ...kurv, cctK: 2700, iesId: added.id }, 48);
+    expect(schedule(room.document)[0]).toMatchObject({ numbersFrom: "sheet", assumptions: ["Lumens were measured at 3000 K"] });
+  });
+
   it("writes metric notes in a metric room", () => {
     const room = new TestRoom();
     room.document = { ...room.document, view: { ...room.document.view, units: "metric" } };
@@ -328,14 +355,19 @@ describe("linear schedule without a length rule", () => {
   });
 
   it("counts the pieces of a product that comes in one length", () => {
+    const bars = (lengthIn: number) => {
+      const room = new TestRoom();
+      room.run(room.zone("Cove", "0-10v"), choose("test-bar"), lengthIn);
+      return schedule(room.document)[0];
+    };
     // Three 25.04 in bars fit in 96 in: 75.12 in. 75.12 / 12 x 4 W/ft = 25.04 W.
-    const row = single(choose("test-bar"), 96);
+    const row = bars(96);
     expect(row).toMatchObject({ actualIn: 75.12, piecesIn: [25.04, 25.04, 25.04], partNumber: "TB-25" });
     expect(row.watts).toBeCloseTo(25.04, 6);
     expect(row.notes.slice(2)).toEqual(['Shortened from 96" to a length Test brand makes', '3 pieces of 25 1/16"', "The part # is for one piece"]);
     expect(row.assumptions).toEqual(["Sold as one 25.04 in piece; its output is spread over that length"]);
-    expect(single(choose("test-bar"), 25.04).notes).toHaveLength(2);
-    expect(single(choose("test-bar"), 20).notes.slice(2)).toEqual(['Shorter than the 25 1/16" minimum', "Confirm the length with Test brand"]);
+    expect(bars(25.04).notes).toHaveLength(2);
+    expect(bars(20).notes.slice(2)).toEqual(['Shorter than the 25 1/16" minimum', "Confirm the length with Test brand"]);
   });
 
   it("keeps quiet about how a beam was rebuilt, which doesn't change an order", () => {

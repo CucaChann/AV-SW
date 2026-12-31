@@ -128,6 +128,9 @@ const site = z.object({
   turn: number,
 });
 
+/** Most of a power supply a project can ask to leave unused, percent. */
+export const MAX_DRIVER_RESERVE_PCT = 80;
+
 const documentSchema = z.object({
   version: z.literal(1),
   id,
@@ -149,6 +152,7 @@ const documentSchema = z.object({
   scenes: z.array(z.object({ id, name: label, zones: z.record(z.string(), zoneSetting), outdoors: moment.optional() })).min(1).max(200),
   activeSceneId: id,
   site,
+  driverReservePct: number.min(0).max(MAX_DRIVER_RESERVE_PCT).optional(),
   view: z.object({
     outdoors: moment,
     exposure: number,

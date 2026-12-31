@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createCatalog, type LightFamily } from "../catalog/types";
+import { GENERIC_FAMILIES } from "../catalog/generic";
+import { createCatalog, type LightFamily, type LightOption } from "../catalog/types";
 import { addIes, updateRun } from "../model/operations";
 import type { StudioDocument } from "../model/types";
 import { inches } from "../model/units";
@@ -15,7 +16,7 @@ import {
   toCsv,
   type ReportTable,
 } from "./index";
-import { catalog, choose, emptyRoom, KURV, sceneOf, TEST_BAR, TestRoom } from "./testRoom";
+import { catalog, choose, emptyRoom, KURV, sceneOf, TEST_BAR, TEST_SPOT, TestRoom } from "./testRoom";
 
 function tables(document: StudioDocument, own = catalog) {
   const report = studioReport(document, sceneOf(document), own);
@@ -131,20 +132,30 @@ describe("linear light table", () => {
     expect(linear.footnotes).toEqual([
       "Ft is the length of the LED, not of the channel. Every cut is rounded up to the next whole foot.",
       "Items 1 to 3: the product library names no length type. If the maker sells both Optimal and Exact lengths, choose one on the order.",
-      "Items 1 to 3: the part # is the one listed for the option. Check its color temperature, finish, mounting and length before ordering.",
+      "Items 1 to 3: the part # is the one listed for the option, and the full one can be longer. " +
+        "Check its color temperature, finish, mounting, length, location rating (dry, damp or wet) and wire feed before ordering.",
+      "Location ratings the makers list (items 1 to 3: dry, wet and submersible). Check what the place needs: a rating can take its own version, lens or trim.",
       "Items 1 to 3: nobody has compared these numbers with the manufacturer's documents yet.",
+    ]);
+    expect(linear.sources).toEqual([
       "Source for items 1 to 3: KURV-SW photometric reports, p.172, https://www.qtl.lighting/Customer-Content/www/products/Files/KURV-SW.pdf",
-      "Source for items 1 to 3: Q-CAP KURV, Technical Information > Length, https://www.qtl.lighting/products/kurv/",
+      "Source for items 1 to 3: Q-CAP KURV, Technical Information > Rated; Technical Information > Length, https://www.qtl.lighting/products/kurv/",
     ]);
     const room = new TestRoom();
     room.run(room.zone("Cove"), choose("qtl-vers-flush-02"), 240);
     const open = tables(room.document).linear;
     expect(row(open, 0)).not.toHaveProperty("actual");
     expect(row(open, 0)).not.toHaveProperty("roundedFeet");
-    expect(open.footnotes.slice(1, 3)).toEqual([
+    expect(open.footnotes.slice(1, 4)).toEqual([
       "Item 1: no length from the product library, so the actual run length is left open.",
       "Item 1: the length of each piece isn't known, so the feet can't be rounded up yet.",
+      // QTL's sheet asks for one of the two on every order, also where the library knows no length.
+      "Item 1: the product library names no length type. If the maker sells both Optimal and Exact lengths, choose one on the order.",
     ]);
+    // A placeholder isn't ordered.
+    const generic = new TestRoom();
+    generic.run(generic.zone("Cove"), choose("generic-linear"), 48);
+    expect(tables(generic.document).linear.footnotes.filter((note) => note.includes("length type"))).toEqual([]);
   });
 
   it("explains watts that are missing or worked out", () => {
@@ -177,12 +188,33 @@ describe("fixture table", () => {
       totalWatts: "28.5",
       tags: "D1 to D3",
       zones: "Downlights",
+      control: "Phase dimming",
       numbersFrom: "Placeholder",
     });
     expect(fixtures.total?.filter(Boolean)).toEqual(["Total", "3", "28.5"]);
     expect(fixtures.csv).toHaveLength(3);
     expect(fixtures.csv[2].filter((cell) => cell !== null)).toEqual(["Total", 3, 28.5]);
     expect(fixtures.footnotes).toEqual(["A: placeholder with typed-in numbers. Pick the real product before ordering."]);
+  });
+
+  it("shows the control type of every row, also in the file", () => {
+    const room = new TestRoom();
+    for (const [name, control] of [["Hall", "0-10v"], ["Living", "dali"]] as const) {
+      const zone = room.zone(name, control);
+      room.fixture(zone, choose("test-spot"), 0, 0);
+      room.fixture(zone, choose("generic-downlight"), 1, 0);
+    }
+    const { fixtures } = tables(room.document);
+    const cells = (index: number) => {
+      const { mark, product, orderCode = "", quantity, zones, control } = row(fixtures, index);
+      return [mark, product, orderCode, quantity, zones, control];
+    };
+    expect(fixtures.rows.map((_, index) => cells(index))).toEqual([
+      ["A", "Test spot", "TS-20", "1", "Hall", "0-10V"],
+      ["B", "Downlight", "", "2", "Hall, Living", "0-10V and DALI"],
+      ["C", "Test spot", "TS-20", "1", "Living", "DALI"],
+    ]);
+    expect(stored(fixtures, 2)).toMatchObject({ mark: "C", zones: "Living", control: "DALI", notes: "Listed for 0-10V, but its zone is set to DALI." });
   });
 
   it("puts assumptions and sources under the table", () => {
@@ -194,15 +226,150 @@ describe("fixture table", () => {
     const { fixtures } = tables(room.document);
     expect(fixtures.footnotes).toEqual([
       "C: no watts are listed, so the total leaves them out.",
-      "A, B: the order code is the one listed for the option. Check it against the color temperature and finish chosen here.",
+      "C: the product library has no order code. Get it from the maker.",
+      "A, B: the order code is the one listed for the option, sometimes only for the LED module. Beam, trim, housing and driver can need codes of their own. " +
+        "Check the color temperature, finish, location rating (dry, damp or wet) and driver or dimming type before ordering.",
       "A to C: Beam rebuilt from published beam data.",
       "C: The sheet doesn't print lumens for this option.",
       "C: The sheet doesn't print watts for this option.",
-      "Source for A, B: Test sheet, p.1, https://example.com/sheet.pdf",
     ]);
+    expect(fixtures.sources).toEqual(["Source for A, B: Test sheet, p.1, https://example.com/sheet.pdf"]);
     expect(row(fixtures, 0)).toMatchObject({ orderCode: "TS-20", cri: "95", lumens: "810", watts: "12.4", numbersFrom: "Manufacturer" });
     expect(row(fixtures, 2)).toMatchObject({ mark: "C", numbersFrom: "Catalog, no source" });
     expect(row(fixtures, 2)).not.toHaveProperty("watts");
+  });
+});
+
+describe("what an order needs besides the numbers", () => {
+  const sheet = (locator: string) => ({ title: "Test sheet", url: "https://example.com/sheet.pdf", locator });
+  const [narrow] = TEST_SPOT.options;
+  const [bar] = TEST_BAR.options;
+  const catalogOf = (spots: Array<Partial<LightOption> & { id: string }>, bars: Array<Partial<LightOption> & { id: string }> = []) =>
+    createCatalog([
+      ...GENERIC_FAMILIES,
+      { ...TEST_SPOT, options: spots.map((change) => ({ ...narrow, label: change.id, ...change })) },
+      { ...TEST_BAR, options: bars.map((change) => ({ ...bar, pieceLength: undefined, assumptions: undefined, label: change.id, ...change })) },
+    ]);
+  /** One light of every version, all on a zone they are made for. */
+  function each(own: ReturnType<typeof catalogOf>, change: Partial<ReturnType<typeof choose>> = {}) {
+    const room = new TestRoom();
+    const zone = room.zone("Hall", "0-10v");
+    own.get("test-spot")?.options.forEach(({ id }, x) => room.fixture(zone, choose("test-spot", { optionId: id, ...change }), x / 2, 0));
+    own.get("test-bar")?.options.forEach(({ id }) => room.run(zone, choose("test-bar", { optionId: id, ...change }), 48));
+    room.fixture(zone, choose("generic-downlight"), 0, 1);
+    room.run(zone, choose("generic-linear"), 48);
+    return tables(room.document, own);
+  }
+  const about = (table: ReportTable, word: RegExp) => [...table.footnotes, ...table.sources].filter((note) => word.test(note));
+
+  it("never shows part of a code, or an empty cell, as something to order", () => {
+    const own = catalogOf(
+      [
+        { id: "15°", orderCode: undefined, packageCode: "9010D" },
+        { id: "50°", orderCode: undefined, packageCode: "9010D" },
+        { id: "25°", orderCode: undefined },
+        { id: "20°" },
+      ],
+      [{ id: "8.3 W/ft", orderCode: undefined, packageCode: "7WDC" }, { id: "6 W/ft", orderCode: undefined }, { id: "4 W/ft" }],
+    );
+    const { fixtures, linear } = each(own);
+    expect(fixtures.rows.map((_, index) => [row(fixtures, index).option, row(fixtures, index).orderCode])).toEqual([
+      ["15°, package 9010D", undefined],
+      ["50°, package 9010D", undefined],
+      ["25°", undefined],
+      ["20°", "TS-20"],
+      ["40° beam", undefined],
+    ]);
+    expect(about(fixtures, /code/)).toEqual([
+      "C: the product library has no order code. Get it from the maker.",
+      "A, B: the package only names the output. Get the full order code from the maker.",
+      "D: the order code is the one listed for the option, sometimes only for the LED module. Beam, trim, housing and driver can need codes of their own. " +
+        "Check the color temperature, finish, location rating (dry, damp or wet) and driver or dimming type before ordering.",
+    ]);
+    expect(linear.rows.map((_, index) => [row(linear, index).description, row(linear, index).partNumber])).toEqual([
+      ["Test brand Test bar, 8.3 W/ft, package 7WDC, 3000 K, White", undefined],
+      ["Test brand Test bar, 6 W/ft, 3000 K, White", undefined],
+      ["Test brand Test bar, 4 W/ft, 3000 K, White", "TB-25"],
+      ["Generic Linear, diffused, 200 lm/ft, 2.5 W/ft, 3000 K, White", undefined],
+    ]);
+    expect(about(linear, /part #/)).toEqual([
+      "Item 2: the product library has no part #. Get it from the maker.",
+      "Item 1: the package only names the output. Get the full part # from the maker.",
+      "Item 3: the part # is the one listed for the option, and the full one can be longer. " +
+        "Check its color temperature, finish, mounting, length, location rating (dry, damp or wet) and wire feed before ordering.",
+    ]);
+    for (const table of [fixtures, linear]) {
+      const file = toCsv(table);
+      for (const note of [...table.footnotes, ...table.sources]) expect(file).toContain(note.slice(0, 40));
+      expect(table.csv.flat()).not.toContain("9010D");
+      expect(table.csv.flat()).not.toContain("7WDC");
+    }
+  });
+
+  it("says when one code stands for several versions", () => {
+    const own = catalogOf([{ id: "500 mA" }, { id: "350 mA" }, { id: "wide", orderCode: "TS-60" }], [{ id: "low" }, { id: "high" }]);
+    const { fixtures, linear } = each(own);
+    expect(about(fixtures, /same/)).toEqual([
+      "A, B: other versions have the same order code, so it doesn't say which one to send. Write the version on the order as well.",
+    ]);
+    expect(about(linear, /same/)).toEqual([
+      "Items 1, 2: other versions have the same part #, so it doesn't say which one to send. Write the version on the order as well.",
+    ]);
+  });
+
+  it("prints what the maker says about ordering, warnings next to the version", () => {
+    const parts = { text: "Order the housing and the trim too; each has its own code", citation: sheet("p.4") };
+    const letter = { text: "The last letter of the code is the dimming", citation: sheet("p.5") };
+    const abroad = { text: "220-240 V article, not for 120 V", warning: true, citation: sheet("p.6") };
+    const own = catalogOf([{ id: "a", orderingNotes: [parts, letter] }, { id: "b", orderingNotes: [parts, abroad] }], [{ id: "c", orderingNotes: [parts, abroad] }]);
+    const { fixtures, linear } = each(own);
+    expect(row(fixtures, 0)).not.toHaveProperty("notes");
+    expect(row(fixtures, 1).notes).toBe("220-240 V article, not for 120 V.");
+    expect(row(linear, 0).notes).toContain("220-240 V article, not for 120 V.");
+    expect(about(fixtures, /Order the housing|last letter|220/)).toEqual([
+      "A, B: Order the housing and the trim too; each has its own code.",
+      "A: The last letter of the code is the dimming.",
+    ]);
+    expect(about(linear, /Order the housing|220/)).toEqual(["Item 1: Order the housing and the trim too; each has its own code."]);
+    expect(about(fixtures, /^Source/)).toEqual(["Source for A, B: Test sheet, https://example.com/sheet.pdf (A, B: p.1; A, B: p.4; A: p.5; B: p.6)"]);
+    for (const table of [fixtures, linear]) expect(toCsv(table)).toContain("220-240 V article, not for 120 V.");
+  });
+
+  it("follows the color temperature, and names the table the lumens come from", () => {
+    const outputByCct = { values: [{ cctK: 2700, factor: 0.9, cri: 92 }, { cctK: 3000, factor: 1 }], citation: sheet("p.3") };
+    const own = catalogOf([{ id: "table", outputByCct }, { id: "single" }], [{ id: "table", outputByCct, measuredCctK: 3000 }, { id: "single", measuredCctK: 3000 }]);
+    const warm = each(own, { cctK: 2700 });
+    // 810 x 0.9 = 729 lm.
+    expect(row(warm.fixtures, 0)).toMatchObject({ cct: "2700 K", lumens: "729", cri: "92" });
+    expect(stored(warm.fixtures, 0)).toMatchObject({ lumens: 729 });
+    expect(row(warm.fixtures, 1)).toMatchObject({ lumens: "810" });
+    expect(about(warm.fixtures, /Lumens/)).toEqual([
+      "A: Lumens at 2700 K are worked out from the ones at 3000 K with the maker's table.",
+      "B: Lumens were measured at 3000 K.",
+    ]);
+    // The linear schedule prints no lumens, but its watts per foot buy less light than the sheet's.
+    expect(about(warm.linear, /Lumens/)).toEqual([
+      "Item 1: Lumens at 2700 K are worked out from the ones at 3000 K with the maker's table.",
+      "Item 2: Lumens were measured at 3000 K.",
+    ]);
+    expect(about(warm.fixtures, /^Source/)).toEqual(["Source for A, B: Test sheet, https://example.com/sheet.pdf (A, B: p.1; A: p.3)"]);
+    expect(about(warm.linear, /^Source/)).toEqual(["Source for items 1, 2: Test sheet, https://example.com/sheet.pdf (items 1, 2: p.2; item 1: p.3)"]);
+    expect(toCsv(warm.linear)).toContain("Lumens were measured at 3000 K");
+    // In the color it was measured in, nothing comes from the table.
+    expect(about(each(own).fixtures, /^Source|Lumens/)).toEqual(["Source for A, B: Test sheet, p.1, https://example.com/sheet.pdf"]);
+  });
+
+  it("lists the location ratings there are to choose from", () => {
+    const room = new TestRoom();
+    const cove = room.zone("Cove");
+    for (const id of ["qtl-qcap-kurv", "qtl-vers-flush-02", "generic-linear"]) room.run(cove, choose(id), 48);
+    const { linear } = tables(room.document);
+    // Read from the product library, where VERS-FLUSH has no wet version.
+    expect(about(linear, /^Location ratings/)).toEqual([
+      "Location ratings the makers list (item 1: dry, wet and submersible; item 2: dry and damp). " +
+        "Check what the place needs: a rating can take its own version, lens or trim.",
+    ]);
+    expect(about(linear, /^Source.*Rated/)).toHaveLength(2);
   });
 });
 
@@ -253,9 +420,9 @@ describe("footnotes", () => {
     room.run(zone, choose("qtl-qcap-kurv"), 72);
     room.run(zone, choose("qtl-qcap-kurv", { optionId: "qtl-qcap-kurv-6he-etl" }), 72);
     room.run(zone, choose("qtl-qcap-kurv"), 48);
-    expect(tables(room.document).linear.footnotes.filter((note) => note.startsWith("Source"))).toEqual([
+    expect(tables(room.document).linear.sources).toEqual([
       "Source for items 1 to 3: KURV-SW photometric reports, https://www.qtl.lighting/Customer-Content/www/products/Files/KURV-SW.pdf (items 1, 3: p.172; item 2: p.69)",
-      "Source for items 1 to 3: Q-CAP KURV, Technical Information > Length, https://www.qtl.lighting/products/kurv/",
+      "Source for items 1 to 3: Q-CAP KURV, Technical Information > Rated; Technical Information > Length, https://www.qtl.lighting/products/kurv/",
     ]);
   });
 });
@@ -285,17 +452,58 @@ describe("power supply table", () => {
     expect(row(drivers, 1)).not.toHaveProperty("notes");
     const feeds = [row(drivers, 0).runs, row(drivers, 1).runs].join(", ");
     for (const part of ["L1", "L2", "L3 piece 1", "L3 piece 2"]) expect(feeds).toContain(part);
-    expect(drivers.footnotes.slice(0, 4)).toEqual([
+    expect(drivers.footnotes).toEqual([
       "Loads are the watts listed for the light. A separate power supply uses some more.",
+      "A fixture is only on this list when the product library says that it needs a separate power supply. Check the data sheets of the others.",
+      "No spare capacity is set for this project, so a power supply can be loaded up to its full size.",
       "The max voltage drop is a design target (3% of 24 V). Choose the cable so that no more than that is lost on the way to the light.",
       // 24 V x 0.917 = 22.008 V.
       "Current is at full output. On dimmed zones it is worked out at 22 V, as in the voltage drop guidance.",
       "Product data: nobody has compared these numbers with the manufacturer's documents yet.",
     ]);
-    const documents = drivers.footnotes.slice(4).map((note) => note.split(", ")[0]);
+    const documents = drivers.sources.map((note) => note.split(", ")[0]);
     expect(documents.length).toBeGreaterThan(1);
     expect(new Set(documents).size).toBe(documents.length);
-    expect(drivers.footnotes.some((note) => note.includes("Page 1 > Secondary Voltage; Page 2 > PH/010 Dimming, https://"))).toBe(true);
+    expect(drivers.sources.some((note) => note.includes("Page 1 > Secondary Voltage; Page 2 > PH/010 Dimming, https://"))).toBe(true);
+  });
+
+  it("warns about full supplies only when none of them is kept free", () => {
+    const spare = (document: StudioDocument) => tables(document).drivers.footnotes.filter((note) => note.includes("spare capacity"));
+    expect(spare(sample())).toHaveLength(1);
+    expect(spare({ ...sample(), driverReservePct: 10 })).toEqual([]);
+    // Nothing is sized yet, so nothing is full.
+    const waiting = new TestRoom();
+    waiting.run(waiting.zone("Cove"), choose("generic-linear"), 48);
+    expect(spare(waiting.document)).toEqual([]);
+  });
+
+  it("lists the supply that a fixture is sold without as something to buy", () => {
+    const supply = { text: "48 V DC power supply for the track", voltageV: 48, citation: { title: "Test sheet", url: "https://example.com/sheet.pdf", locator: "p.8" } };
+    const own = createCatalog([{ ...TEST_SPOT, options: TEST_SPOT.options.map((option) => ({ ...option, supply })) }]);
+    const room = new TestRoom();
+    const zone = room.zone("Art", "0-10v");
+    for (let x = 0; x < 6; x += 1) room.fixture(zone, choose("test-spot"), x / 2, 0);
+    const { drivers, fixtures } = tables(room.document, own);
+    expect(row(drivers, 0)).toEqual({
+      mark: "To choose",
+      model: "48 V DC power supply for the track",
+      zone: "Art",
+      control: "0-10V",
+      product: "Test brand Test spot",
+      runs: "D1 to D6",
+      watts: "74.4",
+      notes: "Ask Test brand which model works with 0-10V and how many are needed.",
+    });
+    expect(labels(drivers).slice(7, 9)).toEqual(["Product", "Lights"]);
+    expect(drivers.footnotes).toEqual([
+      "Loads are the watts listed for the light. A separate power supply uses some more.",
+      "A fixture is only on this list when the product library says that it needs a separate power supply. Check the data sheets of the others.",
+    ]);
+    expect(drivers.sources).toEqual(["Source: Test sheet, p.8, https://example.com/sheet.pdf"]);
+    expect(toCsv(drivers)).toContain("To choose,48 V DC power supply for the track,,,,Art,0-10V,Test brand Test spot,D1 to D6,,74.4,,,Ask Test brand");
+    // Whoever orders from the fixture schedule alone reads it there as well.
+    expect(fixtures.footnotes).toContain("A: order the power supply too (48 V DC power supply for the track).");
+    expect(fixtures.sources).toEqual(["Source for A: Test sheet, p.1; p.8, https://example.com/sheet.pdf"]);
   });
 
   it("has one row for a group that still needs a supply", () => {
@@ -400,10 +608,21 @@ describe("checks table", () => {
       ["Info", "LED is shorter than the channel", 'L2: 27 3/16" of LED in a 48" channel. The rest stays dark.', "L2"],
       ["Info", "Placeholder product", "D1 to D3: Downlight stands in for a product still to be picked. Pick it before ordering.", "D1 to D3"],
     ]);
-    expect(checks.footnotes).toEqual([
-      "Product data: nobody has compared these numbers with the manufacturer's documents yet.",
-      "Source: Q-CAP KURV, Technical Information > Length, https://www.qtl.lighting/products/kurv/",
-    ]);
+    expect(checks.footnotes).toEqual(["Product data: nobody has compared these numbers with the manufacturer's documents yet."]);
+    expect(checks.sources).toEqual(["Source: Q-CAP KURV, Technical Information > Length, https://www.qtl.lighting/products/kurv/"]);
+  });
+});
+
+describe("tables without rows", () => {
+  it("say why, because an empty list of power supplies can look like nobody checked", () => {
+    const room = new TestRoom();
+    room.fixture(room.zone("Hall"), choose("generic-downlight"), 0, 0);
+    const { fixtures, linear, drivers } = tables(room.document);
+    expect(fixtures.rows).toHaveLength(1);
+    expect(linear.empty).toBe("There is no linear light in this room yet.");
+    expect(drivers.empty).toBe(
+      "As far as the product library knows, no light here needs a separate power supply. Check the data sheets for fixtures sold without a driver.",
+    );
   });
 });
 
@@ -414,6 +633,7 @@ describe("tables as files", () => {
       expect(table.rows).toEqual([]);
       expect(table.total).toBeNull();
       expect(table.footnotes).toEqual([]);
+      expect(table.sources).toEqual([]);
       expect(toCsv(table)).toBe(`\uFEFF${labels(table).join(",")}\r\n`);
     }
   });
@@ -423,12 +643,19 @@ describe("tables as files", () => {
     const width = fixtures.columns.length;
     const lines = toCsv(fixtures).slice(1).split("\r\n");
     expect(lines).toHaveLength(6);
-    expect(lines[1]).toBe("A,Generic,Downlight,40° beam,,3000 K,,White,750,9.5,3,28.5,D1 to D3,Downlights,Placeholder,");
-    expect(lines[2]).toBe("Total,,,,,,,,,,3,28.5,,,,");
+    expect(lines[1]).toBe("A,Generic,Downlight,40° beam,,3000 K,,White,750,9.5,3,28.5,D1 to D3,Downlights,Phase dimming,Placeholder,");
+    expect(lines[2]).toBe("Total,,,,,,,,,,3,28.5,,,,,");
     expect(lines[3]).toBe(",".repeat(width - 1));
     expect(lines[4]).toBe(`A: placeholder with typed-in numbers. Pick the real product before ordering.${",".repeat(width - 1)}`);
     expect(lines[5]).toBe("");
     expect(toCsv(fixtures, { footnotes: false }).slice(1).split("\r\n")).toEqual([...lines.slice(0, 3), ""]);
+  });
+
+  it("puts the sources last", () => {
+    const { linear } = tables(sample());
+    const below = toCsv(linear).split("\r\n").slice(1 + linear.rows.length + 1, -1);
+    expect(below).toHaveLength(linear.footnotes.length + linear.sources.length);
+    expect(below.map((line) => line.includes("Source for "))).toEqual([...linear.footnotes.map(() => false), ...linear.sources.map(() => true)]);
   });
 
   it("disarms names and notes that a spreadsheet would run", () => {

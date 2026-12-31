@@ -2,9 +2,9 @@
  * Reads the product library for the paperwork: which library record a catalog
  * product is, which rules cover it, and where a value was printed.
  */
-import { isVerified, matchesSelector, numberSpec } from "../../library/query";
+import { isVerified, matchesSelector, numberSpec, textListSpec } from "../../library/query";
 import type { Compatibility, Family, Library, Rule, Selector, SourceRef } from "../../library/schema";
-import type { SpecKey, LINEAR_LIGHT_ENGINES } from "../../library/specs";
+import { ENVIRONMENT_RATINGS, type LINEAR_LIGHT_ENGINES, type SpecKey } from "../../library/specs";
 import type { Citation, LightFamily, LightOption } from "../catalog/types";
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -68,6 +68,13 @@ export type CitedNumber = { value: number; citation: Citation; verified: boolean
 export function citedNumber(library: Library, family: Family, key: SpecKey): CitedNumber | null {
   const spec = numberSpec(family, key);
   return spec && { value: spec.value, citation: citationOf(library, spec.fact.source), verified: isVerified(family) };
+}
+
+/** Location ratings the maker lists for the product line, and where; null when the library has none. */
+export function locationRatings(library: Library, family: LightFamily) {
+  const record = libraryFamily(library, family);
+  const spec = record && textListSpec(record, "environment.ratings");
+  return spec && { ratings: ENVIRONMENT_RATINGS.filter((rating) => spec.value.includes(rating)), citation: citationOf(library, spec.fact.source) };
 }
 
 /** Cut to size by installers, as makers print it next to the steps they sell in. */
