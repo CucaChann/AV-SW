@@ -115,19 +115,22 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
       <div className="st-canvas" ref={host} />
       {poster && !status.ready && !failure ? <div className="st-poster" style={{ backgroundImage: `url("${poster}")` }} /> : null}
 
-      <div className="st-hud is-top-left">
-        {hasPlan(document.room) ? <Rooms /> : null}
-        <Views onShow={showView} />
-        <Segmented value={cameraMode} options={CAMERA_MODES} onChange={onCameraMode} label="Camera" />
+      <div className="st-over">
+        <div className="st-hud">
+          <div>
+            {hasPlan(document.room) ? <Rooms /> : null}
+            <Views onShow={showView} />
+            <Segmented value={cameraMode} options={CAMERA_MODES} onChange={onCameraMode} label="Camera" />
+          </div>
+          <div>
+            <Segmented<DisplayMode> value={display} options={DISPLAYS} onChange={setDisplay} label="Display" />
+            <DaylightMenu />
+            <Look labels={labels} onLabels={setLabels} />
+          </div>
+        </div>
+        <Hint />
+        {display === "lux" ? <Levels status={status} /> : <Shown display={display} />}
       </div>
-      <div className="st-hud is-top-right">
-        <Segmented<DisplayMode> value={display} options={DISPLAYS} onChange={setDisplay} label="Display" />
-        <DaylightMenu />
-        <Look labels={labels} onLabels={setLabels} />
-      </div>
-
-      <Hint />
-      {display === "lux" ? <Levels status={status} /> : <Shown display={display} />}
       {cameraMode === "walk" ? <WalkPad /> : null}
       <SceneKeypad />
       <Progress status={status} traced={display === "traced" ? traced : null} />

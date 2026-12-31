@@ -1416,20 +1416,41 @@
   inset: -12px;
 }
 
-.st-hud {
+/* What lies over the top of the picture, one below the other. */
+.st-over {
   position: absolute;
   z-index: 10;
   top: 12px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.st-over > * > *,
+.st-over > :not(.st-hud) {
+  pointer-events: auto;
+}
+
+/* Two groups of buttons: at both ends of a row, or in two rows where they don't fit into one. */
+.st-hud {
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.st-hud > div {
   display: flex;
   gap: 8px;
 }
 
-.st-hud.is-top-left {
-  left: 12px;
-}
-
-.st-hud.is-top-right {
-  right: 12px;
+.st-hud > div + div {
+  margin-left: auto;
 }
 
 .st-hud .st-segmented,
@@ -1594,17 +1615,13 @@
 }
 
 .st-hint {
-  position: absolute;
-  z-index: 11;
-  top: 58px;
-  left: 50%;
   display: flex;
   align-items: center;
+  align-self: center;
   gap: 8px;
-  max-width: calc(100% - 24px);
+  max-width: 100%;
   padding: 5px 5px 5px 14px;
   border-radius: 10px;
-  transform: translateX(-50%);
 }
 
 .st-hint .st-button {
@@ -1645,10 +1662,6 @@
 }
 
 .st-levels {
-  position: absolute;
-  z-index: 9;
-  top: 58px;
-  left: 12px;
   width: 300px;
   padding: 10px 12px;
   border-radius: 10px;
@@ -2447,17 +2460,15 @@
     bottom: 60px;
   }
 
-  .st-hud {
+  .st-over {
     top: 8px;
-    gap: 6px;
-  }
-
-  .st-hud.is-top-left {
+    right: 8px;
     left: 8px;
   }
 
-  .st-hud.is-top-right {
-    right: 8px;
+  .st-hud,
+  .st-hud > div {
+    gap: 6px;
   }
 
   .st-hud .st-menu > .st-iconbutton span {
@@ -2478,7 +2489,7 @@
     box-shadow: 0 -8px 30px #000a;
   }
 
-  .st-hud:has(.st-menu-list.is-panel) {
+  .st-over:has(.st-menu-list.is-panel) {
     z-index: 20;
   }
 
@@ -2487,8 +2498,7 @@
   }
 
   .st-hint {
-    top: 52px;
-    width: calc(100% - 16px);
+    width: 100%;
     justify-content: space-between;
   }
 
