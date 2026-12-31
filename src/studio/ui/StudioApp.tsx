@@ -5,7 +5,7 @@ import type { Citation } from "../catalog/types";
 import type { CameraMode } from "../engine/cameraRig";
 import type { Quality, StudioEngine } from "../engine/studioEngine";
 import type { StudioTools, Tool } from "../engine/tools";
-import { activeScene } from "../model/operations";
+import { activeScene, applyIes } from "../model/operations";
 import { StudioFileError } from "../model/schema";
 import { StudioStore } from "../model/store";
 import type { StudioDocument } from "../model/types";
@@ -19,7 +19,7 @@ import { AutoLightDialog } from "./dialogs/AutoLightDialog";
 import { ExportDialog } from "./dialogs/ExportDialog";
 import { PhotoDialog } from "./dialogs/PhotoDialog";
 import { ReportsDialog } from "./dialogs/ReportsDialog";
-import { keepPicture, keepRoom, keptRooms, pickTextFiles, readRoom, readTextFiles, roomFile, saveFile, type TextFile } from "./files";
+import { iesProblem, keepPicture, keepRoom, keptRooms, pickTextFiles, readRoom, readTextFiles, roomFile, saveFile, type TextFile } from "./files";
 import { FurnishPanel } from "./FurnishPanel";
 import { Inspector } from "./Inspector";
 import { ProductPanel } from "./ProductPanel";
@@ -156,6 +156,17 @@ function Workspace({ base, store, catalog, lines, poster, hidden, onRooms, onOpe
       notify(`${file.name}: ${error instanceof StudioFileError ? error.message : "this file can't be opened"}`);
     }
   };
+  /** A room opens; an IES file goes to the selected light. */
+  const dropFile = (file: TextFile | undefined) => {
+    if (!file || !/\.ies$/i.test(file.name)) return openText(file);
+    const { document, selection } = store.getState();
+    const light = [...document.fixtures, ...document.runs].find(({ id }) => id === selection?.id);
+    if (!light) return notify("Select a light first, then drop its IES file here");
+    const problem = iesProblem(file);
+    if (problem) return notify(problem);
+    store.change((doc) => applyIes(doc, [light.id], file));
+    notify(`${light.tag} now uses the beam in ${file.name}`);
+  };
 
   useAutosave(store, engine, hidden, notify, onChange);
   useAccent(store, engine);
@@ -174,7 +185,7 @@ function Workspace({ base, store, catalog, lines, poster, hidden, onRooms, onOpe
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
-          void readTextFiles([...event.dataTransfer.files].slice(0, 1)).then(([file]) => openText(file));
+          void readTextFiles([...event.dataTransfer.files].slice(0, 1)).then(([file]) => dropFile(file));
         }}
       >
         <TopBar

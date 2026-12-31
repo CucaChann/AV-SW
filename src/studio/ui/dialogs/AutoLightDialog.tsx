@@ -8,7 +8,8 @@ import { Button, Dialog, Field, Select, Toggle } from "../controls";
 import { CitationNote } from "../ProductFields";
 
 const COLORS: ReadonlyArray<{ value: ColorMode | ""; label: string }> = [
-  { value: "", label: "Static white" },
+  { value: "", label: "Automatic" },
+  { value: "static", label: "Static white" },
   { value: "warm-dim", label: "Warm dim" },
   { value: "tunable", label: "Tunable white" },
   { value: "full-color", label: "Full color" },

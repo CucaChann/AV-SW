@@ -250,9 +250,10 @@ function Look({ labels, onLabels }: { labels: boolean; onLabels(on: boolean): vo
 /** What a click does while a placing or measuring tool is active. */
 function Hint() {
   const { tool, setTool, tools, catalog, openDialog } = useStudio();
-  const { fixtures, runs } = useStudioState().document;
+  const { document, selection } = useStudioState();
   if (tool.kind === "select") {
-    if (fixtures.length + runs.length > 0) return null;
+    // The inspector would cover it.
+    if (document.fixtures.length + document.runs.length > 0 || selection) return null;
     return (
       <div className="st-hint" role="status">
         <span>No lights yet. Pick one to place, or start from a full layout.</span>

@@ -48,6 +48,13 @@ export function formatLength(meters: number, units: UnitSystem) {
   return Math.abs(meters) >= 1 ? `${meters.toFixed(2)} m` : `${Math.round(meters * 1000)} mm`;
 }
 
+/** For telling, not measuring: whole inches or centimetres. A limit rounds down, so nobody goes over it. */
+export function formatAbout(meters: number, units: UnitSystem, limit = false) {
+  const step = units === "imperial" ? METERS_PER_INCH : 0.01;
+  const steps = meters / step;
+  return formatLength((limit ? Math.floor(steps + 1e-6) : Math.round(steps)) * step, units);
+}
+
 export function formatIlluminance(lux: number, units: UnitSystem) {
   const value = units === "imperial" ? lux / LUX_PER_FOOTCANDLE : lux;
   const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2;

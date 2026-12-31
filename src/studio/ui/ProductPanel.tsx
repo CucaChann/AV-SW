@@ -5,7 +5,8 @@ import { fillCeiling, fitSlots, lightArt, washWall, type Applied } from "../layo
 import { ART_AIMING_DEG, SPACING_CRITERION, WALL_WASH_SETBACK_IN } from "../layout/rules";
 import { defaultChoice, replaceProduct, WALL_LABELS } from "../model/operations";
 import { WALLS, type ProductChoice, type StudioDocument } from "../model/types";
-import { formatLength } from "../model/units";
+import { formatAbout, formatLength } from "../model/units";
+import { tagList } from "../report/format";
 import type { Citation } from "../catalog/types";
 import { useGeometry, useStudio, useStudioState } from "./context";
 import { Button, Field, IconButton, Menu, MenuItem, Section, Select } from "./controls";
@@ -130,7 +131,7 @@ function InThisRoom({ linear }: { linear: boolean }) {
                 {group.name}
                 <small>{group.detail}</small>
               </span>
-              <i>{group.tags.length > 2 ? `${group.tags[0]}…${group.tags[group.tags.length - 1]}` : group.tags.join(", ")}</i>
+              <i>{tagList(group.tags)}</i>
             </button>
           </li>
         ))}
@@ -249,7 +250,7 @@ function LayoutMenu({ choice }: { choice: ProductChoice }) {
               onClick={run(close, () =>
                 apply(
                   (doc) => washWall(doc, catalog, choice, wall),
-                  ({ ids, spacing, setback }) => `${ids.length} lights, ${formatLength(spacing, units)} apart and ${formatLength(setback, units)} off the ${WALL_LABELS[wall].toLowerCase()}`,
+                  ({ ids, spacing, setback }) => `${ids.length} lights, ${formatAbout(spacing, units)} apart and ${formatAbout(setback, units)} off the ${WALL_LABELS[wall].toLowerCase()}`,
                   "There is no room for a row there",
                   WALL_WASH_SETBACK_IN.citation,
                 ),
@@ -270,7 +271,7 @@ function LayoutMenu({ choice }: { choice: ProductChoice }) {
             onClick={run(close, () =>
               apply(
                 (doc) => fillCeiling(doc, catalog, choice),
-                ({ columns, rows, widest }) => `${columns} by ${rows} grid. With this beam, up to ${formatLength(widest, units)} apart stays even`,
+                ({ columns, rows, widest }) => `${columns} by ${rows} grid. With this beam, up to ${formatAbout(widest, units, true)} apart stays even`,
                 "The ceiling already has lights at every grid point",
                 SPACING_CRITERION.citation,
               ),

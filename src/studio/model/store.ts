@@ -107,10 +107,11 @@ export class StudioStore {
   }
 }
 
-/** Undo changes the design, not what the user is looking at. */
+/** Undo changes the design, not what the user is looking at or the files they loaded. */
 function keepView(document: StudioDocument, current: StudioDocument): StudioDocument {
   const activeSceneId = document.scenes.some((scene) => scene.id === current.activeSceneId) ? current.activeSceneId : document.activeSceneId;
-  return { ...document, view: current.view, activeSceneId };
+  const loaded = current.ies.filter((file) => !document.ies.some((item) => item.id === file.id));
+  return { ...document, view: current.view, activeSceneId, ies: loaded.length > 0 ? [...document.ies, ...loaded] : document.ies };
 }
 
 function stillThere(document: StudioDocument, selection: Selection): Selection {

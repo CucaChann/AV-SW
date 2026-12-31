@@ -3,7 +3,7 @@ import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
 import { StudioFileError } from "../model/schema";
 import { TEMPLATES } from "../model/templates";
-import { forgetRoom, keepPicture, keepRoom, keptRoom, keptRooms, readRoom, roomFile, slug, watchRooms } from "./files";
+import { forgetRoom, iesProblem, keepPicture, keepRoom, keptRoom, keptRooms, readRoom, roomFile, slug, watchRooms } from "./files";
 
 describe("room files", () => {
   const room = TEMPLATES[0].build(createCatalog(GENERIC_FAMILIES));
@@ -14,9 +14,19 @@ describe("room files", () => {
     expect(readRoom(await file.data.text())).toEqual({ ...room, name: "Señor's Den, 2nd floor" });
   });
 
+  it("leaves out loaded IES files that no light uses", async () => {
+    const file = roomFile({ ...room, ies: [{ id: "ies-1", name: "spare.ies", text: "IESNA:LM-63-2002" }] });
+    expect(readRoom(await file.data.text()).ies).toEqual([]);
+  });
+
   it("explains files that aren't rooms", () => {
     expect(() => readRoom("not json")).toThrow(StudioFileError);
     expect(() => readRoom("{}")).toThrow(StudioFileError);
+  });
+
+  it("explains IES files that can't be used", () => {
+    expect(iesProblem({ name: "notes.ies", text: "hello" })).toMatch(/^notes\.ies: ./);
+    expect(iesProblem({ name: "spot.ies", text: `IESNA:LM-63-2002\nTILT=NONE\n1 1000 1 3 1 1 2 0 0 0\n1 1 10\n0 45 90\n0\n500 100 0\n` })).toBe("");
   });
 
   it("always has a usable file name", () => {

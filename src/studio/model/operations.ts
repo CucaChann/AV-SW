@@ -374,6 +374,14 @@ export function addIes(document: StudioDocument, file: Omit<LoadedIes, "id">): {
   return { document: { ...document, ies: [...document.ies, { ...file, id }] }, id };
 }
 
+/** Gives lights the beam measured in a maker's IES file. */
+export function applyIes(document: StudioDocument, ids: string[], file: Omit<LoadedIes, "id">): StudioDocument {
+  const added = addIes(document, file);
+  const wanted = new Set(ids);
+  const measured = <T extends Fixture | LinearRun>(item: T): T => (wanted.has(item.id) ? { ...item, product: { ...item.product, iesId: added.id } } : item);
+  return { ...added.document, fixtures: added.document.fixtures.map(measured), runs: added.document.runs.map(measured) };
+}
+
 /** Drops loaded IES files nothing uses any more, so saved rooms stay small. */
 export function pruneIes(document: StudioDocument): StudioDocument {
   const used = new Set([...document.fixtures, ...document.runs].map((item) => item.product.iesId).filter(Boolean));

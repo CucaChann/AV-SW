@@ -1,7 +1,9 @@
 /** Opening, saving and remembering rooms: native dialogs in the desktop app, downloads in the browser. */
 import { isTauri } from "@tauri-apps/api/core";
+import { pruneIes } from "../model/operations";
 import { parseStudioDocument } from "../model/schema";
 import type { StudioDocument } from "../model/types";
+import { IesError, parseIes } from "../photometry/ies";
 
 export type SaveFile = (name: string, data: Blob) => Promise<boolean>;
 
@@ -52,6 +54,16 @@ export function pickTextFiles(accept: string, multiple = false): Promise<TextFil
 export const readTextFiles = (files: File[]): Promise<TextFile[]> =>
   Promise.all(files.map(async (file) => ({ name: file.name, text: await file.text() })));
 
+/** Why an IES file can't be used, in words; empty when it can. */
+export function iesProblem(file: TextFile): string {
+  try {
+    parseIes(file.text);
+    return "";
+  } catch (error) {
+    return error instanceof IesError ? `${file.name}: ${error.message}` : `${file.name} isn't an IES file`;
+  }
+}
+
 export const ROOM_EXTENSION = ".studio.json";
 
 /** "Great room" -> "great-room". */
@@ -66,7 +78,7 @@ export const slug = (name: string) =>
 
 export const roomFile = (room: StudioDocument) => ({
   name: `${slug(room.name)}${ROOM_EXTENSION}`,
-  data: new Blob([`${JSON.stringify(room, null, 1)}\n`], { type: "application/json" }),
+  data: new Blob([`${JSON.stringify(pruneIes(room), null, 1)}\n`], { type: "application/json" }),
 });
 
 /** Throws StudioFileError with a readable message when the file isn't a room. */
@@ -126,7 +138,7 @@ export function keepRoom(room: StudioDocument): boolean {
   const list = keptRooms();
   const picture = list.find((item) => item.id === room.id)?.picture;
   try {
-    localStorage.setItem(roomKey(room.id), JSON.stringify(room));
+    localStorage.setItem(roomKey(room.id), JSON.stringify(pruneIes(room)));
     writeList([{ id: room.id, name: room.name, savedAt: Date.now(), picture }, ...list.filter((item) => item.id !== room.id)]);
     return true;
   } catch {

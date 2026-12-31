@@ -135,8 +135,9 @@ export function parseStudioDocument(data: unknown): StudioDocument {
   }
   const result = documentSchema.safeParse(data);
   if (!result.success) {
-    const issue = result.error.issues[0];
-    throw new StudioFileError(`This isn't a Light Studio room (${issue.path.join(".") || "file"}: ${issue.message}).`);
+    const looksLikeRoom = typeof data === "object" && data !== null && "room" in data && "fixtures" in data;
+    if (!looksLikeRoom) throw new StudioFileError("This isn't a Light Studio room.");
+    throw new StudioFileError(`This room is damaged and can't be opened. The first problem is at "${result.error.issues[0].path.join(".")}".`);
   }
   return repair(result.data);
 }

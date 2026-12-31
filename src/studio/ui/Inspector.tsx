@@ -10,7 +10,7 @@ import { anchorRuns, duplicateSelection, removeSelection, replaceProduct, update
 import { elementSize } from "../model/placement";
 import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, SurfaceId, Vec3, WallId } from "../model/types";
 import { WALLS } from "../model/types";
-import { formatIlluminance, formatLength } from "../model/units";
+import { formatAbout, formatIlluminance, formatLength } from "../model/units";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ParamSpec } from "../scene/elements/builder";
 import { getFinish } from "../scene/finishes";
@@ -466,7 +466,7 @@ function SurfaceInspector({ id }: { id: SurfaceId }) {
   const wash = (wall: WallId) => {
     const { document: next, ids, spacing, setback } = washWall(store.document, catalog, productForJob(store.document, catalog, "wash"), wall);
     store.change(() => next);
-    notify(`${ids.length} wall washers, ${formatLength(spacing, view.units)} apart and ${formatLength(setback, view.units)} off the wall`, WALL_WASH_SETBACK_IN.citation);
+    notify(`${ids.length} wall washers, ${formatAbout(spacing, view.units)} apart and ${formatAbout(setback, view.units)} off the wall`, WALL_WASH_SETBACK_IN.citation);
   };
   return (
     <Shell kicker="Surface" title={title} removable={false}>

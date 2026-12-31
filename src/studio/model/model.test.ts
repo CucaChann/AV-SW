@@ -14,7 +14,7 @@ import { settleFurniture } from "./placement";
 import { StudioStore } from "./store";
 import { TEMPLATES } from "./templates";
 import type { StudioDocument } from "./types";
-import { formatFeetInches, formatInches, formatLength, parseLength } from "./units";
+import { formatAbout, formatFeetInches, formatInches, formatLength, inches, parseLength } from "./units";
 
 const catalog = createCatalog(GENERIC_FAMILIES);
 const template = (id: string) => TEMPLATES.find((item) => item.id === id)!.build(catalog);
@@ -208,6 +208,15 @@ describe("edits", () => {
     expect(two.document.ies.length).toBe(1);
     expect(edit.pruneIes(two.document).ies).toEqual([]);
   });
+
+  it("gives an IES file to the chosen lights only", () => {
+    const document = template("gallery");
+    const [first, second] = document.fixtures;
+    const next = edit.applyIes(document, [first.id], { name: "a.ies", text: "IESNA:LM-63-2002" });
+    expect(next.fixtures[0].product.iesId).toBe(next.ies[0].id);
+    expect(next.fixtures[1]).toBe(second);
+    expect(edit.pruneIes(next)).toBe(next);
+  });
 });
 
 describe("undo", () => {
@@ -249,11 +258,23 @@ describe("undo", () => {
     expect(store.document.view.exposure).toBe(1.5);
     expect(store.getState().selection).toBeNull();
   });
+
+  it("keeps a loaded IES file, so a light placed after an undo can still use it", () => {
+    const store = new StudioStore(template("empty"));
+    store.change(rename("A"));
+    store.adjust((document) => edit.addIes(document, { name: "a.ies", text: "IESNA:LM-63-2002" }).document);
+    const { ies } = store.document;
+    store.undo();
+    expect(store.document.ies).toEqual(ies);
+    store.redo();
+    expect(store.document.ies).toEqual(ies);
+  });
 });
 
 describe("room files", () => {
   it("explains files it can't open", () => {
     expect(() => parseStudioDocument({ hello: 1 })).toThrow(StudioFileError);
+    expect(() => parseStudioDocument({ version: 1, hello: 1 })).toThrow("This isn't a Light Studio room.");
     expect(() => parseStudioDocument({ ...template("empty"), version: 2 })).toThrow(/newer version/);
     const broken = template("empty");
     expect(() => parseStudioDocument({ ...broken, room: { ...broken.room, width: Number.NaN } })).toThrow(/room\.width/);
@@ -269,6 +290,14 @@ describe("room files", () => {
 });
 
 describe("lengths", () => {
+  it("rounds what is only told to whole inches or centimetres, and limits down", () => {
+    expect(formatAbout(inches(50.7), "imperial")).toBe(`4'-3"`);
+    expect(formatAbout(inches(50.7), "imperial", true)).toBe(`4'-2"`);
+    expect(formatAbout(inches(50), "imperial", true)).toBe(`4'-2"`);
+    expect(formatAbout(1.287, "metric")).toBe("1.29 m");
+    expect(formatAbout(0.918, "metric", true)).toBe("910 mm");
+  });
+
   it("prints fractions of an inch the way a tape measure reads", () => {
     expect(formatInches(20.375)).toBe('20 3/8"');
     expect(formatFeetInches(0.3048 * 8 + 0.0254 * 6.5)).toBe(`8'-6 1/2"`);

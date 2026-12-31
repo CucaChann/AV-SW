@@ -4,11 +4,10 @@ import { inColor, inVersion } from "../catalog/colors";
 import { resolveProduct } from "../catalog/resolve";
 import type { LightOption } from "../catalog/types";
 import type { ProductChoice } from "../model/types";
-import { IesError, parseIes } from "../photometry/ies";
 import { addIes, pruneIes } from "../model/operations";
 import { useStudio, useStudioState } from "./context";
 import { Field, IconButton, NumberInput, Select } from "./controls";
-import { pickTextFiles, type TextFile } from "./files";
+import { iesProblem, pickTextFiles } from "./files";
 import { Icon } from "./icons";
 import { BeamMark, CctDot } from "./marks";
 import { lightSourceLabel, switchFamily } from "./productView";
@@ -133,24 +132,17 @@ function DataSource({ choice, onChange }: { choice: ProductChoice; onChange(choi
   const load = async () => {
     const [file] = await pickTextFiles(".ies,.IES");
     if (!file) return;
-    const id = storeIes(file);
-    if (typeof id === "string") onChange({ ...choice, iesId: id });
-  };
-  const storeIes = (file: TextFile) => {
-    try {
-      parseIes(file.text);
-    } catch (error) {
-      setProblem(error instanceof IesError ? `${file.name}: ${error.message}` : `${file.name} isn't an IES file`);
-      return null;
-    }
-    setProblem("");
-    let id = "";
-    store.change((doc) => {
-      const added = addIes(doc, { name: file.name, text: file.text });
-      id = added.id;
+    const trouble = iesProblem(file);
+    setProblem(trouble);
+    if (trouble) return;
+    let iesId = "";
+    // Not an undo step of its own: giving a light this beam is.
+    store.adjust((doc) => {
+      const added = addIes(doc, file);
+      iesId = added.id;
       return added.document;
     });
-    return id;
+    onChange({ ...choice, iesId });
   };
 
   return (

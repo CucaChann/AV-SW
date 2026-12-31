@@ -4,7 +4,7 @@ import { resolveProduct } from "../catalog/resolve";
 import { tiltLimit, type Catalog, type Citation, type LightFamily, type LightOption } from "../catalog/types";
 import { addFixtures, addRun, newId } from "../model/operations";
 import type { ControlType, LightingScene, ProductChoice, StudioDocument, Zone } from "../model/types";
-import { formatLength } from "../model/units";
+import { formatAbout } from "../model/units";
 import type { SceneGeometry, SlotKind } from "../scene/types";
 import { artLights, downlightGrid, type Spot } from "./assist";
 import { ART_AIMING_DEG, LARGE_ART_TWO_LIGHTS, SPACING_CRITERION } from "./rules";
@@ -121,7 +121,7 @@ export function autoLight(
     );
     place(clear, choice, "Downlights");
     notes.push({
-      text: `Downlights: ${grid.columns} by ${grid.rows} grid; up to ${formatLength(grid.widest, units)} apart stays even with this beam`,
+      text: `Downlights: ${grid.columns} by ${grid.rows} grid; up to ${formatAbout(grid.widest, units, true)} apart stays even with this beam`,
       citation: SPACING_CRITERION.citation,
     });
   }
