@@ -605,6 +605,40 @@
       "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_4inCylinder_Coastal_MarineGrade_SpecSheet.pdf",
       "documentRevision": "V090226",
       "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "dmf-x-cylinder-shades-v082525",
+      "kind": "spec-sheet",
+      "title": "3\" Cylinder Decorative Pendant with Shades spec sheet",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_XSeriesCylinder_Shades_SpecSheet.pdf",
+      "documentRevision": "V082525",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "dmf-x-cylinder-shades-ies",
+      "kind": "photometric-file",
+      "title": "X Series Cylinder with Shades IES files",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/X-Series-Cylinders-Shades.zip",
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
+    },
+    {
+      "id": "dmf-4in-cylinder-shades-v042026",
+      "kind": "spec-sheet",
+      "title": "4\" Cylinder Decorative Pendant with Shades spec sheet",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/MSeriesCylinder_PendantMount_Shades_SpecSheet.pdf",
+      "documentRevision": "V042026",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "dmf-4in-cylinder-shades-ies",
+      "kind": "photometric-file",
+      "title": "M Series Cylinder with Shades IES files",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/M-Series-Cylinders-Shades.zip",
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
     }
   ],
   "families": [
@@ -9974,6 +10008,449 @@
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
         "notes": "The same housing and LED module as dmf-m-series-downlight, with the decorative trims, which take the General Ambient optic only. The spec sheet prints outputs for the standard trim only and sends the reader to the IES files for other trims (p. 7), so every row takes its lumens from the maker's 3000K file. Power is the module's (Module Performance table). The two closed clear lenses are frosted in different places, and the sheet contradicts itself about which is which: on p. 2 DCC is frosted at the side and DCCF inside, on p. 15 the other way round. The codes and the files belong together either way. 1500 lm, warm dim and tunable white have no rows."
+      }
+    },
+    {
+      "id": "dmf-x-series-shade-pendant",
+      "manufacturerId": "dmf",
+      "name": "X Series 3 in Pendant with shade",
+      "category": "lighting.fixture",
+      "description": "Round LED cylinder, 3.5 inches across, on a cord or a stem with a narrow, medium or wide metal shade around its lower end, for kitchen islands, dining tables and bars.",
+      "mounting": "pendant",
+      "productPage": "https://www.dmflighting.com/product/3inch-cylinder-shades/",
+      "photometricFiles": [
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/X-Series-Cylinders-Shades.zip"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 3, Summary, CCT row, Static CCT column",
+            "excerpt": "CCT 2700K, 3000K, 3500K, 4000K"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim", "tunable-white"],
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 3, Summary, column heads",
+            "excerpt": "STATIC CCT WARM DIM TUNABLE WHITE"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000"],
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 3, Summary, CCT row, Warm Dim column",
+            "excerpt": "3000K - 1800K 4000K - 1800K; 6500K - 2700K"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1800-4000", "2700-6500"],
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 3, Summary, CCT row, Tunable White column",
+            "excerpt": "4000K - 1800K; 6500K - 2700K"
+          }
+        },
+        "led.cri": {
+          "value": 93,
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 3, Summary, Color Quality row",
+            "excerpt": "COLOR QUALITY 93 CRI"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["9.5 W", "12.5 W", "14.3 W", "14.5 W"],
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 4, Downlight Module Performance, Wattage row",
+            "excerpt": "WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "forward-phase", "reverse-phase", "dali-2"],
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 1, Dimming (TRIAC/ELV at 120V only)",
+            "excerpt": "0-10V (120/277V): 1% … TRIAC/ELV (120V): 1% … DALI-2 (120/277V): 0.1%"
+          }
+        },
+        "dimming.tunableMethods": {
+          "value": ["dali-2"],
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 2, footnote 5 (Tunable White)",
+            "excerpt": "Only available in DALI-2 dimming and output of 1000 lm"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1, 0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 1, Dimming (1% for 0-10V and TRIAC/ELV, 0.1% for DALI-2)",
+            "excerpt": "0-10V (120/277V): 1% … TRIAC/ELV (120V): 1% … DALI-2 (120/277V): 0.1%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["20°", "30°", "40°", "50°"],
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 2, Product Builder, Beam Spread Down",
+            "excerpt": "NS Narrow Spot (20°) SP Spot (30°) FL Flood (40°) WF Wide Flood (50°)"
+          }
+        },
+        "physical.widthIn": {
+          "value": 7.76,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 3, Additional, Shade Dimensions",
+            "excerpt": "Diameter: Narrow 5.06\", Medium 7.76\", Wide 10.21\""
+          },
+          "notes": "The medium shade. The narrow one is 5.06 in wide, the wide one 10.21 in, the cylinder above 3.5 in."
+        },
+        "physical.heightIn": {
+          "value": 6.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 1, Cylinder Size",
+            "excerpt": "Height: 6.5\", 9\""
+          },
+          "notes": "The cylinder; also made 9 in high. The shades are 7.64 (narrow), 4.34 (medium) and 6.45 in (wide) high."
+        },
+        "finish.options": {
+          "value": ["White", "Black"],
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 2, Product Builder, Finish",
+            "excerpt": "FINISH WH White BK Black"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp"],
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 1, Ratings & Certifications",
+            "excerpt": "UL Listed for Damp Location"
+          }
+        },
+        "certification.listings": {
+          "value": ["Energy Star", "Title 24 JA8", "UL", "Declare", "DarkSky"],
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 3, Summary, Listings row",
+            "excerpt": "ENERGY STAR® qualified 2, California Title 24 2019-2022 JA8-E compliant, UL Listed for Damp Location, … Declare, RoHS compliant … Dark Sky Compliant 3"
+          },
+          "notes": "DarkSky only with whites up to 3000K (p. 3, footnote 3)."
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 3, Additional, Input Voltage",
+            "excerpt": "INPUT VOLTAGE: 120/277V, 50/60Hz"
+          }
+        }
+      },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 4, CCT Multiplier table, Static columns",
+          "excerpt": "2700K 3000K 3500K 4000K … 0.93 1 1.05 1.07"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The full code starts with 3CPR, the height (6 or 9), C for cord or S for stem, the length and the canopy S. Then come this package, the finish, the dimming letter, 000 and the shade, for example 3CPR6C2SD07NS0000027WHO000XNW",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 2, Product Builder, example",
+            "excerpt": "EXAMPLE: 3CPR6C2SD07NS0000027WHO000XNW"
+          }
+        },
+        {
+          "text": "The shade is XNW, XMW or XWW: narrow, medium or wide in white; with a B at the end it is black",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 2, Product Builder, Shades",
+            "excerpt": "XNW Narrow Shade, White XMW Medium Shade, White XWW Wide Shade, White"
+          }
+        },
+        {
+          "text": "A black shade gives 0.98 of the light of a white one",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 4, Multiplier table, Black Finish",
+            "excerpt": "BLACK FINISH 0.98 0.98 0.98 0.98"
+          }
+        },
+        {
+          "text": "The package ends with the color: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 2, Product Builder, CCT row",
+            "excerpt": "27 2700K 30 3000K 35 3500K 40 4000K … 3W"
+          }
+        },
+        {
+          "text": "The dimming letter is O for 0-10V, T for TRIAC/ELV, D for DALI-2",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 2, Product Builder, Dimming row",
+            "excerpt": "DIMMING O 0-10V T TRIAC/ELV D DALI-2"
+          }
+        },
+        {
+          "text": "Choose a cord or a stem, 24 or 48 in long; any other length has to be written on the order",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 2, Product Builder, Length row",
+            "excerpt": "LENGTH 2 24\" 4 48\" C Custom"
+          }
+        }
+      ],
+      "source": { "sourceId": "dmf-x-cylinder-shades-v082525", "locator": "pp. 1-13, spec sheet" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Lumens, watts and candela: 93 CRI, 3000K. The medium shade in white comes from the performance table (p. 4), its beams from the photometry of the 1000 lm light; the narrow and the wide one in white from the photometry pages, which show 1000 lm only and print the beam. The table also has a 1500 lm package, which is left out: its Flood candela (2296) is lower than the 1250 lm one's, which looks like a slip. The beam files cover every shade, output and white. The 9 in cylinder can also shine up; a record holds one beam, so those versions are left out. Packages were put together by Claude from the product builder (p. 2): light option, lumens, beam, no lens, no uplight and color."
+      }
+    },
+    {
+      "id": "dmf-4in-shade-pendant",
+      "manufacturerId": "dmf",
+      "name": "4 in Pendant with shade",
+      "category": "lighting.fixture",
+      "description": "Round LED cylinder, 4 inches across, on a cord or a stem with a narrow, medium or wide metal shade around its lower end, for kitchen islands, dining tables and bars.",
+      "mounting": "pendant",
+      "productPage": "https://www.dmflighting.com/product/4-pendant-withshades/",
+      "photometricFiles": [
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/M-Series-Cylinders-Shades.zip"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 3, Summary, CCT row, Static CCT column",
+            "excerpt": "CCT 2700K, 3000K, 3500K, 4000K"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim", "tunable-white"],
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 3, Summary, column heads",
+            "excerpt": "STATIC CCT WARM DIM TUNABLE WHITE"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000"],
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 3, Summary, CCT row, Warm Dim column",
+            "excerpt": "3000K - 1800K 4000K - 1800K; 6500K - 2700K"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1800-4000", "2700-6500"],
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 3, Summary, CCT row, Tunable White column",
+            "excerpt": "4000K - 1800K; 6500K - 2700K"
+          }
+        },
+        "led.cri": {
+          "value": 93,
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 3, Summary, Color Quality row",
+            "excerpt": "COLOR QUALITY 93 CRI"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["9.5 W", "12.5 W", "14.3 W", "24.5 W", "27.5 W", "34 W", "14.5 W"],
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 4, Downlight Module Performance, Wattage row",
+            "excerpt": "WATTAGE 9.5W 12.5W 14.3W 14.3W 24.5W 27.5W 34W 12.5W 14.5W 14.5W"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "forward-phase", "reverse-phase", "dali-2"],
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 1, Dimming (TRIAC/ELV at 120V only)",
+            "excerpt": "0-10V (120/277V): 1% … TRIAC/ELV (120V): 1% … DALI-2 (120/277V): 0.1%"
+          }
+        },
+        "dimming.tunableMethods": {
+          "value": ["dali-2"],
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 2, footnote 7 (Tunable White)",
+            "excerpt": "Only available in 1000 lm Downlight; Not available in … Narrow Spot; DALI-2 only"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1, 0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 1, Dimming (1% for 0-10V and TRIAC/ELV, 0.1% for DALI-2)",
+            "excerpt": "0-10V (120/277V): 1% … TRIAC/ELV (120V): 1% … DALI-2 (120/277V): 0.1%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°", "60°", "90°+"],
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 2, Product Builder, Beam Spread Down",
+            "excerpt": "Narrow Spot (15°) 4.5 SP Spot (25°) FL Flood (40°) … WF Wide Flood (60°) GA General Ambient (90°+)"
+          }
+        },
+        "physical.widthIn": {
+          "value": 9.53,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 3, Additional, Shade Dimensions",
+            "excerpt": "Diameter: Narrow 6.14\", Medium 9.53\", Wide 12.51\""
+          },
+          "notes": "The medium shade. The narrow one is 6.14 in wide, the wide one 12.51 in, the cylinder above 4 in."
+        },
+        "physical.heightIn": {
+          "value": 8,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 1, Cylinder Size",
+            "excerpt": "Height: 4\", 8\", 12\""
+          },
+          "notes": "The cylinder; also made 4 in high (up to 1500 lm) and 12 in high. The shades are 9.36 (narrow), 5.34 (medium) and 7.94 in (wide) high."
+        },
+        "finish.options": {
+          "value": ["White", "Black"],
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 2, Product Builder, Finish",
+            "excerpt": "FINISH WH White BK Black"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp"],
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 1, Ratings & Certifications",
+            "excerpt": "UL Listed for Damp Location"
+          }
+        },
+        "certification.listings": {
+          "value": ["Energy Star", "Title 24 JA8", "UL", "Declare", "DarkSky"],
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 3, Summary, Listings row",
+            "excerpt": "ENERGY STAR® qualified 2, California Title 24 2019-2022 JA8-E compliant, UL Listed for Damp Location, … Declare, RoHS compliant … Dark Sky Compliant 3"
+          },
+          "notes": "DarkSky only with whites up to 3000K (p. 3, footnote 3)."
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 3, Additional, Input Voltage",
+            "excerpt": "INPUT VOLTAGE: 120/277V, 50/60Hz"
+          }
+        }
+      },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 4, CCT Multiplier table, Static columns",
+          "excerpt": "2700K 3000K 3500K 4000K … 0.93 1 1.05 1.07"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The full code starts with 4CPR, the height (04, 08 or 12), C for cord or S for stem, the length and the canopy S. Then come this package, the finish, the dimming letter, 00 and the shade, for example 4CPR04C2SD07NS0000030WHO00MNW",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 2, Product Builder, example",
+            "excerpt": "EXAMPLE: 4CPR04C2SD07NS0000030WHO00MNW"
+          }
+        },
+        {
+          "text": "The shade is MNW, MMW or MWW: narrow, medium or wide in white; with a B at the end it is black",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 2, Product Builder, Shades",
+            "excerpt": "MNW Narrow Shade, White MMW Medium Shade, White MWW Wide Shade,White"
+          }
+        },
+        {
+          "text": "A black shade gives 0.98 of the light of a white one, 0.99 with the Narrow Spot and 0.84 with General Ambient",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 4, Multiplier table, Black Finish",
+            "excerpt": "BLACK FINISH 0.99 0.98 0.98 0.98 0.84"
+          }
+        },
+        {
+          "text": "The package ends with the color: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 2, Product Builder, CCT row",
+            "excerpt": "27 2700K 30 3000K 35 3500K 40 4000K … 3W"
+          }
+        },
+        {
+          "text": "The dimming letter is O for 0-10V, T for TRIAC/ELV, D for DALI-2",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 2, Product Builder, Dimming row",
+            "excerpt": "DIMMING O 0-10V (1%) T TRIAC/ELV (1%) D DALI-2 (0.1%)"
+          }
+        },
+        {
+          "text": "Choose a cord or a stem, 24 or 48 in long; any other length has to be written on the order",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 2, Product Builder, Length row",
+            "excerpt": "LENGTH 2 24\" 4 48\" C Custom"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "pp. 1-17, spec sheet"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Lumens, watts and candela: 93 CRI, 3000K. The medium shade in white comes from the performance table (p. 4), its beams from the photometry of the 1000 lm light; the narrow and the wide one in white from the photometry pages, which show 1000 lm only and print the beam. The table also has 1500, 2000, 2500 and 3000 lm packages, which are left out here: the 4 in high cylinder takes up to 1500 lm, the 8 in one 2000 lm, the 12 in one 3000 lm (p. 2). The beam files cover every shade, output and white. The 8 and 12 in cylinders can also shine up; a record holds one beam, so those versions are left out. Packages were put together by Claude from the product builder (p. 2): light option, lumens, beam, no lens, no uplight and color."
       }
     }
   ],
@@ -37837,6 +38314,2621 @@
         "source": {
           "sourceId": "dmf-m-series-downlight-ies",
           "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-12-9-30-GA-(X)_M4TRSWH-DCCF.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-750lm-narrow-spot-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "750 lm Narrow Spot (20°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 845,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 4180,
+      "cri": 93,
+      "packageCode": "D07NS0000030",
+      "notes": "Beam with the medium shade: 20° (p. 10, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, NS rows, PN 07 static column (9.5W)",
+        "excerpt": "NS … Lumens 845 1118 1243 1354 … CBCP … 4180 5533 6147 6701"
+      },
+      "measured": {
+        "lumens": 844.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.9478,
+        "half": [10.2, 10.2],
+        "tenth": [22.7, 22.7],
+        "sideHalf": 10.2,
+        "sideTenth": 22.7,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/750 lm/DMF 3CP-R-X-D-07-NS-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-750lm-spot-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "750 lm Spot (30°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 27,
+      "lumens": 778,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 2693,
+      "cri": 93,
+      "packageCode": "D07SP0000030",
+      "notes": "Beam with the medium shade: 27° x 27° (p. 10, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 07 static column (9.5W)",
+        "excerpt": "SP … Lumens 778 1029 1144 1247 721 830 813 … CBCP 2693 3565 3961 4317 2495 2075 2033"
+      },
+      "measured": {
+        "lumens": 777.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4627,
+        "half": [13.3, 13.3],
+        "tenth": [26.5, 26.5],
+        "sideHalf": 13.3,
+        "sideTenth": 26.5,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/750 lm/DMF 3CP-R-X-D-07-SP-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-750lm-flood-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "750 lm Flood (40°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 34,
+      "lumens": 823,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 1788,
+      "cri": 93,
+      "packageCode": "D07FL0000030",
+      "notes": "Beam with the medium shade: 34° x 37° (p. 11, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 07 static column (9.5W)",
+        "excerpt": "FL … Lumens 823 1090 1211 1320 736 865 848 … CBCP 1788 2366 2630 2296 1656 1615 1583"
+      },
+      "measured": {
+        "lumens": 823.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.1713,
+        "half": [18.3, 18.3],
+        "tenth": [32.3, 32.3],
+        "sideHalf": 18.3,
+        "sideTenth": 32.3,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/750 lm/DMF 3CP-R-X-D-07-FL-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-750lm-wide-flood-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "750 lm Wide Flood (50°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 52,
+      "lumens": 850,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 1231,
+      "cri": 93,
+      "packageCode": "D07WF0000030",
+      "notes": "Beam with the medium shade: 52° x 52° (p. 11, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 07 static column (9.5W)",
+        "excerpt": "WF … Lumens 850 1124 1250 1362 787 948 929 … CBCP 1231 1630 1811 1974 1141 1512 1782"
+      },
+      "measured": {
+        "lumens": 849.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.4489,
+        "half": [26.1, 26.1],
+        "tenth": [35.7, 35.7],
+        "sideHalf": 26.1,
+        "sideTenth": 35.7,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/750 lm/DMF 3CP-R-X-D-07-WF-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-narrow-spot-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Narrow Spot (20°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 1118,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 5533,
+      "cri": 93,
+      "packageCode": "D10NS0000030",
+      "notes": "Beam with the medium shade: 20° (p. 10, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, NS rows, PN 10 static column (12.5W)",
+        "excerpt": "NS … Lumens 845 1118 1243 1354 … CBCP … 4180 5533 6147 6701"
+      },
+      "measured": {
+        "lumens": 1118.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.9478,
+        "half": [10.2, 10.2],
+        "tenth": [22.7, 22.7],
+        "sideHalf": 10.2,
+        "sideTenth": 22.7,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-NS-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-spot-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Spot (30°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 27,
+      "lumens": 1029,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 3565,
+      "cri": 93,
+      "packageCode": "D10SP0000030",
+      "notes": "Beam with the medium shade: 27° x 27° (p. 10, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 10 static column (12.5W)",
+        "excerpt": "SP … Lumens 778 1029 1144 1247 721 830 813 … CBCP 2693 3565 3961 4317 2495 2075 2033"
+      },
+      "measured": {
+        "lumens": 1029.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4627,
+        "half": [13.3, 13.3],
+        "tenth": [26.5, 26.5],
+        "sideHalf": 13.3,
+        "sideTenth": 26.5,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-SP-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-flood-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Flood (40°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 34,
+      "lumens": 1090,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 2366,
+      "cri": 93,
+      "packageCode": "D10FL0000030",
+      "notes": "Beam with the medium shade: 34° x 37° (p. 11, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 10 static column (12.5W)",
+        "excerpt": "FL … Lumens 823 1090 1211 1320 736 865 848 … CBCP 1788 2366 2630 2296 1656 1615 1583"
+      },
+      "measured": {
+        "lumens": 1090.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.1714,
+        "half": [18.3, 18.3],
+        "tenth": [32.3, 32.3],
+        "sideHalf": 18.3,
+        "sideTenth": 32.3,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-FL-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-wide-flood-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Wide Flood (50°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 52,
+      "lumens": 1124,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1630,
+      "cri": 93,
+      "packageCode": "D10WF0000030",
+      "notes": "Beam with the medium shade: 52° x 52° (p. 11, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 10 static column (12.5W)",
+        "excerpt": "WF … Lumens 850 1124 1250 1362 787 948 929 … CBCP 1231 1630 1811 1974 1141 1512 1782"
+      },
+      "measured": {
+        "lumens": 1124.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.4489,
+        "half": [26.1, 26.1],
+        "tenth": [35.7, 35.7],
+        "sideHalf": 26.1,
+        "sideTenth": 35.7,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-WF-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1250lm-narrow-spot-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1250 lm Narrow Spot (20°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 1243,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 6147,
+      "cri": 93,
+      "packageCode": "D12NS0000030",
+      "notes": "Beam with the medium shade: 20° (p. 10, 1000 lm).",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, NS rows, PN 12 static column (14.3W)",
+        "excerpt": "NS … Lumens 845 1118 1243 1354 … CBCP … 4180 5533 6147 6701"
+      },
+      "measured": {
+        "lumens": 1242.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.9478,
+        "half": [10.2, 10.2],
+        "tenth": [22.7, 22.7],
+        "sideHalf": 10.2,
+        "sideTenth": 22.7,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/1250 lm/DMF 3CP-R-X-D-12-NS-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1250lm-spot-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1250 lm Spot (30°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 27,
+      "lumens": 1144,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 3961,
+      "cri": 93,
+      "packageCode": "D12SP0000030",
+      "notes": "Beam with the medium shade: 27° x 27° (p. 10, 1000 lm).",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 12 static column (14.3W)",
+        "excerpt": "SP … Lumens 778 1029 1144 1247 721 830 813 … CBCP 2693 3565 3961 4317 2495 2075 2033"
+      },
+      "measured": {
+        "lumens": 1143.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4627,
+        "half": [13.3, 13.3],
+        "tenth": [26.5, 26.5],
+        "sideHalf": 13.3,
+        "sideTenth": 26.5,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/1250 lm/DMF 3CP-R-X-D-12-SP-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1250lm-flood-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1250 lm Flood (40°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 34,
+      "lumens": 1211,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 2630,
+      "cri": 93,
+      "packageCode": "D12FL0000030",
+      "notes": "Beam with the medium shade: 34° x 37° (p. 11, 1000 lm).",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 12 static column (14.3W)",
+        "excerpt": "FL … Lumens 823 1090 1211 1320 736 865 848 … CBCP 1788 2366 2630 2296 1656 1615 1583"
+      },
+      "measured": {
+        "lumens": 1211.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.1713,
+        "half": [18.3, 18.3],
+        "tenth": [32.3, 32.3],
+        "sideHalf": 18.3,
+        "sideTenth": 32.3,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/1250 lm/DMF 3CP-R-X-D-12-FL-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1250lm-wide-flood-medium",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1250 lm Wide Flood (50°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 52,
+      "lumens": 1250,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 1811,
+      "cri": 93,
+      "packageCode": "D12WF0000030",
+      "notes": "Beam with the medium shade: 52° x 52° (p. 11, 1000 lm).",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 12 static column (14.3W)",
+        "excerpt": "WF … Lumens 850 1124 1250 1362 787 948 929 … CBCP 1231 1630 1811 1974 1141 1512 1782"
+      },
+      "measured": {
+        "lumens": 1249.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.4489,
+        "half": [26.1, 26.1],
+        "tenth": [35.7, 35.7],
+        "sideHalf": 26.1,
+        "sideTenth": 35.7,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/3000K/1250 lm/DMF 3CP-R-X-D-12-WF-0-30-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-spot-medium-warm-dim",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Spot (30°), medium shade, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 721,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "centerBeamCd": 2495,
+      "cri": 93,
+      "packageCode": "D10SP000003W",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 26.6°.",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 10 Warm Dim column (12.5W)",
+        "excerpt": "SP … Lumens 778 1029 1144 1247 721 830 813 … CBCP 2693 3565 3961 4317 2495 2075 2033"
+      },
+      "measured": {
+        "lumens": 720.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4627,
+        "half": [13.3, 13.3],
+        "tenth": [26.5, 26.5],
+        "sideHalf": 13.3,
+        "sideTenth": 26.5,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/Warm Dim/1000 lm/DMF 3CP-R-X-D-10-SP-0-3W-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-flood-medium-warm-dim",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Flood (40°), medium shade, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "centerBeamCd": 1656,
+      "cri": 93,
+      "packageCode": "D10FL000003W",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 36.6°. The sheet prints 736 lm, but its 61 lm/W and its candela fit the 763 lm of the maker's file, so the lumens are the file's.",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 10 Warm Dim column (12.5W)",
+        "excerpt": "FL … Lumens 823 1090 1211 1320 736 865 848 … CBCP 1788 2366 2630 2296 1656 1615 1583"
+      },
+      "measured": {
+        "lumens": 763,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.1714,
+        "half": [18.3, 18.3],
+        "tenth": [32.3, 32.3],
+        "sideHalf": 18.3,
+        "sideTenth": 32.3,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/Warm Dim/1000 lm/DMF 3CP-R-X-D-10-FL-0-3W-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-wide-flood-medium-warm-dim",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Wide Flood (50°), medium shade, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 787,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "centerBeamCd": 1141,
+      "cri": 93,
+      "packageCode": "D10WF000003W",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 52.2°.",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 10 Warm Dim column (12.5W)",
+        "excerpt": "WF … Lumens 850 1124 1250 1362 787 948 929 … CBCP 1231 1630 1811 1974 1141 1512 1782"
+      },
+      "measured": {
+        "lumens": 787.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.4489,
+        "half": [26.1, 26.1],
+        "tenth": [35.7, 35.7],
+        "sideHalf": 26.1,
+        "sideTenth": 35.7,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/Warm Dim/1000 lm/DMF 3CP-R-X-D-10-WF-0-3W-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-spot-medium-tunable-t1",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Spot (30°), medium shade, tunable 4000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 30,
+      "lumens": 830,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 2075,
+      "cri": 93,
+      "packageCode": "D10SP00000T1",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 31.8°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 10 T1 column (14.5W)",
+        "excerpt": "SP … Lumens 778 1029 1144 1247 721 830 813 … CBCP 2693 3565 3961 4317 2495 2075 2033"
+      },
+      "measured": {
+        "lumens": 829.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.4998,
+        "half": [15.9, 15.9],
+        "tenth": [32.3, 32.3],
+        "sideHalf": 15.9,
+        "sideTenth": 32.3,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/Tunable White (4000K - 1800K)/1000 lm/DMF 3CP-R-X-D-10-SP-0-T1-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-flood-medium-tunable-t1",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Flood (40°), medium shade, tunable 4000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 865,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1615,
+      "cri": 93,
+      "packageCode": "D10FL00000T1",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 40.8°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 10 T1 column (14.5W)",
+        "excerpt": "FL … Lumens 823 1090 1211 1320 736 865 848 … CBCP 1788 2366 2630 2296 1656 1615 1583"
+      },
+      "measured": {
+        "lumens": 865.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.867,
+        "half": [20.4, 20.4],
+        "tenth": [34.3, 34.3],
+        "sideHalf": 20.4,
+        "sideTenth": 34.3,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/Tunable White (4000K - 1800K)/1000 lm/DMF 3CP-R-X-D-10-FL-0-T1-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-wide-flood-medium-tunable-t1",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Wide Flood (50°), medium shade, tunable 4000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 50,
+      "lumens": 948,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1512,
+      "cri": 93,
+      "packageCode": "D10WF00000T1",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 47°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 10 T1 column (14.5W)",
+        "excerpt": "WF … Lumens 850 1124 1250 1362 787 948 929 … CBCP 1231 1630 1811 1974 1141 1512 1782"
+      },
+      "measured": {
+        "lumens": 947.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.5966,
+        "half": [23.5, 23.5],
+        "tenth": [35.4, 35.4],
+        "sideHalf": 23.5,
+        "sideTenth": 35.4,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/Tunable White (4000K - 1800K)/1000 lm/DMF 3CP-R-X-D-10-WF-0-T1-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-spot-medium-tunable-t2",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Spot (30°), medium shade, tunable 6500K-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 30,
+      "lumens": 813,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "2700-6500",
+      "centerBeamCd": 2033,
+      "cri": 93,
+      "packageCode": "D10SP00000T2",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 31.8°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 10 T2 column (14.5W)",
+        "excerpt": "SP … Lumens 778 1029 1144 1247 721 830 813 … CBCP 2693 3565 3961 4317 2495 2075 2033"
+      },
+      "measured": {
+        "lumens": 813.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.4998,
+        "half": [15.9, 15.9],
+        "tenth": [32.3, 32.3],
+        "sideHalf": 15.9,
+        "sideTenth": 32.3,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/Tunable White (6500K - 2700K)/1000 lm/DMF 3CP-R-X-D-10-SP-0-T2-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-flood-medium-tunable-t2",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Flood (40°), medium shade, tunable 6500K-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 848,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "2700-6500",
+      "centerBeamCd": 1583,
+      "cri": 93,
+      "packageCode": "D10FL00000T2",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 40.8°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 10 T2 column (14.5W)",
+        "excerpt": "FL … Lumens 823 1090 1211 1320 736 865 848 … CBCP 1788 2366 2630 2296 1656 1615 1583"
+      },
+      "measured": {
+        "lumens": 848.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.867,
+        "half": [20.4, 20.4],
+        "tenth": [34.3, 34.3],
+        "sideHalf": 20.4,
+        "sideTenth": 34.3,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/Tunable White (6500K - 2700K)/1000 lm/DMF 3CP-R-X-D-10-FL-0-T2-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-wide-flood-medium-tunable-t2",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Wide Flood (50°), medium shade, tunable 6500K-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 50,
+      "lumens": 929,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "2700-6500",
+      "cri": 93,
+      "packageCode": "D10WF00000T2",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 47°. DALI-2 only. The sheet prints 1782 cd, a fifth more than the maker's file for the same lumens; it is left out.",
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 10 T2 column (14.5W)",
+        "excerpt": "WF … Lumens 850 1124 1250 1362 787 948 929 … CBCP 1231 1630 1811 1974 1141 1512 1782"
+      },
+      "measured": {
+        "lumens": 928.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.5966,
+        "half": [23.5, 23.5],
+        "tenth": [35.4, 35.4],
+        "sideHalf": 23.5,
+        "sideTenth": 35.4,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Medium Shade/Tunable White (6500K - 2700K)/1000 lm/DMF 3CP-R-X-D-10-WF-0-T2-X-XMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-narrow-spot-narrow",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Narrow Spot (20°), narrow shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 889,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 5833,
+      "cri": 93,
+      "packageCode": "D10NS0000030",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 8, Photometry, white narrow shade, Narrow Spot",
+        "excerpt": "3\" Pendant with White Narrow Shade Fixed, 1000 lm, 3000K, Narrow Spot … 0° 5833 … Lumens: 889 lm … Beam Angle: 20°"
+      },
+      "measured": {
+        "lumens": 889.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 6.5576,
+        "half": [9.9, 9.9],
+        "tenth": [17.3, 17.3],
+        "sideHalf": 9.9,
+        "sideTenth": 17.3,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Narrow Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-NS-0-30-X-XNW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-spot-narrow",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Spot (30°), narrow shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 26,
+      "lumens": 803,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 3560,
+      "cri": 93,
+      "packageCode": "D10SP0000030",
+      "notes": "The sheet prints a beam of 26° x 26°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 8, Photometry, white narrow shade, Spot",
+        "excerpt": "3\" Pendant with White Narrow Shade Fixed, 1000 lm, 3000K, Spot … 0° 3560 … Lumens: 803 lm … Beam Angle: 26° x 26°"
+      },
+      "measured": {
+        "lumens": 803.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.4325,
+        "half": [13, 13],
+        "tenth": [19.2, 19.2],
+        "sideHalf": 13,
+        "sideTenth": 19.2,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Narrow Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-SP-0-30-X-XNW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-flood-narrow",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Flood (40°), narrow shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 31,
+      "lumens": 836,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 2551,
+      "cri": 93,
+      "packageCode": "D10FL0000030",
+      "notes": "The sheet prints a beam of 31° x 32°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 9, Photometry, white narrow shade, Flood",
+        "excerpt": "3\" Pendant with White Narrow Shade Fixed, 1000 lm, 3000K, Flood … 0° 2551 … Lumens: 836 lm … Beam Angle: 31° x 32°"
+      },
+      "measured": {
+        "lumens": 836.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.0505,
+        "half": [16, 16],
+        "tenth": [22.8, 22.8],
+        "sideHalf": 16,
+        "sideTenth": 22.8,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Narrow Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-FL-0-30-X-XNW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-wide-flood-narrow",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Wide Flood (50°), narrow shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 33,
+      "lumens": 766,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1682,
+      "cri": 93,
+      "packageCode": "D10WF0000030",
+      "notes": "The sheet prints a beam of 33° x 35°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 9, Photometry, white narrow shade, Wide Flood",
+        "excerpt": "4\" Pendant with White Narrow Shade Fixed, 1000 lm, 3000K, Wide Flood … 0° 1682 … Lumens: 766 lm … Beam Angle: 33° x 35°"
+      },
+      "measured": {
+        "lumens": 766.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.1949,
+        "half": [17.2, 17.2],
+        "tenth": [23.6, 23.6],
+        "sideHalf": 17.2,
+        "sideTenth": 23.6,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Narrow Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-WF-0-30-X-XNW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-narrow-spot-wide",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Narrow Spot (20°), wide shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 1095,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 5474,
+      "cri": 93,
+      "packageCode": "D10NS0000030",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 12, Photometry, white wide shade, Narrow Spot",
+        "excerpt": "3\" Pendant with White Wide Shade Fixed, 1000 lm, 3000K, Narrow Spot … 0° 5474 … Lumens: 1095 lm … Beam Angle: 20°"
+      },
+      "measured": {
+        "lumens": 1095.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.9975,
+        "half": [10.2, 10.2],
+        "tenth": [22.9, 22.9],
+        "sideHalf": 10.2,
+        "sideTenth": 22.9,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Wide Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-NS-0-30-X-XWW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-spot-wide",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Spot (30°), wide shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 27,
+      "lumens": 999,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 3511,
+      "cri": 93,
+      "packageCode": "D10SP0000030",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 12, Photometry, white wide shade, Spot",
+        "excerpt": "3\" Pendant with White Wide Shade Fixed, 1000 lm, 3000K, Spot … 0° 3511 … Lumens: 999 lm … Beam Angle: 27°"
+      },
+      "measured": {
+        "lumens": 999,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.5147,
+        "half": [13.4, 13.4],
+        "tenth": [26.5, 26.5],
+        "sideHalf": 13.4,
+        "sideTenth": 26.5,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Wide Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-SP-0-30-X-XWW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-flood-wide",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Flood (40°), wide shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 37,
+      "lumens": 1064,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 2304,
+      "cri": 93,
+      "packageCode": "D10FL0000030",
+      "notes": "The sheet prints a beam of 37° x 37°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 13, Photometry, white wide shade, Flood",
+        "excerpt": "3\" Pendant with White Wide Shade Fixed, 1000 lm, 3000K, Flood … 0° 2304 … Lumens: 1064 lm … Beam Angle: 37° x 37°"
+      },
+      "measured": {
+        "lumens": 1063.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.1662,
+        "half": [18.5, 18.5],
+        "tenth": [31.7, 31.7],
+        "sideHalf": 18.5,
+        "sideTenth": 31.7,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Wide Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-FL-0-30-X-XWW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-x-shade-1000lm-wide-flood-wide",
+      "familyId": "dmf-x-series-shade-pendant",
+      "label": "1000 lm Wide Flood (50°), wide shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 51,
+      "lumens": 1101,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1601,
+      "cri": 93,
+      "packageCode": "D10WF0000030",
+      "notes": "The sheet prints a beam of 51° x 52°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-v082525",
+          "locator": "p. 2, footnote 6 (DALI-2)",
+          "excerpt": "Only available in 1000lm with Warm Dim or Tunable White CCT and … 1250lm with Static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-x-cylinder-shades-v082525",
+        "locator": "p. 13, Photometry, white wide shade, Wide Flood",
+        "excerpt": "3\" Pendant with White Wide Shade Fixed, 1000 lm, 3000K, Wide Flood … 0° 1601 … Lumens: 1101 lm … Beam Angle: 51° x 52°"
+      },
+      "measured": {
+        "lumens": 1101.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.4537,
+        "half": [25.8, 25.8],
+        "tenth": [34.9, 34.9],
+        "sideHalf": 25.8,
+        "sideTenth": 34.9,
+        "source": {
+          "sourceId": "dmf-x-cylinder-shades-ies",
+          "locator": "X Series Cylinders - Shades/Wide Shade/3000K/1000 lm/DMF 3CP-R-X-D-10-WF-0-30-X-XWW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-750lm-narrow-spot-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "750 lm Narrow Spot (15°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 643,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 5566,
+      "cri": 93,
+      "packageCode": "D07NS0000030",
+      "notes": "Beam with the medium shade: 15° x 14° (p. 12, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, NS rows, PN 07 static column (9.5W)",
+        "excerpt": "NS … Lumens 643 791 1001 1131 1671 … CBCP … 5566 7208 9125 10311 15239"
+      },
+      "measured": {
+        "lumens": 621.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.9546,
+        "half": [7.3, 7.3],
+        "tenth": [14.6, 14.6],
+        "sideHalf": 7.3,
+        "sideTenth": 14.6,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/750 lm/DMF 4CP-RX-X-D-07-NS-0-30-X-MMW.ies"
+        },
+        "notes": "Use the beam shape only: this file tests 621.6 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-750lm-spot-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "750 lm Spot (25°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 29,
+      "lumens": 625,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 1701,
+      "cri": 93,
+      "packageCode": "D07SP0000030",
+      "notes": "Beam with the medium shade: 29° x 32° (p. 13, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 07 static column (9.5W)",
+        "excerpt": "SP … Lumens 625 809 1025 1158 1712 1981 2397 753 743 728 … CBCP 1701 2203 2789 3151 4657 8078 9774 2049 1978 1939"
+      },
+      "measured": {
+        "lumens": 624.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.7234,
+        "half": [15.3, 15.3],
+        "tenth": [30, 30],
+        "sideHalf": 15.3,
+        "sideTenth": 30,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/750 lm/DMF 4CP-RX-X-D-07-SP-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-750lm-flood-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "750 lm Flood (40°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 34,
+      "lumens": 587,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 1179,
+      "cri": 93,
+      "packageCode": "D07FL0000030",
+      "notes": "Beam with the medium shade: 34° x 33° (p. 13, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 07 static column (9.5W)",
+        "excerpt": "FL … Lumens 587 760 963 1088 1608 2042 2470 707 700 686 … CBCP 1179 1527 1934 2185 3229 3646 4411 1421 1199 1175"
+      },
+      "measured": {
+        "lumens": 587.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.0086,
+        "half": [16.9, 16.9],
+        "tenth": [35.9, 35.9],
+        "sideHalf": 16.9,
+        "sideTenth": 35.9,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/750 lm/DMF 4CP-RX-X-D-07-FL-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-750lm-wide-flood-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "750 lm Wide Flood (60°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 38,
+      "lumens": 572,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 1005,
+      "cri": 93,
+      "packageCode": "D07WF0000030",
+      "notes": "Beam with the medium shade: 38° x 36° (p. 14, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 07 static column (9.5W)",
+        "excerpt": "WF … Lumens 572 733 937 1059 1565 1968 2381 689 683 669 … CBCP 1005 1301 1647 1861 2750 2718 3289 1210 1034 1013"
+      },
+      "measured": {
+        "lumens": 568.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.7682,
+        "half": [18.5, 18.5],
+        "tenth": [38, 38],
+        "sideHalf": 18.5,
+        "sideTenth": 38,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/750 lm/DMF 4CP-RX-X-D-07-WF-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-750lm-general-ambient-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "750 lm General Ambient (90°+), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 70,
+      "lumens": 473,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "centerBeamCd": 365,
+      "cri": 93,
+      "packageCode": "D07GA0000030",
+      "notes": "Beam with the medium shade: 70° x 70° (p. 14, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, GA rows, PN 07 static column (9.5W)",
+        "excerpt": "GA … Lumens 473 613 776 877 1296 570 668 655 … CBCP 365 473 599 677 1001 440 495 485"
+      },
+      "measured": {
+        "lumens": 473.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7723,
+        "half": [34.9, 34.9],
+        "tenth": [49.7, 49.7],
+        "sideHalf": 34.9,
+        "sideTenth": 49.7,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/750 lm/DMF 4CP-RX-X-D-07-GA-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-narrow-spot-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Narrow Spot (15°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 791,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 7208,
+      "cri": 93,
+      "packageCode": "D10NS0000030",
+      "notes": "Beam with the medium shade: 15° x 14° (p. 12, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, NS rows, PN 10 static column (12.5W)",
+        "excerpt": "NS … Lumens 643 791 1001 1131 1671 … CBCP … 5566 7208 9125 10311 15239"
+      },
+      "measured": {
+        "lumens": 805,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.9546,
+        "half": [7.3, 7.3],
+        "tenth": [14.6, 14.6],
+        "sideHalf": 7.3,
+        "sideTenth": 14.6,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-NS-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-spot-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Spot (25°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 29,
+      "lumens": 809,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 2203,
+      "cri": 93,
+      "packageCode": "D10SP0000030",
+      "notes": "Beam with the medium shade: 29° x 32° (p. 13, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 10 static column (12.5W)",
+        "excerpt": "SP … Lumens 625 809 1025 1158 1712 1981 2397 753 743 728 … CBCP 1701 2203 2789 3151 4657 8078 9774 2049 1978 1939"
+      },
+      "measured": {
+        "lumens": 809,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.7234,
+        "half": [15.3, 15.3],
+        "tenth": [30, 30],
+        "sideHalf": 15.3,
+        "sideTenth": 30,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-SP-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-flood-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Flood (40°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 34,
+      "lumens": 760,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1527,
+      "cri": 93,
+      "packageCode": "D10FL0000030",
+      "notes": "Beam with the medium shade: 34° x 33° (p. 13, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 10 static column (12.5W)",
+        "excerpt": "FL … Lumens 587 760 963 1088 1608 2042 2470 707 700 686 … CBCP 1179 1527 1934 2185 3229 3646 4411 1421 1199 1175"
+      },
+      "measured": {
+        "lumens": 760.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.0086,
+        "half": [16.9, 16.9],
+        "tenth": [35.9, 35.9],
+        "sideHalf": 16.9,
+        "sideTenth": 35.9,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-FL-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-wide-flood-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Wide Flood (60°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 38,
+      "lumens": 733,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1301,
+      "cri": 93,
+      "packageCode": "D10WF0000030",
+      "notes": "Beam with the medium shade: 38° x 36° (p. 14, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 10 static column (12.5W)",
+        "excerpt": "WF … Lumens 572 733 937 1059 1565 1968 2381 689 683 669 … CBCP 1005 1301 1647 1861 2750 2718 3289 1210 1034 1013"
+      },
+      "measured": {
+        "lumens": 735.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.7683,
+        "half": [18.5, 18.5],
+        "tenth": [38, 38],
+        "sideHalf": 18.5,
+        "sideTenth": 38,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-WF-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-general-ambient-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm General Ambient (90°+), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 70,
+      "lumens": 613,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 473,
+      "cri": 93,
+      "packageCode": "D10GA0000030",
+      "notes": "Beam with the medium shade: 70° x 70° (p. 14, 1000 lm).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, GA rows, PN 10 static column (12.5W)",
+        "excerpt": "GA … Lumens 473 613 776 877 1296 570 668 655 … CBCP 365 473 599 677 1001 440 495 485"
+      },
+      "measured": {
+        "lumens": 613,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7723,
+        "half": [34.9, 34.9],
+        "tenth": [49.7, 49.7],
+        "sideHalf": 34.9,
+        "sideTenth": 49.7,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-GA-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1250lm-narrow-spot-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1250 lm Narrow Spot (15°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 1001,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 9125,
+      "cri": 93,
+      "packageCode": "D12NS0000030",
+      "notes": "Beam with the medium shade: 15° x 14° (p. 12, 1000 lm).",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, NS rows, PN 12 static column (14.3W)",
+        "excerpt": "NS … Lumens 643 791 1001 1131 1671 … CBCP … 5566 7208 9125 10311 15239"
+      },
+      "measured": {
+        "lumens": 1019,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.9546,
+        "half": [7.3, 7.3],
+        "tenth": [14.6, 14.6],
+        "sideHalf": 7.3,
+        "sideTenth": 14.6,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/1250 lm/DMF 4CP-RX-X-D-12-NS-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1250lm-spot-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1250 lm Spot (25°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 29,
+      "lumens": 1025,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 2789,
+      "cri": 93,
+      "packageCode": "D12SP0000030",
+      "notes": "Beam with the medium shade: 29° x 32° (p. 13, 1000 lm).",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 12 static column (14.3W)",
+        "excerpt": "SP … Lumens 625 809 1025 1158 1712 1981 2397 753 743 728 … CBCP 1701 2203 2789 3151 4657 8078 9774 2049 1978 1939"
+      },
+      "measured": {
+        "lumens": 1024,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.7234,
+        "half": [15.3, 15.3],
+        "tenth": [30, 30],
+        "sideHalf": 15.3,
+        "sideTenth": 30,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/1250 lm/DMF 4CP-RX-X-D-12-SP-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1250lm-flood-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1250 lm Flood (40°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 34,
+      "lumens": 963,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 1934,
+      "cri": 93,
+      "packageCode": "D12FL0000030",
+      "notes": "Beam with the medium shade: 34° x 33° (p. 13, 1000 lm).",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 12 static column (14.3W)",
+        "excerpt": "FL … Lumens 587 760 963 1088 1608 2042 2470 707 700 686 … CBCP 1179 1527 1934 2185 3229 3646 4411 1421 1199 1175"
+      },
+      "measured": {
+        "lumens": 962.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.0086,
+        "half": [16.9, 16.9],
+        "tenth": [35.9, 35.9],
+        "sideHalf": 16.9,
+        "sideTenth": 35.9,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/1250 lm/DMF 4CP-RX-X-D-12-FL-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1250lm-wide-flood-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1250 lm Wide Flood (60°), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 38,
+      "lumens": 937,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 1647,
+      "cri": 93,
+      "packageCode": "D12WF0000030",
+      "notes": "Beam with the medium shade: 38° x 36° (p. 14, 1000 lm).",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 12 static column (14.3W)",
+        "excerpt": "WF … Lumens 572 733 937 1059 1565 1968 2381 689 683 669 … CBCP 1005 1301 1647 1861 2750 2718 3289 1210 1034 1013"
+      },
+      "measured": {
+        "lumens": 931.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.7683,
+        "half": [18.5, 18.5],
+        "tenth": [38, 38],
+        "sideHalf": 18.5,
+        "sideTenth": 38,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/1250 lm/DMF 4CP-RX-X-D-12-WF-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1250lm-general-ambient-medium",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1250 lm General Ambient (90°+), medium shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 70,
+      "lumens": 776,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 599,
+      "cri": 93,
+      "packageCode": "D12GA0000030",
+      "notes": "Beam with the medium shade: 70° x 70° (p. 14, 1000 lm).",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, GA rows, PN 12 static column (14.3W)",
+        "excerpt": "GA … Lumens 473 613 776 877 1296 570 668 655 … CBCP 365 473 599 677 1001 440 495 485"
+      },
+      "measured": {
+        "lumens": 776,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7723,
+        "half": [34.9, 34.9],
+        "tenth": [49.7, 49.7],
+        "sideHalf": 34.9,
+        "sideTenth": 49.7,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/3000K/1250 lm/DMF 4CP-RX-X-D-12-GA-0-30-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-spot-medium-warm-dim",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Spot (25°), medium shade, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "lumens": 753,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "centerBeamCd": 2049,
+      "cri": 93,
+      "packageCode": "D10SP000003W",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 30.6°.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 10 Warm Dim column (12.5W)",
+        "excerpt": "SP … Lumens 625 809 1025 1158 1712 1981 2397 753 743 728 … CBCP 1701 2203 2789 3151 4657 8078 9774 2049 1978 1939"
+      },
+      "measured": {
+        "lumens": 752.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.7234,
+        "half": [15.3, 15.3],
+        "tenth": [30, 30],
+        "sideHalf": 15.3,
+        "sideTenth": 30,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Warm Dim/1000 lm/DMF 4CP-RX-X-D-10-SP-0-3W-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-flood-medium-warm-dim",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Flood (40°), medium shade, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "lumens": 707,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "centerBeamCd": 1421,
+      "cri": 93,
+      "packageCode": "D10FL000003W",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 33.8°.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 10 Warm Dim column (12.5W)",
+        "excerpt": "FL … Lumens 587 760 963 1088 1608 2042 2470 707 700 686 … CBCP 1179 1527 1934 2185 3229 3646 4411 1421 1199 1175"
+      },
+      "measured": {
+        "lumens": 707.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.0086,
+        "half": [16.9, 16.9],
+        "tenth": [35.9, 35.9],
+        "sideHalf": 16.9,
+        "sideTenth": 35.9,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Warm Dim/1000 lm/DMF 4CP-RX-X-D-10-FL-0-3W-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-wide-flood-medium-warm-dim",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Wide Flood (60°), medium shade, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 60,
+      "lumens": 689,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "centerBeamCd": 1210,
+      "cri": 93,
+      "packageCode": "D10WF000003W",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 37°.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 10 Warm Dim column (12.5W)",
+        "excerpt": "WF … Lumens 572 733 937 1059 1565 1968 2381 689 683 669 … CBCP 1005 1301 1647 1861 2750 2718 3289 1210 1034 1013"
+      },
+      "measured": {
+        "lumens": 684.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.7682,
+        "half": [18.5, 18.5],
+        "tenth": [38, 38],
+        "sideHalf": 18.5,
+        "sideTenth": 38,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Warm Dim/1000 lm/DMF 4CP-RX-X-D-10-WF-0-3W-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-general-ambient-medium-warm-dim",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm General Ambient (90°+), medium shade, warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 90,
+      "lumens": 570,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "centerBeamCd": 440,
+      "cri": 93,
+      "packageCode": "D10GA000003W",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 69.8°.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, GA rows, PN 10 Warm Dim column (12.5W)",
+        "excerpt": "GA … Lumens 473 613 776 877 1296 570 668 655 … CBCP 365 473 599 677 1001 440 495 485"
+      },
+      "measured": {
+        "lumens": 570.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7723,
+        "half": [34.9, 34.9],
+        "tenth": [49.7, 49.7],
+        "sideHalf": 34.9,
+        "sideTenth": 49.7,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Warm Dim/1000 lm/DMF 4CP-RX-X-D-10-GA-0-3W-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-spot-medium-tunable-t1",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Spot (25°), medium shade, tunable 4000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 743,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1978,
+      "cri": 93,
+      "packageCode": "D10SP00000T1",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 28.8°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 10 T1 column (14.5W)",
+        "excerpt": "SP … Lumens 625 809 1025 1158 1712 1981 2397 753 743 728 … CBCP 1701 2203 2789 3151 4657 8078 9774 2049 1978 1939"
+      },
+      "measured": {
+        "lumens": 742.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.6649,
+        "half": [14.4, 14.4],
+        "tenth": [32.5, 32.5],
+        "sideHalf": 14.4,
+        "sideTenth": 32.5,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Tunable White (4000K - 1800K)/1000 lm/DMF 4CP-RX-X-D-10-SP-0-T1-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-flood-medium-tunable-t1",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Flood (40°), medium shade, tunable 4000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 700,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1199,
+      "cri": 93,
+      "packageCode": "D10FL00000T1",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 38.2°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 10 T1 column (14.5W)",
+        "excerpt": "FL … Lumens 587 760 963 1088 1608 2042 2470 707 700 686 … CBCP 1179 1527 1934 2185 3229 3646 4411 1421 1199 1175"
+      },
+      "measured": {
+        "lumens": 699.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.7166,
+        "half": [19.1, 19.1],
+        "tenth": [37.7, 37.7],
+        "sideHalf": 19.1,
+        "sideTenth": 37.7,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Tunable White (4000K - 1800K)/1000 lm/DMF 4CP-RX-X-D-10-FL-0-T1-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-wide-flood-medium-tunable-t1",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Wide Flood (60°), medium shade, tunable 4000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 60,
+      "lumens": 683,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 1034,
+      "cri": 93,
+      "packageCode": "D10WF00000T1",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 41.6°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 10 T1 column (14.5W)",
+        "excerpt": "WF … Lumens 572 733 937 1059 1565 1968 2381 689 683 669 … CBCP 1005 1301 1647 1861 2750 2718 3289 1210 1034 1013"
+      },
+      "measured": {
+        "lumens": 683.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.5133,
+        "half": [20.8, 20.8],
+        "tenth": [39.3, 39.3],
+        "sideHalf": 20.8,
+        "sideTenth": 39.3,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Tunable White (4000K - 1800K)/1000 lm/DMF 4CP-RX-X-D-10-WF-0-T1-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-general-ambient-medium-tunable-t1",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm General Ambient (90°+), medium shade, tunable 4000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 90,
+      "lumens": 668,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-4000",
+      "centerBeamCd": 495,
+      "cri": 93,
+      "packageCode": "D10GA00000T1",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 71°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, GA rows, PN 10 T1 column (14.5W)",
+        "excerpt": "GA … Lumens 473 613 776 877 1296 570 668 655 … CBCP 365 473 599 677 1001 440 495 485"
+      },
+      "measured": {
+        "lumens": 668.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7415,
+        "half": [35.5, 35.5],
+        "tenth": [50.8, 50.8],
+        "sideHalf": 35.5,
+        "sideTenth": 50.8,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Tunable White (4000K - 1800K)/1000 lm/DMF 4CP-RX-X-D-10-GA-0-T1-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-spot-medium-tunable-t2",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Spot (25°), medium shade, tunable 6500K-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 25,
+      "lumens": 728,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "2700-6500",
+      "centerBeamCd": 1939,
+      "cri": 93,
+      "packageCode": "D10SP00000T2",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 28.8°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, SP rows, PN 10 T2 column (14.5W)",
+        "excerpt": "SP … Lumens 625 809 1025 1158 1712 1981 2397 753 743 728 … CBCP 1701 2203 2789 3151 4657 8078 9774 2049 1978 1939"
+      },
+      "measured": {
+        "lumens": 727.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.6649,
+        "half": [14.4, 14.4],
+        "tenth": [32.5, 32.5],
+        "sideHalf": 14.4,
+        "sideTenth": 32.5,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Tunable White (6500K - 2700K)/1000 lm/DMF 4CP-RX-X-D-10-SP-0-T2-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-flood-medium-tunable-t2",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Flood (40°), medium shade, tunable 6500K-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 40,
+      "lumens": 686,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "2700-6500",
+      "centerBeamCd": 1175,
+      "cri": 93,
+      "packageCode": "D10FL00000T2",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 38.2°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, FL rows, PN 10 T2 column (14.5W)",
+        "excerpt": "FL … Lumens 587 760 963 1088 1608 2042 2470 707 700 686 … CBCP 1179 1527 1934 2185 3229 3646 4411 1421 1199 1175"
+      },
+      "measured": {
+        "lumens": 685.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.7166,
+        "half": [19.1, 19.1],
+        "tenth": [37.7, 37.7],
+        "sideHalf": 19.1,
+        "sideTenth": 37.7,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Tunable White (6500K - 2700K)/1000 lm/DMF 4CP-RX-X-D-10-FL-0-T2-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-wide-flood-medium-tunable-t2",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Wide Flood (60°), medium shade, tunable 6500K-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 60,
+      "lumens": 669,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "2700-6500",
+      "centerBeamCd": 1013,
+      "cri": 93,
+      "packageCode": "D10WF00000T2",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 41.6°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, WF rows, PN 10 T2 column (14.5W)",
+        "excerpt": "WF … Lumens 572 733 937 1059 1565 1968 2381 689 683 669 … CBCP 1005 1301 1647 1861 2750 2718 3289 1210 1034 1013"
+      },
+      "measured": {
+        "lumens": 669.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.5133,
+        "half": [20.8, 20.8],
+        "tenth": [39.3, 39.3],
+        "sideHalf": 20.8,
+        "sideTenth": 39.3,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Tunable White (6500K - 2700K)/1000 lm/DMF 4CP-RX-X-D-10-WF-0-T2-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-general-ambient-medium-tunable-t2",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm General Ambient (90°+), medium shade, tunable 6500K-2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "tunable-white",
+      "beamAngleDeg": 90,
+      "lumens": 655,
+      "inputPowerW": 14.5,
+      "cctK": 3000,
+      "cctRangeK": "2700-6500",
+      "centerBeamCd": 485,
+      "cri": 93,
+      "packageCode": "D10GA00000T2",
+      "notes": "Nominal beam of the optic (p. 2); with the shade the maker's file gives 71°. DALI-2 only.",
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 4, Downlight Module Performance, white medium shade, GA rows, PN 10 T2 column (14.5W)",
+        "excerpt": "GA … Lumens 473 613 776 877 1296 570 668 655 … CBCP 365 473 599 677 1001 440 495 485"
+      },
+      "measured": {
+        "lumens": 654.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7415,
+        "half": [35.5, 35.5],
+        "tenth": [50.8, 50.8],
+        "sideHalf": 35.5,
+        "sideTenth": 50.8,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Medium Shade/Tunable White (6500K - 2700K)/1000 lm/DMF 4CP-RX-X-D-10-GA-0-T2-X-MMW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-narrow-spot-narrow",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Narrow Spot (15°), narrow shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 693,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 7499,
+      "cri": 93,
+      "packageCode": "D10NS0000030",
+      "notes": "The sheet prints a beam of 15° x 13°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 10, Photometry, white narrow shade, Narrow Spot",
+        "excerpt": "4\" Pendant with White Narrow Shade Fixed, 1000 lm, 3000K, Narrow Spot … 0° 7499 … Lumens: 693 lm … Beam Angle: 15° x 13°"
+      },
+      "measured": {
+        "lumens": 708.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 10.5882,
+        "half": [7.5, 7.5],
+        "tenth": [14.2, 14.2],
+        "sideHalf": 6.6,
+        "sideTenth": 13.9,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Narrow Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-NS-0-30-X-MNW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-spot-narrow",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Spot (25°), narrow shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 654,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 2656,
+      "cri": 93,
+      "packageCode": "D10SP0000030",
+      "notes": "The sheet prints a beam of 25° x 24°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 10, Photometry, white narrow shade, Spot",
+        "excerpt": "4\" Pendant with White Narrow Shade Fixed, 1000 lm, 3000K, Spot … 0° 2656 … Lumens: 654 lm … Beam Angle: 25° x 24°"
+      },
+      "measured": {
+        "lumens": 659.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 4.0297,
+        "half": [12.2, 12.2],
+        "tenth": [22.1, 22.1],
+        "sideHalf": 12.2,
+        "sideTenth": 22.1,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Narrow Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-SP-0-30-X-MNW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-flood-narrow",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Flood (40°), narrow shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 28,
+      "lumens": 569,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1576,
+      "cri": 93,
+      "packageCode": "D10FL0000030",
+      "notes": "The sheet prints a beam of 28° x 29°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 11, Photometry, white narrow shade, Flood",
+        "excerpt": "4\" Pendant with White Narrow Shade Fixed, 1000 lm, 3000K, Flood … 0° 1576 … Lumens: 569 lm … Beam Angle: 28° x 29°"
+      },
+      "measured": {
+        "lumens": 568.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.7709,
+        "half": [14.3, 14.3],
+        "tenth": [24.9, 24.9],
+        "sideHalf": 14.3,
+        "sideTenth": 24.9,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Narrow Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-FL-0-30-X-MNW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-wide-flood-narrow",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Wide Flood (60°), narrow shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 540,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1297,
+      "cri": 93,
+      "packageCode": "D10WF0000030",
+      "notes": "The sheet prints a beam of 30° x 29°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 11, Photometry, white narrow shade, Wide Flood",
+        "excerpt": "4\" Pendant with White Narrow Shade Fixed, 1000 lm, 3000K, Wide Flood … 0° 1297 … Lumens: 540 lm … Beam Angle: 30° x 29°"
+      },
+      "measured": {
+        "lumens": 540.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.4811,
+        "half": [14.9, 14.9],
+        "tenth": [25.7, 25.7],
+        "sideHalf": 14.9,
+        "sideTenth": 25.7,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Narrow Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-WF-0-30-X-MNW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-general-ambient-narrow",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm General Ambient (90°+), narrow shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 414,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1103,
+      "cri": 93,
+      "packageCode": "D10GA0000030",
+      "notes": "The sheet prints a beam of 30° x 28°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 12, Photometry, white narrow shade, General Ambient",
+        "excerpt": "4\" Pendant with White Narrow Shade Fixed, 1000 lm, 3000K, General Ambient … 0° 1103 … Lumens: 414 lm … Beam Angle: 30° x 28°"
+      },
+      "measured": {
+        "lumens": 414,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.7759,
+        "half": [14.7, 14.7],
+        "tenth": [25.6, 25.6],
+        "sideHalf": 14.7,
+        "sideTenth": 25.6,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Narrow Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-GA-0-30-X-MNW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-narrow-spot-wide",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Narrow Spot (15°), wide shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 804,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 7330,
+      "cri": 93,
+      "packageCode": "D10NS0000030",
+      "notes": "The sheet prints a beam of 15° x 14°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 15, Photometry, white wide shade, Narrow Spot",
+        "excerpt": "4\" Pendant with White Wide Shade Fixed, 1000 lm, 3000K, Narrow Spot … 0° 7330 … Lumens: 804 lm … Beam Angle: 15° x 14°"
+      },
+      "measured": {
+        "lumens": 818.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.9546,
+        "half": [7.3, 7.3],
+        "tenth": [14.6, 14.6],
+        "sideHalf": 7.3,
+        "sideTenth": 14.6,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Wide Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-NS-0-30-X-MWW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-spot-wide",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Spot (25°), wide shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 811,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 2758,
+      "cri": 93,
+      "packageCode": "D10SP0000030",
+      "notes": "The sheet prints a beam of 25° x 27°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 15, Photometry, white wide shade, Spot",
+        "excerpt": "4\" Pendant with White Wide Shade Fixed, 1000 lm, 3000K, Spot … 0° 2758 … Lumens: 811 lm … Beam Angle: 25° x 27°"
+      },
+      "measured": {
+        "lumens": 810.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4008,
+        "half": [12.9, 12.9],
+        "tenth": [27.8, 27.8],
+        "sideHalf": 12.9,
+        "sideTenth": 27.8,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Wide Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-SP-0-30-X-MWW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-flood-wide",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Flood (40°), wide shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 35,
+      "lumens": 763,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1574,
+      "cri": 93,
+      "packageCode": "D10FL0000030",
+      "notes": "The sheet prints a beam of 35° x 34°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 16, Photometry, white wide shade, Flood",
+        "excerpt": "4\" Pendant with White Wide Shade Fixed, 1000 lm, 3000K, Flood … 0° 1574 … Lumens: 763 lm … Beam Angle: 35° x 34°"
+      },
+      "measured": {
+        "lumens": 763,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.063,
+        "half": [17.3, 17.3],
+        "tenth": [35, 35],
+        "sideHalf": 17.3,
+        "sideTenth": 35,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Wide Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-FL-0-30-X-MWW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-wide-flood-wide",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm Wide Flood (60°), wide shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 38,
+      "lumens": 746,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 1350,
+      "cri": 93,
+      "packageCode": "D10WF0000030",
+      "notes": "The sheet prints a beam of 38° x 36°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 16, Photometry, white wide shade, Wide Flood",
+        "excerpt": "4\" Pendant with White Wide Shade Fixed, 1000 lm, 3000K, Wide Flood … 0° 1350 … Lumens: 746 lm … Beam Angle: 38° x 36°"
+      },
+      "measured": {
+        "lumens": 746.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.8152,
+        "half": [18.7, 18.7],
+        "tenth": [36.1, 36.1],
+        "sideHalf": 18.7,
+        "sideTenth": 36.1,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Wide Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-WF-0-30-X-MWW.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-4in-shade-1000lm-general-ambient-wide",
+      "familyId": "dmf-4in-shade-pendant",
+      "label": "1000 lm General Ambient (90°+), wide shade",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 66,
+      "lumens": 627,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "centerBeamCd": 537,
+      "cri": 93,
+      "packageCode": "D10GA0000030",
+      "notes": "The sheet prints a beam of 66° x 66°.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-v042026",
+          "locator": "p. 2, footnote 8 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Warm Dim, Tunable White or … 1250 lm Static CCT Downlight"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-4in-cylinder-shades-v042026",
+        "locator": "p. 17, Photometry, white wide shade, General Ambient",
+        "excerpt": "4\" Pendant with White Wide Shade Fixed, 1000 lm, 3000K, General Ambient … 0° 537 … Lumens: 627 lm … Beam Angle: 66° x 66°"
+      },
+      "measured": {
+        "lumens": 627.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.8554,
+        "half": [33.2, 33.2],
+        "tenth": [46.7, 46.7],
+        "sideHalf": 33.2,
+        "sideTenth": 46.7,
+        "source": {
+          "sourceId": "dmf-4in-cylinder-shades-ies",
+          "locator": "Wide Shade/3000K/1000 lm/DMF 4CP-RX-X-D-10-GA-0-30-X-MWW.ies"
         }
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
