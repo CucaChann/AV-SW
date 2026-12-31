@@ -280,6 +280,11 @@ const INTERNAL: Finish[] = [
   finish({ id: "towel-white", label: "Towel", color: "#ebe7dd", uses: [], roughness: 1, sheen: 0.3, ...CLOTH }),
 
   // Windows, doors and fireplaces
+  finish({ id: "glazing-spacer", label: "Edge of double glass", color: "#47484a", uses: [], roughness: 0.65 }),
+  finish({ id: "firebox-steel", label: "Firebox panel", color: "#141517", uses: [], roughness: 0.62, micro: micro("grit", 0.02, 0.08, 0.03), clouds: clouds(0.05, 0.16, 0.0015) }),
+  finish({ id: "fire-glass", label: "Crushed glass", color: "#3d4448", uses: [], roughness: 0.14, clearcoat: 0.8 }),
+  finish({ id: "fire-stone", label: "Fire stone", color: "#8d867b", uses: [], roughness: 0.72, micro: micro("grit", 0.08, 0.06, 0.12), clouds: clouds(0.1, 0.05) }),
+  finish({ id: "ceramic-log", label: "Ceramic log", color: "#7a6552", uses: [], roughness: 0.92, micro: micro("grit", 0.16, 0.05, 0.3), clouds: clouds(0.22, 0.05) }),
 
   // Devices on walls and ceilings
 ];
