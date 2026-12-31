@@ -1,5 +1,6 @@
 /** Checks, schedules, power supplies and loads, worked out from the design. */
 import { useMemo, useState } from "react";
+import { MAX_DRIVER_RESERVE_PCT } from "../../model/schema";
 import {
   driverPlanTable,
   findingsTable,
@@ -29,8 +30,7 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
   const geometry = useGeometry();
   const [tab, setTab] = useState<Tab>("checks");
   const [lengthMode, setLengthMode] = useState<LengthMode>("exact");
-  const [reserve, setReserve] = useState(0);
-  const report = useMemo(() => studioReport(document, geometry, catalog, { lengthMode, driverReservePct: reserve }), [document, geometry, catalog, lengthMode, reserve]);
+  const report = useMemo(() => studioReport(document, geometry, catalog, { lengthMode }), [document, geometry, catalog, lengthMode]);
   const tables: Record<Tab, ReportTable> = {
     checks: findingsTable(report.checks),
     fixtures: fixtureScheduleTable(report.fixtures),
@@ -81,7 +81,16 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
             </Select>
           </Field>
           <Field label="Spare capacity on every power supply">
-            <NumberInput value={reserve} min={0} max={80} suffix="%" onCommit={setReserve} />
+            <NumberInput
+              value={document.driverReservePct ?? 0}
+              min={0}
+              max={MAX_DRIVER_RESERVE_PCT}
+              suffix="%"
+              onCommit={(value) => {
+                const driverReservePct = Math.round(value);
+                store.change((doc) => (driverReservePct === (doc.driverReservePct ?? 0) ? doc : { ...doc, driverReservePct }));
+              }}
+            />
           </Field>
         </div>
       ) : null}

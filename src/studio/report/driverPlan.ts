@@ -93,7 +93,12 @@ export type DriverGroup = {
   unverified: boolean;
 };
 
-export type DriverPlan = { groups: DriverGroup[]; units: UnitSystem };
+export type DriverPlan = {
+  groups: DriverGroup[];
+  /** Part of every supply left unused, percent. */
+  reservePct: number;
+  units: UnitSystem;
+};
 
 type DimmingMethod = (typeof DIMMING_METHODS)[number];
 
@@ -403,6 +408,7 @@ export function planDrivers(input: ReportInput): DriverPlan {
   };
   return {
     groups: groups.sort((a, b) => place(a) - place(b)).map((runs) => planGroup(input, runs, nextMark)),
+    reservePct: input.driverReservePct,
     units: view.units,
   };
 }

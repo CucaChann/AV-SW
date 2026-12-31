@@ -89,6 +89,9 @@ const zoneSetting = z.object({
   color: z.string().regex(/^#[0-9a-f]{6}$/i).nullable(),
 });
 
+/** Most of a power supply a project can ask to leave unused, percent. */
+export const MAX_DRIVER_RESERVE_PCT = 80;
+
 const documentSchema = z.object({
   version: z.literal(1),
   id,
@@ -109,6 +112,7 @@ const documentSchema = z.object({
     .max(500),
   scenes: z.array(z.object({ id, name: label, zones: z.record(z.string(), zoneSetting) })).min(1).max(200),
   activeSceneId: id,
+  driverReservePct: number.min(0).max(MAX_DRIVER_RESERVE_PCT).optional(),
   view: z.object({
     exterior: z.enum(["night", "dusk", "day", "sun"]),
     exposure: number,

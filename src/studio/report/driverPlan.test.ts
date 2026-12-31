@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { bundledLibrary } from "../../library/load";
 import type { Compatibility, Library } from "../../library/schema";
+import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog, type LightFamily } from "../catalog/types";
+import { parseStudioDocument } from "../model/schema";
+import { StudioStore } from "../model/store";
+import { TEMPLATES } from "../model/templates";
 import type { ControlType, StudioDocument } from "../model/types";
 import { driverPlan } from "./driverPlan";
 import type { ReportOptions } from "./input";
@@ -23,7 +27,7 @@ function zoneOf(lengths: number[], control: ControlType = "phase", product = kur
 
 describe("power supplies from QTL's rules", () => {
   it("is empty for an empty room", () => {
-    expect(driverPlan(emptyRoom(), sceneOf(emptyRoom()), catalog)).toEqual({ groups: [], units: "imperial" });
+    expect(driverPlan(emptyRoom(), sceneOf(emptyRoom()), catalog)).toEqual({ groups: [], reservePct: 0, units: "imperial" });
   });
 
   it("feeds the pieces of a long run from separate outputs", () => {
@@ -348,5 +352,34 @@ describe("power supplies without a rule", () => {
     const [group] = plan(room.document);
     expect(group).toMatchObject({ zone: null, zoneName: "No zone", status: "choose", basis: { citations: [], unverified: false } });
     expect(group.notes).toEqual(["Not on a zone, so the control type isn't known"]);
+  });
+});
+
+describe("spare capacity kept with the room", () => {
+  const room = TEMPLATES.find(({ id }) => id === "empty")!.build(createCatalog(GENERIC_FAMILIES));
+  const reopened = (document: object) => parseStudioDocument(JSON.parse(JSON.stringify(document)));
+
+  it("counts in every plan of the room", () => {
+    // 62 in = 25.83 W fits 30 W, but not the 24 W that 20% spare leaves of it.
+    const document = { ...zoneOf([62]), driverReservePct: 20 };
+    expect(plan(document)[0].supplies[0].capacityW).toBe(60);
+    // Whoever asks for a report can still try another number.
+    expect(plan(document, { driverReservePct: 0 })[0].supplies[0].capacityW).toBe(30);
+  });
+
+  it("is saved with the room, and older rooms open without it", () => {
+    expect(reopened({ ...room, driverReservePct: 20 }).driverReservePct).toBe(20);
+    expect(reopened(room)).toEqual(room);
+    expect(room).not.toHaveProperty("driverReservePct");
+    for (const driverReservePct of [-1, 81]) expect(() => reopened({ ...room, driverReservePct })).toThrow(/driverReservePct/);
+  });
+
+  it("can be undone", () => {
+    const store = new StudioStore(room);
+    store.change((document) => ({ ...document, driverReservePct: 20 }));
+    store.undo();
+    expect(store.document.driverReservePct).toBeUndefined();
+    store.redo();
+    expect(store.document.driverReservePct).toBe(20);
   });
 });

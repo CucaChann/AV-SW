@@ -19,7 +19,7 @@ export type ReportOptions = {
   library?: Library;
   /** Length type to order where a product comes in both. Default: exact. */
   lengthMode?: LengthMode;
-  /** Part of every power supply to leave unused, percent, 0 to below 100. A project choice, not a maker's rule. Default: 0. */
+  /** Part of every power supply to leave unused, percent, 0 to below 100. A project choice, not a maker's rule. Default: what the room says, else 0. */
   driverReservePct?: number;
 };
 
@@ -144,7 +144,7 @@ export function reportInput(document: StudioDocument, scene: SceneGeometry, cata
     document,
     scene,
     library,
-    driverReservePct: options.driverReservePct ?? 0,
+    driverReservePct: options.driverReservePct ?? document.driverReservePct ?? 0,
     fixtures: plan.fixtures.map(({ fixture, product }) => ({
       fixture,
       product: productFacts({ catalog, files: document.ies, choice: fixture.product, product, perFoot: false }),

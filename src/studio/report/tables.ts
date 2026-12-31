@@ -269,7 +269,7 @@ const loadText = (loads: DriverLoad[]) => {
 const zoneControl = (zone: Zone | null) => (zone ? capitalize(controlText(zone.control)) : "");
 
 /** One row for every supply output in use, and one for every group still without a supply. */
-export function driverPlanTable({ groups, units }: DriverPlan): ReportTable {
+export function driverPlanTable({ groups, reservePct, units }: DriverPlan): ReportTable {
   const rows = groups.flatMap((group): DriverRow[] =>
     group.supplies.length === 0
       ? [{ group, supply: null, output: null, first: true }]
@@ -305,6 +305,9 @@ export function driverPlanTable({ groups, units }: DriverPlan): ReportTable {
     rows,
     footnotes: [
       "Loads are the watts listed for the light. A separate power supply uses some more.",
+      ...(reservePct === 0 && groups.some(({ supplies }) => supplies.length > 0)
+        ? ["No spare capacity is set for this project, so a power supply can be loaded up to its full size."]
+        : []),
       ...(targets.length > 0
         ? [`The max voltage drop is a design target (${targets.join(", ")}). Choose the cable so that no more than that is lost on the way to the light.`]
         : []),

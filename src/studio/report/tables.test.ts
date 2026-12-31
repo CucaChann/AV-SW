@@ -285,17 +285,28 @@ describe("power supply table", () => {
     expect(row(drivers, 1)).not.toHaveProperty("notes");
     const feeds = [row(drivers, 0).runs, row(drivers, 1).runs].join(", ");
     for (const part of ["L1", "L2", "L3 piece 1", "L3 piece 2"]) expect(feeds).toContain(part);
-    expect(drivers.footnotes.slice(0, 4)).toEqual([
+    expect(drivers.footnotes.slice(0, 5)).toEqual([
       "Loads are the watts listed for the light. A separate power supply uses some more.",
+      "No spare capacity is set for this project, so a power supply can be loaded up to its full size.",
       "The max voltage drop is a design target (3% of 24 V). Choose the cable so that no more than that is lost on the way to the light.",
       // 24 V x 0.917 = 22.008 V.
       "Current is at full output. On dimmed zones it is worked out at 22 V, as in the voltage drop guidance.",
       "Product data: nobody has compared these numbers with the manufacturer's documents yet.",
     ]);
-    const documents = drivers.footnotes.slice(4).map((note) => note.split(", ")[0]);
+    const documents = drivers.footnotes.slice(5).map((note) => note.split(", ")[0]);
     expect(documents.length).toBeGreaterThan(1);
     expect(new Set(documents).size).toBe(documents.length);
     expect(drivers.footnotes.some((note) => note.includes("Page 1 > Secondary Voltage; Page 2 > PH/010 Dimming, https://"))).toBe(true);
+  });
+
+  it("warns about full supplies only when none of them is kept free", () => {
+    const spare = (document: StudioDocument) => tables(document).drivers.footnotes.filter((note) => note.includes("spare capacity"));
+    expect(spare(sample())).toHaveLength(1);
+    expect(spare({ ...sample(), driverReservePct: 10 })).toEqual([]);
+    // Nothing is sized yet, so nothing is full.
+    const waiting = new TestRoom();
+    waiting.run(waiting.zone("Cove"), choose("generic-linear"), 48);
+    expect(spare(waiting.document)).toEqual([]);
   });
 
   it("has one row for a group that still needs a supply", () => {
