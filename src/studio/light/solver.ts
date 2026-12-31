@@ -97,6 +97,62 @@ export function traceRays(
   }
 }
 
+/** Paths followed from a point to tell whether it is inside something, and how many corners each may turn. */
+const PATHS = 32;
+const TURNS = 12;
+/** Paths that may get away from a point inside: 1 in 10 does in a cabinet, 4 in 10 do between the leaves of a tree. */
+const MAY_ESCAPE = 9;
+
+/** Whether light that starts at a point ends up on the back of a surface. In the room it only ever meets fronts. */
+function endsBehind({ bvh, triangleCell, cellNormal }: Surfaces, thin: Uint8Array, points: Float32Array, normals: Float32Array, i: number, path: number) {
+  let [x, y, z] = [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]];
+  let [nx, ny, nz] = [normals[i * 3], normals[i * 3 + 1], normals[i * 3 + 2]];
+  for (let turn = 0; turn <= TURNS; turn += 1) {
+    // Any direction plus the normal: spread the way a matt surface gives light back.
+    const height = 1 - 2 * jitter(i * PATHS + path, turn * 2);
+    const around = 2 * Math.PI * jitter(i * PATHS + path, turn * 2 + 1);
+    const radius = Math.sqrt(1 - height * height);
+    let dx = nx + radius * Math.cos(around);
+    let dy = ny + height;
+    let dz = nz + radius * Math.sin(around);
+    const length = Math.hypot(dx, dy, dz) || 1;
+    dx /= length;
+    dy /= length;
+    dz /= length;
+    if (!closestHit(bvh, x, y, z, dx, dy, dz)) return false;
+    const cell = triangleCell[HIT.triangle];
+    if (cell === NO_CELL) return false;
+    const o = cell * 3;
+    const behind = dx * cellNormal[o] + dy * cellNormal[o + 1] + dz * cellNormal[o + 2] > 0;
+    if (behind && thin[cell] === 0) return true;
+    const side = behind ? -1 : 1;
+    nx = cellNormal[o] * side;
+    ny = cellNormal[o + 1] * side;
+    nz = cellNormal[o + 2] * side;
+    x += dx * HIT.distance + nx * 0.002;
+    y += dy * HIT.distance + ny * 0.002;
+    z += dz * HIT.distance + nz * 0.002;
+  }
+  return false;
+}
+
+/**
+ * Finds points inside cabinets, mattresses and plinths. One look around isn't enough: many cabinets are hollow,
+ * and what is seen first in there can be the underside of a counter, a front like any other.
+ */
+function findEnclosed(surfaces: Surfaces, points: Float32Array, normals: Float32Array) {
+  const thin = new Uint8Array(surfaces.cellCount);
+  surfaces.twoSided.forEach((value, i) => {
+    if (value) thin[surfaces.sampleCell[i]] = 1;
+  });
+  return Uint8Array.from({ length: points.length / 3 }, (_, i) => {
+    let escaped = 0;
+    // Most points are out in the open, which shows after a few paths.
+    for (let path = 0; path < PATHS && escaped <= MAY_ESCAPE; path += 1) if (!endsBehind(surfaces, thin, points, normals, i, path)) escaped += 1;
+    return escaped <= MAY_ESCAPE ? 1 : 0;
+  });
+}
+
 export type LayerSolution = {
   /** Lux per sample with every light in the layer at full output. */
   direct: Float32Array;
@@ -376,13 +432,15 @@ export class LightSolver {
 
   /**
    * Lux at free points (a work-plane grid, a light meter) for each layer.
-   * Returns, per layer, RGB triples for white light at full output.
+   * Returns, per layer, RGB triples for white light at full output. Points
+   * inside something are dark, whatever shines on the outside of it.
    */
   probe(points: Float32Array, normals: Float32Array, lights: Light[], rays = 192) {
     const count = points.length / 3;
     const { surfaces } = this;
     const hits = new Uint16Array(count * rays);
     traceRays(surfaces, points, normals, 0, count, 0, rays, hits);
+    const enclosed = findEnclosed(surfaces, points, normals);
     const results = new Map<number, Float32Array>();
     const forLayer = (layer: number) => {
       let values = results.get(layer);
@@ -394,6 +452,7 @@ export class LightSolver {
       directLight(surfaces.bvh, { samples: points, normals }, light, 0, count, dense);
       const values = forLayer(light.layer);
       for (let i = 0; i < count; i += 1) {
+        if (enclosed[i]) continue;
         const lux = dense[i] * light.output;
         values[i * 3] += lux;
         values[i * 3 + 1] += lux;
@@ -407,6 +466,7 @@ export class LightSolver {
         cellDirect[surfaces.sampleCell[i]] += solution.direct[i] * (surfaces.area[i] + 1e-9);
       }
       for (let i = 0; i < count; i += 1) {
+        if (enclosed[i]) continue;
         for (let r = 0; r < rays; r += 1) {
           const h = hits[i * rays + r];
           if (h === NO_CELL) continue;

@@ -267,6 +267,38 @@ describe("bounced light", () => {
     expect(Math.abs(probe[1] / lux[middle * 3 + 1] - 1)).toBeLessThan(0.06);
   });
 
+  it("reads nothing inside a hollow cabinet, but everything in the open", () => {
+    // Four sides that face out, no top or bottom, and a counter that is a slab of its own.
+    const cabinet = [
+      patch([-0.5, 0, 0.3], [1, 0, 0], [0, 0.86, 0], 0.1),
+      patch([0.5, 0, -0.3], [-1, 0, 0], [0, 0.86, 0], 0.1),
+      patch([0.5, 0, 0.3], [0, 0, -0.6], [0, 0.86, 0], 0.1),
+      patch([-0.5, 0, -0.3], [0, 0, 0.6], [0, 0.86, 0], 0.1),
+      patch([-0.5, 0.9, 0.3], [1, 0, 0], [0, 0, -0.6], 0.1),
+      patch([-0.5, 0.86, -0.3], [1, 0, 0], [0, 0, 0.6], 0.1),
+    ];
+    // The top of a table, open below.
+    const table = [patch([0.9, 0.8, 0.3], [0.6, 0, 0], [0, 0, -0.6], 0.1), patch([0.9, 0.77, -0.3], [0.6, 0, 0], [0, 0, 0.6], 0.1)];
+    const solver = new LightSolver(buildSurfaces([...boxRoom(4, 2.7, 4, 0.3, 0.6), ...cabinet, ...table]));
+    solver.traceBatch();
+    const lights = [downlight({ position: [0.4, 2.68, 1] }), downlight({ id: "b", layer: 1, position: [-0.6, 2.68, 0] })];
+    for (const light of lights) {
+      solver.solveLight(light);
+      solver.solveLayer(light.layer);
+    }
+    const inside = [[0, 0.75, 0], [-0.45, 0.4, 0.25], [0.4, 0.84, -0.2]];
+    const open = [[0, 0.92, 0], [-0.55, 0.4, 0], [1.2, 0.4, 0], [1.2, 0.75, 0.25], [-1.95, 0.02, -1.95]];
+    const points = new Float32Array([...inside, ...open].flat());
+    const up = new Float32Array(points.length).map((_, i) => (i % 3 === 1 ? 1 : 0));
+    const layers = solver.probe(points, up, lights);
+    expect([...layers.keys()]).toEqual([0, 1]);
+    for (const lux of layers.values()) {
+      const green = Array.from({ length: points.length / 3 }, (_, i) => lux[i * 3 + 1]);
+      expect(green.slice(0, inside.length)).toEqual([0, 0, 0]);
+      for (const value of green.slice(inside.length)) expect(value).toBeGreaterThan(5);
+    }
+  });
+
   it("dims and tints as a weighted sum of layers", () => {
     const surfaces = buildSurfaces(boxRoom(3, 3, 3, 0.5, 0.5));
     const solver = new LightSolver(surfaces);
