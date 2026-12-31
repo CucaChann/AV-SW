@@ -187,6 +187,13 @@ const frameSection = (wide: number, t: number, floor = 0): Outline => [[0, 0], [
 const flat = (mesh: MeshBuilder, x: number, y: number, width: number, height: number, z: number) =>
   mesh.quad([x - width / 2, y - height / 2, z], [width, 0, 0], [0, height, 0], PLAIN);
 
+/** Glass set flush: a face without sides. They would catch the light in a line too thin to draw, which breaks into dashes. */
+function sheet(mesh: MeshBuilder, outline: Outline, z: number) {
+  const middle = mesh.vertex([0, 0, z], [0, 0, 1], 0, 0);
+  const corners = outline.map(([x, y]) => mesh.vertex([x, y, z], [0, 0, 1], x, y));
+  corners.forEach((corner, i) => mesh.triangle(middle, corner, corners[(i + 1) % corners.length]));
+}
+
 /** What is written on the buttons, for each number of them in a column. The second column has its own. */
 const WORDS: Record<number, string[]> = { 1: ["ON"], 2: ["ON", "OFF"], 3: ["ON", "DIM", "OFF"], 4: ["HOME", "DINE", "REST", "OFF"], 5: ["HOME", "DINE", "REST", "DIM", "OFF"], 6: ["HOME", "DINE", "REST", "FILM", "DIM", "OFF"] };
 const MORE_WORDS = ["READ", "FAN", "SHADE", "HEAT", "TEA", "ALL"];
@@ -457,8 +464,7 @@ const touchScreenElement: ElementDefinition = {
     const [width, height] = b.p("upright") ? [screen.height, screen.width] : [screen.width, screen.height];
     const at = onWall(height);
     const front = plate(b, at, ...rectangle(width, height, 0.005), 0.0062, 0.0008);
-    // Flush: a polished edge all around would be a line of light too thin to draw, and break into dashes.
-    b.part("glass", "screen-off", THIN).placed(at).slab(roundedRectangle(width - RIM.metal * 2, height - RIM.metal * 2, 0.004, 3), front, front + PRINT, { bevel: 0 });
+    sheet(b.part("glass", "screen-off", THIN).placed(at), roundedRectangle(width - RIM.metal * 2, height - RIM.metal * 2, 0.004, 3), front + PRINT);
     // The camera, or a sensor that wakes it up.
     b.part("lens", "device-mark-dark", THIN).placed(at).disc([0, height / 2 - RIM.metal - RIM.glass / 2, front + PRINT * 2], 0.0011, [0, 0, 1], 8);
   },
