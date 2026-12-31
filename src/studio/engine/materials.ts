@@ -120,7 +120,11 @@ export type PatchOptions = {
   fine?: FineUniforms;
 };
 
-/** Teaches a standard material to use the solver's light and the room's reflections. */
+/**
+ * Teaches a standard material to use the solver's light and the room's reflections.
+ * The light is `centroid`: on an eased edge narrower than a pixel it would otherwise
+ * be carried on past the edge, which shows as bright specks.
+ */
 export function patchMaterial(material: MeshStandardMaterial, shared: SharedUniforms, options: PatchOptions = {}) {
   if (options.thin) material.defines = { ...material.defines, STUDIO_THIN: TRANSLUCENCY.toFixed(3) };
   if (options.detail) material.defines = { ...material.defines, USE_UV: "", STUDIO_DETAIL: "" };
@@ -134,9 +138,9 @@ export function patchMaterial(material: MeshStandardMaterial, shared: SharedUnif
 attribute vec3 aLight;
 attribute vec3 aToward;
 attribute float aSun;
-varying vec3 vLux;
-varying vec3 vToward;
-varying float vSun;
+centroid varying vec3 vLux;
+centroid varying vec3 vToward;
+centroid varying float vSun;
 varying vec3 vRoom;
 ${options.mirror ? "uniform mat4 uMirrorMatrix;\nvarying vec4 vMirror;" : ""}`,
       )
@@ -154,9 +158,9 @@ ${options.mirror ? "vMirror = uMirrorMatrix * vec4(vRoom, 1.0);" : ""}`,
       .replace(
         "#include <common>",
         `#include <common>
-varying vec3 vLux;
-varying vec3 vToward;
-varying float vSun;
+centroid varying vec3 vLux;
+centroid varying vec3 vToward;
+centroid varying float vSun;
 varying vec3 vRoom;
 uniform vec3 uBoxMin;
 uniform vec3 uBoxMax;
