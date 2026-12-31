@@ -1150,7 +1150,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "lens": "MS Medium Narrow Spot",
-      "notes": "Warm dim. The sheet does not say at which CCT these lumens were measured, so cctK is left out.",
+      "notes": "Warm dim. The sheet does not say at which color temperature these lumens were measured.",
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 3000-1800K MS column; watts p.1 Performance '*MP: 7W 7W', Soft Dim column; beam p.3 'MS 20° MD 40°'",
@@ -1262,7 +1262,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "lens": "MD Medium Spot",
-      "notes": "Warm dim. The sheet does not say at which CCT these lumens were measured, so cctK is left out.",
+      "notes": "Warm dim. The sheet does not say at which color temperature these lumens were measured.",
       "source": {
         "sourceId": "delta-light-spy-39-spec-ver8",
         "locator": "p.1 Delivered Lumens table, 3000-1800K MD column; watts p.1 Performance '*MP: 7W 7W', Soft Dim column; beam p.3 'MS 20° MD 40°'",
@@ -1362,7 +1362,7 @@
       "cctK": 2700,
       "cri": 90,
       "lens": "LS Linear Spread 50x105°",
-      "notes": "Elongated beam printed as 50x105°, so beamAngleDeg is left out.",
+      "notes": "Oval beam, printed as 50x105°, so no single beam angle is given.",
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Photometric Data, Delivered Lumens table, 2700K LS column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
@@ -1382,7 +1382,7 @@
       "cctK": 3000,
       "cri": 90,
       "lens": "LS Linear Spread 50x105°",
-      "notes": "Elongated beam printed as 50x105°, so beamAngleDeg is left out.",
+      "notes": "Oval beam, printed as 50x105°, so no single beam angle is given.",
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Photometric Data, Delivered Lumens table, 3000K LS column; watts p.1 '*Artuur SP DN: 10W 7W', Static CCT column; beam p.3 'MD 30° FL 60° LS 50x105°'",
@@ -1403,7 +1403,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "lens": "FL Flood",
-      "notes": "Warm dim, offered in FL only. Measurement CCT not stated, so cctK is left out.",
+      "notes": "Warm dim, offered in FL only. The sheet does not say at which color temperature this was measured.",
       "source": {
         "sourceId": "delta-light-artuur-spec-ver6",
         "locator": "p.3 Delivered Lumens table, 3000-1800K FL column; watts p.1 '*Artuur SP DN: 10W 7W', Soft Dim column; beam p.3 'MD 30° FL 60° LS 50x105°'",
@@ -1668,7 +1668,7 @@
       "cctRangeK": "1800-3000",
       "cri": 90,
       "orderCode": "10745 9038 B-B",
-      "notes": "International 220-240V article, warm dim, phase dimmable. Measurement CCT not stated, so cctK is left out.",
+      "notes": "International 220-240V article, warm dim, phase dimmable. The sheet does not say at which color temperature this was measured.",
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 10745 9038 B-B",

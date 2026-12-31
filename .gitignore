@@ -143,6 +143,9 @@ vite.config.ts.timestamp-*
 .vite/
 
 
+# Light Studio website
+dist-site/
+
 # Tauri / Rust build output
 src-tauri/target/
 target/

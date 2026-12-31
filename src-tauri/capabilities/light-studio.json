@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "light-studio-capability",
+  "description": "Permissions for the Light Studio window: saving rooms, pictures and exports where the user chooses",
+  "windows": [
+    "light-studio"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:default",
+    "fs:allow-write-file"
+  ]
+}

@@ -1,5 +1,6 @@
 /** Version, light source, color, finish and data source of one product, wherever it is being chosen. */
 import { useState } from "react";
+import { inColor, inVersion } from "../catalog/colors";
 import { resolveProduct } from "../catalog/resolve";
 import type { LightOption } from "../catalog/types";
 import type { ProductChoice } from "../model/types";
@@ -61,7 +62,7 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
         </div>
       ) : compact ? (
         <Field label="Version">
-          <Select value={option.id} onChange={(optionId) => onChange({ ...choice, optionId })}>
+          <Select value={option.id} onChange={(optionId) => onChange(inVersion(family, choice, optionId))}>
             {family.options.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.label}
@@ -73,7 +74,7 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
         <ul className="st-options" role="radiogroup" aria-label="Version">
           {family.options.map((item) => (
             <li key={item.id}>
-              <button type="button" role="radio" aria-checked={item.id === option.id} className={item.id === option.id ? "is-active" : ""} onClick={() => onChange({ ...choice, optionId: item.id })}>
+              <button type="button" role="radio" aria-checked={item.id === option.id} className={item.id === option.id ? "is-active" : ""} onClick={() => onChange(inVersion(family, choice, item.id))}>
                 <BeamMark catalog={catalog} family={family} option={item} size={26} />
                 <span>
                   {item.label}
@@ -89,7 +90,7 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
           <span>Color temperature</span>
           <div className="st-ccts" role="radiogroup" aria-label="Color temperature">
             {family.cctOptions.map((cctK) => (
-              <button key={cctK} type="button" role="radio" aria-checked={cctK === choice.cctK} className={cctK === choice.cctK ? "is-active" : ""} onClick={() => onChange({ ...choice, cctK })}>
+              <button key={cctK} type="button" role="radio" aria-checked={cctK === choice.cctK} className={cctK === choice.cctK ? "is-active" : ""} onClick={() => onChange(inColor(family, choice, cctK))}>
                 <CctDot cctK={cctK} />
                 {cctK}
               </button>
@@ -173,6 +174,7 @@ function DataSource({ choice, onChange }: { choice: ProductChoice; onChange(choi
           Order code on the sheet: <code>{option.orderCode}</code>
         </p>
       ) : null}
+      {option.notes ? <p>About this version: {option.notes}</p> : null}
       {family.review === "proposed" ? <p>Read from public spec sheets by an AI agent and not yet checked by a person. Confirm before ordering.</p> : null}
       {loaded ? (
         <p className="st-file">

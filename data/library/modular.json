@@ -1206,7 +1206,7 @@
       "cri": 95,
       "lens": "WD Medium",
       "orderCode": "US_13333115",
-      "notes": "LED load only; driver loss not included. Measurement CCT not stated, so cctK is left out. US ordering code SMART-K-R-A-3.2-1X-WDM-DP-DE-CHBR.",
+      "notes": "LED load only; driver loss not included. The sheet does not say at which color temperature this was measured. US ordering code SMART-K-R-A-3.2-1X-WDM-DP-DE-CHBR.",
       "source": {
         "sourceId": "modular-smart-kup-3-2-wd-medium-web",
         "locator": "Page header under article number US_13333115; Specifications 'Measured Beam Angle (°) 36'",
@@ -1353,7 +1353,7 @@
       "cri": 95,
       "lens": "Medium",
       "orderCode": "12891309",
-      "notes": "LED load only; driver loss not included. Measurement CCT not stated, so cctK is left out. US ordering code Smart Lo Ay Rc 48 1xIPWdMDeWhSt.",
+      "notes": "LED load only; driver loss not included. The sheet does not say at which color temperature this was measured. US ordering code Smart Lo Ay Rc 48 1xIPWdMDeWhSt.",
       "source": {
         "sourceId": "modular-smart-lotis-asy-48-warm-dim-white-web",
         "locator": "Page header under article number 12891309; Specifications 'Measured Beam Angle (°) 39.3'",
@@ -1374,7 +1374,7 @@
       "cri": 95,
       "lens": "Medium",
       "orderCode": "12891332",
-      "notes": "LED load only; driver loss not included. Measurement CCT not stated, so cctK is left out. US ordering code Smart Lo Ay Rc 48 1xIPWdMDeBlSt.",
+      "notes": "LED load only; driver loss not included. The sheet does not say at which color temperature this was measured. US ordering code Smart Lo Ay Rc 48 1xIPWdMDeBlSt.",
       "source": {
         "sourceId": "modular-smart-lotis-asy-48-warm-dim-black-web",
         "locator": "Page header under article number 12891332; Specifications 'Measured Beam Angle (°) 36.9'",

@@ -69,6 +69,7 @@ import {
   qtlRunFromPlanLine,
 } from "./lib/qtlBridge";
 import { clearRecovery, loadRecovery, saveRecovery } from "./lib/recovery";
+import { openLightStudio } from "./lib/studioWindow";
 import { useTheme, type ThemePreference } from "./lib/theme";
 
 const APP_VERSION = packageJson.version;
@@ -724,6 +725,16 @@ function Workspace({ initial }: { initial: Session }) {
                   {tool.label}
                 </button>
               ))}
+              <button
+                title="Design the lighting of a room in 3D. Opens on its own, with its own files."
+                onClick={() =>
+                  void openLightStudio().catch((error: unknown) =>
+                    showError(`Light Studio could not be opened.\n\n${errorText(error)}`),
+                  )
+                }
+              >
+                Light Studio (3D)
+              </button>
             </div>
           </div>
 

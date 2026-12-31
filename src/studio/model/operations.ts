@@ -1,4 +1,5 @@
 /** Edits to a studio document. Every function returns a new document and leaves the old one alone. */
+import { inColor } from "../catalog/colors";
 import { tiltLimit, type Catalog, type LightFamily, type LightOption } from "../catalog/types";
 import { needsFlip } from "../light/aiming";
 import type { LightSlot } from "../scene/types";
@@ -46,7 +47,7 @@ export function defaultChoice(family: LightFamily, option: LightOption = family.
     : family.cctOptions.length > 0
       ? family.cctOptions[Math.floor((family.cctOptions.length - 1) / 2)]
       : 3000;
-  return {
+  const choice: ProductChoice = {
     familyId: family.id,
     optionId: option.id,
     cctK,
@@ -62,6 +63,7 @@ export function defaultChoice(family: LightFamily, option: LightOption = family.
         }
       : {}),
   };
+  return inColor(family, choice, cctK);
 }
 
 export function mountFor(option: LightOption): FixtureMount {

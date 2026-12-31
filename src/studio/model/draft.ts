@@ -1,4 +1,5 @@
 /** Helper for laying out starter rooms in code: elements, furniture, lights, zones and scenes. */
+import { inColor } from "../catalog/colors";
 import { brandProduct, commonControl, type BrandChoice, type LayoutRole } from "../catalog/roles";
 import type { Catalog, LightFamily } from "../catalog/types";
 import { aimAt } from "../light/aiming";
@@ -188,8 +189,7 @@ export class Draft {
       const real = this.catalog.get(branded.familyId)!;
       this.used.add(real.libraryId ?? real.id);
       return {
-        ...branded,
-        cctK: closestWhite(real, spec.cctK ?? this.cctK),
+        ...inColor(real, branded, closestWhite(real, spec.cctK ?? this.cctK)),
         finish: real.finishes.find((finish) => spec.finish && finish.toLowerCase().includes(spec.finish.toLowerCase())) ?? branded.finish,
       };
     }

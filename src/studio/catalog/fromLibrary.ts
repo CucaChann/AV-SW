@@ -120,7 +120,7 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
   let { lumensPerFt, wattsPerFt } = output;
   const assumptions: string[] = [];
   if (version.borrowedFrom) {
-    assumptions.push(`No output is published for this light source, so the numbers are the ones for ${version.borrowedFrom.toLowerCase()}`);
+    assumptions.push(`No output is published for this light source, so the numbers are the ones for ${version.borrowedFrom[0].toLowerCase()}${version.borrowedFrom.slice(1)}`);
   }
   if (version.led === "warm-dim" && !version.range) assumptions.push("The sheet doesn't say how warm it dims, so the preview keeps one color");
   if (output.basis === "file") assumptions.push("Lumens come from the maker's IES file; the sheet doesn't print them");
