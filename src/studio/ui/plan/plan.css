@@ -460,6 +460,11 @@
   border-radius: 6px;
 }
 
+.pl-rooms .is-in-wall {
+  padding-left: 22px;
+  color: #c3c2bf;
+}
+
 .pl-rooms small {
   flex: none;
   color: var(--muted);
@@ -517,6 +522,7 @@
 }
 
 .studio .pl-top h1:focus-visible,
+.studio .pl-panel h2:focus-visible,
 .studio .pl-surface[data-pointed]:focus-visible {
   outline: none;
 }

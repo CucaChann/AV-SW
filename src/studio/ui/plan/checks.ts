@@ -29,6 +29,9 @@ export function looseEnds({ plan }: PlanDraft): Array<{ corner: string; at: Poin
   });
 }
 
+/** Notes about the drawing that the checks below give too, with the place and only as long as they are true. */
+export const isChecked = (note: string) => /\bends? in the open\b|^No closed rooms/.test(note);
+
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : `${count} ${many}`);
 
 export function checksOf(draft: PlanDraft, rooms: readonly PlacedRoom[]): Check[] {

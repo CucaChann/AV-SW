@@ -12,7 +12,7 @@ import { arrive } from "./arrive";
 import { askPlan } from "./find";
 import { PlanIcon } from "./icons";
 import { Drawing, Fixed } from "./PlanCanvas";
-import { buildingOn, doorOf, onLines } from "./size";
+import { buildingOn, doorIn, doorOf, onLines, type Door } from "./size";
 import { LineIndex } from "./snap";
 import { lineOf } from "./symbols";
 import { useSurface, type Drag, type Press } from "./useSurface";
@@ -75,11 +75,12 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
   const meters = choice === "measured" ? measured : (guesses[choice]?.meters ?? null);
   const { found, busy } = useFound(sheet, meters, frame);
   const building = useMemo(() => (found ? buildingOn(found) : null), [found]);
-  // Stays while another size is tried, so that the sizes can be compared.
-  const known = useRef<Bounds | null>(null);
-  if (building) known.current = building;
-  const area = building ?? known.current ?? frame ?? sheet.bounds;
-  const door = useMemo(() => doorOf(sheet, frame), [sheet, frame]);
+  // Both stay while another size is tried, so that the sizes can be compared.
+  const known = useRef<{ building: Bounds; door: Door | null } | null>(null);
+  if (found && building && known.current?.building !== building) known.current = { building, door: doorIn(found) ?? known.current?.door ?? null };
+  const area = building ?? known.current?.building ?? frame ?? sheet.bounds;
+  const drawn = useMemo(() => doorOf(sheet, building ?? frame ?? undefined), [sheet, building, frame]);
+  const door = known.current?.door ?? drawn;
   const walls = useMemo(() => {
     if (!found) return "";
     const put = toSheet(found.laid);
@@ -158,7 +159,7 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
   }, [start]);
 
   const sizeAt = (scale: number) => `${formatAbout((area.right - area.left) * scale, units)} × ${formatAbout((area.bottom - area.top) * scale, units)}`;
-  const what = building || known.current ? "Building" : frame ? "Inside the frame" : "Whole sheet";
+  const what = known.current ? "Building" : frame ? "Inside the frame" : "Whole sheet";
   const doorWidth = door && meters !== null ? distance(door.a, door.b) * meters : null;
   const odd = doorWidth !== null && (doorWidth < 0.5 || doorWidth > 1.4);
   const measuring = mode === "measure";

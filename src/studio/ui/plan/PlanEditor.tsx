@@ -10,11 +10,12 @@ import { wallEnds } from "../../plan/tidy";
 import type { OpeningKind, PlanDraft, Point } from "../../plan/types";
 import { Button, CommitInput, Dialog, IconButton } from "../controls";
 import { fieldNeeds } from "../shortcuts";
-import { checksOf, looseEnds } from "./checks";
+import { besides } from "./aroundRoom";
+import { checksOf, isChecked, looseEnds } from "./checks";
 import { begin, record, redo, rest, undo } from "./history";
 import { PlanIcon, type PlanIconName } from "./icons";
 import { Drawing, Fixed, PlanCanvas } from "./PlanCanvas";
-import { besides, CEILINGS, CornerPart, FloorPart, MeasurePart, OpeningPart, RoomPart, WallPart, WallToolPart, type Change } from "./PlanPanel";
+import { CEILINGS, CornerPart, FloorPart, MeasurePart, OpeningPart, RoomPart, WallPart, WallToolPart, type Change } from "./PlanPanel";
 import { nearestWall, pickAt, samePick, type Picked } from "./pick";
 import { jambsAt, LineIndex, snap, snapAcross, thicknessAlong, type Segment, type Snapped } from "./snap";
 import { lineOf } from "./symbols";
@@ -120,7 +121,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
   const [ceiling, setCeiling] = useState(givenHeight);
   const [units, showUnits] = useState(givenUnits);
   const [strength, setStrength] = useState(0.45);
-  const [notes, setNotes] = useState(givenNotes);
+  const [notes, setNotes] = useState(() => givenNotes.filter((note) => !isChecked(note)));
   const [scale, setScale] = useState(60);
   const [message, setMessage] = useState("");
   const [leaving, setLeaving] = useState(false);
@@ -527,6 +528,12 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     };
   }, []);
 
+  /** What was chosen in the panel replaces the button that was pressed: the focus goes on to the title of the new part. */
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.document.activeElement === window.document.body) panel.current?.querySelector("h2")?.focus({ preventScroll: true });
+  }, [picked?.id]);
+
   /** Enter and Esc end typing: the keys belong to the plan again. A field that refused what was typed keeps them. */
   const leaveField = ({ key, target }: { key: string; target: EventTarget }) => {
     if ((key !== "Enter" && key !== "Escape") || !(target instanceof HTMLInputElement) || !target.closest(".st-input")) return;
@@ -567,7 +574,8 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
         notes={notes}
         onNote={(note) => {
           // A note that names a room leads there.
-          const room = rooms.filter(({ room: { name } }) => note.includes(name)).sort((one, two) => two.room.name.length - one.room.name.length)[0];
+          const said = note.toLowerCase();
+          const room = rooms.filter(({ room: { name } }) => name.toLowerCase().split(", ").every((part) => said.includes(part))).sort((one, two) => two.room.name.length - one.room.name.length)[0];
           if (room) reveal(boundsOf(room.area.sides.map(({ a }) => a)), true);
           else surface.fit();
         }}
@@ -685,7 +693,7 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
           {spoken}
         </p>
       </div>
-      <aside className={`pl-panel${sheet ? " is-open" : ""}`} aria-label="Details" onKeyDown={leaveField}>
+      <aside className={`pl-panel${sheet ? " is-open" : ""}`} aria-label="Details" ref={panel} onKeyDown={leaveField}>
         {wall ? (
           <WallPart
             {...parts}

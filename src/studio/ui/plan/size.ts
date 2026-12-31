@@ -1,6 +1,7 @@
 /** What the size of a drawing means, so that a wrong one is easy to see. */
-import { boundsOf, distance, distanceToSegment, meetingPoint, minus, shareAlong, type Bounds } from "../../plan/geometry";
+import { along, boundsOf, distance, distanceToSegment, meetingPoint, minus, shareAlong, toward, type Bounds } from "../../plan/geometry";
 import { toSheet } from "../../plan/lay";
+import { wallEnds } from "../../plan/tidy";
 import type { Found } from "../../plan/detect";
 import type { Sheet } from "../../plan/read";
 import type { Point } from "../../plan/types";
@@ -10,15 +11,30 @@ export type Door = { /** Both sides of the doorway, in units of the sheet. */ a:
 
 const within = ({ left, right, top, bottom }: Bounds, [x, y]: Point) => x >= left && x <= right && y >= top && y <= bottom;
 
-/** A door everyone can find in the drawing: one of the size most of its door swings have, near the middle. */
-export function doorOf(sheet: Pick<Sheet, "arcs" | "bounds">, frame: Bounds | null): Door | null {
-  const area = frame ?? sheet.bounds;
+/** One of the doors that were found: as wide as most of them, near the middle. */
+export function doorIn({ draft, laid }: Found): Door | null {
+  const doors = draft.openings.flatMap((opening) => {
+    const wall = opening.kind === "door" && draft.plan.walls.find(({ id }) => id === opening.wallId);
+    const ends = wall && wallEnds(draft, wall);
+    return ends ? [{ ...opening, from: ends[0], d: toward(...ends) }] : [];
+  });
+  if (doors.length === 0) return null;
+  const usual = doors.map(({ width }) => width).sort((a, b) => a - b)[Math.floor(doors.length / 2)];
+  const { left, right, top, bottom } = boundsOf(draft.plan.corners.map(({ x, z }) => [x, z] as Point));
+  const away = ({ from, d, at }: (typeof doors)[number]) => distance(along(from, d, at), [(left + right) / 2, (top + bottom) / 2]);
+  const { from, d, at, width } = doors.filter((door) => Math.abs(door.width / usual - 1) < 0.08).reduce((one, two) => (away(two) < away(one) ? two : one));
+  const put = toSheet(laid);
+  return { a: put(along(from, d, at - width / 2)), b: put(along(from, d, at + width / 2)) };
+}
+
+/** The same from the swings that are drawn, as long as no doors were found: one of the size most of them have. `area` is where the plan is. */
+export function doorOf(sheet: Pick<Sheet, "arcs" | "bounds">, area: Bounds = sheet.bounds): Door | null {
   const swings = sheet.arcs.filter(({ from, to, center, radius }) => Math.abs(Math.abs(to - from) - 90) < 15 && radius > 0 && within(area, center));
   let best: typeof swings = [];
   const size = Math.max(area.right - area.left, area.bottom - area.top);
   for (const one of swings) {
-    // Rounded corners of furniture are far smaller than doors.
-    if (one.radius < size / 400) continue;
+    // Round letters and corners of furniture are far smaller than doors.
+    if (one.radius < size / 200) continue;
     const alike = swings.filter(({ radius }) => Math.abs(radius / one.radius - 1) < 0.08);
     if (alike.length > best.length || (alike.length === best.length && (alike[0]?.radius ?? 0) > (best[0]?.radius ?? 0))) best = alike;
   }

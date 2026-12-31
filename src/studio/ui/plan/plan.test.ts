@@ -4,10 +4,11 @@ import type { Point, PlanDraft, PlanOpening } from "../../plan/types";
 import { drawPlan, PLAIN, sheetOf } from "../../plan/testing/draw";
 import { FLAT, VILLA } from "../../plan/testing/houses";
 import { planOf } from "../../plan/testing/planOf";
-import { checksOf, looseEnds } from "./checks";
+import { aroundRoom } from "./aroundRoom";
+import { checksOf, isChecked, looseEnds } from "./checks";
 import { begin, record, redo, rest, undo } from "./history";
 import { nearestWall, pickAt } from "./pick";
-import { buildingOn, doorOf, onLines } from "./size";
+import { buildingOn, doorIn, doorOf, onLines, type Door } from "./size";
 import { betweenLines, jambsAt, LineIndex, snap, snapAcross, thicknessAlong, type Segment } from "./snap";
 import { symbolOf } from "./symbols";
 import { fitView, fromScreen, onScreen, pinched, zoomAt } from "./view";
@@ -151,6 +152,27 @@ describe("what is under the pointer", () => {
   });
 });
 
+describe("what is around a room", () => {
+  const { rooms } = roomsOf(FLAT.plan);
+  const around = (name: string) => aroundRoom(FLAT, rooms, rooms.find(({ room }) => room.name === name)!).map(({ text }) => text);
+
+  it("lists walls with their doors and windows, and where they lead", () => {
+    expect(around("Bath").sort()).toEqual(["Bottom wall", "Door to Hall", "Left wall", "Right wall", "Top wall", "Window"]);
+    expect(around("Kitchen").sort()).toEqual(["Bottom wall", "Left wall", "Open passage to Hall", "Right wall", "Top dividing line", "Window"]);
+    expect(around("Hall")).toContain("Door to outside");
+  });
+
+  it("gives the clear length and what to pick", () => {
+    const pieces = aroundRoom(FLAT, rooms, rooms.find(({ room }) => room.name === "Bedroom 1")!);
+    const top = pieces.find(({ text }) => text === "Top wall")!;
+    expect(top.picked).toEqual({ kind: "wall", id: "w0" });
+    // From the inside wall at 6 to the outside wall at 10.8.
+    expect(top.length).toBeGreaterThan(4.5);
+    expect(top.length).toBeLessThan(4.8);
+    expect(pieces.find(({ text }) => text === "Window")!.length).toBe(2);
+  });
+});
+
 describe("symbols", () => {
   const door: PlanOpening = { id: "o", wallId: "w", kind: "door", at: 2, width: 1, sill: 0, head: 2, hinge: "from", opens: "right" };
   const wall: [Point, Point] = [[0, 0], [4, 0]];
@@ -173,6 +195,11 @@ describe("things to check", () => {
     expect(checks(VILLA)).toEqual([]);
   });
 
+  it("doesn't repeat what was noted when the drawing was read", () => {
+    expect(["A wall ends in the open.", "3 walls end in the open near Hall", "No closed rooms were found. Check that the walls meet."].every(isChecked)).toBe(true);
+    expect(isChecked("The walls are drawn as single lines, so their thickness is a guess.")).toBe(false);
+  });
+
   it("finds rooms without a door and walls that end in the open", () => {
     const bath = FLAT.openings.find(({ at, kind, width }) => kind === "door" && width === 0.75 && at > 0)!;
     expect(checks(removeOpening(FLAT, bath.id))).toEqual(["Bath has no door"]);
@@ -189,10 +216,14 @@ describe("what the size of a drawing means", () => {
   const sheet = sheetOf(drawPlan(VILLA, { ...PLAIN, furniture: true, titleBlock: true }), { meters: 0.01 });
 
   it("marks a door of the usual width", () => {
-    const door = doorOf(sheet, null)!;
-    const width = Math.hypot(door.a[0] - door.b[0], door.a[1] - door.b[1]) * 0.01;
-    expect(VILLA.openings.some((opening) => opening.kind === "door" && Math.abs(opening.width - width) < 0.001)).toBe(true);
-    expect(doorOf({ ...sheet, arcs: [] }, null)).toBeNull();
+    const width = ({ a, b }: Door) => Math.hypot(a[0] - b[0], a[1] - b[1]) * 0.01;
+    const known = (door: Door) => VILLA.openings.some((opening) => opening.kind === "door" && Math.abs(opening.width - width(door)) < 0.001);
+    expect(known(doorOf(sheet)!)).toBe(true);
+    // From the doors that were found, whatever is drawn: the one into the powder room is the nearest to the middle.
+    const found = { draft: VILLA, laid: { meters: 0.01, origin: [100, 100] as Point, turn: 0 }, notes: [] };
+    expect(known(doorIn(found)!)).toBe(true);
+    expect(doorIn({ ...found, draft: { ...VILLA, openings: [] } })).toBeNull();
+    expect(doorOf({ ...sheet, arcs: [] })).toBeNull();
     // Nothing of it inside the frame.
     expect(doorOf(sheet, { left: -500, right: -400, top: -500, bottom: -400 })).toBeNull();
   });

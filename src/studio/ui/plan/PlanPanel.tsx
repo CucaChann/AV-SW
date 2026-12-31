@@ -2,16 +2,17 @@
 import { useId, type ReactNode } from "react";
 import { formatAbout, formatLength, inches, type UnitSystem } from "../../model/units";
 import { canRemoveCorner, moveOpening, removeCorner, setLength, setOpening, setRoom, setWall, THICKNESS } from "../../plan/edit";
-import { along, distance, dot2, inward, minus, toward } from "../../plan/geometry";
+import { distance, dot2, minus, toward } from "../../plan/geometry";
 import { OPENINGS } from "../../plan/openings";
 import type { PlacedRoom } from "../../plan/rooms";
 import { wallEnds } from "../../plan/tidy";
 import type { OpeningKind, PlanDraft, PlanWall, Point } from "../../plan/types";
 import { Button, CommitInput, Field, IconButton, LengthInput, Section, Segmented, Select, Slider, Toggle } from "../controls";
+import { aroundRoom, besides } from "./aroundRoom";
 import type { Check } from "./checks";
 import { PlanIcon } from "./icons";
 import { roomSize } from "./PlanCanvas";
-import { pickAt, type Picked } from "./pick";
+import type { Picked } from "./pick";
 
 /** Floors in homes, metres. */
 export const CEILINGS = { least: 1.8, most: 9, usual: 2.7432 };
@@ -29,27 +30,13 @@ export function endNames([a, b]: [Point, Point]): [string, string] {
   return z >= 0 ? ["Top", "Bottom"] : ["Bottom", "Top"];
 }
 
-/** The rooms on both sides of a place in a wall: to the left of its direction, and to the right. */
-export function besides(draft: PlanDraft, rooms: readonly PlacedRoom[], wall: PlanWall, at: number): [string, string] {
-  const ends = wallEnds(draft, wall);
-  if (!ends) return ["", ""];
-  const place = along(ends[0], toward(...ends), at);
-  const side = inward(toward(...ends));
-  const name = (depth: number) => {
-    const found = pickAt(draft, rooms, along(place, side, depth), 0, "room");
-    return draft.plan.rooms.find(({ id }) => id === found?.id)?.name ?? "Outside";
-  };
-  const away = (wall.open ? 0 : wall.thickness / 2) + 0.08;
-  return [name(-away), name(away)];
-}
-
 const between = ([one, two]: [string, string]) => (one === two ? (one === "Outside" ? "Outside" : `Inside ${one}`) : `Between ${one === "Outside" ? "outside" : one} and ${two === "Outside" ? "outside" : two}`);
 
 function Head({ title, detail, children, onClose }: { title: string; detail?: string; children?: ReactNode; onClose?(): void }) {
   return (
     <header className="pl-panel-head">
       <div>
-        <h2>{title}</h2>
+        <h2 tabIndex={-1}>{title}</h2>
         {detail ? <small>{detail}</small> : null}
       </div>
       {children}
@@ -207,7 +194,7 @@ export function freeName(name: string, taken: readonly string[]) {
   return `${name} ${number}`;
 }
 
-export function RoomPart({ draft, units, onChange, onPick, placed, ceiling }: PartProps & { placed: PlacedRoom; ceiling: number }) {
+export function RoomPart({ draft, rooms, units, onChange, onPick, placed, ceiling }: PartProps & { placed: PlacedRoom; ceiling: number }) {
   const { room } = placed;
   const id = useId();
   const size = roomSize(placed, units);
@@ -238,6 +225,18 @@ export function RoomPart({ draft, units, onChange, onPick, placed, ceiling }: Pa
           <Toggle label="Shaft or closed space" checked={room.shaft === true} onChange={(shaft) => onChange((now) => setRoom(now, room.id, { shaft }))} />
           <small id={id}>Nobody goes in there, so it isn't built or lit.</small>
         </div>
+        <Section title="Walls, doors and windows">
+          <ul className="pl-rooms">
+            {aroundRoom(draft, rooms, placed).map(({ picked, text, length }) => (
+              <li key={picked.id}>
+                <button type="button" className={picked.kind === "opening" ? "is-in-wall" : ""} onClick={() => onPick(picked)}>
+                  <span>{text}</span>
+                  <small>{formatAbout(length, units)}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Section>
       </div>
     </>
   );
