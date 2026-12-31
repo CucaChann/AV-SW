@@ -3,7 +3,8 @@ import type { Room, SurfaceId, Vec3, WallId } from "../model/types";
 import { WALLS } from "../model/types";
 import { rowsOf } from "./finishes";
 import { wallFrame, wallHeight, wallLength } from "./frames";
-import { MeshBuilder, type BoxFace, type Rect } from "./meshBuilder";
+import { MeshBuilder, turned, type Rect } from "./meshBuilder";
+import { capProfile, frameProfile, runProfile, type Lie, type Profile, type ProfilePoint } from "./moulding";
 import type { LightSlot, Opening, SceneMesh } from "./types";
 
 /** Light is resolved at this grid size on each surface, metres. */
@@ -13,10 +14,15 @@ const CEILING_STEP = 0.09;
 const COVE_STEP = 0.05;
 
 const BASEBOARD_HEIGHT = 0.12;
-const BASEBOARD_DEPTH = 0.014;
-const BASEBOARD_EDGE = 0.0025;
+/**
+ * From the floor up: a flat board, a soft slope toward the wall, and the bead of caulk that closes it.
+ * The slope is tall enough to stay one calm line from across the room.
+ */
+const BASEBOARD: Profile = [[0, 0.014], [0.1, 0.014], [0.1055, 0.0125], [0.1165, 0.0075], [BASEBOARD_HEIGHT - 0.0006, 0.0048], [BASEBOARD_HEIGHT, 0.0025], [BASEBOARD_HEIGHT + 0.002, 0]];
 /** Thickness of the front lip that hides cove light. */
 const LIP_THICKNESS = 0.02;
+/** The plaster corner below that lip is eased this much. */
+const LIP_EDGE = 0.003;
 const TROUGH_FLOOR = 0.015;
 /** Height of a strip's lens above the surface it sits on. */
 const LENS_LIFT = 0.012;
@@ -64,14 +70,7 @@ export function buildRoom(room: Room, openings: Opening[]) {
 
     if (room.baseboard) {
       const board = new MeshBuilder(wallFrame(room, wall));
-      // In the corners, two boards end against the other two.
-      const short = wall === "east" || wall === "west" ? BASEBOARD_DEPTH : 0;
-      for (const [from, to] of gapsBetween(length, holes.filter((hole) => hole.v0 < BASEBOARD_HEIGHT))) {
-        const ends: BoxFace[] = [...(from < 0.001 ? (["-x"] as const) : []), ...(to > length - 0.001 ? (["+x"] as const) : [])];
-        const x0 = Math.max(from, short) - length / 2;
-        const x1 = Math.min(to, length - short) - length / 2;
-        board.box([x0, 0, 0], [x1, BASEBOARD_HEIGHT, BASEBOARD_DEPTH], { step: 0.12, bevel: BASEBOARD_EDGE, skip: ["-z", "-y", ...ends] });
-      }
+      for (const [from, to] of gapsBetween(length, holes.filter((hole) => hole.v0 < BASEBOARD_HEIGHT))) baseboard(board, length, from, to);
       add(`${wall}-baseboard`, wall, board, { finish: "lacquer-white", hideBehind: wall });
     }
   }
@@ -95,18 +94,24 @@ export function buildRoom(room: Room, openings: Opening[]) {
     const top = h + spec.rise;
     const base = h + TROUGH_FLOOR;
 
-    ceiling("soffit", downQuad(-hw, hw, -hd, hd, h, CEILING_STEP, [{ u0: border, u1: w - border, v0: border, v1: d - border }]));
+    const edge = border - LIP_EDGE;
+    ceiling("soffit", downQuad(-hw, hw, -hd, hd, h, CEILING_STEP, [{ u0: edge, u1: w - edge, v0: edge, v1: d - edge }]));
     ceiling("raised", downQuad(-rx, rx, -rz, rz, top, COVE_STEP), { cellSize: 0.14 });
 
-    const cove = new MeshBuilder();
-    const lipTop = h + spec.lip;
     // Lip around the opening: visible from the room on its inner face, dark side toward the strip.
-    for (const s of [1, -1]) {
-      const near = (value: number) => Math.min(s * value, s * (value + LIP_THICKNESS));
-      const far = (value: number) => Math.max(s * value, s * (value + LIP_THICKNESS));
-      cove.box([-ix - LIP_THICKNESS, h, near(iz)], [ix + LIP_THICKNESS, lipTop, far(iz)], { step: 0.05 });
-      cove.box([near(ix), h, -iz], [far(ix), lipTop, iz], { step: 0.05 });
-    }
+    const cove = new MeshBuilder(turned([0, h, 0], "x", 90));
+    const [lx, lz] = [ix + LIP_THICKNESS, iz + LIP_THICKNESS];
+    // It starts just behind the edge of the ceiling, then turns the corner in a small round.
+    const lip: Profile = [
+      [LIP_THICKNESS - LIP_EDGE - 0.001, -0.0002],
+      [LIP_THICKNESS - LIP_EDGE, -0.0002],
+      [LIP_THICKNESS - LIP_EDGE * 0.3, -LIP_EDGE * 0.45],
+      [LIP_THICKNESS, -LIP_EDGE],
+      [LIP_THICKNESS, -spec.lip],
+      [0, -spec.lip],
+      [0, 0],
+    ];
+    frameProfile(cove, { x0: -lx, x1: lx, y0: -lz, y1: lz }, lip, { step: 0.1, soft: 0.002 });
     ceiling("cove-lip", cove, { cellSize: 0.1 });
 
     // Trough floor, seen only by the light itself.
@@ -148,6 +153,19 @@ export function buildRoom(room: Room, openings: Opening[]) {
   }
 
   return { meshes, slots };
+}
+
+/** One board along a wall, mitred in the corners of the room and cut square at openings. */
+function baseboard(builder: MeshBuilder, wall: number, from: number, to: number) {
+  const mitre = ([, front]: ProfilePoint) => front;
+  // Into the opening by a hair, so that the end is never level with what lines it.
+  const past = () => -0.0004;
+  const [first, last] = [from < 0.001, to > wall - 0.001];
+  const lie: Lie = { start: [from - wall / 2, 0, 0], along: [1, 0, 0], inward: [0, 1, 0], front: [0, 0, 1], length: to - from };
+  runProfile(builder, BASEBOARD, lie, { step: 0.12, soft: 0.0015, cut: [first ? mitre : past, last ? mitre : past] });
+  const ends: Lie = { ...lie, start: [lie.start[0] - 0.0004, 0, 0], length: lie.length + 0.0008 };
+  if (!first) capProfile(builder, BASEBOARD, ends, "start");
+  if (!last) capProfile(builder, BASEBOARD, ends, "end");
 }
 
 const SIDE_NAMES: Record<WallId, string> = { north: "north side", east: "east side", south: "south side", west: "west side" };

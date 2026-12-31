@@ -309,7 +309,8 @@ export class MeshBuilder {
     const size: Vec3 = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
     if (size.some((length) => length <= 1e-5)) return this;
     const step = options.step ?? DEFAULT_STEP;
-    const r = Math.max(0, Math.min(options.bevel ?? this.stuff.soft ?? 0, ...size.map((length) => length / 2.01)));
+    // Edges of stonework stay square: its faces come in pieces.
+    const r = this.stuff.rows ? 0 : Math.max(0, Math.min(options.bevel ?? this.stuff.soft ?? 0, ...size.map((length) => length / 2.01)));
     const grain = options.grain ?? (size[0] >= size[1] && size[0] >= size[2] ? "x" : size[1] >= size[2] ? "y" : "z");
     const skip = new Set(options.skip ?? []);
     const has = (axis: number, side: number) => !skip.has(`${side > 0 ? "+" : "-"}${"xyz"[axis]}` as BoxFace);
@@ -340,8 +341,7 @@ export class MeshBuilder {
         else faces.set(`${axis}|${side}`, { ...this.sheet(origin, u, v, options), across, flip });
       }
     }
-    // Edges of stonework stay square: its faces come in pieces.
-    if (r > 0 && !this.stuff.rows) {
+    if (r > 0) {
       if (r > ROUND_FROM) this.roundEdges(min, max, r, step, grain, has);
       else this.slantEdges(faces, has);
     }
