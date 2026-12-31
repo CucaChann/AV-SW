@@ -1,0 +1,84 @@
+/** Makes a plan of the walls that were found: which of them belong to the building, where they meet, what is in them. */
+import { boundsOf, cross2, distance, toward, type Bounds } from "../geometry";
+import type { Bar } from "./bars";
+import { alongOf, placeOn, type Way } from "./ready";
+import { crossingsOf, wholeBar, type Wall } from "./walls";
+import type { Point } from "../types";
+
+export type Joined = Wall & { a: Point; b: Point; /** What each end meets: nothing, or other walls by their place in the list. */ meets: [number[], number[]] };
+
+const END = ["from", "to"] as const;
+
+/** Moves the ends of walls to where their middle lines meet those of others. */
+export function joinEnds(walls: readonly Wall[], ways: readonly Way[], blur: number): Joined[] {
+  const pieces: Bar[] = walls.map(wholeBar);
+  const index = new Map(pieces.map((piece, i) => [piece, i]));
+  const joined = walls.map((wall): Joined => {
+    const way = ways[wall.way];
+    const crossings = crossingsOf(ways, wall, pieces, blur);
+    const ends = END.map((end) => {
+      const sign = end === "to" ? 1 : -1;
+      const near = crossings.filter(({ from, to }) => wall[end] > from - 0.09 - blur * 1.5 && wall[end] < to + 0.09 + blur * 1.5);
+      if (near.length === 0) return { point: placeOn(way, wall[end], wall.at), meets: [] as number[] };
+      const best = near.reduce((one, two) => (Math.abs(two.s - wall[end]) < Math.abs(one.s - wall[end]) - 1e-6 ? two : one));
+      // Never so far back that the wall turns around.
+      const s = sign > 0 ? Math.max(best.s, wall.from + 0.02) : Math.min(best.s, wall.to - 0.02);
+      return { point: placeOn(way, s, wall.at), meets: near.map(({ piece }) => index.get(piece)!) };
+    });
+    return { ...wall, a: ends[0].point, b: ends[1].point, meets: [ends[0].meets, ends[1].meets] };
+  });
+  // Walls that go on in nearly the same direction, thinner or a little aside, and the pieces of round walls.
+  joined.forEach((one, i) => {
+    END.forEach((_, end) => {
+      if (one.meets[end].length > 0) return;
+      const place = end === 0 ? one.a : one.b;
+      for (let j = 0; j < joined.length; j += 1) {
+        const two = joined[j];
+        if (i === j) continue;
+        const reach = Math.max(one.thick, two.thick) / 2 + 0.06 + blur;
+        const other = distance(place, two.a) < reach ? 0 : distance(place, two.b) < reach ? 1 : null;
+        if (other === null) continue;
+        const [d, e] = [toward(one.a, one.b), toward(two.a, two.b)];
+        if (Math.abs(cross2(d, e)) > 0.5) continue;
+        const there = other === 0 ? two.a : two.b;
+        if (one.way === two.way) {
+          // Side by side at a step: one centimetre into each other, so that no gap stays.
+          const sign = end === 0 ? -1 : 1;
+          const s = alongOf(ways[one.way], there) + sign * 0.01;
+          const point = placeOn(ways[one.way], s, one.at);
+          if (end === 0) one.a = point;
+          else one.b = point;
+        } else {
+          const middle: Point = [(place[0] + there[0]) / 2, (place[1] + there[1]) / 2];
+          if (end === 0) one.a = middle;
+          else one.b = middle;
+          if (other === 0) two.a = middle;
+          else two.b = middle;
+          two.meets[other].push(i);
+        }
+        one.meets[end].push(j);
+        break;
+      }
+    });
+  });
+  return joined;
+}
+
+export type Group = { walls: Joined[]; length: number; box: Bounds };
+
+/** Walls that hang together, the largest group first. */
+export function groupsOf(walls: readonly Joined[]): Group[] {
+  const parent = walls.map((_, i) => i);
+  const root = (i: number): number => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]];
+    return i;
+  };
+  walls.forEach(({ meets }, i) => meets.flat().forEach((j) => (parent[root(i)] = root(j))));
+  const groups = new Map<number, Joined[]>();
+  walls.forEach((wall, i) => groups.set(root(i), [...(groups.get(root(i)) ?? []), wall]));
+  return [...groups.values()]
+    .map((list) => ({ walls: list, length: list.reduce((sum, { a, b }) => sum + distance(a, b), 0), box: boundsOf(list.flatMap(({ a, b }) => [a, b])) }))
+    .sort((one, two) => two.length - one.length);
+}
+
+export const apartBy = (one: Bounds, two: Bounds) => Math.max(one.left - two.right, two.left - one.right, one.top - two.bottom, two.top - one.bottom);
