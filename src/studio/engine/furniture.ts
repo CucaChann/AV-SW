@@ -2,6 +2,7 @@
 import {
   BufferAttribute,
   BufferGeometry,
+  Color,
   DoubleSide,
   Matrix3,
   Matrix4,
@@ -27,24 +28,50 @@ export type ModelPart = {
   material: MeshStandardMaterial;
   /** Average diffuse color for bounced light. */
   reflectance: [number, number, number];
+  /** Lit from both sides, and some of it comes through. */
   leaves: boolean;
+  /** Whether it throws calculated shadows; see `FLAT` and `fine`. */
+  occludes: boolean;
+};
+
+/** What a material needs besides the pictures in the file. */
+type Surface = Structure & {
+  /** Factor for the roughness in the file. */
+  rough?: number;
+  /** The soft bloom of cloth, seen along its edges. */
+  sheen?: number;
+  /** Too small for calculated shadows, which are only known at corners: they would be blotches. */
+  fine?: boolean;
 };
 
 /**
- * Small structure for the materials in the files, by what they are called there.
- * Chosen by eye, like that of the finishes. Pictures that cover a whole piece of
- * furniture run in all directions, so theirs has none.
+ * By what the materials are called in the files; the first that fits counts.
+ * Small structure is chosen by eye, like that of the finishes. Pictures that
+ * cover a whole piece of furniture run in all directions, so theirs has no
+ * grain. Cloth and leather come out of a scanner shinier than they look in a
+ * room, so theirs is taken back. Leaves come out dull.
  */
-const STRUCTURES: Array<[RegExp, Structure]> = [
-  [/glass|leaves/i, {}],
-  [/boucle|wool|bark/i, { clouds: { tone: 0.04, rough: 0.03, wave: 0 } }],
-  [/linen|sheet|bedding|fabric|cloth|velvet|canvas|artwork/i, { micro: { kind: "weave", slope: 0.09, rough: 0.03, tone: 0.03 }, clouds: { tone: 0.03, rough: 0.02, wave: 0 } }],
-  [/leather|pillow|sofa|ottoman|lounge/i, { micro: { kind: "pebble", slope: 0.05, rough: 0.07, tone: 0.03 }, clouds: { tone: 0.04, rough: 0.09, wave: 0.002 } }],
-  [/walnut_oiled/i, { micro: { kind: "pores", slope: 0.04, rough: 0.1, tone: 0.06 }, clouds: { tone: 0.035, rough: 0.09, wave: 0.0012 } }],
-  [/brass|steel_black|metal|bronze|whale|horse/i, { micro: { kind: "grit", slope: 0.012, rough: 0.09, tone: 0.01 }, clouds: { tone: 0.03, rough: 0.12, wave: 0.002 } }],
-  [/marble|round|vase|bust|pot|plaster/i, { micro: { kind: "grit", slope: 0.012, rough: 0.1, tone: 0.02 }, clouds: { tone: 0.02, rough: 0.1, wave: 0.001 } }],
+const SURFACES: Array<[RegExp, Surface]> = [
+  [/glass|photo_|^tea$|wick/i, {}],
+  [/twig_leaves/i, { rough: 0.72, fine: true, clouds: { tone: 0.06, rough: 0.06, wave: 0 } }],
+  [/leaves/i, { rough: 0.72, clouds: { tone: 0.06, rough: 0.06, wave: 0 } }],
+  [/soil/i, { micro: { kind: "pebble", slope: 0.45, rough: 0.03, tone: 0.28 }, clouds: { tone: 0.12, rough: 0.02, wave: 0.06 } }],
+  [/velvet/i, { sheen: 0.8, rough: 1.15, clouds: { tone: 0.08, rough: 0.05, wave: 0 } }],
+  [/boucle|wool/i, { sheen: 0.35, rough: 1.25, clouds: { tone: 0.04, rough: 0.03, wave: 0 } }],
+  [/fruit/i, { rough: 1.2 }],
+  [/bark|rope|shell/i, { clouds: { tone: 0.04, rough: 0.03, wave: 0 } }],
+  [/canvas|artwork/i, { micro: { kind: "weave", slope: 0.09, rough: 0.03, tone: 0.03 }, clouds: { tone: 0.03, rough: 0.02, wave: 0 } }],
+  [/linen|sheet|bedding|fabric|cloth/i, { sheen: 0.2, rough: 1.25, micro: { kind: "weave", slope: 0.09, rough: 0.03, tone: 0.03 }, clouds: { tone: 0.03, rough: 0.02, wave: 0 } }],
+  [/lounge|ottoman/i, { rough: 1.45, micro: { kind: "pebble", slope: 0.05, rough: 0.07, tone: 0.03 }, clouds: { tone: 0.04, rough: 0.09, wave: 0.002 } }],
+  [/leather|pillow|sofa|dining_chair/i, { rough: 1.2, micro: { kind: "pebble", slope: 0.05, rough: 0.07, tone: 0.03 }, clouds: { tone: 0.04, rough: 0.09, wave: 0.002 } }],
+  [/walnut_(oiled|dark)|oak_oiled|board_/i, { micro: { kind: "pores", slope: 0.04, rough: 0.1, tone: 0.06 }, clouds: { tone: 0.035, rough: 0.09, wave: 0.0012 } }],
+  [/brass|steel_black|metal|bronze|whale|horse|cabinet/i, { micro: { kind: "grit", slope: 0.012, rough: 0.09, tone: 0.01 }, clouds: { tone: 0.03, rough: 0.12, wave: 0.002 } }],
+  [/wax|paper/i, { micro: { kind: "grit", slope: 0.01, rough: 0.05, tone: 0.012 }, clouds: { tone: 0.02, rough: 0.06, wave: 0.0012 } }],
+  [/marble|stone|round|vase|bust|pot|plaster|porcelain/i, { micro: { kind: "grit", slope: 0.012, rough: 0.1, tone: 0.02 }, clouds: { tone: 0.02, rough: 0.1, wave: 0.001 } }],
   [/./, { micro: { kind: "grit", slope: 0.025, rough: 0.09, tone: 0.03 }, clouds: { tone: 0.03, rough: 0.09, wave: 0.001 } }],
 ];
+
+export const surfaceOf = (materialName: string): Surface => SURFACES.find(([name]) => name.test(materialName))![1];
 
 /** What a corner carries besides its place and direction. */
 const EXTRAS = ["uv", "uv1", "uv2", "color"];
@@ -58,6 +85,12 @@ const LONGEST_ON_TOP = 0.1;
 const LONGEST_ELSEWHERE = 0.25;
 /** Faces smaller than this that look up are rounded edges and trim, m2. */
 const SMALL_TOP = 0.001;
+/**
+ * The shadow of something this flat, metres, falls between the corners of the
+ * table it lies on and would be a blotch. The picture's own contact shadows
+ * and the ray tracer do it better.
+ */
+const FLAT = 0.08;
 
 export type Model = { parts: ModelPart[]; size: Vector3 };
 
@@ -132,6 +165,7 @@ export class FurnitureLibrary {
         size.z = Math.max(size.z, Math.abs(part.positions[i + 2]) * 2);
       }
     }
+    for (const part of parts) part.occludes &&= size.y > FLAT;
     return { parts, size };
   }
 
@@ -143,31 +177,24 @@ export class FurnitureLibrary {
     const indices = geometry.index!.array as Uint32Array;
 
     const source = mesh.material;
-    const material = source instanceof MeshPhysicalMaterial ? new MeshPhysicalMaterial() : new MeshStandardMaterial();
-    material.copy(source);
-    material.envMap = null;
-    // Blended transparency can't be lit per surface; leaves and lace look right as cut-outs.
-    const leaves = source.alphaTest > 0 || source.transparent;
-    material.transparent = false;
-    material.alphaTest = leaves ? 0.45 : 0;
-    if (leaves) material.side = DoubleSide;
-    for (const texture of [material.map, material.normalMap, material.roughnessMap]) if (texture) texture.anisotropy = this.anisotropy;
-    const { uv } = geometry.attributes;
-    const structure = this.details && uv && STRUCTURES.find(([name]) => name.test(source.name))![1];
-    if (structure?.micro || structure?.clouds) {
-      const metres = metresPerTurn(positions, uv.array, indices);
-      patchMaterial(material, this.shared, { thin: leaves, detail: this.details!.uniforms(structure, metres) });
-      setDetails(material, { ...structure, metres });
-    } else {
-      patchMaterial(material, this.shared, { thin: leaves });
-    }
-
     const mean = source.map ? averageColor(source.map) : null;
     const metal = source.metalnessMap ? 0 : source.metalness;
     const reflectance = [source.color.r, source.color.g, source.color.b].map((value, index) =>
       Math.min(0.9, value * (mean ? mean[index] : 1) * (1 - metal * 0.65)),
     ) as [number, number, number];
-    return { positions, normals, indices, geometry, material, reflectance, leaves };
+
+    const { material, leaves } = ownMaterial(source, reflectance);
+    for (const texture of [material.map, material.normalMap, material.roughnessMap]) if (texture) texture.anisotropy = this.anisotropy;
+    const { micro, clouds, fine } = surfaceOf(source.name);
+    const { uv } = geometry.attributes;
+    if (this.details && uv && (micro || clouds)) {
+      const metres = metresPerTurn(positions, uv.array, indices);
+      patchMaterial(material, this.shared, { thin: leaves, detail: this.details.uniforms({ micro, clouds }, metres) });
+      setDetails(material, { micro, clouds, metres });
+    } else {
+      patchMaterial(material, this.shared, { thin: leaves });
+    }
+    return { positions, normals, indices, geometry, material, reflectance, leaves, occludes: !fine };
   }
 
   materials() {
@@ -185,6 +212,30 @@ export class FurnitureLibrary {
     this.ready.clear();
     this.models.clear();
   }
+}
+
+/** The material of a file the way the rooms show it, and whether it is that of leaves. */
+export function ownMaterial(source: MeshStandardMaterial, reflectance: [number, number, number]) {
+  const { rough = 1, sheen = 0 } = surfaceOf(source.name);
+  const material = sheen > 0 ? new MeshPhysicalMaterial() : new MeshStandardMaterial();
+  const { defines } = material;
+  // The physical one's own copy asks for coats and the like, which the files don't have.
+  MeshStandardMaterial.prototype.copy.call(material, source);
+  material.defines = defines;
+  material.envMap = null;
+  material.roughness *= rough;
+  // Blended transparency can't be lit per surface; lace and leaves painted on cards look right as cut-outs.
+  const cutOut = source.alphaTest > 0 || source.transparent;
+  const leaves = cutOut || /leaves/i.test(source.name);
+  material.transparent = false;
+  material.alphaTest = cutOut ? 0.45 : 0;
+  if (leaves) material.side = DoubleSide;
+  if (material instanceof MeshPhysicalMaterial) {
+    material.sheen = sheen;
+    material.sheenRoughness = 0.5;
+    material.sheenColor.setRGB(...reflectance).lerp(new Color(1, 1, 1), 0.3);
+  }
+  return { material, leaves };
 }
 
 /** Average linear color of a texture's opaque pixels. */

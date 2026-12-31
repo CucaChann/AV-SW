@@ -69,11 +69,16 @@ crystals added.
 | armchair-oak-leather | [modern_arm_chair_01](https://polyhaven.com/a/modern_arm_chair_01) | Vibrant Nordic | Scaled to 90 / 85 / 89 percent (w/h/d) for a 0.46 m seat height |
 | art-abstract-framed | [hanging_picture_frame_01](https://polyhaven.com/a/hanging_picture_frame_01) | James Ray Cock | Frame enlarged 1.6 times, glass removed; the abstract artwork was generated for this project and is not from Poly Haven |
 | bar-stool-barrel | [Ottoman_01](https://polyhaven.com/a/Ottoman_01), [curly_teddy_natural](https://polyhaven.com/a/curly_teddy_natural) | Caspian Fortune, colormass, Rico Cilliers | Assembled from resized and curved Ottoman_01 cushions; fabric recoloured ivory; legs and footrest are simple original geometry |
+| basket-throws | [poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone) | colormass, Rico Cilliers | Wool recoloured camel and oat; basket, rope and rolled throws are original |
 | bed-upholstered | [GothicBed_01](https://polyhaven.com/a/GothicBed_01), [Ottoman_01](https://polyhaven.com/a/Ottoman_01), [throw_pillows_01](https://polyhaven.com/a/throw_pillows_01), [poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone), [rough_linen](https://polyhaven.com/a/rough_linen), [velour_velvet](https://polyhaven.com/a/velour_velvet) | Kirill Sannikov, Caspian Fortune, Serhii Khromov, colormass, Rico Cilliers | Assembled from the parts listed; bedding cleaned to white, fabrics recoloured; plinth is simple original geometry |
+| book-open | [round_spectacles](https://polyhaven.com/a/round_spectacles), [rough_linen](https://polyhaven.com/a/rough_linen) | Sean Buckley, colormass, Rico Cilliers | Lenses removed; cloth recoloured; the book, its text and its picture are original |
 | books-row | [decorative_book_set_01](https://polyhaven.com/a/decorative_book_set_01) | James Ray Cock | Covers replaced by plain cloth colours with generic titles; book sizes varied |
 | books-stack | [decorative_book_set_01](https://polyhaven.com/a/decorative_book_set_01) | James Ray Cock | Covers replaced by plain cloth colours with a generic title |
 | bowl-burl-walnut | [wooden_bowl_02](https://polyhaven.com/a/wooden_bowl_02) | Kuutti Siitonen | Enlarged 2.2 times to centrepiece size and recoloured dark walnut |
+| bowl-lemons | [lemon](https://polyhaven.com/a/lemon) | Kuutti Siitonen | Nine lemons laid together; the stoneware bowl is simple original geometry |
 | bust-marble | [marble_bust_01](https://polyhaven.com/a/marble_bust_01) | Rico Cilliers | Resized |
+| candlesticks-brass | Made for this project | Light Studio | Original geometry |
+| clock-table | [walnut_veneer_02](https://polyhaven.com/a/walnut_veneer_02) | Jenelle van Heerden | Wood darkened; the clock is original geometry |
 | coffee-table-marble-round | [coffee_table_round_01](https://polyhaven.com/a/coffee_table_round_01) | Ulan Cabanilla | Marble tinted slightly warmer |
 | coffee-table-stone-oak | [modern_coffee_table_01](https://polyhaven.com/a/modern_coffee_table_01) | Amin | Resized |
 | dining-chair-barrel | [Ottoman_01](https://polyhaven.com/a/Ottoman_01), [rough_linen](https://polyhaven.com/a/rough_linen) | Caspian Fortune, colormass, Rico Cilliers | Assembled from resized and curved Ottoman_01 cushions; fabric recoloured oat; legs are simple original geometry |
@@ -81,24 +86,35 @@ crystals added.
 | dining-table-marble-round | [coffee_table_round_01](https://polyhaven.com/a/coffee_table_round_01) | Ulan Cabanilla | Coffee table enlarged and raised to dining height; marble tinted slightly warmer |
 | dining-table-stone-oak | [modern_coffee_table_01](https://polyhaven.com/a/modern_coffee_table_01) | Amin | Coffee table enlarged to dining size |
 | floor-lamp-globe | [modern_ceiling_lamp_01](https://polyhaven.com/a/modern_ceiling_lamp_01) | James Ray Cock | Metal neck reused; globe, stem and foot are simple original geometry |
+| kitchen-boards | [wooden_cutting_board](https://polyhaven.com/a/wooden_cutting_board), [wooden_spoon](https://polyhaven.com/a/wooden_spoon), [walnut_veneer_02](https://polyhaven.com/a/walnut_veneer_02) | Kuutti Siitonen, Ronnie Barter, Jenelle van Heerden | Placed together; wood darkened; round board, jar and mill are simple original geometry |
 | lounge-chair-midcentury | [mid_century_lounge_chair](https://polyhaven.com/a/mid_century_lounge_chair) | Kuutti Siitonen | Resized |
 | nightstand-walnut | [steel_frame_shelves_03](https://polyhaven.com/a/steel_frame_shelves_03), [walnut_veneer_02](https://polyhaven.com/a/walnut_veneer_02) | Ulan Cabanilla, Jenelle van Heerden | Drawer unit narrowed, one pull per drawer, darker walnut; legs are simple original geometry |
 | ottoman-leather | [Ottoman_01](https://polyhaven.com/a/Ottoman_01) | Caspian Fortune | Scaled to 84 / 73 / 88 percent (w/h/d) for a 0.46 m height |
 | painting-gilt-landscape | [fancy_picture_frame_01](https://polyhaven.com/a/fancy_picture_frame_01) | Rob Tuytel, Rico Cilliers | Resized |
 | pendant-globe | [modern_ceiling_lamp_01](https://polyhaven.com/a/modern_ceiling_lamp_01) | James Ray Cock | Inner bulb removed; hangs from the top of its bounding box |
+| picture-frames | [standing_picture_frame_01](https://polyhaven.com/a/standing_picture_frame_01), [standing_picture_frame_02](https://polyhaven.com/a/standing_picture_frame_02) | James Ray Cock | Placed together, glass removed; the smaller frame resized and recoloured walnut, its picture turned to black and white |
 | plant-caladium | [potted_plant_02](https://polyhaven.com/a/potted_plant_02) | Rico Cilliers | Terracotta pot recoloured stone white; loose soil thinned out |
+| plant-calathea | [calathea_orbifolia_01](https://polyhaven.com/a/calathea_orbifolia_01) | Rob Tuytel, Rico Cilliers | Plant thinned out to one clump; the pot is simple original geometry |
+| plant-olive | [shrub_02](https://polyhaven.com/a/shrub_02) | Rico Cilliers | Twigs shortened, leaves made smaller, paired and recoloured olive green; trunk, pot and their textures are original |
 | plant-pachira-tree | [pachira_aquatica_01](https://polyhaven.com/a/pachira_aquatica_01), [ceramic_vase_03](https://polyhaven.com/a/ceramic_vase_03), [potted_plant_04](https://polyhaven.com/a/potted_plant_04) | Rob Tuytel, Rico Cilliers, James Ray Cock | Tree placed in an enlarged vase recoloured charcoal, with pebbles added |
 | plant-succulent | [potted_plant_04](https://polyhaven.com/a/potted_plant_04) | James Ray Cock | Resized |
+| pouf-boucle | [curly_teddy_natural](https://polyhaven.com/a/curly_teddy_natural), [walnut_veneer_02](https://polyhaven.com/a/walnut_veneer_02) | colormass, Rico Cilliers, Jenelle van Heerden | Fabric recoloured ivory, wood darkened; the shape is original geometry |
 | sculpture-horse-bronze | [horse_head](https://polyhaven.com/a/horse_head) | Tina | Resized |
+| sculpture-links | Made for this project | Light Studio | Original geometry and texture |
 | sculpture-whale-bronze | [bronze_whale_statue](https://polyhaven.com/a/bronze_whale_statue) | Tina | Resized |
 | shelving-steel-walnut | [steel_frame_shelves_03](https://polyhaven.com/a/steel_frame_shelves_03) | Ulan Cabanilla | Resized |
 | side-table-marble-round | [coffee_table_round_01](https://polyhaven.com/a/coffee_table_round_01) | Ulan Cabanilla | Coffee table narrowed and raised to side-table proportions; marble tinted slightly warmer |
-| sideboard-slatted-walnut | [modern_wooden_cabinet](https://polyhaven.com/a/modern_wooden_cabinet) | Patrik Pangerl | Resized |
+| sideboard-slatted-walnut | [modern_wooden_cabinet](https://polyhaven.com/a/modern_wooden_cabinet), [walnut_veneer_02](https://polyhaven.com/a/walnut_veneer_02) | Patrik Pangerl, Jenelle van Heerden | Resized; wooden faces given a sharper veneer of the same color |
 | sofa-boucle-modular | [Ottoman_01](https://polyhaven.com/a/Ottoman_01), [curly_teddy_natural](https://polyhaven.com/a/curly_teddy_natural) | Caspian Fortune, colormass, Rico Cilliers | Assembled from resized Ottoman_01 cushions; fabric recoloured ivory; plinth is simple original geometry |
 | sofa-oak-leather | [modern_arm_chair_01](https://polyhaven.com/a/modern_arm_chair_01) | Vibrant Nordic | Three-seat version of the armchair: frame widened, seat repeated, back lowered, scaled to a 0.46 m seat height |
 | sofa-tufted-leather | [sofa_02](https://polyhaven.com/a/sofa_02) | Kirill Sannikov | Resized |
+| stand-pomegranates | [food_pomegranate_01](https://polyhaven.com/a/food_pomegranate_01) | Oliver Harries | Five resized pomegranates laid together; the stone stand and its texture are original |
 | table-lamp-globe | [modern_ceiling_lamp_01](https://polyhaven.com/a/modern_ceiling_lamp_01) | James Ray Cock | Metal neck reused; globe, stem and foot are simple original geometry |
+| tea-set | [tea_set_01](https://polyhaven.com/a/tea_set_01), [walnut_veneer_02](https://polyhaven.com/a/walnut_veneer_02) | James Ray Cock, Rico Cilliers, Jurita Burger, Jenelle van Heerden | Printed pattern removed; wood lightened to oak; tray and tea are simple original geometry |
+| throw-folded | [poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone) | colormass, Rico Cilliers | Wool recoloured camel; the folded cloth is original geometry |
 | throw-pillows | [throw_pillows_01](https://polyhaven.com/a/throw_pillows_01), [rough_linen](https://polyhaven.com/a/rough_linen), [velour_velvet](https://polyhaven.com/a/velour_velvet) | Serhii Khromov, colormass, Rico Cilliers | Zigzag print replaced by plain ivory linen and clay velvet |
+| tray-candle | [lambis_shell](https://polyhaven.com/a/lambis_shell), [shrub_04](https://polyhaven.com/a/shrub_04), [walnut_veneer_02](https://polyhaven.com/a/walnut_veneer_02) | Kuutti Siitonen, Rico Cilliers, Jenelle van Heerden | Shell and twig resized; wood darkened; tray, candle and vase are simple original geometry |
 | vase-bottle-white | [ceramic_vase_01](https://polyhaven.com/a/ceramic_vase_01) | James Ray Cock | Resized |
+| vase-branches | [shrub_02](https://polyhaven.com/a/shrub_02), [ceramic_vase_02](https://polyhaven.com/a/ceramic_vase_02) | Rico Cilliers, James Ray Cock | Twigs shortened, leaves made smaller, paired and recoloured olive green, set into the resized vase |
 | vase-handle-matte | [ceramic_vase_04](https://polyhaven.com/a/ceramic_vase_04) | James Ray Cock | Resized |
 | vase-tall-square | [ceramic_vase_03](https://polyhaven.com/a/ceramic_vase_03) | James Ray Cock | Recoloured matte black |

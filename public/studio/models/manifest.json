@@ -236,7 +236,7 @@
         0.576
       ],
       "triangles": 11990,
-      "bytes": 372900,
+      "bytes": 372912,
       "front": "+z",
       "mount": "floor"
     },
@@ -522,7 +522,7 @@
         0.46
       ],
       "triangles": 2312,
-      "bytes": 106796,
+      "bytes": 105812,
       "front": "+z",
       "mount": "floor",
       "sources": [
@@ -551,7 +551,8 @@
       "category": "storage",
       "polyhavenId": "modern_wooden_cabinet",
       "authors": [
-        "Patrik Pangerl"
+        "Patrik Pangerl",
+        "Jenelle van Heerden"
       ],
       "url": "https://polyhaven.com/a/modern_wooden_cabinet",
       "file": "models/sideboard-slatted-walnut.glb",
@@ -560,10 +561,29 @@
         0.68,
         0.52
       ],
-      "triangles": 7600,
-      "bytes": 519088,
+      "triangles": 7684,
+      "bytes": 583404,
       "front": "+z",
-      "mount": "floor"
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "modern_wooden_cabinet",
+          "authors": [
+            "Patrik Pangerl"
+          ],
+          "url": "https://polyhaven.com/a/modern_wooden_cabinet",
+          "use": "cabinet"
+        },
+        {
+          "polyhavenId": "walnut_veneer_02",
+          "authors": [
+            "Jenelle van Heerden"
+          ],
+          "url": "https://polyhaven.com/a/walnut_veneer_02",
+          "use": "wood"
+        }
+      ],
+      "modified": "Resized; wooden faces given a sharper veneer of the same color"
     },
     {
       "id": "shelving-steel-walnut",
@@ -1092,6 +1112,576 @@
         ],
         "radius": 0.134
       }
+    },
+    {
+      "id": "bowl-lemons",
+      "name": "Bowl of lemons",
+      "category": "decor",
+      "polyhavenId": "lemon",
+      "authors": [
+        "Kuutti Siitonen"
+      ],
+      "url": "https://polyhaven.com/a/lemon",
+      "file": "models/bowl-lemons.glb",
+      "size": [
+        0.324,
+        0.14,
+        0.321
+      ],
+      "triangles": 7752,
+      "bytes": 239240,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "lemon",
+          "authors": [
+            "Kuutti Siitonen"
+          ],
+          "url": "https://polyhaven.com/a/lemon",
+          "use": "fruit"
+        }
+      ],
+      "modified": "Nine lemons laid together; the stoneware bowl is simple original geometry"
+    },
+    {
+      "id": "stand-pomegranates",
+      "name": "Pomegranates on a stone stand",
+      "category": "decor",
+      "polyhavenId": "food_pomegranate_01",
+      "authors": [
+        "Oliver Harries"
+      ],
+      "url": "https://polyhaven.com/a/food_pomegranate_01",
+      "file": "models/stand-pomegranates.glb",
+      "size": [
+        0.296,
+        0.181,
+        0.296
+      ],
+      "triangles": 6632,
+      "bytes": 227356,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "food_pomegranate_01",
+          "authors": [
+            "Oliver Harries"
+          ],
+          "url": "https://polyhaven.com/a/food_pomegranate_01",
+          "use": "fruit"
+        }
+      ],
+      "modified": "Five resized pomegranates laid together; the stone stand and its texture are original"
+    },
+    {
+      "id": "vase-branches",
+      "name": "Vase with olive branches",
+      "category": "plant",
+      "polyhavenId": "shrub_02",
+      "authors": [
+        "Rico Cilliers",
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/shrub_02",
+      "file": "models/vase-branches.glb",
+      "size": [
+        0.724,
+        0.857,
+        0.561
+      ],
+      "triangles": 7918,
+      "bytes": 389880,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "shrub_02",
+          "authors": [
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/shrub_02",
+          "use": "twigs and leaves"
+        },
+        {
+          "polyhavenId": "ceramic_vase_02",
+          "authors": [
+            "James Ray Cock"
+          ],
+          "url": "https://polyhaven.com/a/ceramic_vase_02",
+          "use": "vase"
+        }
+      ],
+      "modified": "Twigs shortened, leaves made smaller, paired and recoloured olive green, set into the resized vase"
+    },
+    {
+      "id": "candlesticks-brass",
+      "name": "Three brass candlesticks",
+      "category": "decor",
+      "polyhavenId": null,
+      "authors": [
+        "Light Studio"
+      ],
+      "url": null,
+      "file": "models/candlesticks-brass.glb",
+      "size": [
+        0.204,
+        0.51,
+        0.189
+      ],
+      "triangles": 6516,
+      "bytes": 167284,
+      "front": "+z",
+      "mount": "surface",
+      "modified": "Original geometry"
+    },
+    {
+      "id": "tray-candle",
+      "name": "Tray with candle, twig and shell",
+      "category": "decor",
+      "polyhavenId": "lambis_shell",
+      "authors": [
+        "Kuutti Siitonen",
+        "Rico Cilliers",
+        "Jenelle van Heerden"
+      ],
+      "url": "https://polyhaven.com/a/lambis_shell",
+      "file": "models/tray-candle.glb",
+      "size": [
+        0.382,
+        0.331,
+        0.382
+      ],
+      "triangles": 8312,
+      "bytes": 375260,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "lambis_shell",
+          "authors": [
+            "Kuutti Siitonen"
+          ],
+          "url": "https://polyhaven.com/a/lambis_shell",
+          "use": "shell"
+        },
+        {
+          "polyhavenId": "shrub_04",
+          "authors": [
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/shrub_04",
+          "use": "twig"
+        },
+        {
+          "polyhavenId": "walnut_veneer_02",
+          "authors": [
+            "Jenelle van Heerden"
+          ],
+          "url": "https://polyhaven.com/a/walnut_veneer_02",
+          "use": "wood"
+        }
+      ],
+      "modified": "Shell and twig resized; wood darkened; tray, candle and vase are simple original geometry"
+    },
+    {
+      "id": "book-open",
+      "name": "Open book with glasses",
+      "category": "decor",
+      "polyhavenId": "round_spectacles",
+      "authors": [
+        "Sean Buckley",
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/round_spectacles",
+      "file": "models/book-open.glb",
+      "size": [
+        0.467,
+        0.072,
+        0.339
+      ],
+      "triangles": 5658,
+      "bytes": 201628,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "round_spectacles",
+          "authors": [
+            "Sean Buckley"
+          ],
+          "url": "https://polyhaven.com/a/round_spectacles",
+          "use": "glasses"
+        },
+        {
+          "polyhavenId": "rough_linen",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/rough_linen",
+          "use": "cloth of the cover"
+        }
+      ],
+      "modified": "Lenses removed; cloth recoloured; the book, its text and its picture are original"
+    },
+    {
+      "id": "picture-frames",
+      "name": "Two standing picture frames",
+      "category": "decor",
+      "polyhavenId": "standing_picture_frame_01",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/standing_picture_frame_01",
+      "file": "models/picture-frames.glb",
+      "size": [
+        0.35,
+        0.25,
+        0.182
+      ],
+      "triangles": 4616,
+      "bytes": 243960,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "standing_picture_frame_01",
+          "authors": [
+            "James Ray Cock"
+          ],
+          "url": "https://polyhaven.com/a/standing_picture_frame_01",
+          "use": "larger frame"
+        },
+        {
+          "polyhavenId": "standing_picture_frame_02",
+          "authors": [
+            "James Ray Cock"
+          ],
+          "url": "https://polyhaven.com/a/standing_picture_frame_02",
+          "use": "smaller frame"
+        }
+      ],
+      "modified": "Placed together, glass removed; the smaller frame resized and recoloured walnut, its picture turned to black and white"
+    },
+    {
+      "id": "tea-set",
+      "name": "Tea for two on a tray",
+      "category": "decor",
+      "polyhavenId": "tea_set_01",
+      "authors": [
+        "James Ray Cock",
+        "Rico Cilliers",
+        "Jurita Burger",
+        "Jenelle van Heerden"
+      ],
+      "url": "https://polyhaven.com/a/tea_set_01",
+      "file": "models/tea-set.glb",
+      "size": [
+        0.46,
+        0.172,
+        0.3
+      ],
+      "triangles": 8184,
+      "bytes": 291284,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "tea_set_01",
+          "authors": [
+            "James Ray Cock",
+            "Rico Cilliers",
+            "Jurita Burger"
+          ],
+          "url": "https://polyhaven.com/a/tea_set_01",
+          "use": "teapot, cups and saucers"
+        },
+        {
+          "polyhavenId": "walnut_veneer_02",
+          "authors": [
+            "Jenelle van Heerden"
+          ],
+          "url": "https://polyhaven.com/a/walnut_veneer_02",
+          "use": "wood"
+        }
+      ],
+      "modified": "Printed pattern removed; wood lightened to oak; tray and tea are simple original geometry"
+    },
+    {
+      "id": "kitchen-boards",
+      "name": "Cutting boards and spoons",
+      "category": "decor",
+      "polyhavenId": "wooden_cutting_board",
+      "authors": [
+        "Kuutti Siitonen",
+        "Ronnie Barter",
+        "Jenelle van Heerden"
+      ],
+      "url": "https://polyhaven.com/a/wooden_cutting_board",
+      "file": "models/kitchen-boards.glb",
+      "size": [
+        0.528,
+        0.449,
+        0.171
+      ],
+      "triangles": 8346,
+      "bytes": 321348,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "wooden_cutting_board",
+          "authors": [
+            "Kuutti Siitonen"
+          ],
+          "url": "https://polyhaven.com/a/wooden_cutting_board",
+          "use": "rectangular board"
+        },
+        {
+          "polyhavenId": "wooden_spoon",
+          "authors": [
+            "Ronnie Barter"
+          ],
+          "url": "https://polyhaven.com/a/wooden_spoon",
+          "use": "spoons"
+        },
+        {
+          "polyhavenId": "walnut_veneer_02",
+          "authors": [
+            "Jenelle van Heerden"
+          ],
+          "url": "https://polyhaven.com/a/walnut_veneer_02",
+          "use": "wood"
+        }
+      ],
+      "modified": "Placed together; wood darkened; round board, jar and mill are simple original geometry"
+    },
+    {
+      "id": "throw-folded",
+      "name": "Folded wool throw",
+      "category": "decor",
+      "polyhavenId": "poly_wool_herringbone",
+      "authors": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/poly_wool_herringbone",
+      "file": "models/throw-folded.glb",
+      "size": [
+        0.485,
+        0.077,
+        0.34
+      ],
+      "triangles": 6572,
+      "bytes": 271768,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "poly_wool_herringbone",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/poly_wool_herringbone",
+          "use": "wool"
+        }
+      ],
+      "modified": "Wool recoloured camel; the folded cloth is original geometry"
+    },
+    {
+      "id": "clock-table",
+      "name": "Brass table clock",
+      "category": "decor",
+      "polyhavenId": "walnut_veneer_02",
+      "authors": [
+        "Jenelle van Heerden"
+      ],
+      "url": "https://polyhaven.com/a/walnut_veneer_02",
+      "file": "models/clock-table.glb",
+      "size": [
+        0.118,
+        0.131,
+        0.052
+      ],
+      "triangles": 3204,
+      "bytes": 95924,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "walnut_veneer_02",
+          "authors": [
+            "Jenelle van Heerden"
+          ],
+          "url": "https://polyhaven.com/a/walnut_veneer_02",
+          "use": "wood"
+        }
+      ],
+      "modified": "Wood darkened; the clock is original geometry"
+    },
+    {
+      "id": "sculpture-links",
+      "name": "Carved stone links",
+      "category": "art",
+      "polyhavenId": null,
+      "authors": [
+        "Light Studio"
+      ],
+      "url": null,
+      "file": "models/sculpture-links.glb",
+      "size": [
+        0.264,
+        0.059,
+        0.084
+      ],
+      "triangles": 3328,
+      "bytes": 86708,
+      "front": "+z",
+      "mount": "surface",
+      "modified": "Original geometry and texture"
+    },
+    {
+      "id": "basket-throws",
+      "name": "Rope basket with throws",
+      "category": "decor",
+      "polyhavenId": "poly_wool_herringbone",
+      "authors": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/poly_wool_herringbone",
+      "file": "models/basket-throws.glb",
+      "size": [
+        0.432,
+        0.513,
+        0.429
+      ],
+      "triangles": 8944,
+      "bytes": 331040,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "poly_wool_herringbone",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/poly_wool_herringbone",
+          "use": "wool"
+        }
+      ],
+      "modified": "Wool recoloured camel and oat; basket, rope and rolled throws are original"
+    },
+    {
+      "id": "plant-olive",
+      "name": "Olive tree",
+      "category": "plant",
+      "polyhavenId": "shrub_02",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/shrub_02",
+      "file": "models/plant-olive.glb",
+      "size": [
+        1.05,
+        1.847,
+        1.196
+      ],
+      "triangles": 10428,
+      "bytes": 448812,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "shrub_02",
+          "authors": [
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/shrub_02",
+          "use": "twigs and leaves"
+        }
+      ],
+      "modified": "Twigs shortened, leaves made smaller, paired and recoloured olive green; trunk, pot and their textures are original"
+    },
+    {
+      "id": "plant-calathea",
+      "name": "Calathea in a pot",
+      "category": "plant",
+      "polyhavenId": "calathea_orbifolia_01",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/calathea_orbifolia_01",
+      "file": "models/plant-calathea.glb",
+      "size": [
+        0.601,
+        0.591,
+        0.525
+      ],
+      "triangles": 7437,
+      "bytes": 250372,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "calathea_orbifolia_01",
+          "authors": [
+            "Rob Tuytel",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/calathea_orbifolia_01",
+          "use": "plant"
+        }
+      ],
+      "modified": "Plant thinned out to one clump; the pot is simple original geometry"
+    },
+    {
+      "id": "pouf-boucle",
+      "name": "Bouclé pouf",
+      "category": "stool",
+      "polyhavenId": "curly_teddy_natural",
+      "authors": [
+        "colormass",
+        "Rico Cilliers",
+        "Jenelle van Heerden"
+      ],
+      "url": "https://polyhaven.com/a/curly_teddy_natural",
+      "file": "models/pouf-boucle.glb",
+      "size": [
+        0.57,
+        0.384,
+        0.565
+      ],
+      "triangles": 5356,
+      "bytes": 230924,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "curly_teddy_natural",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/curly_teddy_natural",
+          "use": "fabric"
+        },
+        {
+          "polyhavenId": "walnut_veneer_02",
+          "authors": [
+            "Jenelle van Heerden"
+          ],
+          "url": "https://polyhaven.com/a/walnut_veneer_02",
+          "use": "wood"
+        }
+      ],
+      "modified": "Fabric recoloured ivory, wood darkened; the shape is original geometry"
     }
   ]
 }

@@ -516,7 +516,7 @@ export class StudioEngine {
             null,
             placed.geometry,
             part.material,
-            { positions: placed.positions, normals: placed.normals, indices: placed.indices, reflectance: part.reflectance, occludes: true, receives: true, twoSided: part.leaves, cellSize: 0.12 },
+            { positions: placed.positions, normals: placed.normals, indices: placed.indices, reflectance: part.reflectance, occludes: part.occludes, receives: true, twoSided: part.leaves, cellSize: 0.12 },
             ["uv", "uv1", "uv2", "color"],
           );
         }
@@ -1004,6 +1004,8 @@ export class StudioEngine {
     const heat = this.shared.uHeat.value;
     this.shared.uHeat.value = 0;
     this.setLenses(this.shared.uProbe.value, 14 / this.exposure);
+    // The last picture may be of a much darker room. Brightened as much as this one is, it would burn out, and stay so.
+    this.shared.uRoomLevel.value = Math.min(1, this.shared.uRoomLevel.value);
     pictureSize.value.setScalar(this.settings.roomPicture);
     const before = this.roomPicture;
     this.roomPicture = this.pmrem.fromScene(this.scene, 0, 0.05, 100, { size: this.settings.roomPicture, position: this.shared.uProbe.value });
