@@ -70,12 +70,12 @@ export function autoLight(
       if (family) families.set(layer, family);
       zones.set(layer, (zone = { id: newId("z"), name: layer, control: (family && commonControl([family])) ?? "phase" }));
     }
-    return zone.id;
+    return zone;
   };
 
   let next: StudioDocument = { ...document, fixtures: [], runs: [] };
   const place = (spots: Spot[], choice: ProductChoice, layer: Layer) => {
-    const zoneId = zoneFor(layer, choice);
+    const zoneId = zoneFor(layer, choice).id;
     next = addFixtures(next, spots.map((spot) => ({ product: choice, mount: "ceiling", normal: [0, -1, 0], zoneId, ...spot }))).document;
   };
 
@@ -84,7 +84,7 @@ export function autoLight(
   for (const slot of geometry.slots) {
     const { layer, role } = SLOT_LAYER[slot.kind];
     const choice = product(role);
-    next = addRun(next, { product: choice, slot, zoneId: zoneFor(layer, choice) }).document;
+    next = addRun(next, { product: choice, slot, zoneId: zoneFor(layer, choice).id }).document;
     bySlot.set(layer, (bySlot.get(layer) ?? 0) + 1);
   }
   for (const [layer, count] of bySlot) notes.push({ text: `${layer}: ${count} linear ${count === 1 ? "run" : "runs"} built into the room` });
@@ -101,8 +101,12 @@ export function autoLight(
     const limit = family && option ? tiltLimit({ family, option }).degrees : 0;
     // The beam that covers the piece, from the ones this product comes in at about the same output.
     const misfit = (item: LightOption) => Math.abs(item.beamDeg! - lights.beamDeg) + 10 * Math.abs(Math.log2((item.lumens ?? 1) / (option?.lumens ?? 1)));
+    // It shares a zone and a color with the others, so it has to dim the same way and come in that color.
+    const { control } = zoneFor("Accents", choice);
+    const suits = ({ controls = family!.controls, unavailableCctK }: LightOption) =>
+      (controls.length === 0 || controls.includes(control)) && !unavailableCctK?.includes(choice.cctK);
     const best = family?.options
-      .filter((item) => item.distribution === "spot" && item.form === option?.form && item.beamDeg && (item.lumens || family.review === "generic"))
+      .filter((item) => item.distribution === "spot" && item.form === option?.form && item.beamDeg && (item.lumens || family.review === "generic") && suits(item))
       .reduce((a, b) => (misfit(b) < misfit(a) ? b : a), option!);
     const fitted: ProductChoice = choice.generic
       ? { ...choice, generic: { ...choice.generic, beamDeg: Math.round(Math.min(45, Math.max(12, lights.beamDeg))) } }

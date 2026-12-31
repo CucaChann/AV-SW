@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
-import { createCatalog, type LightFamily } from "../catalog/types";
+import { createCatalog, type LightFamily, type LightOption } from "../catalog/types";
 import { fixtureAxes } from "../light/assemble";
 import { parseStudioDocument } from "../model/schema";
 import { TEMPLATES } from "../model/templates";
@@ -212,5 +212,24 @@ describe("light this room", () => {
     const document = template("gallery");
     const { zones } = autoLight(document, buildScene(document), createCatalog([...GENERIC_FAMILIES, real]), { brands: { recessed: "Acme" } }).document;
     expect(zones.filter((zone) => ["Accents", "Downlights"].includes(zone.name)).map((zone) => zone.control)).toEqual(["dali", "dali"]);
+  });
+
+  it("only changes the beam for a version that dims the same way and comes in the same color", () => {
+    const version = (id: string, change: Partial<LightOption>): LightOption => ({ id, label: id, distribution: "spot", form: "adjustable", beamDeg: 30, lumens: 800, watts: 10, ...change });
+    const real: LightFamily = {
+      id: "acme-3", brand: "Acme", manufacturer: "Acme", name: "Three", description: "", group: "Recessed", colorMode: "static",
+      cctOptions: [2700, 3000], maxTilt: 35, controls: ["phase", "dali"], finishes: [], review: "proposed",
+      options: [
+        version("phase", { beamDeg: 25 }),
+        // Every one of these covers some of the art here better.
+        ...[15, 20, 35, 40, 45].map((beamDeg) => version(`dali${beamDeg}`, { beamDeg, controls: ["dali"] })),
+        ...[16, 21, 34, 39, 44].map((beamDeg) => version(`warm${beamDeg}`, { beamDeg, unavailableCctK: [3000] })),
+      ],
+    };
+    const document = template("gallery");
+    const { fixtures, zones } = autoLight(document, buildScene(document), createCatalog([...GENERIC_FAMILIES, real]), { brands: { recessed: "Acme" } }).document;
+    const accents = zones.find((zone) => zone.name === "Accents")!;
+    expect(accents.control).toBe("phase");
+    expect(new Set(fixtures.filter((item) => item.zoneId === accents.id).map((item) => item.product.optionId))).toEqual(new Set(["phase"]));
   });
 });
