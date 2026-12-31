@@ -2,7 +2,6 @@
 import { aimAt } from "../light/aiming";
 import { dot } from "../light/lights";
 import { elementSize } from "../model/placement";
-import { roomOf } from "../model/roomOf";
 import type { Element, Room, StudioDocument, Vec3, WallId } from "../model/types";
 import { inches } from "../model/units";
 import { holdInside, ring, wallAhead } from "../model/within";
@@ -10,6 +9,7 @@ import { along, distance, dot2, inward, minus, toward } from "../plan/geometry";
 import { rectanglesIn } from "../plan/parts";
 import type { Point } from "../plan/types";
 import { ceilingHeightAt, elementFrame, headingOf, wallFrame, wallLength, wallNormal } from "../scene/frames";
+import { roomOf } from "../scene/roomOf";
 import { ceilingOver, shellOf, spaceNear, type Space } from "../scene/shell";
 import { ART_AIMING_DEG, DOWNLIGHT_WALL_OFFSET_IN, WALL_WASH_SETBACK_IN, WALL_WASH_SPACING_RATIO } from "./rules";
 import { beamWidth } from "./spacing";

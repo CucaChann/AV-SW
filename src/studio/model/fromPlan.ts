@@ -80,6 +80,9 @@ function elementFor(room: Room, ends: Ends, opening: PlanOpening, before?: Eleme
     const fromLeft = dot2(face.right, ends.d) > 0;
     params.hinges = (opening.hinge ?? "from") === (fromLeft ? "from" : "to") ? 0 : 1;
     params.leaves = opening.kind === "double-door" ? 2 : 1;
+    // Between rooms it hangs on the side it opens to. One that leads outdoors can only hang inside.
+    const side = dot2(face.normal, inward(ends.d)) > 0 ? "right" : "left";
+    params.outward = !next && (opening.opens ?? side) !== side ? 1 : 0;
     // Standing open, rooms are seen through and lit through.
     params.open ??= next ? 86 : 0;
   }
@@ -127,11 +130,13 @@ export function openingsOf({ room, elements }: Pick<StudioDocument, "room" | "el
     });
     const [line] = lines.sort((one, two) => outside(one) - outside(two));
     if (!line) return [];
-    const { width, height, hinges = 0, leaves = 0 } = element.params;
+    const { width, height, hinges = 0, leaves = 0, outward = 0 } = element.params;
     const kind: OpeningKind =
       element.kind === "passage" ? "passage" : element.kind === "window" ? (element.elevation < 0.05 ? "sliding-door" : "window") : leaves === 2 || (leaves === 0 && width > 1.2) ? "double-door" : "door";
     const fromLeft = dot2(face.right, line.ends.d) > 0;
-    const door = element.kind === "door" ? { hinge: (hinges === 0) === fromLeft ? ("from" as const) : ("to" as const), opens: fromLeft ? ("right" as const) : ("left" as const) } : {};
+    const middle = element.along;
+    const away = outward === 1 && !beyond(room, face, middle - width / 2, middle + width / 2);
+    const door = element.kind === "door" ? { hinge: (hinges === 0) === fromLeft ? ("from" as const) : ("to" as const), opens: fromLeft !== away ? ("right" as const) : ("left" as const) } : {};
     return [{ id: element.id, wallId: line.wallId, kind, at: line.share, width, sill: element.elevation, head: element.elevation + height, ...door }];
   });
 }

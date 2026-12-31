@@ -4,6 +4,7 @@ import { toBuildable } from "../../model/units";
 import { rowsOf, type FinishUse } from "../finishes";
 import { elementFrame, faceOf, wallHeight } from "../frames";
 import { directionToWorld, MeshBuilder, seededNumbers, toWorld, type Frame } from "../meshBuilder";
+import { roomAround } from "../roomOf";
 import { beyond, type Beyond } from "../shell";
 import type { LightSlot, Opening, Pane, SceneMesh, SlotKind } from "../types";
 
@@ -17,8 +18,8 @@ export type ParamSpec = {
   max: number;
   default: number;
   options?: Array<{ value: number; label: string }>;
-  /** Only for an opening that leads into another room. */
-  betweenRooms?: true;
+  /** Only for an opening that leads into another room, or only for one that doesn't. */
+  betweenRooms?: boolean;
 };
 
 export type FinishSpec = { key: string; label: string; uses: FinishUse[]; default: string };
@@ -42,6 +43,7 @@ export type ElementDefinition = {
   betweenRooms?: true;
   /** Its height is given to its middle and stays there when its size changes, as for switches and outlets. */
   heightToMiddle?: boolean;
+  /** `room` is the one it is in. */
   size(params: Record<string, number>, room: Room): ElementSize;
   build(builder: ElementBuilder): void;
 };
@@ -111,12 +113,16 @@ export class ElementBuilder {
   readonly panes: Pane[] = [];
   private parts = new Map<string, { builder: MeshBuilder; finish: string; options: Partial<SceneMesh> }>();
 
+  /** The room it is in: in a home with many, its own height, ceiling and floor. */
+  readonly room: Room;
+
   constructor(
-    readonly room: Room,
+    readonly home: Room,
     readonly element: Element,
     readonly definition: ElementDefinition,
   ) {
-    this.frame = elementFrame(room, element);
+    this.frame = elementFrame(home, element);
+    this.room = roomAround(home, element);
   }
 
   p(key: string) {
@@ -166,7 +172,7 @@ export class ElementBuilder {
   /** The room behind a stretch of the wall. */
   behind(x0: number, x1: number): Beyond | null {
     const { wall, along } = this.element;
-    return wall ? beyond(this.room, faceOf(this.room, wall), along + x0, along + x1) : null;
+    return wall ? beyond(this.home, faceOf(this.home, wall), along + x0, along + x1) : null;
   }
 
   private cut(x0: number, x1: number, y0: number, y1: number, kind: Partial<Opening>) {

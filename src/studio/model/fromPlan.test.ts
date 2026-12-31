@@ -23,7 +23,8 @@ describe("a home from a floor plan", () => {
       const found = back.get(opening.id)!;
       expect(found.wallId).toBe(opening.wallId);
       expect(found.kind).toBe(opening.kind);
-      expect(found.at).toBeCloseTo(opening.at, 6);
+      // Two walls that are 3 mm out of line make one side of a room, between the two.
+      expect(found.at).toBeCloseTo(opening.at, 4);
       expect(found.width).toBeCloseTo(opening.width, 6);
       expect([found.sill, found.head].map((value) => Math.round(value * 1e6))).toEqual([opening.sill, opening.head].map((value) => Math.round(value * 1e6)));
       if (opening.hinge) expect(found.hinge).toBe(opening.hinge);
@@ -41,6 +42,20 @@ describe("a home from a floor plan", () => {
     expect(nameOf(bath.wall)).toBe("Bath");
     // Seen from the south, west is on the left.
     expect(bath.params.hinges).toBe(0);
+  });
+
+  it("keeps a front door that opens outward inside, and closes it from behind", () => {
+    const { room, elements } = start(HOUSES.manor);
+    const front = elements.find(({ kind, params }) => kind === "door" && params.outward === 1)!;
+    expect(front.name).toBe("Double door, Foyer");
+    const { meshes } = buildScene({ room, elements: [front] });
+    const depth = (part: string) => {
+      const { positions } = meshes.find(({ id }) => id.endsWith(`/${part}`))!;
+      const { a, normal } = shellOf(room).faces.get(front.wall!)!;
+      return Math.max(...Array.from({ length: positions.length / 3 }, (_, i) => (positions[i * 3] - a[0]) * normal[0] + (positions[i * 3 + 2] - a[1]) * normal[1]));
+    };
+    expect(depth("leaf")).toBeCloseTo(-0.055, 3);
+    expect(depth("stop")).toBeCloseTo(-0.027, 3);
   });
 
   it("cuts a door into the walls of both rooms, exactly opposite each other", () => {
@@ -64,6 +79,16 @@ describe("a home from a floor plan", () => {
     const { room, elements } = start(HOUSES.villa);
     const outside = HOUSES.villa.openings.filter(({ kind }) => kind === "window" || kind === "sliding-door").length;
     expect(buildScene({ room, elements }).openings.filter(({ window }) => window)).toHaveLength(outside);
+  });
+
+  it("hangs an outward door on the same end after going through the studio", () => {
+    const { plan, openings } = HOUSES.flat;
+    for (const hinge of ["from", "to"] as const) {
+      for (const opens of ["left", "right"] as const) {
+        const home = start({ plan, openings: openings.map((opening, i) => (i === 0 ? { ...opening, hinge, opens } : opening)) });
+        expect(openingsOf(home).find(({ id }) => id === openings[0].id)).toMatchObject({ hinge, opens });
+      }
+    }
   });
 
   it("puts the middle of the floor in the middle", () => {

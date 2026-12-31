@@ -26,6 +26,8 @@ const LEVER_HEIGHT = 1;
 /** Stiles and rails of a panelled leaf, metres. */
 const STILE = 0.115;
 const BOTTOM_RAIL = 0.22;
+/** How deep in its frame a door sits that opens away from the room. */
+const SET_BACK = 0.055;
 /** Heights of the rails between panels, for each number of panels: their middles as a share of the leaf. */
 const RAILS: Record<number, number[]> = { 1: [], 2: [0.4], 3: [0.36, 0.68] };
 
@@ -128,6 +130,14 @@ const doorElement: ElementDefinition = {
       { value: 0, label: "Left" },
       { value: 1, label: "Right" },
     ]),
+    // The door between two rooms hangs on the wall of the one it opens to.
+    {
+      ...choice("outward", "Opens", 0, [
+        { value: 0, label: "Inward" },
+        { value: 1, label: "Outward" },
+      ]),
+      betweenRooms: false,
+    },
     // Degrees. A door that leads outdoors stays closed.
     {
       ...choice("open", "Stands", 0, [
@@ -185,10 +195,13 @@ function closedDoor(b: ElementBuilder, x: number, h: number) {
   const w = x * 2;
   const random = seededRandom(b.element.id);
   const small = { cellSize: 0.3 };
-  trimmed(b.part("casing", "leaf"), () => b.part("gap", "rubber-black", small), x, h, b.p("trim") === 1, [[JAMB, SEAL - 0.001]], random);
+  // One that opens outward closes from behind against a strip in the frame.
+  const back = b.p("outward") === 1 ? SET_BACK : 0;
+  const deeper = (part: MeshBuilder) => (back > 0 ? part.placed(turned([0, 0, -back], "y", 0)) : part);
+  trimmed(b.part("casing", "leaf"), () => b.part("gap", "rubber-black", small), x, h, b.p("trim") === 1, [[JAMB, SEAL - back - 0.001]], random);
 
   // Darkness behind the gaps: a seal around the leaf, and what is under it. It keeps the sun out too.
-  const dark = b.part("gap", "rubber-black", small);
+  const dark = deeper(b.part("gap", "rubber-black", small));
   frameProfile(dark, { x0: -x, x1: x, y0: 0, y1: h }, [[-0.001, SEAL], [PLAY + 0.002, SEAL]], { sides: OVERHEAD, step: 0.8 });
   // Where they cross, one lies a hair behind the other.
   const [behind, before] = [SEAL - 0.0004, SEAL + 0.0004];
@@ -196,11 +209,19 @@ function closedDoor(b: ElementBuilder, x: number, h: number) {
   dark.quad([-x, 0, behind], [w, 0, 0], [0, UNDER + 0.003, 0], { step: 0.4 });
   if (isDouble(b)) dark.quad([-0.004, 0, before], [0.008, 0, 0], [0, h, 0], { step: 0.8 });
 
+  if (back > 0) {
+    const [front, behindIt] = [0.028 - back, 0.0005 - back];
+    frameProfile(b.part("stop", "leaf", small), jambOf(x, h), [[JAMB, front], [JAMB + 0.011, front], [JAMB + 0.011, behindIt], [JAMB, behindIt]], { sides: OVERHEAD, step: 0.3, soft: 0.001 });
+    b.part("threshold", "hardware", small).box([-x, 0, SEAL - back], [x, 0.006, 0.004], { step: 0.3, bevel: 0.002, skip: ["-y"] });
+  }
+
   const metal = b.part("hardware", "hardware", SMALL);
   for (const leaf of leavesOf(b, x, h)) {
     const { edges, hingesLeft, lockAt, toward, locks } = leaf;
-    leafFace(b.part("leaf", "leaf"), edges, b.p("panels"), 0.002 - SEAL, random);
-    doorHandle(metal, lockAt, toward, b.p("handle") === 1, locks);
+    leafFace(deeper(b.part("leaf", "leaf")), edges, b.p("panels"), 0.002 - SEAL, random);
+    doorHandle(deeper(metal), lockAt, toward, b.p("handle") === 1, locks);
+    // Its hinges are outside, and the latch is behind the strip.
+    if (back > 0) continue;
     frameHardware(b, leaf, x, h);
     if (isDouble(b)) continue;
     const [near, far] = hingesLeft ? [x - PLAY - 0.0005, x + 0.0003] : [-x - 0.0003, -x + PLAY + 0.0005];

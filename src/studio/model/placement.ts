@@ -6,6 +6,7 @@ import type { Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ElementSize } from "../scene/elements/builder";
 import { ceilingHeightAt, elementFrame, headingOf, nearestWall, roomTop, wallBehind, wallHeight, wallLength, wallNormal } from "../scene/frames";
+import { roomAround } from "../scene/roomOf";
 import { getFurniture } from "../scene/furniture";
 import { isIn, openSpace, spaceNear, topOf } from "../scene/shell";
 import type { NewFixture } from "./operations";
@@ -222,7 +223,7 @@ export function elementSize(element: Element, room: Room, modelSize?: Vec3) {
   if (definition) {
     // Settings that were never touched keep their defaults.
     const params = Object.fromEntries(definition.params.map(({ key }) => [key, paramValue(definition, element, key)]));
-    return definition.size(params, room);
+    return definition.size(params, roomAround(room, element));
   }
   const scale = element.params.scale > 0 ? element.params.scale : 1;
   const [width, height, depth] = modelSize ?? getFurniture(element.modelId)?.size ?? [0.8, 0.8, 0.8];
