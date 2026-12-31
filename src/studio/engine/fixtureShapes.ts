@@ -120,7 +120,7 @@ export function smoothed(points: Profile, steps = 4): Profile {
 }
 
 /** Enough corners for a round edge to look round from half a metre. */
-export const roundness = (radius: number) => Math.round(Math.min(44, 26 + radius * 280) / 4) * 4;
+export const roundness = (radius: number) => Math.round(Math.min(40, 26 + radius * 280) / 4) * 4;
 
 /**
  * Honeycomb that keeps a narrow beam from glaring: cells between two heights,

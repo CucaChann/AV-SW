@@ -19,9 +19,12 @@ type Look = { color: string; metalness: number; roughness: number; micro?: Micro
 const SATIN: Micro = { kind: "brushed", slope: 0.02, rough: 0.14, tone: 0.02 };
 const LACQUER: Micro = { kind: "grit", slope: 0.02, rough: 0.08, tone: 0.012 };
 
-/** The first that fits the name of a finish; anything unrecognized is white. */
+/**
+ * The first that fits the name of a finish; anything unrecognized is white. Lacquers are just too dull for the ray
+ * tracer to send mirror rays: the few that find the lens right beside them would leave white specks.
+ */
 const FINISHES: Array<[RegExp, Look]> = [
-  [/black/i, { color: "#191919", metalness: 0.2, roughness: 0.5, micro: LACQUER }],
+  [/black/i, { color: "#191919", metalness: 0.2, roughness: 0.52, micro: LACQUER }],
   [/bronze/i, { color: "#4b3a2b", metalness: 0.8, roughness: 0.42, micro: SATIN }],
   [/brass|gold/i, { color: "#cdb07a", metalness: 1, roughness: 0.27, micro: SATIN }],
   [/copper/i, { color: "#b9795a", metalness: 1, roughness: 0.28, micro: SATIN }],
@@ -29,7 +32,7 @@ const FINISHES: Array<[RegExp, Look]> = [
   [/graphite|anthracite/i, { color: "#434448", metalness: 0.7, roughness: 0.42, micro: LACQUER }],
   [/nickel|alumin|silver|chrome|steel|satin/i, { color: "#c4c3bf", metalness: 1, roughness: 0.32, micro: SATIN }],
 ];
-const WHITE: Look = { color: "#efeeea", metalness: 0, roughness: 0.5, micro: LACQUER };
+const WHITE: Look = { color: "#efeeea", metalness: 0, roughness: 0.52, micro: LACQUER };
 
 /** Parts that every lamp has in the same color, whatever its finish. */
 const PARTS = {

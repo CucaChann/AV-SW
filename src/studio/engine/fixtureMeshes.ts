@@ -49,7 +49,7 @@ function reflectorShape({ r, lens, depth, lean, square }: Recess, kind: Reflecto
     const liner = Math.min(r * 0.97, lens * 1.16);
     const top = depth + rise;
     const start = Math.max(depth * 0.3, depth - rise - 0.003);
-    const edge = r - 0.0006;
+    const edge = r - 0.0013;
     const end = 0.0014;
     /** Light from the lens thins out quickly on the way to the opening. */
     const glow = (y: number) => 0.012 + 0.988 * Math.exp((-4.4 * (start - y)) / start);
@@ -66,6 +66,8 @@ function reflectorShape({ r, lens, depth, lean, square }: Recess, kind: Reflecto
       }
       points.push([radiusAt(y), y, glow(y)]);
     }
+    // A lip closes the joint with the trim.
+    points.push([r - 0.0002, end, glow(end)]);
     turn(b, points.map(([radius, y]) => [radius, y]), { square, segments: roundness(r), glow: points.map(([, , share]) => share) });
     if (form === "wall-washer") {
       // The kick reflector throws light up the wall; it stands on the room's side of the lens.
