@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
@@ -12,13 +14,33 @@ const studioIsHome: Plugin = {
   },
 };
 
+/** The decoders for scanned pages come with pdf.js, but were written by others, who ask for their notices too. */
+const DECODERS: Array<[name: string, file: string]> = [
+  ["OpenJPEG, in pdfjs-dist", "LICENSE_OPENJPEG"],
+  ["OpenJPEG for pdf.js", "LICENSE_PDFJS_OPENJPEG"],
+  ["PDFium's JBig2 decoder, in pdfjs-dist", "LICENSE_JBIG2"],
+  ["JBig2 for pdf.js", "LICENSE_PDFJS_JBIG2"],
+];
+const decoderLicenses: Plugin = {
+  name: "decoder-licenses",
+  generateBundle: {
+    order: "post",
+    handler(_options, bundle) {
+      const notices = bundle["licenses.md"];
+      if (notices?.type !== "asset" || !Object.keys(bundle).some((name) => /(openjpeg|jbig2).*\.wasm$/.test(name))) return;
+      const text = (file: string) => readFileSync(fileURLToPath(new URL(`node_modules/pdfjs-dist/wasm/${file}`, import.meta.url)), "utf8").trim();
+      notices.source = [String(notices.source).trimEnd(), ...DECODERS.map(([name, file]) => `## ${name}\n\n${text(file)}`), ""].join("\n\n");
+    },
+  },
+};
+
 export default defineConfig(({ mode }) => {
   // `npm run build:site`: Light Studio alone, for any web host.
   const site = mode === "site";
   return {
     // Relative addresses, so the site also works in a subfolder such as GitHub Pages'.
     base: site ? "./" : "/",
-    plugins: [react(), ...(site ? [studioIsHome] : [])],
+    plugins: [react(), decoderLicenses, ...(site ? [studioIsHome] : [])],
     clearScreen: false,
     build: {
       outDir: site ? "dist-site" : "dist",
@@ -37,7 +59,7 @@ export default defineConfig(({ mode }) => {
         },
       },
       // The product library is one large file.
-      chunkSizeWarningLimit: 1400,
+      chunkSizeWarningLimit: 7000,
     },
     test: {
       // Lighting a whole room takes seconds, and longer where several tests share a slow computer.
