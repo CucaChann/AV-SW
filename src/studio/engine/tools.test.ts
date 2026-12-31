@@ -357,9 +357,9 @@ describe("devices on the walls", () => {
     const kitchen = template("kitchen");
     const { store, tools, take, click } = inside(kitchen, [-0.2, 1.5, 1.6], [-0.6, 1.1, -2.9]);
     take("outlet");
-    const outlet = click([0.2, 1.12, -kitchen.room.depth / 2 + 0.01])!;
+    const outlet = click([0.5, 1.12, -kitchen.room.depth / 2 + 0.012])!;
     expect(outlet).toMatchObject({ kind: "outlet", wall: "north" });
-    expect(outlet.params.offset).toBeCloseTo(0.01, 3);
+    expect(outlet.params.offset).toBeCloseTo(0.012, 3);
 
     // Along the wall with the arrow keys, past the end of the kitchen.
     for (let i = 0; i < 4; i += 1) tools.nudge(12, 0);
