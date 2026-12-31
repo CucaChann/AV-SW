@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Vec3 } from "../model/types";
 import { FINISHES, getFinish, rowsOf, TEXTURE_DATA } from "./finishes";
-import { MeshBuilder, type BoxFace, type BoxOptions, type MeshData, type TextureRows } from "./meshBuilder";
+import { MeshBuilder, roundCorners, roundedRectangle, turned, type BoxFace, type BoxOptions, type MeshData, type TextureRows } from "./meshBuilder";
 
 type Corner = { p: Vec3; n: Vec3; uv: [number, number] };
 
@@ -173,4 +173,90 @@ describe("floors and stonework laid piece by piece", () => {
     expect(same / small.size).toBeGreaterThan(0.6);
     expect(new Set(small.values()).size).toBeGreaterThan(small.size * 0.5);
   });
+});
+
+/** What a closed shape holds; negative when it is inside out. */
+const volumeOf = (mesh: MeshData) => triangles(mesh).reduce((sum, [a, b, c]) => sum + (a.p[0] * cross(b.p, c.p)[0] + a.p[1] * cross(b.p, c.p)[1] + a.p[2] * cross(b.p, c.p)[2]) / 6, 0);
+
+/** Shading and shape agree on which side is out. */
+function facesOut(mesh: MeshData) {
+  return triangles(mesh)
+    .filter((corners) => areaOf(corners) > 1e-9)
+    .every(([a, b, c]) => {
+      const face = cross(minus(b.p, a.p), minus(c.p, a.p));
+      return [a, b, c].every(({ n }) => n[0] * face[0] + n[1] * face[1] + n[2] * face[2] > 0);
+    });
+}
+
+describe("bars and pipes", () => {
+  it("follow a path in space, round and closed at the ends", () => {
+    const path = roundCorners([[0, 0, 0], [0, 0.3, 0], [0.2, 0.3, 0], [0.2, 0.3, 0.2]], 0.05, 8);
+    const pipe = new MeshBuilder().tube(path, 0.01, { segments: 48 }).build();
+    const length = path.slice(1).reduce((sum, p, i) => sum + Math.hypot(...minus(p, path[i])), 0);
+    // 48 sides hold a little less than a circle does.
+    expect(volumeOf(pipe) / (Math.PI * 0.01 ** 2 * length)).toBeCloseTo(0.997, 2);
+    expect(facesOut(pipe)).toBe(true);
+  });
+
+  it("close into a ring without a seam", () => {
+    const ring = Array.from({ length: 64 }, (_, i): Vec3 => [Math.cos((i / 32) * Math.PI) * 0.08, 0.5, Math.sin((i / 32) * Math.PI) * 0.08]);
+    const mesh = new MeshBuilder().tube(ring, 0.006, { segments: 32, closed: true }).build();
+    expect(volumeOf(mesh)).toBeCloseTo(2 * Math.PI ** 2 * 0.08 * 0.006 ** 2, 6);
+    expect(facesOut(mesh)).toBe(true);
+    // The first point given once more at the end changes nothing.
+    expect(new MeshBuilder().tube([...ring, ring[0]], 0.006, { segments: 32, closed: true }).build().positions).toEqual(mesh.positions);
+  });
+
+  it("round corners off by a radius, less where there is no room for it", () => {
+    const rounded = roundCorners([[0, 0, 0], [1, 0, 0], [1, 1, 0]], 0.2, 10);
+    for (const p of rounded.slice(1, -1)) expect(Math.hypot(p[0] - 0.8, p[1] - 0.2)).toBeCloseTo(0.2, 9);
+    expect(rounded[1]).toEqual([expect.closeTo(0.8), expect.closeTo(0), 0]);
+    const tight = roundCorners([[0, 0, 0], [0.1, 0, 0], [0.1, 1, 0]], 0.2, 4);
+    expect(tight[1][0]).toBeCloseTo(0.05, 9);
+    expect(roundCorners([[0, 0, 0], [1, 0, 0], [2, 0, 0]], 0.2)).toEqual([[0, 0, 0], [1, 0, 0], [2, 0, 0]]);
+  });
+});
+
+describe("plates", () => {
+  it("face out all round, with and without a slanted edge", () => {
+    const outline = roundedRectangle(0.07, 0.115, 0.004);
+    for (const bevel of [0, 0.001]) {
+      const plate = new MeshBuilder().slab(outline, 0, 0.005, { bevel, back: true }).build();
+      expect(facesOut(plate)).toBe(true);
+      expect(volumeOf(plate)).toBeCloseTo((0.07 * 0.115 - (4 - Math.PI) * 0.004 ** 2) * 0.005, 6);
+    }
+  });
+
+  it("keep sharp corners sharp", () => {
+    const plate = new MeshBuilder().slab([[-1, -1], [1, -1], [1, 1], [-1, 1]], 0, 0.5, { bevel: 0 }).build();
+    const upright = new Set<string>();
+    for (let i = 0; i < plate.normals.length; i += 3) upright.add(Array.from(plate.normals.slice(i, i + 3), (v) => Math.round(v * 1000) / 1000 + 0).join());
+    expect([...upright].sort()).toEqual(["-1,0,0", "0,-1,0", "0,0,1", "0,1,0", "1,0,0"].sort());
+  });
+});
+
+describe("drawing on at an angle", () => {
+  it("puts the same shape somewhere else in the same mesh", () => {
+    const builder = new MeshBuilder({ origin: [2, 0, 0], x: [0, 0, 1], y: [0, 1, 0], z: [-1, 0, 0] });
+    builder.placed(turned([0.5, 1, 0.1], "x", 90)).cylinder([0, 0, 0], 0.02, 0.05, { segments: 24 });
+    const { positions } = builder.build();
+    // A quarter turn around x: what stood upright now sticks out of the wall, which looks toward -x.
+    const xs = [...positions].filter((_, i) => i % 3 === 0);
+    expect(Math.min(...xs)).toBeCloseTo(1.85, 5);
+    expect(Math.max(...xs)).toBeCloseTo(1.9, 5);
+    expect(facesOut(builder.build())).toBe(true);
+    expect(volumeOf(builder.build())).toBeGreaterThan(0);
+  });
+
+  it("turns around each axis the way its name says", () => {
+    expect(turned([0, 0, 0], "x", 90).y).toEqual([0, expect.closeTo(0), 1]);
+    expect(turned([0, 0, 0], "y", 90).x).toEqual([expect.closeTo(0), 0, -1]);
+    expect(turned([0, 0, 0], "z", 90).x).toEqual([expect.closeTo(0), 1, 0]);
+  });
+});
+
+it("lays a weave on cloth at its real size", () => {
+  const cloth = new MeshBuilder().surface(4, 2, (u, v) => [u * 0.5, 0.1 * Math.sin(u * 3), -v * 0.3], [0.52, 0.3]).build();
+  expect(cloth.uvs.slice(0, 2)).toEqual(new Float32Array([0, 0]));
+  expect([...cloth.uvs.slice(-2)]).toEqual([expect.closeTo(0.52), expect.closeTo(0.3)]);
 });

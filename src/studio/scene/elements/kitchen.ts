@@ -1,29 +1,11 @@
+/** Kitchen walls and islands. */
 import type { Vec3 } from "../../model/types";
 import { feet, inches } from "../../model/units";
-import { choice, count, length, toggle, type ElementBuilder, type ElementDefinition } from "./builder";
-import { cabinetFronts } from "./storage";
+import { choice, LENS, length, toggle, type ElementBuilder, type ElementDefinition } from "./builder";
+import { cabinetFronts, pulls } from "./cabinetry";
 
-const LENS = 0.012;
 const COUNTER_HEIGHT = 0.92;
 const TOE_HEIGHT = 0.1;
-
-/** Bar pulls: horizontal on drawers, vertical on doors. */
-function pulls(b: ElementBuilder, fronts: Array<{ x0: number; x1: number; y0: number; y1: number }>, z: number, high: boolean) {
-  const metal = b.part("pulls", "metal", { cellSize: 0.3, occludes: false });
-  fronts.forEach((front, index) => {
-    const drawer = front.y1 - front.y0 < 0.45;
-    const cx = (front.x0 + front.x1) / 2;
-    if (drawer) {
-      const y = front.y1 - 0.045;
-      metal.box([cx - 0.08, y - 0.005, z + 0.018], [cx + 0.08, y + 0.005, z + 0.03], { step: 0.2 });
-      return;
-    }
-    // Doors open in pairs, so pulls meet in the middle.
-    const x = index % 2 === 0 ? front.x1 - 0.035 : front.x0 + 0.035;
-    const y0 = high ? front.y0 + 0.04 : front.y1 - 0.24;
-    metal.box([x - 0.005, y0, z + 0.018], [x + 0.005, y0 + 0.2, z + 0.03], { step: 0.2 });
-  });
-}
 
 /** Worktop with an undermount sink cut into it. */
 function counterWithSink(b: ElementBuilder, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, sink: { x: number; w: number; d: number } | null) {
@@ -61,7 +43,7 @@ function faucet(b: ElementBuilder, x: number, y: number, z: number, height: numb
   metal.cylinder([x, y + height - 0.035, z + reach - r], r * 0.9, 0.035, { segments: 16 });
 }
 
-export const kitchenElement: ElementDefinition = {
+const kitchenElement: ElementDefinition = {
   kind: "kitchen",
   label: "Kitchen wall",
   group: "Kitchen and bath",
@@ -124,7 +106,7 @@ export const kitchenElement: ElementDefinition = {
   },
 };
 
-export const islandElement: ElementDefinition = {
+const islandElement: ElementDefinition = {
   kind: "island",
   label: "Kitchen island",
   group: "Kitchen and bath",
@@ -172,69 +154,4 @@ export const islandElement: ElementDefinition = {
   },
 };
 
-export const vanityElement: ElementDefinition = {
-  kind: "vanity",
-  label: "Vanity and mirror",
-  group: "Kitchen and bath",
-  mount: "wall",
-  params: [
-    length("width", "Width", feet(6), 0.6, 4),
-    count("basins", "Basins", 2, 1, 3),
-    toggle("floating", "Floating", true),
-    length("mirrorHeight", "Mirror height", inches(42), 0.4, 2),
-    length("mirrorWidth", "Mirror width", inches(66), 0.4, 4),
-  ],
-  finishes: [
-    { key: "cabinet", label: "Cabinet", uses: ["cabinet"], default: "walnut-veneer" },
-    { key: "counter", label: "Counter", uses: ["counter"], default: "marble-white" },
-    { key: "metal", label: "Fittings", uses: ["metal"], default: "metal-nickel" },
-  ],
-  size: (p) => ({ width: Math.max(p.width, p.mirrorWidth), height: 1.08 + p.mirrorHeight, depth: 0.54 }),
-  build(b) {
-    const w = b.p("width");
-    const x = w / 2;
-    const bottom = b.p("floating") ? 0.3 : 0.08;
-    const top = 0.86;
-    const d = 0.54;
-    const body = b.part("cabinet", "cabinet", { cellSize: 0.1 });
-    if (!b.p("floating")) body.box([-x + 0.02, 0, 0.01], [x - 0.02, 0.08, d - 0.08], { step: 0.15, skip: ["-y", "-z", "+y"] });
-    body.box([-x, bottom, 0], [x, top - 0.032, d - 0.042], { step: 0.07, skip: ["-z"] });
-    const fronts = cabinetFronts(b.part("fronts", "cabinet", { cellSize: 0.1 }), -x, x, bottom, top - 0.034, d - 0.04, 0.6, () => 2);
-    pulls(b, fronts, d - 0.038, false);
-    b.part("counter", "counter", { cellSize: 0.1 }).box([-x - 0.004, top - 0.03, 0], [x + 0.004, top, d], { step: 0.05, bevel: 0.002, grain: "x" });
-
-    const basins = Math.min(b.p("basins"), Math.max(1, Math.floor(w / 0.6)));
-    for (let i = 0; i < basins; i += 1) {
-      const cx = -x + (w * (i + 0.5)) / basins;
-      const r = 0.2;
-      b.part("basins", "porcelain", { cellSize: 0.12 }).lathe([cx, top, 0.27], [
-        [r * 0.62, 0],
-        [r * 0.86, 0.03],
-        [r, 0.115],
-        [r * 0.985, 0.12],
-        [r * 0.95, 0.115],
-        [r * 0.8, 0.045],
-        [r * 0.5, 0.022],
-        [0.001, 0.018],
-      ], 40);
-      faucet(b, cx, top, 0.045, 0.22, 0.14);
-    }
-
-    const mw = b.p("mirrorWidth") / 2;
-    const m0 = 1.08;
-    const m1 = Math.min(m0 + b.p("mirrorHeight"), b.room.height - 0.05);
-    // Mirror held off the wall by a smaller backing, which carries the halo light.
-    b.part("mirror-back", "metal", { cellSize: 0.2 }).box([-mw + 0.05, m0 + 0.05, 0], [mw - 0.05, m1 - 0.05, 0.03], { step: 0.12, skip: ["-z"] });
-    b.part("mirror", "mirror", { cellSize: 0.2 }).box([-mw, m0, 0.03], [mw, m1, 0.037], { step: 0.12 });
-    b.pane("mirror", "mirror", -mw, mw, m0, m1, 0.0385);
-    const z = 0.017;
-    const e = 0.05 - LENS;
-    b.slot("mirror-top", "mirror", "Mirror halo, top", [-mw + 0.06, m1 - e, z], [mw - 0.06, m1 - e, z], [0, 1, 0]);
-    b.slot("mirror-bottom", "mirror", "Mirror halo, bottom", [mw - 0.06, m0 + e, z], [-mw + 0.06, m0 + e, z], [0, -1, 0]);
-    b.slot("mirror-left", "mirror", "Mirror halo, left", [-mw + e, m0 + 0.06, z], [-mw + e, m1 - 0.06, z], [-1, 0, 0]);
-    b.slot("mirror-right", "mirror", "Mirror halo, right", [mw - e, m1 - 0.06, z], [mw - e, m0 + 0.06, z], [1, 0, 0]);
-    if (b.p("floating")) {
-      b.slot("under", "toe-kick", "Under the vanity", [-x + 0.03, bottom - LENS, 0.26], [x - 0.03, bottom - LENS, 0.26], [0, -1, 0]);
-    }
-  },
-};
+export const KITCHEN: readonly ElementDefinition[] = [kitchenElement, islandElement];

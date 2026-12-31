@@ -1,8 +1,8 @@
-/** Furniture drawn from dimensions: beds, tables, tubs and glass screens. */
+/** Beds and headboard walls. */
 import type { Vec3 } from "../../model/types";
 import { feet, inches } from "../../model/units";
 import type { MeshBuilder } from "../meshBuilder";
-import { choice, length, toggle, type ElementDefinition } from "./builder";
+import { choice, LENS, length, toggle, type ElementDefinition } from "./builder";
 
 /** Soft cushion centred on `c`, puffed in the middle and pinched at the corners. */
 function pillow(builder: MeshBuilder, c: Vec3, w: number, h: number, thick: number, lean: number) {
@@ -52,7 +52,7 @@ function drape(half: number, end: number, radius: number) {
   };
 }
 
-export const bedElement: ElementDefinition = {
+const bedElement: ElementDefinition = {
   kind: "bed",
   label: "Bed",
   group: "Furniture",
@@ -127,122 +127,78 @@ export const bedElement: ElementDefinition = {
   },
 };
 
-export const tableElement: ElementDefinition = {
-  kind: "table",
-  label: "Dining table",
-  group: "Furniture",
-  mount: "floor",
+const headboardElement: ElementDefinition = {
+  kind: "headboard",
+  label: "Headboard wall",
+  group: "Features",
+  mount: "wall",
   params: [
-    choice("shape", "Shape", 0, [
-      { value: 0, label: "Rectangular" },
-      { value: 1, label: "Round" },
-    ]),
-    length("width", "Length", feet(8), 0.6, 5),
-    length("depth", "Depth", inches(42), 0.5, 1.8),
-    length("height", "Height", 0.75, 0.35, 1.1),
+    length("width", "Width", feet(11), 1.2, 7),
+    length("height", "Height", inches(52), 0.8, 2.6),
+    length("channel", "Channel width", 0.17, 0.08, 0.6),
+    toggle("nightstands", "Nightstands", true),
+    length("bed", "Bed width", inches(76), 0.9, 2.3),
   ],
   finishes: [
-    { key: "top", label: "Top", uses: ["cabinet", "counter"], default: "walnut-veneer" },
-    { key: "base", label: "Base", uses: ["cabinet", "counter", "metal"], default: "walnut-veneer" },
+    { key: "fabric", label: "Upholstery", uses: ["fabric"], default: "linen-natural" },
+    { key: "wood", label: "Nightstands", uses: ["cabinet"], default: "walnut-veneer" },
   ],
-  size: (p) => ({ width: p.width, height: p.height, depth: p.shape === 1 ? p.width : p.depth }),
+  size: (p) => ({ width: p.width, height: p.height, depth: p.nightstands ? 0.46 : 0.12 }),
   build(b) {
     const w = b.p("width");
     const h = b.p("height");
-    const top = b.part("top", "top", { cellSize: 0.1 });
-    const base = b.part("base", "base", { cellSize: 0.12 });
-    if (b.p("shape") === 1) {
-      const r = w / 2;
-      const t = 0.03;
-      top.disc([0, h, 0], r - 0.006, [0, 1, 0], 72);
-      top.lathe([0, h - t, 0], [[0.001, 0], [r - 0.03, 0], [r - 0.004, t * 0.6], [r, t * 0.8], [r - 0.006, t]], 72);
-      base.lathe([0, 0, 0], [[r * 0.46, 0], [r * 0.46, 0.012], [r * 0.4, 0.03], [r * 0.16, 0.12], [r * 0.11, h * 0.45], [r * 0.15, h - t - 0.08], [r * 0.32, h - t]], 48);
-      return;
+    const x = w / 2;
+    const fabric = b.part("upholstery", "fabric", { cellSize: 0.1 });
+    const channels = Math.max(1, Math.round(w / b.p("channel")));
+    const cw = w / channels;
+    const flat = 0.055;
+    const puff = Math.min(0.045, cw * 0.28);
+    const segments = 8;
+    const rows = Math.max(2, Math.round(h / 0.07));
+    for (let c = 0; c < channels; c += 1) {
+      const left = -x + c * cw;
+      const first = fabric.vertexCount;
+      for (let j = 0; j <= rows; j += 1) {
+        const y = 0.02 + ((h - 0.02) * j) / rows;
+        for (let i = 0; i <= segments; i += 1) {
+          const t = i / segments;
+          const z = flat + puff * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2));
+          // Normal of the elliptical cushion, never fully sideways so the seams keep some light.
+          const nx = (2 * t - 1) * 0.9;
+          const nz = Math.sqrt(1 - nx * nx);
+          fabric.vertex([left + cw * t, y, z], [nx, 0, nz], left + cw * t, y);
+        }
+      }
+      for (let j = 0; j < rows; j += 1) {
+        for (let i = 0; i < segments; i += 1) {
+          const a = first + j * (segments + 1) + i;
+          fabric.triangle(a, a + 1, a + segments + 2);
+          fabric.triangle(a, a + segments + 2, a + segments + 1);
+        }
+      }
     }
-    const d = b.p("depth");
-    top.box([-w / 2, h - 0.042, -d / 2], [w / 2, h, d / 2], { step: 0.05, bevel: 0.005, grain: "x" });
-    for (const side of [1, -1]) {
-      const cx = side * (w / 2 - Math.min(0.42, w * 0.18));
-      base.box([cx - 0.035, 0, -d * 0.36], [cx + 0.035, h - 0.042, d * 0.36], { step: 0.07, bevel: 0.004, grain: "y" });
-    }
-    base.box([-w / 2 + Math.min(0.42, w * 0.18), h * 0.32, -0.03], [w / 2 - Math.min(0.42, w * 0.18), h * 0.32 + 0.07, 0.03], { step: 0.1, bevel: 0.004, grain: "x" });
-  },
-};
+    const edge = flat + puff * 0.6;
+    fabric.quad([-x, h, edge], [w, 0, 0], [0, 0, -edge], { step: 0.05 });
+    fabric.quad([x, 0.02, edge], [0, 0, -edge], [0, h - 0.02, 0], { step: 0.06 });
+    fabric.quad([-x, 0.02, 0], [0, 0, edge], [0, h - 0.02, 0], { step: 0.06 });
+    b.slot("top", "headboard", "Above the headboard, uplight", [-x + 0.02, h + LENS, 0.035], [x - 0.02, h + LENS, 0.035], [0, 1, 0]);
+    b.slot("left", "headboard", "Headboard left edge", [-x - LENS, 0.05, 0.035], [-x - LENS, h - 0.03, 0.035], [-1, 0, -0.2]);
+    b.slot("right", "headboard", "Headboard right edge", [x + LENS, h - 0.03, 0.035], [x + LENS, 0.05, 0.035], [1, 0, -0.2]);
 
-export const tubElement: ElementDefinition = {
-  kind: "tub",
-  label: "Freestanding tub",
-  group: "Kitchen and bath",
-  mount: "floor",
-  params: [length("width", "Length", 1.7, 1.2, 2), length("depth", "Width", 0.8, 0.6, 1.1), length("height", "Height", 0.58, 0.45, 0.75), toggle("filler", "Floor filler", true)],
-  finishes: [{ key: "metal", label: "Filler", uses: ["metal"], default: "metal-brass" }],
-  size: (p) => ({ width: p.width, height: p.height, depth: p.depth }),
-  build(b) {
-    const h = b.p("height");
-    const a = b.p("width") / 2;
-    const c = b.p("depth") / 2;
-    // Outside from the floor up, over the rim, down the inside to the drain: [scale, height].
-    const wall = 0.045;
-    const profile: Array<[number, number]> = [
-      [0.8, 0],
-      [0.82, 0.05],
-      [0.88, h * 0.45],
-      [0.965, h * 0.85],
-      [1, h - 0.018],
-      [0.992, h - 0.004],
-      [1 - wall / c, h],
-      [1 - (wall * 1.5) / c, h - 0.012],
-      [0.83, h * 0.6],
-      [0.72, h * 0.34],
-      [0.55, h * 0.24],
-      [0.3, h * 0.21],
-      [0.002, h * 0.205],
-    ];
-    const at = (t: number): [number, number] => {
-      const k = Math.min(profile.length - 2, Math.floor(t * (profile.length - 1)));
-      const f = t * (profile.length - 1) - k;
-      const p = (i: number) => profile[Math.min(profile.length - 1, Math.max(0, i))];
-      // Catmull-Rom through the profile keeps the rim round.
-      const spline = (axis: 0 | 1) => {
-        const [p0, p1, p2, p3] = [p(k - 1)[axis], p(k)[axis], p(k + 1)[axis], p(k + 2)[axis]];
-        return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3);
-      };
-      return [Math.max(0.001, spline(0)), Math.max(0, spline(1))];
-    };
-    const squarish = 2 / 2.5;
-    b.part("shell", "porcelain", { cellSize: 0.1 }).surface(64, 48, (u, v) => {
-      const angle = -u * Math.PI * 2;
-      const [scale, y] = at(v);
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      return [Math.sign(cos) * Math.abs(cos) ** squarish * a * scale, y, Math.sign(sin) * Math.abs(sin) ** squarish * c * scale];
-    });
-    if (b.p("filler")) {
-      const metal = b.part("filler", "metal", { cellSize: 0.3, occludes: false });
-      const z = -c - 0.1;
-      metal.cylinder([0, 0, z], 0.045, 0.012, { segments: 24 });
-      metal.cylinder([0, 0, z], 0.014, h + 0.3, { segments: 16 });
-      metal.box([-0.012, h + 0.276, z - 0.012], [0.012, h + 0.3, z + 0.24], { step: 0.2, bevel: 0.008 });
-      metal.box([-0.05, h + 0.13, z - 0.01], [0.05, h + 0.15, z + 0.01], { step: 0.2, bevel: 0.007 });
+    if (b.p("nightstands")) {
+      const inner = b.p("bed") / 2 + 0.07;
+      const outer = Math.min(x - 0.02, inner + 0.62);
+      if (outer - inner > 0.25) {
+        for (const side of [1, -1]) {
+          const x0 = Math.min(side * inner, side * outer);
+          const x1 = Math.max(side * inner, side * outer);
+          b.part("nightstands", "wood", { cellSize: 0.1 }).box([x0, 0.34, 0.06], [x1, 0.54, 0.46], { step: 0.05, bevel: 0.003, grain: "x" });
+          const y = 0.34 - LENS;
+          b.slot(side < 0 ? "nightstand-left" : "nightstand-right", "toe-kick", `Under the ${side < 0 ? "left" : "right"} nightstand`, [x0 + 0.03, y, 0.24], [x1 - 0.03, y, 0.24], [0, -1, 0]);
+        }
+      }
     }
   },
 };
 
-export const glassScreenElement: ElementDefinition = {
-  kind: "glass-screen",
-  label: "Glass screen",
-  group: "Kitchen and bath",
-  mount: "floor",
-  params: [length("width", "Width", feet(4), 0.3, 5), length("height", "Height", feet(7), 0.8, 4)],
-  finishes: [{ key: "metal", label: "Channel", uses: ["metal"], default: "metal-black" }],
-  size: (p) => ({ width: p.width, height: p.height, depth: 0.03 }),
-  build(b) {
-    const x = b.p("width") / 2;
-    const h = Math.min(b.p("height"), b.room.height);
-    const metal = b.part("channel", "metal", { cellSize: 0.3, occludes: false });
-    metal.box([-x, 0, -0.012], [x, 0.022, 0.012], { step: 0.2 });
-    metal.box([-x, h - 0.014, -0.01], [x, h, 0.01], { step: 0.2 });
-    metal.box([-x, 0.022, -0.008], [-x + 0.012, h - 0.014, 0.008], { step: 0.2 });
-    b.pane("glass", "glass", -x, x, 0.022, h - 0.014, 0);
-  },
-};
+export const BEDROOM: readonly ElementDefinition[] = [headboardElement, bedElement];

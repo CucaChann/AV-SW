@@ -1,18 +1,17 @@
+/** Bookcases, niches, shelves and closets. */
 import type { Vec3 } from "../../model/types";
 import { feet, inches } from "../../model/units";
-import type { MeshBuilder } from "../meshBuilder";
-import { count, length, seededRandom, toggle, type ElementBuilder, type ElementDefinition } from "./builder";
+import { count, LENS, length, seededRandom, toggle, type ElementBuilder, type ElementDefinition } from "./builder";
+import { cabinetFronts } from "./cabinetry";
 import { fillCompartment } from "./decor";
 import { reveal } from "./openings";
 
-/** Lens height below the surface a strip is mounted under. */
-const LENS = 0.012;
 /** Face of the back panel: 3/4" off the wall, in front of the room's baseboard. */
 const BACK = 0.019;
 /** Shelf light sits behind the front edge and leans back onto the shelf. */
 const SHELF_AIM: Vec3 = [0, -1, -0.45];
 
-export const nicheElement: ElementDefinition = {
+const nicheElement: ElementDefinition = {
   kind: "niche",
   label: "Niche",
   group: "Millwork",
@@ -69,38 +68,7 @@ function compartment(b: ElementBuilder, random: () => number, x0: number, x1: nu
   fillCompartment(b, random, { x0: x0 + 0.03, x1: x1 - 0.03, y: y0, height: y1 - y0, z0, z1 });
 }
 
-/** Row of flat cabinet fronts between x0 and x1, about `target` wide each. */
-export function cabinetFronts(
-  builder: MeshBuilder,
-  x0: number,
-  x1: number,
-  y0: number,
-  y1: number,
-  z: number,
-  target: number,
-  /** Splits a front into this many drawers. */
-  drawers: (index: number) => number = () => 1,
-): Array<{ x0: number; x1: number; y0: number; y1: number }> {
-  const total = x1 - x0;
-  const columns = Math.max(1, Math.round(total / target));
-  const gap = 0.0016;
-  const fronts: Array<{ x0: number; x1: number; y0: number; y1: number }> = [];
-  for (let i = 0; i < columns; i += 1) {
-    const from = x0 + (total * i) / columns;
-    const to = x0 + (total * (i + 1)) / columns;
-    const rows = drawers(i);
-    for (let j = 0; j < rows; j += 1) {
-      const low = y0 + ((y1 - y0) * j) / rows;
-      const high = y0 + ((y1 - y0) * (j + 1)) / rows;
-      const front = { x0: from + gap, x1: to - gap, y0: low + gap, y1: high - gap };
-      builder.box([front.x0, front.y0, z], [front.x1, front.y1, z + 0.02], { step: 0.07, bevel: 0.0016, grain: "y", skip: ["-z"] });
-      fronts.push(front);
-    }
-  }
-  return fronts;
-}
-
-export const bookcaseElement: ElementDefinition = {
+const bookcaseElement: ElementDefinition = {
   kind: "bookcase",
   label: "Bookcase",
   group: "Millwork",
@@ -182,7 +150,7 @@ export const bookcaseElement: ElementDefinition = {
   },
 };
 
-export const floatingShelvesElement: ElementDefinition = {
+const floatingShelvesElement: ElementDefinition = {
   kind: "floating-shelves",
   label: "Floating shelves",
   group: "Millwork",
@@ -254,7 +222,7 @@ function garments(b: ElementBuilder, random: () => number, x0: number, x1: numbe
   }
 }
 
-export const closetElement: ElementDefinition = {
+const closetElement: ElementDefinition = {
   kind: "closet",
   label: "Closet system",
   group: "Millwork",
@@ -343,3 +311,5 @@ export const closetElement: ElementDefinition = {
     }
   },
 };
+
+export const MILLWORK: readonly ElementDefinition[] = [bookcaseElement, nicheElement, floatingShelvesElement, closetElement];

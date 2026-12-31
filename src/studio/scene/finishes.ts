@@ -254,16 +254,34 @@ const INTERNAL: Finish[] = [
   finish({ id: "firebox", label: "Firebox", color: "#151312", uses: [], roughness: 0.95, micro: micro("grit", 0.12, 0.03, 0.12), clouds: clouds(0.15, 0.03) }),
   finish({ id: "screen-off", label: "Screen", color: "#060607", uses: [], roughness: 0.12, clouds: clouds(0, 0.2, 0.0004) }),
   finish({ id: "mirror", label: "Mirror", color: "#e9ecec", uses: [], roughness: 0.03, metalness: 1, reflectance: [0.02, 0.02, 0.02] }),
-  finish({ id: "porcelain", label: "Porcelain", color: "#f2f1ed", uses: [], roughness: 0.12, clearcoat: 0.6, micro: micro("polish", 0.004, 0.12, 0), clouds: clouds(0.008, 0.12, 0.002) }),
+  finish({ id: "rubber-black", label: "Rubber", color: "#161616", uses: [], roughness: 0.8 }),
+
+  // Books and what stands on shelves
   finish({ id: "book-cream", label: "Book", color: "#d9cfbb", uses: [], roughness: 0.85, ...CLOTH }),
   finish({ id: "book-rust", label: "Book", color: "#8a4a32", uses: [], roughness: 0.8, ...CLOTH }),
   finish({ id: "book-ink", label: "Book", color: "#2c3440", uses: [], roughness: 0.8, ...CLOTH }),
   finish({ id: "book-moss", label: "Book", color: "#59604a", uses: [], roughness: 0.8, ...CLOTH }),
+  finish({ id: "paper", label: "Paper", color: "#e8e1d0", uses: [], roughness: 0.95 }),
   finish({ id: "ceramic-sand", label: "Ceramic", color: "#cbb99e", uses: [], roughness: 0.55, micro: micro("grit", 0.03, 0.08, 0.05), clouds: clouds(0.04, 0.1, 0.003) }),
   finish({ id: "ceramic-dark", label: "Ceramic", color: "#38332f", uses: [], roughness: 0.4, micro: micro("grit", 0.03, 0.08, 0.05), clouds: clouds(0.04, 0.1, 0.003) }),
+
+  // Clothes
   finish({ id: "garment-light", label: "Garment", color: "#d8d2c6", uses: [], roughness: 1, ...CLOTH }),
   finish({ id: "garment-mid", label: "Garment", color: "#8b7f72", uses: [], roughness: 1, ...CLOTH }),
   finish({ id: "garment-dark", label: "Garment", color: "#2e2f36", uses: [], roughness: 1, ...CLOTH }),
+
+  // Beds
+
+  // Kitchens
+  finish({ id: "cooktop-glass", label: "Cooktop", color: "#0b0b0c", uses: [], roughness: 0.06, clouds: clouds(0, 0.15, 0.0003) }),
+
+  // Bathrooms
+  finish({ id: "porcelain", label: "Porcelain", color: "#f2f1ed", uses: [], roughness: 0.12, clearcoat: 0.6, micro: micro("polish", 0.004, 0.12, 0), clouds: clouds(0.008, 0.12, 0.002) }),
+  finish({ id: "towel-white", label: "Towel", color: "#ebe7dd", uses: [], roughness: 1, sheen: 0.3, ...CLOTH }),
+
+  // Windows, doors and fireplaces
+
+  // Devices on walls and ceilings
 ];
 
 const BY_ID = new Map([...ALL, ...INTERNAL].map((item) => [item.id, item]));

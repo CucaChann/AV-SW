@@ -1,44 +1,26 @@
 /** Every kind of element the studio can place, except furniture models. */
+import { BATH } from "./bath";
+import { BEDROOM } from "./bed";
 import type { ElementDefinition } from "./builder";
-import {
-  artElement,
-  displayElement,
-  draperyElement,
-  featurePanelElement,
-  fireplaceElement,
-  headboardElement,
-  plinthElement,
-  rugElement,
-  stairElement,
-} from "./features";
-import { bedElement, glassScreenElement, tableElement, tubElement } from "./furnishings";
-import { islandElement, kitchenElement, vanityElement } from "./kitchenBath";
-import { doorElement, windowElement } from "./openings";
-import { bookcaseElement, closetElement, floatingShelvesElement, nicheElement } from "./storage";
+import { DEVICES } from "./devices";
+import { FEATURES } from "./features";
+import { KITCHEN } from "./kitchen";
+import { OPENINGS } from "./openings";
+import { SOFT_GOODS } from "./softGoods";
+import { MILLWORK } from "./storage";
+import { TABLES } from "./tables";
 
+/** In the order the panel lists them. */
 export const ELEMENTS: readonly ElementDefinition[] = [
-  windowElement,
-  doorElement,
-  draperyElement,
-  bookcaseElement,
-  nicheElement,
-  floatingShelvesElement,
-  closetElement,
-  kitchenElement,
-  islandElement,
-  vanityElement,
-  tubElement,
-  glassScreenElement,
-  fireplaceElement,
-  featurePanelElement,
-  artElement,
-  displayElement,
-  headboardElement,
-  stairElement,
-  plinthElement,
-  bedElement,
-  tableElement,
-  rugElement,
+  ...OPENINGS,
+  ...SOFT_GOODS,
+  ...MILLWORK,
+  ...KITCHEN,
+  ...BATH,
+  ...FEATURES,
+  ...BEDROOM,
+  ...TABLES,
+  ...DEVICES,
 ];
 
 const BY_KIND = new Map(ELEMENTS.map((definition) => [definition.kind, definition]));

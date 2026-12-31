@@ -2,7 +2,7 @@
 import type { Element, Room, Vec3 } from "../../model/types";
 import { toBuildable } from "../../model/units";
 import { rowsOf, type FinishUse } from "../finishes";
-import { elementFrame } from "../frames";
+import { elementFrame, wallHeight } from "../frames";
 import { directionToWorld, MeshBuilder, seededNumbers, toWorld, type Frame } from "../meshBuilder";
 import type { LightSlot, Opening, Pane, SceneMesh, SlotKind } from "../types";
 
@@ -82,6 +82,14 @@ export function paramValue(definition: ElementDefinition, element: Element, key:
   }
   const held = Math.min(spec.max, Math.max(spec.min, value));
   return spec.kind === "length" ? held : Math.round(held);
+}
+
+/** Lens height below the surface a strip is mounted under. */
+export const LENS = 0.012;
+
+/** Ceiling over a light this far off the wall. A floating one is open to the slab along the wall, but not farther into the room. */
+export function ceilingOver(room: Room, off: number) {
+  return room.ceiling.type === "floating" && off >= room.ceiling.gap ? room.height : wallHeight(room);
 }
 
 /** Edges are eased this much, as a cabinetmaker does with sandpaper. */

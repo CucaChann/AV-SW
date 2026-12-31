@@ -1,3 +1,4 @@
+/** Windows and doors. */
 import type { Vec3 } from "../../model/types";
 import { feet, inches } from "../../model/units";
 import type { MeshBuilder } from "../meshBuilder";
@@ -21,7 +22,7 @@ export function reveal(builder: MeshBuilder, w: number, h: number, depth: number
 
 const WALL_DEPTH = 0.2;
 
-export const windowElement: ElementDefinition = {
+const windowElement: ElementDefinition = {
   kind: "window",
   label: "Window",
   group: "Openings",
@@ -69,7 +70,7 @@ export const windowElement: ElementDefinition = {
   },
 };
 
-export const doorElement: ElementDefinition = {
+const doorElement: ElementDefinition = {
   kind: "door",
   label: "Door",
   group: "Openings",
@@ -106,3 +107,5 @@ export const doorElement: ElementDefinition = {
     }
   },
 };
+
+export const OPENINGS: readonly ElementDefinition[] = [windowElement, doorElement];

@@ -36,6 +36,16 @@ export function directionToWorld(frame: Frame, d: Vec3): Vec3 {
   ];
 }
 
+/** A frame turned around one of its own axes, for `MeshBuilder.placed`. With 90 degrees around x, "up" points out of the wall. */
+export function turned(origin: Vec3, axis: "x" | "y" | "z", degrees: number): Frame {
+  const angle = (degrees * Math.PI) / 180;
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  if (axis === "x") return { origin, x: [1, 0, 0], y: [0, c, s], z: [0, -s, c] };
+  if (axis === "y") return { origin, x: [c, 0, -s], y: [0, 1, 0], z: [s, 0, c] };
+  return { origin, x: [c, s, 0], y: [-s, c, 0], z: [0, 0, 1] };
+}
+
 export type Rect = { u0: number; u1: number; v0: number; v1: number };
 
 export type QuadOptions = {
@@ -108,6 +118,24 @@ export class MeshBuilder {
     private readonly frame: Frame = WORLD_FRAME,
     private readonly stuff: Stuff = {},
   ) {}
+
+  /** The same mesh, drawn on in another place or at another angle: for what leans or lies on its side. */
+  placed(local: Frame): MeshBuilder {
+    const twin = new MeshBuilder(
+      {
+        origin: toWorld(this.frame, local.origin),
+        x: directionToWorld(this.frame, local.x),
+        y: directionToWorld(this.frame, local.y),
+        z: directionToWorld(this.frame, local.z),
+      },
+      this.stuff,
+    );
+    twin.positions = this.positions;
+    twin.normals = this.normals;
+    twin.uvs = this.uvs;
+    twin.indices = this.indices;
+    return twin;
+  }
 
   get vertexCount() {
     return this.positions.length / 3;
@@ -534,10 +562,122 @@ export class MeshBuilder {
   }
 
   /**
+   * Round bar, pipe or cord along a path. Bends are as round as the points make
+   * them; see `roundCorners`. `taper` gives the radius along the way as a share.
+   */
+  tube(path: Vec3[], radius: number, options: { segments?: number; closed?: boolean; caps?: boolean; taper?: (t: number) => number } = {}) {
+    const points = path.filter((p, i) => i === 0 || distance(p, path[i - 1]) > 1e-6);
+    const { segments = 12, closed = false, taper } = options;
+    if (closed && points.length > 1 && distance(points[0], points[points.length - 1]) < 1e-6) points.pop();
+    const count = points.length;
+    if (count < 2) return this;
+    const at = (i: number) => points[closed ? (i + count) % count : Math.min(count - 1, Math.max(0, i))];
+    const ahead = (i: number) => unit(minus(at(i + 1), at(i - 1)));
+    let side = across(ahead(0));
+    const rings: number[] = [];
+    let along = 0;
+    const last = closed ? count : count - 1;
+    for (let i = 0; i <= last; i += 1) {
+      const forward = ahead(i);
+      // Carried from ring to ring, so the bar never twists.
+      side = unit(minus(side, scaled(forward, dotted(side, forward))));
+      const other = crossed(forward, side);
+      if (i > 0) along += distance(at(i), at(i - 1));
+      const r = radius * (taper ? taper(i / last) : 1);
+      rings.push(this.vertexCount);
+      for (let k = 0; k <= segments; k += 1) {
+        const angle = (k / segments) * Math.PI * 2;
+        const c = Math.cos(angle);
+        const s = Math.sin(angle);
+        const n: Vec3 = [side[0] * c + other[0] * s, side[1] * c + other[1] * s, side[2] * c + other[2] * s];
+        const p = at(i);
+        this.vertex([p[0] + n[0] * r, p[1] + n[1] * r, p[2] + n[2] * r], n, angle * radius, along);
+      }
+    }
+    for (let i = 0; i < last; i += 1) {
+      for (let k = 0; k < segments; k += 1) {
+        const [a, b] = [rings[i] + k, rings[i + 1] + k];
+        this.indices.push(a, a + 1, b + 1, a, b + 1, b);
+      }
+    }
+    if (!closed && options.caps !== false) {
+      this.disc(at(0), radius * (taper ? taper(0) : 1), scaled(ahead(0), -1), segments);
+      this.disc(at(last), radius * (taper ? taper(1) : 1), ahead(last), segments);
+    }
+    return this;
+  }
+
+  /**
+   * Flat piece from z0 to z1, such as a wall plate, a tray or a cutting board. The
+   * outline runs counter-clockwise seen from +z, and all of it can be seen from its
+   * middle. The front edge is slanted by `bevel`; `back` closes the other side too.
+   */
+  slab(outline: Array<[number, number]>, z0: number, z1: number, options: { bevel?: number; back?: boolean } = {}) {
+    const count = outline.length;
+    if (count < 3 || z1 - z0 < 1e-6) return this;
+    const bevel = Math.min(options.bevel ?? this.stuff.soft ?? 0, (z1 - z0) / 2);
+    const edges = outline.map(([x, y], i): [number, number] => {
+      const [nextX, nextY] = outline[(i + 1) % count];
+      const l = Math.hypot(nextX - x, nextY - y) || 1;
+      return [(nextY - y) / l, (x - nextX) / l];
+    });
+    const middle: [number, number] = [0, 0];
+    for (const [x, y] of outline) {
+      middle[0] += x / count;
+      middle[1] += y / count;
+    }
+    /** Corner moved inward by `by`, keeping the edges parallel. */
+    const inset = (i: number, by: number): [number, number] => {
+      const [a, b] = [edges[(i + count - 1) % count], edges[i]];
+      const share = by / Math.max(0.3, 1 + a[0] * b[0] + a[1] * b[1]);
+      return [outline[i][0] - (a[0] + b[0]) * share, outline[i][1] - (a[1] + b[1]) * share];
+    };
+    const face = (z: number, facing: 1 | -1, by: number) => {
+      const centre = this.vertex([middle[0], middle[1], z], [0, 0, facing], middle[0], middle[1]);
+      outline.forEach((_, i) => {
+        const [x, y] = inset(i, by);
+        this.vertex([x, y, z], [0, 0, facing], x, y);
+      });
+      for (let i = 0; i < count; i += 1) {
+        const [a, b] = [centre + 1 + i, centre + 1 + ((i + 1) % count)];
+        this.indices.push(centre, facing > 0 ? a : b, facing > 0 ? b : a);
+      }
+      return centre + 1;
+    };
+    const front = face(z1, 1, bevel);
+    if (options.back) face(z0, -1, 0);
+    // One upright pair of corners where the outline bends gently, two at a sharp corner.
+    const upright = (i: number, [nx, ny]: [number, number], along: number) => {
+      const l = Math.hypot(nx, ny) || 1;
+      const low = this.vertex([outline[i][0], outline[i][1], z0], [nx / l, ny / l, 0], along, z0);
+      this.vertex([outline[i][0], outline[i][1], z1 - bevel], [nx / l, ny / l, 0], along, z1 - bevel);
+      return low;
+    };
+    let along = 0;
+    const pairs = outline.map((point, i) => {
+      const [a, b] = [edges[(i + count - 1) % count], edges[i]];
+      if (i > 0) along += Math.hypot(point[0] - outline[i - 1][0], point[1] - outline[i - 1][1]);
+      if (a[0] * b[0] + a[1] * b[1] > 0.7) {
+        const shared = upright(i, [a[0] + b[0], a[1] + b[1]], along);
+        return [shared, shared];
+      }
+      return [upright(i, a, along), upright(i, b, along)];
+    });
+    for (let i = 0; i < count; i += 1) {
+      const next = (i + 1) % count;
+      const [a, b] = [pairs[i][1], pairs[next][0]];
+      this.indices.push(a, b, b + 1, a, b + 1, a + 1);
+      if (bevel > 0) this.indices.push(a + 1, b + 1, front + next, a + 1, front + next, front + i);
+    }
+    return this;
+  }
+
+  /**
    * Smooth surface through `at(u, v)` for u and v from 0 to 1, facing
    * dP/du x dP/dv. For cushions, bedding and basins that no box or lathe makes.
+   * `cloth` is the size in metres when laid flat, so a weave isn't stretched.
    */
-  surface(columns: number, rows: number, at: (u: number, v: number) => Vec3) {
+  surface(columns: number, rows: number, at: (u: number, v: number) => Vec3, cloth?: [number, number]) {
     const row = columns + 1;
     const points: Vec3[] = [];
     for (let j = 0; j <= rows; j += 1) for (let i = 0; i <= columns; i += 1) points.push(at(i / columns, j / rows));
@@ -578,8 +718,9 @@ export class MeshBuilder {
     points.forEach((p, index) => {
       const n = sums[index];
       const l = Math.hypot(...n);
-      // Horizontal position plus height is close enough to metres for cloth textures.
-      this.vertex(p, l > 1e-14 ? [n[0] / l, n[1] / l, n[2] / l] : [0, 1, 0], p[0] + p[1], p[2] + p[1] * 0.6);
+      // Without a size, horizontal position plus height is close enough to metres.
+      const [s, t] = cloth ? [((index % row) / columns) * cloth[0], (Math.floor(index / row) / rows) * cloth[1]] : [p[0] + p[1], p[2] + p[1] * 0.6];
+      this.vertex(p, l > 1e-14 ? [n[0] / l, n[1] / l, n[2] / l] : [0, 1, 0], s, t);
     });
     for (const [a, b, c] of triangles) this.indices.push(first + a, first + b, first + c);
     return this;
@@ -593,6 +734,49 @@ export class MeshBuilder {
       indices: new Uint32Array(this.indices),
     };
   }
+}
+
+const minus = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const scaled = (a: Vec3, by: number): Vec3 => [a[0] * by, a[1] * by, a[2] * by];
+const dotted = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const crossed = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const distance = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const unit = (a: Vec3): Vec3 => scaled(a, 1 / (Math.hypot(...a) || 1));
+/** Some direction at a right angle to this one. */
+const across = (a: Vec3): Vec3 => unit(crossed(a, Math.abs(a[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
+
+/** The same path with its corners rounded, for `MeshBuilder.tube`: handles, faucets, rails. */
+export function roundCorners(path: Vec3[], radius: number, steps = 6): Vec3[] {
+  return path.flatMap((corner, i) => {
+    if (i === 0 || i === path.length - 1) return [corner];
+    const back = minus(path[i - 1], corner);
+    const on = minus(path[i + 1], corner);
+    const [a, b] = [unit(back), unit(on)];
+    const half = Math.acos(Math.min(1, Math.max(-1, dotted(a, b)))) / 2;
+    // Straight on, or straight back: nothing to round.
+    if (half > Math.PI / 2 - 1e-3 || half < 1e-3) return [corner];
+    const cut = Math.min(radius / Math.tan(half), Math.hypot(...back) / 2, Math.hypot(...on) / 2);
+    const r = cut * Math.tan(half);
+    const middle = scaled(unit([a[0] + b[0], a[1] + b[1], a[2] + b[2]]), r / Math.sin(half));
+    const [from, to] = [minus(scaled(a, cut), middle), minus(scaled(b, cut), middle)];
+    const turn = Math.PI - half * 2;
+    return Array.from({ length: steps + 1 }, (_, k): Vec3 => {
+      const [p, q] = [Math.sin(turn * (1 - k / steps)) / Math.sin(turn), Math.sin((turn * k) / steps) / Math.sin(turn)];
+      return [0, 1, 2].map((axis) => corner[axis] + middle[axis] + from[axis] * p + to[axis] * q) as Vec3;
+    });
+  });
+}
+
+/** Outline of a rectangle with rounded corners around the middle, for `MeshBuilder.slab`. */
+export function roundedRectangle(width: number, height: number, radius: number, steps = 4): Array<[number, number]> {
+  const r = Math.min(radius, width / 2, height / 2);
+  return [0, 1, 2, 3].flatMap((corner) => {
+    const [sx, sy] = [corner === 0 || corner === 3 ? 1 : -1, corner < 2 ? 1 : -1];
+    return Array.from({ length: steps + 1 }, (_, k): [number, number] => {
+      const angle = ((corner + k / steps) * Math.PI) / 2;
+      return [sx * (width / 2 - r) + Math.cos(angle) * r, sy * (height / 2 - r) + Math.sin(angle) * r];
+    });
+  });
 }
 
 /** Repeatable random numbers from 0 to 1, so that nothing changes between rebuilds. */
