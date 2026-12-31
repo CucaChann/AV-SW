@@ -9,7 +9,7 @@
  */
 import { seededNumbers } from "./meshBuilder";
 
-export type MicroKind = "pores" | "stipple" | "grit" | "polish" | "brushed" | "weave" | "pebble";
+export type MicroKind = "pores" | "stipple" | "grit" | "polish" | "brushed" | "weave" | "pebble" | "crease";
 
 /** How much of it a material shows, as typical deviations. */
 export type Micro = {
@@ -42,6 +42,7 @@ export const MICRO_TILE: Record<MicroKind, readonly [number, number]> = {
   brushed: [0.055, 0.47],
   weave: [0.046, 0.046],
   pebble: [0.13, 0.13],
+  crease: [0.79, 0.93],
 };
 export const CLOUD_TILE = 3.1;
 export const MICRO_KINDS = Object.keys(MICRO_TILE) as MicroKind[];
@@ -241,7 +242,54 @@ const DRAW: Record<MicroKind, () => Layers> = {
     const creases = smooth(height, size, 1);
     return { height: mix([creases, 1], [smooth(noise("skin", size), size, 1), 0.06]), rough: map(creases, (value) => -value), tone: creases };
   },
+
+  /** Linen and cotton that were folded, sat on and smoothed out by hand: soft creases, long and short, that flow the same way for a while. */
+  crease() {
+    const size = MICRO_SIZE;
+    const last = size - 1;
+    const random = seededNumbers("creases");
+    const flow = smooth(noise("flow", size), size, 45);
+    const [up, down] = [new Float32Array(size * size), new Float32Array(size * size)];
+    for (let k = 0; k < 330; k += 1) {
+      const [x, y] = [Math.floor(random() * size), Math.floor(random() * size)];
+      const angle = flow[y * size + x] * 1.1 + (random() - 0.5) * (random() < 0.8 ? 0.7 : 2.4);
+      const [c, s] = [Math.cos(angle), Math.sin(angle)];
+      const half = 17 + random() ** 2 * 72;
+      // One side of a crease is steeper than the other.
+      const near = 1.7 + random() ** 2 * 2.6 + half * 0.05;
+      const far = near * (1 + random() * 1.8);
+      // Long ones are gentle, or the eye finds them again in the next repeat.
+      const high = ((0.35 + 0.65 * random()) * near) / (1 + half / 110);
+      const bow = ((random() - 0.5) * 0.8) / half;
+      const bent = Math.abs(bow) * half * half;
+      const reach = Math.ceil(half + far * 3);
+      const folds = random() < 0.65 ? up : down;
+      for (let dy = -reach; dy <= reach; dy += 1) {
+        const row = ((y + dy) & last) * size;
+        // Only the part of the row that the stroke crosses.
+        const [a, b] = crossing(-half - dy * s, half - dy * s, c);
+        const [p, q] = crossing(dy * c - near * 3 - bent, dy * c + far * 3 + bent, s);
+        for (let dx = Math.max(-reach, Math.ceil(Math.max(a, p))), to = Math.min(reach, Math.min(b, q)); dx <= to; dx += 1) {
+          const along = dx * c + dy * s;
+          const side = dy * c - dx * s - bow * along * along;
+          const away = side > 0 ? side / near : -side / far;
+          if (away > 3) continue;
+          const end = 1 - (along / half) ** 2;
+          const value = high * end * end * Math.exp(-away * Math.sqrt(away));
+          // Where two meet the higher one wins: added up they would make a knot.
+          const at = row + ((x + dx) & last);
+          if (value > folds[at]) folds[at] = value;
+        }
+      }
+    }
+    for (let i = 0; i < up.length; i += 1) up[i] -= down[i];
+    const crest = between(up, size, 1, 12);
+    return { height: mix([smooth(up, size, 1), 1], [smooth(noise("slack", size), size, 20), 0.6]), rough: mix([crest, 0.6], [smooth(noise("pressed", size), size, 10), 1]), tone: crest };
+  },
 };
+
+/** Where `by` times something is between two values. */
+const crossing = (low: number, high: number, by: number) => (by > 0 ? [low / by, high / by] : by < 0 ? [high / by, low / by] : low <= 0 && high >= 0 ? [-Infinity, Infinity] : [1, 0]);
 
 /** Even random numbers around 0 with a typical deviation of 1. */
 function noise(seed: string, size: number): Field {
