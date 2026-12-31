@@ -12,9 +12,11 @@ import {
   type PlacedRun,
 } from "../light/assemble";
 import type { LayerMix } from "../light/solver";
-import type { LightingScene, StudioDocument, WallId } from "../model/types";
+import type { HideGroup } from "../engine/cutaway";
+import type { LightingScene, Room, StudioDocument } from "../model/types";
 import { sampleTable, type DistributionTable } from "../photometry/distribution";
 import type { Rgb } from "../photometry/color";
+import { wallBehind } from "../scene/frames";
 
 /** One lighting scene, worked out for every layer of the plan. */
 export type SceneLighting = {
@@ -87,10 +89,7 @@ export function lensLuminance({ product }: PlacedFixture, { lens, lensArea }: Pi
 }
 
 /** Room surface a fixture is hidden with when the camera looks in from outside. */
-export function hiddenWith(placed: PlacedFixture): WallId | "ceiling" | undefined {
-  const { mount, normal } = placed.fixture;
-  if (mount === "ceiling") return "ceiling";
-  if (mount !== "wall") return undefined;
-  if (Math.abs(normal[0]) > Math.abs(normal[2])) return normal[0] < 0 ? "east" : "west";
-  return normal[2] > 0 ? "north" : "south";
+export function hiddenWith({ fixture }: PlacedFixture, room: Room): HideGroup | undefined {
+  if (fixture.mount === "ceiling") return "ceiling";
+  return (fixture.mount === "wall" && wallBehind(room, fixture.position, fixture.normal)) || undefined;
 }

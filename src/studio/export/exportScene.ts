@@ -41,6 +41,7 @@ import { withZoneTitles } from "../model/zones";
 import { sampleTable, type DistributionTable } from "../photometry/distribution";
 import { getFinish, TEXTURE_DATA, type Finish } from "../scene/finishes";
 import { elementFrame } from "../scene/frames";
+import { kindOfSurface } from "../scene/shell";
 import { WORLD_FRAME, type Frame, type MeshData } from "../scene/meshBuilder";
 import type { Pane, SceneGeometry } from "../scene/types";
 import { cutHoles, type CeilingHole } from "./cutouts";
@@ -131,10 +132,10 @@ export async function buildExportScene(input: ExportSceneInput): Promise<ExportS
     const { owner } = source;
     const element = owner.kind === "element" ? elements.get(owner.id) : undefined;
     const folder = owner.kind === "element" ? folderFor(owner.id) : { frame: WORLD_FRAME, group: groups.get("Room") as Group };
-    const cut = owner.kind === "surface" && owner.id === "ceiling" ? cutHoles(source, holes) : source;
+    const cut = owner.kind === "surface" && kindOfSurface(owner.id) === "ceiling" ? cutHoles(source, holes) : source;
     const mesh = new Mesh(made.keep(localGeometry(cut, folder.frame, textureScale(getFinish(source.finish)))), finishes[i]);
-    mesh.name = owner.kind === "surface" ? unique(meshName(source, element)) : meshName(source, element);
-    mesh.userData = tags({ studio_kind: "surface", studio_hide: source.hideBehind });
+    mesh.name = owner.kind === "surface" ? unique(meshName(source, element, document.room)) : meshName(source, element, document.room);
+    mesh.userData = tags({ studio_kind: source.plain ? "cut" : "surface", studio_hide: source.hideBehind });
     folder.group.add(mesh);
   });
 
@@ -159,7 +160,7 @@ export async function buildExportScene(input: ExportSceneInput): Promise<ExportS
     group.name = unique(label);
     group.position.set(...fixture.position);
     group.userData = tags({ studio_kind: "fixture", studio_id: `fixture/${fixture.id}`, studio_tag: fixture.tag });
-    const about = { studio_id: `fixture/${fixture.id}`, studio_tag: fixture.tag, studio_hide: hiddenWith(placed) };
+    const about = { studio_id: `fixture/${fixture.id}`, studio_tag: fixture.tag, studio_hide: hiddenWith(placed, document.room) };
     const short = fixture.tag || label;
 
     visual.group.updateMatrixWorld(true);

@@ -46,6 +46,9 @@ LUMA = (0.2126, 0.7152, 0.0722)
 MARK = "light_studio_kit"
 UNFINISHED = "unfinished"
 
+# How bright walls that are cut for the view from above are in the picture. The app has the same number.
+CUT_TONE = 0.085
+
 # Windows give less light than this, in lux, when only the moon is out: too little for a picture.
 MOONLIGHT = 1.0
 
@@ -486,6 +489,18 @@ def fix_panes(objects):
         nodes.add("ShaderNodeOutputMaterial", {"Surface": mix.outputs[0]})
 
 
+def paint_cuts(objects):
+    """Walls that are cut to look in from above get one even gray, as on a drawing. It lights nothing."""
+    for ob in objects:
+        if ob.get("studio_kind") != "cut" or not ob.data.materials:
+            continue
+        nodes = Nodes(ob.data.materials[0])
+        tone = nodes.add("ShaderNodeEmission", {"Color": (1.0, 0.92, 0.82, 1.0), "Strength": nodes.value("Tone", 0.0)})
+        nodes.add("ShaderNodeOutputMaterial", {"Surface": tone.outputs[0]})
+        for_cycles(ob.data.materials[0], "emission_sampling", "NONE")
+        ob.visible_diffuse = ob.visible_glossy = ob.visible_shadow = False
+
+
 # Lights ----------------------------------------------------------------------
 
 
@@ -922,22 +937,14 @@ def set_view(scene, data, name):
     if camera is None:
         return
     scene.camera = camera
-    x, y, z = (view or data["camera"])["position"]
-    room = data["room"]
-    beyond = {
-        "north": z < -room["depth"] / 2,
-        "south": z > room["depth"] / 2,
-        "east": x > room["width"] / 2,
-        "west": x < -room["width"] / 2,
-        "ceiling": y > room["height"],
-    }
+    looked_through = view or data["camera"]
     for ob in scene.objects:
-        if ob.get("studio_hide") in beyond:
-            ob.visible_camera = not beyond[ob["studio_hide"]]
+        if ob.get("studio_hide"):
+            ob.visible_camera = ob["studio_hide"] not in looked_through["hides"]
     if scene.world is not None and scene.world.node_tree is not None:
         node = scene.world.node_tree.nodes.get("Seen from outside")
         if node is not None:
-            node.outputs[0].default_value = 1.0 if any(beyond.values()) else 0.0
+            node.outputs[0].default_value = 1.0 if looked_through["outside"] else 0.0
 
 
 # Lighting scene and exposure -------------------------------------------------
@@ -1008,6 +1015,9 @@ def expose(scene, gain):
     factor = max(gain, 1e-6) * LUMENS_PER_WATT
     scene.view_settings.exposure = max(-32.0, min(32.0, math.log2(factor)))
     set_world(scene, {"Brightness": shown_outside(scene.get("studio_white", 0.0), gain) / factor, "Ground": 1.0 / factor})
+    for ob in scene.objects:
+        if ob.get("studio_kind") == "cut" and ob.data.materials:
+            ob.data.materials[0].node_tree.nodes["Tone"].outputs[0].default_value = CUT_TONE / factor
     # Blender's own numbers are meant for pictures where white is 1.
     for_cycles(scene, "adaptive_threshold", max(0.0005, 0.01 / math.sqrt(factor)))
     for_cycles(scene, "sample_clamp_indirect", 10.0 / factor)
@@ -1143,6 +1153,7 @@ def build(folder, data, mark):
     objects = import_room(folder)
     collections = sort_objects(scene, objects)
     fix_panes(objects)
+    paint_cuts(objects)
     add_lights(scene, data, IesFiles(folder), objects, collections)
     add_daylight(scene, data)
     add_backdrop(scene, data, folder)

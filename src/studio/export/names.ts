@@ -1,9 +1,10 @@
 /** Readable names for the object list in Blender, Unity or Unreal. */
 import type { FixtureForm } from "../catalog/types";
 import { WALL_LABELS } from "../model/operations";
-import { WALLS, type Element } from "../model/types";
+import { WALLS, type Element, type Room } from "../model/types";
 import { getFinish } from "../scene/finishes";
 import { getElementDefinition } from "../scene/elements";
+import { surfaceName } from "../scene/surfaceNames";
 import type { Pane, SceneMesh } from "../scene/types";
 
 /** Top-level folders of an exported scene. */
@@ -21,6 +22,7 @@ const SURFACE_NAMES: Record<string, string> = {
   panel: "Ceiling panel",
   "panel-edge": "Ceiling panel edge",
   slab: "Upper ceiling",
+  header: "Step in the ceiling",
 };
 
 export const FORM_NAMES: Record<FixtureForm, string> = {
@@ -50,10 +52,23 @@ const spaced = (id: string) => id.replace(/[-_]+/g, " ").trim();
 /** "boucle_ivory" -> "Boucle ivory". */
 export const readable = (id: string) => sentence(spaced(id));
 
+/** In a floor plan: what is before the room's name, and what is after it. */
+const PLAN_PART = new RegExp(`^(ceiling/.+)-(${Object.keys(SURFACE_NAMES).join("|")})$`);
+
+/** "ceiling/r2-cove-lip" -> "Bedroom, cove lip", and walls and floors by their room and side. */
+function planPartName(room: Room, part: string) {
+  if (part === "wall-tops") return "Wall tops";
+  const [, ceiling, piece] = PLAN_PART.exec(part) ?? [];
+  if (ceiling) return surfaceName(room, ceiling).replace(/ceiling$/i, SURFACE_NAMES[piece].toLowerCase());
+  const [wall, board] = part.split(/(?<=.)-(?=baseboard$)/);
+  return board ? `${surfaceName(room, wall)}, ${board}` : surfaceName(room, part);
+}
+
 /** "room/north-baseboard" -> "North baseboard", "e3/shelves" of a bookcase -> "Bookcase shelves". */
-export function meshName(mesh: Pick<SceneMesh, "id" | "owner">, element: Pick<Element, "name"> | undefined) {
+export function meshName(mesh: Pick<SceneMesh, "id" | "owner">, element: Pick<Element, "name"> | undefined, room: Room) {
   const part = mesh.id.slice(mesh.id.indexOf("/") + 1);
   if (mesh.owner.kind === "surface") {
+    if (room.plan) return planPartName(room, part);
     const wall = WALLS.find((id) => part === id || part.startsWith(`${id}-`));
     if (wall) return part === wall ? WALL_LABELS[wall] : readable(part);
     return SURFACE_NAMES[part] ?? readable(part);

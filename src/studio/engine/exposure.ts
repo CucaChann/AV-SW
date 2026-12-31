@@ -7,6 +7,9 @@ export const DARKEST_ROOM = 0.004;
 /** Brightness that a surface of average light gets in the picture. */
 const MIDDLE_GRAY = 0.18;
 
+/** Walls that are cut to look in from above are this bright in the picture, whatever the light. Middle gray is 0.18. */
+export const CUT_TONE = 0.085;
+
 /** Exposure for a room of this average luminance, cd/m²; `stops` makes the picture brighter. */
 export function exposureFor(brightness: number, stops = 0): number {
   // Partly adapts: a goodnight scene should still feel darker than a cleaning scene.

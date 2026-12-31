@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { buildScene } from "../scene/build";
 import { createNamer, elementGroup, materialName, meshName, paneName, readable, soundJson } from "./names";
+import { bareRoom, home } from "./testRoom";
 
 describe("names", () => {
   it("calls surfaces what people call them", () => {
-    const surface = (id: string) => meshName({ id, owner: { kind: "surface", id: "ceiling" } }, undefined);
+    const { room } = bareRoom();
+    const surface = (id: string) => meshName({ id, owner: { kind: "surface", id: "ceiling" } }, undefined, room);
     expect(surface("room/north")).toBe("North wall");
     expect(surface("room/north-baseboard")).toBe("North baseboard");
     expect(surface("room/floor")).toBe("Floor");
@@ -11,8 +14,18 @@ describe("names", () => {
     expect(surface("room/something-new")).toBe("Something new");
   });
 
+  it("puts the room before its surfaces in a home", () => {
+    const document = home();
+    const names = buildScene(document).meshes.flatMap((mesh) => (mesh.owner.kind === "surface" ? [meshName(mesh, undefined, document.room)] : []));
+    expect(names).toEqual(expect.arrayContaining(["Bedroom 1, floor", "Bedroom 1, north wall", "Bedroom 1, north wall, baseboard", "Bedroom 1, ceiling", "Living room, cove lip", "Living room, raised ceiling", "Living room, ceiling border", "Wall tops"]));
+    // Two walls on one side of a room are counted, so no name comes twice.
+    expect(new Set(names).size).toBe(names.length);
+    expect(names.filter((name) => /\//.test(name))).toEqual([]);
+  });
+
   it("puts the piece before its part", () => {
-    const part = (id: string, name?: string) => meshName({ id, owner: { kind: "element", id: "e3" } }, name === undefined ? undefined : { name });
+    const { room } = bareRoom();
+    const part = (id: string, name?: string) => meshName({ id, owner: { kind: "element", id: "e3" } }, name === undefined ? undefined : { name }, room);
     expect(part("e3/shelves", "Bookcase, left")).toBe("Bookcase, left shelves");
     expect(part("e3/decor-book-cream", "Bookcase")).toBe("Bookcase book cream");
     expect(part("e3/mirror-frame", "Round mirror")).toBe("Round mirror frame");

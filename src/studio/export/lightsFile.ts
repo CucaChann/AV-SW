@@ -6,6 +6,7 @@
  * y up, z to the south.
  */
 import { openingOf, type FixtureForm } from "../catalog/types";
+import { cutawayFrom } from "../engine/cutaway";
 import { exposureFor } from "../engine/exposure";
 import { buildFixture, buildRun, disposeVisual } from "../engine/fixtureMeshes";
 import { outdoorsOf } from "../daylight/daylight";
@@ -18,6 +19,7 @@ import { withZoneTitles } from "../model/zones";
 import { luminanceOf, type Rgb } from "../photometry/color";
 import { lightList } from "../report/format";
 import { ceilingHeightAt } from "../scene/frames";
+import { shellOf } from "../scene/shell";
 import { isDiffuse, lensLuminance, runLumens, sceneLighting, type SceneLighting, type SurfaceLight } from "./lighting";
 import { exportIesFiles, productLabel, type IesSet } from "./sceneFiles";
 
@@ -148,6 +150,9 @@ export type SceneEntry = {
   lights: Record<string, LightState>;
 };
 
+/** What a camera outside has to look through: walls with all that hangs on them, by the objects' `studio_hide`, and "ceiling". */
+export type SeenFrom = { outside: boolean; hides: string[] };
+
 export type LightsFile = {
   format: "light-studio-lights";
   version: 2;
@@ -163,8 +168,8 @@ export type LightsFile = {
   /** Brightness of a window, cd/m2, for each lux it gives from one part of the outdoors, seen straight on from where all of it comes. */
   windowBrightness: Record<Band, number>;
   scenes: SceneEntry[];
-  camera: Required<ExportCamera>;
-  views: Array<{ name: string; position: Vec3; target: Vec3; fov: number }>;
+  camera: Required<ExportCamera> & SeenFrom;
+  views: Array<{ name: string; position: Vec3; target: Vec3; fov: number } & SeenFrom>;
   exposure: {
     /** Picture brightness per cd/m2 the app shows for this scene and view; null when unknown. */
     fromApp: number | null;
@@ -292,14 +297,19 @@ export function buildLightsFile(input: LightsFileInput): LightsFile {
     windows,
     windowBrightness: Object.fromEntries(BANDS.map((band) => [band, number(BAND_BRIGHTNESS[band], 5)])) as Record<Band, number>,
     scenes: document.scenes.map((scene) => sceneEntry(input, scene, scene.id === current.id)),
-    camera: { position: vector(camera.position), target: vector(camera.target), fov: number(camera.fov, 2), aspect: pictureShape(camera.aspect) },
-    views: (document.views ?? []).map(({ name, position, target, fov }) => ({ name, position: vector(position), target: vector(target), fov: number(fov, 2) })),
+    camera: { position: vector(camera.position), target: vector(camera.target), fov: number(camera.fov, 2), aspect: pictureShape(camera.aspect), ...seenFrom(document.room, camera.position) },
+    views: (document.views ?? []).map(({ name, position, target, fov }) => ({ name, position: vector(position), target: vector(target), fov: number(fov, 2), ...seenFrom(document.room, position) })),
     exposure: {
       fromApp: input.exposure && input.exposure > 0 ? Number(input.exposure.toPrecision(5)) : null,
       stops: number(document.view.exposure, 2),
     },
     notes: notesFor(input),
   };
+}
+
+function seenFrom(room: Room, position: Vec3): SeenFrom {
+  const { outside, hides } = cutawayFrom(room, position);
+  return { outside, hides: ["ceiling", ...shellOf(room).faces.keys()].filter(hides) };
 }
 
 /** A view that isn't on screen has no width or height to divide. */
@@ -350,7 +360,7 @@ function sceneEntry(input: LightsFileInput, scene: LightingScene, active: boolea
     lights[`run/${placed.run.id}`] = light;
     lumens += runLumens(placed) * light.level;
   }
-  const luminance = averages?.size ? solvedLuminance(averages, lighting) : guessLuminance(document.room, lumens);
+  const luminance = averages?.size ? solvedLuminance(averages, lighting) : guessLuminance(surfaceOf(document.room), lumens);
   const outdoors = outdoorsOf(document, scene);
   return {
     name: scene.name,
@@ -375,13 +385,18 @@ function sunEntry(plan: LightPlan, scene: LightingScene, lighting: SceneLighting
   return lux > 0 ? { axis: vector(sun.axis), lux: number(lux, lux < 10 ? 5 : 1), color: vector(color) } : null;
 }
 
+/** Floors, walls and ceilings together, m2. */
+function surfaceOf(room: Room) {
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  return sum(shellOf(room).spaces.map(({ size, faces }) => 2 * size + sum(faces.map(({ length, height }) => length * height))));
+}
+
 /**
  * How bright a room is from its lumens alone, cd/m2. Light bounces around until
  * surfaces absorb it, so the average lux is lumens over the absorbing area; half
  * of what lands is taken to come back.
  */
-export function guessLuminance({ width: w, depth: d, height: h }: Pick<Room, "width" | "depth" | "height">, lumens: number) {
-  const surface = 2 * (w * d + w * h + d * h);
+export function guessLuminance(surface: number, lumens: number) {
   const reflectance = 0.5;
   const average = ((lumens / (surface * (1 - reflectance))) * reflectance) / Math.PI;
   // Most of a room is darker than its average, and more so in dark scenes. Both

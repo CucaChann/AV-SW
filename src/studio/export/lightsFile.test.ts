@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createCatalog, type LightFamily } from "../catalog/types";
-import { exposureFor } from "../engine/exposure";
+import { CUT_TONE, exposureFor } from "../engine/exposure";
 import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
 import { BANDS } from "../daylight/sky";
 import { automaticWhiteBalance, GLASS_TRANSMITTANCE } from "../light/assemble";
@@ -8,10 +8,12 @@ import { cross } from "../light/lights";
 import { activeScene, addFixtures, addIes, addRun, updateFixture, updateRun } from "../model/operations";
 import type { Moment, StudioDocument, Vec3 } from "../model/types";
 import type { Rgb } from "../photometry/color";
+import { buildScene } from "../scene/build";
+import { shellOf } from "../scene/shell";
 import { buildLightsFile, guessLuminance, type LightsFile } from "./lightsFile";
 import OPEN_IN_BLENDER from "./open_in_blender.py?raw";
 import { exportIesFiles } from "./sceneFiles";
-import { bareRoom, catalog, choice, kitInput, template, withFixture } from "./testRoom";
+import { bareRoom, catalog, choice, home, kitInput, template, withFixture } from "./testRoom";
 
 const lightsOf = (document: StudioDocument) => buildLightsFile(kitInput(document));
 const luminance = ([r, g, b]: Vec3) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -198,7 +200,7 @@ describe("lights.json details", () => {
     const document = template("gallery");
     const input = kitInput(document);
     const given = buildLightsFile({ ...input, exposure: 0.0123456789 });
-    expect(given.camera).toEqual({ position: [0, 1.5, 1.8], target: [0, 1.2, -2], fov: 55, aspect: 1.6 });
+    expect(given.camera).toEqual({ position: [0, 1.5, 1.8], target: [0, 1.2, -2], fov: 55, aspect: 1.6, outside: false, hides: [] });
     expect(given.views.map(({ name }) => name)).toEqual(document.views?.map(({ name }) => name));
     expect(given.exposure.fromApp).toBe(0.012346);
     const bare = buildLightsFile({ ...input, camera: { position: [0, 1, 2], target: [0, 1, 0], fov: 50 } });
@@ -265,6 +267,33 @@ describe("lights.json details", () => {
     expect(fixtures[1].radius).toBeCloseTo(0.009, 6);
   });
 
+  it("says for every view which walls to look through, in a room and in a home", () => {
+    const seen = (document: StudioDocument, position: Vec3) => {
+      const { camera, views } = buildLightsFile({ ...kitInput({ ...document, views: [{ id: "v", name: "Here", position, target: [0, 1, 0], fov: 50 }] }), camera: { position, target: [0, 1, 0], fov: 50 } });
+      expect(views[0]).toMatchObject({ outside: camera.outside, hides: camera.hides });
+      return camera;
+    };
+    const room = bareRoom();
+    expect(seen(room, [0, 1.5, 1])).toMatchObject({ outside: false, hides: [] });
+    expect(seen(room, [0, 1.5, 4])).toMatchObject({ outside: true, hides: ["south"] });
+    expect(seen(room, [6, 5, -4])).toMatchObject({ outside: true, hides: ["ceiling", "north", "east"] });
+
+    const document = home();
+    const { spaces } = shellOf(document.room);
+    const above = seen(document, [0, 9, 0]);
+    expect(above).toMatchObject({ outside: true });
+    expect(above.hides).toContain("ceiling");
+    expect(seen(document, [spaces[0].middle[0], 1.5, spaces[0].middle[1]])).toMatchObject({ outside: false, hides: [] });
+    // Every object that a view can hide goes by one of these names.
+    const known = new Set(["ceiling", ...shellOf(document.room).faces.keys()]);
+    for (const { hideBehind } of buildScene(document).meshes) if (hideBehind) expect(known).toContain(hideBehind);
+    for (const name of above.hides) expect(known).toContain(name);
+  });
+
+  it("gives cut walls the same tone as the app in the script", () => {
+    expect(OPEN_IN_BLENDER).toContain(`\nCUT_TONE = ${CUT_TONE}\n`);
+  });
+
   it("exposes by the same rule as the app in the script", () => {
     const rule = /gain = ([\d.]+) \/ \(max\(([\d.]+), typical\) \*\* ([\d.]+) \* ([\d.]+)\*\*([\d.]+)\)/.exec(OPEN_IN_BLENDER);
     if (!rule) throw new Error("The script sets its exposure in another way now. It has to follow exposureFor.");
@@ -275,15 +304,15 @@ describe("lights.json details", () => {
   });
 
   it("guesses a brighter picture for a darker room", () => {
-    const room = { width: 5, depth: 4, height: 2.7 };
-    const guess = (lumens: number) => exposureFor(guessLuminance(room, lumens));
+    const surface = 2 * (5 * 4 + 5 * 2.7 + 4 * 2.7);
+    const guess = (lumens: number) => exposureFor(guessLuminance(surface, lumens));
     expect(guess(1000)).toBeGreaterThan(guess(4000) * 2);
     // Not all the way, or a goodnight scene would look like daytime.
     expect(guess(1000)).toBeLessThan(guess(4000) * 4);
     expect(guess(0)).toBeLessThan(Infinity);
     // 6000 lm in 88.6 m2 of half-gray surfaces: 135 lux, 21.6 cd/m2 on average, and less in most places.
-    expect(guessLuminance(room, 6000)).toBeGreaterThan(21.6 * 0.4);
-    expect(guessLuminance(room, 6000)).toBeLessThan(21.6 * 0.7);
+    expect(guessLuminance(surface, 6000)).toBeGreaterThan(21.6 * 0.4);
+    expect(guessLuminance(surface, 6000)).toBeLessThan(21.6 * 0.7);
   });
 
   it("follows the light the app found on the surfaces, in every lighting scene", () => {

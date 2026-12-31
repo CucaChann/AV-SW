@@ -3,10 +3,14 @@ import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog, type Catalog } from "../catalog/types";
 import { DEFAULT_OUTDOORS } from "../daylight/daylight";
 import { assembleLights, LayerTable } from "../light/assemble";
+import { startFromPlan } from "../model/fromPlan";
 import { activeScene, addFixtures, defaultChoice } from "../model/operations";
+import { updatePlanRoom } from "../model/roomChange";
 import { TEMPLATES } from "../model/templates";
 import type { Fixture, Moment, ProductChoice, StudioDocument } from "../model/types";
+import { HOUSES } from "../plan/testing/houses";
 import { buildScene } from "../scene/build";
+import { shellOf } from "../scene/shell";
 import type { BlenderKitInput } from "./blenderKit";
 
 export const catalog = createCatalog(GENERIC_FAMILIES);
@@ -34,6 +38,13 @@ export function bareRoom(level = 0.5): StudioDocument {
     room: { ...document.room, width: 5, depth: 4, height: 2.7, ceiling: { type: "flat" } },
     view: { ...document.view, outdoors: NIGHT, whiteBalanceK: null },
   };
+}
+
+/** A home of six rooms with doors and windows, still without light. The living room has a cove. */
+export function home(): StudioDocument {
+  const start = startFromPlan(HOUSES.flat, { name: "Home", height: 2.7 });
+  const { id } = shellOf(start.room).spaces.find(({ name }) => name === "Living room")!;
+  return updatePlanRoom({ ...start, view: { ...start.view, outdoors: NIGHT } }, id, { ceiling: { type: "tray", border: 0.6, rise: 0.2, trough: 0.14, lip: 0.07 } });
 }
 
 export function choice(familyId: string, generic: Generic = {}) {

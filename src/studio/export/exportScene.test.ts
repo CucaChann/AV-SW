@@ -10,6 +10,7 @@ import {
   MeshStandardMaterial,
   Object3D,
   PointLight,
+  Raycaster,
   SpotLight,
   Vector3,
   type Material,
@@ -19,11 +20,12 @@ import { activeScene, addRun } from "../model/operations";
 import type { Vec3 } from "../model/types";
 import type { Rgb } from "../photometry/color";
 import { getFinish, TEXTURE_DATA } from "../scene/finishes";
+import { shellOf } from "../scene/shell";
 import { buildExportScene, spotCone } from "./exportScene";
 import { runLumens, sceneLighting } from "./lighting";
 import { buildLightsFile } from "./lightsFile";
 import { sharedFaces } from "./overlaps";
-import { bareRoom, choice, kitInput, NIGHT, template, withFixture } from "./testRoom";
+import { bareRoom, choice, home, kitInput, NIGHT, template, withFixture } from "./testRoom";
 
 const all = (root: Object3D) => {
   const objects: Object3D[] = [];
@@ -85,6 +87,22 @@ describe("room for other programs", () => {
     expect(names.filter((name) => name.startsWith(`${bookcase?.name} `)).length).toBeGreaterThan(1);
     expect(new Set(names.map((name) => name.toLowerCase())).size).toBe(names.length);
     expect(names.every((name) => /^[A-Z]/.test(name))).toBe(true);
+  });
+
+  it("opens the ceiling over a downlight, in a room and in a home", async () => {
+    const house = home();
+    const bedroom = shellOf(house.room).spaces.find(({ name }) => name === "Bedroom 1")!;
+    for (const [document, ceiling, [x, z]] of [[bareRoom(), "Ceiling", [0.6, 0.4]], [house, "Bedroom 1, ceiling", bedroom.middle]] as const) {
+      const { scene } = await buildExportScene(kitInput(withFixture(document, "generic-downlight", {}, { position: [x, 2.7, z] })));
+      const mesh = meshesOf(scene).find(({ name }) => name === ceiling)!;
+      const hits = (dx: number) => new Raycaster(new Vector3(x + dx, 1, z), new Vector3(0, 1, 0)).intersectObject(mesh).length;
+      expect([hits(0), hits(0.3)]).toEqual([0, 1]);
+    }
+  });
+
+  it("tells the cut through the walls of a home from what light falls on", async () => {
+    const { scene } = await buildExportScene(kitInput(home()));
+    expect(meshesOf(scene).filter((mesh) => kindOf(mesh) === "cut").map(({ name }) => name)).toEqual(["Wall tops"]);
   });
 
   it("names lights by their mark", async () => {

@@ -61,7 +61,7 @@ import { pictureSize } from "./glowLine";
 import { createSharedUniforms, MaterialLibrary, MAX_HOLES } from "./materials";
 import { averageOf, closestSamples } from "./nearby";
 import { Overlay, type OverlayItem } from "./overlay";
-import { DARKEST_ROOM, exposureFor, focusOn, SunlitAreas, sunRelief, TYPICAL_LUMINANCE } from "./exposure";
+import { CUT_TONE, DARKEST_ROOM, exposureFor, focusOn, SunlitAreas, sunRelief, TYPICAL_LUMINANCE } from "./exposure";
 import { frameShot, PhotoFilm, shotAt } from "./photo";
 import { PaneSet } from "./panes";
 import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
@@ -149,9 +149,6 @@ type Placed<T, V> = { placed: T; key: string; visual: V };
 
 /** `wall` is the one it hangs on. */
 type PlacedOnWall = Placed<PlacedFixture, FixtureVisual> & { wall: WallId | null };
-
-/** Brightness of walls cut through for the view from above, where 0.18 is middle gray. */
-const CUT_TONE = 0.085;
 
 const FADE_SECONDS = 0.8;
 /** Plain light to see a room by before it has lamps, lux. */

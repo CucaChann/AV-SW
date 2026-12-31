@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildFixture, disposeVisual } from "../engine/fixtureMeshes";
 import { activeScene } from "../model/operations";
+import type { Vec3 } from "../model/types";
 import { lambertTable, linearOpticTable, omniTable, sampleTable } from "../photometry/distribution";
 import { glowPeak, hiddenWith, isDiffuse, lensLuminance, normalizedColor, sceneLighting } from "./lighting";
-import { bareRoom, kitInput, withFixture } from "./testRoom";
+import { shellOf } from "../scene/shell";
+import { bareRoom, home, kitInput, withFixture } from "./testRoom";
 
 describe("lighting for other programs", () => {
   it("splits a tint into a color up to 1 and a multiplier", () => {
@@ -48,10 +50,25 @@ describe("lighting for other programs", () => {
   });
 
   it("hides wall lights with their wall", () => {
+    const { room } = bareRoom();
     const on = (normal: [number, number, number], mount: "wall" | "ceiling" | "floor" = "wall") =>
-      hiddenWith(kitInput(withFixture(bareRoom(), "generic-downlight", {}, { normal, mount })).plan.fixtures[0]);
+      hiddenWith(kitInput(withFixture(bareRoom(), "generic-downlight", {}, { normal, mount })).plan.fixtures[0], room);
     expect([on([0, 0, 1]), on([0, 0, -1]), on([1, 0, 0]), on([-1, 0, 0])]).toEqual(["north", "south", "west", "east"]);
     expect(on([0, -1, 0], "ceiling")).toBe("ceiling");
     expect(on([0, 1, 0], "floor")).toBeUndefined();
+
+  });
+
+  it("hides them in a home with the wall of the room they are in", () => {
+    const document = home();
+    const { spaces, faces } = shellOf(document.room);
+    // The wall between the living room and the bedroom has a side in each.
+    for (const [name, way] of [["Living room", -1], ["Bedroom 1", 1]] as const) {
+      const face = spaces.find((space) => space.name === name)!.faces.find(({ normal }) => normal[0] === way)!;
+      const position: Vec3 = [face.a[0], 1.7, (face.a[1] + face.b[1]) / 2];
+      const [placed] = kitInput(withFixture(document, "generic-sconce", {}, { mount: "wall", position, normal: [way, 0, 0] })).plan.fixtures;
+      expect(hiddenWith(placed, document.room)).toBe(face.id);
+      expect(faces.has(face.id)).toBe(true);
+    }
   });
 });
