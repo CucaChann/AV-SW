@@ -49,6 +49,56 @@ function insideOut({ positions: p, normals: n, indices }: SceneMesh) {
   return wrong;
 }
 
+type Face = { id: string; at: number[][]; n: number[]; low: number[]; high: number[] };
+
+/** Normal of the triangle a, b, c, twice as long as its area. */
+function cross(a: number[], b: number[], c: number[]) {
+  const [u, v] = [b, c].map((q) => q.map((x, k) => x - a[k]));
+  return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+}
+
+const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/** Area two faces in one plane have in common: the first one, cut along the edges of the second. */
+function shared(face: Face, { at, n }: Face) {
+  const rest = at.reduce((shape, a, k) => {
+    const side = (q: number[]) => dot(cross(a, at[(k + 1) % 3], q), n);
+    return shape.flatMap((q, i) => {
+      const next = shape[(i + 1) % shape.length];
+      const [s, t] = [side(q), side(next)];
+      const edge = s * t < 0 ? [q.map((x, j) => x + ((next[j] - x) * s) / (s - t))] : [];
+      return s >= 0 ? [q, ...edge] : edge;
+    });
+  }, face.at);
+  return rest.slice(2).reduce((sum, q, i) => sum + Math.hypot(...cross(rest[0], rest[i + 1], q)) / 2, 0);
+}
+
+/** Pairs of parts with faces that lie in one plane, look the same way and overlap: they would flicker. */
+function flickering(meshes: SceneMesh[]) {
+  const planes = new Map<string, Face[]>();
+  for (const { id, positions: p, indices } of meshes) {
+    for (let t = 0; t < indices.length; t += 3) {
+      const at = [0, 1, 2].map((k) => [0, 1, 2].map((i) => p[indices[t + k] * 3 + i]));
+      const whole = cross(at[0], at[1], at[2]);
+      const n = whole.map((x) => x / Math.hypot(...whole));
+      const key = [...n.map((x) => Math.round(x * 500)), Math.round(dot(n, at[0]) * 5000)].join();
+      if (!planes.has(key)) planes.set(key, []);
+      const [low, high] = [Math.min, Math.max].map((end) => [0, 1, 2].map((k) => end(at[0][k], at[1][k], at[2][k])));
+      planes.get(key)!.push({ id, at, n, low, high });
+    }
+  }
+  const near = (a: Face, b: Face) => [0, 1, 2].every((k) => a.low[k] <= b.high[k] && b.low[k] <= a.high[k]);
+  const found = new Set<string>();
+  for (const faces of planes.values()) {
+    // From left to right, so that each one only meets its neighbours.
+    faces.sort((a, b) => a.low[0] - b.low[0]);
+    faces.forEach((a, i) => {
+      for (let k = i + 1; k < faces.length && faces[k].low[0] <= a.high[0]; k += 1) if (near(a, faces[k]) && shared(a, faces[k]) > 2e-7) found.add(`${a.id} and ${faces[k].id}`);
+    });
+  }
+  return [...found];
+}
+
 describe("bathrooms", () => {
   it.each(all)("%s stays inside the size it gives", (_label, item) => {
     for (const params of variants(item)) {
@@ -84,6 +134,10 @@ describe("bathrooms", () => {
         expect(insideOut(mesh), `${mesh.id} ${JSON.stringify(params)}`).toBe(0);
       }
     }
+  });
+
+  it.each(all)("%s has no two faces in one plane", (_label, item) => {
+    for (const params of variants(item)) expect(flickering(build(item, params).own), JSON.stringify(params)).toEqual([]);
   });
 
   it("builds towels the same way every time, and not two alike", () => {
