@@ -120,7 +120,7 @@ export function buildSurfaces(meshes: SolverMesh[]): Surfaces {
     // Too many cells for 16-bit ids: use larger ones. Only very large scenes get here.
     scale *= 1.35;
   }
-  throw new RangeError("The scene is too large for the light solver.");
+  throw new RangeError("There is too much in the room.");
 }
 
 function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
