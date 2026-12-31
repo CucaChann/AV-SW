@@ -343,6 +343,49 @@
       "publisher": "dmf",
       "url": "https://www.dmflighting.com/product/05linear/",
       "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "dmf-m-non-ic-dl-v050426",
+      "kind": "spec-sheet",
+      "title": "M Series 4\" Non-IC Round Downlight spec sheet",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_MSeries4inNonIC_Round_DL_SpecSheet.pdf",
+      "documentRevision": "V 050426",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "dmf-m-non-ic-adj-v043026",
+      "kind": "spec-sheet",
+      "title": "M Series 4\" Non-IC Round Adjustable spec sheet",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_MSeries4inNonIC_Round_ADJ_SpecSheet.pdf",
+      "documentRevision": "V 043026",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "dmf-m-non-ic-adj-ies",
+      "kind": "photometric-file",
+      "title": "M Series 4\" Round Adjustable, non-IC, IES files",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/M-series-Commercial_Adjustable-Round-1-1.zip",
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
+    },
+    {
+      "id": "dmf-m-non-ic-sq-dl-v043026",
+      "kind": "spec-sheet",
+      "title": "M Series 4\" Non-IC Square Downlight spec sheet",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_MSeries4inNonIC_Square_DL_SpecSheet.pdf",
+      "documentRevision": "V 043026",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "dmf-m-non-ic-sq-dl-ies",
+      "kind": "photometric-file",
+      "title": "M Series 4\" Square Downlight, non-IC, IES files",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/M-series-Commercial_Downlight-Square.zip",
+      "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
     }
   ],
   "families": [
@@ -4227,6 +4270,605 @@
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
         "notes": "DMF's only linear light. The sheet rounds the output to 400 lm/ft; the rows use the photometry of the 12 inch piece (pp. 11-13), which is per foot. The lights are measured on the flat track. The surface channel can be recessed in millwork (p. 1); the guide asks for a slot of 0.525 in, 0.5 in deep, for the flat track. The part numbers of the surface channel differ: LS05CHS84WH on p. 2, LS05TCH84WH on p. 5 and LS05TCH84SS in the guide; ask DMF. The shortest length isn't printed. The site also lists JA8 and Declare; the sheet shows JA8 only as a logo. The package was put together by Claude from the table on p. 2, without length and mounting."
+      }
+    },
+    {
+      "id": "dmf-m-series-non-ic-downlight",
+      "manufacturerId": "dmf",
+      "name": "M Series 4 in Round Downlight, Non-IC, 2000 to 3500 lm",
+      "category": "lighting.downlight",
+      "description": "Recessed LED downlight with a 4 inch round trim for high ceilings: the higher outputs of the M Series, in a housing that insulation can't touch.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.dmflighting.com/product/m-series-commercial-downlight/",
+      "photometricFiles": [
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/M-series-Commercial_Downlight-Round.zip"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 2, Light Module table, CCT column",
+            "excerpt": "27 2700K … 30 3000K … 35 3500K … 40 4000K"
+          },
+          "notes": "2400 K is sold at 750 and 1000 lm only."
+        },
+        "led.colorModes": {
+          "value": ["static-white"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 2, Light Module table, footnote 3 (3W Warm Dim)",
+            "excerpt": "nly available in 1000 lm;"
+          },
+          "notes": "Warm dim is sold at 1000 lm only and tunable white up to 1500 lm."
+        },
+        "led.cri": {
+          "value": 93,
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 5, Summary, Color Quality row",
+            "excerpt": "COLOR QUALITY 93 CRI 1, 2-step SDCM"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["24.5 W", "27.5 W", "34.0 W", "40.5 W"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 6, Module Performance, Wattage row",
+            "excerpt": "WATTAGE 9.5W 12.5W 14.3W 14.3W 24.5W 27.5W 34.0W 40.5W"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "dali-2"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 1, Power & Controls, Dimming",
+            "excerpt": "0-10V (1%), DALI-2 (0.1%), … Lutron Athena Wireless Node (1%)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1, 0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 1, Power & Controls, Dimming (1% for 0-10V, 0.1% for DALI-2)",
+            "excerpt": "0-10V (1%), DALI-2 (0.1%), … Lutron Athena Wireless Node (1%)"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 1, Trims, Aperture",
+            "excerpt": "Aperture … 4\""
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°", "60°", "90°+"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 2, Light Module table, Beam Spread column",
+            "excerpt": "GA General Ambient (90°+) … NS Narrow Spot (15°) … SP Spot (25°) … FL Flood (40°) … WF Wide Flood (60°)"
+          },
+          "notes": "15° and 90°+ up to 2000 lm only."
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 4.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 7, New Construction housing, Cutout (printed as 4 1/4\")",
+            "excerpt": "CUTOUT: 4 1/4\" (107mm) round opening"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 4.4,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 8, Total Height in Plenum, 2000LM drawing",
+            "excerpt": "2000LM … 4.4\" … (112mm )"
+          },
+          "notes": "4.3 in with 2500 to 3500 lm (p. 8)."
+        },
+        "physical.widthIn": {
+          "value": 5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 12, Trims, Standard M4TRSWH, outside diameter",
+            "excerpt": "M4TRSWH … 5\" … (126mm)"
+          }
+        },
+        "finish.options": {
+          "value": ["White", "Black", "Bronze", "Clear Diffuse", "Custom Color (RAL)"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 1, Trims, Finish",
+            "excerpt": "White, Black, Bronze, Clear Diffuse, … Custom Color (RAL Colors)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["wet"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 5, Summary, Listings row",
+            "excerpt": "UL Listed for Wet Location (Under covered ceilings only)"
+          },
+          "notes": "Under covered ceilings only."
+        },
+        "certification.listings": {
+          "value": ["Energy Star", "UL", "Declare"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 5, Summary, Listings row",
+            "excerpt": "ENERGY STAR® qualified 2, UL Listed for Wet Location (Under covered ceilings only) … Declare"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 5, Additional, Input Voltage",
+            "excerpt": "INPUT VOLTAGE: 120/277V, 50/60Hz"
+          }
+        }
+      },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-v050426",
+          "locator": "p. 6, CCT Multiplier table, Static columns",
+          "excerpt": "2400K 2700K 3000K 3500K 4000K … 0.80 0.93 1 1.05 1.07"
+        },
+        "notes": "2400 K is left out, because it is not sold at these outputs."
+      },
+      "orderingNotes": [
+        {
+          "text": "The housing is Non-IC: insulation can't lie against it. Where it does, use the IC-rated M Series",
+          "warning": true,
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 2, Housing table",
+            "excerpt": "M4NCRN 4\" Round Housing, New Construction, Non-IC Rated"
+          }
+        },
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "HOUSING … LIGHT MODULE … TRIM"
+          }
+        },
+        {
+          "text": "For 0-10V the module code ends with O. For DALI-2 or Lutron Athena the driver sits in the housing: order that housing for the same output, like M4NCRN20DS, and a module that ends with A",
+          "source": {
+            "sourceId": "dmf-m-non-ic-dl-v050426",
+            "locator": "p. 3, Product Builder, Housing and Light Module tables",
+            "excerpt": "M4NCRN07OAWN … DS DALI-2 (Static CCT) … AWN Athena Wireless Node … A Alternate"
+          }
+        }
+      ],
+      "source": { "sourceId": "dmf-m-non-ic-dl-v050426", "locator": "pp. 1-13, spec sheet" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The sheet goes from 750 to 3500 lm; rows start at 2000 lm, because the lower outputs print the same numbers as the IC-rated dmf-m-series-downlight. Warm dim is sold at 1000 lm and tunable white up to 1500 lm; they have no rows. No TRIAC/ELV version is listed. Rows: 93 CRI 3000K module, white trim M4TRSWH (p. 6). Packages were put together by Claude from the module table (p. 2), without the dimming letter."
+      }
+    },
+    {
+      "id": "dmf-m-series-non-ic-adjustable",
+      "manufacturerId": "dmf",
+      "name": "M Series 4 in Round Adjustable, Non-IC, 1250 to 3500 lm",
+      "category": "lighting.downlight",
+      "description": "Aimable recessed LED accent light with a 4 inch round trim for high ceilings: the higher outputs of the M Series, in a housing that insulation can't touch.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.dmflighting.com/product/m-series-commercial-adjustable/",
+      "photometricFiles": [
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/M-series-Commercial_Adjustable-Round-1-1.zip"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 2, Light Module table, CCT column",
+            "excerpt": "27 2700K … 30 3000K … 35 3500K … 40 4000K"
+          },
+          "notes": "2400 K is sold at 750 and 1000 lm only."
+        },
+        "led.colorModes": {
+          "value": ["static-white"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 2, Light Module table, footnote 3 (3W Warm Dim)",
+            "excerpt": "nly available in 1000 lm;"
+          },
+          "notes": "Warm dim is sold at 1000 lm only and tunable white up to 1500 lm."
+        },
+        "led.cri": {
+          "value": 93,
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 5, Summary, Color Quality row",
+            "excerpt": "COLOR QUALITY 93 CRI 1, 2-step SDCM"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["14.3 W", "24.5 W", "27.5 W", "34.0 W", "40.5 W"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 6, Module Performance, Wattage row",
+            "excerpt": "WATTAGE 9.5W 12.5W 14.3W 14.3W 24.5W 27.5W 34.0W 40.5W"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "dali-2"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 1, Power & Controls, Dimming",
+            "excerpt": "0-10V (1%), DALI-2 (0.1%), … Lutron Athena Wireless Node (1%)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1, 0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 1, Power & Controls, Dimming (1% for 0-10V, 0.1% for DALI-2)",
+            "excerpt": "0-10V (1%), DALI-2 (0.1%), … Lutron Athena Wireless Node (1%)"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 1, Trims, Aperture",
+            "excerpt": "Aperture … 4\""
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 2, Light Module table, Beam Spread column",
+            "excerpt": "NS Narrow Spot (15°) … SP Spot (25°) … FL Flood (40°)"
+          },
+          "notes": "15° up to 2000 lm only."
+        },
+        "optics.maxTiltDeg": {
+          "value": 40,
+          "unit": "deg",
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 1, Adjustment",
+            "excerpt": "360° rotation, 40° tilt"
+          }
+        },
+        "optics.rotationDeg": {
+          "value": 360,
+          "unit": "deg",
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 1, Adjustment",
+            "excerpt": "360° rotation, 40° tilt"
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["Hexcell Louver"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 1, Specialty Lens (built into the module: NH, SH, FH)",
+            "excerpt": "Hexcell Louver"
+          },
+          "notes": "Not at 3500 lm. It leaves 60% of the light (p. 6)."
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 4.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 7, New Construction housing, Cutout (printed as 4 1/4\")",
+            "excerpt": "CUTOUT: 4 1/4\" (107mm) round opening"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 8, Total Height in Plenum, drawing with the module tilted 40°",
+            "excerpt": "40° … 5\" … (127mm )"
+          }
+        },
+        "physical.widthIn": {
+          "value": 5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 12, Trims, Standard M4TRSWH, outside diameter",
+            "excerpt": "M4TRSWH … 5\" … (126mm)"
+          }
+        },
+        "finish.options": {
+          "value": ["White", "Black", "Bronze", "Clear Diffuse", "Custom Color (RAL)"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 1, Trims, Finish",
+            "excerpt": "White, Black, Bronze, Clear Diffuse, … Custom Color (RAL Colors)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 5, Summary, Listings row",
+            "excerpt": "UL Listed for Damp Location (Under covered ceilings only)"
+          },
+          "notes": "Under covered ceilings only."
+        },
+        "certification.listings": {
+          "value": ["Energy Star", "UL", "Declare"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 5, Summary, Listings row",
+            "excerpt": "ENERGY STAR® qualified 2, UL Listed for Damp Location (Under covered ceilings only) … Declare"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 5, Additional, Input Voltage",
+            "excerpt": "INPUT VOLTAGE: 120/277V, 50/60Hz"
+          }
+        }
+      },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-v043026",
+          "locator": "p. 6, CCT Multiplier table, Static columns",
+          "excerpt": "2400K 2700K 3000K 3500K 4000K … 0.80 0.93 1 1.05 1.07"
+        },
+        "notes": "2400 K is left out, because it is not sold at these outputs."
+      },
+      "orderingNotes": [
+        {
+          "text": "The housing is Non-IC: insulation can't lie against it. Where it does, use the IC-rated M Series",
+          "warning": true,
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 2, Housing table",
+            "excerpt": "M4NCRN 4\" Round Housing, New Construction, Non-IC Rated"
+          }
+        },
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "HOUSING … LIGHT MODULE … TRIM"
+          }
+        },
+        {
+          "text": "For 0-10V the module code ends with O. For DALI-2 or Lutron Athena the driver sits in the housing: order that housing for the same output, like M4NCRN20DS, and a module that ends with A",
+          "source": {
+            "sourceId": "dmf-m-non-ic-adj-v043026",
+            "locator": "p. 3, Product Builder, Housing and Light Module tables",
+            "excerpt": "M4NCRN07OAWN … DS DALI-2 (Static CCT) … AWN Athena Wireless Node … A Alternate"
+          }
+        }
+      ],
+      "source": { "sourceId": "dmf-m-non-ic-adj-v043026", "locator": "pp. 1-13, spec sheet" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The sheet goes from 750 to 3500 lm; rows start at 1250 lm, because the IC-rated dmf-m-series-adjustable stops at 1000 lm. The 750 and 1000 lm modules of this sheet have numbers of their own, and warm dim is sold at 1000 lm and tunable white up to 1500 lm; they have no rows. No TRIAC/ELV version is listed. Rows: 93 CRI 3000K module, white trim M4TRSWH (p. 6). Packages were put together by Claude from the module table (p. 2), without the dimming letter."
+      }
+    },
+    {
+      "id": "dmf-m-series-square-non-ic-downlight",
+      "manufacturerId": "dmf",
+      "name": "M Series 4 in Square Downlight, Non-IC, 2000 to 3500 lm",
+      "category": "lighting.downlight",
+      "description": "Recessed LED downlight with a 4 inch square trim for high ceilings: the higher outputs of the M Series, in a housing that insulation can't touch.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.dmflighting.com/product/m-series-commercial-square-dl-trim/",
+      "photometricFiles": [
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/M-series-Commercial_Downlight-Square.zip"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 2, Light Module table, CCT column",
+            "excerpt": "27 2700K … 30 3000K … 35 3500K … 40 4000K"
+          },
+          "notes": "2400 K is sold at 750 and 1000 lm only."
+        },
+        "led.colorModes": {
+          "value": ["static-white"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 2, Light Module table, footnote 3 (3W Warm Dim)",
+            "excerpt": "nly available in 1000 lm;"
+          },
+          "notes": "Warm dim is sold at 1000 lm only and tunable white up to 1500 lm."
+        },
+        "led.cri": {
+          "value": 93,
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 5, Summary, Color Quality row",
+            "excerpt": "COLOR QUALITY 93 CRI 1, 2-step SDCM"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["24.5 W", "27.5 W", "34.0 W", "40.5 W"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 6, Module Performance, Wattage row",
+            "excerpt": "WATTAGE 9.5W 12.5W 14.3W 14.3W 24.5W 27.5W 34.0W 40.5W"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "dali-2"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 1, Power & Controls, Dimming",
+            "excerpt": "0-10V (1%), DALI-2 (0.1%), … Lutron Athena Wireless Node (1%)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1, 0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 1, Power & Controls, Dimming (1% for 0-10V, 0.1% for DALI-2)",
+            "excerpt": "0-10V (1%), DALI-2 (0.1%), … Lutron Athena Wireless Node (1%)"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 1, Trims, Aperture",
+            "excerpt": "Aperture … 4\""
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°", "60°", "90°+"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 2, Light Module table, Beam Spread column",
+            "excerpt": "GA General Ambient (90°+) … NS Narrow Spot (15°) … SP Spot (25°) … FL Flood (40°) … WF Wide Flood (60°)"
+          },
+          "notes": "15° and 90°+ up to 2000 lm only."
+        },
+        "physical.housingHeightIn": {
+          "value": 4.8,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 8, Total Height in Plenum, 2500LM-3500LM/DALI-2 drawing",
+            "excerpt": "2500LM-3500LM/DALI-2 … 4.8\" … (121mm )"
+          },
+          "notes": "4.2 in with 2000 lm (p. 8)."
+        },
+        "physical.widthIn": {
+          "value": 4.8,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 12, Trims, Standard M4TSDWH, outside width",
+            "excerpt": "M4TSDWH … 4.8\" … (122 mm )"
+          }
+        },
+        "finish.options": {
+          "value": ["White", "Black", "Clear Diffuse", "Custom Color (RAL)"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 1, Trims, Finish",
+            "excerpt": "White, Black, Clear Diffuse, … Custom Color (RAL Colors)"
+          }
+        },
+        "environment.ratings": {
+          "value": ["wet"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 5, Summary, Listings row",
+            "excerpt": "UL Listed for Wet Location (Under covered ceilings only)"
+          },
+          "notes": "Under covered ceilings only."
+        },
+        "certification.listings": {
+          "value": ["Energy Star", "UL", "Declare"],
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 5, Summary, Listings row",
+            "excerpt": "ENERGY STAR® qualified 2, UL Listed for Wet Location (Under covered ceilings only) … Declare"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 5, Additional, Input Voltage",
+            "excerpt": "INPUT VOLTAGE: 120/277V, 50/60Hz"
+          }
+        }
+      },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+          "locator": "p. 6, CCT Multiplier table, Static columns",
+          "excerpt": "2400K 2700K 3000K 3500K 4000K … 0.80 0.93 1 1.05 1.07"
+        },
+        "notes": "2400 K is left out, because it is not sold at these outputs."
+      },
+      "orderingNotes": [
+        {
+          "text": "The housing is Non-IC: insulation can't lie against it. Where it does, use the IC-rated M Series",
+          "warning": true,
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 2, Housing table",
+            "excerpt": "M4NCSN 4\" Square Housing, New Construction, Non-IC Rated"
+          }
+        },
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "HOUSING … LIGHT MODULE … TRIM"
+          }
+        },
+        {
+          "text": "For 0-10V the module code ends with O. For DALI-2 or Lutron Athena the driver sits in the housing: order that housing for the same output, like M4NCSN20DS, and a module that ends with A",
+          "source": {
+            "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+            "locator": "p. 3, Product Builder, Housing and Light Module tables",
+            "excerpt": "M4NCSN07OAWN … DS DALI-2 (Static CCT) … AWN Athena Wireless Node … A Alternate"
+          }
+        }
+      ],
+      "source": { "sourceId": "dmf-m-non-ic-sq-dl-v043026", "locator": "pp. 1-13, spec sheet" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The sheet goes from 750 to 3500 lm; rows start at 2000 lm, because the lower outputs print the same numbers as the IC-rated dmf-m-series-square-downlight. Warm dim is sold at 1000 lm and tunable white up to 1500 lm; they have no rows. The housing needs a 4 in square hole (p. 7); there is no spec key for a square cutout. No TRIAC/ELV version is listed. Rows: 93 CRI 3000K module, white trim M4TSDWH (p. 6). Packages were put together by Claude from the module table (p. 2), without the dimming letter."
       }
     }
   ],
@@ -17656,6 +18298,1576 @@
         "source": {
           "sourceId": "dmf-m-series-downlight-ies",
           "locator": "M series Residential Round Downlight_(2025-04-17)/Wall wash Sloped Ceiling/White/3000K/DMF_DRD2M-07-9-30-WF-(X)_M4TRLWH-(X).ies.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-2000lm-narrow-spot",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "2000 lm Narrow Spot (15°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 2163,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 18766,
+      "cri": 93,
+      "packageCode": "MD20930NS",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, NS rows, PN 20 static column (24.5W)",
+        "excerpt": "NS … Lumens 718 983 1111 1278 2163 … CBCP … 6227 8530 9639 11089 18766"
+      },
+      "measured": {
+        "lumens": 2089.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.9823,
+        "half": [7, 7],
+        "tenth": [14.3, 14.3],
+        "sideHalf": 7,
+        "sideTenth": 14.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-20-9-30-NS-(X)_M4TRSWH-(X).ies"
+        },
+        "notes": "Use the beam shape only: this file tests 2089.3 lm."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-2000lm-spot",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "2000 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 2097,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 6421,
+      "cri": 93,
+      "packageCode": "MD20930SP",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, SP rows, PN 20 static column (24.5W)",
+        "excerpt": "SP … Lumens 696 953 1077 1239 2097 2603 3044 3709 848 1094 … CBCP 2131 2919 3298 3795 6421 12861 15037 18327 2598 2479"
+      },
+      "measured": {
+        "lumens": 2072.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.0986,
+        "half": [13.3, 13.3],
+        "tenth": [27.4, 27.4],
+        "sideHalf": 13.3,
+        "sideTenth": 27.4,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-20-9-30-SP-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-2000lm-flood",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "2000 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 2066,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 3604,
+      "cri": 93,
+      "packageCode": "MD20930FL",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, FL rows, PN 20 static column (24.5W)",
+        "excerpt": "FL … Lumens 685 939 1061 1221 2066 2545 2976 3627 836 1079 … CBCP 1196 1638 1851 2130 3604 9094 10634 12960 1458 1382"
+      },
+      "measured": {
+        "lumens": 2052.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.7558,
+        "half": [18.5, 18.5],
+        "tenth": [38.6, 38.6],
+        "sideHalf": 18.5,
+        "sideTenth": 38.6,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-20-9-30-FL-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-2000lm-wide-flood",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "2000 lm Wide Flood (60°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 2042,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 2096,
+      "cri": 93,
+      "packageCode": "MD20930WF",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, WF rows, PN 20 static column (24.5W)",
+        "excerpt": "WF … Lumens 677.5 928 1049 1206 2042 2453 2868 3495.5 826 1052 … CBCP 696 953 1077 1239 2096 1926 2252 2745 848 1199"
+      },
+      "measured": {
+        "lumens": 2034.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.0304,
+        "half": [27.3, 27.3],
+        "tenth": [49.4, 49.4],
+        "sideHalf": 27.3,
+        "sideTenth": 49.4,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-20-9-30-WF-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-2000lm-general-ambient",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "2000 lm General Ambient (90°+)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "lumens": 1971,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 796,
+      "cri": 93,
+      "packageCode": "MD20930GA",
+      "notes": "Nominal beam (p. 2). The sheet calls it 90° or more.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, GA rows, PN 20 static column (24.5W)",
+        "excerpt": "GA … Lumens 654 896 1012 1165 1971 797 1134 … CBCP 264 362 409 470 796 322 655"
+      },
+      "measured": {
+        "lumens": 1969.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.404,
+        "half": [52.3, 52.3],
+        "tenth": [67.9, 67.9],
+        "sideHalf": 52.3,
+        "sideTenth": 67.9,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-20-9-30-GA-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-2500lm-spot",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "2500 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 2603,
+      "inputPowerW": 27.5,
+      "cctK": 3000,
+      "centerBeamCd": 12861,
+      "cri": 93,
+      "packageCode": "MD25930SP",
+      "notes": "Nominal beam (p. 2). The beam file shows about 19°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, SP rows, PN 25 static column (27.5W)",
+        "excerpt": "SP … Lumens 696 953 1077 1239 2097 2603 3044 3709 848 1094 … CBCP 2131 2919 3298 3795 6421 12861 15037 18327 2598 2479"
+      },
+      "measured": {
+        "lumens": 2553.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.037,
+        "half": [9.6, 9.6],
+        "tenth": [22.9, 22.9],
+        "sideHalf": 9.6,
+        "sideTenth": 22.9,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-25-9-30-SP-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-2500lm-flood",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "2500 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 2545,
+      "inputPowerW": 27.5,
+      "cctK": 3000,
+      "centerBeamCd": 9094,
+      "cri": 93,
+      "packageCode": "MD25930FL",
+      "notes": "Nominal beam (p. 2). The beam file shows about 25°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, FL rows, PN 25 static column (27.5W)",
+        "excerpt": "FL … Lumens 685 939 1061 1221 2066 2545 2976 3627 836 1079 … CBCP 1196 1638 1851 2130 3604 9094 10634 12960 1458 1382"
+      },
+      "measured": {
+        "lumens": 2510.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.623,
+        "half": [12.5, 12.5],
+        "tenth": [28.3, 28.3],
+        "sideHalf": 12.5,
+        "sideTenth": 28.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-25-9-30-FL-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-2500lm-wide-flood",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "2500 lm Wide Flood (60°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 2453,
+      "inputPowerW": 27.5,
+      "cctK": 3000,
+      "centerBeamCd": 1926,
+      "cri": 93,
+      "packageCode": "MD25930WF",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, WF rows, PN 25 static column (27.5W)",
+        "excerpt": "WF … Lumens 677.5 928 1049 1206 2042 2453 2868 3495.5 826 1052 … CBCP 696 953 1077 1239 2096 1926 2252 2745 848 1199"
+      },
+      "measured": {
+        "lumens": 2446.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7965,
+        "half": [33.7, 33.7],
+        "tenth": [53.7, 53.7],
+        "sideHalf": 33.7,
+        "sideTenth": 53.7,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-25-9-30-WF-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-3000lm-spot",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "3000 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 3044,
+      "inputPowerW": 34,
+      "cctK": 3000,
+      "centerBeamCd": 15037,
+      "cri": 93,
+      "packageCode": "MD30930SP",
+      "notes": "Nominal beam (p. 2). The beam file shows about 19°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, SP rows, PN 30 static column (34.0W)",
+        "excerpt": "SP … Lumens 696 953 1077 1239 2097 2603 3044 3709 848 1094 … CBCP 2131 2919 3298 3795 6421 12861 15037 18327 2598 2479"
+      },
+      "measured": {
+        "lumens": 2985.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.037,
+        "half": [9.6, 9.6],
+        "tenth": [22.9, 22.9],
+        "sideHalf": 9.6,
+        "sideTenth": 22.9,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-30-9-30-SP-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-3000lm-flood",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "3000 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 2976,
+      "inputPowerW": 34,
+      "cctK": 3000,
+      "centerBeamCd": 10634,
+      "cri": 93,
+      "packageCode": "MD30930FL",
+      "notes": "Nominal beam (p. 2). The beam file shows about 25°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, FL rows, PN 30 static column (34.0W)",
+        "excerpt": "FL … Lumens 685 939 1061 1221 2066 2545 2976 3627 836 1079 … CBCP 1196 1638 1851 2130 3604 9094 10634 12960 1458 1382"
+      },
+      "measured": {
+        "lumens": 2935,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.623,
+        "half": [12.5, 12.5],
+        "tenth": [28.3, 28.3],
+        "sideHalf": 12.5,
+        "sideTenth": 28.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-30-9-30-FL-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-3000lm-wide-flood",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "3000 lm Wide Flood (60°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 2868,
+      "inputPowerW": 34,
+      "cctK": 3000,
+      "centerBeamCd": 2252,
+      "cri": 93,
+      "packageCode": "MD30930WF",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, WF rows, PN 30 static column (34.0W)",
+        "excerpt": "WF … Lumens 677.5 928 1049 1206 2042 2453 2868 3495.5 826 1052 … CBCP 696 953 1077 1239 2096 1926 2252 2745 848 1199"
+      },
+      "measured": {
+        "lumens": 2861,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7965,
+        "half": [33.7, 33.7],
+        "tenth": [53.7, 53.7],
+        "sideHalf": 33.7,
+        "sideTenth": 53.7,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-30-9-30-WF-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-3500lm-spot",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "3500 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 3709,
+      "inputPowerW": 40.5,
+      "cctK": 3000,
+      "centerBeamCd": 18327,
+      "cri": 93,
+      "packageCode": "MD35930SP",
+      "notes": "Nominal beam (p. 2). The beam file shows about 19°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, SP rows, PN 35 static column (40.5W)",
+        "excerpt": "SP … Lumens 696 953 1077 1239 2097 2603 3044 3709 848 1094 … CBCP 2131 2919 3298 3795 6421 12861 15037 18327 2598 2479"
+      },
+      "dimmingMethods": {
+        "value": ["0-10v"],
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-v050426",
+          "locator": "p. 3, Housing table, footnote 1 on DS (DALI-2, static CCT)",
+          "excerpt": "Not available in 3500 lm"
+        }
+      },
+      "measured": {
+        "lumens": 3638.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 5.037,
+        "half": [9.6, 9.6],
+        "tenth": [22.9, 22.9],
+        "sideHalf": 9.6,
+        "sideTenth": 22.9,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-35-9-30-SP-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-3500lm-flood",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "3500 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 3627,
+      "inputPowerW": 40.5,
+      "cctK": 3000,
+      "centerBeamCd": 12960,
+      "cri": 93,
+      "packageCode": "MD35930FL",
+      "notes": "Nominal beam (p. 2). The beam file shows about 25°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, FL rows, PN 35 static column (40.5W)",
+        "excerpt": "FL … Lumens 685 939 1061 1221 2066 2545 2976 3627 836 1079 … CBCP 1196 1638 1851 2130 3604 9094 10634 12960 1458 1382"
+      },
+      "dimmingMethods": {
+        "value": ["0-10v"],
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-v050426",
+          "locator": "p. 3, Housing table, footnote 1 on DS (DALI-2, static CCT)",
+          "excerpt": "Not available in 3500 lm"
+        }
+      },
+      "measured": {
+        "lumens": 3577.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.623,
+        "half": [12.5, 12.5],
+        "tenth": [28.3, 28.3],
+        "sideHalf": 12.5,
+        "sideTenth": 28.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-35-9-30-FL-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-dl-3500lm-wide-flood",
+      "familyId": "dmf-m-series-non-ic-downlight",
+      "label": "3500 lm Wide Flood (60°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 3495.5,
+      "inputPowerW": 40.5,
+      "cctK": 3000,
+      "centerBeamCd": 2745,
+      "cri": 93,
+      "packageCode": "MD35930WF",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-dl-v050426",
+        "locator": "p. 6, Module Performance, WF rows, PN 35 static column (40.5W)",
+        "excerpt": "WF … Lumens 677.5 928 1049 1206 2042 2453 2868 3495.5 826 1052 … CBCP 696 953 1077 1239 2096 1926 2252 2745 848 1199"
+      },
+      "dimmingMethods": {
+        "value": ["0-10v"],
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-v050426",
+          "locator": "p. 3, Housing table, footnote 1 on DS (DALI-2, static CCT)",
+          "excerpt": "Not available in 3500 lm"
+        }
+      },
+      "measured": {
+        "lumens": 3486.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7965,
+        "half": [33.7, 33.7],
+        "tenth": [53.7, 53.7],
+        "sideHalf": 33.7,
+        "sideTenth": 53.7,
+        "source": {
+          "sourceId": "dmf-m-non-ic-dl-ies",
+          "locator": "M series Commercial_Downlight Round/Beveled Trim/White/3000K/DMF_MD-35-9-30-WF-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-1250lm-narrow-spot",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "1250 lm Narrow Spot (15°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 1227,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 7401,
+      "cri": 93,
+      "packageCode": "MA12930NS",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, NS rows, PN 12 static column (14.3W)",
+        "excerpt": "NS … Lumens 794 1083 1227 1408 1949 … CBCP … 4789 6530 7401 8489 11754"
+      },
+      "measured": {
+        "lumens": 1198.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 6.1739,
+        "half": [7.7, 7.7],
+        "tenth": [20.3, 20.3],
+        "sideHalf": 6.8,
+        "sideTenth": 19.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-12-9-30-NS-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-1250lm-spot",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "1250 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 1174,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 3575,
+      "cri": 93,
+      "packageCode": "MA12930SP",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, SP rows, PN 12 static column (14.3W)",
+        "excerpt": "SP … Lumens 760 1036 1174 1347 1864 2257 2778 3299 922 1139 … CBCP 2313 3154 3575 4100 5678 5805 7145 8485 2807 3470"
+      },
+      "measured": {
+        "lumens": 1160.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.0807,
+        "half": [12.5, 12.5],
+        "tenth": [33.8, 33.8],
+        "sideHalf": 12.5,
+        "sideTenth": 33.8,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-12-9-30-SP-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-1250lm-flood",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "1250 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 999,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 1606,
+      "cri": 93,
+      "packageCode": "MA12930FL",
+      "notes": "Nominal beam (p. 2). The beam file shows about 51°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, FL rows, PN 12 static column (14.3W)",
+        "excerpt": "FL … Lumens 646 881 999 1146 1586 2289 2817 3345 784 970 … CBCP 1039 1417 1606 1842 2551 3908 4810 5712 1261 1559"
+      },
+      "measured": {
+        "lumens": 993.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.6171,
+        "half": [25.4, 25.4],
+        "tenth": [34.2, 34.2],
+        "sideHalf": 25.4,
+        "sideTenth": 34.2,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-12-9-30-FL-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-1500lm-narrow-spot",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "1500 lm Narrow Spot (15°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 1408,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 8489,
+      "cri": 93,
+      "packageCode": "MA15930NS",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, NS rows, PN 15 static column (14.3W)",
+        "excerpt": "NS … Lumens 794 1083 1227 1408 1949 … CBCP … 4789 6530 7401 8489 11754"
+      },
+      "measured": {
+        "lumens": 1375,
+        "peakDeg": 0,
+        "peakCdPerLumen": 6.1739,
+        "half": [7.7, 7.7],
+        "tenth": [20.3, 20.3],
+        "sideHalf": 6.8,
+        "sideTenth": 19.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-15-9-30-NS-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-1500lm-spot",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "1500 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 1347,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 4100,
+      "cri": 93,
+      "packageCode": "MA15930SP",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, SP rows, PN 15 static column (14.3W)",
+        "excerpt": "SP … Lumens 760 1036 1174 1347 1864 2257 2778 3299 922 1139 … CBCP 2313 3154 3575 4100 5678 5805 7145 8485 2807 3470"
+      },
+      "measured": {
+        "lumens": 1331,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.0807,
+        "half": [12.5, 12.5],
+        "tenth": [33.8, 33.8],
+        "sideHalf": 12.5,
+        "sideTenth": 33.8,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-15-9-30-SP-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-1500lm-flood",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "1500 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 1146,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "centerBeamCd": 1842,
+      "cri": 93,
+      "packageCode": "MA15930FL",
+      "notes": "Nominal beam (p. 2). The beam file shows about 51°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, FL rows, PN 15 static column (14.3W)",
+        "excerpt": "FL … Lumens 646 881 999 1146 1586 2289 2817 3345 784 970 … CBCP 1039 1417 1606 1842 2551 3908 4810 5712 1261 1559"
+      },
+      "measured": {
+        "lumens": 1139.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.6171,
+        "half": [25.4, 25.4],
+        "tenth": [34.2, 34.2],
+        "sideHalf": 25.4,
+        "sideTenth": 34.2,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-15-9-30-FL-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-2000lm-narrow-spot",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "2000 lm Narrow Spot (15°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 1949,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 11754,
+      "cri": 93,
+      "packageCode": "MA20930NS",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, NS rows, PN 20 static column (24.5W)",
+        "excerpt": "NS … Lumens 794 1083 1227 1408 1949 … CBCP … 4789 6530 7401 8489 11754"
+      },
+      "measured": {
+        "lumens": 1903.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 6.1739,
+        "half": [7.7, 7.7],
+        "tenth": [20.3, 20.3],
+        "sideHalf": 6.8,
+        "sideTenth": 19.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-20-9-30-NS-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-2000lm-spot",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "2000 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 1864,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 5678,
+      "cri": 93,
+      "packageCode": "MA20930SP",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, SP rows, PN 20 static column (24.5W)",
+        "excerpt": "SP … Lumens 760 1036 1174 1347 1864 2257 2778 3299 922 1139 … CBCP 2313 3154 3575 4100 5678 5805 7145 8485 2807 3470"
+      },
+      "measured": {
+        "lumens": 1843,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.0807,
+        "half": [12.5, 12.5],
+        "tenth": [33.8, 33.8],
+        "sideHalf": 12.5,
+        "sideTenth": 33.8,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-20-9-30-SP-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-2000lm-flood",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "2000 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 1586,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 2551,
+      "cri": 93,
+      "packageCode": "MA20930FL",
+      "notes": "Nominal beam (p. 2). The beam file shows about 51°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, FL rows, PN 20 static column (24.5W)",
+        "excerpt": "FL … Lumens 646 881 999 1146 1586 2289 2817 3345 784 970 … CBCP 1039 1417 1606 1842 2551 3908 4810 5712 1261 1559"
+      },
+      "measured": {
+        "lumens": 1577.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.6171,
+        "half": [25.4, 25.4],
+        "tenth": [34.2, 34.2],
+        "sideHalf": 25.4,
+        "sideTenth": 34.2,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-20-9-30-FL-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-2500lm-spot",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "2500 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 2257,
+      "inputPowerW": 27.5,
+      "cctK": 3000,
+      "centerBeamCd": 5805,
+      "cri": 93,
+      "packageCode": "MA25930SP",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, SP rows, PN 25 static column (27.5W)",
+        "excerpt": "SP … Lumens 760 1036 1174 1347 1864 2257 2778 3299 922 1139 … CBCP 2313 3154 3575 4100 5678 5805 7145 8485 2807 3470"
+      },
+      "measured": {
+        "lumens": 2235.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.597,
+        "half": [14.1, 14.1],
+        "tenth": [34.3, 34.3],
+        "sideHalf": 14.1,
+        "sideTenth": 34.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-25-9-30-SP-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-2500lm-flood",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "2500 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 2289,
+      "inputPowerW": 27.5,
+      "cctK": 3000,
+      "centerBeamCd": 3908,
+      "cri": 93,
+      "packageCode": "MA25930FL",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, FL rows, PN 25 static column (27.5W)",
+        "excerpt": "FL … Lumens 646 881 999 1146 1586 2289 2817 3345 784 970 … CBCP 1039 1417 1606 1842 2551 3908 4810 5712 1261 1559"
+      },
+      "measured": {
+        "lumens": 2275.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.7177,
+        "half": [22.3, 22.3],
+        "tenth": [36, 36],
+        "sideHalf": 22.3,
+        "sideTenth": 36,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-25-9-30-FL-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-3000lm-spot",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "3000 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 2778,
+      "inputPowerW": 34,
+      "cctK": 3000,
+      "centerBeamCd": 7145,
+      "cri": 93,
+      "packageCode": "MA30930SP",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, SP rows, PN 30 static column (34.0W)",
+        "excerpt": "SP … Lumens 760 1036 1174 1347 1864 2257 2778 3299 922 1139 … CBCP 2313 3154 3575 4100 5678 5805 7145 8485 2807 3470"
+      },
+      "measured": {
+        "lumens": 2751.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.597,
+        "half": [14.1, 14.1],
+        "tenth": [34.3, 34.3],
+        "sideHalf": 14.1,
+        "sideTenth": 34.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-30-9-30-SP-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-3000lm-flood",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "3000 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 2817,
+      "inputPowerW": 34,
+      "cctK": 3000,
+      "centerBeamCd": 4810,
+      "cri": 93,
+      "packageCode": "MA30930FL",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, FL rows, PN 30 static column (34.0W)",
+        "excerpt": "FL … Lumens 646 881 999 1146 1586 2289 2817 3345 784 970 … CBCP 1039 1417 1606 1842 2551 3908 4810 5712 1261 1559"
+      },
+      "measured": {
+        "lumens": 2800.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.7177,
+        "half": [22.3, 22.3],
+        "tenth": [36, 36],
+        "sideHalf": 22.3,
+        "sideTenth": 36,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-30-9-30-FL-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-3500lm-spot",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "3500 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 3299,
+      "inputPowerW": 40.5,
+      "cctK": 3000,
+      "centerBeamCd": 8485,
+      "cri": 93,
+      "packageCode": "MA35930SP",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, SP rows, PN 35 static column (40.5W)",
+        "excerpt": "SP … Lumens 760 1036 1174 1347 1864 2257 2778 3299 922 1139 … CBCP 2313 3154 3575 4100 5678 5805 7145 8485 2807 3470"
+      },
+      "dimmingMethods": {
+        "value": ["0-10v"],
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-v043026",
+          "locator": "p. 3, Housing table, footnote 1 on DS (DALI-2, static CCT)",
+          "excerpt": "Not available in 3500 lm"
+        }
+      },
+      "measured": {
+        "lumens": 3267,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.597,
+        "half": [14.1, 14.1],
+        "tenth": [34.3, 34.3],
+        "sideHalf": 14.1,
+        "sideTenth": 34.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-35-9-30-SP-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-non-ic-adj-3500lm-flood",
+      "familyId": "dmf-m-series-non-ic-adjustable",
+      "label": "3500 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 3345,
+      "inputPowerW": 40.5,
+      "cctK": 3000,
+      "centerBeamCd": 5712,
+      "cri": 93,
+      "packageCode": "MA35930FL",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-adj-v043026",
+        "locator": "p. 6, Module Performance, FL rows, PN 35 static column (40.5W)",
+        "excerpt": "FL … Lumens 646 881 999 1146 1586 2289 2817 3345 784 970 … CBCP 1039 1417 1606 1842 2551 3908 4810 5712 1261 1559"
+      },
+      "dimmingMethods": {
+        "value": ["0-10v"],
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-v043026",
+          "locator": "p. 3, Housing table, footnote 1 on DS (DALI-2, static CCT)",
+          "excerpt": "Not available in 3500 lm"
+        }
+      },
+      "measured": {
+        "lumens": 3325.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.7177,
+        "half": [22.3, 22.3],
+        "tenth": [36, 36],
+        "sideHalf": 22.3,
+        "sideTenth": 36,
+        "source": {
+          "sourceId": "dmf-m-non-ic-adj-ies",
+          "locator": "M-series-Commercial_Adjustable-Round-1-1/Beveled Trim/White/3000K/DMF_MA-35-9-30-FL-(X)_M4TRSWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-2000lm-narrow-spot",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "2000 lm Narrow Spot (15°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "lumens": 1813,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 11452,
+      "cri": 93,
+      "packageCode": "MD20930NS",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, NS rows, PN 20 static column (24.5W)",
+        "excerpt": "NS … Lumens 602 824 931 1071 1813 … CBCP … 3800 5205 5882 6467 11452"
+      },
+      "measured": {
+        "lumens": 1810.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 6.3262,
+        "half": [8.8, 8.8],
+        "tenth": [17.4, 17.4],
+        "sideHalf": 8.8,
+        "sideTenth": 17.4,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-20-9-30-NS-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-2000lm-spot",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "2000 lm Spot (25°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 1674,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 4333,
+      "cri": 93,
+      "packageCode": "MD20930SP",
+      "notes": "Nominal beam (p. 2). The beam file shows about 31°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, SP rows, PN 20 static column (24.5W)",
+        "excerpt": "SP … Lumens 556 761 860 989 1674 2255 2637 3213 677 872 … CBCP 1438 1970 2226 2561 4333 7679 8979 10943 1753 1725"
+      },
+      "measured": {
+        "lumens": 1673,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.5902,
+        "half": [15.3, 15.3],
+        "tenth": [30.3, 30.3],
+        "sideHalf": 15.3,
+        "sideTenth": 30.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-20-9-30-SP-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-2000lm-flood",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "2000 lm Flood (40°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 1600,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 2147,
+      "cri": 93,
+      "packageCode": "MD20930FL",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, FL rows, PN 20 static column (24.5W)",
+        "excerpt": "FL … Lumens 531 728 822 945 1600 2205 2578 3142 647 855 … CBCP 712 976 1103 1269 2147 2851 3334 4063 869 982"
+      },
+      "measured": {
+        "lumens": 1592.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.3484,
+        "half": [22.1, 22.1],
+        "tenth": [44.5, 44.5],
+        "sideHalf": 22.1,
+        "sideTenth": 44.5,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-20-9-30-FL-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-2000lm-wide-flood",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "2000 lm Wide Flood (60°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 1764,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 1845,
+      "cri": 93,
+      "packageCode": "MD20930WF",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, WF rows, PN 20 static column (24.5W)",
+        "excerpt": "WF … Lumens 585 802 906 1042 1764 2453 2868 3496 713 834 … CBCP 612 839 948 1090 1845 1949 2279 2777 746 875"
+      },
+      "measured": {
+        "lumens": 1757.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.0498,
+        "half": [26.6, 26.6],
+        "tenth": [49.7, 49.7],
+        "sideHalf": 26.6,
+        "sideTenth": 49.7,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-20-9-30-WF-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-2000lm-general-ambient",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "2000 lm General Ambient (90°+), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "lumens": 1980,
+      "inputPowerW": 24.5,
+      "cctK": 3000,
+      "centerBeamCd": 948,
+      "cri": 93,
+      "packageCode": "MD20930GA",
+      "notes": "Nominal beam (p. 2). The sheet calls it 90° or more.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, GA rows, PN 20 static column (24.5W)",
+        "excerpt": "GA … Lumens 567 900 1017 1170 1980 801 1012 … CBCP 314 431 487 560 948 383 582"
+      },
+      "measured": {
+        "lumens": 1976.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4786,
+        "half": [48.5, 48.5],
+        "tenth": [64.8, 64.8],
+        "sideHalf": 48.5,
+        "sideTenth": 64.8,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-20-9-30-GA-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-2500lm-spot",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "2500 lm Spot (25°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 2255,
+      "inputPowerW": 27.5,
+      "cctK": 3000,
+      "centerBeamCd": 7679,
+      "cri": 93,
+      "packageCode": "MD25930SP",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, SP rows, PN 25 static column (27.5W)",
+        "excerpt": "SP … Lumens 556 761 860 989 1674 2255 2637 3213 677 872 … CBCP 1438 1970 2226 2561 4333 7679 8979 10943 1753 1725"
+      },
+      "measured": {
+        "lumens": 2225.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4499,
+        "half": [13.1, 13.1],
+        "tenth": [27, 27],
+        "sideHalf": 13.1,
+        "sideTenth": 27,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-25-9-30-SP-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-2500lm-flood",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "2500 lm Flood (40°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 2205,
+      "inputPowerW": 27.5,
+      "cctK": 3000,
+      "centerBeamCd": 2851,
+      "cri": 93,
+      "packageCode": "MD25930FL",
+      "notes": "Nominal beam (p. 2). The beam file shows about 54°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, FL rows, PN 25 static column (27.5W)",
+        "excerpt": "FL … Lumens 531 728 822 945 1600 2205 2578 3142 647 855 … CBCP 712 976 1103 1269 2147 2851 3334 4063 869 982"
+      },
+      "measured": {
+        "lumens": 2196.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.2758,
+        "half": [26.9, 26.9],
+        "tenth": [37.3, 37.3],
+        "sideHalf": 26.9,
+        "sideTenth": 37.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-25-9-30-FL-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-2500lm-wide-flood",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "2500 lm Wide Flood (60°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 2453,
+      "inputPowerW": 27.5,
+      "cctK": 3000,
+      "centerBeamCd": 1949,
+      "cri": 93,
+      "packageCode": "MD25930WF",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, WF rows, PN 25 static column (27.5W)",
+        "excerpt": "WF … Lumens 585 802 906 1042 1764 2453 2868 3496 713 834 … CBCP 612 839 948 1090 1845 1949 2279 2777 746 875"
+      },
+      "measured": {
+        "lumens": 2446.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7965,
+        "half": [33.7, 33.7],
+        "tenth": [53.7, 53.7],
+        "sideHalf": 33.7,
+        "sideTenth": 53.7,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-25-9-30-WF-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-3000lm-spot",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "3000 lm Spot (25°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 2637,
+      "inputPowerW": 34,
+      "cctK": 3000,
+      "centerBeamCd": 8979,
+      "cri": 93,
+      "packageCode": "MD30930SP",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, SP rows, PN 30 static column (34.0W)",
+        "excerpt": "SP … Lumens 556 761 860 989 1674 2255 2637 3213 677 872 … CBCP 1438 1970 2226 2561 4333 7679 8979 10943 1753 1725"
+      },
+      "measured": {
+        "lumens": 2602.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4499,
+        "half": [13.1, 13.1],
+        "tenth": [27, 27],
+        "sideHalf": 13.1,
+        "sideTenth": 27,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-30-9-30-SP-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-3000lm-flood",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "3000 lm Flood (40°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 2578,
+      "inputPowerW": 34,
+      "cctK": 3000,
+      "centerBeamCd": 3334,
+      "cri": 93,
+      "packageCode": "MD30930FL",
+      "notes": "Nominal beam (p. 2). The beam file shows about 54°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, FL rows, PN 30 static column (34.0W)",
+        "excerpt": "FL … Lumens 531 728 822 945 1600 2205 2578 3142 647 855 … CBCP 712 976 1103 1269 2147 2851 3334 4063 869 982"
+      },
+      "measured": {
+        "lumens": 2568.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.2758,
+        "half": [26.9, 26.9],
+        "tenth": [37.3, 37.3],
+        "sideHalf": 26.9,
+        "sideTenth": 37.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-30-9-30-FL-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-3000lm-wide-flood",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "3000 lm Wide Flood (60°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 2868,
+      "inputPowerW": 34,
+      "cctK": 3000,
+      "centerBeamCd": 2279,
+      "cri": 93,
+      "packageCode": "MD30930WF",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, WF rows, PN 30 static column (34.0W)",
+        "excerpt": "WF … Lumens 585 802 906 1042 1764 2453 2868 3496 713 834 … CBCP 612 839 948 1090 1845 1949 2279 2777 746 875"
+      },
+      "measured": {
+        "lumens": 2861,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7965,
+        "half": [33.7, 33.7],
+        "tenth": [53.7, 53.7],
+        "sideHalf": 33.7,
+        "sideTenth": 53.7,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-30-9-30-WF-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-3500lm-spot",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "3500 lm Spot (25°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 3213,
+      "inputPowerW": 40.5,
+      "cctK": 3000,
+      "centerBeamCd": 10943,
+      "cri": 93,
+      "packageCode": "MD35930SP",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, SP rows, PN 35 static column (40.5W)",
+        "excerpt": "SP … Lumens 556 761 860 989 1674 2255 2637 3213 677 872 … CBCP 1438 1970 2226 2561 4333 7679 8979 10943 1753 1725"
+      },
+      "dimmingMethods": {
+        "value": ["0-10v"],
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+          "locator": "p. 3, Housing table, footnote 1 on DS (DALI-2, static CCT)",
+          "excerpt": "Not available in 3500 lm"
+        }
+      },
+      "measured": {
+        "lumens": 3171.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4499,
+        "half": [13.1, 13.1],
+        "tenth": [27, 27],
+        "sideHalf": 13.1,
+        "sideTenth": 27,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-35-9-30-SP-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-3500lm-flood",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "3500 lm Flood (40°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 3142,
+      "inputPowerW": 40.5,
+      "cctK": 3000,
+      "centerBeamCd": 4063,
+      "cri": 93,
+      "packageCode": "MD35930FL",
+      "notes": "Nominal beam (p. 2). The beam file shows about 54°, and the printed candela agree with it.",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, FL rows, PN 35 static column (40.5W)",
+        "excerpt": "FL … Lumens 531 728 822 945 1600 2205 2578 3142 647 855 … CBCP 712 976 1103 1269 2147 2851 3334 4063 869 982"
+      },
+      "dimmingMethods": {
+        "value": ["0-10v"],
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+          "locator": "p. 3, Housing table, footnote 1 on DS (DALI-2, static CCT)",
+          "excerpt": "Not available in 3500 lm"
+        }
+      },
+      "measured": {
+        "lumens": 3130.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.2758,
+        "half": [26.9, 26.9],
+        "tenth": [37.3, 37.3],
+        "sideHalf": 26.9,
+        "sideTenth": 37.3,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-35-9-30-FL-(X)_M4TSDWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-sq-non-ic-dl-3500lm-wide-flood",
+      "familyId": "dmf-m-series-square-non-ic-downlight",
+      "label": "3500 lm Wide Flood (60°), square",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 3496,
+      "inputPowerW": 40.5,
+      "cctK": 3000,
+      "centerBeamCd": 2777,
+      "cri": 93,
+      "packageCode": "MD35930WF",
+      "notes": "Nominal beam (p. 2).",
+      "source": {
+        "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+        "locator": "p. 6, Module Performance, WF rows, PN 35 static column (40.5W)",
+        "excerpt": "WF … Lumens 585 802 906 1042 1764 2453 2868 3496 713 834 … CBCP 612 839 948 1090 1845 1949 2279 2777 746 875"
+      },
+      "dimmingMethods": {
+        "value": ["0-10v"],
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-v043026",
+          "locator": "p. 3, Housing table, footnote 1 on DS (DALI-2, static CCT)",
+          "excerpt": "Not available in 3500 lm"
+        }
+      },
+      "measured": {
+        "lumens": 3486.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.7965,
+        "half": [33.7, 33.7],
+        "tenth": [53.7, 53.7],
+        "sideHalf": 33.7,
+        "sideTenth": 53.7,
+        "source": {
+          "sourceId": "dmf-m-non-ic-sq-dl-ies",
+          "locator": "M series Commercial_Downlight Square/Beveled Trim/White/3000K/DMF_MD-35-9-30-WF-(X)_M4TSDWH-(X).ies"
         }
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
