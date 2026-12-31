@@ -132,7 +132,8 @@ function channelShape(length: number, width: number, lean: number, depth: number
   const edge = Math.min(0.07, length * 0.2);
   for (let i = 0; i < clips; i += 1) {
     const x = -end + edge + ((length - edge * 2) * i) / Math.max(1, clips - 1);
-    const clip = joint > 0 ? outline(-0.0008, -0.002, 0) : outline(0.0005, -0.0012);
+    // Close behind the lens: further back, a leaning clip would come out of the channel's side.
+    const clip = joint > 0 ? outline(-0.0008, -0.0004, 0) : outline(0.0005, -0.0012);
     b.slab(clip, x - CLIP / 2, x + CLIP / 2, { bevel: 0.0002, back: true });
   }
   paint(TONES.clip);
