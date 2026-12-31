@@ -131,6 +131,8 @@ uniform float shade;
 uniform float flatColor;
 uniform float vignette;
 uniform float aspect;
+uniform float contrast;
+uniform float saturation;
 #include <common>
 
 // AgX (Troy Sobotka) with the "medium high contrast" look; matrices for linear sRGB input.
@@ -144,9 +146,9 @@ vec3 agx(vec3 color) {
   color = inset * max(color, vec3(1e-10));
   color = clamp((log2(max(color, vec3(1e-10))) + 12.47393) / 16.5, 0.0, 1.0);
   color = agxCurve(color);
-  color = pow(max(color, vec3(0.0)), vec3(1.16));
+  color = pow(max(color, vec3(0.0)), vec3(contrast));
   float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-  color = luma + (color - luma) * 1.22;
+  color = luma + (color - luma) * saturation;
   return clamp(outset * color, 0.0, 1.0);
 }
 void main() {
@@ -202,6 +204,8 @@ export class Pipeline {
     flatColor: { value: 0 },
     vignette: { value: 0.18 },
     aspect: { value: 1 },
+    contrast: { value: 1.16 },
+    saturation: { value: 1.22 },
   });
   private width = 1;
   private height = 1;

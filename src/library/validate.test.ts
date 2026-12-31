@@ -314,6 +314,15 @@ describe("published light output", () => {
     expect(issuesFor(file).join()).toMatch(/farther out than half/);
   });
 
+  it("only takes a light loss from a row that prints its lumens", () => {
+    const file = lightingFile();
+    const { lumens: _lumens, measured: _measured, ...bare } = file.photometry[0];
+    file.photometry.push({ ...bare, id: "acme-d2-25-louver", lightLoss: { pct: 30, fromId: "acme-d2-25" } });
+    expect(issuesFor(file)).toEqual([]);
+    file.photometry[1].lightLoss = { pct: 30, fromId: "acme-d2-25-louver" };
+    expect(issuesFor(file).join()).toMatch(/lightLoss needs a row of the same family with printed lumens/);
+  });
+
   it("won't take a total and a per-foot output together", () => {
     const file = lightingFile();
     file.photometry[0].lumensPerFt = 200;

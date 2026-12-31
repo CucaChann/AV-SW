@@ -1,4 +1,4 @@
-import type { Fact, Family, Library, Product, Review, Selector } from "./schema";
+import type { Fact, Family, Library, Photometry, Product, Review, Selector } from "./schema";
 
 /** Anything the rules engine can read specs from. */
 export type SpecCarrier = {
@@ -58,4 +58,37 @@ export function numberListSpec(item: SpecCarrier, key: string) {
   if (!fact || !Array.isArray(fact.value)) return null;
   const value = [...fact.value].filter((entry): entry is number => typeof entry === "number");
   return value.length === fact.value.length ? { value, fact } : null;
+}
+
+/** What a light output row gives, and how that is known. */
+export type LightOutput = {
+  lumens?: number;
+  lumensPerFt?: number;
+  inputPowerW?: number;
+  wattsPerFt?: number;
+  /** Printed on the sheet, tested in the maker's IES file, or another row less a printed light loss. */
+  basis: "printed" | "file" | "light-loss" | "unknown";
+};
+
+export function lightOutput(library: Pick<Library, "photometry">, row: Photometry): LightOutput {
+  const { lumens, lumensPerFt, inputPowerW, wattsPerFt, lightLoss, measured } = row;
+  const power = { inputPowerW, wattsPerFt };
+  if (lumens || lumensPerFt) return { lumens, lumensPerFt, ...power, basis: "printed" };
+  if (lightLoss) {
+    const base = library.photometry.find((item) => item.id === lightLoss.fromId);
+    if (!base) return { ...power, basis: "unknown" };
+    const passes = 1 - lightLoss.pct / 100;
+    return {
+      lumens: base.lumens && base.lumens * passes,
+      lumensPerFt: base.lumensPerFt && base.lumensPerFt * passes,
+      // A cover takes light, not power.
+      inputPowerW: inputPowerW ?? base.inputPowerW,
+      wattsPerFt: wattsPerFt ?? base.wattsPerFt,
+      basis: "light-loss",
+    };
+  }
+  if (measured?.lumens || measured?.lumensPerFt) {
+    return { lumens: measured.lumens, lumensPerFt: measured.lumensPerFt, ...power, basis: "file" };
+  }
+  return { ...power, basis: "unknown" };
 }

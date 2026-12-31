@@ -1,5 +1,5 @@
 /** What the pointer does in the 3D view: select, move, aim, place and measure. */
-import type { Catalog } from "../catalog/types";
+import { openingOf, tiltLimit, type Catalog } from "../catalog/types";
 import { resolveProduct } from "../catalog/resolve";
 import { aimAt, aimPoint } from "../light/aiming";
 import { addElement, addFixtures, addRun, newId, updateElement, updateFixture, updateRun } from "../model/operations";
@@ -254,7 +254,7 @@ export class StudioTools {
       const hit = this.engine.pick(x, y);
       if (!placed || !hit) return;
       const { tilt, heading } = aimAt(placed.position, placed.fixture.normal, hit.point);
-      const limit = placed.product.family.maxTilt ?? 0;
+      const limit = tiltLimit(placed.product).degrees;
       const tidy = Math.round(heading) % 360;
       this.store.change((doc) => updateFixture(doc, selection.id, { tilt: Math.round(Math.min(limit, tilt)), heading: tidy }), { key: `aim/${selection.id}` });
       return;
@@ -464,7 +464,7 @@ export class StudioTools {
       const placed = this.fixtureAt(tool.product, x, y);
       if (placed) {
         const resolved = resolveProduct(this.catalog(), tool.product, document.ies);
-        const radius = Math.max(0.04, (resolved.family.aperture ?? 0.05) / 2 + 0.02);
+        const radius = Math.max(0.04, openingOf(resolved) / 2 + 0.02);
         this.preview.push({ kind: "ring", center: placed.position, normal: placed.normal, radius, color: ACCENT, width: 3 });
         this.preview.push(...placed.guides.map((points) => ({ kind: "line" as const, points, color: AIM, width: 1.5, dashed: true })));
         if (placed.normal[1] < -0.7) this.preview.push(...this.dimensions(placed.position));
@@ -572,12 +572,12 @@ export class StudioTools {
     const placed = engine.plan?.fixtures.find((entry) => entry.fixture.id === item.id);
     if (!placed) return [];
     const { fixture, product, position, axis } = placed;
-    const radius = Math.max(0.045, (product.family.aperture ?? 0.05) / 2 + 0.025);
+    const radius = Math.max(0.045, openingOf(product) / 2 + 0.025);
     const items: OverlayItem[] = [{ kind: "ring", center: position, normal: fixture.normal, radius, color, width: selected ? 3 : 2 }];
     if (!selected) return items;
     const reach = this.beamReach(position, axis);
     if (product.beamDeg !== null) items.push({ kind: "beam", apex: position, axis, angle: product.beamDeg, length: reach, color });
-    if ((product.family.maxTilt ?? 0) > 0 && this.tool.kind === "select") {
+    if (tiltLimit(product).degrees > 0 && this.tool.kind === "select") {
       const target = position.map((value, i) => value + axis[i] * reach) as Vec3;
       items.push({ kind: "line", points: [position, target], color: AIM, width: 1.5, dashed: true });
       items.push({ kind: "handle", id: "aim", position: target, label: "Aim", tone: "aim" });

@@ -3669,6 +3669,7 @@
       "colorMode": "tunable-white",
       "cctRangeK": "1800-4000",
       "lens": "SR1: semi-diffused, 45% light loss",
+      "lightLoss": { "pct": 45, "fromId": "lutron-lumaris-tape-tunable-white-bare" },
       "source": {
         "sourceId": "lutron-3663262",
         "locator": "p. 11, Extrusion Options",
@@ -3684,6 +3685,7 @@
       "colorMode": "tunable-white",
       "cctRangeK": "1800-4000",
       "lens": "SR2: semi-diffused, 40% light loss",
+      "lightLoss": { "pct": 40, "fromId": "lutron-lumaris-tape-tunable-white-bare" },
       "source": {
         "sourceId": "lutron-3663262",
         "locator": "p. 11, Extrusion Options",
@@ -3699,6 +3701,7 @@
       "colorMode": "tunable-white",
       "cctRangeK": "1800-4000",
       "lens": "SR3: hot-spotted, 10% light loss",
+      "lightLoss": { "pct": 10, "fromId": "lutron-lumaris-tape-tunable-white-bare" },
       "source": {
         "sourceId": "lutron-3663262",
         "locator": "p. 11, Extrusion Options",
@@ -3714,6 +3717,7 @@
       "colorMode": "tunable-white",
       "cctRangeK": "1800-4000",
       "lens": "45S: semi-diffused, 25% light loss",
+      "lightLoss": { "pct": 25, "fromId": "lutron-lumaris-tape-tunable-white-bare" },
       "source": {
         "sourceId": "lutron-3663262",
         "locator": "p. 11, Extrusion Options",
@@ -3729,6 +3733,7 @@
       "colorMode": "tunable-white",
       "cctRangeK": "1800-4000",
       "lens": "45T: uniform, 30% light loss",
+      "lightLoss": { "pct": 30, "fromId": "lutron-lumaris-tape-tunable-white-bare" },
       "source": {
         "sourceId": "lutron-3663262",
         "locator": "p. 11, Extrusion Options",
@@ -3744,6 +3749,7 @@
       "colorMode": "tunable-white",
       "cctRangeK": "1800-4000",
       "lens": "RR1: semi-diffused, 25% light loss",
+      "lightLoss": { "pct": 25, "fromId": "lutron-lumaris-tape-tunable-white-bare" },
       "source": {
         "sourceId": "lutron-3663262",
         "locator": "p. 11, Extrusion Options",
@@ -3759,6 +3765,7 @@
       "colorMode": "tunable-white",
       "cctRangeK": "1800-4000",
       "lens": "MI1: uniform, 65% light loss",
+      "lightLoss": { "pct": 65, "fromId": "lutron-lumaris-tape-tunable-white-bare" },
       "source": {
         "sourceId": "lutron-3663262",
         "locator": "p. 11, Extrusion Options",

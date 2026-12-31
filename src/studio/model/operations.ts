@@ -1,5 +1,5 @@
 /** Edits to a studio document. Every function returns a new document and leaves the old one alone. */
-import type { Catalog, LightFamily, LightOption } from "../catalog/types";
+import { tiltLimit, type Catalog, type LightFamily, type LightOption } from "../catalog/types";
 import { needsFlip } from "../light/aiming";
 import type { LightSlot } from "../scene/types";
 import type {
@@ -49,7 +49,8 @@ export function defaultChoice(family: LightFamily, option: LightOption = family.
     familyId: family.id,
     optionId: option.id,
     cctK,
-    finish: family.finishes[0] ?? "",
+    // Trims usually match a white ceiling; everything else starts with the maker's first finish.
+    finish: (family.group === "Recessed" && family.finishes.find((finish) => /^white\b/i.test(finish))) || (family.finishes[0] ?? ""),
     ...(family.review === "generic"
       ? {
           generic: {
@@ -315,12 +316,14 @@ export function pruneIes(document: StudioDocument): StudioDocument {
 /** Swaps the product everywhere it is used, keeping positions, aim and zones. */
 export function replaceProduct(document: StudioDocument, ids: string[], product: ProductChoice, catalog: Catalog): StudioDocument {
   const wanted = new Set(ids);
-  const maxTilt = catalog.get(product.familyId)?.maxTilt;
+  const family = catalog.get(product.familyId);
+  const option = family?.options.find((item) => item.id === product.optionId) ?? family?.options[0];
+  const limit = family && option ? tiltLimit({ family, option }).degrees : 90;
   return {
     ...document,
     fixtures: document.fixtures.map((item) =>
       wanted.has(item.id)
-        ? { ...item, product, tilt: maxTilt === undefined ? item.tilt : Math.min(item.tilt, maxTilt) }
+        ? { ...item, product, tilt: Math.min(item.tilt, limit) }
         : item,
     ),
     runs: document.runs.map((item) => (wanted.has(item.id) ? { ...item, product } : item)),

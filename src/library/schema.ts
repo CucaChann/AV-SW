@@ -223,6 +223,8 @@ export const photometrySchema = z
     centerBeamCd: positive.optional(),
     cri: positive.optional(),
     lens: text.optional(),
+    /** A lens or extrusion whose sheet only prints the share of light it takes from another row. */
+    lightLoss: z.strictObject({ pct: z.number().gt(0).lt(100), fromId: id }).optional(),
     /** Orderable code exactly as printed. */
     orderCode: text.optional(),
     /** For products sold in sizes: aperture, or length of a fixed-length piece. */
@@ -233,7 +235,8 @@ export const photometrySchema = z
     measured: measuredLightSchema.optional(),
     review: reviewSchema,
   })
-  .refine((row) => !(row.lumens && row.lumensPerFt), "give lumens or lumensPerFt, not both");
+  .refine((row) => !(row.lumens && row.lumensPerFt), "give lumens or lumensPerFt, not both")
+  .refine((row) => !(row.lightLoss && (row.lumens || row.lumensPerFt)), "leave lightLoss out when the row prints its own lumens");
 
 export const productSchema = z.strictObject({
   id,

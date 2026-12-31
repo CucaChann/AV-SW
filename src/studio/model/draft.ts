@@ -1,5 +1,6 @@
 /** Helper for laying out starter rooms in code: elements, furniture, lights, zones and scenes. */
-import type { Catalog } from "../catalog/types";
+import { brandProduct, commonControl, type BrandChoice, type LayoutRole } from "../catalog/roles";
+import type { Catalog, LightFamily } from "../catalog/types";
 import { aimAt } from "../light/aiming";
 import { buildScene } from "../scene/build";
 import { ceilingHeightAt, wallNormal } from "../scene/frames";
@@ -53,6 +54,21 @@ const GENERIC: Record<Role, RoleSpec> = {
   "floor-lamp": { familyId: "generic-floor-lamp", lumens: 650, watts: 8, finish: "Bronze" },
 };
 
+/** Jobs a manufacturer's product can take over; decorative lights stay generic. */
+const JOBS: Partial<Record<Role, LayoutRole>> = {
+  downlight: "general",
+  narrow: "general",
+  shower: "general",
+  accent: "accent",
+  washer: "wash",
+  track: "track",
+  cove: "cove",
+  shelf: "shelf",
+  undercabinet: "counter",
+  toe: "path",
+  grazer: "grazer",
+};
+
 export type Placement = {
   rotation?: number;
   elevation?: number;
@@ -62,16 +78,25 @@ export type Placement = {
   id?: string;
 };
 
+function closestWhite({ cctOptions, cctRange }: LightFamily, wanted: number) {
+  if (cctOptions.length > 0) return cctOptions.reduce((best, cct) => (Math.abs(cct - wanted) < Math.abs(best - wanted) ? cct : best));
+  return cctRange ? Math.min(cctRange[1], Math.max(cctRange[0], wanted)) : wanted;
+}
+
 export class Draft {
   private document: StudioDocument;
   private slots: LightSlot[] | null = null;
   private zoneIds = new Map<string, string>();
+  /** Zones whose dimming type follows the products in them. */
+  private openZones = new Set<string>();
+  private used = new Set<string>();
 
   constructor(
     name: string,
     room: Room,
     private readonly catalog: Catalog,
     private readonly cctK = 2700,
+    private readonly brands: BrandChoice = {},
   ) {
     this.document = {
       version: 1,
@@ -90,10 +115,11 @@ export class Draft {
     };
   }
 
-  zone(name: string, control: ControlType = "phase") {
+  zone(name: string, control?: ControlType) {
     const id = newId("z");
     this.zoneIds.set(name, id);
-    this.document.zones.push({ id, name, control });
+    this.document.zones.push({ id, name, control: control ?? "phase" });
+    if (!control) this.openZones.add(id);
     return this;
   }
 
@@ -132,6 +158,17 @@ export class Draft {
 
   private product(role: Role, change: Partial<RoleSpec> = {}): ProductChoice {
     const spec = { ...GENERIC[role], ...change };
+    const job = JOBS[role];
+    const branded = job && brandProduct(job, this.catalog, this.brands, { beamDeg: spec.beamDeg, output: spec.lumens, used: this.used });
+    if (branded) {
+      const real = this.catalog.get(branded.familyId)!;
+      this.used.add(real.libraryId ?? real.id);
+      return {
+        ...branded,
+        cctK: closestWhite(real, spec.cctK ?? this.cctK),
+        finish: real.finishes.find((finish) => spec.finish && finish.toLowerCase().includes(spec.finish.toLowerCase())) ?? branded.finish,
+      };
+    }
     const family = this.catalog.get(spec.familyId);
     if (!family) throw new Error(`The catalog has no ${spec.familyId}`);
     const choice = defaultChoice(family);
@@ -161,7 +198,8 @@ export class Draft {
   ceiling(role: Role, zone: string, x: number, z: number, options: { at?: Vec3; heading?: number; drop?: number } & Partial<RoleSpec> = {}) {
     const { at, heading, drop, ...change } = options;
     const product = this.product(role, change);
-    const mount = mountFor(this.catalog.get(product.familyId)!.options[0]);
+    const versions = this.catalog.get(product.familyId)!.options;
+    const mount = mountFor(versions.find((option) => option.id === product.optionId) ?? versions[0]);
     const position: Vec3 = [x, ceilingHeightAt(this.document.room, x, z), z];
     const aim = at ? aimAt(position, [0, -1, 0], at) : { tilt: 0, heading: heading ?? 0 };
     this.document = addFixtures(this.document, [
@@ -209,14 +247,14 @@ export class Draft {
     return this;
   }
 
-  /** Levels by zone name, 0 to 1; zones left out are off. */
-  scene(name: string, levels: Record<string, number>) {
+  /** Levels by zone name, 0 to 1; zones left out are off. `white` sets tunable lights. */
+  scene(name: string, levels: Record<string, number>, white: number | null = null) {
     const id = newId("s");
     for (const zone of Object.keys(levels)) this.zoneId(zone);
     this.document.scenes.push({
       id,
       name,
-      zones: Object.fromEntries([...this.zoneIds].map(([zone, zoneId]) => [zoneId, { level: levels[zone] ?? 0, cctK: null, color: null }])),
+      zones: Object.fromEntries([...this.zoneIds].map(([zone, zoneId]) => [zoneId, { level: levels[zone] ?? 0, cctK: white, color: null }])),
     });
     if (!this.document.activeSceneId) this.document.activeSceneId = id;
     return this;
@@ -233,6 +271,12 @@ export class Draft {
   }
 
   build(): StudioDocument {
-    return this.document;
+    const { fixtures, runs } = this.document;
+    const zones = this.document.zones.map((zone) => {
+      if (!this.openZones.has(zone.id)) return zone;
+      const families = [...fixtures, ...runs].flatMap((item) => (item.zoneId === zone.id ? this.catalog.get(item.product.familyId) ?? [] : []));
+      return { ...zone, control: commonControl(families) ?? zone.control };
+    });
+    return { ...this.document, zones };
   }
 }

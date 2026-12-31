@@ -258,7 +258,11 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
     if (family && row.cctRangeK && !ranges.includes(row.cctRangeK)) {
       report(row.id, `cctRangeK "${row.cctRangeK}" is not one of the ranges family "${family.id}" lists`);
     }
-    const { measured } = row;
+    const { lightLoss, measured } = row;
+    const base = lightLoss && library.photometry.find((item) => item.id === lightLoss.fromId);
+    if (lightLoss && !(base?.familyId === row.familyId && (base.lumens || base.lumensPerFt))) {
+      report(row.id, `lightLoss needs a row of the same family with printed lumens, not "${lightLoss.fromId}"`);
+    }
     if (measured && sources.get(measured.source.sourceId)?.kind !== "photometric-file") {
       report(row.id, "measured values must cite a photometric-file source");
     }

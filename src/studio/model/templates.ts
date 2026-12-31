@@ -42,8 +42,10 @@ function greatRoom(catalog: Catalog) {
       },
     }),
     catalog,
+    2700,
+    { recessed: "Ketra", linear: "QTL" },
   );
-  d.zone("Cove").zone("Downlights").zone("Accents").zone("Shelves").zone("Low glow").zone("Lamps").zone("Fire", "switched");
+  d.zone("Cove").zone("Downlights").zone("Accents").zone("Shelves").zone("Drapery").zone("Low glow").zone("Lamps").zone("Fire", "switched");
 
   d.onWall("fireplace", "Fireplace", "north", 0, { id: "fireplace", params: { width: 2.5, height: 4.5, depth: 0.42, openingWidth: 1.5, hearth: 0.34 } });
   d.onWall("bookcase", "Bookcase, left", "north", -2.78, { id: "shelves-left", params: { width: 2.95, height: 2.6, depth: 0.34, bays: 3, shelves: 4, base: 0.56 } });
@@ -75,15 +77,15 @@ function greatRoom(catalog: Catalog) {
   d.linear("shelf", "Shelves", { owner: "shelves-right", kinds: ["shelf"] });
   d.linear("toe", "Low glow", { keys: ["toe", "hearth"] });
   d.linear("flame", "Fire", { owner: "fireplace", keys: ["burner"] });
-  d.linear("grazer", "Accents", { kinds: ["drapery"] }, { lumens: 220, watts: 3.2 });
+  d.linear("grazer", "Drapery", { kinds: ["drapery"] }, { lumens: 220, watts: 3.2 });
   d.lamp("table-lamp", "Lamps", -1.85, 0.54, -1.25);
   d.lamp("floor-lamp", "Lamps", 3.75, 0, -1.05);
 
-  d.scene("Evening", { Cove: 0.4, Downlights: 0.18, Accents: 0.75, Shelves: 0.6, "Low glow": 0.7, Lamps: 0.7, Fire: 1 });
-  d.scene("Entertain", { Cove: 0.8, Downlights: 0.5, Accents: 1, Shelves: 0.85, "Low glow": 0.8, Lamps: 0.8, Fire: 1 });
-  d.scene("Movie", { Cove: 0.05, Shelves: 0.12, "Low glow": 0.5, Lamps: 0.15, Fire: 0.7 });
-  d.scene("Bright", { Cove: 1, Downlights: 1, Accents: 1, Shelves: 1, "Low glow": 1, Lamps: 1 });
-  d.scene("Late night", { "Low glow": 0.25 });
+  d.scene("Evening", { Cove: 0.4, Downlights: 0.18, Accents: 0.75, Shelves: 0.6, Drapery: 0.6, "Low glow": 0.7, Lamps: 0.7, Fire: 1 }, 2500);
+  d.scene("Entertain", { Cove: 0.8, Downlights: 0.5, Accents: 1, Shelves: 0.85, Drapery: 0.8, "Low glow": 0.8, Lamps: 0.8, Fire: 1 }, 2700);
+  d.scene("Movie", { Cove: 0.05, Shelves: 0.12, "Low glow": 0.5, Lamps: 0.15, Fire: 0.7 }, 2200);
+  d.scene("Bright", { Cove: 1, Downlights: 1, Accents: 1, Shelves: 1, Drapery: 1, "Low glow": 1, Lamps: 1 }, 3000);
+  d.scene("Late night", { "Low glow": 0.25 }, 2000);
   d.view("From the entry", [-0.9, 1.5, 3.25], [0.35, 1.28, -3.4], 58);
   d.view("Bookcase", [0.6, 1.45, 0.5], [2.9, 1.35, -3.4], 44);
   d.view("Art wall", [1.6, 1.5, 1.9], [-4.3, 1.45, -0.3], 48);
@@ -92,7 +94,7 @@ function greatRoom(catalog: Catalog) {
 }
 
 function kitchen(catalog: Catalog) {
-  const d = new Draft("Kitchen and dining", room(9, 5.8, 2.85, { finishes: { floor: "oak-wide-plank", ceiling: "paint-white", north: "paint-warm-white", east: "paint-warm-white", south: "paint-warm-white", west: "paint-warm-white" } }), catalog, 3000);
+  const d = new Draft("Kitchen and dining", room(9, 5.8, 2.85, { finishes: { floor: "oak-wide-plank", ceiling: "paint-white", north: "paint-warm-white", east: "paint-warm-white", south: "paint-warm-white", west: "paint-warm-white" } }), catalog, 3000, { recessed: "Rania", linear: "QTL" });
   d.zone("Downlights").zone("Pendants").zone("Under cabinets").zone("Above cabinets").zone("Toe-kicks").zone("Dining").zone("Art");
   d.onWall("kitchen", "Kitchen wall", "north", -1.35, { id: "kitchen", params: { width: 5.4, uppers: 1, upperHeight: 1.02 }, finishes: { cabinet: "oak-veneer", counter: "marble-white", splash: "marble-white", metal: "metal-brass" } });
   d.onFloor("island", "Island", -1.35, -0.35, { id: "island", rotation: 180, params: { width: 3.1, depth: 1.15 }, finishes: { cabinet: "walnut-veneer", counter: "marble-white" } });
@@ -121,10 +123,10 @@ function kitchen(catalog: Catalog) {
   d.ceiling("globe", "Dining", 2.75, 0.6, { drop: 1.2 });
   for (const x of [2.7, 3.3]) d.ceiling("accent", "Art", x, -1.75, { at: [x, 1.65, -2.86], beamDeg: 30 });
 
-  d.scene("Cooking", { Downlights: 0.8, Pendants: 0.8, "Under cabinets": 1, "Above cabinets": 0.7, "Toe-kicks": 0.6, Dining: 0.5, Art: 0.8 });
-  d.scene("Dinner", { Downlights: 0.08, Pendants: 0.3, "Under cabinets": 0.3, "Above cabinets": 0.25, "Toe-kicks": 0.7, Dining: 0.8, Art: 0.9 });
-  d.scene("Bright", { Downlights: 1, Pendants: 1, "Under cabinets": 1, "Above cabinets": 1, "Toe-kicks": 1, Dining: 1, Art: 1 });
-  d.scene("Late night", { "Toe-kicks": 0.35, "Under cabinets": 0.06 });
+  d.scene("Cooking", { Downlights: 0.8, Pendants: 0.8, "Under cabinets": 1, "Above cabinets": 0.7, "Toe-kicks": 0.6, Dining: 0.5, Art: 0.8 }, 3000);
+  d.scene("Dinner", { Downlights: 0.08, Pendants: 0.3, "Under cabinets": 0.3, "Above cabinets": 0.25, "Toe-kicks": 0.7, Dining: 0.8, Art: 0.9 }, 2400);
+  d.scene("Bright", { Downlights: 1, Pendants: 1, "Under cabinets": 1, "Above cabinets": 1, "Toe-kicks": 1, Dining: 1, Art: 1 }, 3500);
+  d.scene("Late night", { "Toe-kicks": 0.35, "Under cabinets": 0.06 }, 2000);
   d.view("From the family room", [0.35, 1.5, 2.75], [-1.05, 1.15, -2.9], 60);
   d.view("Counter", [0.9, 1.5, 0.9], [-1.9, 1.1, -2.9], 46);
   d.view("Dining", [-0.4, 1.45, 2.4], [3.4, 1.05, -1.2], 50);
@@ -141,6 +143,7 @@ function primaryBath(catalog: Catalog) {
     }),
     catalog,
     3000,
+    { recessed: "Lucifer Lighting", linear: "QTL" },
   );
   d.zone("Vanity").zone("Mirror halo").zone("Downlights").zone("Shower").zone("Low glow");
   d.onWall("vanity", "Vanity", "north", 0.45, { id: "vanity", params: { width: 2.1, basins: 2, mirrorWidth: 1.9, mirrorHeight: 1.15 }, finishes: { cabinet: "walnut-veneer", counter: "marble-white", metal: "metal-brass" } });
@@ -179,6 +182,8 @@ function bedroom(catalog: Catalog) {
       finishes: { floor: "dark-oak-plank", ceiling: "paint-white", north: "grasscloth", east: "paint-greige", south: "paint-greige", west: "paint-greige" },
     }),
     catalog,
+    2700,
+    { recessed: "DMF", linear: "PureEdge Lighting", grazer: "QTL", color: "warm-dim" },
   );
   d.zone("Cove").zone("Headboard").zone("Lamps").zone("Reading").zone("Accents").zone("Low glow");
   d.onWall("headboard", "Headboard", "north", 0, { id: "headboard", params: { width: 3.9, height: 1.3, bed: 1.95 }, finishes: { fabric: "linen-natural", wood: "walnut-veneer" } });
@@ -222,8 +227,9 @@ function gallery(catalog: Catalog) {
     }),
     catalog,
     3000,
+    { recessed: "Element", track: "PureEdge Lighting", linear: "QTL" },
   );
-  d.zone("Wall wash", "0-10v").zone("Art accents", "0-10v").zone("Stone graze", "0-10v").zone("Perimeter", "0-10v");
+  d.zone("Wall wash").zone("Art accents").zone("Stone graze").zone("Perimeter");
   d.onWall("feature-panel", "Stone wall", "north", 0, { id: "stone", params: { width: 3.4, height: 4.5, thickness: 0.05 }, finishes: { face: "stone-split" } });
   d.onFloor("plinth", "Plinth", 0, -3.45, { params: { width: 0.5, depth: 0.5, height: 0.9 }, finishes: { body: "stone-black" } });
   d.model("sculpture-horse-bronze", "Bronze", 0, -3.45, { elevation: 0.9, rotation: 60, params: { scale: 1.4 } });
@@ -259,8 +265,9 @@ function dressingRoom(catalog: Catalog) {
     }),
     catalog,
     3000,
+    { recessed: "Element", linear: "Lumaris" },
   );
-  d.zone("Closet lighting").zone("Downlights").zone("Pendant").zone("Mirror");
+  d.zone("Closet lighting").zone("Downlights").zone("Pendant");
   d.onWall("closet", "Closet, back", "north", 0, { id: "closet-north", params: { width: 3.5, height: 2.45, depth: 0.58, bays: 4 }, finishes: { body: "oak-veneer", metal: "metal-brass" } });
   d.onWall("closet", "Closet, left", "west", 0, { id: "closet-west", params: { width: 2.9, height: 2.45, depth: 0.58, bays: 3 }, finishes: { body: "oak-veneer", metal: "metal-brass" } });
   d.onWall("closet", "Closet, right", "east", 0, { id: "closet-east", params: { width: 2.9, height: 2.45, depth: 0.58, bays: 3 }, finishes: { body: "oak-veneer", metal: "metal-brass" } });
@@ -271,10 +278,10 @@ function dressingRoom(catalog: Catalog) {
   d.linear("shelf", "Closet lighting", { owner: "closet-east", kinds: ["closet"], keys: ["bay1-left", "bay1-right", "bay2-left", "bay2-right", "bay3-left", "bay3-right"] });
   for (const [x, z] of [[-1, -0.8], [1, -0.8], [-1, 1.2], [1, 1.2]]) d.ceiling("downlight", "Downlights", x, z, { lumens: 600 });
   d.ceiling("globe", "Pendant", 0, 0.35, { drop: 0.55, lumens: 700 });
-  d.scene("Dress", { "Closet lighting": 0.9, Downlights: 0.7, Pendant: 0.7 });
-  d.scene("Evening", { "Closet lighting": 0.55, Downlights: 0.1, Pendant: 0.4 });
-  d.scene("Bright", { "Closet lighting": 1, Downlights: 1, Pendant: 1 });
-  d.scene("Late night", { "Closet lighting": 0.08 });
+  d.scene("Dress", { "Closet lighting": 0.9, Downlights: 0.7, Pendant: 0.7 }, 3500);
+  d.scene("Evening", { "Closet lighting": 0.55, Downlights: 0.1, Pendant: 0.4 }, 2700);
+  d.scene("Bright", { "Closet lighting": 1, Downlights: 1, Pendant: 1 }, 4000);
+  d.scene("Late night", { "Closet lighting": 0.08 }, 2000);
   d.view("From the door", [0.5, 1.5, 2.02], [-0.1, 1.15, -2.1], 66);
   d.view("Left side", [1.35, 1.5, 1.4], [-2.2, 1.15, -0.4], 58);
   d.view("From above", [3.4, 5.4, 5.2], [0, 0.7, -0.2], 38);
@@ -288,6 +295,8 @@ function stairHall(catalog: Catalog) {
       finishes: { floor: "marble-white", ceiling: "paint-white", north: "plaster-limewash-gray", east: "plaster-limewash-gray", south: "plaster-smooth", west: "plaster-smooth" },
     }),
     catalog,
+    2700,
+    { recessed: "Delta Light", linear: "QTL" },
   );
   d.zone("Stair").zone("Pendants").zone("Downlights").zone("Art");
   d.onWall("stair", "Stair", "north", 1.0, { id: "stair", params: { risers: 15, rise: 0.17, run: 0.28, width: 1.2 }, finishes: { tread: "oak-veneer", riser: "lacquer-white" } });

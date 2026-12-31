@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { studioCatalog } from "../catalog";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
 import { assembleLights, LayerTable } from "../light/assemble";
@@ -17,7 +18,11 @@ const catalog = createCatalog(GENERIC_FAMILIES);
 const template = (id: string) => TEMPLATES.find((item) => item.id === id)!.build(catalog);
 
 describe("starter rooms", () => {
-  it.each(TEMPLATES.map((item) => [item.id, item] as const))("%s is complete and consistent", (_id, item) => {
+  const cases = TEMPLATES.flatMap((item) => [
+    [item.id, "the full catalog", item, studioCatalog()] as const,
+    [item.id, "generic lights alone", item, catalog] as const,
+  ]);
+  it.each(cases)("%s is complete and consistent with %s", (_id, _with, item, catalog) => {
     const document = item.build(catalog);
     // Survives saving and opening unchanged.
     const saved: unknown = JSON.parse(JSON.stringify(document));
@@ -47,6 +52,29 @@ describe("starter rooms", () => {
     const tags = [...document.fixtures, ...document.runs].map((entry) => entry.tag);
     expect(new Set(tags).size).toBe(tags.length);
     expect(document.views!.length).toBeGreaterThan(0);
+  });
+});
+
+describe("products in starter rooms", () => {
+  const full = studioCatalog();
+  const lit = TEMPLATES.filter((item) => item.id !== "empty").map((item) => [item.id, item.build(full)] as const);
+
+  it.each(lit)("%s has zones that can dim everything in them", (_id, document) => {
+    for (const zone of document.zones) {
+      const members = [...document.fixtures, ...document.runs].filter((item) => item.zoneId === zone.id);
+      expect(members.length, zone.name).toBeGreaterThan(0);
+      for (const { product } of members) {
+        const { controls } = full.get(product.familyId)!;
+        if (controls.length > 0) expect(controls, `${zone.name}: ${product.familyId}`).toContain(zone.control);
+      }
+    }
+  });
+
+  it("shows many makers across the rooms", () => {
+    const brands = new Set(lit.flatMap(([, { fixtures, runs }]) => [...fixtures, ...runs].map(({ product }) => full.get(product.familyId)!.brand)));
+    expect([...brands]).toEqual(
+      expect.arrayContaining(["Ketra", "Rania", "Lumaris", "QTL", "DMF", "Lucifer Lighting", "PureEdge Lighting", "Element", "Delta Light"]),
+    );
   });
 });
 

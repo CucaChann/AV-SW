@@ -1,7 +1,7 @@
 /** "Light this room": a complete first layout from what the room contains, by published rules. */
-import { productFor, type BrandChoice, type LayoutRole } from "../catalog/roles";
+import { commonControl, productFor, type BrandChoice, type LayoutRole } from "../catalog/roles";
 import { resolveProduct } from "../catalog/resolve";
-import type { Catalog, Citation, LightFamily } from "../catalog/types";
+import { tiltLimit, type Catalog, type Citation, type LightFamily, type LightOption } from "../catalog/types";
 import { addFixtures, addRun, newId } from "../model/operations";
 import type { ControlType, LightingScene, ProductChoice, StudioDocument, Zone } from "../model/types";
 import { formatLength } from "../model/units";
@@ -39,12 +39,6 @@ const LEVELS: Array<{ name: string; levels: Record<Layer, number> }> = [
   { name: "Late night", levels: { Downlights: 0, Accents: 0, Grazing: 0, Cove: 0, Shelves: 0, Counters: 0, Glow: 0.05, "Low glow": 0.25 } },
 ];
 
-/** Dimming the product offers, preferring what a home system uses. */
-function controlFor(family: LightFamily): ControlType {
-  const order: ControlType[] = ["lutron-ketra", "lutron-ecosystem", "phase", "0-10v", "dali", "dmx", "switched"];
-  return order.find((type) => family.controls.includes(type)) ?? "phase";
-}
-
 export type AutoLightNote = { text: string; citation?: Citation };
 
 export type AutoLightOptions = { brands?: BrandChoice; /** General downlights as well as the decorative layers. */ downlights?: boolean };
@@ -71,7 +65,7 @@ export function autoLight(
     let zone = zones.get(layer);
     if (!zone) {
       const family = catalog.get(choice.familyId);
-      zones.set(layer, (zone = { id: newId("z"), name: layer, control: family ? controlFor(family) : "phase" }));
+      zones.set(layer, (zone = { id: newId("z"), name: layer, control: (family && commonControl([family])) ?? "phase" }));
     }
     return zone.id;
   };
@@ -100,12 +94,13 @@ export function autoLight(
     if (!lights) continue;
     const choice = product("accent");
     const family = catalog.get(choice.familyId);
-    const limit = family?.maxTilt ?? 0;
-    // The beam that covers the piece, from the ones this product comes in.
     const option = family?.options.find((item) => item.id === choice.optionId);
+    const limit = family && option ? tiltLimit({ family, option }).degrees : 0;
+    // The beam that covers the piece, from the ones this product comes in at about the same output.
+    const misfit = (item: LightOption) => Math.abs(item.beamDeg! - lights.beamDeg) + 10 * Math.abs(Math.log2((item.lumens ?? 1) / (option?.lumens ?? 1)));
     const best = family?.options
       .filter((item) => item.distribution === "spot" && item.form === option?.form && item.beamDeg && (item.lumens || family.review === "generic"))
-      .reduce((a, b) => (Math.abs(b.beamDeg! - lights.beamDeg) < Math.abs(a.beamDeg! - lights.beamDeg) ? b : a), option!);
+      .reduce((a, b) => (misfit(b) < misfit(a) ? b : a), option!);
     const fitted: ProductChoice = choice.generic
       ? { ...choice, generic: { ...choice.generic, beamDeg: Math.round(Math.min(45, Math.max(12, lights.beamDeg))) } }
       : { ...choice, optionId: best?.id ?? choice.optionId };

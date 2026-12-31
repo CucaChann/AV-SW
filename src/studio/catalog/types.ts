@@ -47,16 +47,31 @@ export type LightOption = {
   cri?: number;
   lens?: string;
   orderCode?: string;
+  /** Trim opening in metres, where it differs within the family. */
+  aperture?: number;
+  square?: boolean;
+  /** Surface-mounted versions that can be aimed; for the others the form says it. */
+  aims?: boolean;
+  /** Sold in one length, metres. */
+  pieceLength?: number;
   citation?: Citation;
   /** Beam shape read from the maker's own IES file. */
   measured?: MeasuredBeam;
   measuredCitation?: Citation;
+  /** Where these numbers come from when the sheet doesn't print them outright, in words for the schedule. */
+  assumptions?: string[];
+  /** What the library notes about this version. */
+  notes?: string;
 };
 
 export type ColorMode = "static" | "warm-dim" | "tunable" | "full-color";
 
 export type LightFamily = {
   id: string;
+  /** Library record; every light source of one product line shares it. */
+  libraryId?: string;
+  /** Light source in words, "Warm dim, 3000 to 1800 K". */
+  lightSource?: string;
   /** Name customers know: "Ketra", "QTL", "Delta Light". */
   brand: string;
   manufacturer: string;
@@ -73,12 +88,19 @@ export type LightFamily = {
   square?: boolean;
   /** Largest tilt for adjustable versions, degrees. */
   maxTilt?: number;
+  /** Size of a linear profile, metres. */
+  profile?: { width: number; height: number };
+  /** Dimming the maker lists; empty when the sheet doesn't say. */
   controls: ControlType[];
   finishes: string[];
+  /** Location listings: dry, damp, wet, outdoor... */
+  ratings?: string[];
   options: LightOption[];
   /** "generic" products are placeholders with numbers the user types in. */
   review: "generic" | "proposed" | "verified";
   productUrl?: string;
+  /** Where the maker offers IES files. */
+  iesUrls?: string[];
 };
 
 export type Catalog = {
@@ -92,3 +114,20 @@ export function createCatalog(families: LightFamily[]): Catalog {
 }
 
 export const isLinear = (option: Pick<LightOption, "form">) => option.form === "linear";
+
+type Version = { family: Pick<LightFamily, "maxTilt" | "aperture" | "square">; option: Pick<LightOption, "form" | "aims" | "aperture" | "square"> };
+
+/** What to allow in the model when a sheet has no tilt limit for a light that aims. */
+const UNPRINTED_TILT = { adjustable: 30, track: 90, surface: 45 };
+
+/** How far a version tilts, degrees. Fixed trims and wall washers don't; `printed` is false when the sheet doesn't say. */
+export function tiltLimit({ family, option }: Version): { degrees: number; printed: boolean } {
+  const { form } = option;
+  if (form !== "adjustable" && form !== "track" && !(form === "surface" && option.aims)) return { degrees: 0, printed: true };
+  return family.maxTilt === undefined ? { degrees: UNPRINTED_TILT[form], printed: false } : { degrees: family.maxTilt, printed: true };
+}
+
+/** Trim opening in metres; two inches when unknown. */
+export const openingOf = ({ family, option }: Version) => option.aperture ?? family.aperture ?? 0.05;
+
+export const isSquare = ({ family, option }: Version) => option.square ?? family.square ?? false;

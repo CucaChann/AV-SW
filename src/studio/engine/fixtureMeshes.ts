@@ -18,6 +18,7 @@ import {
   Vector3,
   type Material,
 } from "three";
+import { isSquare, openingOf } from "../catalog/types";
 import { LAMP_HEIGHT, type PlacedFixture, type PlacedRun } from "../light/assemble";
 import { GlowLineMaterial } from "./glowLine";
 
@@ -119,13 +120,13 @@ const turned = (points: Array<[number, number]>, square: boolean, segments = 40)
 export function buildFixture(placed: PlacedFixture): FixtureVisual {
   const { fixture, product, axis } = placed;
   const { form } = product.option;
-  const square = product.family.square === true;
+  const square = isSquare(product);
   const group = new Group();
   group.name = `fixture/${fixture.id}`;
   const body = bodyMaterial(fixture.product.finish);
   const normal = new Vector3(...fixture.normal).normalize();
   const front = new Vector3(...placed.front);
-  const r = Math.min(0.12, Math.max(0.012, (product.family.aperture ?? 0.05) / 2));
+  const r = Math.min(0.16, Math.max(0.005, openingOf(product) / 2));
 
   switch (form) {
     case "downlight":
@@ -165,8 +166,12 @@ export function buildFixture(placed: PlacedFixture): FixtureVisual {
       const h = 0.13;
       add(group, turned([[0, 0], [R, 0], [R, -h], [R - 0.004, -h], [r * 0.8, -h + 0.035]], square), body);
       const lens = lensDisc(r * 0.8, square);
-      lens.position.y = -h + 0.034;
-      group.add(lens);
+      // An aimed lamp leans inside the cylinder.
+      const holder = new Group();
+      holder.position.y = -h + 0.034;
+      holder.rotation.x = -(Math.min(28, fixture.tilt) * Math.PI) / 180;
+      holder.add(lens);
+      group.add(holder);
       return { group, lens, lensArea: Math.PI * (r * 0.8) ** 2, diffuse: false, hole: null };
     }
     case "track": {
@@ -292,7 +297,10 @@ function lensDisc(radius: number, square: boolean) {
 export type RunVisual = { group: Group; lens: Mesh<BufferGeometry, GlowLineMaterial>; lensWidth: number };
 
 /** Aluminium channel with a lens; the lit part glows. */
-export function buildRun(placed: PlacedRun, size = { width: 0.016, height: 0.01 }): RunVisual {
+export function buildRun(placed: PlacedRun): RunVisual {
+  const profile = placed.product.family.profile ?? { width: 0.016, height: 0.01 };
+  // Millwork grooves are drawn for a small channel; a bigger profile would show through a thin shelf.
+  const size = placed.slot ? { width: Math.min(0.024, profile.width), height: Math.min(0.014, profile.height) } : profile;
   const group = new Group();
   group.name = `run/${placed.run.id}`;
   const along = new Vector3(placed.end[0] - placed.start[0], placed.end[1] - placed.start[1], placed.end[2] - placed.start[2]);
@@ -308,7 +316,7 @@ export function buildRun(placed: PlacedRun, size = { width: 0.016, height: 0.01 
   channel.matrix.copy(basis).setPosition(middle(placed.start, placed.end).addScaledVector(face, -size.height / 2 - 0.001));
   group.add(channel);
 
-  const lensWidth = size.width * 0.75;
+  const lensWidth = Math.min(0.02, size.width * 0.75);
   const half = Math.max(0.001, placed.litLength / 2);
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute([-half, 0, 0, half, 0, 0, half, 0, 0, -half, 0, 0], 3));

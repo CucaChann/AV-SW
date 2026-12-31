@@ -1,5 +1,5 @@
 /** Where things land when they are placed or dragged. */
-import type { LightFamily, LightOption } from "../catalog/types";
+import { tiltLimit, type LightFamily, type LightOption } from "../catalog/types";
 import { ceilingHeightAt, headingOf, nearestWall, wallHeight, wallLength, wallNormal } from "../scene/frames";
 import { getElementDefinition } from "../scene/elements";
 import { cross, normalize } from "../light/lights";
@@ -86,7 +86,8 @@ export function placeFixtureAt(
       position: [snapped.x, y, snapped.z],
       normal: [0, -1, 0],
       heading: headingOf([-toWall[0], 0, -toWall[2]]),
-      tilt: option.form === "adjustable" || option.form === "track" ? Math.min(30, family.maxTilt ?? 30) : 0,
+      // A wash lens already throws to the side, so the head stays straight.
+      tilt: option.distribution === "wall-wash" || option.form === "surface" ? 0 : Math.min(30, tiltLimit({ family, option }).degrees),
       guides: snapped.guides,
     };
   }

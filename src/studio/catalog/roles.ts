@@ -1,15 +1,23 @@
-/** Picks a product for a job: the fixture a layout asks for, by what it has to do. */
-import type { ProductChoice } from "../model/types";
+/** Picks a product for a job: the light a layout asks for, by what it has to do. */
+import type { ControlType, ProductChoice } from "../model/types";
 import { defaultChoice } from "../model/operations";
-import type { Catalog, FixtureForm, LightFamily, LightOption } from "./types";
+import { tiltLimit, type Catalog, type ColorMode, type FixtureForm, type LightFamily, type LightOption } from "./types";
 
-export type LayoutRole = "general" | "accent" | "wash" | "cove" | "shelf" | "counter" | "path" | "grazer";
+export type LayoutRole = "general" | "accent" | "wash" | "track" | "cove" | "shelf" | "counter" | "path" | "grazer";
 
-/** Brands to prefer, "" or missing for no preference. */
-export type BrandChoice = { recessed?: string; linear?: string };
+/** Brands to prefer by kind of light; missing or "" for no preference. */
+export type BrandChoice = {
+  recessed?: string;
+  track?: string;
+  linear?: string;
+  /** Linear lenses that graze, when the linear brand makes none. */
+  grazer?: string;
+  /** Light source to prefer where a product comes in several. */
+  color?: ColorMode;
+};
 
 type RoleSpec = {
-  linear: boolean;
+  brand: (brands: BrandChoice) => string | undefined;
   forms: FixtureForm[];
   distributions: LightOption["distribution"][];
   beamDeg?: number;
@@ -17,27 +25,42 @@ type RoleSpec = {
   output: number;
   /** The fixture has to aim. */
   aims?: boolean;
+  /** Sits under a shelf, tread or cabinet, where a wide profile shows. */
+  slim?: boolean;
   fallback: { familyId: string; beamDeg?: number; output: number; watts: number };
 };
 
+/** What a layout knows about the light it wants; `used` holds the product lines already in the room. */
+export type LightTarget = { beamDeg?: number; output?: number; used?: ReadonlySet<string> };
+
+const recessed = (brands: BrandChoice) => brands.recessed;
+const linear = (brands: BrandChoice) => brands.linear;
+
 const ROLES: Record<LayoutRole, RoleSpec> = {
-  general: { linear: false, forms: ["downlight", "adjustable"], distributions: ["spot"], beamDeg: 40, output: 800, fallback: { familyId: "generic-downlight", beamDeg: 40, output: 800, watts: 10 } },
-  accent: { linear: false, forms: ["adjustable"], distributions: ["spot"], beamDeg: 25, output: 750, aims: true, fallback: { familyId: "generic-adjustable", beamDeg: 24, output: 750, watts: 10 } },
-  wash: { linear: false, forms: ["wall-washer"], distributions: ["wall-wash"], output: 750, fallback: { familyId: "generic-wall-washer", output: 750, watts: 10 } },
-  cove: { linear: true, forms: ["linear"], distributions: ["linear-diffuse"], output: 230, fallback: { familyId: "generic-linear", output: 230, watts: 2.9 } },
-  shelf: { linear: true, forms: ["linear"], distributions: ["linear-diffuse"], output: 130, fallback: { familyId: "generic-linear", output: 130, watts: 1.6 } },
-  counter: { linear: true, forms: ["linear"], distributions: ["linear-diffuse"], output: 260, fallback: { familyId: "generic-linear", output: 260, watts: 3.2 } },
-  path: { linear: true, forms: ["linear"], distributions: ["linear-diffuse"], output: 80, fallback: { familyId: "generic-linear", output: 70, watts: 1 } },
-  grazer: { linear: true, forms: ["linear"], distributions: ["linear-optic"], beamDeg: 30, output: 350, fallback: { familyId: "generic-grazer", beamDeg: 30, output: 350, watts: 5 } },
+  general: { brand: recessed, forms: ["downlight", "adjustable"], distributions: ["spot"], beamDeg: 40, output: 800, fallback: { familyId: "generic-downlight", beamDeg: 40, output: 800, watts: 10 } },
+  accent: { brand: recessed, forms: ["adjustable"], distributions: ["spot"], beamDeg: 25, output: 750, aims: true, fallback: { familyId: "generic-adjustable", beamDeg: 24, output: 750, watts: 10 } },
+  wash: { brand: recessed, forms: ["wall-washer"], distributions: ["wall-wash"], output: 750, fallback: { familyId: "generic-wall-washer", output: 750, watts: 10 } },
+  track: { brand: (brands) => brands.track, forms: ["track"], distributions: ["spot"], beamDeg: 25, output: 750, aims: true, fallback: { familyId: "generic-track", beamDeg: 24, output: 700, watts: 9 } },
+  cove: { brand: linear, forms: ["linear"], distributions: ["linear-diffuse"], output: 230, fallback: { familyId: "generic-linear", output: 230, watts: 2.9 } },
+  shelf: { brand: linear, forms: ["linear"], distributions: ["linear-diffuse"], output: 130, slim: true, fallback: { familyId: "generic-linear", output: 130, watts: 1.6 } },
+  counter: { brand: linear, forms: ["linear"], distributions: ["linear-diffuse"], output: 260, slim: true, fallback: { familyId: "generic-linear", output: 260, watts: 3.2 } },
+  path: { brand: linear, forms: ["linear"], distributions: ["linear-diffuse"], output: 80, slim: true, fallback: { familyId: "generic-linear", output: 70, watts: 1 } },
+  grazer: { brand: (brands) => brands.grazer || brands.linear, forms: ["linear"], distributions: ["linear-optic"], beamDeg: 30, output: 350, fallback: { familyId: "generic-grazer", beamDeg: 30, output: 350, watts: 5 } },
 };
+
+/** Widest profile that still disappears under a shelf edge, metres. */
+const SLIM = 0.026;
 
 /** Distance between two quantities on a scale where doubling always counts the same. */
 const steps = (a: number, b: number) => Math.abs(Math.log2(a / b));
 
-function score(role: RoleSpec, family: LightFamily, option: LightOption): number | null {
+/** How far an option is from the job; null when it can't do it at all. Lower is better. */
+function misfit(role: RoleSpec, family: LightFamily, option: LightOption, color: ColorMode | undefined): number | null {
   if (!role.forms.includes(option.form) || !role.distributions.includes(option.distribution)) return null;
-  if (role.aims && !(family.maxTilt && family.maxTilt >= 20)) return null;
-  const output = role.linear ? option.lumensPerFt : option.lumens;
+  // Track bars come in one length; built-in light has to follow the millwork.
+  if (option.pieceLength) return null;
+  if (role.aims && tiltLimit({ family, option }).degrees < 20) return null;
+  const output = option.form === "linear" ? option.lumensPerFt : option.lumens;
   if (!output) return null;
   let value = steps(output, role.output);
   if (role.beamDeg) {
@@ -46,35 +69,61 @@ function score(role: RoleSpec, family: LightFamily, option: LightOption): number
   }
   // Aimable fixtures cost more; keep them for the jobs that need to aim.
   if (!role.aims && option.form === "adjustable") value += 0.15;
+  if (role.slim && (family.profile?.width ?? 0) > SLIM) value += 0.5;
+  // Rooms here start from an open ceiling; remodel versions trade output for fitting a finished one.
+  if (/\bremodel/i.test(family.name)) value += 0.2;
+  // One light source through the room, static white unless asked otherwise.
+  if (family.colorMode !== (color ?? "static")) value += color ? 1.5 : 0.35;
   return value;
 }
 
-export function brandsFor(catalog: Catalog, kind: "recessed" | "linear") {
-  const roles: LayoutRole[] = kind === "linear" ? ["cove", "shelf"] : ["general", "accent"];
+export function brandsFor(catalog: Catalog, kind: "recessed" | "track" | "linear" | "grazer") {
+  const roles: LayoutRole[] = kind === "linear" ? ["cove", "shelf"] : kind === "recessed" ? ["general", "accent"] : [kind];
   const brands = catalog.families
-    .filter((family) => family.review !== "generic" && family.options.some((option) => roles.some((role) => score(ROLES[role], family, option) !== null)))
+    .filter(
+      (family) =>
+        family.review !== "generic" && family.options.some((option) => roles.some((role) => misfit(ROLES[role], family, option, undefined) !== null)),
+    )
     .map((family) => family.brand);
   return [...new Set(brands)].sort();
 }
 
+/** Closest product in the preferred brand, or null when it makes none for the job. */
+export function brandProduct(role: LayoutRole, catalog: Catalog, brands: BrandChoice, target: LightTarget = {}): ProductChoice | null {
+  const spec = { ...ROLES[role], beamDeg: target.beamDeg ?? ROLES[role].beamDeg, output: target.output ?? ROLES[role].output };
+  const brand = spec.brand(brands);
+  if (!brand) return null;
+  let best: { family: LightFamily; option: LightOption; value: number } | null = null;
+  for (const family of catalog.families) {
+    if (family.brand !== brand || family.review === "generic") continue;
+    for (const option of family.options) {
+      const fit = misfit(spec, family, option, brands.color);
+      if (fit === null) continue;
+      // Matching trims and spares: stay with a line the room already has unless another is clearly closer.
+      const value = fit + (target.used?.size && !target.used.has(family.libraryId ?? family.id) ? 0.3 : 0);
+      if (!best || value < best.value) best = { family, option, value };
+    }
+  }
+  return best && defaultChoice(best.family, best.option);
+}
+
 /** Best match in the preferred brand, or a generic light with the numbers the job needs. */
 export function productFor(role: LayoutRole, catalog: Catalog, brands: BrandChoice = {}): ProductChoice {
-  const spec = ROLES[role];
-  const brand = spec.linear ? brands.linear : brands.recessed;
-  if (brand) {
-    let best: { family: LightFamily; option: LightOption; value: number } | null = null;
-    for (const family of catalog.families) {
-      if (family.brand !== brand || family.review === "generic") continue;
-      for (const option of family.options) {
-        const value = score(spec, family, option);
-        if (value !== null && (!best || value < best.value)) best = { family, option, value };
-      }
-    }
-    if (best) return defaultChoice(best.family, best.option);
-  }
-  const { familyId, beamDeg, output, watts } = spec.fallback;
+  const product = brandProduct(role, catalog, brands);
+  if (product) return product;
+  const { familyId, beamDeg, output, watts } = ROLES[role].fallback;
   const family = catalog.get(familyId);
   if (!family) throw new Error(`The catalog has no ${familyId}`);
   const choice = defaultChoice(family);
   return { ...choice, generic: { beamDeg: beamDeg ?? choice.generic?.beamDeg ?? 120, lumens: output, watts } };
+}
+
+const CONTROL_ORDER: ControlType[] = ["lutron-ketra", "phase", "0-10v", "lutron-ecosystem", "dali", "dmx", "switched"];
+
+/** Dimming that every product in a zone takes, preferring what a home system uses; null when they have nothing in common. */
+export function commonControl(families: LightFamily[]): ControlType | null {
+  // A sheet that doesn't list its dimming can't rule anything out.
+  const known = families.filter((family) => family.controls.length > 0);
+  if (known.length === 0) return null;
+  return CONTROL_ORDER.find((type) => known.every((family) => family.controls.includes(type))) ?? null;
 }

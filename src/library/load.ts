@@ -1,3 +1,4 @@
+import type { Library } from "./schema";
 import { validateLibrary, type RawLibraryFile } from "./validate";
 
 const modules = import.meta.glob("/data/library/*.json", {
@@ -14,4 +15,12 @@ export function libraryFiles(): RawLibraryFile[] {
 /** The bundled library, validated. Callers should surface `issues`. */
 export function loadLibrary() {
   return validateLibrary(libraryFiles());
+}
+
+let bundled: Library | null = null;
+
+/** The bundled library, read and checked once. */
+export function bundledLibrary(): Library {
+  bundled ??= loadLibrary().library;
+  return bundled;
 }

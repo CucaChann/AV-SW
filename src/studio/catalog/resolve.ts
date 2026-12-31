@@ -88,7 +88,8 @@ function catalogTable(option: LightOption, beamDeg: number | undefined, lumens: 
   }
   switch (option.distribution) {
     case "wall-wash":
-      return cached("wash", () => wallWashTable());
+      // The typical wash is a fixture's; a line of light without a tested throw stays even.
+      return option.form === "linear" ? cached("lambert", () => lambertTable()) : cached("wash", () => wallWashTable());
     case "linear-diffuse":
       return cached("lambert", () => lambertTable());
     case "linear-optic":
@@ -98,10 +99,17 @@ function catalogTable(option: LightOption, beamDeg: number | undefined, lumens: 
     case "shade":
       return cached("shade", () => shadeTable());
     case "spot": {
-      const input = { beamDeg: beamDeg ?? 40, fieldDeg: option.fieldDeg, centerBeamCd: option.centerBeamCd, lumens };
+      if (!beamDeg) return cached("lambert", () => lambertTable());
+      const input = { beamDeg, fieldDeg: option.fieldDeg, centerBeamCd: option.centerBeamCd, lumens };
       return cached(`spot:${JSON.stringify(input)}`, () => beamTable(input));
     }
   }
+}
+
+/** Beam angle for aiming cones: as published, else as measured; null for light without a beam. */
+function printedBeam({ distribution, form, measured }: LightOption, beamDeg: number | undefined) {
+  if (distribution !== "spot" && distribution !== "linear-optic") return null;
+  return beamDeg ?? (measured && form !== "linear" ? Math.round(measured.half[0] + measured.half[1]) : null);
 }
 
 export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: LoadedIes[] = []): ResolvedProduct {
@@ -135,14 +143,22 @@ export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: L
     }
   } else if (family.review !== "generic") {
     if (option.measured) assumptions.push("Beam rebuilt from angles measured in the maker's IES file");
-    else if (option.distribution === "wall-wash") assumptions.push("Typical wall-wash shape; load the IES file for final numbers");
-    else if (option.distribution === "spot") {
-      if (option.fieldDeg || (option.centerBeamCd && option.lumens)) assumptions.push("Beam rebuilt from published beam data");
+    else if (option.distribution === "wall-wash") {
+      assumptions.push(
+        linear
+          ? "The throw isn't published, so an even spread is shown; load the IES file for final numbers"
+          : "Typical wall-wash shape; load the IES file for final numbers",
+      );
+    } else if (option.distribution === "spot") {
+      if (!option.beamDeg) assumptions.push("No beam angle is published, so a wide, even beam is shown; load the IES file for final numbers");
+      else if (option.fieldDeg || (option.centerBeamCd && option.lumens)) assumptions.push("Beam rebuilt from published beam data");
       else assumptions.push("Beam rebuilt from the beam angle alone; load the IES file for final numbers");
     } else if (option.distribution === "linear-optic") {
       assumptions.push("Lens shape rebuilt from the beam angle; load the IES file for final numbers");
     }
     if (linear ? !option.lumensPerFt : !option.lumens) assumptions.push("The sheet doesn't print lumens for this option");
+    if (linear ? !option.wattsPerFt : !option.watts) assumptions.push("The sheet doesn't print watts for this option");
+    assumptions.push(...(option.assumptions ?? []));
     if (option.measuredCctK && option.measuredCctK !== choice.cctK && family.colorMode === "static") {
       assumptions.push(`Lumens were measured at ${option.measuredCctK} K`);
     }
@@ -159,6 +175,6 @@ export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: L
     cctK: choice.cctK,
     measured: file !== null,
     assumptions,
-    beamDeg: file?.beamDeg ?? (option.distribution === "spot" ? beamDeg ?? 40 : option.distribution === "linear-optic" ? beamDeg ?? null : null),
+    beamDeg: file?.beamDeg ?? printedBeam(option, beamDeg),
   };
 }

@@ -57,6 +57,9 @@ numbers exactly as printed. What a sheet doesn't print is left out.
   including soft domes), `wall-wash`, `linear-diffuse`, `linear-optic` or `omni`.
 - `colorMode` says how its color can change. Warm-dim and tunable rows name the
   range in `cctRangeK`, which must be one of the ranges the family lists.
+- `lightLoss` is for lenses and extrusions whose sheet only prints the share of
+  light they take. It names the bare product's row, and `lightOutput()` in
+  `src/library/query.ts` works out the rest and says where the number came from.
 - `measured` holds the real beam read from the maker's IES file: where it is
   brightest, and where it falls to half and to a tenth. That is enough to draw
   the light in 3D. `measured.source` names the file, so the numbers can be
