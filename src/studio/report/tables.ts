@@ -284,7 +284,7 @@ export function linearScheduleTable({ rows, units }: LinearSchedule): ReportTabl
       "Ft is the length of the LED, not of the channel. Every cut is rounded up to the next whole foot.",
       ...caveat(rows, itemsFirst, (row) => row.actualIn === null, LENGTH_OPEN),
       ...caveat(rows, itemsFirst, (row) => row.roundedFeet === null, PIECES_OPEN),
-      ...caveat(rows, itemsFirst, (row) => row.actualIn !== null && row.lengthMode === null, TYPE_OPEN),
+      ...caveat(rows, itemsFirst, (row) => row.ordering.code !== "open" && row.lengthMode === null, TYPE_OPEN),
       ...orderingCaveats(rows, items, "part #", PART_FIXED),
       ...caveat(rows, itemsFirst, (row) => row.watts === null, "no watts are listed"),
       ...placeholderCaveats(rows, itemsFirst),

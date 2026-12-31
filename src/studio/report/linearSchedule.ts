@@ -197,6 +197,9 @@ export function scheduleRuns(input: ReportInput, plan: DriverPlan = planDrivers(
   return { rows, units };
 }
 
+/** Some light in the room is sold in more than one length type, so somebody has to pick one. */
+export const hasLengthChoice = ({ rows }: LinearSchedule) => rows.some(({ lengthOptions }) => lengthOptions.length > 1);
+
 /** Linear bill of materials: one row per run, or per set of identical runs. */
 export function linearSchedule(
   document: StudioDocument,

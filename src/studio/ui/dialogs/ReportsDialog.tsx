@@ -5,6 +5,7 @@ import {
   driverPlanTable,
   findingsTable,
   fixtureScheduleTable,
+  hasLengthChoice,
   linearScheduleTable,
   loadSummaryTable,
   studioReport,
@@ -74,12 +75,14 @@ export function ReportsDialog({ onClose }: { onClose(): void }) {
       />
       {tab === "linear" || tab === "drivers" ? (
         <div className="st-row is-tight">
-          <Field label="Length to order where there is a choice">
-            <Select value={lengthMode} onChange={(value) => setLengthMode(value as LengthMode)}>
-              <option value="exact">Exact</option>
-              <option value="optimal">Optimal</option>
-            </Select>
-          </Field>
+          {hasLengthChoice(report.linear) ? (
+            <Field label="Length to order where there is a choice">
+              <Select value={lengthMode} onChange={(value) => setLengthMode(value as LengthMode)}>
+                <option value="exact">Exact</option>
+                <option value="optimal">Optimal</option>
+              </Select>
+            </Field>
+          ) : null}
           <Field label="Spare capacity on every power supply">
             <NumberInput
               value={document.driverReservePct ?? 0}

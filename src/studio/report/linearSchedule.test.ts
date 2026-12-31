@@ -6,7 +6,7 @@ import type { StudioDocument } from "../model/types";
 import { inches } from "../model/units";
 import { lambertTable } from "../photometry/distribution";
 import { writeIes } from "../photometry/ies";
-import { linearSchedule } from "./linearSchedule";
+import { hasLengthChoice, linearSchedule } from "./linearSchedule";
 import type { ReportOptions } from "./input";
 import { catalog, choose, emptyRoom, KURV, sceneOf, TestRoom } from "./testRoom";
 
@@ -189,6 +189,10 @@ describe("linear schedule with QTL's own length rules", () => {
       ["exact", 240],
       ["optimal", null],
     ]);
+    // Nobody has to choose while every light in the room comes in one length type.
+    expect(hasLengthChoice(linearSchedule(room.document, sceneOf(room.document), own))).toBe(true);
+    expect(hasLengthChoice(linearSchedule(room.document, sceneOf(room.document), catalog))).toBe(false);
+    expect(hasLengthChoice(linearSchedule(emptyRoom(), sceneOf(emptyRoom()), own))).toBe(false);
   });
 });
 

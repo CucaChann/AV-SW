@@ -116,7 +116,7 @@ describe("power supplies from QTL's rules", () => {
   });
 
   it("asks for help where no supply lists the control", () => {
-    for (const [control, words] of [["dali", "DALI"], ["lutron-ecosystem", "Lutron EcoSystem"], ["lutron-ketra", "Lutron Ketra"], ["dmx", "DMX"]] as const) {
+    for (const [control, words] of [["dali", "DALI"], ["lutron-ecosystem", "Lutron EcoSystem"], ["lutron-ketra", "Lutron Clear Connect Type X"], ["dmx", "DMX"]] as const) {
       const [group] = plan(zoneOf([48], control));
       expect(group).toMatchObject({ status: "choose", supplies: [], watts: 20 });
       expect(group.notes).toEqual([`The library has no QTL supply for this light that lists ${words}. Choose one with QTL`]);

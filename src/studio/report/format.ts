@@ -120,7 +120,8 @@ const CONTROL_WORDS: Record<ControlType, string> = {
   "0-10v": "0-10V",
   dali: "DALI",
   "lutron-ecosystem": "Lutron EcoSystem",
-  "lutron-ketra": "Lutron Ketra",
+  // What the data sheets call it. Ketra is only one of the brands that use it.
+  "lutron-ketra": "Lutron Clear Connect Type X",
   dmx: "DMX",
   switched: "on/off switching",
 };

@@ -144,10 +144,16 @@ describe("linear light table", () => {
     const open = tables(room.document).linear;
     expect(row(open, 0)).not.toHaveProperty("actual");
     expect(row(open, 0)).not.toHaveProperty("roundedFeet");
-    expect(open.footnotes.slice(1, 3)).toEqual([
+    expect(open.footnotes.slice(1, 4)).toEqual([
       "Item 1: no length from the product library, so the actual run length is left open.",
       "Item 1: the length of each piece isn't known, so the feet can't be rounded up yet.",
+      // QTL's sheet asks for one of the two on every order, also where the library knows no length.
+      "Item 1: the product library names no length type. If the maker sells both Optimal and Exact lengths, choose one on the order.",
     ]);
+    // A placeholder isn't ordered.
+    const generic = new TestRoom();
+    generic.run(generic.zone("Cove"), choose("generic-linear"), 48);
+    expect(tables(generic.document).linear.footnotes.filter((note) => note.includes("length type"))).toEqual([]);
   });
 
   it("explains watts that are missing or worked out", () => {

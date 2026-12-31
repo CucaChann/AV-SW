@@ -48,7 +48,7 @@ export { fixtureSchedule, type FixtureSchedule, type FixtureScheduleRow } from "
 export { typeMark } from "./format";
 export type { ReportOptions } from "./input";
 export { citationText } from "./library";
-export { linearSchedule, type LinearSchedule, type LinearScheduleRow } from "./linearSchedule";
+export { hasLengthChoice, linearSchedule, type LinearSchedule, type LinearScheduleRow } from "./linearSchedule";
 export { loadSummary, type Load, type LoadSummary, type ZoneLoad } from "./loadSummary";
 export type { LengthMode, OrderableLength } from "./ordering";
 export type { NumbersFrom } from "./product";
