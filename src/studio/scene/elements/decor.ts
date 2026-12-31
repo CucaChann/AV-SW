@@ -356,15 +356,21 @@ function stack(kit: Kit, box: Compartment, x: number, count: number): Top | null
   return { x, y, z: front - top.deep / 2, room: box.y + box.height - y };
 }
 
-/** On a chest of drawers in a closet: a box, a bowl for keys and watches, and a vase. */
+/** On a chest of drawers in a closet: a box, a bowl for keys and watches, and a vase. Closets in one room differ. */
 export function topOfDrawers(b: ElementBuilder, box: Compartment) {
   const palette = paletteFor(b.finish("body"));
   const wide = box.x1 - box.x0;
   const deep = box.z1 - box.z0;
   if (wide < 0.4 || box.height < 0.2 || deep < 0.2) return;
-  lidded(b, [box.x0 + wide * 0.3, box.y, middleOf(box)], 0.24, 0.085, 0.17, palette.box, "metal-brass", 2);
-  bowl(b, [box.x0 + wide * 0.3 + 0.235, box.y, middleOf(box) + 0.05], 0.066, 0.036, palette.deep);
-  if (wide > 0.66) vase(b, [box.x0 + wide * 0.82, box.y, middleOf(box)], "shoulder", Math.min(0.28, box.height * 0.68), palette.pale);
+  const random = seededRandom(`still ${b.element.id}`);
+  const side: Side = random() < 0.5 ? -1 : 1;
+  const shape = (["shoulder", "bottle", "moon"] as const)[Math.floor(random() * 3)];
+  const x = from(box, side, 0.3);
+  lidded(b, [x, box.y, middleOf(box)], 0.24, 0.085, 0.17, random() < 0.5 ? "book-moss" : "book-cream", "metal-brass", -2 * side);
+  bowl(b, [x - side * 0.235, box.y, middleOf(box) + 0.05], 0.066, 0.036, palette.deep);
+  // What is left beside the bowl decides how large the vase can be.
+  const r = Math.min(wide * 0.52 - 0.315, deep / 2 - 0.02);
+  if (r > 0.05) vase(b, [from(box, side, 0.82), box.y, middleOf(box)], shape, Math.min(0.28, box.height * 0.68, r / girth(shape)), palette.pale);
 }
 
 /** Bottles, soap and towels for a niche in a shower or over a tub. */

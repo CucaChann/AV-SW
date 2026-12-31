@@ -11,7 +11,7 @@ import { LENS } from "./builder";
 export type Board = { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number };
 
 /** Edges are eased this much. */
-const SOFT = 0.0016;
+export const SOFT = 0.0016;
 /** A lip hangs down along the front of a board, a little further than the light behind it. */
 export const LIP = { drop: LENS + 0.003, thick: 0.0095 };
 

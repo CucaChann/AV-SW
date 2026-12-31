@@ -1,7 +1,7 @@
 /** Bookcases, niches, shelves and closets. */
 import type { Vec3 } from "../../model/types";
 import { feet, inches } from "../../model/units";
-import { band, compartmentWalls, LIP, mirrored, panel, places, shelfBoard, stile, type Board } from "./boards";
+import { band, compartmentWalls, LIP, mirrored, panel, places, shelfBoard, SOFT, stile, type Board } from "./boards";
 import { choice, count, LENS, length, seededRandom, toggle, type ElementBuilder, type ElementDefinition } from "./builder";
 import { cabinetFronts, pulls } from "./cabinetry";
 import { fillBath, fillShelves, topOfDrawers, type Compartment } from "./decor";
@@ -80,14 +80,18 @@ const nicheElement: ElementDefinition = {
 
 /** Narrow edge at the top and the sides that hides the lights behind it. None at the bottom, where water has to run out. */
 function nicheEdge(m: ReturnType<ElementBuilder["part"]>, x: number, h: number) {
-  // Stands out just enough to cover the edge of the wall, which would show as a thin bright line.
-  const z = 0.0018;
-  const up = places(h, 0.12);
-  for (const [low, high] of [[-x, -x + LENS], [x - LENS, x]]) {
-    stile(m, low, high, 0, h, z, LIP.thick, [low, 0]);
-    panel(m, [high, 0, z - LIP.thick], [-1, 0, 0], [0, 1, 0], [0, LENS], up);
+  // The inside faces stick out of the wall a little. Uncovered, their edge would shine as a thin line around the niche.
+  const [z, over] = [0.0034, 0.0005];
+  const [side, top] = [x + over, h + over];
+  const up = places(top, 0.12);
+  const out = [0, z - SOFT - 0.0002];
+  for (const [low, high] of [[-side, -x + LENS], [x - LENS, side]]) {
+    stile(m, low, high, 0, top, z, LIP.thick, [low, 0]);
+    panel(m, [high, 0, z - LIP.thick], [-1, 0, 0], [0, 1, 0], [0, high - low], up);
+    panel(m, [low, 0, 0.0002], [1, 0, 0], [0, 0, 1], [0, high - low], out);
   }
-  lightRail(m, -x + LENS, x - LENS, h, z);
+  lightRail(m, -x + LENS, x - LENS, top, z);
+  panel(m, [-side, top, z - SOFT], [1, 0, 0], [0, 0, -1], places(side * 2, 0.3), out);
 }
 
 const bookcaseElement: ElementDefinition = {
