@@ -291,9 +291,10 @@ function visibleSum(value: Float64Array, pieces: number, sum: number, stretches:
   return total;
 }
 
-/** Pieces along each side of a window: more where it fills more of the view. */
+/** Pieces along each side of a window: more where it fills more of the view, and most right next to it. */
 const LEAST_PANES = 3;
 const MOST_PANES = 8;
+const CLOSE_PANES = 14;
 
 function areaDirect(bvh: Bvh, { samples, normals, twoSided }: Receivers, lights: AreaLight[], from: number, to: number, out: Float32Array) {
   const [{ center, halfU, halfV, axis }] = lights;
@@ -309,6 +310,9 @@ function areaDirect(bvh: Bvh, { samples, normals, twoSided }: Receivers, lights:
   const threshold = Math.min(...lights.map(thresholdOf));
   const plain = lights.every(({ table }) => table.cPlanes === 1);
   const values = new Float64Array(lights.length);
+  // In a wall the view changes at the horizon, from the ground to a sky many times as bright. Pieces of
+  // the window that reach across it would draw steps of light on the walls, so none of them do.
+  const upright = Math.abs(wy) * 2 > sizeV * 0.999;
 
   for (let i = from; i < to; i += 1) {
     const o = i * 3;
@@ -318,12 +322,24 @@ function areaDirect(bvh: Bvh, { samples, normals, twoSided }: Receivers, lights:
     // Entirely behind the emitter.
     if ((px - cx) * ax + (py - cy) * ay + (pz - cz) * az < 0.001) continue;
     const distance = Math.max(0.05, Math.hypot(px - cx, py - cy, pz - cz) - Math.max(sizeU, sizeV) / 2);
-    const nu = Math.min(MOST_PANES, Math.max(LEAST_PANES, Math.ceil(sizeU / (distance * 0.7))));
-    const nv = Math.min(MOST_PANES, Math.max(LEAST_PANES, Math.ceil(sizeV / (distance * 0.7))));
+    const away = (px - cx) * ax + (py - cy) * ay + (pz - cz) * az;
+    const besideU = Math.max(0, Math.abs((px - cx) * fx + (py - cy) * fy + (pz - cz) * fz) - sizeU / 2);
+    const besideV = Math.max(0, Math.abs((px - cx) * sx + (py - cy) * sy + (pz - cz) * sz) - sizeV / 2);
+    const nearest = Math.hypot(away, besideU, besideV);
+    const piecesOf = (size: number) =>
+      Math.max(LEAST_PANES, Math.min(MOST_PANES, Math.ceil(size / (distance * 0.7))), Math.min(CLOSE_PANES, Math.ceil((size * 1.4) / nearest)));
+    const nu = piecesOf(sizeU);
+    const nv = piecesOf(sizeV);
+    // Where the horizon crosses the window, from -1 at one edge to 1 at the other, and the rows on its first side.
+    const crossing = upright ? (py - cy) / wy : -1;
+    const horizon = crossing > -1 && crossing < 1 ? crossing : -1;
+    const under = horizon > -1 ? Math.min(nv - 1, Math.max(1, Math.round((nv * (horizon + 1)) / 2))) : 0;
     for (let iu = 0; iu < nu; iu += 1) {
       const u = ((iu + 0.5) / nu) * 2 - 1;
       for (let iv = 0; iv < nv; iv += 1) {
-        const v = ((iv + 0.5) / nv) * 2 - 1;
+        // Half the height of the row, and its middle.
+        const half = iv < under ? (horizon + 1) / 2 / under : (1 - horizon) / 2 / (nv - under);
+        const v = iv < under ? -1 + (2 * iv + 1) * half : horizon + (2 * (iv - under) + 1) * half;
         const lx = cx + ux * u + wx * v;
         const ly = cy + uy * u + wy * v;
         const lz = cz + uz * u + wz * v;
@@ -348,7 +364,7 @@ function areaDirect(bvh: Bvh, { samples, normals, twoSided }: Receivers, lights:
         }
         if (any < threshold * 0.2) continue;
         if (isBlocked(bvh, px, py, pz, lx + ax * 0.004, ly + ay * 0.004, lz + az * 0.004)) continue;
-        for (let k = 0; k < values.length; k += 1) out[k * count + i - from] += values[k] / (nu * nv);
+        for (let k = 0; k < values.length; k += 1) out[k * count + i - from] += (values[k] * half) / nu;
       }
     }
     for (let k = 0; k < values.length; k += 1) if (out[k * count + i - from] < threshold) out[k * count + i - from] = 0;

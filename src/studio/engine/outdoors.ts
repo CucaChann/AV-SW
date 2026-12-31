@@ -26,6 +26,12 @@ const LAMP_WHITE = 6;
 const STAR_WHITE = 0.3;
 /** Share of light that the lightest leaves and paths send back; the painted garden is as light as it can be. */
 const LIGHTEST = 0.55;
+/** The garden in the sun was painted lighter than the one under clouds. This makes it the same garden. */
+const SUNLIT = 0.72;
+/** A usual piece of the painted garden next to the lightest. */
+const TYPICAL = 0.3;
+/** How much the garden counts next to the sky for what is shown as white by day. */
+const GARDEN_COUNTS = 0.4;
 /** The moon looks bigger than it is. */
 const MOON_SIZE = 0.42;
 
@@ -125,8 +131,12 @@ export function composeOutdoors(garden: GardenMaps, sky: Sky, step: 1 | 2 | 4 = 
   const lamps = sky.gardenLamps ? 1 - smooth(Math.log(LAMPS_FULL), Math.log(LAMPS_FROM), Math.log(Math.max(1e-6, skylight))) : 0;
   const dark = 1 - smooth(-1, 1.9, Math.log10(Math.max(1e-6, skylight)));
   const stars = (1 - smooth(Math.log(0.015), Math.log(0.4), Math.log(Math.max(1e-6, skylight)))) * (1 - sky.cover) ** 2;
-  // White is well above the average; by night it is the garden's lamps.
-  const white = 1.8 * middling(sky) + 0.35 * LAMP_WHITE * lamps;
+  // White is well above the average; by night it is the garden's lamps. By day the garden counts too:
+  // under white clouds it would be as dark as in the evening, though it is far brighter than any room.
+  const typical = middling(sky);
+  const green = (LIGHTEST * TYPICAL * luminanceOf(sky.daylight)) / Math.PI;
+  const counts = GARDEN_COUNTS * smooth(Math.log(50), Math.log(3000), Math.log(Math.max(1e-6, skylight)));
+  const white = 1.8 * typical ** (1 - counts) * green ** counts + 0.35 * LAMP_WHITE * lamps;
   const starlight = stars * Math.min(STAR_WHITE, 0.55 * white);
   // The eye makes up for darkness: next to lamps, faint things are lifted against bright ones.
   const lift = 1 - 0.38 * lamps * (1 - smooth(-1, 3, Math.log10(Math.max(1e-6, skylight))));
@@ -153,7 +163,7 @@ export function composeOutdoors(garden: GardenMaps, sky: Sky, step: 1 | 2 | 4 = 
     cloudColumn[x] = Math.floor(((((heading / 360) % 1) + 1) % 1) * CLOUD_WIDTH) % CLOUD_WIDTH;
   }
 
-  const beam = seenByNight(sky.beam ? (sky.beam.color.map((value) => (LIGHTEST * value * sky.beam!.lux) / Math.PI) as Rgb) : [0, 0, 0], dark);
+  const beam = seenByNight(sky.beam ? (sky.beam.color.map((value) => (LIGHTEST * SUNLIT * value * sky.beam!.lux) / Math.PI) as Rgb) : [0, 0, 0], dark);
   const up = sky.beam ? Math.max(0, sky.beam.toward[1]) : 0;
   const flat = Math.sqrt(1 - up * up);
   const even = seenByNight(sky.skylight.map((value) => (LIGHTEST * value) / Math.PI) as Rgb, dark);

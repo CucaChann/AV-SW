@@ -3,7 +3,7 @@ import { GENERIC_FAMILIES } from "../catalog/generic";
 import { resolveProduct } from "../catalog/resolve";
 import { createCatalog, type LightFamily } from "../catalog/types";
 import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
-import { BANDS, throughGlass, windowLight, type Sky } from "../daylight/sky";
+import { BANDS, bandShare, throughGlass, windowLight, type Sky } from "../daylight/sky";
 import type { Fixture, LightingScene, LinearRun, Moment, StudioDocument, Vec3 } from "../model/types";
 import { TEMPLATES } from "../model/templates";
 import { luminanceOf } from "../photometry/color";
@@ -24,7 +24,7 @@ import {
   warmDimCct,
   withSun,
 } from "./assemble";
-import { directLight, sunThroughGlass, type AreaLight, type SunLight } from "./lights";
+import { directLights, sunThroughGlass, type AreaLight, type SunLight } from "./lights";
 import { buildSurfaces } from "./surfaces";
 
 const tunable: LightFamily = {
@@ -263,39 +263,63 @@ describe("daylight in the plan", () => {
     }
   });
 
-  it("lets a window under an even sky shine into the room as that sky would", () => {
+  describe("through a window", () => {
+    const plan = assembleLights(great, geometry, catalog, new LayerTable());
+    const panes = plan.lights.filter((light): light is AreaLight => light.kind === "area" && light.id.startsWith("sky/0/"));
+    const bandOf = ({ id }: AreaLight) => id.split("/")[2] as (typeof BANDS)[number];
+    const [{ center, halfU, halfV, axis }] = panes;
+    const [w, h] = [Math.hypot(...halfU) * 2, Math.hypot(...halfV) * 2];
+    /** Lux on the glass from each side of a late afternoon: the low sky is far brighter than the ground. */
+    const levels = { ground: 2000, low: 9600, high: 2200 };
+
+    /** Lux from the window at each point, as the solver adds it up. */
+    const solved = (points: Vec3[], normal: Vec3) => {
+      const out = new Float32Array(points.length * panes.length);
+      directLights(nothing, { samples: Float32Array.from(points.flat()), normals: Float32Array.from(points.flatMap(() => normal)) }, panes, 0, points.length, out);
+      return points.map((_, i) => panes.reduce((sum, pane, k) => sum + (out[k * points.length + i] * pane.output * levels[bandOf(pane)]) / DAYLIGHT_LUX, 0));
+    };
+    /** The same from very many small pieces, each as bright as the outdoors behind it less what the glass holds back. */
+    const exact = (point: Vec3, normal: Vec3) => {
+      const steps = 80;
+      let lux = 0;
+      for (let i = 0; i < steps; i += 1) {
+        for (let k = 0; k < steps; k += 1) {
+          const d = [0, 1, 2].map((n) => center[n] + halfU[n] * ((2 * i + 1) / steps - 1) + halfV[n] * ((2 * k + 1) / steps - 1) - point[n]);
+          const far = Math.hypot(...d);
+          const cosGlass = -(d[0] * axis[0] + d[1] * axis[1] + d[2] * axis[2]) / far;
+          const cosHere = (d[0] * normal[0] + d[1] * normal[1] + d[2] * normal[2]) / far;
+          if (cosGlass <= 0 || cosHere <= 0) continue;
+          const bright = BANDS.reduce((sum, band) => sum + BAND_BRIGHTNESS[band] * levels[band] * bandShare(band, d[1] / far), 0);
+          lux += (bright * GLASS_TRANSMITTANCE * throughGlass(cosGlass) * cosGlass * cosHere * w * h) / (far * far * steps * steps);
+        }
+      }
+      return lux;
+    };
+
+    it.each([
+      ["a table", [0, 1, 0], 0.06],
+      ["the ceiling", [0, -1, 0], 0.05],
+      ["the wall across", [1, 0, 0], 0.05],
+    ] as Array<[string, Vec3, number]>)("lights %s as the outdoors would", (_name, normal, most) => {
+      const heights = normal[1] > 0 ? [0.1, 0.75] : normal[1] < 0 ? [2.1, 2.6] : [0.3, 1.1, 1.6, 2.3];
+      const points = [1, 2, 4, 7].flatMap((away) => heights.flatMap((y) => [-1.4, 0.3].map((z): Vec3 => [center[0] - away, y, center[2] + z])));
+      solved(points, normal).forEach((lux, i) => expect(Math.abs(lux / exact(points[i], normal) - 1), points[i].join(", ")).toBeLessThan(most));
+    });
+
+    it("draws no steps on a wall where the horizon passes", () => {
+      const points = Array.from({ length: 230 }, (_, i): Vec3 => [center[0] - 5, 0.2 + i * 0.01, 0.4]);
+      const lux = solved(points, [1, 0, 0]);
+      const steps = lux.slice(1).map((value, i) => Math.abs(value - lux[i]) / Math.max(...lux));
+      expect(Math.max(...steps)).toBeLessThan(0.015);
+    });
+  });
+
+  it("is as bright behind the glass as the sky that shines in", () => {
     // Everything outside is equally bright, 1000 cd/m2, ground and sky alike.
     const sky = daylightAt(great.site, { ...DEFAULT_OUTDOORS, time: 720 }).sky;
     const even: Sky = { ...sky, cover: 0, clear: { ...sky.clear, light: new Float32Array(sky.clear.light.length).fill(1000) }, ground: [1000, 1000, 1000] };
     const lux = windowLight(even, 90);
-    const plan = assembleLights(great, geometry, catalog, new LayerTable());
-    const [pane] = plan.lights.filter((light): light is AreaLight => light.kind === "area");
-    const [low, high, ground] = (["low", "high", "ground"] as const).map((band) => plan.lights.find((light): light is AreaLight => light.kind === "area" && light.id === `sky/0/${band}`)!);
-    const [cx, cy, cz] = pane.center;
-    for (const [point, normal] of [[[cx - 2, 0.75, cz + 0.4], [0, 1, 0]], [[cx - 3.5, 2.6, cz], [0, -1, 0]], [[cx - 4, 1.2, cz - 1], [1, 0, 0]]] as Array<[Vec3, Vec3]>) {
-      const found = [low, high, ground].reduce((sum, light) => {
-        const out = new Float32Array(1);
-        directLight(nothing, { samples: Float32Array.from(point), normals: Float32Array.from(normal) }, light, 0, 1, out);
-        const band = light.id.split("/")[2] as (typeof BANDS)[number];
-        return sum + (out[0] * light.output * luminanceOf(lux[band])) / DAYLIGHT_LUX;
-      }, 0);
-      // The glass is as bright as what is behind it, less what it holds back.
-      let wanted = 0;
-      const steps = 80;
-      const [w, h] = [Math.hypot(...pane.halfU) * 2, Math.hypot(...pane.halfV) * 2];
-      for (let i = 0; i < steps; i += 1) {
-        for (let k = 0; k < steps; k += 1) {
-          const from = [0, 1, 2].map((n) => pane.center[n] + pane.halfU[n] * ((2 * i + 1) / steps - 1) + pane.halfV[n] * ((2 * k + 1) / steps - 1));
-          const d = from.map((value, n) => value - point[n]);
-          const far = Math.hypot(...d);
-          const cosGlass = -(d[0] * pane.axis[0] + d[1] * pane.axis[1] + d[2] * pane.axis[2]) / far;
-          const cosHere = (d[0] * normal[0] + d[1] * normal[1] + d[2] * normal[2]) / far;
-          if (cosGlass > 0 && cosHere > 0) wanted += (1000 * GLASS_TRANSMITTANCE * throughGlass(cosGlass) * cosGlass * cosHere * w * h) / (far * far * steps * steps);
-        }
-      }
-      expect(Math.abs(found / wanted - 1), point.join(", ")).toBeLessThan(0.04);
-    }
-    expect(cy).toBeGreaterThan(0);
+    for (const band of BANDS) expect((luminanceOf(lux[band]) * BAND_BRIGHTNESS[band]) / 1000, band).toBeCloseTo(1, 1);
   });
 
   it("knows how bright the glass itself is", () => {

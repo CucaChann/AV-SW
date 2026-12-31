@@ -192,7 +192,8 @@ const bandIntensity = (band: Band) => (gamma: number, c: number) => {
 
 const byBand = <T>(make: (band: Band) => T) => Object.fromEntries(BANDS.map((band) => [band, make(band)])) as Record<Band, T>;
 
-const BAND_TABLES = byBand((band) => buildTable(bandIntensity(band), 48, 72));
+// Fine steps around the axis: the horizon is a sharp line there.
+const BAND_TABLES = byBand((band) => buildTable(bandIntensity(band), 180, 60));
 
 /** Brightness of the glass, cd/m2, for each lux that a part of the outdoors sends through it, seen from where all of that comes and straight on. */
 export const BAND_BRIGHTNESS = byBand((band) => {
