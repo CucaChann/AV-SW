@@ -141,10 +141,10 @@ const ALL: Finish[] = [
   finish({ id: "tile-zellige", label: "Stacked glazed tile", texture: "tile-zellige", uses: ["wall"] }),
   finish({ id: "tile-zellige-green", label: "Stacked glazed tile, deep green", texture: "tile-zellige", tint: "#4c6a5b", uses: ["wall"] }),
 
-  // Millwork
-  finish({ id: "walnut-veneer", label: "Walnut", texture: "walnut-veneer", uses: ["cabinet", "wall"] }),
-  finish({ id: "oak-veneer", label: "White oak", texture: "oak-veneer", uses: ["cabinet", "wall"] }),
-  finish({ id: "black-stained-wood", label: "Black-stained oak", texture: "black-stained-wood", uses: ["cabinet", "wall"] }),
+  // Millwork. Veneer is sanded flat: the relief as scanned looks hammered beside a strip light.
+  finish({ id: "walnut-veneer", label: "Walnut", texture: "walnut-veneer", uses: ["cabinet", "wall"], relief: 0.2 }),
+  finish({ id: "oak-veneer", label: "White oak", texture: "oak-veneer", uses: ["cabinet", "wall"], relief: 0.2 }),
+  finish({ id: "black-stained-wood", label: "Black-stained oak", texture: "black-stained-wood", uses: ["cabinet", "wall"], relief: 0.35 }),
   lacquer("lacquer-white", "White lacquer", "#eeece6"),
   lacquer("lacquer-greige", "Greige lacquer", "#c3b8a8"),
   lacquer("lacquer-charcoal", "Charcoal lacquer", "#3c3d40"),

@@ -6,6 +6,8 @@ import { reveal } from "./openings";
 
 /** Lens height below the surface a strip is mounted under. */
 const LENS = 0.012;
+/** Face of the back panel: 3/4" off the wall, in front of the room's baseboard. */
+const BACK = 0.019;
 /** Shelf light sits behind the front edge and leans back onto the shelf. */
 const SHELF_AIM: Vec3 = [0, -1, -0.45];
 
@@ -147,7 +149,7 @@ export const bookcaseElement: ElementDefinition = {
       const cx = -x + t / 2 + ((w - t) * i) / bays;
       body.box([cx - t / 2, bottom, 0.004], [cx + t / 2, h - t, d], { step, grain: "y", skip: ["-z", "-y", "+y"] });
     }
-    b.part("back", "back", { cellSize: 0.1 }).quad([-x + t, bottom, 0.012], [w - t * 2, 0, 0], [0, h - t - bottom, 0], {
+    b.part("back", "back", { cellSize: 0.1 }).quad([-x + t, bottom, BACK], [w - t * 2, 0, 0], [0, h - t - bottom, 0], {
       step: 0.04,
       turnGrain: true,
     });
@@ -169,9 +171,9 @@ export const bookcaseElement: ElementDefinition = {
           [x1 - 0.004, top - LENS, z],
           SHELF_AIM,
         );
-        if (b.p("decor")) compartment(b, random, x0, x1, floor, top, 0.012, d);
+        if (b.p("decor")) compartment(b, random, x0, x1, floor, top, BACK, d);
         if (i < shelves) {
-          body.box([x0, top, 0.012], [x1, top + t, d - 0.006], { step: 0.045, grain: "x", skip: ["-z", "-x", "+x"] });
+          body.box([x0, top, BACK], [x1, top + t, d - 0.006], { step: 0.045, grain: "x", skip: ["-z", "-x", "+x"] });
           floor = top + t;
         }
       }
@@ -281,7 +283,7 @@ export const closetElement: ElementDefinition = {
     body.box([-x + 0.01, 0, 0.01], [x - 0.01, 0.07, d - 0.05], { step: 0.15, skip: ["-y", "-z"] });
     body.box([-x, 0.07, 0], [x, 0.07 + t, d], { step, grain: "x", skip: ["-z"] });
     body.box([-x, h - t, 0], [x, h, d], { step, grain: "x", skip: ["-z"] });
-    b.part("back", "body", { cellSize: 0.12 }).quad([-x + t, 0.07 + t, 0.012], [w - 2 * t, 0, 0], [0, h - 0.07 - 2 * t, 0], {
+    b.part("back", "body", { cellSize: 0.12 }).quad([-x + t, 0.07 + t, BACK], [w - 2 * t, 0, 0], [0, h - 0.07 - 2 * t, 0], {
       step: 0.06,
       turnGrain: true,
     });
@@ -302,7 +304,7 @@ export const closetElement: ElementDefinition = {
       b.slot(`bay${bay + 1}-right`, "closet", `${label}, right stile`, [x1 - LENS, low + 0.02, z], [x1 - LENS, high - 0.02, z], [-1, 0, -0.75]);
 
       const shelf = (y: number, key: string) => {
-        body.box([x0, y, 0.012], [x1, y + t, d - 0.008], { step, grain: "x", skip: ["-z", "-x", "+x"] });
+        body.box([x0, y, BACK], [x1, y + t, d - 0.008], { step, grain: "x", skip: ["-z", "-x", "+x"] });
         b.slot(`bay${bay + 1}-${key}`, "closet", `${label}, under shelf`, [x0 + 0.006, y - LENS, z - 0.01], [x1 - 0.006, y - LENS, z - 0.01], SHELF_AIM);
       };
       const rail = (y: number, drop: number) => {
@@ -311,7 +313,7 @@ export const closetElement: ElementDefinition = {
       };
       const topShelf = high - 0.34;
       shelf(topShelf, "top-shelf");
-      if (b.p("decor")) compartment(b, random, x0, x1, topShelf + t, high, 0.012, d - 0.05);
+      if (b.p("decor")) compartment(b, random, x0, x1, topShelf + t, high, BACK, d - 0.05);
       switch (bay % 3) {
         case 0:
           rail(topShelf - 0.07, Math.min(1.25, topShelf - low - 0.25));
@@ -323,12 +325,12 @@ export const closetElement: ElementDefinition = {
             const middle = (front.x0 + front.x1) / 2;
             b.part("rails", "metal", { cellSize: 0.2 }).box([middle - 0.09, front.y1 - 0.045, d - 0.002], [middle + 0.09, front.y1 - 0.033, d + 0.014], { step: 0.2 });
           }
-          body.box([x0, drawersTop, 0.012], [x1, drawersTop + t, d], { step, grain: "x", skip: ["-z", "-x", "+x"] });
+          body.box([x0, drawersTop, BACK], [x1, drawersTop + t, d], { step, grain: "x", skip: ["-z", "-x", "+x"] });
           const middle = (drawersTop + t + topShelf) / 2;
           shelf(middle, "mid-shelf");
           if (b.p("decor")) {
-            compartment(b, random, x0, x1, drawersTop + t, middle, 0.012, d - 0.05);
-            compartment(b, random, x0, x1, middle + t, topShelf, 0.012, d - 0.05);
+            compartment(b, random, x0, x1, drawersTop + t, middle, BACK, d - 0.05);
+            compartment(b, random, x0, x1, middle + t, topShelf, BACK, d - 0.05);
           }
           break;
         }

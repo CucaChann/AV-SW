@@ -4,43 +4,78 @@ import type { Exterior } from "../model/types";
 
 type Look = {
   sky: Array<[number, string]>;
-  hills: string[];
-  ground: string;
-  lamps?: { count: number; colors: string[] };
+  clouds?: string;
   sun?: string;
+  /** Far hills, then the woods in front of them, dark to light. */
+  hills: string;
+  woods: string[];
+  /** Garden trees and hedge, dark to light. */
+  leaves: string[];
+  trunk: string;
+  /** From the horizon to the house. */
+  lawn: [string, string];
+  terrace: string;
+  lamps?: { count: number; colors: string[] };
   /** Brightness relative to a white wall at normal exposure. */
   brightness: number;
 };
 
+// Greens are grayer than leaves really are: outdoors is overexposed in an interior photo, and pales.
 const LOOKS: Record<Exterior, Look> = {
   night: {
-    sky: [[0, "#070b14"], [0.6, "#0d1524"], [1, "#1a2434"]],
-    hills: ["#0b1119", "#080d13", "#05080c"],
-    ground: "#04070a",
+    sky: [[0, "#070b14"], [0.6, "#0d1524"], [1, "#1d2839"]],
+    hills: "#0e1520",
+    woods: ["#080c12", "#0b1118"],
+    leaves: ["#040608", "#070b0f", "#0b1015"],
+    trunk: "#040506",
+    lawn: ["#070b0e", "#040608"],
+    terrace: "#0a0d11",
     lamps: { count: 90, colors: ["#ffd7a0", "#ffc27a", "#fff0d8", "#ffb35c"] },
     brightness: 0.5,
   },
   dusk: {
     sky: [[0, "#1b2f52"], [0.45, "#3f5f8c"], [0.78, "#8a94ab"], [0.93, "#d6a68a"], [1, "#efb98c"]],
-    hills: ["#3b465a", "#2a3444", "#1a222d"],
-    ground: "#12181f",
+    clouds: "#c79a94",
+    hills: "#5a6379",
+    woods: ["#2f3a4b", "#3b475a"],
+    leaves: ["#121820", "#1b242e", "#27323d"],
+    trunk: "#10151b",
+    lawn: ["#2c3840", "#1a2228"],
+    terrace: "#2b323c",
     lamps: { count: 40, colors: ["#ffd9a8", "#ffc583"] },
     brightness: 0.8,
   },
   day: {
-    sky: [[0, "#8fb4dc"], [0.6, "#bfd5ea"], [1, "#eaf0f4"]],
-    hills: ["#a9bcc0", "#8aa392", "#6f8a6c"],
-    ground: "#8c9b74",
+    sky: [[0, "#8fb4dc"], [0.6, "#c3d7ea"], [1, "#eef2f4"]],
+    clouds: "#ffffff",
+    hills: "#b9c6ca",
+    woods: ["#8c9d8c", "#a3b1a0"],
+    leaves: ["#56654c", "#73835f", "#93a17b", "#b3bd9a"],
+    trunk: "#6d6558",
+    lawn: ["#aeb78f", "#94a076"],
+    terrace: "#cfcabf",
     brightness: 2.4,
   },
   sun: {
-    sky: [[0, "#6fa3dc"], [0.6, "#a9caea"], [1, "#f4efe2"]],
-    hills: ["#b2c0b4", "#90a884", "#7d9563"],
-    ground: "#a3a874",
+    sky: [[0, "#6fa3dc"], [0.6, "#adcceb"], [1, "#f5f1e6"]],
+    clouds: "#fffdf6",
     sun: "#fff6df",
+    hills: "#c0c9c0",
+    woods: ["#94a486", "#b2bd9a"],
+    leaves: ["#55653f", "#7a8b57", "#a4b178", "#d0d3a0"],
+    trunk: "#75695a",
+    lawn: ["#c3c794", "#a5ae78"],
+    terrace: "#e2dac8",
     brightness: 3.2,
   },
 };
+
+const WIDTH = 2048;
+const HEIGHT = 1024;
+/** A touch below eye level, as seen from a raised ground floor. */
+const HORIZON = 524;
+/** Pixels per degree. */
+const DEGREE = WIDTH / 360;
 
 function random(seed: number) {
   let state = seed;
@@ -50,66 +85,147 @@ function random(seed: number) {
   };
 }
 
-function paint(look: Look) {
+function blankCanvas(width: number, height: number) {
   const canvas = document.createElement("canvas");
-  canvas.width = 2048;
-  canvas.height = 1024;
-  const c = canvas.getContext("2d");
-  if (!c) return canvas;
-  const horizon = 540;
-  const sky = c.createLinearGradient(0, 0, 0, horizon);
-  for (const [stop, color] of look.sky) sky.addColorStop(stop, color);
-  c.fillStyle = sky;
-  c.fillRect(0, 0, 2048, horizon);
-  c.fillStyle = look.ground;
-  c.fillRect(0, horizon - 2, 2048, 1024 - horizon + 2);
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+/** Sky and garden, all the way around: the left and right edges meet. */
+function paintGarden(look: Look, c: CanvasRenderingContext2D) {
   const r = random(7919);
+  const between = (from: number, to: number) => from + (to - from) * r();
+  const gradient = (y0: number, y1: number, stops: Array<[number, string]>) => {
+    const fill = c.createLinearGradient(0, y0, 0, y1);
+    for (const [stop, color] of stops) fill.addColorStop(stop, color);
+    return fill;
+  };
+  const blob = (x: number, y: number, rx: number, ry: number, color: string) => {
+    c.fillStyle = color;
+    for (const wrap of [-WIDTH, 0, WIDTH]) {
+      if (x + wrap + rx < 0 || x + wrap - rx > WIDTH) continue;
+      c.beginPath();
+      c.ellipse(x + wrap, y, rx, ry, 0, 0, 6.3);
+      c.fill();
+    }
+  };
+  /** A rolling outline that joins up with itself. */
+  const ridge = (base: number, height: number, color: string, waves: number) => {
+    const parts = Array.from({ length: 5 }, (_, k) => ({ f: waves * (k + 1) + Math.floor(r() * 3), a: 1 / (k + 1.5), p: r() * 6.28 }));
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(0, HEIGHT);
+    for (let x = 0; x <= WIDTH; x += 8) {
+      const angle = (x / WIDTH) * Math.PI * 2;
+      c.lineTo(x, base - height * (0.6 + 0.3 * parts.reduce((sum, w) => sum + w.a * Math.sin(angle * w.f + w.p), 0)));
+    }
+    c.lineTo(WIDTH, HEIGHT);
+    c.fill();
+  };
+  /** Leaves catch the light on top and to one side; the underside of every clump stays dark. */
+  const crown = (x: number, y: number, w: number, h: number, lobes: number) => {
+    const { leaves } = look;
+    const clumps = Array.from({ length: lobes }, () => {
+      const angle = r() * 6.283;
+      const out = Math.sqrt(r()) * 0.34;
+      return { x: x + Math.cos(angle) * out * w, y: y + Math.sin(angle) * out * h, w: w * between(0.32, 0.56), h: h * between(0.26, 0.46) };
+    }).sort((a, b) => b.y - a.y);
+    for (const clump of clumps) {
+      const count = Math.round(26 + clump.w * 0.9);
+      for (let i = 0; i < count; i += 1) {
+        const angle = r() * 6.283;
+        const out = Math.sqrt(r());
+        const dx = Math.cos(angle) * out;
+        const dy = Math.sin(angle) * out;
+        const tone = 0.42 - dy * 0.36 + dx * 0.12 + between(-0.26, 0.26);
+        const size = between(1.6, 5.2);
+        blob(clump.x + dx * clump.w * 0.5, clump.y + dy * clump.h * 0.5, size * 1.2, size, leaves[Math.min(leaves.length - 1, Math.max(0, Math.floor(tone * leaves.length)))]);
+      }
+    }
+  };
+
+  c.fillStyle = gradient(0, HORIZON, look.sky);
+  c.fillRect(0, 0, WIDTH, HORIZON + 2);
   if (look.sun) {
     const glow = c.createRadialGradient(1400, 330, 0, 1400, 330, 420);
     glow.addColorStop(0, look.sun);
-    glow.addColorStop(1, "rgba(255,246,223,0)");
+    glow.addColorStop(1, `${look.sun}00`);
     c.globalAlpha = 0.7;
     c.fillStyle = glow;
-    c.fillRect(900, 0, 1148, horizon);
+    c.fillRect(980, 0, 840, HORIZON);
+    c.globalAlpha = 1;
+  }
+  if (look.clouds) {
+    c.globalAlpha = 0.09;
+    for (let i = 0; i < 16; i += 1) {
+      const x = r() * WIDTH;
+      const y = HORIZON - between(8, 46) * DEGREE;
+      for (let k = 0; k < 12; k += 1) blob(x + between(-90, 90), y + between(-9, 9), between(26, 90), between(6, 17), look.clouds);
+    }
     c.globalAlpha = 1;
   }
 
-  // Layers of soft foliage, nearer ones taller and darker. The first and last
-  // columns match so the picture wraps around.
-  look.hills.forEach((color, layer) => {
-    c.save();
-    c.filter = `blur(${10 - layer * 2}px)`;
-    c.fillStyle = color;
-    const base = horizon + 8 + layer * 26;
-    const height = 46 + layer * 62;
-    const waves = Array.from({ length: 5 }, (_, k) => ({ f: (k + 1) * (layer + 2), a: r() / (k + 1.4), p: r() * 6.28 }));
-    c.beginPath();
-    c.moveTo(-60, 1024);
-    for (let x = -60; x <= 2108; x += 12) {
-      const angle = (x / 2048) * Math.PI * 2;
-      const wave = waves.reduce((sum, w) => sum + w.a * Math.sin(angle * w.f + w.p), 0);
-      c.lineTo(x, base - height * (0.55 + wave * 0.42));
+  ridge(HORIZON + 4, 5 * DEGREE, look.hills, 3);
+  ridge(HORIZON + 6, 4.4 * DEGREE, look.woods[0], 7);
+  for (let i = 0; i < 240; i += 1) {
+    const size = between(4, 12);
+    blob(r() * WIDTH, HORIZON - between(-0.4, 3.4) * DEGREE, size, size * 0.8, look.woods[r() < 0.6 ? 0 : 1]);
+  }
+
+  c.fillStyle = gradient(HORIZON, HORIZON + 24 * DEGREE, [[0, look.lawn[0]], [1, look.lawn[1]]]);
+  c.fillRect(0, HORIZON, WIDTH, HEIGHT - HORIZON);
+  // Mown lawn is never one color: long soft patches, thinner toward the horizon.
+  c.globalAlpha = 0.1;
+  for (let i = 0; i < 240; i += 1) {
+    const down = between(0.02, 1) ** 1.6;
+    blob(r() * WIDTH, HORIZON + down * 24 * DEGREE, 30 + 130 * down, 2 + 14 * down, look.leaves[r() < 0.5 ? 0 : look.leaves.length - 1]);
+  }
+  c.globalAlpha = 1;
+
+  // Trees in rows, far to near, with sky between them.
+  for (const { trees, low, high } of [{ trees: 34, low: 5, high: 10 }, { trees: 19, low: 9, high: 17 }, { trees: 7, low: 18, high: 27 }]) {
+    for (let i = 0; i < trees; i += 1) {
+      const x = ((i + between(0.05, 0.95)) / trees) * WIDTH;
+      const height = between(low, high) * DEGREE;
+      const foot = HORIZON + (0.8 + height / DEGREE / 5.5) * DEGREE;
+      const width = height * between(0.55, 1.05);
+      c.globalAlpha = 0.24;
+      blob(x + width * 0.1, foot, width * 0.6, height * 0.035, look.leaves[0]);
+      c.globalAlpha = 1;
+      c.fillStyle = look.trunk;
+      for (const wrap of [-WIDTH, 0, WIDTH]) c.fillRect(x + wrap - height * 0.014, foot - height * 0.45, height * 0.028, height * 0.45);
+      crown(x, foot - height * 0.62, width, height * 0.76, 6 + Math.round(height / 14));
     }
-    c.lineTo(2108, 1024);
-    c.closePath();
-    c.fill();
-    for (let i = 0; i < 26 + layer * 10; i += 1) {
-      const x = r() * 2048;
-      const size = (24 + r() * 58) * (0.7 + layer * 0.35);
-      const y = base - height * (0.35 + r() * 0.5);
-      for (const wrap of [-2048, 0, 2048]) {
-        c.beginPath();
-        c.ellipse(x + wrap, y, size * (0.7 + r() * 0.1), size, 0, 0, 6.3);
-        c.fill();
-      }
-    }
-    c.restore();
-  });
+  }
+  // Shrubs along the garden's edge.
+  for (let x = 0; x < WIDTH; x += 22) if (Math.sin((x / WIDTH) * 6.283 * 4 + 1) > -0.5) crown(x, HORIZON + between(2.2, 3.4) * DEGREE, between(34, 60), between(2.6, 5) * DEGREE, 2);
+
+  // The terrace the windows open onto.
+  c.fillStyle = gradient(HORIZON + 21 * DEGREE, HORIZON + 23 * DEGREE, [[0, `${look.terrace}00`], [1, look.terrace]]);
+  c.fillRect(0, HORIZON + 21 * DEGREE, WIDTH, HEIGHT);
+}
+
+function paint(look: Look) {
+  const canvas = blankCanvas(WIDTH, HEIGHT);
+  const garden = blankCanvas(WIDTH, HEIGHT);
+  const small = blankCanvas(WIDTH / 4, HEIGHT / 4);
+  const c = canvas.getContext("2d");
+  const g = garden.getContext("2d");
+  const s = small.getContext("2d");
+  if (!c || !g || !s) return canvas;
+  paintGarden(look, g);
+  // Out of focus. Shrinking and enlarging blurs in every browser; canvas filters don't.
+  s.imageSmoothingQuality = "high";
+  s.drawImage(garden, 0, 0, small.width, small.height);
+  c.imageSmoothingQuality = "high";
+  c.drawImage(small, 0, 0, WIDTH, HEIGHT);
 
   if (look.lamps) {
+    const r = random(104729);
     for (let i = 0; i < look.lamps.count; i += 1) {
-      const x = r() * 2048;
-      const y = horizon - 40 + r() * 120;
+      const x = r() * WIDTH;
+      const y = HORIZON - 34 + r() * 110;
       const size = 4 + r() * 11;
       const color = look.lamps.colors[Math.floor(r() * look.lamps.colors.length)];
       c.globalAlpha = 0.16 + r() * 0.5;
