@@ -268,6 +268,11 @@ function perforated({ id, label, color, reflectance, roughness, metalness, cloud
   });
 }
 
+/** Brushed metal as a plate on a wall. Strokes as strong as on a faucet look like the grain of wood on something that small and flat. */
+function finelyBrushed({ id, label, micro: strokes, ...metal }: Finish) {
+  return finish({ ...metal, id: `${id}-fine`, label: `${label}, finely brushed`, uses: [], micro: strokes && micro(strokes.kind, strokes.slope * 0.3, strokes.rough * 0.5, strokes.tone * 0.3) });
+}
+
 /** Finishes the scene builder uses itself and never offers in menus. */
 const INTERNAL: Finish[] = [
   finish({ id: "firebox", label: "Firebox", color: "#151312", uses: [], roughness: 0.95, micro: micro("grit", 0.12, 0.03, 0.12), clouds: clouds(0.15, 0.03) }),
@@ -310,6 +315,7 @@ const INTERNAL: Finish[] = [
   finish({ id: "device-light", label: "Indicator", color: "#ffdfae", uses: [], roughness: 0.4 }),
   finish({ id: "device-display", label: "Display", color: "#cfd6da", uses: [], roughness: 0.5 }),
   ...ALL.filter(({ uses }) => uses.includes("metal")).map(perforated),
+  ...ALL.filter(({ uses, micro: structure }) => uses.includes("metal") && structure?.kind === "brushed").map(finelyBrushed),
 ];
 
 const BY_ID = new Map([...ALL, ...INTERNAL].map((item) => [item.id, item]));

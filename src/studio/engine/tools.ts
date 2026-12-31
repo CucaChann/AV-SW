@@ -485,7 +485,8 @@ export class StudioTools {
       const middle = onPage(0, 0.5);
       if (!middle || !corners.every((corner) => corner !== null)) continue;
       const { distance, inside } = toOutline({ x, y }, corners);
-      const outlined = device.ceiling === true && (engine.rig.mode === "plan" || this.isSelected({ kind: "element", id: device.id })) && !engine.meshesOf(device.id).some(({ visible }) => visible);
+      const unseen = () => !engine.meshesOf(device.id).some(({ visible }) => visible);
+      const outlined = device.ceiling === true && (engine.rig.mode === "plan" || (this.isSelected({ kind: "element", id: device.id }) && unseen()));
       // Something else is in front of it there.
       if (inside && !outlined) continue;
       const pixels = inside ? 0 : distance;

@@ -44,10 +44,16 @@ const brightness = (id: string) => {
 /** What shows in the gaps. Between white parts so much light gets in that they are gray, not black. */
 const joints = (b: ElementBuilder, at: Frame) => b.part("joints", brightness(b.finish("plate")) > 0.7 ? "device-joint" : "device-gap", THIN).placed(at);
 
+/** What is made of the metal that was chosen. */
+const metal = (b: ElementBuilder) => {
+  const id = b.finish("plate");
+  return b.part("plate", getFinish(id).micro?.kind === "brushed" ? `${id}-fine` : id, THIN);
+};
+
 /** A plate in its own finish with a line of shadow between it and the wall. Returns how far its front is off the wall. */
 function plate(b: ElementBuilder, at: Frame, outline: Outline, inner: Outline, front = 0.0062, bevel = 0.0012) {
   joints(b, at).slab(inner, 0, OFF + 0.0004, { bevel: 0 });
-  b.part("plate", "plate", THIN).placed(at).slab(outline, OFF, front, { bevel });
+  metal(b).placed(at).slab(outline, OFF, front, { bevel });
   return front;
 }
 
@@ -208,7 +214,7 @@ const keypadElement: ElementDefinition = {
     const at = onWall(GANG.height);
     const front = plate(b, at, ...rectangle(width, GANG.height));
     const [rows, columns] = [b.p("buttons"), b.p("columns")];
-    const buttons = b.part("plate", "plate", THIN).placed(at);
+    const buttons = metal(b).placed(at);
     const field = { x: width / 2 - 0.0105, y: GANG.height / 2 - 0.0135 };
     // One or two large buttons would be larger than a hand needs.
     const tall = Math.min((field.y * 2) / rows, 0.034);
@@ -256,7 +262,7 @@ const switchElement: ElementDefinition = {
     const at = onWall(GANG.height);
     const front = plate(b, at, ...rectangle(gangs(number), GANG.height));
     const gap = b.part("gap", "device-gap", THIN).placed(at);
-    const body = b.part("plate", "plate", THIN);
+    const body = metal(b);
     for (let i = 0; i < number; i += 1) {
       const x = GANG.more * (i - (number - 1) / 2);
       const [w, h] = [BAY.width / 2, BAY.height / 2];
@@ -450,10 +456,11 @@ const touchScreenElement: ElementDefinition = {
     const screen = screenSize(b.p("diagonal"));
     const [width, height] = b.p("upright") ? [screen.height, screen.width] : [screen.width, screen.height];
     const at = onWall(height);
-    const front = plate(b, at, ...rectangle(width, height, 0.005), 0.0055, 0.0008);
-    b.part("glass", "screen-off", THIN).placed(at).slab(roundedRectangle(width - RIM.metal * 2, height - RIM.metal * 2, 0.004, 3), front, front + 0.0011, { bevel: 0.0006 });
+    const front = plate(b, at, ...rectangle(width, height, 0.005), 0.0062, 0.0008);
+    // Flush: a polished edge all around would be a line of light too thin to draw, and break into dashes.
+    b.part("glass", "screen-off", THIN).placed(at).slab(roundedRectangle(width - RIM.metal * 2, height - RIM.metal * 2, 0.004, 3), front, front + PRINT, { bevel: 0 });
     // The camera, or a sensor that wakes it up.
-    b.part("lens", "device-mark-dark", THIN).placed(at).disc([0, height / 2 - RIM.metal - RIM.glass / 2, front + 0.0011 + PRINT], 0.0011, [0, 0, 1], 8);
+    b.part("lens", "device-mark-dark", THIN).placed(at).disc([0, height / 2 - RIM.metal - RIM.glass / 2, front + PRINT * 2], 0.0011, [0, 0, 1], 8);
   },
 };
 
@@ -482,7 +489,7 @@ const intercomElement: ElementDefinition = {
     b.part("grille", `${b.finish("plate")}-perforated`, THIN).placed(at).slab(moved(roundedRectangle(0.052, 0.04, 0.003, 2), 0, 0.012), front, front + 0.0004, { bevel: 0.0002 });
     const button = -height / 2 + 0.043;
     gap.slab(moved(circle(0.0152, 20), 0, button), front - 0.001, front + 0.0002, { bevel: 0 });
-    b.part("plate", "plate", THIN).placed(at).slab(moved(circle(0.0143, 24), 0, button), front, front + 0.0022, { bevel: 0.0008 });
+    metal(b).placed(at).slab(moved(circle(0.0143, 24), 0, button), front, front + 0.0022, { bevel: 0.0008 });
     flat(b.part("light", "device-light", THIN).placed(at), 0, button, 0.0045, 0.0045, front + 0.0022 + PRINT);
   },
 };
@@ -556,7 +563,7 @@ const accessPointElement: ElementDefinition = {
   size: () => ({ width: ACCESS_POINT, height: 0.012, depth: ACCESS_POINT }),
   build(b) {
     const r = ACCESS_POINT / 2;
-    const cover = b.part("plate", "plate", THIN);
+    const cover = metal(b);
     // It sits in the ceiling: a ring around the hole, a narrow gap, and the cover, slightly domed.
     lathed(cover, [[r, 0], [r - 0.0006, 0.0018], [r - 0.0085, 0.0026], [r - 0.009, 0.0004]], 36);
     joints(b, OVERHEAD).slab(circle(r - 0.0088, 24), 0, 0.0008, { bevel: 0 });
@@ -578,7 +585,7 @@ const smokeDetectorElement: ElementDefinition = {
   size: () => ({ width: DETECTOR, height: 0.036, depth: DETECTOR }),
   build(b) {
     const r = DETECTOR / 2;
-    const cover = b.part("plate", "plate", THIN);
+    const cover = metal(b);
     lathed(cover, [[r, 0], [r, 0.0085], [r - 0.004, 0.0125], [r - 0.013, 0.0135]], 28);
     // Air goes in all around, between the base and the cap.
     lathed(b.part("gap", "device-gap", THIN), [[r - 0.0125, 0.013], [r - 0.0125, 0.021]], 20);
@@ -602,7 +609,7 @@ const sprinklerElement: ElementDefinition = {
     const r = inches(3.25) / 2;
     // It hangs a little below the ceiling, so that warm air gets to what holds it.
     joints(b, OVERHEAD).slab(circle(r - 0.006, 20), 0, 0.0034, { bevel: 0 });
-    b.part("plate", "plate", THIN).placed(OVERHEAD).slab(circle(r, 32), 0.003, 0.0044, { bevel: 0.0006, back: true });
+    metal(b).placed(OVERHEAD).slab(circle(r, 32), 0.003, 0.0044, { bevel: 0.0006, back: true });
   },
 };
 
@@ -621,7 +628,7 @@ const airDiffuserElement: ElementDefinition = {
     const t = 0.0045;
     // Slots are black all the way in. Close behind the front they stay dark when seen from the side, too.
     const dark = t - 0.0012;
-    const frame = b.part("plate", "plate", THIN).placed(OVERHEAD);
+    const frame = metal(b).placed(OVERHEAD);
     // On a long one the light doesn't change much from hand to hand.
     const step = Math.max(0.15, x / 7);
     rim(frame, x * 2, y * 2, frameSection(FLANGE, t, dark - 0.0005), step);
@@ -651,7 +658,7 @@ const BLADE = 0.0058;
 function barGrille(b: ElementBuilder, at: Frame, width: number, height: number) {
   const [x, y] = [width / 2 - MARGIN, height / 2 - MARGIN];
   const t = 0.0065;
-  const frame = b.part("plate", "plate", THIN).placed(at);
+  const frame = metal(b).placed(at);
   rim(frame, width, height, frameSection(MARGIN, t));
   joints(b, at).quad([-x - 0.006, -y - 0.006, 0.0006], [x * 2 + 0.012, 0, 0], [0, y * 2 + 0.012, 0], { step: 0.3 });
   const bars = Math.max(1, Math.round((y * 2) / 0.0127) - 1);

@@ -123,6 +123,17 @@ describe("devices", () => {
     }
   });
 
+  it("brushes plates more finely than faucets, in the same metal", () => {
+    const keypad = DEVICES.find(({ kind }) => kind === "keypad")!;
+    const plateOf = (plate: string) => getFinish(partsOf(device(keypad, { finishes: { plate } })).find(({ id }) => id.endsWith("/plate"))!.finish);
+    for (const id of ["metal-bronze", "metal-brass", "metal-nickel"]) {
+      const [plate, metal] = [plateOf(id), getFinish(id)];
+      expect(plate).toMatchObject({ id: `${id}-fine`, color: metal.color, reflectance: metal.reflectance, roughness: metal.roughness, metalness: 1, uses: [] });
+      expect(plate.micro!.slope).toBeLessThan(metal.micro!.slope / 2);
+    }
+    for (const id of ["metal-white", "metal-black"]) expect(plateOf(id)).toBe(getFinish(id));
+  });
+
   it("shows a grille as one even tone from afar, without bands", () => {
     // The smaller copies of the picture that graphics cards use, down from 512 across.
     const { data, width } = traceTexture(microPicture("holes"), MICRO_SIZE, MICRO_SIZE);

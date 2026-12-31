@@ -257,11 +257,13 @@ function inside(document: StudioDocument, eye: Vec3, target: Vec3) {
   const right = unit([-ahead[2], 0, ahead[0]]);
   const up: Vec3 = [right[1] * ahead[2] - right[2] * ahead[1], right[2] * ahead[0] - right[0] * ahead[2], right[0] * ahead[1] - right[1] * ahead[0]];
   const store = new StudioStore(document);
+  // What was built after a change counts as visible until the next picture.
+  const picture = { late: false };
   let built: { from: StudioDocument; meshes: Pickable[] } | null = null;
   const meshes = () => {
     if (built?.from !== store.document) {
       const scene = buildScene(store.document);
-      built = { from: store.document, meshes: scene.meshes.map((mesh) => ({ ...mesh, visible: !(above && mesh.hideBehind === "ceiling") }) as unknown as Pickable) };
+      built = { from: store.document, meshes: scene.meshes.map((mesh) => ({ ...mesh, visible: (picture.late && mesh.owner.kind === "element") || !(above && mesh.hideBehind === "ceiling") }) as unknown as Pickable) };
     }
     return built.meshes;
   };
@@ -310,6 +312,7 @@ function inside(document: StudioDocument, eye: Vec3, target: Vec3) {
     store,
     tools,
     rig: engine.rig,
+    picture,
     /** `aside` is in pixels. */
     click(point: Vec3, aside = 0) {
       const at = page(point, aside);
@@ -424,6 +427,22 @@ describe("devices on the ceiling", () => {
     expect(click([moved.x, y, moved.z])).toBeUndefined();
     rig.mode = "plan";
     expect(click([moved.x, y, moved.z])?.id).toBe(placed.id);
+  });
+
+  it("can be dragged on the plan right after an arrow key, before the next picture", () => {
+    const base = template("empty");
+    const { document, id } = addElement(base, device("air-diffuser", { ceiling: true, x: 0.3, z: -0.4 }));
+    const { store, tools, drag, rig, picture } = inside(document, [0.1, 9, 0.2], [0, 0, 0]);
+    const found = () => store.document.elements.find((item) => item.id === id)!;
+    rig.mode = "plan";
+    store.select({ kind: "element", id });
+    picture.late = true;
+    tools.nudge(1, 0);
+    const { x, z } = found();
+    expect(Math.hypot(x - 0.3, z + 0.4)).toBeCloseTo(inches(1), 6);
+    drag([x + 0.2, base.room.height, z], [x + 0.9, base.room.height, z + 0.6]);
+    expect(found().x).toBeCloseTo(x + 0.7, 1);
+    expect(found().z).toBeCloseTo(z + 0.6, 1);
   });
 
   it("slide along it, follow the arrow keys and turn with their handle", () => {
