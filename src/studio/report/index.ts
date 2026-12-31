@@ -3,6 +3,7 @@ import type { Catalog } from "../catalog/types";
 import type { StudioDocument } from "../model/types";
 import type { SceneGeometry } from "../scene/types";
 import { findChecks } from "./checks";
+import { deviceSchedule, type DeviceSchedule } from "./deviceSchedule";
 import { planDrivers, type DriverPlan } from "./driverPlan";
 import type { Finding } from "./findings";
 import { scheduleFixtures, type FixtureSchedule } from "./fixtureSchedule";
@@ -15,6 +16,7 @@ export type StudioReport = {
   linear: LinearSchedule;
   drivers: DriverPlan;
   loads: LoadSummary;
+  devices: DeviceSchedule;
   checks: Finding[];
 };
 
@@ -27,12 +29,14 @@ export function studioReport(document: StudioDocument, scene: SceneGeometry, cat
     linear: scheduleRuns(input, drivers),
     drivers,
     loads: summarizeLoads(input),
+    devices: deviceSchedule(document),
     checks: findChecks(input, drivers),
   };
 }
 
 export { checks } from "./checks";
 export { encodeCsv, type CsvCell } from "./csv";
+export { deviceSchedule, type DeviceSchedule, type DeviceScheduleRow } from "./deviceSchedule";
 export {
   driverPlan,
   type DriverGroup,
@@ -53,6 +57,7 @@ export { loadSummary, type Load, type LoadSummary, type ZoneLoad } from "./loadS
 export type { LengthMode, OrderableLength } from "./ordering";
 export type { NumbersFrom } from "./product";
 export {
+  deviceScheduleTable,
   driverPlanTable,
   findingsTable,
   fixtureScheduleTable,

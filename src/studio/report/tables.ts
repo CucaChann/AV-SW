@@ -6,6 +6,7 @@ import type { Citation } from "../catalog/types";
 import type { Zone } from "../model/types";
 import { formatInches, METERS_PER_FOOT, toFeet, type UnitSystem } from "../model/units";
 import { encodeCsv, type CsvCell } from "./csv";
+import type { DeviceSchedule, DeviceScheduleRow } from "./deviceSchedule";
 import type { DriverGroup, DriverLoad, DriverOutput, DriverPlan, DriverSupply } from "./driverPlan";
 import type { Finding, Severity } from "./findings";
 import type { FixtureSchedule, FixtureScheduleRow } from "./fixtureSchedule";
@@ -296,6 +297,29 @@ export function linearScheduleTable({ rows, units }: LinearSchedule): ReportTabl
       ...caveat(rows, itemsFirst, (row) => row.unverified, UNCHECKED),
     ],
     sources: sourcesFor(rows, items, (row) => row.citations),
+  });
+}
+
+export function deviceScheduleTable({ rows, quantity, units }: DeviceSchedule): ReportTable {
+  const { number, text, length } = columnsFor<DeviceScheduleRow>(units);
+  return buildTable({
+    title: "Device schedule",
+    columns: [
+      text("device", "Device", (row) => row.device),
+      text("details", "Details", (row) => row.details),
+      text("finish", "Finish", (row) => row.finish),
+      number("quantity", "Qty", (row) => row.quantity),
+      length("height", "Height", (row) => row.heightIn),
+      text("place", "On", (row) => row.place),
+      text("names", "Names", (row) => row.names.join(", ")),
+    ],
+    rows,
+    sums: { quantity },
+    empty: "There are no keypads, outlets, speakers or other devices in this room yet. They are in the Furnish panel, under Devices.",
+    footnotes: [
+      "Heights are from the floor to the middle of the device, or to the ceiling it is on.",
+      "These are plain shapes in everyday sizes, not products. Choose the products with the trades that supply them, and let them check heights and places against the local code.",
+    ],
   });
 }
 
