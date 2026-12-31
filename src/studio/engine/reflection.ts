@@ -31,6 +31,8 @@ export class PlanarReflection {
   constructor(private readonly blurred: boolean) {
     this.target = new WebGLRenderTarget(2, 2, {
       type: HalfFloatType,
+      // Edges in a mirror are as smooth as those in the room itself.
+      samples: blurred ? 0 : 4,
       generateMipmaps: blurred,
       minFilter: blurred ? LinearMipmapLinearFilter : LinearFilter,
       magFilter: LinearFilter,

@@ -73,8 +73,9 @@ void main() {
     matt.a = max(matt.a, spread.x);
     shine.a = max(shine.a, spread.y);
   }
-  outMatt = vec4(matt.rgb, max(matt.a, 0.0));
-  outShine = vec4(shine.rgb, max(shine.a, 0.0));
+  // The sun in metal is brighter than the half floats of the next steps can hold: one such pixel would spread as black.
+  outMatt = clamp(vec4(matt.rgb, matt.a), 0.0, 3e4);
+  outShine = clamp(vec4(shine.rgb, shine.a), 0.0, 3e4);
 }`;
 
 const AVERAGE = `${COMMON}

@@ -299,6 +299,9 @@ const INTERNAL: Finish[] = [
   finish({ id: "glass-smoke", label: "Smoked glass", color: "#372e27", uses: [], roughness: 0.05, clouds: clouds(0, 0.1, 0.001) }),
 
   // Bathrooms
+  finish({ id: "glass-edge", label: "Glass edge", color: "#9dbcae", uses: [], roughness: 0.12, clearcoat: 0.5 }),
+  finish({ id: "leaf-olive", label: "Leaf", color: "#6d7759", uses: [], roughness: 0.6, clouds: clouds(0.12, 0.08) }),
+  finish({ id: "tissue", label: "Soft paper", color: "#efece5", uses: [], roughness: 1 }),
   finish({ id: "porcelain", label: "Porcelain", color: "#f2f1ed", uses: [], roughness: 0.12, clearcoat: 0.6, micro: micro("polish", 0.004, 0.12, 0), clouds: clouds(0.008, 0.12, 0.002) }),
   finish({ id: "towel-white", label: "Towel", color: "#ebe7dd", uses: [], roughness: 1, sheen: 0.3, ...CLOTH }),
 

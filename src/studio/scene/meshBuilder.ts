@@ -706,9 +706,10 @@ export class MeshBuilder {
   /**
    * Smooth surface through `at(u, v)` for u and v from 0 to 1, facing
    * dP/du x dP/dv. For cushions, bedding and basins that no box or lathe makes.
-   * `cloth` is the size in metres when laid flat, so a weave isn't stretched.
+   * `cloth` is the size in metres when laid flat, so a weave isn't stretched, or
+   * the place on the flat cloth where rows and columns are not evenly spaced.
    */
-  surface(columns: number, rows: number, at: (u: number, v: number) => Vec3, cloth?: [number, number]) {
+  surface(columns: number, rows: number, at: (u: number, v: number) => Vec3, cloth?: [number, number] | ((u: number, v: number) => [number, number])) {
     const row = columns + 1;
     const points: Vec3[] = [];
     for (let j = 0; j <= rows; j += 1) for (let i = 0; i <= columns; i += 1) points.push(at(i / columns, j / rows));
@@ -750,7 +751,8 @@ export class MeshBuilder {
       const n = sums[index];
       const l = Math.hypot(...n);
       // Without a size, horizontal position plus height is close enough to metres.
-      const [s, t] = cloth ? [((index % row) / columns) * cloth[0], (Math.floor(index / row) / rows) * cloth[1]] : [p[0] + p[1], p[2] + p[1] * 0.6];
+      const [u, v] = [(index % row) / columns, Math.floor(index / row) / rows];
+      const [s, t] = typeof cloth === "function" ? cloth(u, v) : cloth ? [u * cloth[0], v * cloth[1]] : [p[0] + p[1], p[2] + p[1] * 0.6];
       this.vertex(p, l > 1e-14 ? [n[0] / l, n[1] / l, n[2] / l] : [0, 1, 0], s, t);
     });
     for (const [a, b, c] of triangles) this.indices.push(first + a, first + b, first + c);
