@@ -1,4 +1,5 @@
 /** Original abstract artwork, painted at run time so no image rights are involved. */
+import { BINDINGS_SIZE, paintBindings } from "./bindings";
 
 type Painter = (context: CanvasRenderingContext2D, size: number, random: () => number) => void;
 
@@ -139,6 +140,7 @@ const PAINTERS: Record<string, Painter> = {
     }
     grain(c, s, random, 14);
   },
+  books: paintBindings,
 };
 
 export function isArtwork(finishId: string) {
@@ -146,7 +148,7 @@ export function isArtwork(finishId: string) {
 }
 
 /** Paints one artwork; the same id always gives the same picture. */
-export function paintArtwork(finishId: string, size = 768): HTMLCanvasElement {
+export function paintArtwork(finishId: string, size = finishId === "books" ? BINDINGS_SIZE : 768): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
