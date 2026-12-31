@@ -198,8 +198,10 @@ function edgePull(metal: MeshBuilder, x: number, half: number, edge: number, up:
   const at = (from: number, to: number): [number, number] => (up > 0 ? [edge + from, edge + to] : [edge - to, edge - from]);
   const [p0, p1] = at(0.0002, 0.0002 + thick);
   metal.box([x - half, p0, face - 0.014], [x + half, p1, face + reach], { step: 0.3, bevel: 0.0005 });
-  const [l0, l1] = at(-lip, 0.0002);
-  metal.box([x - half, l0, face + reach - thick], [x + half, l1, face + reach], { step: 0.3, bevel: 0.0005, skip: [up > 0 ? "+y" : "-y"] });
+  // Into the first piece, and a hair smaller, so that nothing shows between them.
+  const [l0, l1] = at(-lip, 0.0002 + thick / 2);
+  const inset = 0.0002;
+  metal.box([x - half + inset, l0, face + reach - thick - inset], [x + half - inset, l1, face + reach - inset], { step: 0.3, bevel: 0.0005, skip: [up > 0 ? "+y" : "-y"] });
 }
 
 function knob(metal: MeshBuilder, at: Vec3, reach: number) {
