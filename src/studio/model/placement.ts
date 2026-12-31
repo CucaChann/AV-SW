@@ -1,12 +1,12 @@
 /** Where things land when they are placed or dragged. */
 import { tiltLimit, washTilt, type LightFamily, type LightOption } from "../catalog/types";
-import { ceilingHeightAt, headingOf, nearestWall, wallHeight, wallLength, wallNormal } from "../scene/frames";
+import { ceilingHeightAt, elementFrame, headingOf, nearestWall, roomTop, wallHeight, wallLength, wallNormal } from "../scene/frames";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue } from "../scene/elements/builder";
 import { getFurniture } from "../scene/furniture";
-import { cross, normalize } from "../light/lights";
-import { mountFor, type NewFixture } from "./operations";
-import type { Element, Fixture, FixtureMount, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
+import { cross, dot, normalize } from "../light/lights";
+import type { NewFixture } from "./operations";
+import type { Element, Fixture, FixtureMount, LinearRun, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
 
 export type Ray = { origin: Vec3; direction: Vec3 };
 /** Dashed line showing what something lined up with. */
@@ -28,6 +28,32 @@ export function planeHit(ray: Ray, point: Vec3, normal: Vec3): Vec3 | null {
     ((point[0] - ray.origin[0]) * normal[0] + (point[1] - ray.origin[1]) * normal[1] + (point[2] - ray.origin[2]) * normal[2]) / facing;
   if (t <= 0 || t > 200) return null;
   return [ray.origin[0] + ray.direction[0] * t, ray.origin[1] + ray.direction[1] * t, ray.origin[2] + ray.direction[2] * t];
+}
+
+/** Closer to a wall or the ceiling than this counts as mounted on it. */
+export const TOUCHING = 0.05;
+
+/** Whether a light is up on the ceiling itself, and not under a cabinet or a shelf. */
+export function onCeiling(room: Room, [x, y, z]: Vec3) {
+  return Math.abs(ceilingHeightAt(room, x, z) - y) < TOUCHING;
+}
+
+/** What a version is mounted on, by what it looks like. */
+export function mountFor(option: LightOption): FixtureMount {
+  switch (option.form) {
+    case "pendant-cone":
+    case "pendant-globe":
+      return "pendant";
+    case "sconce":
+    case "picture":
+    case "step":
+      return "wall";
+    case "table-lamp":
+    case "floor-lamp":
+      return "floor";
+    default:
+      return "ceiling";
+  }
 }
 
 /** Surfaces a mount can sit on, judged by which way they face. */
@@ -112,24 +138,60 @@ function onWall(room: Room, point: Vec3, normal: Vec3): Vec3 {
     : [clamp(toGrid(point[0]), EDGE - room.width / 2, room.width / 2 - EDGE), y, point[2]];
 }
 
+/** Another spot for a light. One on the ceiling follows the ceiling, one under a cabinet or a shelf keeps its height. */
+export function slideTo(room: Room, { position, normal }: Pick<Fixture, "position" | "normal">, x: number, z: number): Vec3 {
+  const attached = normal[1] < -0.7 && onCeiling(room, position);
+  return [x, attached ? ceilingHeightAt(room, x, z) : position[1], z];
+}
+
 /** Moves a fixture along the surface it is mounted on. */
 export function dragFixture(document: StudioDocument, fixture: Fixture, point: Vec3): { patch: Partial<Fixture>; guides: Guide[] } {
   const { room } = document;
   if (fixture.normal[1] < -0.7) {
-    const height = ceilingHeightAt(room, fixture.position[0], fixture.position[2]);
-    const attached = Math.abs(fixture.position[1] - height) < 0.02;
     const [x, z] = insideRoom(room, point[0], point[2]);
     const snapped = snapCeiling(document, x, z, fixture.id);
-    return {
-      patch: { position: [snapped.x, attached ? ceilingHeightAt(room, snapped.x, snapped.z) : fixture.position[1], snapped.z] },
-      guides: snapped.guides,
-    };
+    return { patch: { position: slideTo(room, fixture, snapped.x, snapped.z) }, guides: snapped.guides };
   }
   if (fixture.normal[1] > 0.7) {
     const [x, z] = insideRoom(room, toGrid(point[0]), toGrid(point[2]));
     return { patch: { position: [x, fixture.position[1], z] }, guides: [] };
   }
   return { patch: { position: onWall(room, point, fixture.normal) }, guides: [] };
+}
+
+/** Moves a light by exactly `delta` along its surface, without snapping, for the arrow keys. It stops where a drag does. */
+export function nudgeFixture(room: Room, { position, normal }: Pick<Fixture, "position" | "normal">, delta: Vec3): Vec3 {
+  const off = dot(delta, normal);
+  // One that was typed closer to a wall than that stays there.
+  const hold = (axis: 0 | 1 | 2, low: number, high: number) =>
+    clamp(position[axis] + delta[axis] - normal[axis] * off, Math.min(low, position[axis]), Math.max(high, position[axis]));
+  const x = hold(0, EDGE - room.width / 2, room.width / 2 - EDGE);
+  const z = hold(2, EDGE - room.depth / 2, room.depth / 2 - EDGE);
+  return Math.abs(normal[1]) < 0.7 ? [x, hold(1, 0.05, wallHeight(room) - 0.05), z] : slideTo(room, { position, normal }, x, z);
+}
+
+/** Metres from the middle of a channel to the surface it is on. */
+export const CHANNEL_LIFT = 0.012;
+
+/** Moves linear light by `delta` along its surface. It stops when an end meets a wall, and follows the ceiling it is on. */
+export function slideRun(room: Room, { start, end, normal }: Pick<LinearRun, "start" | "end" | "normal">, delta: Vec3): { start: Vec3; end: Vec3 } {
+  const off = dot(delta, normal);
+  const step = (axis: 0 | 1 | 2, low: number, high: number) =>
+    clamp(
+      delta[axis] - normal[axis] * off,
+      Math.min(0, low + CHANNEL_LIFT - Math.min(start[axis], end[axis])),
+      Math.max(0, high - CHANNEL_LIFT - Math.max(start[axis], end[axis])),
+    );
+  const dx = step(0, -room.width / 2, room.width / 2);
+  const dz = step(2, -room.depth / 2, room.depth / 2);
+  // Judged by its middle, so it stays level where the ceiling has a step.
+  const middle = start.map((value, i) => (value + end[i]) / 2) as Vec3;
+  const dy =
+    normal[1] < -0.7 && onCeiling(room, middle)
+      ? ceilingHeightAt(room, middle[0] + dx, middle[2] + dz) - ceilingHeightAt(room, middle[0], middle[2])
+      : step(1, 0, wallHeight(room));
+  const moved = (p: Vec3): Vec3 => [p[0] + dx, p[1] + dy, p[2] + dz];
+  return { start: moved(start), end: moved(end) };
 }
 
 /** Footprint and height of an element, from its kind or its furniture model. */
@@ -147,37 +209,68 @@ export function elementSize(element: Element, room: Room, modelSize?: Vec3) {
 
 export type Move = { along?: number; elevation?: number; x?: number; z?: number };
 
+/** Whether a piece can be raised and lowered. */
+function hangs({ kind, modelId, elevation }: Element) {
+  const definition = getElementDefinition(kind);
+  return definition ? definition.hangs === true : elevation > 0.05 || getFurniture(modelId)?.mount === "wall";
+}
+
+/**
+ * How far a piece can go with all of it still inside: its middle from the
+ * middle of its wall (`along`) or of the room (`x`, `z`), and its bottom from
+ * the floor. 0 when it is as big as the wall or the room, or bigger.
+ */
+export function pieceRange(room: Room, piece: Element, size = elementSize(piece, room)) {
+  // Footprint after turning, so furniture stops at the walls.
+  const angle = (piece.rotation * Math.PI) / 180;
+  const c = Math.abs(Math.cos(angle));
+  const s = Math.abs(Math.sin(angle));
+  const spare = (space: number, taken: number) => Math.max(0, (space - taken) / 2);
+  return {
+    along: piece.wall ? spare(wallLength(room, piece.wall), size.width) : 0,
+    x: spare(room.width, size.width * c + size.depth * s),
+    z: spare(room.depth, size.width * s + size.depth * c),
+    elevation: Math.max(0, (piece.wall ? wallHeight(room) : roomTop(room)) - size.height),
+  };
+}
+
+/** The same piece, moved just far enough that all of it is inside. One that is too long ends up in the middle. */
+export function holdPiece(room: Room, piece: Element, size = elementSize(piece, room)): Element {
+  const range = pieceRange(room, piece, size);
+  if (!piece.wall) return { ...piece, x: clamp(piece.x, -range.x, range.x), z: clamp(piece.z, -range.z, range.z) };
+  const along = clamp(piece.along, -range.along, range.along);
+  return { ...piece, along, elevation: hangs(piece) ? clamp(piece.elevation, 0, range.elevation) : piece.elevation };
+}
+
 /** Slides an element along its wall, or across the floor. `delta` is measured from where the drag started. */
 export function dragElement(room: Room, start: Element, delta: Vec3, size: { width: number; height: number; depth: number }): Move {
+  const range = pieceRange(room, start, size);
+  const settle = (value: number, limit: number) => {
+    const held = clamp(value, -limit, limit);
+    if (Math.abs(held) < SNAP) return 0;
+    return Math.abs(Math.abs(held) - limit) < SNAP ? Math.sign(held) * limit : toGrid(held);
+  };
   if (start.wall) {
     const inward = wallNormal(start.wall);
     // Right-hand direction of the wall as seen from the room.
     const right = cross([0, 1, 0], inward);
-    const slide = delta[0] * right[0] + delta[2] * right[2];
-    const half = Math.max(0, wallLength(room, start.wall) / 2 - size.width / 2);
-    let along = clamp(start.along + slide, -half, half);
-    if (Math.abs(along) < SNAP) along = 0;
-    else if (Math.abs(Math.abs(along) - half) < SNAP) along = Math.sign(along) * half;
-    else along = toGrid(along);
-    const definition = getElementDefinition(start.kind);
-    const hangs = definition ? definition.hangs === true : start.elevation > 0.05;
-    if (!hangs) return { along };
-    const top = Math.max(0, wallHeight(room) - size.height);
-    return { along, elevation: clamp(toGrid(start.elevation + delta[1]), 0, top) };
+    const along = settle(start.along + delta[0] * right[0] + delta[2] * right[2], range.along);
+    return hangs(start) ? { along, elevation: clamp(toGrid(start.elevation + delta[1]), 0, range.elevation) } : { along };
   }
-  // Footprint after turning, so furniture stops at the walls.
-  const angle = (start.rotation * Math.PI) / 180;
-  const c = Math.abs(Math.cos(angle));
-  const s = Math.abs(Math.sin(angle));
-  const hx = (size.width * c + size.depth * s) / 2;
-  const hz = (size.width * s + size.depth * c) / 2;
-  const settle = (value: number, limit: number) => {
-    const edge = Math.max(0, limit);
-    const held = clamp(value, -edge, edge);
-    if (Math.abs(held) < SNAP) return 0;
-    return Math.abs(Math.abs(held) - edge) < SNAP ? Math.sign(held) * edge : toGrid(held);
-  };
-  return { x: settle(start.x + delta[0], room.width / 2 - hx), z: settle(start.z + delta[2], room.depth / 2 - hz) };
+  return { x: settle(start.x + delta[0], range.x), z: settle(start.z + delta[2], range.z) };
+}
+
+/** Moves an element by exactly `delta`, without snapping, for the arrow keys. It stops where a drag does. */
+export function nudgeElement(room: Room, element: Element, delta: Vec3, size: { width: number; height: number; depth: number }): Move {
+  if (!element.wall) {
+    const { x, z } = holdPiece(room, { ...element, x: element.x + delta[0], z: element.z + delta[2] }, size);
+    return { x, z };
+  }
+  const right = elementFrame(room, element).x;
+  const moved = { ...element, along: element.along + delta[0] * right[0] + delta[2] * right[2] };
+  if (!hangs(element)) return { along: holdPiece(room, moved, size).along };
+  const { along, elevation } = holdPiece(room, { ...moved, elevation: element.elevation + delta[1] }, size);
+  return { along, elevation };
 }
 
 /** Distances from a ceiling point to the nearest wall in each direction, for dimension lines. */

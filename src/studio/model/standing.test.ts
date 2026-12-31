@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { studioCatalog } from "../catalog";
+import { fixtureAxes } from "../light/assemble";
+import { addFixtures, addRun, defaultChoice, moveElement } from "./operations";
+import { holderFinder } from "./standing";
+import { TEMPLATES } from "./templates";
+import type { Element, FixtureMount, StudioDocument, Vec3 } from "./types";
+
+const catalog = studioCatalog();
+const product = defaultChoice(catalog.get("generic-downlight")!);
+const template = (id: string) => TEMPLATES.find((item) => item.id === id)!.build(catalog);
+
+/** An empty room with only these pieces in it. */
+function roomWith(...pieces: Array<Partial<Element> & { id: string }>): StudioDocument {
+  const blank = { kind: "model", wall: null, along: 0, x: 0, z: 0, rotation: 0, elevation: 0, params: {}, finishes: {} };
+  return { ...template("empty"), elements: pieces.map((piece) => ({ ...blank, name: piece.id, ...piece })) };
+}
+
+/** Adds a light and says what holds it. */
+function heldBy(document: StudioDocument, mount: FixtureMount, position: Vec3, normal: Vec3) {
+  const { document: next } = addFixtures(document, [{ product, mount, position, normal }]);
+  return holderFinder(next)(next.fixtures[next.fixtures.length - 1])?.id ?? null;
+}
+
+const UP: Vec3 = [0, 1, 0];
+const DOWN: Vec3 = [0, -1, 0];
+
+describe("what a light or an object is on", () => {
+  it("finds millwork by its real faces", () => {
+    const bedroom = template("bedroom");
+    for (const lamp of bedroom.fixtures.filter((item) => item.mount === "floor")) expect(holderFinder(bedroom)(lamp)?.id).toBe("headboard");
+    const kitchen = template("kitchen");
+    const { depth } = kitchen.room;
+    // Under the wall cabinets, on the counter, on the splash between them, and in the air in front of them.
+    expect(heldBy(kitchen, "ceiling", [0.889, 1.438, -depth / 2 + 0.2], DOWN)).toBe("kitchen");
+    expect(heldBy(kitchen, "floor", [0.889, 0.92, -depth / 2 + 0.3], UP)).toBe("kitchen");
+    expect(heldBy(kitchen, "ceiling", [0.889, 1.438, -depth / 2 + 0.5], DOWN)).toBeNull();
+    expect(heldBy(kitchen, "floor", [0.889, 1.2, -depth / 2 + 0.3], UP)).toBeNull();
+  });
+
+  it("finds what stands in a niche, on a shelf of a furniture model and on a sofa", () => {
+    const room = roomWith(
+      { id: "niche", kind: "niche", wall: "north", elevation: 1 },
+      { id: "vase", modelId: "vase-bottle-white", z: -template("empty").room.depth / 2 - 0.15, elevation: 1 },
+      { id: "shelving", modelId: "shelving-steel-walnut", x: 1.5 },
+      { id: "books", modelId: "books-row", x: 1.8, z: 0.05, elevation: 1.31 },
+      { id: "sofa", modelId: "sofa-boucle-modular", z: 2, rotation: 180 },
+      { id: "pillows", modelId: "throw-pillows", x: 0.8, z: 2.1, elevation: 0.41 },
+    );
+    const holder = (id: string) => holderFinder(room)(room.elements.find((item) => item.id === id)!)?.id ?? null;
+    expect(["vase", "books", "pillows"].map(holder)).toEqual(["niche", "shelving", "sofa"]);
+    expect(["niche", "shelving", "sofa"].map(holder)).toEqual([null, null, null]);
+  });
+
+  it("leaves out what is on the floor, a wall or the ceiling", () => {
+    const { room } = template("empty");
+    const document = roomWith({ id: "rug", kind: "rug" }, { id: "tree", modelId: "plant-pachira-tree", z: -room.depth / 2 + 0.3 }, { id: "closet", kind: "bookcase", wall: "west", params: { height: 3.6 } });
+    expect(heldBy(document, "floor", [0.2, 0.012, 0.3], UP)).toBeNull();
+    // On the wall behind the tree, and on the ceiling right over it.
+    expect(heldBy(document, "wall", [0, 1.5, -room.depth / 2], [0, 0, 1])).toBeNull();
+    expect(heldBy(document, "ceiling", [0, room.height, -room.depth / 2 + 0.3], DOWN)).toBeNull();
+    const run = addRun(document, { product, start: [-1, room.height - 0.012, 0], end: [1, room.height - 0.012, 0], normal: DOWN });
+    expect(holderFinder(run.document)(run.document.runs[0])).toBeNull();
+  });
+
+  it("prefers the piece it touches over one it is only inside of", () => {
+    const document = roomWith({ id: "sofa", modelId: "sofa-boucle-modular" }, { id: "table", modelId: "side-table-marble-round", x: 1.1, z: 0.3 });
+    expect(heldBy(document, "floor", [1.15, 0.539, 0.35], UP)).toBe("table");
+    expect(heldBy(document, "floor", [0.5, 0.42, 0.1], UP)).toBe("sofa");
+  });
+});
+
+describe("moving a piece", () => {
+  const find = <T extends { id: string }>(items: T[], id: string) => items.find((item) => item.id === id)!;
+
+  it("moves a lamp that stands on books that stand on a table", () => {
+    const start = roomWith({ id: "table", modelId: "dining-table-stone-oak" }, { id: "books", modelId: "books-stack", x: 0.4, z: 0.1, elevation: 0.745 }, { id: "chair", modelId: "dining-chair-barrel", z: 1 });
+    const { document, ids } = addFixtures(start, [{ product, mount: "floor", position: [0.42, 0.841, 0.12], normal: UP }]);
+    const next = moveElement(document, "table", { x: 1, z: -0.5 });
+    expect(find(next.elements, "books")).toMatchObject({ x: 1.4, z: -0.4, elevation: 0.745 });
+    expect(find(next.fixtures, ids[0]).position).toEqual([1.42, 0.841, -0.38]);
+    expect(find(next.elements, "chair")).toBe(find(document.elements, "chair"));
+    // Moving the books takes the lamp, but not the table.
+    const books = moveElement(document, "books", { x: -0.4 });
+    expect(find(books.fixtures, ids[0]).position[0]).toBeCloseTo(-0.38, 9);
+    expect(find(books.elements, "table")).toBe(find(document.elements, "table"));
+  });
+
+  it("carries lights along to another wall, still aimed at the same part of the piece", () => {
+    const { room } = template("empty");
+    const face = -room.depth / 2 + 0.05;
+    const start = roomWith({ id: "panel", kind: "feature-panel", wall: "north", along: 0.5, params: { thickness: 0.05 } });
+    const { document, ids } = addFixtures(start, [{ product, mount: "wall", position: [0.2, 1.6, face], normal: [0, 0, 1], heading: 30, tilt: 20 }]);
+    const moved = find(moveElement(document, "panel", { wall: "east", along: -0.4 }).fixtures, ids[0]);
+    // It was 0.3 left of the panel's middle. On the east wall, left as seen from the room is north.
+    [room.width / 2 - 0.05, 1.6, -0.7].forEach((value, axis) => expect(moved.position[axis]).toBeCloseTo(value));
+    expect(moved.normal).toEqual([-1, 0, 0]);
+    expect(moved).toMatchObject({ heading: 30, tilt: 20 });
+  });
+
+  it("raises what stands on a shelf with the shelf", () => {
+    const document = roomWith(
+      { id: "shelves", kind: "floating-shelves", wall: "north", elevation: 1, params: { count: 1, thickness: 0.05 } },
+      { id: "vase", modelId: "vase-bottle-white", z: -template("empty").room.depth / 2 + 0.14, elevation: 1.05 },
+    );
+    expect(find(moveElement(document, "shelves", { elevation: 1.25 }).elements, "vase").elevation).toBeCloseTo(1.3, 9);
+  });
+
+  it("turns a light's aim with the piece it is under", () => {
+    const start = roomWith({ id: "table", kind: "table", x: 1, z: 0.5, rotation: 20, params: { height: 0.75 } });
+    // The top of this table is 42 mm thick.
+    const { document } = addFixtures(start, [{ product, mount: "ceiling", position: [1.3, 0.708, 0.6], normal: DOWN, heading: 250, tilt: 25 }]);
+    const [light] = document.fixtures;
+    const [moved] = moveElement(document, "table", { rotation: 110 }).fixtures;
+    // A quarter turn from south to east: z becomes x, and x becomes -z.
+    const turned = ([x, y, z]: Vec3) => [z, y, -x];
+    turned([0.3, 0.708, 0.1]).forEach((value, axis) => expect(moved.position[axis] - [1, 0, 0.5][axis]).toBeCloseTo(value));
+    turned(fixtureAxes(light).axis).forEach((value, axis) => expect(fixtureAxes(moved).axis[axis]).toBeCloseTo(value));
+  });
+});

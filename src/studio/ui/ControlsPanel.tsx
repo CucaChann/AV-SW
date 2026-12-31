@@ -1,17 +1,17 @@
 /** Zones and scenes: what dims together, and how bright each group is in each scene. */
-import { useState } from "react";
-import type { ColorMode, LightFamily } from "../catalog/types";
-import { resolveProduct } from "../catalog/resolve";
-import { warmDimCct } from "../light/assemble";
+import { useMemo, useState } from "react";
+import type { ColorMode } from "../catalog/types";
 import { outdoorsOf } from "../daylight/daylight";
 import { momentText } from "../daylight/moments";
+import { warmDimCct } from "../light/assemble";
 import { activeScene, addScene, addZone, removeScene, removeZone, setSceneOutdoors, setZoneInScene, updateZone } from "../model/operations";
 import type { ControlType, LightingScene, StudioDocument, Zone, ZoneSetting } from "../model/types";
-import { capitalize, controlText } from "../report/format";
-import { useStudio, useStudioState } from "./context";
+import { capitalize, controlText, decimal } from "../report/format";
+import { useGeometry, useStudio, useStudioState } from "./context";
 import { Button, CommitInput, Field, IconButton, Select, Slider, Toggle } from "./controls";
 import { Icon } from "./icons";
 import { cctRamp } from "./marks";
+import { zoneFacts, type ZoneFacts } from "./zoneFacts";
 
 const CONTROLS: ControlType[] = ["phase", "0-10v", "dali", "lutron-ecosystem", "lutron-ketra", "dmx", "switched"];
 
@@ -19,26 +19,12 @@ const CONTROLS: ControlType[] = ["phase", "0-10v", "dali", "lutron-ecosystem", "
 const asSeen = (level: number) => Math.sqrt(level);
 const asOutput = (seen: number) => Math.round(seen * seen * 1e4) / 1e4;
 
-type ZoneFacts = { lights: number; families: LightFamily[]; watts: number; first: { kind: "fixture" | "run"; id: string } | null };
-
-function useZoneFacts(document: StudioDocument): Map<string, ZoneFacts> {
+function useZoneFacts(document: StudioDocument) {
   const { catalog } = useStudio();
-  const facts = new Map<string, ZoneFacts>(document.zones.map((zone) => [zone.id, { lights: 0, families: [], watts: 0, first: null }]));
-  const add = (item: StudioDocument["fixtures"][number] | StudioDocument["runs"][number], kind: "fixture" | "run") => {
-    const zone = facts.get(item.zoneId);
-    if (!zone) return;
-    const product = resolveProduct(catalog, item.product, document.ies);
-    zone.lights += 1;
-    zone.first ??= { kind, id: item.id };
-    if (!zone.families.includes(product.family)) zone.families.push(product.family);
-    if ("start" in item) {
-      const length = item.ledLength ?? Math.hypot(item.end[0] - item.start[0], item.end[1] - item.start[1], item.end[2] - item.start[2]);
-      zone.watts += product.wattsPerMeter * length;
-    } else zone.watts += product.watts;
-  };
-  for (const fixture of document.fixtures) add(fixture, "fixture");
-  for (const run of document.runs) add(run, "run");
-  return facts;
+  const geometry = useGeometry();
+  const { fixtures, runs, zones, ies } = document;
+  // Levels and colors change nothing here, so a slider that moves doesn't add everything up again.
+  return useMemo(() => zoneFacts(document, geometry, catalog), [fixtures, runs, zones, ies, geometry, catalog]);
 }
 
 export function ControlsPanel() {
@@ -141,7 +127,7 @@ function ZoneRow({ zone, scene, facts, only }: { zone: Zone; scene: LightingScen
           <b>{zone.name}</b>
           <small>
             {facts.lights === 0 ? "empty" : `${facts.lights} ${facts.lights === 1 ? "light" : "lights"}`}
-            {facts.watts > 0 ? `, ${Math.round(facts.watts)} W` : ""}
+            {facts.watts > 0 ? `, ${facts.incomplete ? "at least " : ""}${decimal(facts.watts, 1)} W` : ""}
           </small>
         </button>
         <output>{percent === 0 ? "Off" : `${percent}%`}</output>

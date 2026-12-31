@@ -1,20 +1,21 @@
 /** Settings of whatever is selected, floating over the picture so the view doesn't move. */
 import { useState, type ReactNode } from "react";
+import { sameChange, sameVersion } from "../catalog/colors";
 import { resolveProduct } from "../catalog/resolve";
 import { tiltLimit, type Catalog } from "../catalog/types";
 import { lightArt, lightEdges, productForJob, washWall } from "../layout/apply";
 import { landing } from "../layout/landing";
 import { ART_AIMING_DEG, WALL_WASH_SETBACK_IN } from "../layout/rules";
 import { placeFixture } from "../light/assemble";
-import { anchorRuns, duplicateSelection, removeSelection, replaceProduct, updateElement, updateFixture, updateRoom, updateRun, WALL_LABELS } from "../model/operations";
-import { elementSize } from "../model/placement";
+import { anchorRuns, canReplace, duplicateSelection, moveElement, moveToWall, removeSelection, replaceProduct, updateElement, updateFixture, updateRoom, updateRun, WALL_LABELS } from "../model/operations";
+import { elementSize, pieceRange, slideTo } from "../model/placement";
 import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, SurfaceId, Vec3, WallId } from "../model/types";
 import { WALLS } from "../model/types";
 import { formatAbout, formatIlluminance, formatLength } from "../model/units";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ParamSpec } from "../scene/elements/builder";
 import { getFinish } from "../scene/finishes";
-import { ceilingHeightAt, roomTop, wallLength } from "../scene/frames";
+import { roomTop, wallLength } from "../scene/frames";
 import { getFurniture } from "../scene/furniture";
 import { useGeometry, useStudio, useStudioState } from "./context";
 import { Button, CommitInput, Field, IconButton, LengthInput, NumberInput, Section, Segmented, Select, Slider, Toggle } from "./controls";
@@ -78,14 +79,18 @@ const productTitle = (catalog: Catalog, product: ProductChoice) => {
 
 /** Product settings for one light, or for every light that is the same. */
 function ProductSection({ item }: { item: Fixture | LinearRun }) {
-  const { store, catalog, openPanel, setTool } = useStudio();
+  const { store, catalog, openPanel, setTool, notify } = useStudio();
   const { document } = useStudioState();
   const [together, setTogether] = useState(false);
   const linear = "slotId" in item;
-  const alike = [...document.fixtures, ...document.runs]
-    .filter(({ product }) => product.familyId === item.product.familyId && product.optionId === item.product.optionId)
-    .map(({ id }) => id);
-  const change = (product: ProductChoice) => store.change((doc) => replaceProduct(doc, together ? alike : [item.id], product, catalog));
+  const alike = [...document.fixtures, ...document.runs].filter(({ product }) => sameVersion(product, item.product));
+  const change = (after: ProductChoice) => {
+    const before = item.product;
+    if (!canReplace(item, after, catalog)) return notify(`That can't be mounted where ${item.tag} is`);
+    const lights = together ? alike : [item];
+    store.change((doc) => replaceProduct(doc, lights.map(({ id }) => id), (own) => sameChange(catalog, own, before, after), catalog));
+    if (!sameVersion(before, after) && lights.some(({ product }) => product.iesId)) notify("The IES file was for the other version, so this one uses catalog numbers");
+  };
   return (
     <>
       {alike.length > 1 ? <Toggle checked={together} onChange={setTogether} label={`Change all ${alike.length} like this together`} /> : null}
@@ -143,10 +148,7 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
   // On an east or west wall only z is free, on the others only x.
   const freeX = !vertical || Math.abs(fixture.normal[0]) < 0.7;
   const freeZ = !vertical || Math.abs(fixture.normal[2]) < 0.7;
-  const move = (nx: number, nz: number) => {
-    const position: Vec3 = [nx, fixture.mount === "ceiling" || fixture.mount === "pendant" ? ceilingHeightAt(room, nx, nz) : y, nz];
-    set({ position });
-  };
+  const move = (nx: number, nz: number) => set({ position: slideTo(room, fixture, nx, nz) });
   return (
     <Shell kicker={fixture.tag} title={productTitle(catalog, fixture.product)} copies>
       <ProductSection item={fixture} />
@@ -245,13 +247,13 @@ function RunInspector({ run }: { run: LinearRun }) {
     set({ end: start.map((value, i) => value + (end[i] - value) * scale) as Vec3 });
   };
   return (
-    <Shell kicker={run.tag} title={productTitle(catalog, run.product)}>
+    <Shell kicker={run.tag} title={productTitle(catalog, run.product)} copies={!run.slotId}>
       <ProductSection item={run} />
       <ZoneField value={run.zoneId} onChange={(zoneId) => set({ zoneId })} />
       <Section title="Length">
         {slot ? (
           <p className="st-note">
-            {owner}, {slot.label.toLowerCase()}: <b>{formatLength(length, units)}</b>. It follows the millwork.
+            {owner}, {slot.label.toLowerCase()}: <b>{formatLength(length, units)}</b>. It follows this edge, so it can't be moved or copied by itself.
           </p>
         ) : (
           <Field label="Channel length" hint={run.slotId ? "The edge this was on is gone, so the run stays where it was." : undefined}>
@@ -332,8 +334,12 @@ function ElementInspector({ element }: { element: Element }) {
   const { units } = view;
   const definition = getElementDefinition(element.kind);
   const model = getFurniture(element.modelId);
-  const set = (patch: Partial<Element>, key?: string) => store.change((doc) => updateElement(doc, element.id, patch), key ? { key: `${key}/${element.id}` } : {});
+  const set = (patch: Partial<Element>) => store.change((doc) => updateElement(doc, element.id, patch));
+  const move = (patch: Partial<Element>) => store.change((doc) => moveElement(doc, element.id, patch));
   const size = elementSize(element, room);
+  const range = pieceRange(room, element, size);
+  // Positions are shown from a wall or a corner, and kept from the middle.
+  const middle = element.wall ? wallLength(room, element.wall) / 2 : 0;
   const lengths = definition?.params.filter((spec) => spec.kind !== "toggle") ?? [];
   const toggles = definition?.params.filter((spec) => spec.kind === "toggle") ?? [];
   const free = slots.filter((slot) => slot.ownerId === element.id && !runs.some((run) => run.slotId === slot.id));
@@ -346,8 +352,8 @@ function ElementInspector({ element }: { element: Element }) {
     return spec.key === "height" ? Math.min(value, size.height) : value;
   };
   const setParam = (key: string) => (value: number) =>
-    store.change((doc) => updateElement(anchorRuns(doc, slots), element.id, { params: { ...element.params, [key]: value } }));
-  const turn = (degrees: number) => set({ rotation: (Math.round(degrees) + 360) % 360 });
+    store.change((doc) => moveElement(anchorRuns(doc, slots), element.id, { params: { ...element.params, [key]: value } }));
+  const turn = (degrees: number) => move({ rotation: (Math.round(degrees) + 360) % 360 });
 
   const light = () => {
     const result = lightEdges(store.document, catalog, free, slots);
@@ -412,7 +418,7 @@ function ElementInspector({ element }: { element: Element }) {
           {element.wall ? (
             <>
               <Field label="Wall">
-                <Select value={element.wall} onChange={(wall) => set({ wall: wall as WallId })}>
+                <Select value={element.wall} onChange={(wall) => store.change((doc) => moveToWall(doc, element.id, wall as WallId))}>
                   {WALLS.map((wall) => (
                     <option key={wall} value={wall}>
                       {WALL_LABELS[wall]}
@@ -421,22 +427,22 @@ function ElementInspector({ element }: { element: Element }) {
                 </Select>
               </Field>
               <Field label="Middle from left corner">
-                <LengthInput value={element.along + wallLength(room, element.wall) / 2} units={units} min={0} max={wallLength(room, element.wall)} onCommit={(value) => set({ along: value - wallLength(room, element.wall!) / 2 })} />
+                <LengthInput value={element.along + middle} units={units} min={middle - range.along} max={middle + range.along} onCommit={(value) => move({ along: value - middle })} />
               </Field>
             </>
           ) : (
             <>
               <Field label="Middle from west wall">
-                <LengthInput value={element.x + room.width / 2} units={units} min={0} max={room.width} onCommit={(value) => set({ x: value - room.width / 2 })} />
+                <LengthInput value={element.x + room.width / 2} units={units} min={room.width / 2 - range.x} max={room.width / 2 + range.x} onCommit={(value) => move({ x: value - room.width / 2 })} />
               </Field>
               <Field label="Middle from north wall">
-                <LengthInput value={element.z + room.depth / 2} units={units} min={0} max={room.depth} onCommit={(value) => set({ z: value - room.depth / 2 })} />
+                <LengthInput value={element.z + room.depth / 2} units={units} min={room.depth / 2 - range.z} max={room.depth / 2 + range.z} onCommit={(value) => move({ z: value - room.depth / 2 })} />
               </Field>
             </>
           )}
           {raises ? (
             <Field label="Bottom above floor">
-              <LengthInput value={element.elevation} units={units} min={0} max={Math.max(0, roomTop(room) - size.height)} onCommit={(elevation) => set({ elevation })} />
+              <LengthInput value={element.elevation} units={units} min={0} max={range.elevation} onCommit={(elevation) => move({ elevation })} />
             </Field>
           ) : null}
           {element.wall ? null : (

@@ -21,6 +21,7 @@ import { reportInput, type ReportInput, type ReportOptions } from "./input";
 import { uniqueCitations } from "./library";
 import { mountingFindings } from "./mounting";
 import { isFixedLength } from "./ordering";
+import { pieceFindings } from "./pieces";
 import { productName } from "./product";
 
 const RANK: Record<Severity, number> = { problem: 0, check: 1, info: 2 };
@@ -286,6 +287,7 @@ export function findChecks(input: ReportInput, plan: DriverPlan = planDrivers(in
   const findings = [
     ...productFindings(lights),
     ...mountingFindings(input, lights),
+    ...pieceFindings(input),
     ...controlFindings(input),
     ...tiltFindings(fixtures),
     ...runFindings(input, runs),

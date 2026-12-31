@@ -2,8 +2,11 @@
 import { inColor } from "../catalog/colors";
 import { tiltLimit, type Catalog, type LightFamily, type LightOption } from "../catalog/types";
 import { needsFlip } from "../light/aiming";
-import { ceilingHeightAt, roomTop, wallLength } from "../scene/frames";
+import { cross, normalize } from "../light/lights";
+import { ceilingHeightAt, elementFrame, roomTop } from "../scene/frames";
 import type { LightSlot } from "../scene/types";
+import { holdPiece, mountAccepts, mountFor, onCeiling, pieceRange, slideRun, slideTo, TOUCHING } from "./placement";
+import { follow, holderFinder, loadOf, type Load } from "./standing";
 import type {
   ControlType,
   Element,
@@ -22,6 +25,8 @@ import type {
   Zone,
   ZoneSetting,
 } from "./types";
+
+export { mountFor } from "./placement";
 
 let counter = 0;
 
@@ -68,23 +73,6 @@ export function defaultChoice(family: LightFamily, option: LightOption = family.
   return inColor(family, choice, cctK);
 }
 
-export function mountFor(option: LightOption): FixtureMount {
-  switch (option.form) {
-    case "pendant-cone":
-    case "pendant-globe":
-      return "pendant";
-    case "sconce":
-    case "picture":
-    case "step":
-      return "wall";
-    case "table-lamp":
-    case "floor-lamp":
-      return "floor";
-    default:
-      return "ceiling";
-  }
-}
-
 export type NewFixture = {
   product: ProductChoice;
   mount: FixtureMount;
@@ -95,6 +83,9 @@ export type NewFixture = {
   drop?: number;
   zoneId?: string;
 };
+
+/** Metres between the ceiling and a light, until someone says otherwise. */
+const usualDrop = (mount: FixtureMount) => (mount === "pendant" ? 0.9 : 0);
 
 export function addFixtures(document: StudioDocument, items: NewFixture[]): { document: StudioDocument; ids: string[] } {
   let next = document;
@@ -109,7 +100,7 @@ export function addFixtures(document: StudioDocument, items: NewFixture[]): { do
       normal: item.normal,
       tilt: item.tilt ?? 0,
       heading: item.heading ?? 0,
-      drop: item.drop ?? (item.mount === "pendant" ? 0.9 : 0),
+      drop: item.drop ?? usualDrop(item.mount),
       zoneId: item.zoneId ?? next.zones[0].id,
       notes: "",
     };
@@ -161,6 +152,38 @@ export function updateElement(document: StudioDocument, id: string, patch: Parti
   return { ...document, elements: document.elements.map((item) => (item.id === id ? { ...item, ...patch } : item)) };
 }
 
+/**
+ * Changes a piece, and when that moves or turns it, takes along what stands or
+ * hangs on it. A drag hands over the load it started with, so that nothing is
+ * picked up or left behind on the way.
+ */
+export function moveElement(document: StudioDocument, id: string, patch: Partial<Omit<Element, "id">>, load?: Load): StudioDocument {
+  const piece = document.elements.find((item) => item.id === id);
+  if (!piece) return document;
+  const changed = updateElement(document, id, patch);
+  const from = elementFrame(document.room, load?.piece ?? piece);
+  const to = elementFrame(document.room, { ...piece, ...patch });
+  if (!load && JSON.stringify(from) === JSON.stringify(to)) return changed;
+  const { fixtures, elements, runs } = load ?? loadOf(document, piece);
+  const along = follow(from, to);
+  const take = <T extends { id: string }>(items: T[], riders: T[], place: (rider: T) => Partial<T>) => {
+    const placed = new Map(riders.map((rider) => [rider.id, place(rider)]));
+    return items.map((item) => (placed.has(item.id) ? { ...item, ...placed.get(item.id) } : item));
+  };
+  return {
+    ...changed,
+    fixtures: take(document.fixtures, fixtures, along.fixture),
+    elements: take(changed.elements, elements, along.element),
+    runs: take(document.runs, runs, along.run),
+  };
+}
+
+/** Puts a piece on another wall, as far from the middle as it was or as far as it fits. */
+export function moveToWall(document: StudioDocument, id: string, wall: WallId): StudioDocument {
+  const piece = document.elements.find((item) => item.id === id);
+  return piece ? moveElement(document, id, holdPiece(document.room, { ...piece, wall })) : document;
+}
+
 /** Removes the selected thing. Linear runs mounted on a removed element go with it. */
 export function removeSelection(document: StudioDocument, selection: Selection): StudioDocument {
   if (!selection) return document;
@@ -186,7 +209,7 @@ const COPY_STEP = 0.6096;
 /** One step to the side, or to the other side where the room ends. */
 const beside = (value: number, step: number, limit: number) => (value + step <= limit ? value + step : value - step);
 
-/** Copies a fixture or element beside the original; linear runs on it are not copied. */
+/** Copies a light or element beside the original. Linear light on an edge isn't copied: the edge takes one, and sets its length. */
 export function duplicateSelection(document: StudioDocument, selection: Selection): { document: StudioDocument; selection: Selection } {
   if (selection?.kind === "fixture") {
     const source = document.fixtures.find((item) => item.id === selection.id);
@@ -195,72 +218,99 @@ export function duplicateSelection(document: StudioDocument, selection: Selectio
     const alongX = Math.abs(source.normal[0]) < 0.7;
     const x = alongX ? beside(source.position[0], COPY_STEP, room.width / 2 - 0.05) : source.position[0];
     const z = alongX ? source.position[2] : beside(source.position[2], COPY_STEP, room.depth / 2 - 0.05);
-    const hangs = source.mount === "ceiling" || source.mount === "pendant";
-    const copy: Fixture = {
-      ...source,
-      id: newId("f"),
-      tag: nextTag(document, "D"),
-      position: [x, hangs ? ceilingHeightAt(room, x, z) : source.position[1], z],
-    };
+    const copy: Fixture = { ...source, id: newId("f"), tag: nextTag(document, "D"), position: slideTo(room, source, x, z) };
     return { document: { ...document, fixtures: [...document.fixtures, copy] }, selection: { kind: "fixture", id: copy.id } };
   }
   if (selection?.kind === "element") {
     const source = document.elements.find((item) => item.id === selection.id);
     if (!source) return { document, selection };
-    const { room } = document;
-    const place = source.wall
-      ? { along: beside(source.along, COPY_STEP, wallLength(room, source.wall) / 2 - 0.1) }
-      : { x: beside(source.x, COPY_STEP, room.width / 2 - 0.1) };
+    const range = pieceRange(document.room, source);
+    const place = source.wall ? { along: beside(source.along, COPY_STEP, range.along) } : { x: beside(source.x, COPY_STEP, range.x) };
     const added = addElement(document, { ...source, ...place });
     return { document: added.document, selection: { kind: "element", id: added.id } };
+  }
+  if (selection?.kind === "run") {
+    const source = document.runs.find((item) => item.id === selection.id);
+    if (!source || source.slotId) return { document, selection };
+    const { start, end, normal } = source;
+    const across = cross(normalize(normal), normalize([end[0] - start[0], end[1] - start[1], end[2] - start[2]]));
+    const aside = (step: number) => slideRun(document.room, source, [across[0] * step, across[1] * step, across[2] * step]);
+    const away = (place: { start: Vec3 }) => Math.hypot(place.start[0] - start[0], place.start[1] - start[1], place.start[2] - start[2]);
+    const [one, other] = [aside(COPY_STEP), aside(-COPY_STEP)];
+    // To the other side where a wall is in the way.
+    const copy: LinearRun = { ...source, id: newId("r"), tag: nextTag(document, "L"), ...(away(other) > away(one) + 1e-6 ? other : one) };
+    return { document: { ...document, runs: [...document.runs, copy] }, selection: { kind: "run", id: copy.id } };
   }
   return { document, selection };
 }
 
-/** Closer to a wall or ceiling than this counts as mounted on it. */
-const TOUCHING = 0.05;
-
-/** Changes the room. What hangs on a wall or the ceiling moves with it, and everything stays inside. */
+/**
+ * Changes the room. What hangs on a wall or the ceiling moves with it, what
+ * stands on a piece goes where the piece goes, and everything stays inside.
+ */
 export function updateRoom(document: StudioDocument, patch: Partial<Room>): StudioDocument {
   const before = document.room;
   const room = { ...before, ...patch };
+  const shape = ({ width, depth, height, ceiling }: Room) => JSON.stringify([width, depth, height, ceiling]);
+  // Paint and baseboards are no reason to touch anything.
+  if (shape(room) === shape(before)) return { ...document, room };
   const hw = room.width / 2;
   const hd = room.depth / 2;
   const wider = hw - before.width / 2;
   const deeper = hd - before.depth / 2;
   const hold = (value: number, limit: number) => Math.min(limit, Math.max(-limit, value));
+
+  const holderOf = holderFinder(document);
+  const places = new Map<Element, Element>();
+  const place = (element: Element): Element => {
+    const known = places.get(element);
+    if (known) return known;
+    const holder = holderOf(element);
+    const next = holdPiece(room, holder ? { ...element, ...onto(holder).element(element) } : element);
+    places.set(element, next);
+    return next;
+  };
+  const onto = (holder: Element) => follow(elementFrame(before, holder), elementFrame(room, place(holder)));
+
   return {
     ...document,
     room,
     fixtures: document.fixtures.map((fixture) => {
-      const [x, y, z] = fixture.position;
+      const holder = holderOf(fixture);
+      const moved = holder ? { ...fixture, ...onto(holder).fixture(fixture) } : fixture;
+      const [x, y, z] = moved.position;
       if (fixture.mount === "ceiling" || fixture.mount === "pendant") {
         const nx = hold(x, hw - 0.05);
         const nz = hold(z, hd - 0.05);
-        return { ...fixture, position: [nx, ceilingHeightAt(room, nx, nz), nz] };
+        const top = ceilingHeightAt(room, nx, nz);
+        // One under a cabinet or a shelf stays at that height.
+        return { ...moved, position: [nx, onCeiling(before, fixture.position) ? top : Math.min(y, top), nz] };
       }
       if (fixture.mount === "wall") {
-        const [a, , c] = fixture.normal;
+        const [a, , c] = moved.normal;
+        // Lights on a mirror or a chimney breast keep their distance from the wall behind it.
+        const [toX, toZ] = holder ? [0, 0] : [Math.sign(a) * wider, Math.sign(c) * deeper];
         return {
-          ...fixture,
-          // Lights on a mirror or a chimney breast keep their distance from the wall behind it.
+          ...moved,
           position: [
-            Math.abs(a) > 0.7 ? x - Math.sign(a) * wider : hold(x, hw - 0.05),
+            Math.abs(a) > 0.7 ? x - toX : hold(x, hw - 0.05),
             Math.min(y, room.height - 0.1),
-            Math.abs(c) > 0.7 ? z - Math.sign(c) * deeper : hold(z, hd - 0.05),
+            Math.abs(c) > 0.7 ? z - toZ : hold(z, hd - 0.05),
           ],
         };
       }
-      return { ...fixture, position: [hold(x, hw - 0.1), y, hold(z, hd - 0.1)] };
+      return { ...moved, position: [hold(x, hw - 0.1), y, hold(z, hd - 0.1)] };
     }),
-    elements: document.elements.map((element) => {
-      if (element.wall) return { ...element, along: hold(element.along, wallLength(room, element.wall) / 2) };
-      return { ...element, x: hold(element.x, hw), z: hold(element.z, hd) };
-    }),
+    elements: document.elements.map(place),
     // Runs in millwork follow it by themselves. A flat ceiling has nowhere to hide them.
     runs: document.runs
       .filter((run) => room.ceiling.type !== "flat" || !run.slotId?.startsWith("room/"))
-      .map((run) => (run.slotId ? run : { ...run, ...moveLooseRun(run, before, room) })),
+      .map((run) => {
+        if (run.slotId) return run;
+        const holder = holderOf(run);
+        const moved = holder ? { ...run, ...onto(holder).run(run) } : run;
+        return { ...moved, ...moveLooseRun(moved, holder ? room : before, room) };
+      }),
   };
 }
 
@@ -409,20 +459,53 @@ export function pruneIes(document: StudioDocument): StudioDocument {
   return ies.length === document.ies.length ? document : { ...document, ies };
 }
 
-/** Swaps the product everywhere it is used, keeping positions, aim and zones. */
-export function replaceProduct(document: StudioDocument, ids: string[], product: ProductChoice, catalog: Catalog): StudioDocument {
-  const wanted = new Set(ids);
-  const family = catalog.get(product.familyId);
-  const option = family?.options.find((item) => item.id === product.optionId) ?? family?.options[0];
-  const limit = family && option ? tiltLimit({ family, option }).degrees : 90;
+function versionOf(catalog: Catalog, { familyId, optionId }: ProductChoice) {
+  const family = catalog.get(familyId);
+  const option = family?.options.find((item) => item.id === optionId) ?? family?.options[0];
+  return family && option ? { family, option } : null;
+}
+
+/** How a light would be mounted as this product, or null when that can't go where the light is: a table lamp on the ceiling. */
+function mountAs(item: Fixture, product: ProductChoice, catalog: Catalog): FixtureMount | null {
+  const next = versionOf(catalog, product);
+  const mount = next ? mountFor(next.option) : item.mount;
+  if (mountAccepts(mount, item.normal)) return mount;
+  // Older rooms can have a lamp on the ceiling. It still takes another finish.
+  const now = versionOf(catalog, item.product);
+  return now && mountFor(now.option) === mount ? item.mount : null;
+}
+
+/** Whether a light can become this product in the place where it is. */
+export const canReplace = (item: Fixture | LinearRun, product: ProductChoice, catalog: Catalog) =>
+  "slotId" in item || mountAs(item, product, catalog) !== null;
+
+/**
+ * Swaps the product of the chosen lights, keeping positions, aim and zones. A
+ * light whose place doesn't suit the new product stays as it is. A function
+ * gives each light a product of its own, made from the one it has.
+ */
+export function replaceProduct(document: StudioDocument, ids: string[], product: ProductChoice | ((own: ProductChoice) => ProductChoice), catalog: Catalog): StudioDocument {
+  const wanted = new Map<string, ProductChoice>();
+  for (const item of [...document.fixtures, ...document.runs]) {
+    if (!ids.includes(item.id)) continue;
+    const next = typeof product === "function" ? product(item.product) : product;
+    if (canReplace(item, next, catalog)) wanted.set(item.id, next);
+  }
+  if (wanted.size === 0) return document;
   return {
     ...document,
-    fixtures: document.fixtures.map((item) =>
-      wanted.has(item.id)
-        ? { ...item, product, tilt: Math.min(item.tilt, limit) }
-        : item,
-    ),
-    runs: document.runs.map((item) => (wanted.has(item.id) ? { ...item, product } : item)),
+    fixtures: document.fixtures.map((item) => {
+      const next = wanted.get(item.id);
+      if (!next) return item;
+      const mount = mountAs(item, next, catalog) ?? item.mount;
+      const version = versionOf(catalog, next);
+      const limit = version ? tiltLimit(version).degrees : 90;
+      return { ...item, product: next, mount, drop: mount === item.mount ? item.drop : usualDrop(mount), tilt: Math.min(item.tilt, limit) };
+    }),
+    runs: document.runs.map((item) => {
+      const next = wanted.get(item.id);
+      return next ? { ...item, product: next } : item;
+    }),
   };
 }
 
