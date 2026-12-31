@@ -19,6 +19,7 @@ import {
   type Material,
 } from "three";
 import { LAMP_HEIGHT, type PlacedFixture, type PlacedRun } from "../light/assemble";
+import { GlowLineMaterial } from "./glowLine";
 
 export type FixtureVisual = {
   group: Group;
@@ -55,6 +56,11 @@ export function bodyMaterial(finish: string): MeshStandardMaterial {
   return material;
 }
 
+/** Every shared body material made so far, so the engine can give them the room's reflections. */
+export function fixtureMaterials(): MeshStandardMaterial[] {
+  return [...bodyMaterials.values(), ...cones.values(), ceramic];
+}
+
 const profile = (points: Array<[number, number]>) => points.map(([x, y]) => new Vector2(Math.max(x, 0), y));
 
 /**
@@ -73,6 +79,21 @@ function orient(group: Group, position: readonly number[], down: Vector3, front:
 }
 
 const glow = () => new MeshBasicMaterial({ color: new Color(1, 1, 1), side: DoubleSide });
+
+/** Open drum shade whose fabric is brightest around the bulb and falls off toward the rims. */
+function shadeMesh(top: number, bottom: number, height: number) {
+  const geometry = new CylinderGeometry(top, bottom, height, 48, 12, true);
+  const { position } = geometry.attributes;
+  const colors = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i += 1) {
+    const t = position.getY(i) / height;
+    colors.fill(0.62 + 0.62 * Math.exp(-((t + 0.05) ** 2) * 9), i * 3, i * 3 + 3);
+  }
+  geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+  const material = glow();
+  material.vertexColors = true;
+  return new Mesh<BufferGeometry, MeshBasicMaterial>(geometry, material);
+}
 
 function add(group: Group, geometry: BufferGeometry, material: Material, y = 0) {
   const mesh = new Mesh(geometry, material);
@@ -194,7 +215,7 @@ export function buildFixture(placed: PlacedFixture): FixtureVisual {
       const arm = new Mesh(new BoxGeometry(0.014, 0.014, 0.1), body);
       arm.position.set(0, -0.06, 0.06);
       group.add(arm);
-      const shade = new Mesh<BufferGeometry, MeshBasicMaterial>(new CylinderGeometry(0.062, 0.07, 0.2, 40, 1, true), glow());
+      const shade = shadeMesh(0.062, 0.07, 0.2);
       shade.position.set(0, 0.02, 0.11);
       group.add(shade);
       return { group, lens: shade, lensArea: 2 * Math.PI * 0.066 * 0.2, diffuse: true, hole: null };
@@ -237,7 +258,7 @@ export function buildFixture(placed: PlacedFixture): FixtureVisual {
         add(group, new CylinderGeometry(0.14, 0.14, 0.02, 48), body, 0.01);
         add(group, new CylinderGeometry(0.008, 0.008, bulb - 0.1, 16), body, (bulb - 0.1) / 2);
       }
-      const shade = new Mesh<BufferGeometry, MeshBasicMaterial>(new CylinderGeometry(shadeRadius * 0.84, shadeRadius, shadeHeight, 48, 1, true), glow());
+      const shade = shadeMesh(shadeRadius * 0.84, shadeRadius, shadeHeight);
       shade.position.y = bulb;
       group.add(shade);
       return { group, lens: shade, lensArea: 2 * Math.PI * shadeRadius * 0.92 * shadeHeight, diffuse: true, hole: null };
@@ -268,7 +289,7 @@ function lensDisc(radius: number, square: boolean) {
   return new Mesh<BufferGeometry, MeshBasicMaterial>(geometry, glow());
 }
 
-export type RunVisual = { group: Group; lens: Mesh<BufferGeometry, MeshBasicMaterial>; lensWidth: number };
+export type RunVisual = { group: Group; lens: Mesh<BufferGeometry, GlowLineMaterial>; lensWidth: number };
 
 /** Aluminium channel with a lens; the lit part glows. */
 export function buildRun(placed: PlacedRun, size = { width: 0.016, height: 0.01 }): RunVisual {
@@ -289,13 +310,13 @@ export function buildRun(placed: PlacedRun, size = { width: 0.016, height: 0.01 
 
   const lensWidth = size.width * 0.75;
   const half = Math.max(0.001, placed.litLength / 2);
-  const lens = new Mesh<BufferGeometry, MeshBasicMaterial>(new BufferGeometry(), glow());
-  lens.geometry.setAttribute(
-    "position",
-    new Float32BufferAttribute([-half, 0, -lensWidth / 2, half, 0, -lensWidth / 2, half, 0, lensWidth / 2, -half, 0, lensWidth / 2], 3),
-  );
-  lens.geometry.setAttribute("normal", new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
-  lens.geometry.setIndex([0, 2, 1, 0, 3, 2]);
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute([-half, 0, 0, half, 0, 0, half, 0, 0, -half, 0, 0], 3));
+  geometry.setAttribute("across", new Float32BufferAttribute([0, 1, 2, 3].flatMap(() => [0, 0, lensWidth / 2]), 3));
+  geometry.setAttribute("along", new Float32BufferAttribute([0, 1, 2, 3].flatMap(() => [1, 0, 0]), 3));
+  geometry.setAttribute("side", new Float32BufferAttribute([-1, -1, 1, 1], 1));
+  geometry.setIndex([0, 2, 1, 0, 3, 2]);
+  const lens = new Mesh<BufferGeometry, GlowLineMaterial>(geometry, new GlowLineMaterial());
   lens.matrixAutoUpdate = false;
   lens.matrix.copy(basis).setPosition(middle(placed.litStart, placed.litEnd).addScaledVector(face, 0.0004));
   group.add(lens);
@@ -307,6 +328,6 @@ export function disposeVisual(group: Group) {
   group.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     (object.geometry as BufferGeometry).dispose();
-    if (object.material instanceof MeshBasicMaterial) object.material.dispose();
+    if (object.material instanceof MeshBasicMaterial || object.material instanceof GlowLineMaterial) object.material.dispose();
   });
 }

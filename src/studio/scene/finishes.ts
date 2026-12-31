@@ -106,9 +106,9 @@ const art = (id: string, label: string, color: string) => finish({ id, label, co
 
 const ALL: Finish[] = [
   // Floors
-  finish({ id: "oak-wide-plank", label: "Natural oak, wide plank", texture: "oak-wide-plank", uses: ["floor"], roughness: 0.9 }),
-  finish({ id: "walnut-herringbone", label: "Walnut herringbone", texture: "walnut-herringbone", uses: ["floor"], roughness: 0.8 }),
-  finish({ id: "dark-oak-plank", label: "Dark oak plank", texture: "dark-oak-plank", uses: ["floor"], roughness: 0.85 }),
+  finish({ id: "oak-wide-plank", label: "Natural oak, wide plank", texture: "oak-wide-plank", uses: ["floor"], roughness: 0.9, relief: 0.7 }),
+  finish({ id: "walnut-herringbone", label: "Walnut herringbone", texture: "walnut-herringbone", uses: ["floor"], roughness: 0.8, relief: 0.7 }),
+  finish({ id: "dark-oak-plank", label: "Dark oak plank", texture: "dark-oak-plank", uses: ["floor"], roughness: 0.85, relief: 0.7 }),
   finish({ id: "marble-white", label: "White veined marble", texture: "marble-white", uses: ["floor", "wall", "counter"], roughness: 0.35 }),
   finish({ id: "limestone", label: "Honed limestone", texture: "limestone", uses: ["floor", "wall", "counter"], roughness: 0.8 }),
   finish({ id: "concrete-polished", label: "Polished concrete", texture: "concrete-polished", uses: ["floor", "wall", "counter"], roughness: 0.6 }),
@@ -139,9 +139,9 @@ const ALL: Finish[] = [
   finish({ id: "tile-zellige-green", label: "Stacked glazed tile, deep green", texture: "tile-zellige", tint: "#4c6a5b", uses: ["wall"], roughness: 0.6 }),
 
   // Millwork
-  finish({ id: "walnut-veneer", label: "Walnut", texture: "walnut-veneer", uses: ["cabinet", "wall"], roughness: 0.8 }),
-  finish({ id: "oak-veneer", label: "White oak", texture: "oak-veneer", uses: ["cabinet", "wall"], roughness: 0.85 }),
-  finish({ id: "black-stained-wood", label: "Black-stained oak", texture: "black-stained-wood", uses: ["cabinet", "wall"], roughness: 0.8 }),
+  finish({ id: "walnut-veneer", label: "Walnut", texture: "walnut-veneer", uses: ["cabinet", "wall"], roughness: 0.8, relief: 0.4 }),
+  finish({ id: "oak-veneer", label: "White oak", texture: "oak-veneer", uses: ["cabinet", "wall"], roughness: 0.85, relief: 0.4 }),
+  finish({ id: "black-stained-wood", label: "Black-stained oak", texture: "black-stained-wood", uses: ["cabinet", "wall"], roughness: 0.8, relief: 0.4 }),
   lacquer("lacquer-white", "White lacquer", "#eeece6"),
   lacquer("lacquer-greige", "Greige lacquer", "#c3b8a8"),
   lacquer("lacquer-charcoal", "Charcoal lacquer", "#3c3d40"),

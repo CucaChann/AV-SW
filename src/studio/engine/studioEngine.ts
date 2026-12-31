@@ -1,0 +1,957 @@
+/**
+ * Draws a studio document and keeps its light current.
+ *
+ * The document flows in through `update`. Geometry changes go to the light
+ * solver, which answers in the background; dimming, color and scene changes only
+ * re-add light that is already solved, so they show immediately.
+ */
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  Group,
+  Mesh,
+  NoToneMapping,
+  PMREMGenerator,
+  Raycaster,
+  Scene,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+  type MeshStandardMaterial,
+  type WebGLRenderTarget,
+} from "three";
+import type { Catalog } from "../catalog/types";
+import {
+  assembleLights,
+  automaticWhiteBalance,
+  layerMix,
+  LayerTable,
+  type LightPlan,
+  type PlacedFixture,
+  type PlacedRun,
+} from "../light/assemble";
+import { SolverClient, type SolverOptions, type SolverStatus } from "../light/client";
+import { cross } from "../light/lights";
+import type { LayerMix, LightField } from "../light/solver";
+import type { SolverMesh, Surfaces } from "../light/surfaces";
+import { activeScene } from "../model/operations";
+import type { SavedView, StudioDocument, Vec3, WallId } from "../model/types";
+import { sampleTable } from "../photometry/distribution";
+import { SceneBuilder } from "../scene/build";
+import { getFinish } from "../scene/finishes";
+import { roomTop, wallNormal } from "../scene/frames";
+import type { SceneGeometry, SceneMesh } from "../scene/types";
+import { CameraRig, type CameraMode, type CameraPose } from "./cameraRig";
+import { ExteriorView } from "./exterior";
+import { buildFixture, buildRun, disposeVisual, fixtureMaterials, type FixtureVisual, type RunVisual } from "./fixtureMeshes";
+import { FurnitureLibrary, placePart } from "./furniture";
+import { pictureSize } from "./glowLine";
+import { createSharedUniforms, MaterialLibrary, MAX_HOLES } from "./materials";
+import { Overlay, type OverlayItem } from "./overlay";
+import { PaneSet } from "./panes";
+import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
+import { Pipeline } from "./pipeline";
+import { PlanarReflection } from "./reflection";
+
+export type Quality = "high" | "balanced" | "fast";
+
+type QualitySettings = { samples: number; pixelRatio: number; roomPicture: number; paneReflections: number; floorReflection: boolean };
+
+const QUALITY: Record<Quality, QualitySettings> = {
+  high: { samples: 4, pixelRatio: 2, roomPicture: 256, paneReflections: 2, floorReflection: true },
+  balanced: { samples: 4, pixelRatio: 1.5, roomPicture: 256, paneReflections: 1, floorReflection: true },
+  fast: { samples: 0, pixelRatio: 1, roomPicture: 128, paneReflections: 0, floorReflection: false },
+};
+
+export type EngineOptions = {
+  /** Folder with textures/ and models/, ending in a slash. */
+  base: string;
+  quality?: Quality;
+  solver?: SolverOptions;
+};
+
+export type EngineStatus = SolverStatus & {
+  /** Furniture files still on their way. */
+  loading: number;
+  /** The first lit picture is on screen. */
+  ready: boolean;
+};
+
+export type DisplayMode = "picture" | "lux";
+
+type Drawn = Pickable & {
+  mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
+  light: BufferAttribute;
+  toward: BufferAttribute;
+  solver: SolverMesh;
+  hideBehind?: WallId | "ceiling";
+  /** Attributes that belong to a shared furniture model. */
+  shared: string[];
+};
+
+type Placed<T, V> = { placed: T; key: string; visual: V };
+
+/** Typical room brightness, cd/m2; darker scenes stay a little darker on screen. */
+const TYPICAL_LUMINANCE = 9;
+const FADE_SECONDS = 0.8;
+
+const lumaOf = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+export class StudioEngine {
+  readonly rig: CameraRig;
+  readonly overlay: Overlay;
+  readonly canvas: HTMLCanvasElement;
+  readonly renderer: WebGLRenderer;
+  plan: LightPlan | null = null;
+  geometry: SceneGeometry | null = null;
+  document: StudioDocument | null = null;
+
+  onStatus: (status: EngineStatus) => void = () => {};
+  /** Runs before every picture; overlays that follow the camera hook in here. */
+  onFrame: () => void = () => {};
+  onContextLost: () => void = () => {};
+
+  private readonly scene = new Scene();
+  private readonly fixtureGroup = new Group();
+  private readonly shared = createSharedUniforms();
+  private readonly materials: MaterialLibrary;
+  private readonly furniture: FurnitureLibrary;
+  private readonly exterior = new ExteriorView();
+  private readonly panes: PaneSet;
+  private readonly pmrem: PMREMGenerator;
+  private readonly solver: SolverClient;
+  private readonly builder = new SceneBuilder();
+  private readonly layers = new LayerTable();
+  private readonly floorMirror = new PlanarReflection(true);
+  private readonly layer: HTMLDivElement;
+  private readonly observer: ResizeObserver;
+  private readonly settings: QualitySettings;
+  private readonly raycaster = new Raycaster();
+  private pipeline: Pipeline;
+  private catalog: Catalog | null = null;
+
+  private meshes: Drawn[] = [];
+  private drawnScene = new Map<SceneMesh, Drawn>();
+  private drawnModels = new Map<string, Drawn>();
+  private fixtures = new Map<string, Placed<PlacedFixture, FixtureVisual>>();
+  private runs = new Map<string, Placed<PlacedRun, RunVisual>>();
+  private loading = 0;
+  private modelTimer = 0;
+
+  private field: LightField | null = null;
+  private solved: Drawn[] = [];
+  private surfaces: Surfaces | null = null;
+  private lux = new Float32Array(0);
+  private toward = new Float32Array(0);
+  /** Share of each sample in the room's average brightness. */
+  private weights = new Float32Array(0);
+  private meanLux = 80;
+  private mix = new Map<number, LayerMix>();
+  private fade: { from: Map<number, LayerMix>; to: Map<number, LayerMix>; elapsed: number } | null = null;
+  private lightDirty = false;
+  private exposure = 0;
+  private exposureTarget = 0.02;
+  private brightness = TYPICAL_LUMINANCE;
+  private mode: DisplayMode = "picture";
+
+  private roomPicture: WebGLRenderTarget | null = null;
+  private roomDue = 0;
+  private roomPasses = 0;
+  private roomTimer = 0;
+
+  private raf = 0;
+  private last = 0;
+  private disposed = false;
+  private width = 1;
+  private height = 1;
+  private scale = 1;
+  private frameTime = 1 / 60;
+  private moving = false;
+  private outside = false;
+  private status: SolverStatus = { progress: 0, busy: true, error: null };
+  private ready = false;
+
+  constructor(
+    private readonly container: HTMLElement,
+    options: EngineOptions,
+  ) {
+    this.settings = QUALITY[options.quality ?? "high"];
+    this.canvas = document.createElement("canvas");
+    this.canvas.className = "studio-canvas";
+    this.layer = document.createElement("div");
+    this.layer.className = "studio-layer";
+    container.append(this.canvas, this.layer);
+
+    this.renderer = new WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: "high-performance", alpha: false });
+    this.renderer.toneMapping = NoToneMapping;
+    this.renderer.setPixelRatio(1);
+    this.canvas.addEventListener("webglcontextlost", this.lost);
+    const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+
+    this.materials = new MaterialLibrary(options.base, this.shared, anisotropy, () => this.refreshRoomPicture());
+    this.furniture = new FurnitureLibrary(options.base, this.shared, anisotropy);
+    this.panes = new PaneSet(this.scene, this.shared);
+    this.pmrem = new PMREMGenerator(this.renderer);
+    this.pipeline = new Pipeline(this.renderer, this.settings.samples);
+    this.rig = new CameraRig(this.canvas, () => this.invalidate());
+    this.overlay = new Overlay(this.layer);
+    this.scene.add(this.exterior.mesh, this.fixtureGroup);
+    this.scene.matrixWorldAutoUpdate = true;
+
+    this.solver = new SolverClient(options.solver);
+    this.solver.onScene = (surfaces, field, tag) => this.adoptField(surfaces, field, tag as Drawn[]);
+    this.solver.onUpdate = () => {
+      this.lightDirty = true;
+      if (!this.ready) this.ready = true;
+      this.report();
+      this.refreshRoomPicture();
+      this.invalidate();
+    };
+    this.solver.onStatus = (status) => {
+      this.status = status;
+      this.report();
+    };
+
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(container);
+    this.resize();
+  }
+
+  private report() {
+    this.onStatus({ ...this.status, loading: this.loading, ready: this.ready });
+  }
+
+  private lost = (event: Event) => {
+    event.preventDefault();
+    this.onContextLost();
+  };
+
+  // ---------------------------------------------------------------- document
+
+  /** `interacting` favors a quick answer while something is being dragged. */
+  update(document: StudioDocument, catalog: Catalog, interacting = false) {
+    const before = this.document;
+    this.document = document;
+    const newCatalog = catalog !== this.catalog;
+    this.catalog = catalog;
+    const newRoom = !before || before.room !== document.room;
+    const newScene = newRoom || before.elements !== document.elements;
+    const newLights =
+      newScene || newCatalog || before.fixtures !== document.fixtures || before.runs !== document.runs || before.zones !== document.zones || before.ies !== document.ies;
+
+    if (newRoom) this.rig.setRoom(document.room);
+    if (newScene) {
+      const geometry = this.builder.build(document);
+      const samePanes =
+        this.geometry && this.geometry.panes.length === geometry.panes.length && geometry.panes.every((pane, i) => pane === this.geometry!.panes[i]);
+      this.geometry = geometry;
+      if (!samePanes) {
+        this.panes.set(geometry.panes);
+        this.panes.setRoom(this.roomPicture?.texture ?? null);
+      }
+      const { width, depth } = document.room;
+      const top = roomTop(document.room);
+      this.shared.uBoxMin.value.set(-width / 2, 0, -depth / 2);
+      this.shared.uBoxMax.value.set(width / 2, top, depth / 2);
+      this.shared.uProbe.value.set(0, Math.min(1.5, top * 0.55), 0);
+      this.syncMeshes();
+    }
+    if (newLights && this.geometry) {
+      this.plan = assembleLights(document, this.geometry, catalog, this.layers);
+      this.syncFixtures(this.plan);
+      this.solver.setLights(this.plan.lights, interacting);
+    }
+    const newLook = newLights || before.scenes !== document.scenes || before.activeSceneId !== document.activeSceneId || before.view !== document.view;
+    if (newLook) {
+      this.exterior.set(document.view.exterior);
+      const jump = before !== null && (before.activeSceneId !== document.activeSceneId || before.view.exterior !== document.view.exterior);
+      this.setMix(jump);
+    }
+    this.invalidate();
+  }
+
+  private setMix(smooth: boolean) {
+    const { document, plan } = this;
+    if (!document || !plan) return;
+    const scene = activeScene(document);
+    const { exterior, whiteBalanceK } = document.view;
+    const target = layerMix(plan.layers, scene, exterior, whiteBalanceK ?? automaticWhiteBalance(plan.layers, scene, exterior));
+    if (smooth && this.mix.size > 0) {
+      this.fade = { from: this.mix, to: target, elapsed: 0 };
+    } else {
+      this.mix = target;
+      this.fade = null;
+    }
+    this.lightDirty = true;
+    this.refreshRoomPicture();
+  }
+
+  /** White balance in use, for the readout next to the automatic setting. */
+  get whiteBalance() {
+    const { document, plan } = this;
+    if (!document || !plan) return 3400;
+    return document.view.whiteBalanceK ?? automaticWhiteBalance(plan.layers, activeScene(document), document.view.exterior);
+  }
+
+  // ---------------------------------------------------------------- meshes
+
+  private syncMeshes() {
+    const { geometry } = this;
+    if (!geometry) return;
+    const next: Drawn[] = [];
+    const keepScene = new Map<SceneMesh, Drawn>();
+    for (const source of geometry.meshes) {
+      const drawn = this.drawnScene.get(source) ?? this.drawSceneMesh(source);
+      keepScene.set(source, drawn);
+      next.push(drawn);
+    }
+    const keepModels = new Map<string, Drawn>();
+    for (const placement of geometry.models) {
+      const model = this.furniture.peek(placement.modelId);
+      if (!model) {
+        this.fetchModel(placement.modelId);
+        continue;
+      }
+      model.parts.forEach((part, index) => {
+        const key = JSON.stringify([placement.elementId, placement.modelId, index, placement.position, placement.rotation, placement.scale]);
+        let drawn = this.drawnModels.get(key);
+        if (!drawn) {
+          const placed = placePart(part, placement);
+          drawn = this.createDrawn(
+            `${placement.elementId}/${index}`,
+            { kind: "element", id: placement.elementId },
+            null,
+            placed.geometry,
+            part.material,
+            { positions: placed.positions, normals: placed.normals, indices: placed.indices, reflectance: part.reflectance, occludes: true, receives: true, twoSided: part.leaves, cellSize: 0.12 },
+            ["uv", "uv1", "uv2", "color"],
+          );
+        }
+        drawn.hideBehind = placement.hideBehind;
+        keepModels.set(key, drawn);
+        next.push(drawn);
+      });
+    }
+
+    const kept = new Set(next);
+    const old = new Map(this.meshes.map((drawn) => [drawn.id, drawn]));
+    for (const drawn of next) {
+      if (this.meshes.includes(drawn)) continue;
+      this.borrowLight(drawn, old.get(drawn.id));
+      this.scene.add(drawn.mesh);
+    }
+    for (const drawn of this.meshes) {
+      if (kept.has(drawn)) continue;
+      this.scene.remove(drawn.mesh);
+      for (const name of drawn.shared) drawn.mesh.geometry.deleteAttribute(name);
+      drawn.mesh.geometry.dispose();
+    }
+    this.meshes = next;
+    this.drawnScene = keepScene;
+    this.drawnModels = keepModels;
+    this.materials.setEnvironment(this.roomPicture?.texture ?? null);
+    this.setEnvironment(this.roomPicture?.texture ?? null);
+
+    // Give furniture a moment to arrive, so the first picture has it in place.
+    window.clearTimeout(this.modelTimer);
+    if (this.loading > 0 && !this.ready) {
+      this.modelTimer = window.setTimeout(() => this.solve(), 2500);
+    } else {
+      this.solve();
+    }
+  }
+
+  private solve() {
+    const { meshes } = this;
+    this.solver.setScene(meshes.map((drawn) => drawn.solver), meshes);
+  }
+
+  private drawSceneMesh(source: SceneMesh): Drawn {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new BufferAttribute(source.positions, 3));
+    geometry.setAttribute("normal", new BufferAttribute(source.normals, 3));
+    geometry.setAttribute("uv", new BufferAttribute(source.uvs, 2));
+    geometry.setIndex(new BufferAttribute(source.indices, 1));
+    const { owner } = source;
+    const use = owner.kind === "surface" && (owner.id === "ceiling" || owner.id === "floor") ? owner.id : "plain";
+    const drawn = this.createDrawn(source.id, owner, source.finish, geometry, this.materials.get(source.finish, use, source.twoSided === true), {
+      positions: source.positions,
+      normals: source.normals,
+      indices: source.indices,
+      reflectance: getFinish(source.finish).reflectance,
+      occludes: source.occludes,
+      receives: source.receives,
+      twoSided: source.twoSided,
+      cellSize: source.cellSize,
+    });
+    drawn.hideBehind = source.hideBehind;
+    return drawn;
+  }
+
+  private createDrawn(
+    id: string,
+    owner: Drawn["owner"],
+    finish: string | null,
+    geometry: BufferGeometry,
+    material: MeshStandardMaterial,
+    solver: SolverMesh,
+    shared: string[] = [],
+  ): Drawn {
+    const count = solver.positions.length;
+    const light = new BufferAttribute(new Float32Array(count), 3);
+    const toward = new BufferAttribute(new Float32Array(count), 3);
+    geometry.setAttribute("aLight", light);
+    geometry.setAttribute("aToward", toward);
+    const mesh = new Mesh(geometry, material);
+    mesh.name = id;
+    mesh.matrixAutoUpdate = false;
+    return { id, owner, finish, mesh, light, toward, solver, shared, positions: solver.positions, normals: solver.normals, indices: solver.indices, visible: true };
+  }
+
+  /** Something plausible until the solver answers: the light it had before, or the room's average. */
+  private borrowLight(drawn: Drawn, before: Drawn | undefined) {
+    const { light, toward } = drawn;
+    if (before && before.light.array.length === light.array.length) {
+      (light.array as Float32Array).set(before.light.array as Float32Array);
+      (toward.array as Float32Array).set(before.toward.array as Float32Array);
+      return;
+    }
+    const average = [0, 0, 0];
+    if (before && before.light.count > 0) {
+      const { array } = before.light;
+      for (let i = 0; i < array.length; i += 1) average[i % 3] += array[i] / before.light.count;
+    } else {
+      average.fill(this.ready ? this.meanLux * 0.6 : 20);
+    }
+    for (let i = 0; i < light.array.length; i += 1) light.array[i] = average[i % 3];
+  }
+
+  private fetchModel(id: string) {
+    this.loading += 1;
+    this.report();
+    void this.furniture.load(id).then(() => {
+      this.loading -= 1;
+      if (this.disposed) return;
+      this.report();
+      if (this.loading === 0) this.syncMeshes();
+      this.invalidate();
+    });
+  }
+
+  private syncFixtures(plan: LightPlan) {
+    const fixtures = new Map<string, Placed<PlacedFixture, FixtureVisual>>();
+    for (const placed of plan.fixtures) {
+      const { fixture, product } = placed;
+      const key = JSON.stringify([fixture.position, fixture.normal, fixture.tilt, fixture.heading, fixture.drop, fixture.product.finish, product.family.id, product.option.id]);
+      const before = this.fixtures.get(fixture.id);
+      let visual = before?.visual;
+      if (!before || before.key !== key) {
+        if (before) this.removeVisual(before.visual.group);
+        visual = buildFixture(placed);
+        this.fixtureGroup.add(visual.group);
+      }
+      fixtures.set(fixture.id, { placed, key, visual: visual! });
+    }
+    for (const [id, { visual }] of this.fixtures) if (!fixtures.has(id)) this.removeVisual(visual.group);
+    this.fixtures = fixtures;
+
+    const runs = new Map<string, Placed<PlacedRun, RunVisual>>();
+    for (const placed of plan.runs) {
+      const key = JSON.stringify([placed.start, placed.end, placed.litStart, placed.litEnd, placed.axis, placed.run.product.finish]);
+      const before = this.runs.get(placed.run.id);
+      let visual = before?.visual;
+      if (!before || before.key !== key) {
+        if (before) this.removeVisual(before.visual.group);
+        visual = buildRun(placed);
+        this.fixtureGroup.add(visual.group);
+      }
+      runs.set(placed.run.id, { placed, key, visual: visual! });
+    }
+    for (const [id, { visual }] of this.runs) if (!runs.has(id)) this.removeVisual(visual.group);
+    this.runs = runs;
+
+    // Recessed openings nearest the middle of the list win if there are ever too many.
+    let count = 0;
+    for (const { visual } of fixtures.values()) {
+      const { hole } = visual;
+      if (!hole || count >= MAX_HOLES) continue;
+      this.shared.uHoles.value[count].set(hole.x, hole.y, hole.z, hole.square ? -hole.radius : hole.radius);
+      this.shared.uHoleTurn.value[count] = hole.turn;
+      count += 1;
+    }
+    this.shared.uHoleCount.value = count;
+    this.setEnvironment(this.roomPicture?.texture ?? null);
+  }
+
+  private removeVisual(group: Group) {
+    this.fixtureGroup.remove(group);
+    disposeVisual(group);
+  }
+
+  // ---------------------------------------------------------------- light
+
+  private adoptField(surfaces: Surfaces, field: LightField, meshes: Drawn[]) {
+    this.surfaces = surfaces;
+    this.field = field;
+    this.solved = meshes;
+    this.lux = new Float32Array(surfaces.sampleCount * 3);
+    this.toward = new Float32Array(surfaces.sampleCount * 3);
+    this.weights = new Float32Array(surfaces.sampleCount);
+    let total = 0;
+    meshes.forEach((drawn, index) => {
+      const offset = surfaces.meshOffset[index];
+      if (offset < 0) return;
+      const reflectance = lumaOf(...drawn.solver.reflectance);
+      for (let i = 0; i < drawn.positions.length / 3; i += 1) {
+        this.weights[offset + i] = surfaces.area[offset + i] * Math.sqrt(reflectance);
+        total += surfaces.area[offset + i];
+      }
+    });
+    for (let i = 0; i < this.weights.length; i += 1) this.weights[i] /= total;
+  }
+
+  private composeLight() {
+    const { field, surfaces, lux, toward, weights } = this;
+    this.lightDirty = false;
+    if (!field || !surfaces || field.layerIds.length === 0) return;
+    field.compose(this.mix, lux, toward);
+    this.solved.forEach((drawn, index) => {
+      const offset = surfaces.meshOffset[index];
+      if (offset < 0) return;
+      const from = offset * 3;
+      const to = from + drawn.light.array.length;
+      (drawn.light.array as Float32Array).set(lux.subarray(from, to));
+      (drawn.toward.array as Float32Array).set(toward.subarray(from, to));
+      drawn.light.needsUpdate = true;
+      drawn.toward.needsUpdate = true;
+    });
+
+    // Average of square roots: a few bright scallops don't darken the picture.
+    let soft = 0;
+    let mean = 0;
+    let area = 0;
+    for (let i = 0; i < weights.length; i += 1) {
+      const value = lumaOf(lux[i * 3], lux[i * 3 + 1], lux[i * 3 + 2]);
+      soft += Math.sqrt(value) * weights[i];
+      mean += value * surfaces.area[i];
+      area += surfaces.area[i];
+    }
+    this.meanLux = mean / Math.max(area, 1e-6);
+    this.shared.uMeanLux.value = this.meanLux;
+    this.brightness = Math.max(0.02, soft ** 2 / Math.PI);
+  }
+
+  private updateExposure(seconds: number): boolean {
+    const compensation = 2 ** (this.document?.view.exposure ?? 0);
+    // Partly adapts: a goodnight scene should still feel darker than a cleaning scene.
+    const target = (0.3 / (this.brightness ** 0.82 * TYPICAL_LUMINANCE ** 0.18)) * compensation;
+    this.exposureTarget = target;
+    if (this.exposure === 0 || !this.ready) {
+      this.exposure = target;
+      return false;
+    }
+    const step = 1 - Math.exp(-seconds / 0.16);
+    const next = Math.exp(Math.log(this.exposure) + (Math.log(target) - Math.log(this.exposure)) * step);
+    const done = Math.abs(Math.log(next / target)) < 0.004;
+    this.exposure = done ? target : next;
+    return !done;
+  }
+
+  private advanceFade(seconds: number): boolean {
+    const { fade } = this;
+    if (!fade) return false;
+    fade.elapsed += seconds;
+    const t = Math.min(1, fade.elapsed / FADE_SECONDS);
+    const k = t * t * (3 - 2 * t);
+    const mix = new Map<number, LayerMix>();
+    for (const layer of new Set([...fade.from.keys(), ...fade.to.keys()])) {
+      const from = fade.from.get(layer) ?? { level: 0, color: fade.to.get(layer)!.color };
+      const to = fade.to.get(layer) ?? { level: 0, color: from.color };
+      // Even steps for the eye, not for the light meter.
+      const level = (Math.sqrt(from.level) + (Math.sqrt(to.level) - Math.sqrt(from.level)) * k) ** 2;
+      mix.set(layer, { level, color: [0, 1, 2].map((i) => from.color[i] + (to.color[i] - from.color[i]) * k) as LayerMix["color"] });
+    }
+    this.mix = t >= 1 ? fade.to : mix;
+    if (t >= 1) this.fade = null;
+    this.lightDirty = true;
+    return true;
+  }
+
+  /** Brightness of every lens and shade as seen from `eye`. */
+  private setLenses(eye: Vector3, ceiling: number) {
+    const off = this.meanLux * 0.12;
+    const soften = (value: number, limit: number) => limit * (1 - Math.exp(-value / limit));
+    for (const { placed, visual } of this.fixtures.values()) {
+      const { lens } = visual;
+      if (!lens) continue;
+      const mix = this.mix.get(placed.layer);
+      if (!mix || mix.level <= 0) {
+        lens.material.color.setRGB(off, off, off);
+        continue;
+      }
+      let value: number;
+      if (visual.diffuse) {
+        value = soften((placed.product.lumens * mix.level) / (Math.PI * visual.lensArea), ceiling * 0.22);
+      } else {
+        value = soften(this.candela(placed.position, placed.axis, placed.front, placed.product.table, eye, visual.lensArea) * placed.product.lumens * mix.level, ceiling);
+      }
+      lens.material.color.setRGB(mix.color[0] * value + off, mix.color[1] * value + off, mix.color[2] * value + off);
+    }
+    for (const { placed, visual } of this.runs.values()) {
+      const mix = this.mix.get(placed.layer);
+      if (!mix || mix.level <= 0) {
+        visual.lens.material.color.setRGB(off, off, off);
+        continue;
+      }
+      const middle: Vec3 = [0, 1, 2].map((i) => (placed.litStart[i] + placed.litEnd[i]) / 2) as Vec3;
+      const along = [0, 1, 2].map((i) => (placed.end[i] - placed.start[i]) / Math.max(placed.length, 1e-6)) as Vec3;
+      const perMeter = this.candela(middle, placed.axis, along, placed.product.table, eye, visual.lensWidth);
+      const value = soften(perMeter * placed.product.lumensPerMeter * mix.level, ceiling * 0.5);
+      visual.lens.material.color.setRGB(mix.color[0] * value + off, mix.color[1] * value + off, mix.color[2] * value + off);
+    }
+  }
+
+  /** Luminance per lumen toward `eye` for a lens of the given area. */
+  private candela(position: Vec3, axis: Vec3, front: Vec3, table: PlacedFixture["product"]["table"], eye: Vector3, area: number) {
+    const d: Vec3 = [eye.x - position[0], eye.y - position[1], eye.z - position[2]];
+    const l = Math.hypot(...d) || 1;
+    const along = (d[0] * axis[0] + d[1] * axis[1] + d[2] * axis[2]) / l;
+    if (along <= 0) return 0;
+    const side = cross(axis, front);
+    const c = Math.atan2(d[0] * side[0] + d[1] * side[1] + d[2] * side[2], d[0] * front[0] + d[1] * front[1] + d[2] * front[2]);
+    return sampleTable(table, Math.acos(Math.min(1, along)), c < 0 ? c + Math.PI * 2 : c) / (area * Math.max(along, 0.2));
+  }
+
+  // ---------------------------------------------------------------- reflections
+
+  private refreshRoomPicture() {
+    // The second pass picks up reflections of reflections.
+    this.roomPasses = 2;
+    this.waitForRoom(120);
+    this.invalidate();
+  }
+
+  private waitForRoom(milliseconds: number) {
+    this.roomDue = performance.now() + milliseconds;
+    window.clearTimeout(this.roomTimer);
+    this.roomTimer = window.setTimeout(() => this.invalidate(), milliseconds + 5);
+  }
+
+  private captureRoom() {
+    this.roomPasses -= 1;
+    if (this.roomPasses > 0) this.waitForRoom(200);
+    for (const { mesh } of this.meshes) mesh.visible = true;
+    for (const { visual } of this.fixtures.values()) visual.group.visible = true;
+    this.exterior.mesh.visible = true;
+    this.panes.setVisible(() => false);
+    this.shared.uMirrorOn.value = 0;
+    const heat = this.shared.uHeat.value;
+    this.shared.uHeat.value = 0;
+    this.setLenses(this.shared.uProbe.value, 14 / this.exposure);
+    pictureSize.value.setScalar(this.settings.roomPicture);
+    const before = this.roomPicture;
+    this.roomPicture = this.pmrem.fromScene(this.scene, 0, 0.05, 100, { size: this.settings.roomPicture, position: this.shared.uProbe.value });
+    this.shared.uHeat.value = heat;
+    before?.dispose();
+    this.materials.setEnvironment(this.roomPicture.texture);
+    this.setEnvironment(this.roomPicture.texture);
+    this.panes.setRoom(this.roomPicture.texture);
+  }
+
+  /** Room reflections on furniture and fixtures. */
+  private setEnvironment(texture: WebGLRenderTarget["texture"] | null) {
+    for (const material of [...this.furniture.materials(), ...fixtureMaterials()]) {
+      if (material.envMap === texture) continue;
+      const first = material.envMap === null || texture === null;
+      material.envMap = texture;
+      if (first) material.needsUpdate = true;
+    }
+  }
+
+  // ---------------------------------------------------------------- frames
+
+  invalidate() {
+    if (this.raf || this.disposed) return;
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  private frame = (now: number) => {
+    this.raf = 0;
+    if (this.disposed || !this.document) return;
+    const seconds = this.moving ? Math.min(0.1, (now - this.last) / 1000) : 1 / 60;
+    if (this.moving) this.adaptResolution((now - this.last) / 1000);
+    this.last = now;
+    const travelling = this.rig.update(seconds);
+    const fading = this.advanceFade(seconds);
+    if (this.lightDirty) this.composeLight();
+    const adapting = this.updateExposure(seconds);
+    if (this.ready && this.roomPasses > 0 && performance.now() >= this.roomDue && !fading) this.captureRoom();
+    const wasMoving = this.moving;
+    this.moving = travelling || fading || adapting;
+    // The last frame of a movement is drawn at full sharpness.
+    this.draw(this.moving ? this.scale : 1);
+    if (this.moving || wasMoving) this.invalidate();
+  };
+
+  /** Lowers the resolution while moving on slow graphics hardware. */
+  private adaptResolution(seconds: number) {
+    this.frameTime += (Math.min(0.5, seconds) - this.frameTime) * 0.15;
+    if (this.frameTime > 1 / 26) this.scale = Math.max(0.4, this.scale * 0.92);
+    else if (this.frameTime < 1 / 50) this.scale = Math.min(1, this.scale * 1.04);
+  }
+
+  private draw(scale: number) {
+    const ratio = Math.min(window.devicePixelRatio || 1, this.settings.pixelRatio) * scale;
+    const w = Math.max(2, Math.round(this.width * ratio));
+    const h = Math.max(2, Math.round(this.height * ratio));
+    if (this.canvas.width !== w || this.canvas.height !== h) this.renderer.setSize(w, h, false);
+    this.pipeline.setSize(w, h);
+    this.renderPicture(w, h, null);
+    this.onFrame();
+    this.overlay.render(this.renderer, this.rig.camera);
+  }
+
+  /** One complete picture with reflections, into `target` or onto the screen. */
+  renderPicture(width: number, height: number, target: WebGLRenderTarget | null) {
+    const { rig, pipeline, renderer, shared } = this;
+    const { camera } = rig;
+    camera.updateMatrixWorld();
+    const eye = new Vector3().setFromMatrixPosition(camera.matrixWorld);
+    const lux = this.mode === "lux";
+    shared.uHeat.value = lux ? 1 : 0;
+    pipeline.settings.flat = lux;
+    pipeline.settings.exposure = this.exposure;
+    this.showFrom(eye);
+    this.exterior.setExposure(this.exposure);
+    const backdrop = lux ? 0.012 : 0.028 / this.exposure;
+    renderer.setClearColor(new Color(backdrop, backdrop * 1.04, backdrop * 1.12), 1);
+
+    const lens = 90 / this.exposure;
+    pictureSize.value.set(width, height);
+    shared.uMirrorOn.value = 0;
+    this.panes.useRoomPicture();
+    if (!lux && rig.mode !== "plan" && !this.outside) {
+      const { perspective } = rig;
+      if (this.settings.floorReflection && this.floorIsPolished()) {
+        this.floorMirror.setSize(width * 0.5, height * 0.5);
+        const floor = this.meshes.filter((drawn) => drawn.owner.kind === "surface" && drawn.owner.id === "floor");
+        for (const { mesh } of floor) mesh.visible = false;
+        this.setLenses(new Vector3(eye.x, -eye.y, eye.z), 30 / this.exposure);
+        pictureSize.value.set(width * 0.5, height * 0.5);
+        const drawn = this.floorMirror.render(renderer, this.scene, perspective, new Vector3(0, 0, 0), new Vector3(0, 1, 0));
+        for (const { mesh } of floor) mesh.visible = true;
+        if (drawn) {
+          shared.uMirror.value = this.floorMirror.target.texture;
+          shared.uMirrorMatrix.value.copy(this.floorMirror.matrix);
+          shared.uMirrorLevels.value = this.floorMirror.levels;
+        }
+        if (this.settings.paneReflections > 0) {
+          this.panes.render(renderer, this.scene, perspective, this.settings.paneReflections, width, height, (mirrored) => this.setLenses(mirrored, lens));
+        }
+        shared.uMirrorOn.value = drawn ? 1 : 0;
+      } else if (this.settings.paneReflections > 0) {
+        this.panes.render(renderer, this.scene, perspective, this.settings.paneReflections, width, height, (mirrored) => this.setLenses(mirrored, lens));
+      }
+    }
+    this.setLenses(eye, lens);
+    pictureSize.value.set(width, height);
+    pipeline.render(this.scene, camera, target);
+  }
+
+  private floorIsPolished() {
+    const finish = this.document ? getFinish(this.document.room.finishes.floor) : null;
+    return finish !== null && finish.roughness < 0.7;
+  }
+
+  /** Hides whatever stands between an outside viewpoint and the room. */
+  private showFrom(eye: Vector3) {
+    const { room } = this.document!;
+    const beyond: Record<WallId | "ceiling", boolean> = {
+      north: eye.z < -room.depth / 2,
+      south: eye.z > room.depth / 2,
+      east: eye.x > room.width / 2,
+      west: eye.x < -room.width / 2,
+      ceiling: eye.y > room.height,
+    };
+    this.outside = Object.values(beyond).some(Boolean);
+    const lux = this.mode === "lux";
+    for (const drawn of this.meshes) {
+      drawn.visible = !(drawn.hideBehind && beyond[drawn.hideBehind]);
+      drawn.mesh.visible = drawn.visible;
+    }
+    this.exterior.mesh.visible = !this.outside && !lux;
+    this.panes.setVisible((group) => !lux && !(group.hideBehind && beyond[group.hideBehind]));
+    for (const { placed, visual } of this.fixtures.values()) {
+      const n = placed.fixture.normal;
+      const wall = (["north", "east", "south", "west"] as const).find((id) => {
+        const w = wallNormal(id);
+        return w[0] * n[0] + w[2] * n[2] > 0.9;
+      });
+      visual.group.visible = !(wall && beyond[wall]);
+    }
+  }
+
+  get isOutside() {
+    return this.outside;
+  }
+
+  private resize() {
+    const { clientWidth, clientHeight } = this.container;
+    if (clientWidth < 2 || clientHeight < 2) return;
+    this.width = clientWidth;
+    this.height = clientHeight;
+    this.rig.setAspect(clientWidth / clientHeight);
+    this.overlay.setSize(clientWidth, clientHeight);
+    this.invalidate();
+  }
+
+  // ---------------------------------------------------------------- views
+
+  setMode(mode: CameraMode) {
+    this.rig.setMode(mode);
+  }
+
+  setDisplay(mode: DisplayMode, topLux = 500) {
+    this.mode = mode;
+    this.shared.uHeatMax.value = topLux;
+    this.invalidate();
+  }
+
+  showView(view: SavedView | CameraPose, animate = true) {
+    if (this.rig.mode !== "orbit") this.rig.setMode("orbit");
+    const pose = { position: view.position, target: view.target, fov: view.fov };
+    if (animate) this.rig.flyTo(pose, 1.1);
+    else this.rig.jumpTo(pose);
+  }
+
+  setOverlay(items: OverlayItem[]) {
+    this.overlay.set(items);
+    this.invalidate();
+  }
+
+  // ---------------------------------------------------------------- picking
+
+  /** Ray through a point of the page. */
+  ray(clientX: number, clientY: number): { origin: Vec3; direction: Vec3 } {
+    const box = this.canvas.getBoundingClientRect();
+    const at = new Vector2(((clientX - box.left) / box.width) * 2 - 1, 1 - ((clientY - box.top) / box.height) * 2);
+    this.rig.camera.updateMatrixWorld();
+    this.raycaster.setFromCamera(at, this.rig.camera);
+    const { origin, direction } = this.raycaster.ray;
+    return { origin: [origin.x, origin.y, origin.z], direction: [direction.x, direction.y, direction.z] };
+  }
+
+  /** Surface or object under a point of the page; `accept` can skip some. */
+  pick(clientX: number, clientY: number, accept?: (mesh: Pickable) => boolean): SurfaceHit | null {
+    const { origin, direction } = this.ray(clientX, clientY);
+    return pickSurface(accept ? this.meshes.filter(accept) : this.meshes, origin, direction);
+  }
+
+  /** Lux (white-balanced RGB's luminance) at a picked point. */
+  luxAt(hit: SurfaceHit): number {
+    const drawn = this.meshes.find((mesh) => mesh.id === hit.id);
+    if (!drawn) return 0;
+    const { array } = drawn.light;
+    return hit.vertices.reduce((sum, index, k) => sum + hit.weights[k] * lumaOf(array[index * 3], array[index * 3 + 1], array[index * 3 + 2]), 0);
+  }
+
+  /** Fixture or run near a point of the page, preferring the closest on screen. */
+  pickLight(clientX: number, clientY: number, reach = 16): { kind: "fixture" | "run"; id: string; distance: number } | null {
+    const box = this.canvas.getBoundingClientRect();
+    const x = clientX - box.left;
+    const y = clientY - box.top;
+    const surface = this.pick(clientX, clientY);
+    const { origin } = this.ray(clientX, clientY);
+    const limit = surface ? surface.distance + 0.25 : Infinity;
+    let best: { kind: "fixture" | "run"; id: string; distance: number } | null = null;
+    const consider = (kind: "fixture" | "run", id: string, pixels: number, point: Vec3) => {
+      const away = Math.hypot(point[0] - origin[0], point[1] - origin[1], point[2] - origin[2]);
+      if (pixels > reach || away > limit || (best && best.distance <= pixels)) return;
+      best = { kind, id, distance: pixels };
+    };
+    for (const [id, { placed, visual }] of this.fixtures) {
+      if (!visual.group.visible) continue;
+      const at = this.project(placed.position);
+      if (at) consider("fixture", id, Math.max(0, Math.hypot(at.x - x, at.y - y) - at.scale * 0.05), placed.position);
+    }
+    for (const [id, { placed }] of this.runs) {
+      const a = this.project(placed.start);
+      const b = this.project(placed.end);
+      if (!a || !b) continue;
+      const l2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+      const t = l2 > 0 ? Math.min(1, Math.max(0, ((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / l2)) : 0;
+      const point = [0, 1, 2].map((i) => placed.start[i] + (placed.end[i] - placed.start[i]) * t) as Vec3;
+      consider("run", id, Math.hypot(a.x + (b.x - a.x) * t - x, a.y + (b.y - a.y) * t - y), point);
+    }
+    return best;
+  }
+
+  /** Page position of a point in the room; `scale` is pixels per metre there. Null when behind the camera. */
+  project(point: Vec3): { x: number; y: number; scale: number } | null {
+    const { camera } = this.rig;
+    const v = new Vector3(...point).applyMatrix4(camera.matrixWorldInverse);
+    if (this.rig.mode !== "plan" && v.z > -0.02) return null;
+    const depth = this.rig.mode === "plan" ? 1 : -v.z;
+    v.applyMatrix4(camera.projectionMatrix);
+    return { x: ((v.x + 1) / 2) * this.width, y: ((1 - v.y) / 2) * this.height, scale: ((camera.projectionMatrix.elements[5] / depth) * this.height) / 2 };
+  }
+
+  /** Everything that can be hit by a ray, for aiming lines. */
+  get pickables(): Pickable[] {
+    return this.meshes;
+  }
+
+  /** Meshes that belong to one element, for outlines and measuring. */
+  meshesOf(elementId: string) {
+    return this.meshes.filter((drawn) => drawn.owner.kind === "element" && drawn.owner.id === elementId);
+  }
+
+  /** Lux at free points (for example the work plane), or null before the first solution. */
+  async measure(points: Float32Array, normals: Float32Array): Promise<Float32Array | null> {
+    const layers = await this.solver.probe(points, normals);
+    if (!layers) return null;
+    const out = new Float32Array(points.length / 3);
+    for (const [layer, values] of layers) {
+      const mix = this.mix.get(layer);
+      if (!mix || mix.level <= 0) continue;
+      for (let i = 0; i < out.length; i += 1) {
+        out[i] += lumaOf(values[i * 3] * mix.color[0], values[i * 3 + 1] * mix.color[1], values[i * 3 + 2] * mix.color[2]) * mix.level;
+      }
+    }
+    return out;
+  }
+
+  get averageLux() {
+    return this.meanLux;
+  }
+
+  get currentExposure() {
+    return this.exposureTarget;
+  }
+
+  dispose() {
+    this.disposed = true;
+    cancelAnimationFrame(this.raf);
+    window.clearTimeout(this.modelTimer);
+    window.clearTimeout(this.roomTimer);
+    this.observer.disconnect();
+    this.canvas.removeEventListener("webglcontextlost", this.lost);
+    this.solver.close();
+    this.rig.dispose();
+    this.overlay.dispose();
+    this.panes.dispose();
+    this.floorMirror.dispose();
+    this.exterior.dispose();
+    for (const { mesh } of this.meshes) mesh.geometry.dispose();
+    for (const { visual } of [...this.fixtures.values(), ...this.runs.values()]) disposeVisual(visual.group);
+    this.materials.dispose();
+    this.furniture.dispose();
+    this.roomPicture?.dispose();
+    this.pmrem.dispose();
+    this.pipeline.dispose();
+    this.renderer.dispose();
+    this.canvas.remove();
+    this.layer.remove();
+  }
+}

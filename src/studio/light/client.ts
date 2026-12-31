@@ -109,7 +109,7 @@ export class SolverClient {
   private ports: Port[];
   private surfaces: Surfaces | null = null;
   private field: LightField | null = null;
-  private wantedMeshes: SolverMesh[] | null = null;
+  private wantedMeshes: { meshes: SolverMesh[]; tag: unknown } | null = null;
   private wanted: Light[] = [];
   private have = new Map<string, { shape: string; output: number; layer: number }>();
   private solvedLayers = new Set<number>();
@@ -121,8 +121,8 @@ export class SolverClient {
   private closed = false;
   private interactive = false;
 
-  /** A new field was created (the scene's geometry changed). */
-  onScene: (surfaces: Surfaces, field: LightField) => void = () => {};
+  /** A new field was created (the scene's geometry changed). `tag` is the one given to `setScene`. */
+  onScene: (surfaces: Surfaces, field: LightField, tag: unknown) => void = () => {};
   /** The field holds new light. */
   onUpdate: (field: LightField) => void = () => {};
   onStatus: (status: SolverStatus) => void = () => {};
@@ -132,8 +132,8 @@ export class SolverClient {
     this.ports = options.local ? [new LocalPort()] : createPorts(options.workers);
   }
 
-  setScene(meshes: SolverMesh[]) {
-    this.wantedMeshes = meshes;
+  setScene(meshes: SolverMesh[], tag?: unknown) {
+    this.wantedMeshes = { meshes, tag };
     this.wake();
   }
 
@@ -206,7 +206,7 @@ export class SolverClient {
     this.onStatus({ progress: Math.min(1, this.rays / this.targetRays), busy, error: null });
   }
 
-  private async rebuild(meshes: SolverMesh[]) {
+  private async rebuild({ meshes, tag }: { meshes: SolverMesh[]; tag: unknown }) {
     this.wantedMeshes = null;
     this.onStatus({ progress: 0, busy: true, error: null });
     const surfaces = (await this.ask(0, { type: "build", meshes })) as SolverResponses["build"];
@@ -219,7 +219,7 @@ export class SolverClient {
     this.solvedLayers.clear();
     this.staleLayers.clear();
     this.field = new LightField(surfaces.sampleCount, surfaces.cellCount, surfaces.blendCell, surfaces.blendWeight);
-    this.onScene(surfaces, this.field);
+    this.onScene(surfaces, this.field, tag);
   }
 
   private async trace(batches: number) {

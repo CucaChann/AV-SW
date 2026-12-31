@@ -194,7 +194,7 @@ vec3 studioView = normalize((viewMatrix * vec4(studioLight, 0.0)).xyz);
 float studioFlat = max(dot(nonPerturbedNormal, studioView), 0.06);
 float studioBump = max(dot(geometryNormal, studioView), 0.0);
 // Relief: tilt of the detailed surface against the light, relative to the flat one.
-float studioRelief = mix(1.0, min(studioBump / studioFlat, 2.6), studioShare);
+float studioRelief = mix(1.0, clamp(studioBump / studioFlat, 0.3, 1.9), studioShare);
 irradiance += studioLux * studioRelief;
 #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_PMREM )
   // Corners that receive little light don't reflect the bright middle of the room.

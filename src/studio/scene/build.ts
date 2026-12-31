@@ -1,38 +1,64 @@
 /** Turns a studio document into meshes, light slots and openings. */
-import type { Room, StudioDocument } from "../model/types";
+import type { Element, Room, StudioDocument } from "../model/types";
 import { ElementBuilder } from "./elements/builder";
 import { getElementDefinition } from "./elements";
 import { elementFrame } from "./frames";
 import { buildRoom } from "./room";
 import type { LightSlot, ModelPlacement, SceneGeometry } from "./types";
 
-export function buildScene(document: Pick<StudioDocument, "room" | "elements">): SceneGeometry {
-  const { room, elements } = document;
-  const scene: SceneGeometry = { meshes: [], slots: [], openings: [], panes: [], models: [] };
+type Built = Omit<SceneGeometry, "models"> & { room: Room; model: ModelPlacement | null };
 
-  for (const element of elements) {
-    if (element.kind === "model") {
-      if (element.modelId) scene.models.push(placeModel(room, element, element.modelId));
-      continue;
-    }
-    const definition = getElementDefinition(element.kind);
-    // A kind this version doesn't know: keep it in the file, leave it out of the picture.
-    if (!definition) continue;
-    const builder = new ElementBuilder(room, element, definition);
-    definition.build(builder);
-    scene.meshes.push(...builder.build());
-    scene.slots.push(...builder.slots);
-    scene.openings.push(...builder.openings);
-    scene.panes.push(...builder.panes);
+function buildElement(room: Room, element: Element): Built {
+  const built: Built = { room, meshes: [], slots: [], openings: [], panes: [], model: null };
+  if (element.kind === "model") {
+    built.model = element.modelId ? placeModel(room, element, element.modelId) : null;
+    return built;
   }
-
-  const shell = buildRoom(room, scene.openings);
-  scene.meshes.unshift(...shell.meshes);
-  scene.slots.unshift(...shell.slots);
-  return scene;
+  const definition = getElementDefinition(element.kind);
+  // A kind this version doesn't know: keep it in the file, leave it out of the picture.
+  if (!definition) return built;
+  const builder = new ElementBuilder(room, element, definition);
+  definition.build(builder);
+  return { ...built, meshes: builder.build(), slots: builder.slots, openings: builder.openings, panes: builder.panes };
 }
 
-function placeModel(room: Room, element: StudioDocument["elements"][number], modelId: string): ModelPlacement {
+/**
+ * Builds scenes and keeps the parts that didn't change, so moving one chair
+ * doesn't rebuild the kitchen. Unchanged parts are the same objects as before.
+ */
+export class SceneBuilder {
+  private parts = new WeakMap<Element, Built>();
+  private shell: { room: Room; openings: string; built: ReturnType<typeof buildRoom> } | null = null;
+
+  build({ room, elements }: Pick<StudioDocument, "room" | "elements">): SceneGeometry {
+    const scene: SceneGeometry = { meshes: [], slots: [], openings: [], panes: [], models: [] };
+    for (const element of elements) {
+      let part = this.parts.get(element);
+      if (!part || part.room !== room) {
+        part = buildElement(room, element);
+        this.parts.set(element, part);
+      }
+      scene.meshes.push(...part.meshes);
+      scene.slots.push(...part.slots);
+      scene.openings.push(...part.openings);
+      scene.panes.push(...part.panes);
+      if (part.model) scene.models.push(part.model);
+    }
+    const openings = JSON.stringify(scene.openings);
+    if (!this.shell || this.shell.room !== room || this.shell.openings !== openings) {
+      this.shell = { room, openings, built: buildRoom(room, scene.openings) };
+    }
+    scene.meshes.unshift(...this.shell.built.meshes);
+    scene.slots.unshift(...this.shell.built.slots);
+    return scene;
+  }
+}
+
+export function buildScene(document: Pick<StudioDocument, "room" | "elements">): SceneGeometry {
+  return new SceneBuilder().build(document);
+}
+
+function placeModel(room: Room, element: Element, modelId: string): ModelPlacement {
   const frame = elementFrame(room, element);
   // Models standing against a wall face the room, whatever their own rotation says.
   const facing = element.wall ? (Math.atan2(frame.z[0], frame.z[2]) * 180) / Math.PI : element.rotation;

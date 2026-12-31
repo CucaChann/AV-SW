@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest";
+import { GENERIC_FAMILIES } from "../catalog/generic";
+import { createCatalog } from "../catalog/types";
+import { elementFrame } from "../scene/frames";
+import { defaultChoice } from "./operations";
+import { dragElement, dragFixture, mountAccepts, placeFixtureAt, planeHit, snapCeiling, wallDistances } from "./placement";
+import { TEMPLATES } from "./templates";
+import type { Element, StudioDocument } from "./types";
+
+const catalog = createCatalog(GENERIC_FAMILIES);
+const empty = (): StudioDocument => TEMPLATES.find((item) => item.id === "empty")!.build(catalog);
+const family = (id: string) => catalog.get(id)!;
+
+describe("planeHit", () => {
+  it("finds the point on a ceiling and ignores planes behind the eye", () => {
+    const hit = planeHit({ origin: [0, 1.6, 0], direction: [0.6, 0.8, 0] }, [0, 2.4, 0], [0, -1, 0])!;
+    expect(hit[0]).toBeCloseTo(0.6, 6);
+    expect(hit[1]).toBeCloseTo(2.4, 6);
+    expect(planeHit({ origin: [0, 1.6, 0], direction: [0, -1, 0] }, [0, 2.4, 0], [0, -1, 0])).toBeNull();
+    expect(planeHit({ origin: [0, 1.6, 0], direction: [1, 0, 0] }, [0, 2.4, 0], [0, -1, 0])).toBeNull();
+  });
+});
+
+describe("placing fixtures", () => {
+  it("only mounts where the fixture can go", () => {
+    expect(mountAccepts("ceiling", [0, -1, 0])).toBe(true);
+    expect(mountAccepts("ceiling", [0, 0, 1])).toBe(false);
+    expect(mountAccepts("wall", [0, 0, 1])).toBe(true);
+    expect(mountAccepts("floor", [0, 1, 0])).toBe(true);
+    const doc = empty();
+    const down = family("generic-downlight");
+    expect(placeFixtureAt(doc, down, down.options[0], defaultChoice(down), { point: [0.5, 1, -2], normal: [0, 0, 1] })).toBeNull();
+  });
+
+  it("turns a wall washer toward the nearest wall", () => {
+    const doc = empty();
+    const washer = family("generic-wall-washer");
+    const { height, depth } = doc.room;
+    const placed = placeFixtureAt(doc, washer, washer.options[0], defaultChoice(washer), { point: [0.4, height, -depth / 2 + 0.9], normal: [0, -1, 0] })!;
+    expect(placed.heading).toBeCloseTo(0, 6);
+    expect(placed.position[1]).toBeCloseTo(height, 6);
+    const east = placeFixtureAt(doc, washer, washer.options[0], defaultChoice(washer), { point: [doc.room.width / 2 - 0.8, height, 0.4], normal: [0, -1, 0] })!;
+    expect(east.heading).toBeCloseTo(90, 6);
+  });
+
+  it("lines up with neighbours and shows why", () => {
+    const doc = empty();
+    const down = family("generic-downlight");
+    const first = placeFixtureAt(doc, down, down.options[0], defaultChoice(down), { point: [1.2, doc.room.height, 0.9], normal: [0, -1, 0] })!;
+    const withOne: StudioDocument = {
+      ...doc,
+      fixtures: [{ id: "a", tag: "D1", product: first.product, mount: "ceiling", position: first.position, normal: first.normal, tilt: 0, heading: 0, drop: 0, zoneId: doc.zones[0].id, notes: "" }],
+    };
+    const snapped = snapCeiling(withOne, first.position[0] + 0.04, -0.7);
+    expect(snapped.x).toBeCloseTo(first.position[0], 9);
+    expect(snapped.guides).toHaveLength(1);
+    // The fixture being dragged never snaps to itself.
+    expect(snapCeiling(withOne, first.position[0] + 0.04, -0.7, "a").guides).toHaveLength(0);
+  });
+
+  it("keeps fixtures on their surface while dragging", () => {
+    const doc = empty();
+    const { width, depth, height } = doc.room;
+    const base = { id: "a", tag: "D1", product: defaultChoice(family("generic-downlight")), tilt: 0, heading: 0, drop: 0, zoneId: doc.zones[0].id, notes: "" };
+    const ceiling = dragFixture(doc, { ...base, mount: "ceiling", position: [0, height, 0], normal: [0, -1, 0] }, [99, 5, -99]).patch.position!;
+    expect(ceiling[0]).toBeLessThan(width / 2);
+    expect(ceiling[1]).toBeCloseTo(height, 9);
+    expect(ceiling[2]).toBeGreaterThan(-depth / 2);
+    const wall = dragFixture(doc, { ...base, mount: "wall", position: [0.3, 1.6, -depth / 2], normal: [0, 0, 1] }, [0.777, 1.51, -depth / 2]).patch.position!;
+    expect(wall[2]).toBe(-depth / 2);
+    expect(wall[0] / 0.0254).toBeCloseTo(Math.round(wall[0] / 0.0254), 6);
+  });
+});
+
+describe("dragging elements", () => {
+  const size = { width: 1, height: 1, depth: 0.5 };
+  const base: Element = { id: "e", kind: "art", name: "Art", wall: "north", along: 0.5, x: 0, z: 0, rotation: 0, elevation: 1.2, params: {}, finishes: {} };
+
+  it("moves the way the pointer moves on every wall", () => {
+    const { room } = empty();
+    for (const wall of ["north", "east", "south", "west"] as const) {
+      const start = { ...base, wall };
+      const before = elementFrame(room, start).origin;
+      const delta: [number, number, number] = wall === "north" || wall === "south" ? [0.508, 0, 0] : [0, 0, 0.508];
+      const move = dragElement(room, start, delta, size);
+      const after = elementFrame(room, { ...start, ...move }).origin;
+      expect(after[0] - before[0]).toBeCloseTo(delta[0], 1);
+      expect(after[2] - before[2]).toBeCloseTo(delta[2], 1);
+    }
+  });
+
+  it("stops at the ends of the wall and under the ceiling", () => {
+    const { room } = empty();
+    const move = dragElement(room, base, [50, 50, 0], size);
+    expect(move.along).toBeCloseTo(room.width / 2 - 0.5, 6);
+    expect(move.elevation).toBeLessThanOrEqual(room.height - 1 + 1e-6);
+  });
+
+  it("keeps turned furniture inside the room", () => {
+    const { room } = empty();
+    const chair: Element = { ...base, kind: "model", modelId: "x", wall: null, rotation: 90, elevation: 0 };
+    const move = dragElement(room, chair, [50, 0, 50], size);
+    // Turned a quarter, its depth points along x.
+    expect(move.x).toBeCloseTo(room.width / 2 - 0.25, 6);
+    expect(move.z).toBeCloseTo(room.depth / 2 - 0.5, 6);
+  });
+});
+
+it("measures to the closest walls", () => {
+  const { room } = empty();
+  const [a, b] = wallDistances(room, [room.width / 2 - 0.6, 2.5, -room.depth / 2 + 0.9]);
+  expect(a.wall).toBe("east");
+  expect(a.distance).toBeCloseTo(0.6, 9);
+  expect(b.wall).toBe("north");
+  expect(b.distance).toBeCloseTo(0.9, 9);
+});
