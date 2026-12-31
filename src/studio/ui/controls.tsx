@@ -351,9 +351,9 @@ export function Dialog({ title, children, onClose, wide, footer }: { title: stri
   );
 }
 
-export function Button({ children, onClick, icon, primary, disabled, wide }: { children: ReactNode; onClick(): void; icon?: IconName; primary?: boolean; disabled?: boolean; wide?: boolean }) {
+export function Button({ children, onClick, icon, primary, disabled, wide, autoFocus }: { children: ReactNode; onClick(): void; icon?: IconName; primary?: boolean; disabled?: boolean; wide?: boolean; autoFocus?: boolean }) {
   return (
-    <button type="button" className={`st-button${primary ? " is-primary" : ""}${wide ? " is-wide" : ""}`} onClick={onClick} disabled={disabled}>
+    <button type="button" className={`st-button${primary ? " is-primary" : ""}${wide ? " is-wide" : ""}`} onClick={onClick} disabled={disabled} autoFocus={autoFocus}>
       {icon ? <Icon name={icon} size={16} /> : null}
       {children}
     </button>
