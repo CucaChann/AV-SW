@@ -1,6 +1,6 @@
 /** The slow steps of reading a drawing. They run in a worker where there is one. */
 import { joinDashes, straightChains } from "./curves";
-import { readDxf } from "./dxfRead";
+import { fromZero, readDxf } from "./dxfRead";
 import { packLines, unpackLines } from "./pack";
 import { pictureOf } from "./paint";
 import { traceImage, type Pixels } from "./picture";
@@ -11,7 +11,7 @@ type Packed = Float64Array<ArrayBuffer>;
 export const TASKS = {
   /** A whole DXF file, with its picture when workers can draw. */
   async dxf({ bytes, name }: { bytes: Uint8Array; name: string }): Promise<{ sheet: Sheet; lines: Packed }> {
-    const sheet = readDxf(bytes, name);
+    const sheet = fromZero(readDxf(bytes, name));
     const picture = typeof OffscreenCanvas === "undefined" ? null : await pictureOf(sheet);
     return { sheet: { ...sheet, lines: [], picture }, lines: packLines(sheet.lines) };
   },

@@ -1,7 +1,8 @@
 /** From the bytes of a DXF file to a sheet. Runs in a worker for large files, so it doesn't touch the page. */
+import type { Point } from "../types";
 import { straightChains } from "./curves";
-import { parseDxf } from "./dxfGroups";
 import { drawDxf } from "./dxfDraw";
+import { parseDxf } from "./dxfGroups";
 import { keepMain } from "./extent";
 import { DrawingError, type Sheet } from "./types";
 
@@ -28,6 +29,20 @@ const UNITS: Record<number, [meters: number, name: string]> = {
 
 /** White space around the drawing, so that its outer lines aren't cut in half. */
 const MARGIN = 0.015;
+
+/** CAD drawings can lie miles away from zero, where numbers get coarse. Every sheet starts at zero, as pages do. */
+export function fromZero(sheet: Sheet): Sheet {
+  const { left, top, right, bottom } = sheet.bounds;
+  const move = ([x, y]: Point): Point => [x - left, y - top];
+  return {
+    ...sheet,
+    bounds: { left: 0, top: 0, right: right - left, bottom: bottom - top },
+    lines: sheet.lines.map((line) => ({ ...line, a: move(line.a), b: move(line.b) })),
+    arcs: sheet.arcs.map((arc) => ({ ...arc, center: move(arc.center) })),
+    fills: sheet.fills.map((fill) => ({ ...fill, outline: fill.outline.map(move) })),
+    texts: sheet.texts.map((text) => ({ ...text, at: move(text.at) })),
+  };
+}
 
 export function readDxf(bytes: Uint8Array, name: string): Sheet {
   const file = parseDxf(bytes);

@@ -53,6 +53,12 @@ describe("a home that goes out as DXF", () => {
     expect(sheet.unit).toEqual({ meters: 0.0254, because: "Units in the file: inches" });
     const { left, right, top, bottom } = sheet.bounds;
     expect(drawing.pages[0].aspect).toBeCloseTo((right - left) / (bottom - top), 9);
+    // Drawn far from zero, as buildings on a map are, it comes out the same.
+    expect([left, top]).toEqual([0, 0]);
+    const far = await (await openDrawing(fileOf(strokesToDxf(drawPlan(FLAT, PLAIN), { at: [6e6, -2e6] }), "far.dxf"))).read(0);
+    expect(far.bounds).toEqual({ left: 0, top: 0, right: expect.closeTo(right, 5), bottom: expect.closeTo(bottom, 5) });
+    expect(far.lines.every(({ a, b }, i) => distance(a, sheet.lines[i].a) < 1e-5 && distance(b, sheet.lines[i].b) < 1e-5)).toBe(true);
+    expect(distance(far.texts[0].at, sheet.texts[0].at)).toBeLessThan(1e-5);
   });
 });
 

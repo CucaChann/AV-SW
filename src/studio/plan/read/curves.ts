@@ -89,7 +89,7 @@ const LEAST_TURN = 24;
 /** Part of a longer chain, such as one of an ellipse, has to turn more. */
 const LEAST_PART = 60;
 /** Lines that turn more than this from one to the next are corners. */
-const MOST_TURN = 33;
+const MOST_TURN = 20;
 const LONGEST_CHAIN = 720;
 const CROWD = 8;
 /** Rounded numbers turn short lines by up to this many degrees. */
