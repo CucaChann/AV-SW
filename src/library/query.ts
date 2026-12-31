@@ -1,4 +1,4 @@
-import type { Fact, Family, Library, Photometry, Product, Review, Selector } from "./schema";
+import type { Fact, Family, Library, OutputByCct, Photometry, Product, Review, Selector, SourceRef } from "./schema";
 
 /** Anything the rules engine can read specs from. */
 export type SpecCarrier = {
@@ -91,4 +91,26 @@ export function lightOutput(library: Pick<Library, "photometry">, row: Photometr
     return { lumens: measured.lumens, lumensPerFt: measured.lumensPerFt, ...power, basis: "file" };
   }
   return { ...power, basis: "unknown" };
+}
+
+/** A table's entry for a color temperature, in the column of the row's own CRI when it has one for each. */
+function entryFor({ values }: OutputByCct, row: Photometry, cctK: number | undefined) {
+  const found = values.filter((entry) => entry.cctK === cctK);
+  return found.length > 1 ? found.find((entry) => entry.cri === row.cri) : found[0];
+}
+
+/** How a row's lumens and candela change with color temperature: 1 in the one it was measured at. */
+export type CctFactors = { values: Array<{ cctK: number; factor: number; cri?: number }>; source: SourceRef };
+
+/** From the maker's table for the row, else for its family; null when neither has the row's own color temperature. */
+export function cctFactors(family: Pick<Family, "outputByCct">, row: Photometry): CctFactors | null {
+  const table = row.outputByCct ?? family.outputByCct;
+  if (!table || (row.colorMode ?? "static-white") !== "static-white") return null;
+  const own = entryFor(table, row, row.cctK);
+  if (!own) return null;
+  const values = [...new Set(table.values.map((entry) => entry.cctK))].flatMap((cctK) => {
+    const entry = entryFor(table, row, cctK);
+    return entry ? [{ cctK, factor: entry.value / own.value, ...(entry.cri ? { cri: entry.cri } : {}) }] : [];
+  });
+  return { values, source: table.source };
 }

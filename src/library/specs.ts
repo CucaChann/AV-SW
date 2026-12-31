@@ -104,6 +104,11 @@ export const SPEC_REGISTRY = {
     type: "string[]",
     allowed: DIMMING_METHODS,
   },
+  "dimming.tunableMethods": {
+    label: "Dimming methods of the tunable versions, when they take fewer",
+    type: "string[]",
+    allowed: DIMMING_METHODS,
+  },
   "dimming.minLevelsPct": {
     label: "Lowest dimming levels (depends on the driver)",
     type: "number[]",
