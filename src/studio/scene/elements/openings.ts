@@ -166,7 +166,7 @@ const windowElement: ElementDefinition = {
     const inner = within(hole, gap + body);
     const acrossBar: Profile = [[-bar, LINED], [-bar, FRAME_FACE - 0.001], [bar, FRAME_FACE - 0.001], [bar, LINED]];
     const front: Vec3 = [0, 0, 1];
-    const at = (i: number, parts_: number, size: number) => (size * i) / parts_;
+    const at = (i: number, many: number, size: number) => (size * i) / many;
     for (let i = 1; i < columns; i += 1) {
       const cx = -x + at(i, columns, w);
       runProfile(frame, acrossBar, { start: [cx, inner.y0 - 0.002, 0], along: [0, 1, 0], inward: [-1, 0, 0], front, length: inner.y1 - inner.y0 + 0.004 }, { step: 0.3, soft: 0.0012 });

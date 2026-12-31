@@ -284,7 +284,7 @@ const INTERNAL: Finish[] = [
   finish({ id: "firebox-steel", label: "Firebox panel", color: "#141517", uses: [], roughness: 0.62, micro: micro("grit", 0.02, 0.08, 0.03), clouds: clouds(0.05, 0.16, 0.0015) }),
   finish({ id: "fire-glass", label: "Crushed glass", color: "#3d4448", uses: [], roughness: 0.14, clearcoat: 0.8 }),
   finish({ id: "fire-stone", label: "Fire stone", color: "#8d867b", uses: [], roughness: 0.72, micro: micro("grit", 0.08, 0.06, 0.12), clouds: clouds(0.1, 0.05) }),
-  finish({ id: "ceramic-log", label: "Ceramic log", color: "#7a6552", uses: [], roughness: 0.92, micro: micro("grit", 0.16, 0.05, 0.3), clouds: clouds(0.22, 0.05) }),
+  finish({ id: "ceramic-log", label: "Ceramic log", color: "#5a4b3f", uses: [], roughness: 0.94, micro: micro("pores", 0.2, 0.04, 0.32), clouds: clouds(0.24, 0.05) }),
 
   // Devices on walls and ceilings
 ];

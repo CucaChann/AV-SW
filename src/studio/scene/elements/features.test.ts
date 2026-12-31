@@ -176,7 +176,7 @@ describe("stairs", () => {
     expect([...tops].sort((a, b) => a - b)).toEqual([170, 340, 510, 680]);
   });
 
-  it("have a back, or the wall behind them would be lit by the treads and shine out below", () => {
+  it("have a back and a bottom, or the wall and the floor would be lit by the treads and shine out below", () => {
     const [rise, run, risers] = [0.17, 0.28, 9];
     const bvh = solid(place("stair", { rise, run, risers }).own);
     for (let i = 0; i <= 24; i += 1) {
@@ -184,8 +184,29 @@ describe("stairs", () => {
       // Halfway between the underside of the flight and the inner corners of its steps.
       const y = (rise / run) * (x + (risers * run) / 2) - 0.08;
       expect(closestHit(bvh, x, y, NORTH + 0.002, 0, 0, 1, 10)).toBe(true);
-      expect(HIT.distance).toBeLessThan(0.01);
+      // Before the baseboard of the room, which is there too.
+      expect(HIT.distance).toBeLessThan(0.015);
     }
+    for (const x of [-1.2, -1, -0.8]) {
+      expect(closestHit(bvh, x, 0.001, NORTH + 0.5, 0, 1, 0, 10)).toBe(true);
+      expect(HIT.distance).toBeLessThan(0.005);
+    }
+  });
+
+  it("are closed where the space below them gets too low to clean", () => {
+    const [rise, run, risers] = [0.17, 0.28, 9];
+    const bvh = solid(place("stair", { rise, run, risers }).own);
+    const [start, end] = [(-risers * run) / 2, (risers * run) / 2];
+    for (const y of [0.01, 0.07, 0.13]) {
+      expect(closestHit(bvh, end + 0.2, y, NORTH + 0.5, -1, 0, 0, 10)).toBe(true);
+      const x = end + 0.2 - HIT.distance;
+      expect(x - start).toBeGreaterThan(0.3);
+      expect(x - start).toBeLessThan(0.7);
+    }
+    // A stair of two low steps is closed all the way.
+    const low = solid(place("stair", { rise: 0.12, run: 0.36, risers: 2 }).own);
+    expect(closestHit(low, 0.5, 0.05, NORTH + 0.5, -1, 0, 0, 10)).toBe(true);
+    expect(HIT.distance).toBeCloseTo(0.5 - 0.36, 3);
   });
 
   it("carry their railing on the treads", () => {

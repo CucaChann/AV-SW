@@ -242,7 +242,10 @@ function log(builder: MeshBuilder, from: Vec3, to: Vec3, radius: number, random:
   for (const end of [0, rings]) {
     const n = axis.map((value) => (end === 0 ? -value : value)) as Vec3;
     const middle = builder.vertex([0, 1, 2].map((k) => from[k] + (way[k] * end) / rings + side[k] * spine[end][0] + up[k] * spine[end][1]) as Vec3, n, 0, 0);
-    const rim = Array.from({ length: around + 1 }, (_, k) => builder.vertex(at(k, end), n, Math.cos(k) * radius, Math.sin(k) * radius));
+    const rim = Array.from({ length: around + 1 }, (_, k) => {
+      const angle = (k / around) * Math.PI * 2;
+      return builder.vertex(at(k, end), n, Math.cos(angle) * radius, Math.sin(angle) * radius);
+    });
     for (let k = 0; k < around; k += 1) builder.triangle(middle, rim[end === 0 ? k + 1 : k], rim[end === 0 ? k : k + 1]);
   }
 }
@@ -528,6 +531,10 @@ const NOSING = 0.026;
 const RETURN = 0.012;
 /** Depth of the flight below the inner corners of its steps, measured straight down. */
 const WAIST = 0.16;
+/** Below this height the space under the flight is closed: nobody could clean it. */
+const TOE = 0.14;
+/** The back of the flight, just before the baseboard of the room. */
+const BEHIND = 0.0152;
 /** The skirting on the wall: how far above the nosings, and above the last tread. */
 const SKIRTING = 0.045;
 const LANDING = 0.1;
@@ -576,7 +583,9 @@ const stairElement: ElementDefinition = {
     const slope = rise / run;
     const random = seededRandom(b.element.id);
     const inner: Line = (x) => slope * (x - start);
-    const soffit: Line = (x) => Math.max(0, inner(x) - WAIST);
+    const soffit: Line = (x) => inner(x) - WAIST;
+    const toe = Math.min(end, start + (WAIST + TOE) / slope);
+    const hangs = toe < end - 0.02;
     const string: Line = (x) => Math.max(0, inner(x) - TREAD);
 
     const body = b.part("risers", "riser", { cellSize: 0.12 });
@@ -588,11 +597,17 @@ const stairElement: ElementDefinition = {
     for (let i = 0; i < risers; i += 1) {
       const x0 = start + i * run;
       const top = (i + 1) * rise;
-      const under = i === 0 ? 0 : i * rise - 0.003;
-      body.quad([x0, under, 0], [0, 0, w], [0, top - TREAD - under, 0], { step: 0.05 });
-      const xs = gridLines(run, 0.07, i === 0 ? [TREAD / slope, WAIST / slope] : []).map((line) => x0 + line);
-      between(body, xs, soffit, string, w, 2);
-      between(body, xs, string, () => top - TREAD, w, 3);
+      // Corners right above the tread, or the dark under it creeps up the riser.
+      const foot = i === 0 ? 0 : i * rise + 0.002;
+      if (i > 0) body.quad([x0, i * rise - 0.003, 0], [0, 0, w], [0, 0.005, 0], { step: 0.05 });
+      body.quad([x0, foot, 0], [0, 0, w], [0, top - TREAD - foot, 0], { step: 0.05 });
+      // The same beside the end of the tread below, and in the shadow of the one above.
+      const shade = top - TREAD - 0.03;
+      const xs = gridLines(run, 0.07, [0.006, run - 0.03 / slope, ...(i === 0 ? [TREAD / slope] : []), ...(hangs ? [toe - x0] : [])]).map((line) => x0 + line);
+      between(body, hangs ? xs.filter((x) => x < toe + 1e-6) : xs, () => 0, string, w, 2);
+      if (hangs) between(body, xs.filter((x) => x > toe - 1e-6), soffit, string, w, 2);
+      between(body, xs, string, () => shade, w, 2);
+      between(body, xs, (x) => Math.max(string(x), shade), () => top - TREAD, w, 2);
       const lie: Lie = { start: [x0 - NOSING, top, 0], along: [0, 0, 1], inward: [1, 0, 0], front: [0, 1, 0], length: w + RETURN };
       runProfile(treads, section, lie, { step: 0.055, uv: [random() * 7, random() * 7] });
       capProfile(treads, [...section, [depth, -TREAD], section[0]], lie, "end", [depth / 2, -TREAD / 2]);
@@ -612,12 +627,21 @@ const stairElement: ElementDefinition = {
       treads.quad([from, low, w - 0.001], [to - from, 0, 0], [0, 0, RETURN + 0.001], { step: 0.3 });
       treads.quad([to, low, w + RETURN], [0, 0, -past], [0, TREAD, 0], { step: 0.3, turnGrain: true });
     }
-    const foot = start + WAIST / slope;
-    body.quad([foot, 0, 0], [end - foot, soffit(end), 0], [0, 0, w], { step: 0.12 });
-    body.quad([end, soffit(end), w], [0, 0, -w], [0, risers * rise - TREAD - soffit(end), 0], { step: 0.15 });
+    if (hangs) {
+      body.quad([toe, 0, w], [0, 0, -w], [0, TOE, 0], { step: 0.1 });
+      // Plastered like a ceiling.
+      b.part("soffit", b.room.finishes.ceiling, { cellSize: 0.12 }).quad([toe, TOE, 0], [end - toe, soffit(end) - TOE, 0], [0, 0, w], { step: 0.1 });
+    }
+    const low = hangs ? soffit(end) : 0;
+    body.quad([end, low, w], [0, 0, -w], [0, risers * rise - TREAD - low, 0], { step: 0.15 });
     skirting(b, body, { start, end, slope, rise, top: risers * rise });
-    // A back, just off the wall. Without it the wall behind would see the lit treads from inside and shine out below.
-    between(body, [start, foot, end], soffit, (x) => inner(x) + rise * 0.3, 0.005, 1, -1);
+    // A back before the baseboard, and a bottom. Without them the wall and the floor would see the lit treads
+    // from inside and shine out below.
+    const back: Line = (x) => inner(x) + rise * 0.3;
+    const closed = hangs ? toe : end;
+    between(body, [start, closed], () => 0, back, BEHIND, 1, -1);
+    if (hangs) between(body, [toe, end], soffit, back, BEHIND, 1, -1);
+    body.quad([start, 0.004, BEHIND], [closed - start, 0, 0], [0, 0, w - BEHIND], { step: 0.3 });
     if (b.p("rail") > 0) railing(b, { start, run, rise, risers, slope, z: w - 0.045 });
   },
 };
