@@ -697,21 +697,23 @@ export class StudioTools {
     const delta: Vec3 = [(side[0] * right + forward[0] * up) * step, 0, (side[2] * right + forward[2] * up) * step];
     // On a wall the up arrow means up.
     const onWall: Vec3 = [side[0] * right * step, up * step, side[2] * right * step];
+    // However long an arrow key is held, it is one move and one step to undo.
+    const key = `nudge/${selection.id}`;
     if (selection.kind === "element") {
       const element = document.elements.find((item) => item.id === selection.id);
       if (!element) return;
-      this.store.change((doc) => moveElement(doc, element.id, nudgeElement(doc.room, element, element.wall ? onWall : delta, this.sizeOf(element))));
+      this.store.change((doc) => moveElement(doc, element.id, nudgeElement(doc.room, element, element.wall ? onWall : delta, this.sizeOf(element))), { key });
     } else if (selection.kind === "fixture") {
       const fixture = document.fixtures.find((item) => item.id === selection.id);
       if (!fixture) return;
       const move = Math.abs(fixture.normal[1]) < 0.7 ? onWall : delta;
-      this.store.change((doc) => updateFixture(doc, fixture.id, { position: nudgeFixture(doc.room, fixture, move) }));
+      this.store.change((doc) => updateFixture(doc, fixture.id, { position: nudgeFixture(doc.room, fixture, move) }), { key });
     } else {
       const run = document.runs.find((item) => item.id === selection.id);
       // Runs attached to millwork move with it.
       if (!run || run.slotId) return;
       const move = Math.abs(run.normal[1]) < 0.7 ? onWall : delta;
-      this.store.change((doc) => updateRun(doc, run.id, slideRun(doc.room, run, move)));
+      this.store.change((doc) => updateRun(doc, run.id, slideRun(doc.room, run, move)), { key });
     }
   }
 

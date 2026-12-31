@@ -190,6 +190,29 @@ describe("linear light", () => {
   });
 });
 
+describe("a held arrow key", () => {
+  it.each(["element", "fixture", "run"] as const)("is one step to undo for a selected %s", (kind) => {
+    const room = template("great-room");
+    const y = room.room.height - 0.012;
+    const { document, id: drawn } = addRun(room, { product: room.runs[0].product, start: [-1, y, 0.5], end: [1, y, 0.5], normal: [0, -1, 0] });
+    const { store, tools } = studio(document);
+    store.select({ kind, id: { element: "shelves-left", fixture: document.fixtures[0].id, run: drawn }[kind] });
+    /** Repeats the key like a keyboard does, then lets go. */
+    const hold = (right: number, times: number) => {
+      for (let i = 0; i < times; i += 1) tools.nudge(right, 0);
+      store.settle();
+      return store.document;
+    };
+    const moved = hold(1, 12);
+    expect(hold(-1, 5)).not.toEqual(moved);
+    store.undo();
+    expect(store.document).toEqual(moved);
+    store.undo();
+    expect(store.document).toEqual(document);
+    expect(store.getState().canUndo).toBe(false);
+  });
+});
+
 describe("dragging a piece", () => {
   it("takes along what stands on it, in one undo step", () => {
     const { store, named, select, drag } = studio(template("great-room"));
