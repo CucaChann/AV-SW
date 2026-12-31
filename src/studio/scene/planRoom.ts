@@ -103,7 +103,7 @@ export function buildPlan(room: Room, openings: Opening[], { baseboard, baseboar
     const points = corners.map(([x, z]) => tops.vertex([x, y, z], [0, 1, 0], x, z));
     for (let i = 1; i + 1 < points.length; i += 1) tops.triangle(points[0], points[i + 1], points[i]);
   }
-  add("wall-tops", spaces[0]?.faces[0]?.id ?? "ceiling", tops, { finish: "wall-cut", occludes: false, receives: false });
+  add("wall-tops", spaces[0]?.faces[0]?.id ?? "ceiling", tops, { finish: "wall-cut", occludes: false, receives: false, plain: true });
   return { meshes, slots };
 }
 

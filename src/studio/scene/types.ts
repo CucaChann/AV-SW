@@ -15,6 +15,8 @@ export type SceneMesh = MeshData & {
   twoSided?: boolean;
   /** Size of bounce-light cells; larger for big plain surfaces. */
   cellSize?: number;
+  /** Shown in one even tone whatever the light: walls cut through for the view from above. */
+  plain?: true;
   /** Hidden while the camera is behind this surface, so the room can be seen from outside. */
   hideBehind?: WallId | "ceiling";
 };

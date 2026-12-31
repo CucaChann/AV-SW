@@ -4,6 +4,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Room, Vec3 } from "../model/types";
 import type { Point } from "../plan/types";
 import { ceilingHeightAt } from "../scene/frames";
+import { lensFor } from "../scene/roomView";
 import { shellOf } from "../scene/shell";
 import type { Opening } from "../scene/types";
 import { Paths } from "./walking";
@@ -165,7 +166,7 @@ export class CameraRig {
 
   private apply({ position, target, fov }: CameraPose) {
     // A tall phone screen needs a wider vertical angle to show the same width.
-    this.perspective.fov = this.aspect < 1 ? Math.min(84, (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.min(1.7, 1 / this.aspect ** 0.7)) * 180) / Math.PI) : fov;
+    this.perspective.fov = lensFor(fov, this.aspect);
     this.perspective.updateProjectionMatrix();
     this.perspective.position.set(...position);
     this.perspective.up.set(0, 1, 0);

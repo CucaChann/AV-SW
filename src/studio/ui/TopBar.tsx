@@ -1,5 +1,6 @@
 /** Room name, undo and the big actions. */
 import type { Quality } from "../engine/studioEngine";
+import { hasPlan } from "../scene/shell";
 import { useStudio, useStudioState } from "./context";
 import { CommitInput, IconButton, Menu, MenuItem } from "./controls";
 import { Icon } from "./icons";
@@ -21,6 +22,7 @@ const QUALITIES: ReadonlyArray<{ value: Quality; label: string; detail: string }
 export function TopBar({ quality, onQuality, onOpenFile, onSaveFile }: TopBarProps) {
   const { store, openDialog } = useStudio();
   const { document, canUndo, canRedo } = useStudioState();
+  const lightAll = hasPlan(document.room) ? "Light the rooms" : "Light this room";
   return (
     <header className="st-topbar">
       <button type="button" className="st-brand" onClick={() => openDialog("start")} title="All rooms" aria-label="All rooms">
@@ -38,7 +40,7 @@ export function TopBar({ quality, onQuality, onOpenFile, onSaveFile }: TopBarPro
       <IconButton icon="redo" label="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={() => store.redo()} />
       <span className="st-spacer" />
       <nav className="st-actions-bar" aria-label="Actions">
-        <IconButton text icon="wand" label="Light this room" onClick={() => openDialog("auto")} />
+        <IconButton text icon="wand" label={lightAll} onClick={() => openDialog("auto")} />
         <IconButton text icon="report" label="Schedules" onClick={() => openDialog("schedule")} />
         <IconButton text icon="camera" label="Photo" onClick={() => openDialog("photo")} />
         <IconButton text icon="export" label="Export" onClick={() => openDialog("export")} />
@@ -53,7 +55,7 @@ export function TopBar({ quality, onQuality, onOpenFile, onSaveFile }: TopBarPro
           return (
             <>
               <div className="st-menu-actions">
-                <MenuItem icon="wand" label="Light this room" onClick={then(() => openDialog("auto"))} />
+                <MenuItem icon="wand" label={lightAll} onClick={then(() => openDialog("auto"))} />
                 <MenuItem icon="report" label="Schedules" onClick={then(() => openDialog("schedule"))} />
                 <MenuItem icon="camera" label="Photo" onClick={then(() => openDialog("photo"))} />
                 <MenuItem icon="export" label="Export" onClick={then(() => openDialog("export"))} />

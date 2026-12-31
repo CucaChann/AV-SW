@@ -204,7 +204,7 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
       const { room } = store.document;
       const space = shellOf(room).spaces.find((one) => one.id === id);
       setCameraMode("orbit");
-      engine?.showView(space ? lookInto(space) : lookOver(room));
+      engine?.showView(space ? lookInto(space) : lookOver(room, engine.aspect));
       if (space) setRoomId(space.id);
     },
     [engine, store],

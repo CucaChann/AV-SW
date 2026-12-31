@@ -11,6 +11,7 @@ import {
   Color,
   Group,
   Mesh,
+  MeshStandardMaterial,
   NoToneMapping,
   PMREMGenerator,
   Raycaster,
@@ -18,7 +19,6 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
-  type MeshStandardMaterial,
   type Texture,
   type WebGLRenderTarget,
 } from "three";
@@ -132,6 +132,8 @@ export type PhotoOptions = {
 };
 
 type Drawn = Pickable & {
+  /** Shown in one even tone. */
+  plain?: boolean;
   mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
   light: BufferAttribute;
   toward: BufferAttribute;
@@ -147,6 +149,9 @@ type Placed<T, V> = { placed: T; key: string; visual: V };
 
 /** `wall` is the one it hangs on. */
 type PlacedOnWall = Placed<PlacedFixture, FixtureVisual> & { wall: WallId | null };
+
+/** Brightness of walls cut through for the view from above, where 0.18 is middle gray. */
+const CUT_TONE = 0.085;
 
 const FADE_SECONDS = 0.8;
 /** Plain light to see a room by before it has lamps, lux. */
@@ -238,6 +243,8 @@ export class StudioEngine {
   private mix = new Map<number, LayerMix>();
   private fade: { from: Map<number, LayerMix>; to: Map<number, LayerMix>; elapsed: number } | null = null;
   private lightDirty = false;
+  /** Walls cut through for the view from above, which look the same in any light. */
+  private readonly cut = new MeshStandardMaterial({ color: "black", roughness: 1, envMapIntensity: 0, emissive: "#fff6ea" });
   private exposure = 0;
   private exposureTarget = 0.02;
   private brightness = TYPICAL_LUMINANCE;
@@ -573,7 +580,7 @@ export class StudioEngine {
     geometry.setIndex(new BufferAttribute(source.indices, 1));
     const surface = owner.kind === "surface" ? kindOfSurface(owner.id) : "wall";
     const use = surface === "wall" ? "plain" : surface;
-    const drawn = this.createDrawn(source.id, owner, source.finish, geometry, this.materials.get(source.finish, use, source.twoSided === true), {
+    const drawn = this.createDrawn(source.id, owner, source.finish, geometry, source.plain ? this.cut : this.materials.get(source.finish, use, source.twoSided === true), {
       positions: source.positions,
       normals: source.normals,
       indices: source.indices,
@@ -584,6 +591,7 @@ export class StudioEngine {
       cellSize: source.cellSize,
     });
     drawn.hideBehind = source.hideBehind;
+    drawn.plain = source.plain;
     return drawn;
   }
 
@@ -1173,6 +1181,8 @@ export class StudioEngine {
     this.tracedSharper = names;
     if (this.tracedLight !== this.lightVersion) {
       this.tracedLight = this.lightVersion;
+      // To the ray tracer they are lamps that are off, in just enough light for this tone.
+      for (const { plain, light } of this.meshes) if (plain) light.array.fill((CUT_TONE * Math.PI) / (this.exposure * UNLIT.lens));
       traced.setLight((model) => model.light(this.plan!.lights, this.mix, this.around, this.exterior.surroundings(), this.unlit));
     }
     return traced;
@@ -1207,6 +1217,7 @@ export class StudioEngine {
     pipeline.settings.flat = lux;
     pipeline.settings.exposure = this.exposure;
     this.showFrom(eye);
+    this.cut.emissiveIntensity = lux ? CUT_TONE / 2 : CUT_TONE / this.exposure;
     this.exterior.setExposure(this.exposure);
     this.placeSun();
     const backdrop = lux ? 0.012 : 0.028 / this.exposure;
@@ -1442,6 +1453,11 @@ export class StudioEngine {
     this.lightDirty = true;
     this.shared.uHeatMax.value = topLux;
     this.invalidate();
+  }
+
+  /** Width by height of the picture. */
+  get aspect() {
+    return this.width / this.height;
   }
 
   showView(view: SavedView | CameraPose, animate = true) {

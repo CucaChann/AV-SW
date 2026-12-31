@@ -38,6 +38,8 @@ export type TraceMesh = {
   hideBehind?: HideGroup;
   /** The ceiling that lamps are recessed in. */
   open: boolean;
+  /** Shown in one even tone: that of a lamp that is off, in the light on its corners. */
+  plain?: boolean;
 };
 
 /** Sharper pictures by the texture they belong to. */
@@ -242,8 +244,13 @@ export class TraceModel {
     };
 
     this.lit = meshes;
-    for (const { mesh, solver, hideBehind, open } of meshes) {
+    for (const { mesh, solver, hideBehind, open, plain } of meshes) {
       const { material, geometry } = mesh;
+      if (plain) {
+        const none = new Float32Array((solver.positions.length / 3) * 2);
+        shapes.add({ material: -1, lamp: -2, twoSided: true, reflectance: [0, 0, 0] }, KIND.fitting, hideBehind, solver.positions, solver.normals, none, solver.indices);
+        continue;
+      }
       const channel = material.map?.channel ?? material.normalMap?.channel ?? 0;
       const uv = (geometry.attributes[channel === 0 ? "uv" : `uv${channel}`] ?? geometry.attributes.uv) as Attribute | undefined;
       const cutout = material.alphaTest > 0 && material.map !== null;

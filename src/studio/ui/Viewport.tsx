@@ -31,10 +31,10 @@ const DISPLAYS: ReadonlyArray<{ value: DisplayMode; label: string; icon: IconNam
 
 const IDLE: EngineStatus = { progress: 0, busy: true, error: null, loading: 0, missing: [], ready: false, light: 0 };
 
-/** First saved view; without one a corner of the room, or a whole home from above. */
-export function openingView({ room, views }: Pick<StudioDocument, "room" | "views">): SavedView {
+/** First saved view; without one a corner of the room, or a whole home from above, to fit a picture of this shape. */
+export function openingView({ room, views }: Pick<StudioDocument, "room" | "views">, aspect?: number): SavedView {
   const { width, depth, height } = room;
-  if (!views?.[0] && hasPlan(room)) return { id: "home", name: "Whole floor", ...lookOver(room) };
+  if (!views?.[0] && hasPlan(room)) return { id: "home", name: "Whole floor", ...lookOver(room, aspect) };
   return views?.[0] ?? { id: "corner", name: "Corner", position: [width * 0.36, 1.55, depth * 0.38], target: [-width * 0.12, height * 0.42, -depth * 0.3], fov: 58 };
 }
 
@@ -92,7 +92,7 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
     engine.update(document, catalog, interacting);
     if (shown.current?.engine !== engine || shown.current.id !== document.id) {
       shown.current = { engine, id: document.id };
-      engine.showView(openingView(document), false);
+      engine.showView(openingView(document, engine.aspect), false);
       onCameraMode("orbit");
     }
   }, [engine, document, catalog, interacting, onCameraMode]);
