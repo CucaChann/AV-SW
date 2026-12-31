@@ -1492,11 +1492,35 @@
           }
         },
         {
+          "text": "The flangeless version needs the mud-in mount: M at the end of the code, or ordered on its own",
+          "source": {
+            "sourceId": "lutron-3663430",
+            "locator": "p. 4, Fixture ordering guide",
+            "excerpt": "Include Mud-In Mount M … Ceiling mounts may be ordered separately from fixtures."
+          }
+        },
+        {
           "text": "Codes with HW- are for HomeWorks, RR- for RadioRA 3 and CM- for Athena or myRoom XC",
           "source": {
             "sourceId": "lutron-3663430",
             "locator": "p. 4, Fixture ordering guide",
             "excerpt": "HomeWorks HW- … RadioRA 3 RR- … Commercial (Athena / myRoom XC) CM-"
+          }
+        },
+        {
+          "text": "The driver letters in the code are NC for this version. The remodeler has RM there; the pattern printed on the sheet is the same for both",
+          "source": {
+            "sourceId": "lutron-3663430",
+            "locator": "p. 4, Fixture ordering guide, Wireless Driver Type",
+            "excerpt": "Wireless Driver Type … New Construction NC"
+          }
+        },
+        {
+          "text": "HomeWorks and RadioRA 3 versions run on 120 V only",
+          "source": {
+            "sourceId": "lutron-3663430",
+            "locator": "p. 4, Fixture ordering guide, footnote",
+            "excerpt": "Residential (HomeWorks and RadioRA 3) wireless driver model is only designed to operate at 120 V~."
           }
         },
         {
@@ -1662,11 +1686,35 @@
           }
         },
         {
+          "text": "The flangeless version needs the mud-in mount: M at the end of the code, or ordered on its own",
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 4, Fixture ordering guide",
+            "excerpt": "Include Mud-In Mount M … Ceiling mounts may be ordered separately from fixtures."
+          }
+        },
+        {
           "text": "Codes with HW- are for HomeWorks, RR- for RadioRA 3 and CM- for Athena or myRoom XC",
           "source": {
             "sourceId": "lutron-3663426",
             "locator": "p. 4, Fixture ordering guide",
             "excerpt": "HomeWorks HW- … RadioRA 3 RR- … Commercial (Athena / myRoom XC) CM-"
+          }
+        },
+        {
+          "text": "The driver letters in the code are NC for this version. The remodeler has RM there; the pattern printed on the sheet is the same for both",
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 4, Fixture ordering guide, Wireless Driver Type",
+            "excerpt": "Wireless Driver Type … New Construction NC"
+          }
+        },
+        {
+          "text": "HomeWorks and RadioRA 3 versions run on 120 V only",
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 4, Fixture ordering guide, footnote",
+            "excerpt": "Residential (HomeWorks and RadioRA 3) wireless driver model is only designed to operate at 120 V~."
           }
         },
         {
@@ -1825,11 +1873,35 @@
       },
       "orderingNotes": [
         {
+          "text": "The flangeless version needs the mud-in mount: M at the end of the code, or ordered on its own",
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 4, Fixture ordering guide",
+            "excerpt": "Include Mud-In Mount M … Ceiling mounts may be ordered separately from fixtures."
+          }
+        },
+        {
+          "text": "With the surface mount, drywall needs blocking behind the plate",
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 10, Product Dimensions, footnote 1",
+            "excerpt": "For installation in a drywall ceiling, blocking is required behind the drywall to fasten the surface-mount plate."
+          }
+        },
+        {
           "text": "Codes with HW- are for HomeWorks, RR- for RadioRA 3 and CM- for Athena or myRoom XC",
           "source": {
             "sourceId": "lutron-3663438",
             "locator": "p. 4, Fixture ordering guide",
             "excerpt": "HomeWorks HW- … RadioRA 3 RR- … Commercial (Athena / myRoom XC) CM-"
+          }
+        },
+        {
+          "text": "HomeWorks and RadioRA 3 versions run on 120 V only",
+          "source": {
+            "sourceId": "lutron-3663438",
+            "locator": "p. 4, Fixture ordering guide, footnote 4",
+            "excerpt": "Residential (HomeWorks and RadioRA 3) wireless driver model is only designed to operate at 120 V~."
           }
         },
         {
@@ -3209,7 +3281,8 @@
             "sourceId": "lutron-3663428",
             "locator": "p. 8, Product Dimensions (Remodel Fixture with Flanged Bevel Trim Assembly)",
             "excerpt": "3.88 in … (98.5 mm)"
-          }
+          },
+          "notes": "The height of the light itself. The sheet asks for another 0.75 in (19.1 mm) free above it."
         },
         "physical.widthIn": {
           "value": 2.44,
@@ -3278,6 +3351,14 @@
             "sourceId": "lutron-3663428",
             "locator": "p. 4, Fixture ordering guide",
             "excerpt": "HomeWorks HW- … RadioRA 3 RR- … Commercial (Athena / myRoom XC) CM-"
+          }
+        },
+        {
+          "text": "The driver letters in the code are RM for this version. The new-construction light has NC there; the pattern printed on the sheet is the same for both",
+          "source": {
+            "sourceId": "lutron-3663428",
+            "locator": "p. 4, Fixture ordering guide, Wireless Driver Type",
+            "excerpt": "Wireless Driver Type … Remodeler RM"
           }
         },
         {
@@ -3431,6 +3512,16 @@
             "sourceId": "lutron-3663433",
             "locator": "p. 8, Product Dimensions (Remodel Fixture with Flanged Bevel Trim Assembly)",
             "excerpt": "3.51 in … (89.2 mm)"
+          },
+          "notes": "The height of the light itself. The sheet asks for another 0.75 in (19.1 mm) free above it."
+        },
+        "physical.widthIn": {
+          "value": 3.47,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3663433",
+            "locator": "p. 8, Product Dimensions, round bevel trim (outside of the flange)",
+            "excerpt": "3.47 in … (88.1 mm)"
           }
         },
         "physical.weightLb": {
@@ -3491,6 +3582,14 @@
             "sourceId": "lutron-3663433",
             "locator": "p. 4, Fixture ordering guide",
             "excerpt": "HomeWorks HW- … RadioRA 3 RR- … Commercial (Athena / myRoom XC) CM-"
+          }
+        },
+        {
+          "text": "The driver letters in the code are RM for this version. The new-construction light has NC there; the pattern printed on the sheet is the same for both",
+          "source": {
+            "sourceId": "lutron-3663433",
+            "locator": "p. 4, Fixture ordering guide, Wireless Driver Type",
+            "excerpt": "Wireless Driver Type … Remodeler RM"
           }
         },
         {
@@ -3618,7 +3717,8 @@
             "sourceId": "lutron-3663436",
             "locator": "p. 2, Specifications",
             "excerpt": "Ceiling Hole Size Flanged: 2.00 in (50.8 mm) diameter"
-          }
+          },
+          "notes": "For the flanged version. Flangeless needs 2.25 in, the surface mount 0.875 in."
         },
         "physical.widthIn": {
           "value": 1.69,
@@ -3673,11 +3773,27 @@
           }
         },
         {
+          "text": "With the surface mount the driver doesn't fit through the hole in the ceiling and has to go somewhere else. In drywall this mount needs blocking behind it",
+          "source": {
+            "sourceId": "lutron-3663436",
+            "locator": "p. 10, Product Dimensions, footnote 1",
+            "excerpt": "Wireless driver does not fit through ceiling cutout required for CE1 Surface-Mount mounting plate. … For installation in a drywall ceiling, blocking is required behind the drywall to fasten the surface-mount plate."
+          }
+        },
+        {
           "text": "Codes with HW- are for HomeWorks, RR- for RadioRA 3 and CM- for Athena or myRoom XC",
           "source": {
             "sourceId": "lutron-3663436",
             "locator": "p. 4, Fixture ordering guide",
             "excerpt": "HomeWorks HW- … RadioRA 3 RR- … Commercial (Athena / CM- … myRoom XC)"
+          }
+        },
+        {
+          "text": "In the code MO stands for the monopoint and RM for its driver. The printed pattern has XX in both places",
+          "source": {
+            "sourceId": "lutron-3663436",
+            "locator": "p. 4, Fixture ordering guide, Structure and Wireless Driver Type",
+            "excerpt": "Monopoint MO … Remodeler RM"
           }
         },
         {
@@ -3805,7 +3921,8 @@
             "sourceId": "lutron-3663437",
             "locator": "p. 2, Specifications (Ceiling Hole Size, flush plate)",
             "excerpt": "Flush plate: 1.875 in (47.6 mm) diameter"
-          }
+          },
+          "notes": "For the flush plate. The surface mount needs a hole of 0.875 in."
         },
         "physical.widthIn": {
           "value": 1.69,
@@ -3823,15 +3940,6 @@
             "sourceId": "lutron-3663437",
             "locator": "p. 1, Dimension drawing (cylinder body only, without cable or rod)",
             "excerpt": "3.95 in … (100.3 mm)"
-          }
-        },
-        "physical.weightLb": {
-          "value": 0.61,
-          "unit": "lb",
-          "source": {
-            "sourceId": "lutron-3663437",
-            "locator": "p. 2, Mechanical",
-            "excerpt": "Fixture Weight 0.61 lb (0.28 kg), adjustable surface mount"
           }
         },
         "environment.ratings": {
@@ -3853,11 +3961,11 @@
       },
       "orderingNotes": [
         {
-          "text": "Choose the cable (CL, 39 in) or a rod of 12, 24 or 39 in (R1, R2, R3) in the code. A cable can be set to another length on site, a rod cannot",
+          "text": "Choose the cable (CL, up to 39 in) or a rod of 12, 24 or 39 in (R1, R2, R3) in the code. The length of the cable can be adjusted, that of a rod can't",
           "source": {
             "sourceId": "lutron-3663437",
-            "locator": "p. 4, Fixture ordering guide",
-            "excerpt": "39 in (1000 mm) Cable … CL … 12 in (300 mm) Rod … R1 … 24 in (600 mm) Rod … R2 … R3 … Cable pendant lengths may be adjusted. Rod pendant lengths are fixed."
+            "locator": "pp. 4, 8, Fixture ordering guide, footnote 1, and Product Dimensions",
+            "excerpt": "39 in (1000 mm) Cable … CL … 12 in (300 mm) Rod … R1 … 24 in (600 mm) Rod … R2 … R3 … Cable pendant lengths may be adjusted. Rod pendant lengths are fixed. … up to 39.37 in"
           }
         },
         {
@@ -3866,6 +3974,14 @@
             "sourceId": "lutron-3663437",
             "locator": "p. 4, Fixture ordering guide, footnotes 2 and 3",
             "excerpt": "Cable pendants may only be fixed and have a ceiling interface of surface mount or flush plate. … Rod pendants may only be adjustable and have a ceiling interface of surface mount."
+          }
+        },
+        {
+          "text": "With the surface mount the driver doesn't fit through the hole in the ceiling and has to go somewhere else. In drywall this mount needs blocking behind it",
+          "source": {
+            "sourceId": "lutron-3663437",
+            "locator": "p. 9, Product Dimensions, footnote 1",
+            "excerpt": "Wireless driver does not fit through ceiling cutout required for CE1 Surface-Mount mounting plate. … For installation in a drywall ceiling, blocking is required behind the drywall to fasten the surface-mount plate."
           }
         },
         {
@@ -3906,7 +4022,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The beam tables stand for cable and rod alike; Lutron measured with a white body and a black bevel. Their model number has XX for the structure and F for the ceiling interface, which pendants are not offered with (S or P), so it is not shown as a code. Holes: 0.875 in surface mount, 1.875 in flush plate. Printed lengths: rods 11.8, 23.6 and 39.4 in, cable 39.4 in. One wireless driver (41 V, 200 mA) feeds one light; the sheet does not say in words that it comes with the light. No values yet for the frosted lens and the hex louver."
+        "notes": "The beam tables stand for cable and rod alike; Lutron measured with a white body and a black bevel. Their model number has XX for the structure and F for the ceiling interface, which pendants are not offered with (S or P), so it is not shown as a code. Holes: 0.875 in surface mount, 1.875 in flush plate. Printed lengths: rods 11.8, 23.6 and 39.4 in, cable 39.4 in. One wireless driver (41 V, 200 mA) feeds one light; the sheet does not say in words that it comes with the light. No values yet for the frosted lens and the hex louver. The sheet prints a weight only for \"adjustable surface mount\" (0.61 lb), the same words and number as on the monopoint sheet and nothing for cable or rod, so it is left out."
       }
     },
     {
@@ -4009,7 +4125,8 @@
             "sourceId": "lutron-3663439",
             "locator": "p. 2, Specifications (Ceiling Hole Size, flush plate)",
             "excerpt": "Flush plate: 2.5 in (63.5 mm) diameter"
-          }
+          },
+          "notes": "For the flush plate. For the surface mount the sheet only points to its drawing."
         },
         "physical.widthIn": {
           "value": 2.36,
@@ -4027,15 +4144,6 @@
             "sourceId": "lutron-3663439",
             "locator": "p. 1, Dimension drawing (cylinder body only, without cable or rod)",
             "excerpt": "5.74 in … (145.9 mm)"
-          }
-        },
-        "physical.weightLb": {
-          "value": 1.57,
-          "unit": "lb",
-          "source": {
-            "sourceId": "lutron-3663439",
-            "locator": "p. 2, Mechanical",
-            "excerpt": "Fixture Weight 1.57 lb"
           }
         },
         "environment.ratings": {
@@ -4057,11 +4165,11 @@
       },
       "orderingNotes": [
         {
-          "text": "Choose the cable (CL, 39 in) or a rod of 12, 24 or 39 in (R1, R2, R3) in the code. A cable can be set to another length on site, a rod cannot",
+          "text": "Choose the cable (CL, up to 39 in) or a rod of 12, 24 or 39 in (R1, R2, R3) in the code. The length of the cable can be adjusted, that of a rod can't",
           "source": {
             "sourceId": "lutron-3663439",
-            "locator": "p. 4, Fixture ordering guide",
-            "excerpt": "39 in (1000 mm) Cable … CL … 12 in (300 mm) Rod … R1 … 24 in (600 mm) Rod … R2 … R3 … Cable pendant lengths may be adjusted. Rod pendant lengths are fixed."
+            "locator": "pp. 4, 8, Fixture ordering guide, footnote 1, and Product Dimensions",
+            "excerpt": "39 in (1000 mm) Cable … CL … 12 in (300 mm) Rod … R1 … 24 in (600 mm) Rod … R2 … R3 … Cable pendant lengths may be adjusted. Rod pendant lengths are fixed. … up to 39.37 in"
           }
         },
         {
@@ -4070,6 +4178,14 @@
             "sourceId": "lutron-3663439",
             "locator": "p. 4, Fixture ordering guide, footnotes 2 and 3",
             "excerpt": "Cable pendants may only be fixed and have a ceiling interface of surface mount or flush plate. … Rod pendants may only be adjustable and have a ceiling interface of surface mount."
+          }
+        },
+        {
+          "text": "With the surface mount, drywall needs blocking behind the plate",
+          "source": {
+            "sourceId": "lutron-3663439",
+            "locator": "p. 9, Product Dimensions, footnote 1",
+            "excerpt": "For installation in a drywall ceiling, blocking is required behind the drywall to fasten the surface-mount plate."
           }
         },
         {
@@ -4110,7 +4226,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The beam tables stand for cable and rod alike; page 2 rounds the lumens to 995, 980, 920 and 915. Their model number has XX for the structure and F for the ceiling interface, which pendants are not offered with (S or P), so it is not shown as a code. Flush plate hole 2.5 in; for the surface mount see the mounting drawing. Printed lengths: rods 11.8, 23.6 and 39.4 in, cable 39.4 in. One driver (41 V, 320 mA) feeds one light; the sheet does not say in words that it comes with the light."
+        "notes": "The beam tables stand for cable and rod alike; page 2 rounds the lumens to 995, 980, 920 and 915. Their model number has XX for the structure and F for the ceiling interface, which pendants are not offered with (S or P), so it is not shown as a code. Flush plate hole 2.5 in; for the surface mount see the mounting drawing. Printed lengths: rods 11.8, 23.6 and 39.4 in, cable 39.4 in. One driver (41 V, 320 mA) feeds one light; the sheet does not say in words that it comes with the light. The sheet prints a weight only for \"adjustable surface mount\" (1.57 lb), the same words and number as on the monopoint sheet and nothing for cable or rod, so it is left out."
       }
     },
     {
@@ -4172,13 +4288,14 @@
           }
         },
         "physical.widthIn": {
-          "value": 3.17,
+          "value": 2.52,
           "unit": "in",
           "source": {
             "sourceId": "lutron-3663440",
-            "locator": "p. 9, Product Dimensions, Complete Assembly (Flanged)",
-            "excerpt": "flange … 3.17 in … (80.62 mm)"
-          }
+            "locator": "p. 9, Product Dimensions, Complete Assembly (Flanged), front view",
+            "excerpt": "2.52 in … (64.00 mm)"
+          },
+          "notes": "The square flange. With the springs at its sides, which end up in the wall, the light is 3.17 in wide."
         },
         "environment.ipRatings": {
           "value": ["IP54", "IP20"],
@@ -4253,7 +4370,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheet prints no beam angle. Its plots are one-sided: light straight out of the face and a second lobe toward one side. \"CBCP\" is the largest value of the plot. Page 2 says white housing. Hole: 2.28 x 2.28 in flanged, 3.00 in round flangeless; wall 0.25 to 1.5 in thick; void behind the unit 0.59 in flanged, 2.00 in flangeless. The flangeless plate is 3.66 in. The driver output is printed as 41 V, 250 mA for the whole series run. Page 7 says two to six lights per driver, page 2 only \"up to 6\". The driver code in the note is the list of its fields, because the sheet prints no full example. It has not been checked with a dealer. The studio needs a person to decide which way the lobe points."
+        "notes": "The sheet prints no beam angle. Its plots are one-sided: light straight out of the face and a second lobe toward one side. \"CBCP\" is the largest value of the plot. Page 2 says white housing. Hole: 2.28 x 2.28 in flanged, 3.00 in round flangeless; wall 0.25 to 1.5 in thick; void behind the unit 0.59 in flanged, 2.00 in flangeless. The flangeless plate is 3.66 in. The driver output is printed as 41 V, 250 mA for the whole series run. Page 7 says two to six lights per driver, page 2 only \"up to 6\". The driver code in the note is the list of its fields, because the sheet prints no full example. It has not been checked with a dealer. The studio needs a person to decide which way the lobe points. Page 2 also prints 22.2 lm/W (flanged) and 13.0 lm/W (flangeless), which would be 2.7 W a light and not the 1.83 W printed on pp. 2 and 12: ask Lutron before sizing by it."
       }
     },
     {
@@ -4324,12 +4441,12 @@
           }
         },
         "physical.heightIn": {
-          "value": 5.04,
+          "value": 4.95,
           "unit": "in",
           "source": {
             "sourceId": "lutron-3662386",
-            "locator": "p. 5, Product Dimensions, E26 base",
-            "excerpt": "5.04 in (128 mm)"
+            "locator": "p. 5, Product Dimensions, E26 base (120 V)",
+            "excerpt": "4.95 in (126 mm)"
           }
         },
         "environment.ratings": {
@@ -4391,7 +4508,7 @@
           }
         },
         {
-          "text": "Damp rated. Outdoors only under a covered patio at home, and then the I in the package becomes O",
+          "text": "Damp rated. Outdoors only under a covered patio at home with HomeWorks, and then the I in the package becomes O",
           "source": {
             "sourceId": "lutron-3662386",
             "locator": "pp. 3, 4, Environmental, and ordering guide",
@@ -4404,7 +4521,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The beam table calls the candela \"Max Cd\". For the semi-directional bulb the plot has it straight out from the base, so it is the center-beam value; for the omni-directional bulb (51 cd) it is to the side and stays out of the row. Page 2 prints other lumens at another power: 7.6 W (648 lm) and 8.8 W (853 lm); the rows take the beam table on p. 6 (8 W, 600 lm and 9 W, 800 lm), except the high-efficacy bulb, which only p. 2 lists. The package codes are the lumens, location, system and beam fields put together by Claude; the example code printed on p. 4 (CM-A200611GTI11GTOD) does not follow the fields above it. A 220-240 V version with E27 base exists too. Length is with the E26 base; GU24 is 4.95 in. \"2700 - 5000K values only\" stands over the table and footnote 1 says 3000 K."
+        "notes": "The beam table calls the candela \"Max Cd\". For the semi-directional bulb the plot has it straight out from the base, so it is the center-beam value; for the omni-directional bulb (51 cd) it is to the side and stays out of the row. Page 2 prints other lumens at another power: 7.6 W (648 lm) and 8.8 W (853 lm); the rows take the beam table on p. 6 (8 W, 600 lm and 9 W, 800 lm), except the high-efficacy bulb, which only p. 2 lists. The package codes are the lumens, location, system and beam fields put together by Claude; the example code printed on p. 4 (CM-A200611GTI11GTOD) does not follow the fields above it. A 220-240 V version with E27 base exists too. Length is 4.95 in with the E26 base and with GU24; the 5.04 in on p. 5 belongs to the E27 base for 220-240 V. \"2700 - 5000K values only\" stands over the table and footnote 1 says 3000 K."
       }
     },
     {
@@ -4567,7 +4684,7 @@
           }
         },
         {
-          "text": "Damp rated. Outdoors only under a covered patio at home, and then the I in the package becomes O",
+          "text": "Damp rated. Outdoors only under a covered patio at home with HomeWorks, and then the I in the package becomes O",
           "source": {
             "sourceId": "lutron-3662380",
             "locator": "pp. 2, 3, Environmental, and ordering guide",
@@ -4580,7 +4697,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Footcandles times distance squared agree with the printed candela for all five beams. For 25° the table prints 3672 cd and the plot beside it ends at 3690. Page 2 prints 14.5 W and 1134 lm for the standard lamp; the rows take the beam tables (14 W, 1100 lm). The package codes are the lumens, location, system and beam fields put together by Claude; the sheet prints no full example, and the model numbers of its beam tables carry the older system letters CT and BT, so they are not shown as codes. The 90° beam is not offered in high efficacy. \"2700 - 5000K values only\" stands over the tables and footnote 1 says 3000 K. The tables hold for all bases and colors."
+        "notes": "Footcandles times distance squared agree with the printed candela for all five beams. For 25° the table prints 3672 cd and the plot beside it ends at 3690. Page 2 prints 14.5 W and 1134 lm for the standard lamp; the rows take the beam tables (14 W, 1100 lm). The package codes are the lumens, location, system and beam fields put together by Claude; the sheet prints no full example, and the model numbers of its beam tables carry the older system letters CT and BT, so they are not shown as codes. The 90° beam is not offered in high efficacy. \"2700 - 5000K values only\" stands over the tables and footnote 1 says 3000 K. The tables hold for all bases and colors. Two things to ask Lutron: the sheet hangs footnote 4 (\"For residential enclosed/covered patio outdoor applications only\") on the high-efficacy output too, which the S38 sheet doesn't; and 1.35 lb for the lamp is more than the 11.95 oz the S30 track sheet prints for its head."
       }
     },
     {
@@ -4734,7 +4851,7 @@
           }
         },
         {
-          "text": "Damp rated. Outdoors only under a covered patio at home, and then the I in the package becomes O",
+          "text": "Damp rated. Outdoors only under a covered patio at home with HomeWorks, and then the I in the package becomes O",
           "source": {
             "sourceId": "lutron-3662381",
             "locator": "pp. 2, 3, Environmental, and ordering guide",
@@ -4885,7 +5002,7 @@
           }
         },
         {
-          "text": "Damp rated. Outdoors only under a covered patio at home, and then the I in the package becomes O",
+          "text": "Damp rated. Outdoors only under a covered patio at home with HomeWorks, and then the I in the package becomes O",
           "source": {
             "sourceId": "lutron-3663203",
             "locator": "pp. 2, 3, Environmental, and ordering guide",
@@ -5037,11 +5154,11 @@
           }
         },
         {
-          "text": "Not for sale in California. The high-efficacy version is: TH in place of TW",
+          "text": "Not for sale in California. The high-efficacy version is: TH in place of TW (not for the 90° beam)",
           "source": {
             "sourceId": "lutron-3663202",
-            "locator": "p. 3, Ordering guide, LED Type, footnotes 1 and 2",
-            "excerpt": "Rania Wide Tunable White (950 lm) 1 TW … High-Efficacy … TH … This option is not available for sale in California."
+            "locator": "p. 3, Ordering guide, LED Type, footnotes 1, 2 and 5",
+            "excerpt": "Rania Wide Tunable White (950 lm) 1 TW … High-Efficacy … TH … This option is not available for sale in California. … Extra Wide Flood beam angle is not available in the high-efficacy lumen options."
           }
         },
         {
@@ -5053,7 +5170,7 @@
           }
         },
         {
-          "text": "Damp rated. Outdoors only under a covered patio at home, and then the I in the package becomes O",
+          "text": "Damp rated. Outdoors only under a covered patio at home with HomeWorks, and then the I in the package becomes O",
           "source": {
             "sourceId": "lutron-3663202",
             "locator": "pp. 2, 3, Environmental, and ordering guide",
@@ -5066,7 +5183,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Footcandles times distance squared agree with the printed candela for all five beams. The package codes are the light source, location, system and beam fields of the printed model numbers. The sheet has no separate numbers for the high-efficacy version (TH, 950 lm), which has no 90° beam. The tables hold for all bases and colors. CRI and R9 are printed as minimums, CRI for 2700 K to 5000 K only."
+        "notes": "Footcandles times distance squared agree with the printed candela for all five beams. The package codes are the light source, location, system and beam fields of the printed model numbers. The sheet has no separate numbers for the high-efficacy version (TH, 950 lm), which has no 90° beam. The tables hold for all bases and colors. CRI and R9 are printed as minimums, CRI for 2700 K to 5000 K only. 1.35 lb is the weight printed for the Ketra S30 too, and more than the 11.95 oz the Ketra S30 track sheet prints for its head."
       }
     },
     {
@@ -5212,7 +5329,7 @@
           }
         },
         {
-          "text": "Damp rated. Outdoors only under a covered patio at home, and then the I in the package becomes O",
+          "text": "Damp rated. Outdoors only under a covered patio at home with HomeWorks, and then the I in the package becomes O",
           "source": {
             "sourceId": "lutron-3663201",
             "locator": "pp. 2, 3, Environmental, and ordering guide",
@@ -5703,7 +5820,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheet gives lm/ft for bare tape only, so extrusion rows carry the printed light loss instead of net lm/ft. Cut points: page 1 draws 2.0 in, page 2 and the design guide (P/N 048872, p. 35) say 2.2 in. The extrusion kit codes (LU-SR1-K and so on) were put together by Claude from the three fields on p. 9. The eight beam files on the maker's site name no product; they were made in 2025 with simulation software. The file without an extrusion has 350 lm, the printed output of High Output tape, so they are linked here. Their light losses (51, 46, 31, 30, 29, 33 and 71% for SR1, SR2, SR3, 45S, 45T, RR1 and MI1) are not those of the sheet, so only the beam shapes are used. For Long Run tape they are the same extrusions with a brighter tape. Outdoors only under a covered patio at home. The design guide calls SR1 uniform with this tape, the sheet calls it semi-diffused."
+        "notes": "The sheet gives lm/ft for bare tape only, so extrusion rows carry the printed light loss instead of net lm/ft. Cut points: page 1 draws 2.0 in, page 2 and the design guide (P/N 048872, p. 35) say 2.2 in. The extrusion kit codes (LU-SR1-K and so on) were put together by Claude from the three fields on p. 9. The eight beam files on the maker's site name no product; they were made in 2025 with simulation software. The file without an extrusion has 350 lm, the printed output of High Output tape, so they are linked here. Their light losses (51, 46, 31, 30, 29, 33 and 71% for SR1, SR2, SR3, 45S, 45T, RR1 and MI1) are not those of the sheet, so only the beam shapes are used. For Long Run tape they are the same extrusions with a brighter tape. Outdoors only under a covered patio at home. The design guide calls SR1, SR2 and 45S uniform with this tape, the sheet calls all three semi-diffused."
       }
     },
     {
@@ -5809,13 +5926,14 @@
           }
         },
         "physical.widthIn": {
-          "value": 5,
+          "value": 4.95,
           "unit": "in",
           "source": {
-            "sourceId": "lutron-368-5999",
-            "locator": "p. 2, Housing Options, Dimensions",
-            "excerpt": "Dimensions: 3.0” W Aperture; 5.0” W Trim"
-          }
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 4, Product Dimensions, round and square trim",
+            "excerpt": "4.95 in … (126 mm)"
+          },
+          "notes": "The sell sheet rounds it to 5.0 in."
         },
         "physical.cutoutDiameterIn": {
           "value": 4.5,
@@ -5833,7 +5951,8 @@
             "sourceId": "lutron-367-2708",
             "locator": "p. 2, Dimensions, IC housing",
             "excerpt": "IC: 18.9 in x 9.5 in x 6.0 in"
-          }
+          },
+          "notes": "For the IC housing (IX). The shallow IC housing (IS) is 3.9 in high, the non-IC one (NX) 3.5 in. The warm-dim sheet draws its IC housing 3.9 in high and lists 6.0 in."
         },
         "environment.ratings": {
           "value": ["indoor"],
@@ -5907,7 +6026,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheets are from 2023 and the sell sheet from May 2024. Lutron's light warranty (effective 7/2024) still names Finiré next to Ketra, Rania and Lumaris, and no end-of-sale notice was found, but the current luxury brochure does not show it and Lutron's web page was not read: ask a dealer whether it is still sold. The library has no key for HomeWorks Digital (H0), so the dimming list only has the 2-wire driver. The sheet prints no candela; each row's note has the footcandles instead. The 65° beam is narrower in the footcandle table: 3.24 ft wide at 4 ft is about 44°. Page 5 says the beam data come from H0 fixtures, though two columns name the F1 driver. The sheet also has a wall-wash film for the 65° version (855.8 lm, 14.07 W); it is not a row yet, because a test fixes the number of Lutron wall-wash rows. Square 65° and round 30° at 3000 K have no table. Both 30° columns print the same footcandles although their lumens differ."
+        "notes": "The sheets are from 2023 and the sell sheet from May 2024. Lutron's light warranty (effective 7/2024) still names Finiré next to Ketra, Rania and Lumaris, and no end-of-sale notice was found, but the current luxury brochure does not show it and Lutron's web page was not read: ask a dealer whether it is still sold. The library has no key for HomeWorks Digital (H0), so the dimming list only has the 2-wire driver. The sheet prints no candela; each row's note has the footcandles instead. The 65° beam is narrower in the footcandle tables: 3.24 ft wide at 4 ft is about 44°. Page 5 says the beam data come from H0 fixtures, though two columns name the F1 driver. The sheet also has a wall-wash film for the 65° version (855.8 lm, 14.07 W); it is not a row yet, because a test fixes the number of Lutron wall-wash rows. Square 65° and round 30° at 3000 K have no table. Both 30° columns print the same footcandles although their lumens differ."
       }
     },
     {
@@ -6015,7 +6134,8 @@
             "sourceId": "lutron-367-2569",
             "locator": "p. 5, Product Dimensions, trim (B)",
             "excerpt": "5.0 in … (127 mm)"
-          }
+          },
+          "notes": "The round trim. The square one is 4.6 in (P/N 367-2570, p. 5)."
         },
         "physical.cutoutDiameterIn": {
           "value": 4.6,
@@ -6024,7 +6144,8 @@
             "sourceId": "lutron-367-2569",
             "locator": "p. 2, Dimensions, Ceiling Cutout (fixed)",
             "excerpt": "Ceiling Cutout ø 4.6 in (ø 117 mm)"
-          }
+          },
+          "notes": "For the round fixed version, and in P/N 367-2803 for the round adjustable one with warm dimming. The sheets for square ones and for the round adjustable one in static white print 4.1 in."
         },
         "physical.housingHeightIn": {
           "value": 6,
@@ -6033,7 +6154,8 @@
             "sourceId": "lutron-367-2569",
             "locator": "p. 2, Dimensions, IC housing",
             "excerpt": "Fixture Dimensions IC: … 18.9 in x 9.5 in x 6.0 in"
-          }
+          },
+          "notes": "For the IC housing. The non-IC one is 4.9 in high."
         },
         "environment.ratings": {
           "value": ["damp", "wet"],
@@ -6071,11 +6193,11 @@
       },
       "orderingNotes": [
         {
-          "text": "Order two codes: the base unit with housing and LED, such as FDT3RIWX2730H0XXXX, and the trim, such as RTDOOMWXXXX",
+          "text": "Order two codes: the base unit with housing and LED, and the trim",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide",
-            "excerpt": "Base Unit Configuration Trim … Order code: FDT3RIWX2730H0XXXX Order code: … RTDOOMWXXXX"
+            "excerpt": "Base Unit Configuration Trim"
           }
         },
         {
@@ -6087,7 +6209,7 @@
           }
         },
         {
-          "text": "With insulation around it, order the IC housing. The non-IC one is not allowed there",
+          "text": "With insulation around it, order the IC housing: an I after the R or S in the code. The non-IC one (N) is not allowed there",
           "source": {
             "sourceId": "lutron-367-2569",
             "locator": "p. 2, Mechanical, Housing",
@@ -6103,11 +6225,11 @@
           }
         },
         {
-          "text": "In a shower the trim needs a lens",
+          "text": "In a shower or under a covered patio the trim needs a lens",
           "source": {
             "sourceId": "lutron-367-2569",
-            "locator": "p. 2, Environmental, Location",
-            "excerpt": "UL Wet Location … (shower) available with Trim Lens."
+            "locator": "p. 2, Environmental, Location, and Indoor / Outdoor",
+            "excerpt": "UL Wet Location … (shower) available with Trim Lens. … Outdoor use available for residential … enclosed/covered patio applications. Trim … lens required"
           }
         }
       ],
@@ -6116,7 +6238,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Seven sheets of April 2024. Lutron's light warranty (effective 7/2024) still names Finiré, and no end-of-sale notice was found, but the current luxury brochure does not show it and Lutron's web page was not read: ask a dealer whether it is still sold. HomeWorks Digital has no key in the library, so the family lists no dimming method. The static sheets have tables for three of the pairs of output and beam; the others, High Plus (29 W, 1750 lm typical) among them, are only typical values in the ordering guide. No sheet for the static square adjustable version was found. The sheets print no candela; the notes have the footcandles. The 55° beam is narrower in the footcandle tables: 3.26 ft wide at 4 ft is about 44°. R9 is 95 for static white and 85 for warm dimming in the beam tables. The warm round adjustable sheet heads its standard page with 97 CRI / R9 = 95; the other warm sheets say 95 CRI / R9 = 85. Trim codes are printed with letters O and with zeros in turn (RTDOO, RTD0O, RTD00). The trim opening is 3.4 in in the drawing. The adjustable cutout is 4.1 in. A wall-wash lens for the adjustable version lets 62% out; there is no table for it."
+        "notes": "Seven sheets of April 2024. Lutron's light warranty (effective 7/2024) still names Finiré, and no end-of-sale notice was found, but the current luxury brochure does not show it and Lutron's web page was not read: ask a dealer whether it is still sold. HomeWorks Digital has no key in the library, so the family lists no dimming method. The static sheets have tables for three of the pairs of output and beam; the others, High Plus (29 W, 1750 lm typical) among them, are only typical values in the ordering guide. No sheet for the static square adjustable version was found. The sheets print no candela; the notes have the footcandles. The 55° beam is narrower in the footcandle tables: 3.26 ft wide at 4 ft is about 44°. R9 is 95 for static white and 85 for warm dimming in the beam tables. The warm round adjustable sheet heads its standard page with 97 CRI / R9 = 95; the other warm sheets say 95 CRI / R9 = 85. Trim codes are printed with letters O and with zeros in turn (RTDOO, RTD0O, RTD00). The trim opening is 3.4 in in the drawing. Ask Lutron for the cutout of the adjustable version: 4.1 in on the static sheet, 4.6 in on the warm-dim one. A wall-wash lens for the adjustable version lets 62% out; there is no table for it."
       }
     },
     {
@@ -6284,7 +6406,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "The sheet has one lumen value for all beams, measured 1 in back with a white baffle at 3000 K, and no candela and no beam table; the S30 lamp sheet has them for the bare lamp. 92.2 lm/W times 8.5 W is about 784 lm, close to the 800 lm printed. The sheet is of 2023-2024 and the file of June 2025; a web search still showed the D4R on Lutron's pages, which were not read. The hole size and what the light clips to are not in the sheet. The deeper versions are taller: 6.0 in at 0.5 in, 6.5 in at 1 in and 7.1 in at 2 in back."
+        "notes": "The sheet has one lumen value for all beams, measured 1 in back with a white baffle at 3000 K, and no candela and no beam table; the S30 lamp sheet has them for the bare lamp. 92.2 lm/W times 8.5 W is about 784 lm, close to the 800 lm printed. The sheet is of 2023-2024 and the file of January 2025; a web search still showed the D4R on Lutron's pages, which were not read. The hole size and what the light clips to are not in the sheet. The deeper versions are taller: 6.0 in at 0.5 in, 6.5 in at 1 in and 7.1 in at 2 in back."
       }
     }
   ],
@@ -11599,11 +11721,11 @@
           }
         },
         {
-          "text": "The LU-CK1-6W connector of this tape doesn't fit in SR3. It has to sit outside of the extrusion",
+          "text": "The LU-CK1-6W connector of this tape doesn't fit in SR3. It has to sit outside of the extrusion. Soldering instead voids the UL listing",
           "source": {
             "sourceId": "lutron-048872",
-            "locator": "p. 26, Lumaris RGB + Tunable White Tape Light",
-            "excerpt": "When using this tape with those extrusion profiles, the connector must be installed or mounted outside of the extrusion."
+            "locator": "pp. 26, 37, Lumaris RGB + Tunable White Tape Light, and Soldering Considerations",
+            "excerpt": "When using this tape with those extrusion profiles, the connector must be installed or mounted outside of the extrusion. … Soldering the tape light voids the UL listing"
           }
         }
       ],
@@ -11715,11 +11837,11 @@
           }
         },
         {
-          "text": "The LU-CK1-6W connector of this tape doesn't fit in RR1. It has to sit outside of the extrusion",
+          "text": "The LU-CK1-6W connector of this tape doesn't fit in RR1. It has to sit outside of the extrusion. Soldering instead voids the UL listing",
           "source": {
             "sourceId": "lutron-048872",
-            "locator": "p. 26, Lumaris RGB + Tunable White Tape Light",
-            "excerpt": "When using this tape with those extrusion profiles, the connector must be installed or mounted outside of the extrusion."
+            "locator": "pp. 26, 37, Lumaris RGB + Tunable White Tape Light, and Soldering Considerations",
+            "excerpt": "When using this tape with those extrusion profiles, the connector must be installed or mounted outside of the extrusion. … Soldering the tape light voids the UL listing"
           }
         }
       ],
@@ -15527,11 +15649,11 @@
       "orderCode": "UN-PE1OTT1FWW54",
       "orderingNotes": [
         {
-          "text": "This code is white with a white baffle. For a black baffle the last W becomes B; the flange can also be light bronze (R) or stainless steel (S)",
+          "text": "This code is white with a white baffle. For a black baffle the last W becomes B. A light bronze (R) or stainless steel (S) flange comes only with the black baffle",
           "source": {
             "sourceId": "lutron-3663440",
-            "locator": "p. 4, Fixture ordering guide",
-            "excerpt": "Flange Finish … White … W … Light Bronze R … Stainless Steel S … Baffle Finish … White … W … Black B … Location … IP54 54"
+            "locator": "p. 4, Fixture ordering guide, footnote 2",
+            "excerpt": "Light Bronze R … Stainless Steel S … Black B … White baffle may only be used with a white flange finish and with flangeless mud-in fixtures."
           }
         }
       ],
@@ -15562,6 +15684,14 @@
             "sourceId": "lutron-3663440",
             "locator": "p. 4, Fixture ordering guide",
             "excerpt": "All flanged fixtures are IP54. All flangeless mud-in fixtures are IP20."
+          }
+        },
+        {
+          "text": "This code has a white baffle. For a black one the W becomes B",
+          "source": {
+            "sourceId": "lutron-3663440",
+            "locator": "p. 4, Fixture ordering guide, Baffle Finish",
+            "excerpt": "Baffle Finish … White … W … Black B"
           }
         }
       ],
@@ -15796,11 +15926,11 @@
       "packageCode": "10IGTXFL",
       "orderingNotes": [
         {
-          "text": "Not for sale in California. The high-efficacy version is: 10H in place of 10",
+          "text": "Not for sale in California, and this beam has no high-efficacy version",
           "source": {
             "sourceId": "lutron-3662380",
-            "locator": "p. 3, Ordering guide, Lumens, footnotes 1 and 2",
-            "excerpt": "1100 1 10 … 1100 High-Efficacy … 10H … This option is not available for sale in California."
+            "locator": "p. 3, Ordering guide, Lumens and Beam Angle, footnotes 1 and 6",
+            "excerpt": "This option is not available for sale in California. … Extra Wide Flood beam angle is not available in the high-efficacy lumen options."
           }
         }
       ],
@@ -17233,6 +17363,14 @@
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K 27X … 3000 K 30X"
           }
+        },
+        {
+          "text": "Square trims have an S in the code: FPATS, not FPATR",
+          "source": {
+            "sourceId": "lutron-367-2708",
+            "locator": "p. 3, Ordering guide, Fixture Trim",
+            "excerpt": "Finiré Prime, Adjustable, Flanged FPAT … Round R … Square S"
+          }
         }
       ],
       "source": {
@@ -17240,7 +17378,7 @@
         "locator": "p. 5, Photometric Data, right column",
         "excerpt": "30° 30° … FPATS30X30MW-FPHNXHO … LIGHT OUTPUT (lm) 937.3 1054 … 14 2 12.00 … COLOR ACCURACY (CRI) 91.5 91 … 2700 K 3000 K"
       },
-      "notes": "The sheet prints no candela. At 4 ft it prints 126 fc and a beam 2.05 ft wide.",
+      "notes": "The sheet prints no candela. At 4 ft it prints 126 fc and a beam 2.05 ft wide. The table doesn't say that its 12.00 W include the driver. The ordering guide has 14 W: plan the circuit with the higher number.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -17271,7 +17409,7 @@
         "locator": "p. 6, Photometric Data, left column",
         "excerpt": "65° 65° 65° … FPATR27X65MW-FPHNXF1 … LIGHT OUTPUT (lm) 896.2 860 855.8 … 14 2 10.23 14.07 2 … COLOR ACCURACY (CRI) 91.5 91.4 91.5 … 2700 K 2700 K"
       },
-      "notes": "The sheet prints no candela. At 4 ft it prints 66.1 fc and a beam 3.24 ft wide.",
+      "notes": "The sheet prints no candela. At 4 ft it prints 66.1 fc and a beam 3.24 ft wide. That width is a beam of about 44°, not 65°.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -17310,7 +17448,7 @@
         "locator": "p. 6, Photometric Data, middle column",
         "excerpt": "65° 65° 65° … FPATR27X65MW-FPHISHO … LIGHT OUTPUT (lm) 896.2 860 855.8 … 14 2 10.23 14.07 2 … COLOR ACCURACY (CRI) 91.5 91.4 91.5 … 2700 K 2700 K"
       },
-      "notes": "The sheet prints no candela. At 4 ft it prints 58.9 fc and a beam 3.25 ft wide.",
+      "notes": "The sheet prints no candela. At 4 ft it prints 58.9 fc and a beam 3.25 ft wide. That width is a beam of about 44°, not 65°. The table doesn't say that its 10.23 W include the driver. The ordering guide has 13 W: plan the circuit with the higher number.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -17335,6 +17473,14 @@
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "1800 - 2700 K W2X … 1800 - 3000 K W3X"
           }
+        },
+        {
+          "text": "Its housing has other letters: FPHIW is IC, FPHNW is not",
+          "source": {
+            "sourceId": "lutron-367-2764",
+            "locator": "p. 3, Ordering guide, Housing Type",
+            "excerpt": "Finiré Prime Housing FPH … IC IW … Non-IC NW"
+          }
         }
       ],
       "source": {
@@ -17342,7 +17488,7 @@
         "locator": "p. 5, Photometric Data, right column",
         "excerpt": "65° 30° … FPATRW3X30MW-FPIWHO … LIGHT OUTPUT (lm) 799 807 … 13.01 12.78 … COLOR ACCURACY (CRI) 96.7 97.2 … 3000 K 3000 K"
       },
-      "notes": "The sheet prints no candela. At 4 ft it prints 121 fc and a beam 1.95 ft wide.",
+      "notes": "The sheet prints no candela. At 4 ft it prints 121 fc and a beam 1.95 ft wide. The table doesn't say that its watts include the driver. The same sheet has 14 W in the ordering guide and 15 W on p. 2: plan the circuit with the higher number.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -17367,6 +17513,14 @@
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "1800 - 2700 K W2X … 1800 - 3000 K W3X"
           }
+        },
+        {
+          "text": "Its housing has other letters: FPHIW is IC, FPHNW is not",
+          "source": {
+            "sourceId": "lutron-367-2764",
+            "locator": "p. 3, Ordering guide, Housing Type",
+            "excerpt": "Finiré Prime Housing FPH … IC IW … Non-IC NW"
+          }
         }
       ],
       "source": {
@@ -17374,7 +17528,7 @@
         "locator": "p. 5, Photometric Data, left column",
         "excerpt": "65° 30° … FPATRW3X65MW-FPIWHO … LIGHT OUTPUT (lm) 799 807 … 13.01 12.78 … COLOR ACCURACY (CRI) 96.7 97.2 … 3000 K 3000 K"
       },
-      "notes": "The sheet prints no candela. At 4 ft it prints 63.2 fc and a beam 3.08 ft wide.",
+      "notes": "The sheet prints no candela. At 4 ft it prints 63.2 fc and a beam 3.08 ft wide. That width is a beam of about 42°, not 65°. The table doesn't say that its watts include the driver. The same sheet has 14 W in the ordering guide and 15 W on p. 2: plan the circuit with the higher number.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -17391,6 +17545,14 @@
       "cri": 97.1,
       "packageCode": "NS3015",
       "orderingNotes": [
+        {
+          "text": "The base unit code starts with FDT3R, the trim code with RTD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round Fixed FDT3RI … Round Flanged Fixed"
+          }
+        },
         {
           "text": "The two digits after the letters are the white: 27, 30 or 35",
           "source": {
@@ -17423,6 +17585,14 @@
       "packageCode": "XX2740",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3R, the trim code with RTD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round Fixed FDT3RI … Round Flanged Fixed"
+          }
+        },
+        {
           "text": "The two digits after the letters are the white: 27, 30 or 35",
           "source": {
             "sourceId": "lutron-367-2569",
@@ -17454,6 +17624,14 @@
       "packageCode": "HO3555",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3R, the trim code with RTD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2569",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round Fixed FDT3RI … Round Flanged Fixed"
+          }
+        },
+        {
           "text": "The two digits after the letters are the white: 27, 30 or 35",
           "source": {
             "sourceId": "lutron-367-2569",
@@ -17467,7 +17645,7 @@
         "locator": "p. 6, Photometric Data, right column",
         "excerpt": "15° 40° 55° … FDT3RNHO3555HOXXXX- … 638 964 … 1220 … 14.92 16.33 15.66 … 97.1 97.4 96.7 … 3000 K 2700 K … 3500 K"
       },
-      "notes": "The sheet prints no candela. At 4 ft it prints 91.1 fc and a beam 3.26 ft wide.",
+      "notes": "The sheet prints no candela. At 4 ft it prints 91.1 fc and a beam 3.26 ft wide. That width is a beam of about 44°, not 55°.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -17484,6 +17662,14 @@
       "cri": 96.5,
       "packageCode": "NS3015",
       "orderingNotes": [
+        {
+          "text": "The base unit code starts with FAT3R (adjustable) or FIT3R (infinite adjustable), the trim code with RTA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2571",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round … Adjustable … FAT3RI … Infinite Adjustable … FIT3RI … RTAOO … RZAOO"
+          }
+        },
         {
           "text": "The two digits after the letters are the white: 27, 30 or 35",
           "source": {
@@ -17516,6 +17702,14 @@
       "packageCode": "XX2740",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FAT3R (adjustable) or FIT3R (infinite adjustable), the trim code with RTA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2571",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round … Adjustable … FAT3RI … Infinite Adjustable … FIT3RI … RTAOO … RZAOO"
+          }
+        },
+        {
           "text": "The two digits after the letters are the white: 27, 30 or 35",
           "source": {
             "sourceId": "lutron-367-2569",
@@ -17546,6 +17740,14 @@
       "cri": 97,
       "packageCode": "HO3555",
       "orderingNotes": [
+        {
+          "text": "The base unit code starts with FAT3R (adjustable) or FIT3R (infinite adjustable), the trim code with RTA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2571",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round … Adjustable … FAT3RI … Infinite Adjustable … FIT3RI … RTAOO … RZAOO"
+          }
+        },
         {
           "text": "The two digits after the letters are the white: 27, 30 or 35",
           "source": {
@@ -17578,6 +17780,14 @@
       "packageCode": "NS3015",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3S, the trim code with STD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2570",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC … FDT3SI … STDOO … SZDOO"
+          }
+        },
+        {
           "text": "The two digits after the letters are the white: 27, 30 or 35",
           "source": {
             "sourceId": "lutron-367-2569",
@@ -17608,6 +17818,14 @@
       "cri": 97.4,
       "packageCode": "XX2740",
       "orderingNotes": [
+        {
+          "text": "The base unit code starts with FDT3S, the trim code with STD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2570",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC … FDT3SI … STDOO … SZDOO"
+          }
+        },
         {
           "text": "The two digits after the letters are the white: 27, 30 or 35",
           "source": {
@@ -17640,6 +17858,14 @@
       "packageCode": "HO3555",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3S, the trim code with STD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2570",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC … FDT3SI … STDOO … SZDOO"
+          }
+        },
+        {
           "text": "The two digits after the letters are the white: 27, 30 or 35",
           "source": {
             "sourceId": "lutron-367-2569",
@@ -17653,7 +17879,7 @@
         "locator": "p. 6, Photometric Data, right column",
         "excerpt": "15° 40° 55° … FDT3SNHO3555HOXXXX- … 678.5 970 … 1129 … 14.89 16.32 15.39 … 97 97.4 96.6 … 3000 K 2700 K 3500 K"
       },
-      "notes": "The sheet prints no candela. At 4 ft it prints 91.3 fc and a beam 3.26 ft wide.",
+      "notes": "The sheet prints no candela. At 4 ft it prints 91.3 fc and a beam 3.26 ft wide. That width is a beam of about 44°, not 55°.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -17671,6 +17897,14 @@
       "cri": 97.5,
       "packageCode": "WX3030",
       "orderingNotes": [
+        {
+          "text": "The base unit code starts with FDT3R, the trim code with RTD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round Fixed FDT3RI … Round Flanged Fixed"
+          }
+        },
         {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
@@ -17704,6 +17938,14 @@
       "packageCode": "WX3040",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3R, the trim code with RTD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round Fixed FDT3RI … Round Flanged Fixed"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
@@ -17736,6 +17978,14 @@
       "packageCode": "WX3055",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3R, the trim code with RTD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round Fixed FDT3RI … Round Flanged Fixed"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
@@ -17749,7 +17999,7 @@
         "locator": "p. 6, Photometric Data, right column",
         "excerpt": "30° 40° 55° … FDT3RNWX3055H0XXXX- … 874 919.9 … 844 … 14.35 14.35 15.88 … 97.5 97.5 97.4 … 3000 K 3000 K"
       },
-      "notes": "The sheet prints no candela. At 4 ft it prints 66.1 fc and a beam 3.20 ft wide.",
+      "notes": "The sheet prints no candela. At 4 ft it prints 66.1 fc and a beam 3.20 ft wide. That width is a beam of about 44°, not 55°.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -17768,11 +18018,28 @@
       "packageCode": "WH3030",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3R, the trim code with RTD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round Fixed FDT3RI … Round Flanged Fixed"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        {
+          "text": "High Plus comes only in the non-IC housing: not for a ceiling with insulation around the light",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, Power Consumption, footnote 2",
+            "excerpt": "High Plus … 29 W, 1600 lm, 95 CRI … WH … Available in Non-IC fixture type only."
           }
         }
       ],
@@ -17800,11 +18067,28 @@
       "packageCode": "WH3040",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3R, the trim code with RTD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round Fixed FDT3RI … Round Flanged Fixed"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        {
+          "text": "High Plus comes only in the non-IC housing: not for a ceiling with insulation around the light",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-367-2801",
+            "locator": "p. 3, Ordering guide, Power Consumption, footnote 2",
+            "excerpt": "High Plus … 29 W, 1600 lm, 95 CRI … WH … Available in Non-IC fixture type only."
           }
         }
       ],
@@ -17831,6 +18115,14 @@
       "cri": 97.5,
       "packageCode": "WX3030",
       "orderingNotes": [
+        {
+          "text": "The base unit code starts with FAT3R (adjustable) or FIT3R (infinite adjustable), the trim code with RTA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2803",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round … Adjustable … FAT3RI … Infinite Adjustable … FIT3RI … RTAOO … RZAOO"
+          }
+        },
         {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
@@ -17864,6 +18156,14 @@
       "packageCode": "WX3040",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FAT3R (adjustable) or FIT3R (infinite adjustable), the trim code with RTA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2803",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round … Adjustable … FAT3RI … Infinite Adjustable … FIT3RI … RTAOO … RZAOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
@@ -17895,6 +18195,14 @@
       "cri": 97.4,
       "packageCode": "WX3055",
       "orderingNotes": [
+        {
+          "text": "The base unit code starts with FAT3R (adjustable) or FIT3R (infinite adjustable), the trim code with RTA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2803",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round … Adjustable … FAT3RI … Infinite Adjustable … FIT3RI … RTAOO … RZAOO"
+          }
+        },
         {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
@@ -17928,11 +18236,28 @@
       "packageCode": "WH3030",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FAT3R (adjustable) or FIT3R (infinite adjustable), the trim code with RTA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2803",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round … Adjustable … FAT3RI … Infinite Adjustable … FIT3RI … RTAOO … RZAOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        {
+          "text": "High Plus comes only in the non-IC housing: not for a ceiling with insulation around the light",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-367-2803",
+            "locator": "p. 3, Ordering guide, Power Consumption, footnote 2",
+            "excerpt": "High Plus … 29 W, 1600 lm, 95 CRI … WH … Available in Non-IC fixture type only."
           }
         }
       ],
@@ -17960,11 +18285,28 @@
       "packageCode": "WH3040",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FAT3R (adjustable) or FIT3R (infinite adjustable), the trim code with RTA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2803",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round … Adjustable … FAT3RI … Infinite Adjustable … FIT3RI … RTAOO … RZAOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        {
+          "text": "High Plus comes only in the non-IC housing: not for a ceiling with insulation around the light",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-367-2803",
+            "locator": "p. 3, Ordering guide, Power Consumption, footnote 2",
+            "excerpt": "High Plus … 29 W, 1600 lm, 95 CRI … WH … Available in Non-IC fixture type only."
           }
         }
       ],
@@ -17992,11 +18334,28 @@
       "packageCode": "WH3055",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FAT3R (adjustable) or FIT3R (infinite adjustable), the trim code with RTA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2803",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Round … Adjustable … FAT3RI … Infinite Adjustable … FIT3RI … RTAOO … RZAOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        {
+          "text": "High Plus comes only in the non-IC housing: not for a ceiling with insulation around the light",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-367-2803",
+            "locator": "p. 3, Ordering guide, Power Consumption, footnote 2",
+            "excerpt": "High Plus … 29 W, 1600 lm, 95 CRI … WH … Available in Non-IC fixture type only."
           }
         }
       ],
@@ -18024,6 +18383,14 @@
       "packageCode": "WX3030",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3S, the trim code with STD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2802",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC … FDT3SI … STDOO … SZDOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
@@ -18037,7 +18404,7 @@
         "locator": "p. 6, Photometric Data, left column",
         "excerpt": "30° 40° 55° … FDT3SNWX3030H0XXXX- … 972 960 … 1666 … 14.38 14.38 27.07 … 97.8 97.8 97.8 … 3000 K 3000 K 3000 K"
       },
-      "notes": "The sheet prints no candela. At 4 ft it prints 205 fc and a beam 1.50 ft wide.",
+      "notes": "The sheet prints no candela. At 4 ft it prints 205 fc and a beam 1.50 ft wide. That width is a beam of about 21°, not 30°.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -18056,6 +18423,14 @@
       "packageCode": "WX3040",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3S, the trim code with STD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2802",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC … FDT3SI … STDOO … SZDOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
@@ -18069,7 +18444,7 @@
         "locator": "p. 6, Photometric Data, middle column",
         "excerpt": "30° 40° 55° … FDT3SNWX3040H0XXXX- … 972 960 … 1666 … 14.38 14.38 27.07 … 97.8 97.8 97.8 … 3000 K 3000 K 3000 K"
       },
-      "notes": "The sheet prints no candela. At 4 ft it prints 112 fc and a beam 2.19 ft wide.",
+      "notes": "The sheet prints no candela. At 4 ft it prints 112 fc and a beam 2.19 ft wide. That width is a beam of about 31°, not 40°.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -18088,11 +18463,28 @@
       "packageCode": "WH3055",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3S, the trim code with STD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2802",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC … FDT3SI … STDOO … SZDOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        {
+          "text": "High Plus comes only in the non-IC housing: not for a ceiling with insulation around the light",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-367-2802",
+            "locator": "p. 3, Ordering guide, Power Consumption, footnote 2",
+            "excerpt": "High Plus … 29 W, 1600 lm, 95 CRI … WH … Available in Non-IC fixture type only."
           }
         }
       ],
@@ -18101,7 +18493,7 @@
         "locator": "p. 6, Photometric Data, right column",
         "excerpt": "30° 40° 55° … FDT3SNWH3055H1XXXX- … 972 960 … 1666 … 14.38 14.38 27.07 … 97.8 97.8 97.8 … 3000 K 3000 K 3000 K"
       },
-      "notes": "The sheet prints no candela. At 4 ft it prints 111 fc and a beam 3.39 ft wide.",
+      "notes": "The sheet prints no candela. At 4 ft it prints 111 fc and a beam 3.39 ft wide. That width is a beam of about 46°, not 55°.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -18120,11 +18512,28 @@
       "packageCode": "WH3030",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3S, the trim code with STD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2802",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC … FDT3SI … STDOO … SZDOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        {
+          "text": "High Plus comes only in the non-IC housing: not for a ceiling with insulation around the light",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-367-2802",
+            "locator": "p. 3, Ordering guide, Power Consumption, footnote 2",
+            "excerpt": "High Plus … 29 W, 1600 lm, 95 CRI … WH … Available in Non-IC fixture type only."
           }
         }
       ],
@@ -18152,11 +18561,28 @@
       "packageCode": "WH3040",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FDT3S, the trim code with STD. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2802",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC … FDT3SI … STDOO … SZDOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        {
+          "text": "High Plus comes only in the non-IC housing: not for a ceiling with insulation around the light",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-367-2802",
+            "locator": "p. 3, Ordering guide, Power Consumption, footnote 2",
+            "excerpt": "High Plus … 29 W, 1600 lm, 95 CRI … WH … Available in Non-IC fixture type only."
           }
         }
       ],
@@ -18184,6 +18610,14 @@
       "packageCode": "WX3030",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FAT3S (adjustable) or FIT3S (infinite adjustable), the trim code with STA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2804",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Square … Adjustable … FAT3SI … Infinite Adjustable … FIT3SI … STAOO … SZAOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
@@ -18197,7 +18631,7 @@
         "locator": "p. 6, Photometric Data, left column",
         "excerpt": "30° 40° 55° … FDT3SNWX3030H0XXXX- … 972 960 … 784 … 14.38 14.38 … 14.41 … 97.8 97.8 97.4 … 3000 K 3000 K 3000 K"
       },
-      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 205 fc and a beam 1.50 ft wide.",
+      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 205 fc and a beam 1.50 ft wide. That width is a beam of about 21°, not 30°.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -18216,6 +18650,14 @@
       "packageCode": "WX3040",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FAT3S (adjustable) or FIT3S (infinite adjustable), the trim code with STA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2804",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Square … Adjustable … FAT3SI … Infinite Adjustable … FIT3SI … STAOO … SZAOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
@@ -18229,7 +18671,7 @@
         "locator": "p. 6, Photometric Data, middle column",
         "excerpt": "30° 40° 55° … FDT3SNWX3040H0XXXX- … 972 960 … 784 … 14.38 14.38 … 14.41 … 97.8 97.8 97.4 … 3000 K 3000 K 3000 K"
       },
-      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 112 fc and a beam 2.19 ft wide.",
+      "notes": "Printed for the light pointing straight down, with the model number of the fixed version. The sheet prints no candela. At 4 ft it prints 112 fc and a beam 2.19 ft wide. That width is a beam of about 31°, not 40°.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
     {
@@ -18247,6 +18689,14 @@
       "cri": 97.4,
       "packageCode": "WX3055",
       "orderingNotes": [
+        {
+          "text": "The base unit code starts with FAT3S (adjustable) or FIT3S (infinite adjustable), the trim code with STA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2804",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Square … Adjustable … FAT3SI … Infinite Adjustable … FIT3SI … STAOO … SZAOO"
+          }
+        },
         {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
@@ -18280,11 +18730,28 @@
       "packageCode": "WH3030",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FAT3S (adjustable) or FIT3S (infinite adjustable), the trim code with STA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2804",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Square … Adjustable … FAT3SI … Infinite Adjustable … FIT3SI … STAOO … SZAOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        {
+          "text": "High Plus comes only in the non-IC housing: not for a ceiling with insulation around the light",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-367-2804",
+            "locator": "p. 3, Ordering guide, Power Consumption, footnote 2",
+            "excerpt": "High Plus … 29 W, 1600 lm, 95 CRI … WH … Available in Non-IC fixture type only."
           }
         }
       ],
@@ -18312,11 +18779,28 @@
       "packageCode": "WH3040",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FAT3S (adjustable) or FIT3S (infinite adjustable), the trim code with STA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2804",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Square … Adjustable … FAT3SI … Infinite Adjustable … FIT3SI … STAOO … SZAOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        {
+          "text": "High Plus comes only in the non-IC housing: not for a ceiling with insulation around the light",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-367-2804",
+            "locator": "p. 3, Ordering guide, Power Consumption, footnote 2",
+            "excerpt": "High Plus … 29 W, 1600 lm, 95 CRI … WH … Available in Non-IC fixture type only."
           }
         }
       ],
@@ -18344,11 +18828,28 @@
       "packageCode": "WH3055",
       "orderingNotes": [
         {
+          "text": "The base unit code starts with FAT3S (adjustable) or FIT3S (infinite adjustable), the trim code with STA. Flangeless ones have a Z in place of the T",
+          "source": {
+            "sourceId": "lutron-367-2804",
+            "locator": "p. 3, Ordering guide, Product Line and Trim",
+            "excerpt": "Finiré 3 in Flanged IC Square … Adjustable … FAT3SI … Infinite Adjustable … FIT3SI … STAOO … SZAOO"
+          }
+        },
+        {
           "text": "The two digits after WX or WH are the white it dims from: 30 for 3000 K, 27 for 2700 K",
           "source": {
             "sourceId": "lutron-367-2801",
             "locator": "p. 3, Ordering guide, CCT",
             "excerpt": "2700 K - 1800 K 27 … 3000 K - 1800 K 30"
+          }
+        },
+        {
+          "text": "High Plus comes only in the non-IC housing: not for a ceiling with insulation around the light",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-367-2804",
+            "locator": "p. 3, Ordering guide, Power Consumption, footnote 2",
+            "excerpt": "High Plus … 29 W, 1600 lm, 95 CRI … WH … Available in Non-IC fixture type only."
           }
         }
       ],
