@@ -57,7 +57,10 @@ describe("checks on pieces", () => {
       "Window: its top is at 8'-7\", and the ceiling at 7'-6\". Make it lower.",
       "Door: its top is at 8'-3 1/8\", and the ceiling at 7'-6\". Make it lower.",
     ]);
-    expect(told(updateRoom(template("stair"), { height: feet(8) }))).toEqual([]);
+    // The stair goes up through it, to the next floor.
+    expect(told(updateRoom(template("stair"), { height: feet(8) })).map(([, , detail]) => detail)).toEqual([
+      "Front door: its top is at 8'-9 1/8\", and the ceiling at 8'-0\". Make it lower.",
+    ]);
   });
 
   it("points out a lamp whose table is gone, and not one that moved with it", () => {
