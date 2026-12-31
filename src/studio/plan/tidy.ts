@@ -3,9 +3,9 @@ import { distance } from "./geometry";
 import type { PlanDraft, PlanOpening, PlanWall, Point } from "./types";
 
 /** Metres of wall that stay beside an opening. */
-const JAMB = 0.02;
+export const JAMB = 0.02;
 /** Smaller openings are of no use to anyone. */
-const NARROWEST = 0.2;
+export const NARROWEST = 0.2;
 
 export function wallEnds({ plan }: Pick<PlanDraft, "plan">, wall: PlanWall): [Point, Point] | null {
   const [from, to] = [wall.from, wall.to].map((id) => plan.corners.find((corner) => corner.id === id));
