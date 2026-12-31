@@ -1,5 +1,5 @@
 /** Makes a plan of the walls that were found: which of them belong to the building, where they meet, what is in them. */
-import { boundsOf, cross2, distance, dot2, meetingPoint, toward, type Bounds } from "../geometry";
+import { boundsOf, cross2, distance, dot2, meetingPoint, minus, toward, type Bounds } from "../geometry";
 import type { Bar } from "./bars";
 import { Grid } from "./grid";
 import { alongOf, placeOn, type Way } from "./ready";
@@ -102,7 +102,39 @@ export function joinEnds(walls: readonly Wall[], ways: readonly Way[], blur: num
       }
     });
   });
+  closeCorners(joined);
   return joined;
+}
+
+/** How far from the end of a wall its corner can be when the pieces at the corner weren't seen, metres. */
+const LOST_CORNER = 0.6;
+
+/** Two walls that end in the open just before their middle lines meet have their corner there. */
+function closeCorners(joined: Joined[]) {
+  const free = joined.flatMap((wall, i) => (wall.alone ? [] : ([0, 1] as const).filter((end) => wall.meets[end].length === 0).map((end) => ({ wall, i, end }))));
+  if (free.length > 400) return;
+  for (const one of free) {
+    if (one.wall.meets[one.end].length > 0) continue;
+    const [p, d] = [one.end === 0 ? one.wall.a : one.wall.b, one.end === 0 ? toward(one.wall.b, one.wall.a) : toward(one.wall.a, one.wall.b)];
+    let best: { two: (typeof free)[number]; point: Point } | null = null;
+    let least = LOST_CORNER * 2;
+    for (const two of free) {
+      if (two.i === one.i || two.wall.meets[two.end].length > 0) continue;
+      const [q, e] = [two.end === 0 ? two.wall.a : two.wall.b, two.end === 0 ? toward(two.wall.b, two.wall.a) : toward(two.wall.a, two.wall.b)];
+      if (distance(p, q) > LOST_CORNER * 1.8 || Math.abs(cross2(d, e)) < 0.3) continue;
+      const point = meetingPoint(p, d, q, e);
+      if (!point) continue;
+      const [ahead, other] = [dot2(minus(point, p), d), dot2(minus(point, q), e)];
+      if (Math.min(ahead, other) < -0.05 || Math.max(ahead, other) > LOST_CORNER || ahead + other >= least) continue;
+      [best, least] = [{ two, point }, ahead + other];
+    }
+    if (!best) continue;
+    for (const [{ wall, end }, other] of [[one, best.two.i], [best.two, one.i]] as const) {
+      if (end === 0) wall.a = best.point;
+      else wall.b = best.point;
+      wall.meets[end].push(other);
+    }
+  }
 }
 
 export type Group = { walls: Joined[]; length: number; box: Bounds };

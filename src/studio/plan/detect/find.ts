@@ -27,7 +27,8 @@ type Reading = { name: string; bars: Bar[]; /** Lines alone prove little: two li
 
 type Result = { walls: Joined[]; openings: Array<Sighting & { wall: Joined }>; others: Group[]; worth: number; draft: PlanDraft; rooms: PlacedRoom[]; /** Openings in which nothing is drawn, by id. */ guessed: ReadonlySet<string> };
 
-export function findPlan(sheet: Sheet, options: FindOptions, tell?: (line: string) => void, only?: RegExp): Found {
+/** `tell` hears what each reading of the drawing came to, for those who work on this. */
+export function findPlan(sheet: Sheet, options: FindOptions, tell?: (line: string) => void): Found {
   const ready = makeReady(sheet, options, new Set(dimensionsOf(sheet).flatMap(({ line, helpers }) => [line, ...helpers])));
   const words = new Grid<Word>(1);
   for (const word of ready.words) words.addAt(word, word.at);
@@ -39,7 +40,7 @@ export function findPlan(sheet: Sheet, options: FindOptions, tell?: (line: strin
   const evidence = gatherEvidence(ready, all);
   let best: Result | null = null;
   for (const reading of readingsOf(ready, all, words)) {
-    if (reading.bars.length === 0 || (only && !only.test(reading.name))) continue;
+    if (reading.bars.length === 0) continue;
     const result = follow(reading, evidence);
     tell?.(`${reading.name} ${result.worth.toFixed(1)} walls ${result.walls.length} rooms ${result.rooms.length}`);
     if (!best || result.worth > best.worth * 1.02) best = result;
@@ -138,7 +139,8 @@ function follow({ bars, trust }: Reading, evidence: Evidence): Result {
   if (groups.length === 0) return judge([], [], [], evidence);
   // Among single lines the frame of the sheet can be longer than the walls: the group that makes the most rooms is the building.
   const alone = bars.every(({ made }) => made === "line");
-  const starts = alone ? groups.slice(0, 5) : groups.slice(0, 1);
+  const buildings = groups.filter((group) => !isFrame(group, groups));
+  const starts = alone ? buildings.slice(0, 5) : buildings.slice(0, 1);
   const results = starts.map((main) => {
     const { kept, others } = belonging(main, groups.filter((group) => group !== main), alone);
     return settle(withoutLoose(kept, ways, blur, alone), others, evidence, alone);
@@ -151,7 +153,10 @@ function follow({ bars, trust }: Reading, evidence: Evidence): Result {
 function settle(walls: Wall[], others: Group[], evidence: Evidence, alone: boolean): Result {
   const { ways, blur } = evidence.ready;
   for (let round = 0; ; round += 1) {
-    const joined = joinEnds(walls, ways, blur);
+    const all = joinEnds(walls, ways, blur);
+    // Bits between two corners that lie together go first, or the others would end on them.
+    const long = all.filter(({ a, b }) => distance(a, b) > 0.08);
+    const joined = long.length < all.length ? joinEnds(long, ways, blur) : all;
     const pieces = new Pieces(ways, joined.map(wholeBar), blur);
     for (const swing of evidence.swings) swing.used = false;
     for (const wall of joined) for (const { swings } of wall.gaps) for (const swing of swings ?? []) swing.used = true;
@@ -185,7 +190,8 @@ function withoutDoubtful({ walls, draft, rooms }: Result, { ready }: Evidence, a
   };
   const named = new Set(rooms.filter((room) => names.some(({ at }) => isIn(room, at))));
   const entered = new Set<PlacedRoom>();
-  for (const { wallId, at } of draft.openings) for (const p of beside(wallId, at)) for (const room of rooms) if (isIn(room, p)) entered.add(room);
+  // A window above a counter is no way in.
+  for (const { wallId, at, kind } of draft.openings) if (kind !== "window") for (const p of beside(wallId, at)) for (const room of rooms) if (isIn(room, p)) entered.add(room);
 
   const drop = new Set<Joined>();
   for (const room of rooms) {
@@ -281,6 +287,10 @@ function doorsIn(wall: Wall, pieces: Pieces, evidence: Evidence): Sighting[] {
   }
   return found;
 }
+
+/** The border of a sheet: more walls stand inside of it, on their own, than it has itself. */
+const isFrame = ({ box, length }: Group, groups: readonly Group[]) =>
+  groups.some((other) => other.length > length * 0.8 && other.box.left > box.left + 0.5 && other.box.right < box.right - 0.5 && other.box.top > box.top + 0.5 && other.box.bottom < box.bottom - 0.5);
 
 /** The walls of the largest building, and other groups that could be more buildings. */
 function belonging(main: Group, rest: Group[], alone: boolean): { kept: Joined[]; others: Group[] } {

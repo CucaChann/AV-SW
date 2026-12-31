@@ -9,9 +9,10 @@ import type { Sheet, SheetArc, SheetFill, SheetLine, SheetText } from "../read/t
 import type { PlanDraft, PlanOpening, PlanWall, Point } from "../types";
 
 export type Style = {
-  /** Two lines per wall, those lines with the wall blackened or hatched in between, only black walls, or one thick or thin line. */
-  walls: "double" | "double-filled" | "hatched" | "filled" | "single-thick" | "single-thin";
-  doors: "swing" | "leaf" | "gap";
+  /** Two lines per wall, those lines with the wall blackened or hatched in between or with the layers of the wall as more lines, only black walls, or one thick or thin line. */
+  walls: "double" | "double-filled" | "hatched" | "layered" | "filled" | "single-thick" | "single-thin";
+  /** A quarter circle with the open leaf as a line or as a slab, only the leaf, or nothing. */
+  doors: "swing" | "slab" | "leaf" | "gap";
   windows: "glass" | "box" | "gap";
   furniture: boolean;
   dimensions: "none" | "feet" | "mm";
@@ -66,7 +67,16 @@ export function drawPlan({ plan, openings }: PlanDraft, style: Style, things: Re
     return left.map(([x, y]) => [along(a, d, x), along(a, d, y)]);
   };
 
-  const double = style.walls === "double" || style.walls === "double-filled" || style.walls === "hatched";
+  if (style.walls === "layered") {
+    // Half an inch of drywall on both sides.
+    for (const wall of plan.walls) {
+      if (wall.open) continue;
+      const [a, b] = ends(wall);
+      const across = inward(toward(a, b));
+      for (const depth of [-1, 1]) for (const [p, q] of pieces(a, b, [wall.id])) line(along(p, across, depth * (wall.thickness / 2 - 0.0127)), along(q, across, depth * (wall.thickness / 2 - 0.0127)), "A-WALL");
+    }
+  }
+  const double = style.walls === "double" || style.walls === "double-filled" || style.walls === "hatched" || style.walls === "layered";
   if (double) {
     const pen = style.walls === "double" ? THIN * 2 : THIN;
     for (const side of [...outline.areas.flatMap(({ sides, holes }) => [sides, ...holes]), ...outline.outside].flat()) {
@@ -120,8 +130,9 @@ export function drawPlan({ plan, openings }: PlanDraft, style: Style, things: Re
       opening.kind === "double-door" ? [[start, d, width / 2], [stop, [-d[0], -d[1]], width / 2]] : opening.hinge === "to" ? [[stop, [-d[0], -d[1]], width]] : [[start, d, width]].map(([p, q, r]) => [p, q, r] as [Point, Point, number]);
     for (const [hinge, closed, length] of leaves) {
       const at = face(hinge);
-      line(at, along(at, opens, length), "A-DOOR");
-      if (style.doors !== "swing") continue;
+      if (style.doors === "slab") loop([at, along(at, opens, length), along(along(at, opens, length), closed, 0.0445), along(at, closed, 0.0445)], "A-DOOR");
+      else line(at, along(at, opens, length), "A-DOOR");
+      if (style.doors === "leaf") continue;
       let [from, to] = [degrees(closed), degrees(opens)];
       if ((((to - from) % 360) + 360) % 360 > 180) [from, to] = [to, from];
       out.arcs.push({ center: at, radius: length, from, to: to < from ? to + 360 : to, pen: THIN, layer: "A-DOOR" });

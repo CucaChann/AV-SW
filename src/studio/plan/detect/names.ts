@@ -40,8 +40,7 @@ type Line = Word & { say: string };
 export function namesOf(words: readonly Word[]): string[] {
   const lines = words.map((word): Line => ({ ...word, say: withoutSizes(word.text) })).filter(({ say }) => isName(say));
   if (lines.length === 0) return [];
-  const rooms = lines.some(({ say }) => ROOM.test(say)) ? lines : lines;
-  const sorted = [...rooms].sort((one, two) => one.at[1] - two.at[1] || one.at[0] - two.at[0]);
+  const sorted = [...lines].sort((one, two) => one.at[1] - two.at[1] || one.at[0] - two.at[0]);
   const blocks: Line[][] = [];
   for (const line of sorted) {
     const block = blocks.find((list) => {

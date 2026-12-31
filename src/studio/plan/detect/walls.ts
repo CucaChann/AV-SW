@@ -242,7 +242,14 @@ export function reachAcross(walls: Wall[], evidence: Evidence) {
       const ahead = crossings.map(({ from, to }) => (end === "to" ? from : to)).filter((s) => (s - place) * sign > 0.2 && (s - place) * sign < FAR);
       if (ahead.length === 0) continue;
       const next = ahead.reduce((best, s) => ((s - place) * sign < (best - place) * sign ? s : best));
-      const seen = judge(wall, Math.min(place, next), Math.max(place, next), hangs ? 1 : 0, true);
+      const [from, to] = [Math.min(place, next), Math.max(place, next)];
+      const seen = judge(wall, from, to, hangs ? 1 : 0, true);
+      // Too narrow to walk through: a short piece of wall that wasn't seen.
+      if (!seen && hangs && !wall.alone && to - from < NARROWEST) {
+        wall.spans.push({ from, to, made: wall.spans[end === "to" ? wall.spans.length - 1 : 0].made });
+        wall.spans.sort((one, two) => one.from - two.from);
+        wall[end] = next;
+      }
       if (!seen || (!hangs && !seen.swings)) continue;
       use([seen]);
       wall.gaps.push({ ...seen, aside: end });

@@ -57,17 +57,18 @@ export function leftOf(from: number, to: number, taken: ReadonlyArray<readonly [
   return left;
 }
 
+type Scored = Pair & { score: number; proof: number };
+
 /** Takes the best pairs first. A line is the face of one wall only: what is used of it can't be the face of another. */
-function choose(pairs: Array<Pair & { score: number }>, make: (pair: Pair & { score: number }, from: number, to: number) => Bar | null): Bar[] {
+function choose(pairs: Scored[], made: Bar["made"]): Bar[] {
   const taken = new Map<Run, Array<[number, number]>>();
   const bars: Bar[] = [];
   for (const pair of pairs.sort((one, two) => two.score - one.score)) {
     const used = [...(taken.get(pair.low) ?? []), ...(taken.get(pair.high) ?? [])];
     for (const [from, to] of leftOf(pair.from, pair.to, used)) {
       if (to - from < Math.min(0.1, pair.to - pair.from)) continue;
-      const bar = make(pair, from, to);
-      if (!bar) continue;
-      bars.push(bar);
+      const { low, high, thick, proof } = pair;
+      bars.push({ way: low.way, at: (low.at + high.at) / 2, from, to, thick, made, proof });
       for (const run of [pair.low, pair.high]) {
         const list = taken.get(run);
         if (list) list.push([from, to]);
@@ -126,7 +127,7 @@ export function barsOfLines(runs: readonly Run[], ready: Ready, words: Grid<Word
     const proof = usual(thick) * (0.25 + 0.75 * common(thick)) * (walls === 2 ? 2 : 1) * (pen >= 0.75 ? 1 : 0.6) * stubby;
     return [{ ...pair, score: proof * Math.min(4, length), proof }];
   });
-  return choose(scored, (pair, from, to) => ({ way: pair.low.way, at: (pair.low.at + pair.high.at) / 2, from, to, thick: pair.thick, made: "pair", proof: (pair as unknown as { proof: number }).proof }));
+  return choose(scored, "pair");
 }
 
 /** The outline without the cuts that open its holes: there and back along the same line. */
@@ -154,7 +155,7 @@ export function barsOfFills(ready: Ready, uses: (shape: Ready["shapes"][number])
       const p = placeOn(way, (from + to) / 2, (low.at + high.at) / 2);
       return isInside(outline, p);
     });
-    const own = choose(pairs.map((pair) => ({ ...pair, score: -pair.thick })), (pair, from, to) => ({ way: pair.low.way, at: (pair.low.at + pair.high.at) / 2, from, to, thick: pair.thick, made: "fill", proof }));
+    const own = choose(pairs.map((pair) => ({ ...pair, score: -pair.thick, proof })), "fill");
     // A piece shorter than it is thick is only the end of another one, unless it is all there is.
     const long = own.filter(({ from, to, thick }) => to - from >= thick * 0.95);
     bars.push(...(long.length > 0 ? long : own));

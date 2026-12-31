@@ -101,32 +101,35 @@ export function lanesOf(runs: readonly Run[], size: number): Array<{ index: numb
   return [...lanes.values()];
 }
 
+/** Hatching is shorter than this, metres. */
+const SHORT = 0.8;
 /** Neighbours in a pattern are at most this far apart, metres. */
 const PATTERN_STEP = 0.66;
 
-/** Short lines with this many others beside them are hatching; slanted ones with fewer. */
-const CROWD = 4;
+/** Short lines with this many others beside them are hatching. Of slanted ones that climb like stairs, as lines across a wall do, fewer are enough. */
+const CROWD = { beside: 4, climbing: 2 };
 
 /** Marks short lines in a crowd of parallel ones about as long as they are. */
 function markCrowds(runs: Run[]) {
-  const short = runs.filter(({ from, to }) => to - from < 0.8);
+  const short = runs.filter(({ from, to }) => to - from < SHORT);
   for (const { index, lane } of lanesOf(short, 1)) {
     lane.forEach((run, i) => {
       if (Math.floor(run.from) !== index) return;
       const length = run.to - run.from;
-      const enough = run.way < 2 ? CROWD : CROWD - 2;
-      let count = 0;
+      const middle = (run.from + run.to) / 2;
+      let [count, climbing] = [0, 0];
       for (const step of [-1, 1]) {
-        for (let j = i + step; j >= 0 && j < lane.length && Math.abs(lane[j].at - run.at) < Math.max(0.12, length * 1.2) && count < enough; j += step) {
+        for (let j = i + step; j >= 0 && j < lane.length && Math.abs(lane[j].at - run.at) < Math.max(0.12, length * 1.2) && count < CROWD.beside; j += step) {
           const other = lane[j];
           const size = other.to - other.from;
-          if (Math.abs(other.at - run.at) > 0.012 && size > length * 0.6 && size < length * 1.6 && Math.min(run.to, other.to) - Math.max(run.from, other.from) > -length * 0.2) count += 1;
+          const apart = Math.abs(other.at - run.at);
+          if (apart <= 0.012 || size < length * 0.6 || size > length * 1.6 || Math.min(run.to, other.to) - Math.max(run.from, other.from) < -length * 0.2) continue;
+          count += 1;
+          if (Math.abs((other.from + other.to) / 2 - middle) > apart * 0.35) climbing += 1;
         }
       }
-      if (count < enough) return;
+      if (count < CROWD.beside && (run.way < 2 || climbing < CROWD.climbing)) return;
       run.pattern = true;
-      // Known once, so that it isn't looked at again: hatching can be most of a drawing.
-      for (const { stroke } of run.parts) if (stroke && !stroke.leaf) stroke.hatch = true;
     });
   }
 }
@@ -168,4 +171,6 @@ export function markPatterns(runs: Run[]) {
     for (const run of [chain[0], chain[chain.length - 1]]) run.edge = true;
     for (const run of [chain[0], chain[chain.length - 1]]) if (run.to - run.from < 1.4 && same >= chain.length - 1) run.pattern = true;
   }
+  // Known once, short lines aren't looked at again: hatching can be most of a drawing.
+  for (const { pattern, from, to, parts } of runs) if (pattern && to - from < SHORT) for (const { stroke } of parts) if (stroke && !stroke.leaf) stroke.hatch = true;
 }
