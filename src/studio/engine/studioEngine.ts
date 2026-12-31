@@ -500,7 +500,7 @@ export class StudioEngine {
             null,
             placed.geometry,
             part.material,
-            { positions: placed.positions, normals: placed.normals, indices: placed.indices, reflectance: part.reflectance, occludes: true, receives: true, twoSided: part.leaves, cellSize: 0.12 },
+            { positions: placed.positions, normals: placed.normals, indices: placed.indices, reflectance: part.reflectance, occludes: part.occludes, receives: true, twoSided: part.leaves, cellSize: 0.12 },
             ["uv", "uv1", "uv2", "color"],
           );
         }
