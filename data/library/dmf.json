@@ -142,6 +142,33 @@
       "notes": "Beam values were measured from these files by Claude in December 2026. The files stay on the maker's site."
     },
     {
+      "id": "dmf-m-retrofit-kit-6in-v070326",
+      "kind": "spec-sheet",
+      "title": "M Series 4\" Round & Square Retrofit Conversion Kits (6\" housings) spec sheet",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_MSeries_RetrofitKit_SpecSheet.pdf",
+      "documentRevision": "V070326",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "dmf-m-retrofit-kit-8in-v071326",
+      "kind": "spec-sheet",
+      "title": "M Series 8\" to 4\" Retrofit Conversion Kit for IC installations spec sheet",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_MSeries_8to4RetrofitKit_SpecSheet.pdf",
+      "documentRevision": "V071326",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "dmf-drd2-surface-retrofit-v122225",
+      "kind": "spec-sheet",
+      "title": "DRD2 Surface Mount Application, Junction Box Retrofit spec sheet",
+      "publisher": "dmf",
+      "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_DRD2-RetrofitSurfaceMount_SpecSheet-1.pdf",
+      "documentRevision": "V122225",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
       "id": "dmf-true1-dl-v110526",
       "kind": "spec-sheet",
       "title": "True 1 1\" Round Downlight spec sheet",
@@ -1350,6 +1377,46 @@
             "locator": "p. 2, DRD Module table, Dimming column",
             "excerpt": "T TRIAC/ELV … O 0-10V … D DALI-2"
           }
+        },
+        {
+          "text": "An old 6 in can takes this light with the conversion kit M4KRRETRO6, one for each light",
+          "source": {
+            "sourceId": "dmf-m-retrofit-kit-6in-v070326",
+            "locator": "p. 2, Product Builder, Round Retrofit Kit",
+            "excerpt": "M4KRRETRO6 Retrofit Kit - 6\" to 4\" Round Conversion"
+          }
+        },
+        {
+          "text": "An old can of 6 to 8 in takes it with the conversion kit M4KRRETRO, one for each light",
+          "source": {
+            "sourceId": "dmf-m-retrofit-kit-8in-v071326",
+            "locator": "p. 2, Product Builder, Retrofit Conversion Kit (p. 1: existing 6\" - 8\" housings)",
+            "excerpt": "M4KRRETRO 8\" to 4\" Retrofit Conversion Kit"
+          }
+        },
+        {
+          "text": "In an old can it dims by TRIAC/ELV: the kits are listed with that module only",
+          "source": {
+            "sourceId": "dmf-m-retrofit-kit-6in-v070326",
+            "locator": "p. 2, Product Builder, 4\" module, Dimming column",
+            "excerpt": "DIMMING … T TRIAC/ELV"
+          }
+        },
+        {
+          "text": "On a junction box without a housing it mounts with the surface trim DRD2TRJSWH",
+          "source": {
+            "sourceId": "dmf-drd2-surface-retrofit-v122225",
+            "locator": "p. 2, Product Builder, Trim",
+            "excerpt": "DRD2TRJSWH 4\" Surface Mount Trim, White"
+          }
+        },
+        {
+          "text": "For covered ceilings by the sea there is a marine grade standard trim (IP66) with IP at the end of its code, like M4TRSWHIP. It fits the new construction, Chicago plenum, double and spray foam housings",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, M Series Trim, Option column and footnote 19 (code: p. 16)",
+            "excerpt": "IP Coastal Marine Grade/IP66 19 … Only available in Standard style, White or Black Marine … Grade Finish; Only Compatible with New Construction, … Chicago Plenum, Double Housing, or Spray Foam housings"
+          }
         }
       ],
       "source": {
@@ -1590,6 +1657,30 @@
             "sourceId": "dmf-m-adj-v032125",
             "locator": "p. 2, DRD Module table, Finish and Dimming columns",
             "excerpt": "[Blank] Black T TRIAC/ELV … W White O 0-10V … D DALI-2"
+          }
+        },
+        {
+          "text": "An old 6 in can takes this light with the conversion kit M4KRRETRO6, one for each light",
+          "source": {
+            "sourceId": "dmf-m-retrofit-kit-6in-v070326",
+            "locator": "p. 5, Product Builder, Round Retrofit Kit",
+            "excerpt": "M4KRRETRO6 Retrofit Kit - 6\" to 4\" Round Conversion"
+          }
+        },
+        {
+          "text": "An old can of 6 to 8 in takes it with the conversion kit M4KRRETRO, one for each light",
+          "source": {
+            "sourceId": "dmf-m-retrofit-kit-8in-v071326",
+            "locator": "p. 3, Product Builder, Retrofit Conversion Kit (p. 1: existing 6\" - 8\" housings)",
+            "excerpt": "M4KRRETRO 8\" to 4\" Retrofit Conversion Kit"
+          }
+        },
+        {
+          "text": "In an old can it dims by TRIAC/ELV: the kits are listed with that module only",
+          "source": {
+            "sourceId": "dmf-m-retrofit-kit-6in-v070326",
+            "locator": "p. 5, Product Builder, 4\" module, Dimming column",
+            "excerpt": "DIMMING … T TRIAC/ELV"
           }
         }
       ],
@@ -3019,6 +3110,22 @@
             "locator": "p. 2, DRD Module table, Dimming column",
             "excerpt": "TRIAC/ELV … O 0-10V … DALI-2"
           }
+        },
+        {
+          "text": "An old 6 in can takes this light with the conversion kit M4KSRETRO6, one for each light",
+          "source": {
+            "sourceId": "dmf-m-retrofit-kit-6in-v070326",
+            "locator": "p. 3, Product Builder, Square Retrofit Kit",
+            "excerpt": "M4KSRETRO6 Retrofit Kit - 6\" to 4\" Square Conversion"
+          }
+        },
+        {
+          "text": "In an old can it dims by TRIAC/ELV: the kits are listed with that module only",
+          "source": {
+            "sourceId": "dmf-m-retrofit-kit-6in-v070326",
+            "locator": "p. 3, Product Builder, 4\" module, Dimming column",
+            "excerpt": "DIMMING … T TRIAC/ELV"
+          }
         }
       ],
       "source": {
@@ -3251,6 +3358,22 @@
             "sourceId": "dmf-m-sq-adj-v040226",
             "locator": "p. 2, DRD Module table, Finish and Dimming columns",
             "excerpt": "[Blank] Black T TRIAC/ELV … W White O 0-10V … D DALI-2"
+          }
+        },
+        {
+          "text": "An old 6 in can takes this light with the conversion kit M4KSRETRO6, one for each light",
+          "source": {
+            "sourceId": "dmf-m-retrofit-kit-6in-v070326",
+            "locator": "p. 6, Product Builder, Square Retrofit Kit",
+            "excerpt": "M4KSRETRO6 Retrofit Kit - 6\" to 4\" Square Conversion"
+          }
+        },
+        {
+          "text": "In an old can it dims by TRIAC/ELV: the kits are listed with that module only",
+          "source": {
+            "sourceId": "dmf-m-retrofit-kit-6in-v070326",
+            "locator": "p. 6, Product Builder, 4\" module, Dimming column",
+            "excerpt": "DIMMING … T TRIAC/ELV"
           }
         }
       ],
@@ -7369,6 +7492,449 @@
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
         "notes": "Lumens, candela and beam: photometry pages, fixed downlight, 1000 lm, 3000K (pp. 7-9); the watts are from p. 4. They are higher than those of the plain 4 in Cylinder's table (896 to 983 lm for the same module). The codes under the Narrow Spot and the Spot are swapped (p. 7); the beams fit the headings. The sheet prints no output for the other packages, for warm dim and tunable white (1000 lm, not with Narrow Spot), nor factors for other whites, so they aren't entered. There is also a 300 lm amber version for beaches with turtles (258 lm in the Wide Flood, p. 10). It is left out, because amber isn't a white the library can hold. Packages were put together by Claude from the product builder: light option, lumens, beam, no lens, color."
+      }
+    },
+    {
+      "id": "dmf-m-series-hyperbolic-downlight",
+      "manufacturerId": "dmf",
+      "name": "M Series 4 in Round Hyperbolic Downlight",
+      "category": "lighting.downlight",
+      "description": "Recessed LED downlight whose trim curves out to the ceiling like a bell. It is the M Series module with the hyperbolic trim; the beams are a little tighter than with the standard trim.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.dmflighting.com/product/drd-m-series-4in-downlight/",
+      "photometricFiles": [
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_DRD2_IESFiles-.zip"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 6, Module Summary, CCT row, Static CCT column (p. 2 marks 2400K coming soon, 750 and 1000 lm only)",
+            "excerpt": "CCT 2400K, 2700K, 3000K, 3500K, 4000K"
+          }
+        },
+        "led.cri": {
+          "value": 93,
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 6, Module Summary, Color Quality row",
+            "excerpt": "COLOR QUALITY 93 CRI 1, 2-step SDCM"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["9.5 W", "12.5 W", "14.3 W", "14.5 W"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 7, Module Performance, Wattage row",
+            "excerpt": "WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": ["1800-3000"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 1, Color Temperature",
+            "excerpt": "Warm Dim (3000K–1800K)"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "dali-2", "forward-phase", "reverse-phase"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 1, Power & Controls, Dimming",
+            "excerpt": "0-10V (1%), DALI-2 (0.1%), TRIAC/ELV (1%),"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1, 0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 1, Power & Controls, Dimming (1% for 0-10V and TRIAC/ELV, 0.1% for DALI-2)",
+            "excerpt": "0-10V (1%), DALI-2 (0.1%), TRIAC/ELV (1%),"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["15°", "25°", "40°", "60°", "90°+", "Linear", "Soft Focus"],
+          "source": {
+            "sourceId": "dmf-m-series-ic-page",
+            "locator": "Attributes, Beam Spread",
+            "excerpt": "Beam Spread: 15° Narrow Spot, 25° Spot, 40° Flood, 60° Wide Flood, 90°+ General Ambient, Linear, Soft Focus"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 4.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 8, New Construction housing, Cutout (printed as 4 1/4\")",
+            "excerpt": "CUTOUT: 4 1/4\" (108mm) round opening"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 4.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 9, New Construction M4NCRS/M4NCRF/M4CPRS drawing, overall height (4\" is to the bar hanger mounting plates)",
+            "excerpt": "4.5\" … (115mm )"
+          }
+        },
+        "environment.ratings": {
+          "value": ["wet"],
+          "source": {
+            "sourceId": "dmf-m-series-ic-page",
+            "locator": "Attributes, Ratings (whole M Series IC-Rated line); conditions from dmf-m-dl-v100325, p. 1 footnotes 3-4, p. 2 housing and trim tables with footnote 19, and p. 8 Listings",
+            "excerpt": "Ratings: Energy Star, Title 24 JA8, Declare Listed, Wet Location, Fire Rated, Chicago Plenum, IC, NSF/ANSI 2 Splash Zone Safe, IP66"
+          },
+          "notes": "Wet: flanged trims under covered areas"
+        },
+        "certification.listings": {
+          "value": [
+            "Energy Star",
+            "Title 24 JA8",
+            "Declare Listed",
+            "Fire Rated (fire rated housings only)",
+            "Chicago Plenum (CP housing only)",
+            "IC",
+            "NSF/ANSI 2 Splash Zone Safe (white and black finish only)"
+          ],
+          "source": {
+            "sourceId": "dmf-m-series-ic-page",
+            "locator": "Attributes, Ratings (whole M Series IC-Rated line); conditions from dmf-m-dl-v100325, p. 1 footnotes 3-4, p. 2 housing and trim tables with footnote 19, and p. 8 Listings",
+            "excerpt": "Ratings: Energy Star, Title 24 JA8, Declare Listed, Wet Location, Fire Rated, Chicago Plenum, IC, NSF/ANSI 2 Splash Zone Safe, IP66"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 6, Additional, Input Voltage",
+            "excerpt": "INPUT VOLTAGE: 120/277V, 50/60Hz"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white", "warm-dim"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 6, Module Summary, column heads",
+            "excerpt": "SUMMARY STATIC CCT WARM DIM TUNABLE WHITE"
+          },
+          "notes": "Tunable white works with this trim too, but has no rows."
+        },
+        "optics.apertureIn": {
+          "value": 2.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 15, Hyperbolic M4TRHWH drawing, inner opening",
+            "excerpt": "M4TRHWH … 2.5\" … (64mm)"
+          },
+          "notes": "The trim opens wider towards the room."
+        },
+        "physical.widthIn": {
+          "value": 5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 15, Hyperbolic M4TRHWH drawing, outside diameter",
+            "excerpt": "M4TRHWH … 5\" … (126mm)"
+          }
+        },
+        "finish.options": {
+          "value": ["White", "Black", "Custom Color"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, footnote 12 (Hyperbolic)",
+            "excerpt": "nly available in White, Black or Custom Color finish"
+          }
+        }
+      },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.8 },
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 7, CCT Multiplier table, Static columns",
+          "excerpt": "CCT 2400K 2700K 3000K 3500K 4000K … MULTIPLIER 0.80 0.93 1 1.05 1.07"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "M SERIES HOUSING … DRD MODULE … M SERIES TRIM"
+          }
+        },
+        {
+          "text": "In the module code the color stands right before the beam: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, DRD Module table, CCT and Beam Spread columns",
+            "excerpt": "27 2700K … 30 3000K … 3W Warm Dim … T1 Tunable White … T2 Tunable White"
+          }
+        },
+        {
+          "text": "The module code needs one more letter for the dimming: T for TRIAC/ELV, O for 0-10V, D for DALI-2",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, DRD Module table, Dimming column",
+            "excerpt": "T TRIAC/ELV … O 0-10V … D DALI-2"
+          }
+        },
+        {
+          "text": "The trim code is M4TRH with the finish, like M4TRHWH in white; FL at the end stands for the flangeless version",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 15, Hyperbolic and Hyperbolic Flangeless",
+            "excerpt": "M4TRHWH M4TRHWHFL"
+          }
+        }
+      ],
+      "source": { "sourceId": "dmf-m-dl-v100325", "locator": "pp. 1-19, spec sheet" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The same housing and LED module as dmf-m-series-downlight, with the hyperbolic trim. The spec sheet prints outputs for the standard trim only and sends the reader to the IES files for other trims (p. 7), so every row takes its lumens from the maker's file for the white trim M4TRHWH, 3000K or warm dim. Power is the module's (Module Performance table). The black trim has files too and gives less light. Linear spread, soft focus and tunable white have no rows. The retrofit sheets show the same trim for old 6 and 8 in cans."
+      }
+    },
+    {
+      "id": "dmf-m-series-decorative-downlight",
+      "manufacturerId": "dmf",
+      "name": "M Series 4 in Round Decorative Downlight",
+      "category": "lighting.downlight",
+      "description": "Recessed LED downlight with a frosted or clear lens that stands 0.9 inches out of the ceiling and glows, for halls, powder rooms and closets. It is the M Series module with a decorative trim.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.dmflighting.com/product/drd-m-series-4in-downlight/",
+      "photometricFiles": [
+        "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_DRD2_IESFiles-.zip"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 6, Module Summary, CCT row, Static CCT column (p. 2 marks 2400K coming soon, 750 and 1000 lm only)",
+            "excerpt": "CCT 2400K, 2700K, 3000K, 3500K, 4000K"
+          }
+        },
+        "led.cri": {
+          "value": 93,
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 6, Module Summary, Color Quality row",
+            "excerpt": "COLOR QUALITY 93 CRI 1, 2-step SDCM"
+          }
+        },
+        "led.outputOptions": {
+          "value": ["9.5 W", "12.5 W", "14.3 W", "14.5 W"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 7, Module Performance, Wattage row",
+            "excerpt": "WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "dali-2", "forward-phase", "reverse-phase"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 1, Power & Controls, Dimming",
+            "excerpt": "0-10V (1%), DALI-2 (0.1%), TRIAC/ELV (1%),"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [1, 0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 1, Power & Controls, Dimming (1% for 0-10V and TRIAC/ELV, 0.1% for DALI-2)",
+            "excerpt": "0-10V (1%), DALI-2 (0.1%), TRIAC/ELV (1%),"
+          }
+        },
+        "optics.beamOptions": {
+          "value": ["90°+"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, footnote 15 (Decorative)",
+            "excerpt": "Only available with General Ambient beam spread"
+          }
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 4.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 8, New Construction housing, Cutout (printed as 4 1/4\")",
+            "excerpt": "CUTOUT: 4 1/4\" (108mm) round opening"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 4.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 9, New Construction M4NCRS/M4NCRF/M4CPRS drawing, overall height (4\" is to the bar hanger mounting plates)",
+            "excerpt": "4.5\" … (115mm )"
+          }
+        },
+        "environment.ratings": {
+          "value": ["wet"],
+          "source": {
+            "sourceId": "dmf-m-series-ic-page",
+            "locator": "Attributes, Ratings (whole M Series IC-Rated line); conditions from dmf-m-dl-v100325, p. 1 footnotes 3-4, p. 2 housing and trim tables with footnote 19, and p. 8 Listings",
+            "excerpt": "Ratings: Energy Star, Title 24 JA8, Declare Listed, Wet Location, Fire Rated, Chicago Plenum, IC, NSF/ANSI 2 Splash Zone Safe, IP66"
+          },
+          "notes": "Wet: flanged trims under covered areas"
+        },
+        "certification.listings": {
+          "value": [
+            "Energy Star",
+            "Title 24 JA8",
+            "Declare Listed",
+            "Fire Rated (fire rated housings only)",
+            "Chicago Plenum (CP housing only)",
+            "IC",
+            "NSF/ANSI 2 Splash Zone Safe (white and black finish only)"
+          ],
+          "source": {
+            "sourceId": "dmf-m-series-ic-page",
+            "locator": "Attributes, Ratings (whole M Series IC-Rated line); conditions from dmf-m-dl-v100325, p. 1 footnotes 3-4, p. 2 housing and trim tables with footnote 19, and p. 8 Listings",
+            "excerpt": "Ratings: Energy Star, Title 24 JA8, Declare Listed, Wet Location, Fire Rated, Chicago Plenum, IC, NSF/ANSI 2 Splash Zone Safe, IP66"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120, 277 V",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 6, Additional, Input Voltage",
+            "excerpt": "INPUT VOLTAGE: 120/277V, 50/60Hz"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 6, Module Summary, column heads",
+            "excerpt": "SUMMARY STATIC CCT WARM DIM TUNABLE WHITE"
+          },
+          "notes": "Warm dim and tunable white work with these trims too, but have no rows."
+        },
+        "optics.apertureIn": {
+          "value": 3.7,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 15, Decorative Closed drawing, lens",
+            "excerpt": "M4TRSWHDCF … 3.7\" … (95mm)"
+          },
+          "notes": "The width of the lens, which stands 0.9 in below the ceiling (p. 15)."
+        },
+        "optics.lensOptions": {
+          "value": [
+            "DOF: open, frosted",
+            "DCF: closed, frosted",
+            "DCC: closed, clear",
+            "DCCF: closed, clear"
+          ],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, M Series Trim, Option column",
+            "excerpt": "Decorative: Open, Frosted … Decorative: Closed, Frosted … Decorative: Closed, Clear, Frosted Side … Decorative: Closed, Clear, Frosted Inside"
+          }
+        },
+        "physical.widthIn": {
+          "value": 5.2,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 15, Decorative Closed drawing, outside diameter",
+            "excerpt": "M4TRSWHDCF … 5.2\" … (131mm)"
+          }
+        },
+        "finish.options": {
+          "value": ["White"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, footnote 14 (Decorative)",
+            "excerpt": "nly available in Standard style, White finish"
+          }
+        }
+      },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.8 },
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 7, CCT Multiplier table, Static columns",
+          "excerpt": "CCT 2400K 2700K 3000K 3500K 4000K … MULTIPLIER 0.80 0.93 1 1.05 1.07"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "M SERIES HOUSING … DRD MODULE … M SERIES TRIM"
+          }
+        },
+        {
+          "text": "In the module code the color stands right before the beam: 27 for 2700 K, 30 for 3000 K, 3W for warm dim, T1 or T2 for tunable white",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, DRD Module table, CCT and Beam Spread columns",
+            "excerpt": "27 2700K … 30 3000K … 3W Warm Dim … T1 Tunable White … T2 Tunable White"
+          }
+        },
+        {
+          "text": "The module code needs one more letter for the dimming: T for TRIAC/ELV, O for 0-10V, D for DALI-2",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, DRD Module table, Dimming column",
+            "excerpt": "T TRIAC/ELV … O 0-10V … D DALI-2"
+          }
+        },
+        {
+          "text": "The trim code is M4TRSWH and the letters of the lens, for example M4TRSWHDOF; the decorative trims come in white and never flangeless",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 15, Decorative Open and Decorative Closed",
+            "excerpt": "Frosted: M4TRSWHDCF … Frosted: M4TRSWHDOF"
+          }
+        },
+        {
+          "text": "Decorative trims are not DarkSky approved",
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 2, footnote 7 (DarkSky)",
+            "excerpt": "Options 3000K or less and not compatible with Decorative trims"
+          }
+        }
+      ],
+      "source": { "sourceId": "dmf-m-dl-v100325", "locator": "pp. 1-19, spec sheet" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The same housing and LED module as dmf-m-series-downlight, with the decorative trims, which take the General Ambient optic only. The spec sheet prints outputs for the standard trim only and sends the reader to the IES files for other trims (p. 7), so every row takes its lumens from the maker's 3000K file. Power is the module's (Module Performance table). The two closed clear lenses are frosted in different places, and the sheet contradicts itself about which is which: on p. 2 DCC is frosted at the side and DCCF inside, on p. 15 the other way round. The codes and the files belong together either way. 1500 lm, warm dim and tunable white have no rows."
       }
     }
   ],
@@ -26146,6 +26712,1506 @@
           "locator": "DCC DC4 Round Beveled (R)/General Ambient (90+ deg)/DMF_DCC_DC4-(X)-D10GA-00000-30WH-(X)-R.ies"
         },
         "notes": "This file is the plain 4 in Cylinder's; DMF links it on the coastal light's page. Use the beam shape only: this file tests 990.6 lm. For the same lumens the sheet prints a center 15% brighter than this file."
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-750lm-narrow-spot",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "750 lm Narrow Spot (15°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M07930NS",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 07 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 668.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.5431,
+        "half": [7.2, 7.2],
+        "tenth": [14.6, 14.6],
+        "sideHalf": 7.2,
+        "sideTenth": 14.6,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-07-9-30-NS-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-750lm-spot",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "750 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M07930SP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 07 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 647.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4937,
+        "half": [11.8, 11.8],
+        "tenth": [24.5, 24.5],
+        "sideHalf": 11.8,
+        "sideTenth": 24.5,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-07-9-30-SP-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-750lm-flood",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "750 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M07930FL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 07 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 630.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.9948,
+        "half": [15.9, 15.9],
+        "tenth": [35.7, 35.7],
+        "sideHalf": 15.9,
+        "sideTenth": 35.7,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-07-9-30-FL-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-750lm-wide-flood",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "750 lm Wide Flood (60°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M07930WF",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 07 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 623.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.0933,
+        "half": [24.9, 24.9],
+        "tenth": [49, 49],
+        "sideHalf": 24.9,
+        "sideTenth": 49,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-07-9-30-WF-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-750lm-general-ambient",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "750 lm General Ambient (90°+)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M07930GA",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 07 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 595,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4292,
+        "half": [48.8, 48.8],
+        "tenth": [71.1, 71.1],
+        "sideHalf": 48.8,
+        "sideTenth": 71.1,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-07-9-30-GA-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1000lm-narrow-spot",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1000 lm Narrow Spot (15°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M10930NS",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 915.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.5432,
+        "half": [7.2, 7.2],
+        "tenth": [14.6, 14.6],
+        "sideHalf": 7.2,
+        "sideTenth": 14.6,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-10-9-30-NS-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1000lm-spot",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1000 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M10930SP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 887.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4937,
+        "half": [11.8, 11.8],
+        "tenth": [24.5, 24.5],
+        "sideHalf": 11.8,
+        "sideTenth": 24.5,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-10-9-30-SP-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1000lm-flood",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1000 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M10930FL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 863.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.9947,
+        "half": [15.9, 15.9],
+        "tenth": [35.7, 35.7],
+        "sideHalf": 15.9,
+        "sideTenth": 35.7,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-10-9-30-FL-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1000lm-wide-flood",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1000 lm Wide Flood (60°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M10930WF",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 853.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.0933,
+        "half": [24.9, 24.9],
+        "tenth": [49, 49],
+        "sideHalf": 24.9,
+        "sideTenth": 49,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-10-9-30-WF-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1000lm-general-ambient",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1000 lm General Ambient (90°+)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M10930GA",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 815.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4292,
+        "half": [48.8, 48.8],
+        "tenth": [71.1, 71.1],
+        "sideHalf": 48.8,
+        "sideTenth": 71.1,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-10-9-30-GA-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1250lm-narrow-spot",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1250 lm Narrow Spot (15°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M12930NS",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 12 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 1034.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.5431,
+        "half": [7.2, 7.2],
+        "tenth": [14.6, 14.6],
+        "sideHalf": 7.2,
+        "sideTenth": 14.6,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-12-9-30-NS-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1250lm-spot",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1250 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M12930SP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 12 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 1002.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4937,
+        "half": [11.8, 11.8],
+        "tenth": [24.5, 24.5],
+        "sideHalf": 11.8,
+        "sideTenth": 24.5,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-12-9-30-SP-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1250lm-flood",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1250 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M12930FL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 12 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 976,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.9947,
+        "half": [15.9, 15.9],
+        "tenth": [35.7, 35.7],
+        "sideHalf": 15.9,
+        "sideTenth": 35.7,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-12-9-30-FL-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1250lm-wide-flood",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1250 lm Wide Flood (60°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M12930WF",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 12 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 964.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.0933,
+        "half": [24.9, 24.9],
+        "tenth": [49, 49],
+        "sideHalf": 24.9,
+        "sideTenth": 49,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-12-9-30-WF-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1250lm-general-ambient",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1250 lm General Ambient (90°+)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M12930GA",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 12 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 921.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4292,
+        "half": [48.8, 48.8],
+        "tenth": [71.1, 71.1],
+        "sideHalf": 48.8,
+        "sideTenth": 71.1,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-12-9-30-GA-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1500lm-narrow-spot",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1500 lm Narrow Spot (15°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 15,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M15930NS",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 15 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 1190.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 8.5431,
+        "half": [7.2, 7.2],
+        "tenth": [14.6, 14.6],
+        "sideHalf": 7.2,
+        "sideTenth": 14.6,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-15-9-30-NS-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1500lm-spot",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1500 lm Spot (25°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M15930SP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 15 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 1153.4,
+        "peakDeg": 0,
+        "peakCdPerLumen": 3.4937,
+        "half": [11.8, 11.8],
+        "tenth": [24.5, 24.5],
+        "sideHalf": 11.8,
+        "sideTenth": 24.5,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-15-9-30-SP-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1500lm-flood",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1500 lm Flood (40°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M15930FL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 15 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 1122.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.9947,
+        "half": [15.9, 15.9],
+        "tenth": [35.7, 35.7],
+        "sideHalf": 15.9,
+        "sideTenth": 35.7,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-15-9-30-FL-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1500lm-wide-flood",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1500 lm Wide Flood (60°)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M15930WF",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 15 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 1110,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.0933,
+        "half": [24.9, 24.9],
+        "tenth": [49, 49],
+        "sideHalf": 24.9,
+        "sideTenth": 49,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-15-9-30-WF-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1500lm-general-ambient",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1500 lm General Ambient (90°+)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "packageCode": "DRD2M15930GA",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 15 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 1059.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4292,
+        "half": [48.8, 48.8],
+        "tenth": [71.1, 71.1],
+        "sideHalf": 48.8,
+        "sideTenth": 71.1,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/3000K/DMF_DRD2M-15-9-30-GA-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1000lm-spot-warm-dim",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1000 lm Spot (25°), warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 25,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 93,
+      "packageCode": "DRD2M1093WSP",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 Warm Dim column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 843.9,
+        "peakDeg": 0,
+        "peakCdPerLumen": 2.4009,
+        "half": [14.7, 14.7],
+        "tenth": [31.7, 31.7],
+        "sideHalf": 14.7,
+        "sideTenth": 31.7,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/Warm Dim/DMF_DRD2M-10-9-3W-SP-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1000lm-flood-warm-dim",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1000 lm Flood (40°), warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 40,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 93,
+      "packageCode": "DRD2M1093WFL",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 Warm Dim column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 820.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.3721,
+        "half": [21.2, 21.2],
+        "tenth": [44.2, 44.2],
+        "sideHalf": 21.2,
+        "sideTenth": 44.2,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/Warm Dim/DMF_DRD2M-10-9-3W-FL-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1000lm-wide-flood-warm-dim",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1000 lm Wide Flood (60°), warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 60,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 93,
+      "packageCode": "DRD2M1093WWF",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 Warm Dim column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 802.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 1.2197,
+        "half": [22.2, 22.2],
+        "tenth": [47.9, 47.9],
+        "sideHalf": 22.2,
+        "sideTenth": 47.9,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/Warm Dim/DMF_DRD2M-10-9-3W-WF-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-hyperbolic-dl-1000lm-general-ambient-warm-dim",
+      "familyId": "dmf-m-series-hyperbolic-downlight",
+      "label": "1000 lm General Ambient (90°+), warm dim 3000K-1800K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 90,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cctRangeK": "1800-3000",
+      "cri": 93,
+      "packageCode": "DRD2M1093WGA",
+      "notes": "Nominal beam of the optic (p. 2). The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 Warm Dim column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 868.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.5821,
+        "half": [39.8, 39.8],
+        "tenth": [65, 65],
+        "sideHalf": 39.8,
+        "sideTenth": 65,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Hyperbolic Trim/White/Warm Dim/DMF_DRD2M-10-9-3W-GA-(X)_M4TRHWH-(X).ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-750lm-dof",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "750 lm, decorative trim DOF (open, frosted)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, open, frosted (DOF)",
+      "packageCode": "DRD2M07930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 07 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 630.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4091,
+        "half": [39.3, 39.3],
+        "tenth": [86.3, 86.3],
+        "sideHalf": 39.3,
+        "sideTenth": 86.3,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-07-9-30-GA-(X)_M4TRSWH-DOF.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-750lm-dcf",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "750 lm, decorative trim DCF (closed, frosted)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, closed, frosted (DCF)",
+      "packageCode": "DRD2M07930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 07 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 580.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.2391,
+        "half": [66, 66],
+        "tenth": [113.5, 113.5],
+        "sideHalf": 66,
+        "sideTenth": 113.5,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-07-9-30-GA-(X)_M4TRSWH-DCF.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-750lm-dcc",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "750 lm, decorative trim DCC (closed, clear)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, closed, clear (DCC)",
+      "packageCode": "DRD2M07930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 07 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 606.8,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3776,
+        "half": [43.1, 43.1],
+        "tenth": [85, 85],
+        "sideHalf": 43.1,
+        "sideTenth": 85,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-07-9-30-GA-(X)_M4TRSWH-DCC.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-750lm-dccf",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "750 lm, decorative trim DCCF (closed, clear)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 9.5,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, closed, clear (DCCF)",
+      "packageCode": "DRD2M07930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 07 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 610,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.2756,
+        "half": [61.6, 61.6],
+        "tenth": [87.8, 87.8],
+        "sideHalf": 61.6,
+        "sideTenth": 87.8,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-07-9-30-GA-(X)_M4TRSWH-DCCF.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-1000lm-dof",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "1000 lm, decorative trim DOF (open, frosted)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, open, frosted (DOF)",
+      "packageCode": "DRD2M10930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 864.2,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4091,
+        "half": [39.3, 39.3],
+        "tenth": [86.3, 86.3],
+        "sideHalf": 39.3,
+        "sideTenth": 86.3,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-10-9-30-GA-(X)_M4TRSWH-DOF.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-1000lm-dcf",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "1000 lm, decorative trim DCF (closed, frosted)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, closed, frosted (DCF)",
+      "packageCode": "DRD2M10930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 794.7,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.2391,
+        "half": [66, 66],
+        "tenth": [113.5, 113.5],
+        "sideHalf": 66,
+        "sideTenth": 113.5,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-10-9-30-GA-(X)_M4TRSWH-DCF.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-1000lm-dcc",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "1000 lm, decorative trim DCC (closed, clear)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, closed, clear (DCC)",
+      "packageCode": "DRD2M10930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 831.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3776,
+        "half": [43.1, 43.1],
+        "tenth": [85, 85],
+        "sideHalf": 43.1,
+        "sideTenth": 85,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-10-9-30-GA-(X)_M4TRSWH-DCC.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-1000lm-dccf",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "1000 lm, decorative trim DCCF (closed, clear)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 12.5,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, closed, clear (DCCF)",
+      "packageCode": "DRD2M10930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm Tunable White or Warm Dim and 1250 lm static CCT"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 10 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 835.6,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.2756,
+        "half": [61.6, 61.6],
+        "tenth": [87.8, 87.8],
+        "sideHalf": 61.6,
+        "sideTenth": 87.8,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-10-9-30-GA-(X)_M4TRSWH-DCCF.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-1250lm-dof",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "1250 lm, decorative trim DOF (open, frosted)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, open, frosted (DOF)",
+      "packageCode": "DRD2M12930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 12 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 976.5,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.4091,
+        "half": [39.3, 39.3],
+        "tenth": [86.3, 86.3],
+        "sideHalf": 39.3,
+        "sideTenth": 86.3,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-12-9-30-GA-(X)_M4TRSWH-DOF.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-1250lm-dcf",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "1250 lm, decorative trim DCF (closed, frosted)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, closed, frosted (DCF)",
+      "packageCode": "DRD2M12930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 12 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 898.1,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.2391,
+        "half": [66, 66],
+        "tenth": [113.5, 113.5],
+        "sideHalf": 66,
+        "sideTenth": 113.5,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-12-9-30-GA-(X)_M4TRSWH-DCF.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-1250lm-dcc",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "1250 lm, decorative trim DCC (closed, clear)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, closed, clear (DCC)",
+      "packageCode": "DRD2M12930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 12 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 939.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.3776,
+        "half": [43.1, 43.1],
+        "tenth": [85, 85],
+        "sideHalf": 43.1,
+        "sideTenth": 85,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-12-9-30-GA-(X)_M4TRSWH-DCC.ies"
+        }
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "dmf-m-decorative-dl-1250lm-dccf",
+      "familyId": "dmf-m-series-decorative-downlight",
+      "label": "1250 lm, decorative trim DCCF (closed, clear)",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 90,
+      "inputPowerW": 14.3,
+      "cctK": 3000,
+      "cri": 93,
+      "lens": "Decorative, closed, clear (DCCF)",
+      "packageCode": "DRD2M12930GA",
+      "notes": "The module has the General Ambient optic, 90° or more (p. 2); the trim spreads the light further. The sheet prints no output for this trim: lumens and beam come from the maker's file.",
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-m-dl-v100325",
+          "locator": "p. 2, footnote 5 (2400K)",
+          "excerpt": "Only available for 750 lm or 1000 lm"
+        }
+      },
+      "source": {
+        "sourceId": "dmf-m-dl-v100325",
+        "locator": "p. 7, Module Performance, Wattage row, PN 12 static column, and the remark under its title",
+        "excerpt": "(Please refer to IES files for other trim types) … WATTAGE 9.5W 12.5W 14.3W 14.3W 12.5W 14.5W 14.5W"
+      },
+      "measured": {
+        "lumens": 944.3,
+        "peakDeg": 0,
+        "peakCdPerLumen": 0.2756,
+        "half": [61.6, 61.6],
+        "tenth": [87.8, 87.8],
+        "sideHalf": 61.6,
+        "sideTenth": 87.8,
+        "source": {
+          "sourceId": "dmf-m-series-downlight-ies",
+          "locator": "M series Residential Round Downlight_(2025-04-17)/Decorative Trim/3000K/DMF_DRD2M-12-9-30-GA-(X)_M4TRSWH-DCCF.ies"
+        }
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     }
