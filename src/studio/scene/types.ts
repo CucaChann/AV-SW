@@ -55,6 +55,8 @@ export type Opening = {
   v1: number;
   /** Daylight comes through. */
   window: boolean;
+  /** Goes all the way through the wall. A niche doesn't. */
+  through?: boolean;
   /** Thickness of the wall, where the opening leads into another room. */
   depth?: number;
 };

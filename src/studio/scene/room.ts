@@ -5,6 +5,8 @@ import { rowsOf } from "./finishes";
 import { wallFrame, wallHeight, wallLength } from "./frames";
 import { MeshBuilder, turned, type Rect } from "./meshBuilder";
 import { capProfile, frameProfile, runProfile, type Lie, type Profile, type ProfilePoint } from "./moulding";
+import { buildPlan, gapsBetween } from "./planRoom";
+import { hasPlan } from "./shell";
 import type { LightSlot, Opening, SceneMesh } from "./types";
 
 /** Light is resolved at this grid size on each surface, metres. */
@@ -28,6 +30,7 @@ const TROUGH_FLOOR = 0.015;
 const LENS_LIFT = 0.012;
 
 export function buildRoom(room: Room, openings: Opening[]) {
+  if (hasPlan(room)) return buildPlan(room, openings, { baseboard: BASEBOARD, baseboardHeight: BASEBOARD_HEIGHT });
   const meshes: SceneMesh[] = [];
   const slots: LightSlot[] = [];
   const { width: w, depth: d, height: h, finishes } = room;
@@ -198,17 +201,4 @@ function ring(
     end: corners[wall][1],
     normal: normal(wall),
   }));
-}
-
-/** Stretches of a wall not covered by holes, for baseboards. */
-function gapsBetween(length: number, holes: Rect[]): Array<[number, number]> {
-  const sorted = [...holes].sort((a, b) => a.u0 - b.u0);
-  const gaps: Array<[number, number]> = [];
-  let from = 0;
-  for (const hole of sorted) {
-    if (hole.u0 > from + 0.01) gaps.push([from, Math.min(length, hole.u0)]);
-    from = Math.max(from, hole.u1);
-  }
-  if (from < length - 0.01) gaps.push([from, length]);
-  return gaps;
 }

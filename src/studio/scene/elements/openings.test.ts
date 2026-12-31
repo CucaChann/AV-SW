@@ -85,7 +85,7 @@ describe.each(["window", "door"])("%s", (kind) => {
 describe("windows", () => {
   it("leave the opening and the glass where they were", () => {
     const { openings, panes } = place("window", { width: 2, height: 1.5 }, { elevation: 0.5 });
-    expect(openings).toEqual([{ wall: "north", u0: -1, u1: 1, v0: 0.5, v1: 2, window: true }]);
+    expect(openings).toEqual([{ wall: "north", u0: -1, u1: 1, v0: 0.5, v1: 2, window: true, through: true }]);
     expect(panes).toHaveLength(1);
     expect(panes[0].kind).toBe("window");
     for (const [, , z] of panes[0].corners) expect(z).toBeCloseTo(-3.17, 5);

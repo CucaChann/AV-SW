@@ -81,6 +81,9 @@ export function shellOf(room: Room): Shell {
   return shell;
 }
 
+/** Whether this is a whole floor and not one box-shaped room. A plan in which no room is closed yet isn't. */
+export const hasPlan = (room: Room) => shellOf(room).bars.length > 0;
+
 const plain = ([x, z]: Point): Point => [x + 0, z + 0];
 
 /** The walls along one closed line around a room or around something in it. Sides without a name are open. */
@@ -187,6 +190,36 @@ export function ceilingOver({ height, ceiling, inner }: Space, x: number, z: num
   if (ceiling.type === "tray") return inMiddle ? height + ceiling.rise : height;
   if (ceiling.type === "floating") return inMiddle ? height : height + ceiling.drop;
   return height;
+}
+
+/** What a hole in a wall comes out at. */
+export type Beyond = {
+  /** Thickness of the wall there. */
+  depth: number;
+  /** The walls on the other side, with the stretch of each that the hole takes up: metres from its middle to the right. */
+  walls: Array<{ face: Face; u0: number; u1: number }>;
+};
+
+/** Two walls back to back may have this much between them and still be crossed by one door. */
+const CAVITY = 0.12;
+
+/** The room on the other side of a stretch of wall, or null where that is outdoors or a shaft. */
+export function beyond(room: Room, face: Face, u0: number, u1: number): Beyond | null {
+  if (!room.plan) return null;
+  const thickness = (walls: readonly string[]) => Math.max(0, ...room.plan!.walls.filter(({ id }) => walls.includes(id)).map((wall) => wall.thickness));
+  const at = (u: number) => along(face.a, face.right, face.length / 2 + u);
+  const found = [...shellOf(room).faces.values()].flatMap((other) => {
+    if (dot2(other.normal, face.normal) > -0.999) return [];
+    const depth = dot2(minus(face.a, other.a), face.normal);
+    if (depth < 0.01 || depth > thickness(face.walls) + thickness(other.walls) + CAVITY) return [];
+    // Seen from the other side, left and right change places.
+    const [from, to] = [at(u1), at(u0)].map((p) => dot2(minus(p, other.a), other.right) - other.length / 2);
+    const [left, right] = [Math.max(from, -other.length / 2), Math.min(to, other.length / 2)];
+    return right - left > 0.01 ? [{ depth, face: other, u0: left, u1: right }] : [];
+  });
+  const depth = Math.min(...found.map((item) => item.depth));
+  const walls = found.filter((item) => item.depth < depth + 0.01).map(({ depth: _, ...wall }) => wall);
+  return walls.length > 0 ? { depth, walls } : null;
 }
 
 export type SurfaceKind = "floor" | "ceiling" | "wall";

@@ -2,9 +2,10 @@
 import type { Element, Room, StudioDocument } from "../model/types";
 import { ElementBuilder } from "./elements/builder";
 import { getElementDefinition } from "./elements";
-import { elementFrame } from "./frames";
+import { elementFrame, faceOf } from "./frames";
 import { buildRoom } from "./room";
-import type { LightSlot, ModelPlacement, SceneGeometry } from "./types";
+import { beyond } from "./shell";
+import type { LightSlot, ModelPlacement, Opening, SceneGeometry } from "./types";
 
 type Built = Omit<SceneGeometry, "models"> & { room: Room; model: ModelPlacement | null };
 
@@ -20,6 +21,17 @@ function buildElement(room: Room, element: Element): Built {
   const builder = new ElementBuilder(room, element, definition);
   definition.build(builder);
   return { ...built, meshes: builder.build(), slots: builder.slots, openings: builder.openings, panes: builder.panes };
+}
+
+/** Doors and windows between two rooms are holes in the walls of both. */
+function throughBoth(room: Room, openings: Opening[]): Opening[] {
+  return openings.flatMap((opening) => {
+    const other = opening.through ? beyond(room, faceOf(room, opening.wall), opening.u0, opening.u1) : null;
+    if (!other) return [opening];
+    // No daylight from the next room.
+    const inside = { ...opening, window: false, depth: other.depth };
+    return [inside, ...other.walls.map(({ face, u0, u1 }) => ({ ...inside, wall: face.id, u0, u1, v1: Math.min(inside.v1, face.height) }))];
+  });
 }
 
 /**
@@ -44,6 +56,7 @@ export class SceneBuilder {
       scene.panes.push(...part.panes);
       if (part.model) scene.models.push(part.model);
     }
+    scene.openings = throughBoth(room, scene.openings);
     const openings = JSON.stringify(scene.openings);
     if (!this.shell || this.shell.room !== room || this.shell.openings !== openings) {
       this.shell = { room, openings, built: buildRoom(room, scene.openings) };

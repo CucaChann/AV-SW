@@ -36,7 +36,7 @@ const nicheElement: ElementDefinition = {
     const depth = b.p("depth");
     const shelves = b.p("shelves");
     const x = w / 2;
-    b.opening(-x, x, 0, h, false);
+    b.recess(-x, x, 0, h);
     const inside = b.part("inside", "interior", { cellSize: 0.08 });
     reveal(inside, w, h, depth, 0.035);
     inside.quad([-x, 0, -depth], [w, 0, 0], [0, h, 0], { step: 0.03 });

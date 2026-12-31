@@ -2,8 +2,9 @@
 import type { Element, Room, Vec3 } from "../../model/types";
 import { toBuildable } from "../../model/units";
 import { rowsOf, type FinishUse } from "../finishes";
-import { elementFrame, wallHeight } from "../frames";
+import { elementFrame, faceOf, wallHeight } from "../frames";
 import { directionToWorld, MeshBuilder, seededNumbers, toWorld, type Frame } from "../meshBuilder";
+import { beyond, type Beyond } from "../shell";
 import type { LightSlot, Opening, Pane, SceneMesh, SlotKind } from "../types";
 
 export type ElementGroup = "Openings" | "Millwork" | "Kitchen and bath" | "Features" | "Soft goods" | "Furniture";
@@ -16,6 +17,8 @@ export type ParamSpec = {
   max: number;
   default: number;
   options?: Array<{ value: number; label: string }>;
+  /** Only for an opening that leads into another room. */
+  betweenRooms?: true;
 };
 
 export type FinishSpec = { key: string; label: string; uses: FinishUse[]; default: string };
@@ -33,6 +36,8 @@ export type ElementDefinition = {
   defaultElevation?: number;
   /** Lets the user raise and lower it. */
   hangs?: boolean;
+  /** Only makes sense in a wall between two rooms. */
+  betweenRooms?: true;
   size(params: Record<string, number>, room: Room): ElementSize;
   build(builder: ElementBuilder): void;
 };
@@ -143,11 +148,26 @@ export class ElementBuilder {
     });
   }
 
-  /** Cuts the wall behind the element; coordinates are the element's own. */
-  opening(x0: number, x1: number, y0: number, y1: number, window: boolean) {
+  /** Cuts the wall behind the element, as for a niche; coordinates are the element's own. */
+  recess(x0: number, x1: number, y0: number, y1: number) {
+    this.cut(x0, x1, y0, y1, {});
+  }
+
+  /** Cuts all the way through the wall. Tells how thick it is and what is there, if that is another room. */
+  opening(x0: number, x1: number, y0: number, y1: number, window: boolean): Beyond | null {
+    this.cut(x0, x1, y0, y1, { window, through: true });
+    return this.behind(x0, x1);
+  }
+
+  /** The room behind a stretch of the wall. */
+  behind(x0: number, x1: number): Beyond | null {
+    const { wall, along } = this.element;
+    return wall ? beyond(this.room, faceOf(this.room, wall), along + x0, along + x1) : null;
+  }
+
+  private cut(x0: number, x1: number, y0: number, y1: number, kind: Partial<Opening>) {
     const { wall, along, elevation } = this.element;
-    if (!wall) return;
-    this.openings.push({ wall, u0: along + x0, u1: along + x1, v0: elevation + y0, v1: elevation + y1, window });
+    if (wall) this.openings.push({ wall, u0: along + x0, u1: along + x1, v0: elevation + y0, v1: elevation + y1, window: false, ...kind });
   }
 
   /** Glass or mirror rectangle facing the room at depth z. */
