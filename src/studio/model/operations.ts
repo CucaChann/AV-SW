@@ -291,8 +291,8 @@ export function anchorRuns(document: StudioDocument, slots: readonly LightSlot[]
 const same = (a: Vec3, b: Vec3) => a.every((value, i) => Math.abs(value - b[i]) < 1e-6);
 
 /** New zone. It joins each scene at the brightest level already used there, so a late-night scene stays dim. */
-export function addZone(document: StudioDocument, name: string, control: ControlType = "phase"): { document: StudioDocument; id: string } {
-  const zone: Zone = { id: newId("z"), name, control };
+export function addZone(document: StudioDocument, name: string, control: ControlType = "phase", roomId?: string): { document: StudioDocument; id: string } {
+  const zone: Zone = { id: newId("z"), name, control, ...(roomId ? { roomId } : {}) };
   const levelIn = (scene: LightingScene) => {
     const brightest = Object.values(scene.zones).reduce((most, { level }) => Math.max(most, level), 0);
     // In a dark scene a new light would seem broken, so the one on screen turns it on.
@@ -312,11 +312,19 @@ export function updateZone(document: StudioDocument, id: string, patch: Partial<
   return { ...document, zones: document.zones.map((zone) => (zone.id === id ? { ...zone, ...patch } : zone)) };
 }
 
-/** Removes a zone and moves what was on it to the first remaining zone. */
+/** Where the lights of a zone go when it is removed: to the first other zone of its room, else to the first of all. */
+export function zoneInstead({ zones }: Pick<StudioDocument, "zones">, id: string): Zone | undefined {
+  const own = zones.find((zone) => zone.id === id);
+  const others = zones.filter((zone) => zone !== own);
+  return others.find(({ roomId }) => roomId === own?.roomId) ?? others[0];
+}
+
+/** Removes a zone and moves what was on it to another one. */
 export function removeZone(document: StudioDocument, id: string): StudioDocument {
   const zones = document.zones.filter((zone) => zone.id !== id);
-  if (zones.length === 0 || zones.length === document.zones.length) return document;
-  const move = <T extends { zoneId: string }>(item: T): T => (item.zoneId === id ? { ...item, zoneId: zones[0].id } : item);
+  const instead = zoneInstead(document, id);
+  if (!instead || zones.length === document.zones.length) return document;
+  const move = <T extends { zoneId: string }>(item: T): T => (item.zoneId === id ? { ...item, zoneId: instead.id } : item);
   return {
     ...document,
     zones,

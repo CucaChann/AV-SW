@@ -244,7 +244,7 @@ export function fixtureScheduleTable({ rows, quantity, totalWatts }: FixtureSche
     ],
     rows,
     sums: { quantity, totalWatts },
-    empty: "There are no fixtures in this room yet.",
+    empty: "There are no fixtures here yet.",
     footnotes: [
       ...placeholderCaveats(rows, marks),
       ...caveat(rows, marks, (row) => row.watts === null, "no watts are listed, so the total leaves them out"),
@@ -284,7 +284,7 @@ export function linearScheduleTable({ rows, units }: LinearSchedule): ReportTabl
       text("notes", "Notes", (row) => sentences(row.notes)),
     ],
     rows,
-    empty: "There is no linear light in this room yet.",
+    empty: "There is no linear light here yet.",
     footnotes: [
       "Ft is the length of the LED, not of the channel. Every cut is rounded up to the next whole foot.",
       ...caveat(rows, itemsFirst, (row) => row.actualIn === null, LENGTH_OPEN),
@@ -315,7 +315,7 @@ export function deviceScheduleTable({ rows, quantity, units }: DeviceSchedule): 
     ],
     rows,
     sums: { quantity },
-    empty: "There are no keypads, outlets, speakers or other devices in this room yet. They are in the Furnish panel, under Devices.",
+    empty: "There are no keypads, outlets, speakers or other devices here yet. They are in the Furnish panel, under Devices.",
     footnotes: [
       "Heights are from the floor to the middle of the device, or to the ceiling it is on.",
       "These are plain shapes in everyday sizes, not products. Choose the products with the trades that supply them, and let them check heights and places against the local code.",
@@ -422,7 +422,7 @@ export function loadSummaryTable(summary: LoadSummary): ReportTable {
       runWatts: total.runWatts,
       watts: total.watts,
     },
-    empty: "There are no zones or lights in this room yet.",
+    empty: "There are no zones or lights here yet.",
     footnotes: [
       `Floor: ${both(area)}. Connected load: ${both(density)}.`,
       ...(total.watts > 0 ? ["Watts are the ones listed for each light. A separate driver or power supply can use some more."] : []),

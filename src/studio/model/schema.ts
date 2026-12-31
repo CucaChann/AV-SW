@@ -178,6 +178,7 @@ const documentSchema = z.object({
         id,
         name: label,
         control: z.enum(["phase", "0-10v", "dali", "lutron-ecosystem", "lutron-ketra", "dmx", "switched"]),
+        roomId: id.optional(),
       }),
     )
     .min(1)

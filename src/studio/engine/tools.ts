@@ -424,7 +424,7 @@ export class StudioTools {
         const placed = this.fixtureAt(tool.product, x, y);
         if (!placed) return;
         const { guides: _guides, ...item } = placed;
-        const zone = zoneForNew(store.document, this.catalog(), tool.product);
+        const zone = zoneForNew(store.document, this.catalog(), tool.product, null, item);
         const { document, ids } = addFixtures(zone.document, [{ ...item, zoneId: zone.zoneId }]);
         store.change(() => document, { selection: { kind: "fixture", id: ids[0] } });
         this.onPlaced({ kind: "fixture", id: ids[0] });
@@ -623,7 +623,7 @@ export class StudioTools {
     if (!this.runStart) {
       const slot = this.slotAt(x, y, this.press?.touch ? 34 : 22);
       if (slot) {
-        const zone = zoneForNew(store.document, this.catalog(), product, slot);
+        const zone = zoneForNew(store.document, this.catalog(), product, slot, slot);
         const { document, id } = addRun(zone.document, { product, slot, zoneId: zone.zoneId });
         store.change(() => document, { selection: { kind: "run", id } });
         this.onPlaced({ kind: "run", id });
@@ -643,7 +643,7 @@ export class StudioTools {
       return;
     }
     const lift = (p: Vec3) => p.map((value, i) => value + normal[i] * CHANNEL_LIFT) as Vec3;
-    const zone = zoneForNew(store.document, this.catalog(), product);
+    const zone = zoneForNew(store.document, this.catalog(), product, null, { start: lift(start), end: lift(end) });
     const { document, id } = addRun(zone.document, { product, start: lift(start), end: lift(end), normal, zoneId: zone.zoneId });
     store.change(() => document, { selection: { kind: "run", id } });
     this.onPlaced({ kind: "run", id });

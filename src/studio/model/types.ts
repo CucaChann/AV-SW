@@ -143,8 +143,11 @@ export type ControlType =
 /** A control zone: everything on one dimmer. */
 export type Zone = {
   id: string;
+  /** In a home, only the layer of light: the room is said by `roomId`. `zoneTitle` puts both together. */
   name: string;
   control: ControlType;
+  /** The room of a floor plan it belongs to. Without one it is for the whole home. */
+  roomId?: string;
 };
 
 export type ZoneSetting = {

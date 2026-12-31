@@ -1,16 +1,22 @@
-/** "Light this room": a complete first layout from what the room contains, by published rules. */
+/** "Light this room": a complete first layout from what the room, or each room of a home, contains, by published rules. */
 import { commonControl, productFor, standInNotes, type BrandChoice, type LayoutRole } from "../catalog/roles";
 import { chosenFamily, resolveProduct } from "../catalog/resolve";
 import { tiltLimit, type Catalog, type Citation, type LightFamily, type LightOption } from "../catalog/types";
+import { DEFAULT_OUTDOORS } from "../daylight/daylight";
+import { formatClock, sunAt, SUNSET } from "../daylight/sun";
 import { addFixtures, addRun, newId } from "../model/operations";
-import type { ControlType, LightingScene, ProductChoice, StudioDocument, Zone } from "../model/types";
+import type { LightingScene, ProductChoice, StudioDocument, Zone } from "../model/types";
 import { formatAbout } from "../model/units";
+import { isBlank } from "../model/zones";
+import { roomKind, type RoomKind } from "../plan/roomKind";
+import { roomOf, type Placed } from "../scene/roomOf";
+import { shellOf, type Space } from "../scene/shell";
 import type { SceneGeometry, SlotKind } from "../scene/types";
 import { artLights, downlightGrid, tiltRange, type Spot } from "./assist";
 import { ART_AIMING_DEG, LARGE_ART_TWO_LIGHTS, SPACING_CRITERION } from "./rules";
 import { spacingCriterion } from "./spacing";
 
-/** One zone per layer. Each holds a single product, because one dimmer can't mix dimming types. */
+/** One zone per layer in each room. Each holds a single product, because one dimmer can't mix dimming types. */
 type Layer = "Downlights" | "Accents" | "Grazing" | "Cove" | "Shelves" | "Counters" | "Glow" | "Low glow";
 
 /** Which layer of light an edge belongs to, and what kind of product suits it. */
@@ -42,17 +48,50 @@ const LEVELS: Array<{ name: string; levels: Record<Layer, number> }> = [
 
 export type AutoLightNote = { text: string; citation?: Citation };
 
-export type AutoLightOptions = { brands?: BrandChoice; /** General downlights as well as the decorative layers. */ downlights?: boolean };
+export type AutoLightOptions = {
+  brands?: BrandChoice;
+  /** General downlights as well as the decorative layers. */
+  downlights?: boolean;
+  /** Which rooms of a home to light, by id; every one when left out. */
+  rooms?: readonly string[];
+};
 
-/** Replaces the room's lights, zones and scenes. Existing furniture and finishes stay. */
+/** Rooms people pass through or fetch something from. They are lit while someone is there, so the evening scenes leave them off. */
+const VISITED: ReadonlySet<RoomKind> = new Set(["closet", "storage", "laundry", "garage"]);
+/** The way to the bathroom at night. */
+const NIGHT_WAY: ReadonlySet<RoomKind> = new Set(["hall", "stair", "bath"]);
+const NIGHT_LEVEL = 0.03;
+
+/** Level of a layer in one of the scenes set up here; undefined for any other scene. */
+function startLevel(scene: string, layer: string, kind: RoomKind): number | undefined {
+  const levels = LEVELS.find(({ name }) => name === scene)?.levels;
+  if (!levels) return undefined;
+  if (VISITED.has(kind) && scene !== "Bright") return 0;
+  if (NIGHT_WAY.has(kind) && scene === "Late night" && layer === "Downlights") return NIGHT_LEVEL;
+  return levels[layer as Layer] ?? levels.Downlights;
+}
+
+type PlacedZone = { space: Space; layer: Layer; zone: Zone };
+
+const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+
+/**
+ * Replaces the lights, zones and scenes of the room. In a home it does so for
+ * the rooms asked for: the others keep their lights, and once there are any,
+ * the scenes stay too. Furniture and finishes stay as they are.
+ */
 export function autoLight(
   document: StudioDocument,
   geometry: SceneGeometry,
   catalog: Catalog,
   options: AutoLightOptions = {},
 ): { document: StudioDocument; notes: AutoLightNote[] } {
-  const { brands, downlights = true } = options;
+  const { brands, downlights = true, rooms } = options;
+  const { room } = document;
   const { units } = document.view;
+  const spaces = shellOf(room).spaces.filter(({ id }) => !rooms || rooms.includes(id));
+  const chosen = new Set(spaces);
+  const kindOf = ({ name }: Space) => (room.plan ? roomKind(name) : "other");
   const notes: AutoLightNote[] = [];
   const products = new Map<LayoutRole, ProductChoice>();
   const product = (role: LayoutRole) => {
@@ -61,33 +100,40 @@ export function autoLight(
     return choice;
   };
 
-  const zones = new Map<Layer, Zone>();
+  const zones = new Map<string, PlacedZone>();
   const families = new Map<Layer, LightFamily>();
-  const zoneFor = (layer: Layer, choice: ProductChoice) => {
-    let zone = zones.get(layer);
-    if (!zone) {
+  const zoneFor = (space: Space, layer: Layer, choice: ProductChoice) => {
+    const key = `${space.id}/${layer}`;
+    let own = zones.get(key);
+    if (!own) {
       const family = chosenFamily(catalog, choice);
       if (family) families.set(layer, family);
-      zones.set(layer, (zone = { id: newId("z"), name: layer, control: (family && commonControl([family])) ?? "phase" }));
+      const zone: Zone = { id: newId("z"), name: layer, control: (family && commonControl([family])) ?? "phase", ...(space.id ? { roomId: space.id } : {}) };
+      zones.set(key, (own = { space, layer, zone }));
     }
-    return zone;
+    return own.zone;
   };
 
-  let next: StudioDocument = { ...document, fixtures: [], runs: [] };
-  const place = (spots: Spot[], choice: ProductChoice, layer: Layer) => {
-    const zoneId = zoneFor(layer, choice).id;
+  const elsewhere = (item: Placed) => !chosen.has(roomOf(room, item));
+  let next: StudioDocument = { ...document, fixtures: document.fixtures.filter(elsewhere), runs: document.runs.filter(elsewhere) };
+  const kept = [...next.fixtures, ...next.runs];
+  const place = (space: Space, spots: Spot[], choice: ProductChoice, layer: Layer) => {
+    const zoneId = zoneFor(space, layer, choice).id;
     next = addFixtures(next, spots.map((spot) => ({ product: choice, mount: "ceiling", normal: [0, -1, 0], zoneId, ...spot }))).document;
   };
 
   // Millwork, coves and drapery first: they carry the mood of the room.
+  const owners = new Map(document.elements.map((element) => [element.id, element]));
   const bySlot = new Map<Layer, number>();
   for (const slot of geometry.slots) {
+    const space = roomOf(room, owners.get(slot.ownerId) ?? slot);
+    if (!chosen.has(space)) continue;
     const { layer, role } = SLOT_LAYER[slot.kind];
     const choice = product(role);
-    next = addRun(next, { product: choice, slot, zoneId: zoneFor(layer, choice).id }).document;
+    next = addRun(next, { product: choice, slot, zoneId: zoneFor(space, layer, choice).id }).document;
     bySlot.set(layer, (bySlot.get(layer) ?? 0) + 1);
   }
-  for (const [layer, count] of bySlot) notes.push({ text: `${layer}: ${count} linear ${count === 1 ? "run" : "runs"} built into the room` });
+  for (const [layer, count] of bySlot) notes.push({ text: `${layer}: ${plural(count, "linear run")} built into the ${spaces.length > 1 ? "rooms" : "room"}` });
 
   // Art and other pieces on the walls.
   let pieces = 0;
@@ -95,6 +141,8 @@ export function autoLight(
   let halves = 0;
   const aimed: Spot[] = [];
   for (const element of document.elements.filter((item) => item.kind === "art")) {
+    const space = roomOf(room, element);
+    if (!chosen.has(space)) continue;
     const choice = product("accent");
     const family = catalog.get(choice.familyId);
     const option = family?.options.find((item) => item.id === choice.optionId);
@@ -103,7 +151,7 @@ export function autoLight(
     // The beam that covers the piece, from the ones this product comes in at about the same output.
     const misfit = (item: LightOption) => Math.abs(item.beamDeg! - lights.beamDeg) + 10 * Math.abs(Math.log2((item.lumens ?? 1) / (option?.lumens ?? 1)));
     // It shares a zone and a color with the others, so it has to dim the same way and come in that color.
-    const { control } = zoneFor("Accents", choice);
+    const { control } = zoneFor(space, "Accents", choice);
     const suits = ({ controls = family!.controls, unavailableCctK }: LightOption) =>
       (controls.length === 0 || controls.includes(control)) && !unavailableCctK?.includes(choice.cctK);
     const best = family?.options
@@ -112,45 +160,74 @@ export function autoLight(
     const fitted: ProductChoice = choice.generic
       ? { ...choice, generic: { ...choice.generic, beamDeg: Math.round(Math.min(45, Math.max(12, lights.beamDeg))) } }
       : { ...choice, optionId: best?.id ?? choice.optionId };
-    place(lights.spots, fitted, "Accents");
+    place(space, lights.spots, fitted, "Accents");
     aimed.push(...lights.spots);
     pieces += 1;
     if (lights.crossed) crossed += 1;
     else if (lights.spots.length > 1) halves += 1;
   }
-  if (pieces > 0) notes.push({ text: `Accents: ${pieces} ${pieces === 1 ? "piece" : "pieces"} of art lit at ${tiltRange(aimed)} from straight down`, citation: ART_AIMING_DEG.citation });
-  if (crossed > 0) notes.push({ text: `${crossed} wide ${crossed === 1 ? "piece gets" : "pieces get"} two lights with crossed beams`, citation: LARGE_ART_TWO_LIGHTS.citation });
-  if (halves > 0) notes.push({ text: `${halves} wide ${halves === 1 ? "piece gets" : "pieces get"} two lights, one for each half. Crossed beams would need more tilt` });
+  if (pieces > 0) notes.push({ text: `Accents: ${plural(pieces, "piece")} of art lit at ${tiltRange(aimed)} from straight down`, citation: ART_AIMING_DEG.citation });
+  if (crossed > 0) notes.push({ text: `${plural(crossed, "wide piece gets", "wide pieces get")} two lights with crossed beams`, citation: LARGE_ART_TWO_LIGHTS.citation });
+  if (halves > 0) notes.push({ text: `${plural(halves, "wide piece gets", "wide pieces get")} two lights, one for each half. Crossed beams would need more tilt` });
 
   if (downlights) {
     const choice = product("general");
-    const { table } = resolveProduct(catalog, choice, document.ies);
-    const grid = downlightGrid(document, { criterion: spacingCriterion(table) });
-    const clear = grid.spots.filter((spot) =>
-      next.fixtures.every((item) => Math.hypot(item.position[0] - spot.position[0], item.position[2] - spot.position[2]) > 0.35),
-    );
-    place(clear, choice, "Downlights");
-    notes.push({
-      text: `Downlights: ${grid.columns} by ${grid.rows} grid; up to ${formatAbout(grid.widest, units, true)} apart stays even with this beam`,
-      citation: SPACING_CRITERION.citation,
+    const criterion = spacingCriterion(resolveProduct(catalog, choice, document.ies).table);
+    const grids = spaces.map((space) => {
+      const grid = downlightGrid(document, { criterion, space });
+      const clear = grid.spots.filter((spot) => next.fixtures.every((item) => Math.hypot(item.position[0] - spot.position[0], item.position[2] - spot.position[2]) > 0.35));
+      if (clear.length > 0) place(space, clear, choice, "Downlights");
+      return { ...grid, count: clear.length };
     });
+    if (grids.length > 0) {
+      const layout = grids.length === 1 ? `${grids[0].columns} by ${grids[0].rows} grid` : `${grids.reduce((sum, { count }) => sum + count, 0)} in ${plural(grids.filter(({ count }) => count > 0).length, "room")}`;
+      // Under the lowest ceiling they have to be closest.
+      const widest = Math.min(...grids.map((grid) => grid.widest));
+      notes.push({ text: `Downlights: ${layout}; up to ${formatAbout(widest, units, true)} apart stays even with this beam`, citation: SPACING_CRITERION.citation });
+    }
   }
 
   if (zones.size === 0) return { document, notes: [{ text: "Nothing to light yet: add art, shelves or a cove, or include downlights" }] };
 
   notes.push(...standInNotes(families, brands?.color).map((text) => ({ text })));
 
-  const used = ORDER.filter((layer) => zones.has(layer));
-  const scenes: LightingScene[] = LEVELS.map(({ name, levels }) => ({
-    id: newId("s"),
-    name,
-    zones: Object.fromEntries(used.map((layer) => [zones.get(layer)!.id, { level: levels[layer], cctK: null, color: null }])),
-  }));
+  const order = new Map(shellOf(room).spaces.map((space, index) => [space, index]));
+  const placed = [...zones.values()].sort((a, b) => order.get(a.space)! - order.get(b.space)! || ORDER.indexOf(a.layer) - ORDER.indexOf(b.layer));
+  const levelsIn = (scene: string) => Object.fromEntries(placed.map(({ zone, layer, space }) => [zone.id, { level: startLevel(scene, layer, kindOf(space))!, cctK: null, color: null }]));
+
+  if (kept.length > 0) {
+    const used = new Set(kept.map(({ zoneId }) => zoneId));
+    const ids = new Set(spaces.map(({ id }) => id));
+    // Zones someone made for other rooms stay, with or without lights.
+    const others = document.zones.filter((zone) => used.has(zone.id) || (!isBlank(zone) && !ids.has(zone.roomId ?? "")));
+    return { document: { ...next, ...joinScenes({ ...document, zones: others }, placed, kindOf) }, notes };
+  }
+
+  const scenes: LightingScene[] = LEVELS.map(({ name }) => ({ id: newId("s"), name, zones: levelsIn(name) }));
   // A room with only downlights still needs something on late at night.
   const late = scenes[scenes.length - 1];
   if (Object.values(late.zones).every((setting) => setting.level === 0)) {
-    const softest = zones.get(used.includes("Cove") ? "Cove" : used[used.length - 1])!.id;
-    late.zones[softest] = { ...late.zones[softest], level: 0.03 };
+    const softest = (placed.find(({ layer }) => layer === "Cove") ?? placed[placed.length - 1]).zone.id;
+    late.zones[softest] = { ...late.zones[softest], level: NIGHT_LEVEL };
   }
-  return { document: { ...next, zones: used.map((layer) => zones.get(layer)!), scenes, activeSceneId: scenes[0].id }, notes };
+  const lit: StudioDocument = { ...next, zones: placed.map(({ zone }) => zone), scenes, activeSceneId: scenes[0].id };
+  if (document.fixtures.length + document.runs.length > 0 || sunAt(document.site, document.view.outdoors).altitude < SUNSET) return { document: lit, notes };
+  // The first lights in a sunny room would hardly show.
+  notes.push({ text: `It is ${formatClock(DEFAULT_OUTDOORS.time, units === "metric")} outside now, so that the lights show. The clock at the top changes that` });
+  return { document: { ...lit, view: { ...lit.view, outdoors: { ...document.view.outdoors, time: DEFAULT_OUTDOORS.time } } }, notes };
+}
+
+/** Adds zones to scenes that exist: at the usual level in those with a usual name, else as bright as the scene is. */
+function joinScenes(document: StudioDocument, placed: PlacedZone[], kindOf: (space: Space) => RoomKind): Pick<StudioDocument, "zones" | "scenes" | "activeSceneId"> {
+  const { spaces } = shellOf(document.room);
+  const kindFor = ({ roomId }: Zone) => kindOf(spaces.find(({ id }) => id === roomId) ?? spaces[0]);
+  const usual = document.scenes.some(({ name }) => LEVELS.some((level) => level.name === name));
+  // A home that was lit by hand so far has no scenes to speak of.
+  const added: LightingScene[] = usual ? [] : LEVELS.map(({ name }) => ({ id: newId("s"), name, zones: Object.fromEntries(document.zones.map((zone) => [zone.id, { level: startLevel(name, zone.name, kindFor(zone))!, cctK: null, color: null }])) }));
+  const scenes = [...added, ...document.scenes].map((scene) => {
+    const brightest = Math.max(0, ...document.zones.map(({ id }) => scene.zones[id]?.level ?? 0));
+    const own = placed.map(({ zone, layer, space }) => [zone.id, { level: startLevel(scene.name, layer, kindOf(space)) ?? brightest, cctK: null, color: null }] as const);
+    return { ...scene, zones: { ...scene.zones, ...Object.fromEntries(own) } };
+  });
+  return { zones: [...document.zones, ...placed.map(({ zone }) => zone)], scenes, activeSceneId: added[0]?.id ?? document.activeSceneId };
 }

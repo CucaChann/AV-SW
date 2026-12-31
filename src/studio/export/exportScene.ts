@@ -37,6 +37,7 @@ import type { LightPlan, PlacedFixture, PlacedRun } from "../light/assemble";
 import { cross } from "../light/lights";
 import { activeScene } from "../model/operations";
 import type { Element, StudioDocument } from "../model/types";
+import { withZoneTitles } from "../model/zones";
 import { sampleTable, type DistributionTable } from "../photometry/distribution";
 import { getFinish, TEXTURE_DATA, type Finish } from "../scene/finishes";
 import { elementFrame } from "../scene/frames";
@@ -83,7 +84,7 @@ export async function buildExportScene(input: ExportSceneInput): Promise<ExportS
   const { document, geometry, plan } = input;
   const lighting = sceneLighting(document, plan, activeScene(document), input.averages);
   const elements = new Map(document.elements.map((element) => [element.id, element]));
-  const zones = new Map(document.zones.map((zone) => [zone.id, zone.name]));
+  const zones = new Map(withZoneTitles(document).zones.map((zone) => [zone.id, zone.name]));
   const made = new Made();
   const surfaces = new SurfaceMaterials(input.assetBase, made);
   const unique = createNamer();

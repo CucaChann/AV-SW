@@ -7,8 +7,10 @@ import { bundledLibrary } from "../../library/load";
 import type { Library } from "../../library/schema";
 import type { Catalog } from "../catalog/types";
 import { assembleLights, LayerTable, type PlacedRun } from "../light/assemble";
-import type { Element, Fixture, LedPlacement, LinearRun, StudioDocument, Vec3, Zone } from "../model/types";
+import type { Element, Fixture, LedPlacement, LinearRun, Room, StudioDocument, Vec3, Zone } from "../model/types";
+import { inSentence, withZoneTitles } from "../model/zones";
 import { getElementDefinition } from "../scene/elements";
+import { roomOf } from "../scene/roomOf";
 import type { SceneGeometry } from "../scene/types";
 import { controlText, inchesOf, oneLine, piecesFor, roundTo, SAME_LENGTH_IN, wordList } from "./format";
 import { lengthOrder, type LengthMode, type LengthOrder } from "./ordering";
@@ -98,11 +100,13 @@ function ledCuts(channelIn: number, ledIn: number, placement: LedPlacement, piec
   return cuts;
 }
 
-function place(run: LinearRun, slot: PlacedRun["slot"], elements: Map<string, Element>) {
+function place(room: Room, run: LinearRun, slot: PlacedRun["slot"], elements: Map<string, Element>) {
   // Slot ids are "<owner>/<edge>", so the owner is still known when the edge is gone.
   const owner = run.slotId ? elements.get(run.slotId.slice(0, run.slotId.indexOf("/"))) : undefined;
+  const name = owner && (oneLine(owner.name) || getElementDefinition(owner.kind)?.label || "Unnamed element");
+  const around = oneLine(roomOf(room, owner ?? run).name);
   return {
-    location: owner ? oneLine(owner.name) || getElementDefinition(owner.kind)?.label || "Unnamed element" : "Room",
+    location: around ? (name && !name.toLowerCase().includes(around.toLowerCase()) ? `${around}, ${inSentence(name)}` : name ?? around) : name ?? "Room",
     position: slot?.label ?? "Free run",
     detached: run.slotId !== null && slot === null,
   };
@@ -110,7 +114,7 @@ function place(run: LinearRun, slot: PlacedRun["slot"], elements: Map<string, El
 
 function runFacts(
   placed: PlacedRun,
-  context: { product: ProductFacts; zone: Zone | null; elements: Map<string, Element>; library: Library; lengthMode: LengthMode },
+  context: { room: Room; product: ProductFacts; zone: Zone | null; elements: Map<string, Element>; library: Library; lengthMode: LengthMode },
 ): RunFacts {
   const { run } = placed;
   const { product, zone } = context;
@@ -132,7 +136,7 @@ function runFacts(
     run,
     product,
     zone,
-    ...place(run, placed.slot, context.elements),
+    ...place(context.room, run, placed.slot, context.elements),
     start: placed.start,
     end: placed.end,
     requestedIn,
@@ -149,7 +153,9 @@ function runFacts(
   };
 }
 
-export function reportInput(document: StudioDocument, scene: SceneGeometry, catalog: Catalog, options: ReportOptions = {}): ReportInput {
+export function reportInput(own: StudioDocument, scene: SceneGeometry, catalog: Catalog, options: ReportOptions = {}): ReportInput {
+  // Away from the room, "Downlights" could be anywhere in a home.
+  const document = withZoneTitles(own);
   const library = options.library ?? bundledLibrary();
   const plan = assembleLights(document, scene, catalog, new LayerTable());
   const zones = new Map(document.zones.map((zone) => [zone.id, zone]));
@@ -166,6 +172,7 @@ export function reportInput(document: StudioDocument, scene: SceneGeometry, cata
     })),
     runs: plan.runs.map((placed) =>
       runFacts(placed, {
+        room: document.room,
         product: productFacts({ library, catalog, files: document.ies, choice: placed.run.product, product: placed.product, perFoot: true }),
         zone: zones.get(placed.run.zoneId) ?? null,
         elements,

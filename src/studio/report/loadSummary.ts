@@ -2,6 +2,7 @@
 import type { Catalog } from "../catalog/types";
 import type { StudioDocument, Zone } from "../model/types";
 import { METERS_PER_FOOT, type UnitSystem } from "../model/units";
+import { shellOf } from "../scene/shell";
 import type { SceneGeometry } from "../scene/types";
 import { controlFindings, type Finding } from "./findings";
 import { zoneLabel } from "./format";
@@ -85,7 +86,7 @@ export function summarizeLoads(input: ReportInput): LoadSummary {
   });
   const loose = onZone(null);
   const total = addUp(input);
-  const floorArea = room.width * room.depth;
+  const floorArea = shellOf(room).spaces.reduce((sum, { size }) => sum + size, 0);
   const wattsPerSquareMeter = floorArea > 0 ? total.watts / floorArea : 0;
   return {
     zones: [...zones.map(onZone), ...(loose.fixtureCount + loose.runCount > 0 ? [loose] : [])],

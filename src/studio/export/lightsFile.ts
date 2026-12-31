@@ -14,6 +14,7 @@ import { BAND_BRIGHTNESS, sunOf, type LightPlan, type PlacedFixture } from "../l
 import type { AreaLight, SunLight } from "../light/lights";
 import { activeScene } from "../model/operations";
 import type { LightingScene, Moment, Room, Site, StudioDocument, Vec3 } from "../model/types";
+import { withZoneTitles } from "../model/zones";
 import { luminanceOf, type Rgb } from "../photometry/color";
 import { lightList } from "../report/format";
 import { ceilingHeightAt } from "../scene/frames";
@@ -198,7 +199,7 @@ const vector = (v: readonly number[]): Vec3 => [number(v[0], 5), number(v[1], 5)
 export function buildLightsFile(input: LightsFileInput): LightsFile {
   const { document, plan, camera } = input;
   const ies = input.ies ?? exportIesFiles(document, plan);
-  const zones = new Map(document.zones.map((zone) => [zone.id, zone.name]));
+  const zones = new Map(withZoneTitles(document).zones.map((zone) => [zone.id, zone.name]));
   const current = activeScene(document);
   const lighting = sceneLighting(document, plan, current, input.averages);
   const reference = (id: string): IesReference | null => {

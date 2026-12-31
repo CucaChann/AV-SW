@@ -619,7 +619,7 @@ describe("tables without rows", () => {
     room.fixture(room.zone("Hall"), choose("generic-downlight"), 0, 0);
     const { fixtures, linear, drivers } = tables(room.document);
     expect(fixtures.rows).toHaveLength(1);
-    expect(linear.empty).toBe("There is no linear light in this room yet.");
+    expect(linear.empty).toBe("There is no linear light here yet.");
     expect(drivers.empty).toBe(
       "As far as the product library knows, no light here needs a separate power supply. Check the data sheets for fixtures sold without a driver.",
     );

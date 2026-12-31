@@ -150,6 +150,7 @@ function planShell(room: Room, plan: FloorPlan): Shell {
     const open = sides.filter(({ walls }) => walls.length === 0).map(({ a, b }) => ({ a, b }));
     return { id, name, outline: outer, holes: holes.map(pointsOf), faces, open, openTo: [], height, ceiling, inner, middle: [own.x, own.z], size: area.size };
   });
+  nameApart(spaces);
   for (const space of spaces) {
     // A long open side can lead into more than one room.
     const beyond = space.open.flatMap(({ a, b }) => {
@@ -159,6 +160,19 @@ function planShell(room: Room, plan: FloorPlan): Shell {
     space.openTo = spaces.filter((other) => other !== space && beyond.some((at) => isIn(other, at))).map((other) => other.id);
   }
   return shellFrom(spaces, outline.bars, outline.outside.map((loop) => pointsOf(loop).reverse()));
+}
+
+/** Of two closets one is "Closet" and the other "Closet 2": lists and schedules name rooms by nothing else. */
+function nameApart(spaces: Space[]) {
+  const taken = new Set(spaces.map(({ name }) => name.toLowerCase()));
+  const seen = new Set<string>();
+  for (const space of spaces) {
+    const base = space.name.trim() || "Room";
+    let name = base;
+    for (let n = 2; seen.has(name.toLowerCase()) || (n > 2 && taken.has(name.toLowerCase())); n += 1) name = `${base} ${n}`;
+    seen.add(name.toLowerCase());
+    space.name = name;
+  }
 }
 
 export const isIn = ({ outline, holes }: Pick<Space, "outline" | "holes">, at: Point) => isInside(outline, at) && !holes.some((hole) => isInside(hole, at));

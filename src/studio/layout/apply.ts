@@ -3,7 +3,9 @@ import { resolveProduct } from "../catalog/resolve";
 import { productFor, type LayoutRole } from "../catalog/roles";
 import { tiltLimit, washTilt, type Catalog, type Citation } from "../catalog/types";
 import { addFixtures, addRun } from "../model/operations";
-import type { Element, ProductChoice, StudioDocument, WallId } from "../model/types";
+import type { Element, ProductChoice, StudioDocument, Vec3, WallId } from "../model/types";
+import { roomOf } from "../scene/roomOf";
+import type { Space } from "../scene/shell";
 import type { LightSlot } from "../scene/types";
 import { artLights, downlightGrid, tiltRange, wallWashRow, type Spot } from "./assist";
 import { SLOT_LAYER } from "./autoLight";
@@ -14,12 +16,19 @@ import { zoneForNew } from "./zoning";
 export type Applied = { document: StudioDocument; ids: string[] };
 
 function placeSpots(document: StudioDocument, catalog: Catalog, product: ProductChoice, spots: Spot[]): Applied {
-  if (spots.length === 0) return { document, ids: [] };
-  const zone = zoneForNew(document, catalog, product);
-  return addFixtures(
-    zone.document,
-    spots.map((spot) => ({ product, mount: "ceiling", normal: [0, -1, 0], zoneId: zone.zoneId, ...spot })),
-  );
+  let next = document;
+  const zoneOf = new Map<string, string>();
+  const items = spots.map((spot) => {
+    // Each room of a home has its own dimmers.
+    const { id } = roomOf(document.room, spot);
+    if (!zoneOf.has(id)) {
+      const zone = zoneForNew(next, catalog, product, null, spot);
+      next = zone.document;
+      zoneOf.set(id, zone.zoneId);
+    }
+    return { product, mount: "ceiling" as const, normal: [0, -1, 0] as Vec3, zoneId: zoneOf.get(id)!, ...spot };
+  });
+  return items.length === 0 ? { document, ids: [] } : addFixtures(next, items);
 }
 
 /** Even row along one wall, as the product's sheet lays it out or by the general rule; `citation` says which. Aimable heads turn toward the wall. */
@@ -55,10 +64,10 @@ export function lightArt(document: StudioDocument, catalog: Catalog, product: Pr
   return { ...placeSpots(document, catalog, product, spots), how };
 }
 
-/** Even grid spaced for the product's own beam, skipping spots where a light already is. */
-export function fillCeiling(document: StudioDocument, catalog: Catalog, product: ProductChoice): Applied & { columns: number; rows: number; widest: number } {
+/** Even grid spaced for the product's own beam, skipping spots where a light already is. `space` is the room of a home. */
+export function fillCeiling(document: StudioDocument, catalog: Catalog, product: ProductChoice, space?: Space): Applied & { columns: number; rows: number; widest: number } {
   const { table } = resolveProduct(catalog, product, document.ies);
-  const { spots, columns, rows, widest } = downlightGrid(document, { criterion: spacingCriterion(table) });
+  const { spots, columns, rows, widest } = downlightGrid(document, { criterion: spacingCriterion(table), space });
   const free = spots.filter((spot) => document.fixtures.every(({ position }) => Math.hypot(position[0] - spot.position[0], position[2] - spot.position[2]) > 0.35));
   return { ...placeSpots(document, catalog, product, free), columns, rows, widest };
 }
@@ -69,7 +78,7 @@ export function fitSlots(document: StudioDocument, catalog: Catalog, product: Pr
   let next = document;
   for (const slot of slots) {
     if (next.runs.some((run) => run.slotId === slot.id)) continue;
-    const zone = zoneForNew(next, catalog, product, slot);
+    const zone = zoneForNew(next, catalog, product, slot, slot);
     const added = addRun(zone.document, { product, slot, zoneId: zone.zoneId });
     next = added.document;
     ids.push(added.id);
