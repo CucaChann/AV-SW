@@ -89,17 +89,19 @@ export function roomiestPoint(outline: readonly Point[], holes: ReadonlyArray<re
   if (!(size > 0)) return { point: outline[0] ?? start, radius: 0 };
   type Square = { point: Point; half: number; depth: number };
   const square = (point: Point, half: number): Square => ({ point, half, depth: depthInside(outline, holes, point) });
-  // The middle comes first and only gives way to something clearly better, so plain rooms get their exact centre.
-  let best = square(start, 0);
+  const middle = square(start, 0);
+  let best = middle;
   const open: Square[] = [];
   const half = size / 2;
   for (let x = left; x < right; x += size) for (let z = top; z < bottom; z += size) open.push(square([x + half, z + half], half));
   while (open.length > 0) {
     const next = open.pop()!;
-    if (next.depth > best.depth + precision) best = next;
+    if (next.depth > best.depth) best = next;
     if (next.depth + next.half * Math.SQRT2 <= best.depth + precision) continue;
     const quarter = next.half / 2;
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) open.push(square([next.point[0] + sx * quarter, next.point[1] + sz * quarter], quarter));
   }
-  return { point: best.point, radius: Math.max(0, best.depth) };
+  // Plain rooms get their exact middle: it only gives way to something clearly better.
+  const { point, depth } = best.depth > middle.depth + precision ? best : middle;
+  return { point, radius: Math.max(0, depth) };
 }

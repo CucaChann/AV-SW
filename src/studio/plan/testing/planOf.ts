@@ -1,5 +1,5 @@
 /** Plans for tests. */
-import type { FloorPlan } from "./types";
+import type { FloorPlan } from "../types";
 
 export type Drawn = [x0: number, z0: number, x1: number, z1: number, thickness?: number | "open"];
 

@@ -13,6 +13,8 @@ export type SheetLine = {
   pen: number;
   /** Place of its layer in `Sheet.layers`. */
   layer: number;
+  /** Dashed or dotted, as one line from end to end: usually something overhead or hidden, and no wall. */
+  dashed?: boolean;
 };
 
 /** Part of a circle: door swings, round walls, basins. Degrees run clockwise from the right, with `from` below `to`. */
@@ -53,8 +55,14 @@ export type Sheet = {
   texts: SheetText[];
   /** Names of the layers; a file without layers has one without a name. */
   layers: string[];
-  /** How many metres one unit is, when the file itself says so, and where it says it. */
+  /** How many metres one unit is in the building, when the file itself says so, and where it says it. */
   unit: { meters: number; because: string } | null;
+  /**
+   * How many metres one unit is on paper, for pages that are printed: a point of
+   * a PDF, a pixel of a scan with a known resolution. With a note such as
+   * 1/4" = 1'-0" it gives the size of the building.
+   */
+  paper: number | null;
   /** Null where there is nothing to draw on, as in tests. */
   picture: SheetPicture | null;
 };

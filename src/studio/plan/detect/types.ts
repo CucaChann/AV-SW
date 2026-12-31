@@ -1,6 +1,7 @@
 /** What is found in a drawing. */
 import type { Bounds } from "../geometry";
-import type { PlanDraft, Point } from "../types";
+import type { Laid } from "../lay";
+import type { PlanDraft } from "../types";
 
 /** How large a drawing is in reality, and why. */
 export type ScaleGuess = {
@@ -24,8 +25,8 @@ export type FindOptions = {
 export type Found = {
   /** Walls, openings and rooms in metres, with the middle of the building at x = z = 0. */
   draft: PlanDraft;
-  /** The place on the sheet, in its own units, that became x = z = 0. */
-  origin: Point;
+  /** How the sheet was laid under the plan. */
+  laid: Laid;
   /** What the user should know or check, in plain words. */
   notes: string[];
 };

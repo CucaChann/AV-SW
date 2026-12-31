@@ -10,7 +10,7 @@ export function guessScale(_sheet: Sheet): ScaleGuess[] {
 }
 
 /** Everything that can be told from the lines, to be corrected by hand. */
-export function findPlan(sheet: Sheet, _options: FindOptions): Found {
+export function findPlan(sheet: Sheet, { meters }: FindOptions): Found {
   const { left, top, right, bottom } = sheet.bounds;
-  return { draft: { plan: { corners: [], walls: [], rooms: [] }, openings: [] }, origin: [(left + right) / 2, (top + bottom) / 2], notes: [] };
+  return { draft: { plan: { corners: [], walls: [], rooms: [] }, openings: [] }, laid: { meters, origin: [(left + right) / 2, (top + bottom) / 2], turn: 0 }, notes: [] };
 }

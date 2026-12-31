@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { placeRooms } from "./rooms";
-import { planOf } from "./testing";
+import { planOf } from "./testing/planOf";
 import type { FloorPlan } from "./types";
 
 /** Two rooms side by side, 4 m and 3 m wide, divided at x = 4. */

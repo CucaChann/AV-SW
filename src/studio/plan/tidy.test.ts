@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planOf } from "./testing";
+import { planOf } from "./testing/planOf";
 import { holdOpening, tidyDraft } from "./tidy";
 import type { PlanOpening } from "./types";
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { distance, inward, isInside, toward } from "./geometry";
 import { outlineOf, type Area } from "./outline";
-import { planOf, type Drawn } from "./testing";
+import { planOf, type Drawn } from "./testing/planOf";
 import type { Point } from "./types";
 
 const BOX: Drawn[] = [[0, 0, 4, 0], [4, 0, 4, 3], [4, 3, 0, 3], [0, 3, 0, 0]];
