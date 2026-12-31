@@ -134,7 +134,8 @@ export function lidded(b: ElementBuilder, [x, y, z]: Vec3, wide: number, tall: n
 /** Smooth stone, wider than it is high. */
 export function pebble(m: MeshBuilder, [x, y, z]: Vec3, [rx, ry, rz]: Vec3, yaw: number) {
   const local = m.placed(turned([x, y + ry, z], "y", yaw));
-  const [columns, rows] = [20, 9];
+  // More rows than columns need: stones are seen from the side.
+  const [columns, rows] = [18, 12];
   local.surface(columns, rows, (u, v) => {
     const angle = u * Math.PI * 2;
     // Half a millimetre short of the poles, so that every corner has a direction.

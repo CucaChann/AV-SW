@@ -182,7 +182,8 @@ function sleeve(m: MeshBuilder, random: () => number, cut: { half: number; thick
     const free = smooth((y - foot) / (long * 0.16)) * smooth((tip - y) / 0.12);
     const crease = Math.sin(y * 34 + phase + Math.sin(a) * 1.4) * folds * 0.55 * free;
     const bend = Math.sin(y * 74 + phase * 2 + a * 1.5) * 0.0032 * smooth(1 - Math.abs(y - (tip - long * 0.52)) / 0.12);
-    return [out * bent(Math.cos(a), 0.62) + crease * 0.6 + bend, y, middle - w * Math.sin(a) + crease + bend * 1.3];
+    // Mostly toward the viewer: they show in the shading, and the outline stays calm.
+    return [out * bent(Math.cos(a), 0.62) + crease * 0.2 + bend * 0.3, y, middle - w * Math.sin(a) + crease * 1.6 + bend * 2.2];
   }, [wide * 4, long]);
 }
 
