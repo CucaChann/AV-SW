@@ -409,7 +409,12 @@ function judge(walls: Joined[], openings: Array<Sighting & { wall: Joined }>, ot
   const labels = placed.rooms.map((room) => namesOf(names.filter(({ at }) => isInRoom(room, at))).length);
   const crowd = labels.reduce((sum, many) => sum + Math.max(0, many - MOST_NAMES), 0);
   const frames = placed.rooms.filter((room) => isFrame(room, placed.rooms, draft.openings)).length;
-  const worth = -frames * 60 + placed.rooms.reduce((sum, { area }) => sum + (area.size < 1 ? -0.3 : Math.min(area.size, 30) ** 0.5), 0) + labels.filter((many) => many > 0).length * 1.5 - crowd * 1.5 - loose * 0.5;
+  const rated = -frames * 60 + placed.rooms.reduce((sum, { area }) => sum + (area.size < 1 ? -0.3 : Math.min(area.size, 30) ** 0.5), 0) + labels.filter((many) => many > 0).length * 1.5 - crowd * 1.5 - loose * 0.5;
+  // Sure walls that enclose nothing yet are worth more than a bed that looks like a room.
+  const proven = walls.reduce((sum, wall) => sum + (wall.alone ? 0 : distance(wall.a, wall.b)), 0);
+  const box = boundsOf(walls.flatMap(({ a, b }) => [a, b]));
+  const isSmall = Math.max(box.right - box.left, box.bottom - box.top) < LIKELY_SIZE.least;
+  const worth = placed.rooms.length === 0 ? Math.min(2, proven * 0.04) : rated * (isSmall ? 0.1 : 1);
   return { walls, openings, others, worth: Math.max(0.001, worth), draft: { ...draft, plan: placed.plan }, rooms: placed.rooms, guessed: bare, crowd };
 }
 

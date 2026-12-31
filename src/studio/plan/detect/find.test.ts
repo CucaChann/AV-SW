@@ -168,6 +168,14 @@ describe("what isn't sure", () => {
     expect(note).toMatch(/^(No walls were found|The building would be)/);
   });
 
+  it("is said when no walls close a room, and a bed isn't taken for one", () => {
+    const three = ([x0, x1, y0, y1]: number[]): Array<[string, number, number, number, number]> => [["", x1, y0, x0, y0], ["", x0, y0, x0, y1], ["", x0, y1, x1, y1]];
+    const { draft, notes } = findPlan(byHand([...three([0, 400, 0, 240]), ...three([6, 400, 6, 234]), ...box(100, 60, 76, 84)]), INCH);
+    expect(draft.plan.rooms).toEqual([]);
+    expect(draft.plan.walls).toHaveLength(3);
+    expect(notes[0]).toBe("No closed rooms were found. Check that the walls meet.");
+  });
+
   it("is a shaft: a small closed space without a door and a name", () => {
     const { draft } = findPlan(byHand([...walled(0, 0, 400, 240), ["", 300, 6, 300, 46], ["", 300, 46, 340, 46], ["", 340, 46, 340, 6], ["", 294, 6, 294, 52], ["", 294, 52, 346, 52], ["", 346, 52, 346, 6]], [["BEDROOM", 100, 120]]), INCH);
     expect(draft.plan.rooms.map(({ name, shaft }) => [name, shaft ?? false])).toEqual(expect.arrayContaining([["Bedroom", false], ["Shaft", true]]));
