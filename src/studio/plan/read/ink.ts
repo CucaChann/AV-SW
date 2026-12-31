@@ -14,6 +14,12 @@ export type Ink = {
   layers: string[];
 };
 
+/** How much is on each list. */
+export type Counts = { lines: number; arcs: number; fills: number };
+
+/** An area that hides what lies under it: what is on the lists before `first`, and from `last` on if that is given. */
+export type Cover = { outline: Point[]; shade: number; first: Counts; last: Counts | null };
+
 const finite = (points: Point[]) => points.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
 
 export class Collector implements Ink {
@@ -22,6 +28,7 @@ export class Collector implements Ink {
   fills: SheetFill[] = [];
   texts: SheetText[] = [];
   layers: string[] = [];
+  covers: Cover[] = [];
   private places = new Map<string, number>();
 
   layer(name: string) {
@@ -47,6 +54,13 @@ export class Collector implements Ink {
     if (outline.length < 3 || !finite(outline)) return;
     this.count();
     this.fills.push({ outline, shade, layer });
+  }
+
+  counts = (): Counts => ({ lines: this.lines.length, arcs: this.arcs.length, fills: this.fills.length });
+
+  /** Notes that an area hides what has been drawn before it. */
+  cover(outline: Point[], shade: number, first = this.counts(), last: Counts | null = null) {
+    if (outline.length > 2 && finite(outline)) this.covers.push({ outline, shade, first, last });
   }
 
   /**

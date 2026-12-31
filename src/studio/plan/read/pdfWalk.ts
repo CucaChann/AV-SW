@@ -3,7 +3,8 @@ import { OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { Bounds } from "../geometry";
 import type { Point } from "../types";
 import { areasOf } from "./areas";
-import { boxAround, cutArea, cutLine, isEmpty, isInside, isWithin, overlap, partsInside, shapeOf, type Shape } from "./clip";
+import { boxAround, cutArea, EDGE, cutLine, isEmpty, isInside, isWithin, overlap, partsInside, shapeOf, type Shape } from "./clip";
+import { uncover } from "./cover";
 import { arcOf, joinSwings, pointsAlong, swingOf, type Swing } from "./curves";
 import { arcEnds } from "./extent";
 import { arcPoints, Collector } from "./ink";
@@ -43,6 +44,9 @@ type State = {
   shapes: readonly Shape[];
   stroke: Pen;
   fill: Pen;
+  /** What is drawn lets through what is under it: colors that mix, or a mask. */
+  mixed: boolean;
+  masked: boolean;
   pen: number;
   dashed: boolean;
   font: Font | null;
@@ -65,6 +69,10 @@ const NEAR = 0.03;
 /** Lighter than this can't be seen on white paper. */
 const UNSEEN = 0.94;
 const PATTERN = 0.6;
+/** Areas and broad lines that are lighter than this hide what is under them. */
+const LIGHT = 0.6;
+/** Narrower than this, in points, white lines are no openings in walls. */
+const BROAD = 1.5;
 /** Areas thinner than this are lines that a program filled instead of drawing them, in points. */
 const THIN = 1.1;
 /** Milliseconds of work between two rests. */
@@ -94,6 +102,8 @@ function shadeOf(color: unknown): number | null {
 }
 
 const seen = ({ shade, alpha }: Pen) => (shade === null || alpha <= 0.02 ? 1 : 1 - (1 - shade) * alpha);
+
+type Group = { matrix?: number[] | null; bbox?: number[] | null; smask?: unknown };
 
 type Part = { line: Point } | { swing: Swing; end: Point } | { chain: Point[] };
 type Loop = { start: Point; parts: Part[]; closed: boolean };
@@ -179,7 +189,7 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
   const pieces: Piece[] = [];
   const pictures: Bounds[] = [];
   const fresh = (m: Matrix): State => ({
-    m, clip: page, shapes: [], stroke: BLACK, fill: BLACK, pen: 1, dashed: false,
+    m, clip: page, shapes: [], stroke: BLACK, fill: BLACK, mixed: false, masked: false, pen: 1, dashed: false,
     font: null, size: 0, flipped: false, letterGap: 0, wordGap: 0, stretch: 1, leading: 0, rise: 0, words: SAME, x: 0, y: 0, lineX: 0, lineY: 0,
   });
   let state = fresh(matrix);
@@ -199,6 +209,15 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
     return compared < MOST_COMPARED ? state.shapes : [];
   };
 
+  const isCover = ({ shade, pattern, alpha }: Pen) => shade !== null && shade > LIGHT && !pattern && alpha > 0.98 && !state.mixed && !state.masked;
+
+  /** A broad light line over what has been drawn, the way some programs make openings in walls. */
+  const coverLine = (a: Point, b: Point, pen: number) => {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const [x, y] = [((b[1] - a[1]) / length) * (pen / 2), ((a[0] - b[0]) / length) * (pen / 2)];
+    if (length > 0) ink.cover([[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]], seen(state.stroke));
+  };
+
   const strokeLoop = (loop: Loop, into: Collector, number: number) => {
     const { clip, dashed } = state;
     const pen = state.pen * sizeOf(state.m);
@@ -207,7 +226,10 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
     const line = (p: Point) => {
       const cut: [Point, Point] | null = isWithin(boxAround([last, p]), clip) ? [last, p] : cutLine(last, p, clip);
       const parts = shapes.reduce((rest, shape) => rest.flatMap(([a, b]) => partsInside(a, b, shape)), cut ? [cut] : []);
-      for (const [a, b] of parts) into.line(a, b, pen, number, dashed);
+      for (const [a, b] of parts) {
+        if (pen > BROAD && !dashed && isCover(state.stroke)) coverLine(a, b, pen);
+        into.line(a, b, pen, number, dashed);
+      }
       last = p;
     };
     for (const part of loop.parts) {
@@ -229,6 +251,10 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
     const shade = fill.pattern ? PATTERN : seen(fill);
     if (fill.shade === null && !fill.pattern) return;
     const shapes = shapesFor(loops.length);
+    const area = (outline: Point[]) => {
+      if (isCover(fill)) ink.cover(outline, shade);
+      ink.fill(outline, shade, number);
+    };
     for (const outline of areasOf(loops.map(cornersOf).filter((points) => points.length > 2), !evenOdd)) {
       const thin = asLine(outline);
       if (thin) {
@@ -241,7 +267,7 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
       // A box over all of a clip shape is a way to fill the shape; of other areas, those with their middle in it are kept.
       const filled = shapes.find((shape) => outline.length === 4 && isWithin(overlap(shape.box, clip), box));
       if (filled) {
-        for (const inner of areasOf(filled.loops, !filled.evenOdd)) ink.fill(isWithin(filled.box, clip) ? inner : cutArea(inner, clip), shade, number);
+        for (const inner of areasOf(filled.loops, !filled.evenOdd)) area(isWithin(filled.box, clip) ? inner : cutArea(inner, clip));
         continue;
       }
       if (!shapes.every((shape) => isInside(middle, shape))) continue;
@@ -249,7 +275,9 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
       // White over all of the page is only the paper.
       const { left, top, right, bottom } = overlap(box, page);
       const whole = (right - left) * (bottom - top) > 0.9 * (page.right - page.left) * (page.bottom - page.top);
-      if (!(whole && shade > UNSEEN)) ink.fill(cut, shade, number);
+      if (whole && shade > UNSEEN) continue;
+      if (shapes.length > 0) ink.fill(cut, shade, number);
+      else area(cut);
     }
   };
 
@@ -377,6 +405,8 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
         else if (key === "Font" && Array.isArray(value)) setFont(String(value[0]), Number(value[1]));
         else if (key === "CA") state.stroke = { ...state.stroke, alpha: Number(value) };
         else if (key === "ca") state.fill = { ...state.fill, alpha: Number(value) };
+        else if (key === "BM") state.mixed = value !== "source-over";
+        else if (key === "SMask") state.masked = Boolean(value);
       }
     },
     [OPS.setStrokeRGBColor]: (color: unknown) => (state.stroke = { ...state.stroke, shade: shadeOf(color), pattern: false }),
@@ -391,12 +421,19 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
     [OPS.paintFormXObjectBegin]: enter,
     [OPS.paintFormXObjectEnd]: restore,
     // Groups say where they are drawn and leave moving things there to the form inside.
-    [OPS.beginGroup]: ({ matrix: inner, bbox }: { matrix?: number[] | null; bbox?: number[] | null }) => {
+    [OPS.beginGroup]: ({ matrix: inner, bbox, smask }: Group) => {
+      // The picture of a mask is never seen itself.
+      if (smask) marked.push({ shown: false, name: null });
+      if (smask) mark();
       const outer = state.m;
       enter(inner ?? null, bbox ?? null);
       state.m = outer;
     },
-    [OPS.endGroup]: restore,
+    [OPS.endGroup]: (group: Group | undefined) => {
+      if (group?.smask) marked.pop();
+      if (group?.smask) mark();
+      restore();
+    },
     [OPS.beginMarkedContent]: () => {
       marked.push({ shown: true, name: null });
       mark();
@@ -444,17 +481,21 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
   };
 
   let start = performance.now();
+  const breathe = async () => {
+    if (performance.now() - start < SLICE) return;
+    await rest();
+    start = performance.now();
+  };
   for (let i = 0; i < fnArray.length; i += 1) {
     steps[fnArray[i]]?.(...((argsArray[i] ?? []) as never[]));
-    if (i % 256 === 255 && performance.now() - start > SLICE) {
-      await rest();
-      start = performance.now();
-    }
+    if (i % 256 === 255) await breathe();
   }
-  // White on black, as drawings look on the screen of a CAD program.
   if (pale.lines.length > 20 && ink.lines.length < pale.lines.length / 20) {
+    // White on black, as drawings look on the screen of a CAD program.
     ink.lines.push(...pale.lines);
     ink.arcs.push(...pale.arcs);
+  } else {
+    for (const _ of uncover(ink, EDGE)) await breathe();
   }
   return { ink, pieces, pictures, grain: grainOf() };
 }

@@ -208,6 +208,21 @@ export function drawDxf(file: DxfFile): { ink: Collector; objects: number; linke
       corners.forEach((p, i) => (hidden >> i) & 1 || ink.line(p, corners[(i + 1) % corners.length], 0, layer));
     },
 
+    // A white patch. Its corners count from the top left of a picture whose sides are given for one dot.
+    WIPEOUT: (entity, m) => {
+      const [u, v, start] = [at(entity, 11), at(entity, 12), at(entity, 10)];
+      const high = entity.number(23, 1);
+      const corners: Point[] = [];
+      entity.codes.forEach((code, i) => {
+        if (code === 14) corners.push([Number.parseFloat(entity.values[i]) || 0, 0]);
+        else if (code === 24 && corners.length > 0) corners[corners.length - 1][1] = Number.parseFloat(entity.values[i]) || 0;
+      });
+      const [one, two] = corners;
+      const all: Point[] = corners.length === 2 ? [one, [two[0], one[1]], two, [one[0], two[1]]] : corners;
+      const closed = all.length > 3 && all[0][0] === all[all.length - 1][0] && all[0][1] === all[all.length - 1][1];
+      ink.cover((closed ? all.slice(1) : all).map(([x, y]) => put(m, [start[0] + u[0] * (x + 0.5) + v[0] * (high - y - 0.5), start[1] + u[1] * (x + 0.5) + v[1] * (high - y - 0.5)])), 1);
+    },
+
     TEXT: (entity, m, layer) => singleText(entity, m, layer),
     ATTRIB: (entity, m, layer) => (entity.number(70) & 1) || singleText(entity, m, layer),
     // The pattern of an attribute shows only when it is the same for every block.
@@ -246,7 +261,10 @@ export function drawDxf(file: DxfFile): { ink: Collector; objects: number; linke
     inserted += 1;
     if (place.inside.length >= DEEPEST || place.inside.includes(block) || inserted > MOST_BLOCKS) return;
     const within = { ...place, m, inside: [...place.inside, block] };
+    const [start, known] = [ink.counts(), ink.covers.length];
     for (const entity of block.entities) paint(entity, within);
+    // A block hides what lies outside of it: a door the wall it stands in, but not its own leaf.
+    for (const cover of ink.covers.slice(known)) if (!cover.last) [cover.first, cover.last] = [start, ink.counts()];
   }
 
   function insert(block: Block | undefined, entity: Entity, m: Matrix, place: Place, layer: string, dashed: boolean) {

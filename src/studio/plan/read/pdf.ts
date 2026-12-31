@@ -148,6 +148,8 @@ function troubleWith(name: string, error: unknown): Error {
 export async function openPdf(file: File): Promise<Drawing> {
   const data = new Uint8Array(await file.arrayBuffer());
   const task = pdfjs.getDocument({ data, verbosity: pdfjs.VerbosityLevel.ERRORS, ...(inBrowser ? { BinaryDataFactory: Decoders, useWorkerFetch: false } : {}) });
+  // Work that is still going on when a drawing is closed ends with an error that nobody needs to hear of.
+  const close = () => void task.destroy().catch(() => undefined);
   try {
     const pdf = await task.promise;
     const labels = await pdf.getPageLabels().catch(() => null);
@@ -176,10 +178,10 @@ export async function openPdf(file: File): Promise<Drawing> {
       pages,
       preview,
       read: (i) => readPage(pdf, i + 1, pages.length > 1 ? `${file.name}, ${pages[i].name}` : file.name).catch((error: unknown) => Promise.reject(troubleWith(file.name, error))),
-      close: () => void task.destroy(),
+      close,
     };
   } catch (error) {
-    void task.destroy();
+    close();
     throw troubleWith(file.name, error);
   }
 }

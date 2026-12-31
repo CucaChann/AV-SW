@@ -331,6 +331,16 @@ describe("what is left out", () => {
     expect(sheet.layers[sheet.lines[0].layer]).toBe("A-WALL");
   });
 
+  it("what lies under white patches: the wall behind a door, but not the door", () => {
+    const patch = (...corners: number[]): Written => ["WIPEOUT", 8, "0", 10, 0, 20, 0, 11, 40, 21, 0, 12, 0, 22, 10, 13, 1, 23, 1, 71, corners.length > 4 ? 2 : 1, 91, corners.length / 2, ...corners.flatMap((value, i) => [i % 2 ? 24 : 14, value])];
+    const face = (y: number): Written => ["LINE", 8, "0", 10, 0, 20, y, 11, 100, 21, y];
+    const leaf: Written = ["LINE", 8, "0", 10, 2, 20, 1, 11, 2, 21, 9];
+    // 40 by 10, from its lower left corner.
+    const door = { name: "D", entities: [leaf, patch(-0.5, -0.5, 0.5, 0.5)] };
+    const sheet = read({ blocks: [door], entities: [face(2), ["INSERT", 8, "0", 2, "D", 10, 30, 20, 0], face(8), patch(-0.5, -0.5, -0.25, -0.5, -0.25, 0.5, -0.5, 0.5, -0.5, -0.5)] });
+    expect(sheet.lines.map(({ a, b }) => [close(a), close(b)])).toEqual([[[10, -2], [30, -2]], [[70, -2], [100, -2]], [[32, -1], [32, -9]], [[10, -8], [30, -8]], [[70, -8], [100, -8]]].map((line) => line.map((p) => close(p as Point))));
+  });
+
   it("lost lines far away and lines that run for miles", () => {
     const home = drawPlan(FLAT, PLAIN);
     const text = strokesToDxf(home, { at: [5e6, 5e6] });

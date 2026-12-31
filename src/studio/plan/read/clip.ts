@@ -3,7 +3,7 @@ import type { Bounds } from "../geometry";
 import type { Point } from "../types";
 
 /** Points that are this close count as inside, in points of a PDF. */
-const EDGE = 0.1;
+export const EDGE = 0.1;
 
 export const overlap = (one: Bounds, two: Bounds): Bounds => ({ left: Math.max(one.left, two.left), top: Math.max(one.top, two.top), right: Math.min(one.right, two.right), bottom: Math.min(one.bottom, two.bottom) });
 export const isEmpty = ({ left, top, right, bottom }: Bounds) => right < left || bottom < top;
@@ -65,20 +65,29 @@ export function shapeOf(loops: Point[][], evenOdd: boolean): Shape | null {
 
 const eachSide = ({ loops }: Shape, visit: (a: Point, b: Point) => void) => loops.forEach((loop) => loop.forEach((p, i) => visit(loop[(i + loop.length - 1) % loop.length], p)));
 
-export function isInside([x, y]: Point, shape: Shape): boolean {
+function placeIn([x, y]: Point, shape: Shape, edge: number): "inside" | "edge" | "outside" {
   let turns = 0;
   let onEdge = false;
   eachSide(shape, (a, b) => {
     const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
     const share = Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-    onEdge ||= Math.hypot(a[0] + dx * share - x, a[1] + dy * share - y) <= EDGE;
+    onEdge ||= Math.hypot(a[0] + dx * share - x, a[1] + dy * share - y) <= edge;
     if (a[1] <= y !== b[1] <= y && a[0] + ((y - a[1]) / dy) * dx > x) turns += dy > 0 ? 1 : -1;
   });
-  return onEdge || (shape.evenOdd ? turns % 2 !== 0 : turns !== 0);
+  if (onEdge) return "edge";
+  return (shape.evenOdd ? turns % 2 !== 0 : turns !== 0) ? "inside" : "outside";
 }
 
+export const isInside = (p: Point, shape: Shape) => placeIn(p, shape, EDGE) !== "outside";
+/** Inside, and not on the edge. */
+export const isDeep = (p: Point, shape: Shape, edge: number) => placeIn(p, shape, edge) === "inside";
+
 /** The parts of a line that lie inside a shape. */
-export function partsInside(a: Point, b: Point, shape: Shape): Array<[Point, Point]> {
+export const partsInside = (a: Point, b: Point, shape: Shape) => partsWhere(a, b, shape, (p) => isInside(p, shape));
+/** The parts of a line that lie outside of a shape or on its edge. */
+export const partsOutside = (a: Point, b: Point, shape: Shape, edge: number) => partsWhere(a, b, shape, (p) => !isDeep(p, shape, edge));
+
+function partsWhere(a: Point, b: Point, shape: Shape, isKept: (p: Point) => boolean): Array<[Point, Point]> {
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
   const cuts = [0, 1];
   eachSide(shape, (p, q) => {
@@ -92,7 +101,7 @@ export function partsInside(a: Point, b: Point, shape: Shape): Array<[Point, Poi
   const at = (t: number): Point => (t === 0 ? a : t === 1 ? b : [a[0] + dx * t, a[1] + dy * t]);
   const parts: Array<[number, number]> = [];
   for (let i = 1; i < cuts.length; i += 1) {
-    if (cuts[i] - cuts[i - 1] < 1e-9 || !isInside(at((cuts[i - 1] + cuts[i]) / 2), shape)) continue;
+    if (cuts[i] - cuts[i - 1] < 1e-9 || !isKept(at((cuts[i - 1] + cuts[i]) / 2))) continue;
     const last = parts[parts.length - 1];
     if (last && last[1] === cuts[i - 1]) last[1] = cuts[i];
     else parts.push([cuts[i - 1], cuts[i]]);

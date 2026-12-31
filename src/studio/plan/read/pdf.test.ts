@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distance } from "../geometry";
+import { boundsOf, distance, signedArea } from "../geometry";
 import { drawPlan, type Style } from "../testing/draw";
 import { BAY, FLAT, VILLA } from "../testing/houses";
 import type { Point } from "../types";
@@ -125,7 +125,7 @@ describe("paths on a page", () => {
   it("are cut to the shape of their clip, as the hatches of walls are", async () => {
     // An L of walls, hatched by lines across all of the box around it, and filled by one large box.
     const corner = "100 100 m 300 100 l 300 120 l 120 120 l 120 300 l 100 300 l h";
-    const sheet = await read({ content: `q ${corner} W n 100 110 m 300 110 l S 100 200 m 300 200 l S 90 90 m 310 310 l S 0.8 g 0 0 400 400 re f 0 g 200 200 10 10 re f 105 200 10 10 re f Q 0 0 m 5 0 l S` });
+    const sheet = await read({ content: `q ${corner} W n 0.8 g 0 0 400 400 re f 100 110 m 300 110 l S 100 200 m 300 200 l S 90 90 m 310 310 l S 0 g 200 200 10 10 re f 105 200 10 10 re f Q 0 0 m 5 0 l S` });
     expect(sheet.lines.map(({ a: from, b: to }) => [from, to])).toEqual([
       [close([100, 290]), close([300, 290])],
       [close([100, 200]), close([120, 200])],
@@ -153,6 +153,47 @@ describe("paths on a page", () => {
     const size = (outline: Point[]) => Math.abs(outline.reduce((sum, [x, y], i) => sum + x * outline[(i + 1) % outline.length][1] - outline[(i + 1) % outline.length][0] * y, 0) / 2);
     // The second pair runs the same way around, so the inner one is no hole.
     expect(sheet.fills.map(({ outline }) => Math.round(size(outline)))).toEqual([10000 - 3600, 10000]);
+  });
+});
+
+describe("white areas on a page", () => {
+  const box = ([left, right, top, bottom]: number[]) => ({ left: near(left, 0), right: near(right, 0), top: near(top, 0), bottom: near(bottom, 0) });
+  const size = (outline: Point[]) => Math.abs(signedArea(outline));
+
+  it("make the gaps for doors and windows in walls that run on under them", async () => {
+    // A wall with a door across it and a window inside of it, and a second wall that is drawn over a white box.
+    const sheet = await read({ content: "0 g 100 100 200 10 re f 1 g 150 98 30 14 re f 220 103 40 4 re f 0 g 220 95 5 20 re f" });
+    const dark = sheet.fills.filter(({ shade }) => shade < 0.5);
+    expect(dark.map(({ outline }) => boundsOf(outline)).sort((one, two) => one.left - two.left)).toEqual([[100, 150, 290, 300], [180, 300, 290, 300], [220, 225, 285, 305]].map(box));
+    // The holes are a hair larger than the boxes, so that nothing is left along their edges.
+    const sizes = dark.map(({ outline }) => size(outline)).sort((one, two) => one - two);
+    [100, 500, 1200 - 160].forEach((expected, i) => expect(Math.abs(sizes[i] - expected)).toBeLessThan(12));
+  });
+
+  it("cut rooms out of a dark house, and doors through the walls that are left", async () => {
+    const sheet = await read({ content: "0 g 0 0 300 200 re f 1 g 10 10 100 180 re f 120 10 m 290 10 l 290 100 l 200 100 l 200 190 l 120 190 l h f 105 80 20 30 re f" });
+    const [dark, ...more] = sheet.fills.filter(({ shade }) => shade < 0.5);
+    expect(more).toHaveLength(0);
+    // What the rooms and the ten points of wall in the door leave.
+    expect(Math.abs(size(dark.outline) - (60000 - 18000 - (170 * 180 - 90 * 90) - 10 * 30))).toBeLessThan(150);
+    expect(boundsOf(dark.outline)).toEqual(box([0, 300, 200, 400]));
+  });
+
+  it("hide lines and circles, but not what is drawn later, on their edge or through them", async () => {
+    const swing = curvesAlong([160, 260], 8, 0, 90);
+    const sheet = await read({ content: `0 100 m 300 100 l S 100 200 m 200 200 l S ${swing} S 1 g 100 50 50 150 re f 150 250 40 30 re f q /Half gs 200 50 50 100 re f Q 0 g 110 120 m 140 120 l S ${curvesAlong([160, 260], 6, 0, 90)} S` });
+    expect(sheet.lines.map(({ a, b }) => [a, b])).toEqual([
+      [close([0, 300]), close([100, 300])],
+      [close([150, 300]), close([300, 300])],
+      [close([100, 200]), close([200, 200])],
+      [close([110, 280]), close([140, 280])],
+    ]);
+    expect(sheet.arcs.map(({ radius }) => Math.round(radius))).toEqual([6]);
+  });
+
+  it("can be broad white lines", async () => {
+    const sheet = await read({ content: "8 w 0 100 m 300 100 l S 1 G 6 w 100 100 m 140 100 l S 0.5 w 200 90 m 200 110 l S" });
+    expect(sheet.lines.map(({ a, b, pen }) => [a, b, pen])).toEqual([[close([0, 300]), close([100, 300]), near(8)], [close([140, 300]), close([300, 300]), near(8)]]);
   });
 });
 
