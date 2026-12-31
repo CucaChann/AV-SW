@@ -56,11 +56,11 @@ export type ReflectorName = keyof typeof REFLECTORS;
 const made = new Map<string, MeshStandardMaterial>();
 const reflectors = new Set<ReflectorMaterial>();
 
-function material(key: string, look: Look) {
+function material(key: string, look: Look, vertexColors = false) {
   let known = made.get(key);
   if (!known) {
     const { color, metalness, roughness, micro } = look;
-    known = new MeshStandardMaterial({ color, metalness, roughness, side: DoubleSide });
+    known = new MeshStandardMaterial({ color, metalness, roughness, vertexColors, side: DoubleSide });
     known.name = `fixture-${key}`;
     if (micro) detail(known, micro);
     made.set(key, known);
@@ -68,10 +68,10 @@ function material(key: string, look: Look) {
   return known;
 }
 
-/** Body material for a finish name. */
-export function bodyMaterial(finish: string): MeshStandardMaterial {
+/** Body material for a finish name, `shaded` for parts whose corners have shades of their own. */
+export function bodyMaterial(finish: string, shaded = false): MeshStandardMaterial {
   const look = FINISHES.find(([pattern]) => pattern.test(finish))?.[1] ?? WHITE;
-  return material(look === WHITE ? "white" : look.color, look);
+  return material(`${look === WHITE ? "white" : look.color}${shaded ? "-shaded" : ""}`, look, shaded);
 }
 
 export const partMaterial = (name: PartName) => material(name, PARTS[name]);

@@ -53,8 +53,8 @@ export function buildLine(placed: PlacedRun, group: Group): RunVisual {
 
   const lean = placed.slot ? leanOf(face, across) : 0;
   // In millwork it reaches back to the wood; elsewhere it is as deep as the product.
-  const channel = channelShape(length, size.width, lean, (placed.slot ? LENS : size.height + 0.001) - 0.0002, placed.slot ? FOOT : 0);
-  place(add(group, channel, bodyMaterial(placed.run.product.finish || "aluminum")), centre);
+  const channel = channelShape(length, size.width, lean, (placed.slot ? LENS : size.height + 0.001) - 0.0002, placed.slot ? JOINT : 0);
+  place(add(group, channel, bodyMaterial(placed.run.product.finish || "aluminum", true)), centre);
 
   const half = litLength / 2;
   const geometry = new BufferGeometry();
@@ -81,19 +81,24 @@ function leanOf(face: Vector3, across: Vector3) {
   return Math.abs(angle) < 0.7 ? angle : 0;
 }
 
-const WALL = 0.0003;
-/** Height of the narrower foot between the wood and a channel in millwork: with it the channel looks as slim as it is. */
-const FOOT = 0.005;
+/** The caps are this much larger than the channel. */
+const CAP = 0.0003;
+/** The sides stand out this far beyond the lens, so that nobody looks straight into its edge. */
+const RIM = 0.0009;
+/** Height of the joint between the wood and a channel in millwork: it hangs there on clips and looks as slim as it is. */
+const JOINT = 0.004;
 /** Clips are this wide and at most this far apart. */
 const CLIP = 0.011;
 const CLIPS_EVERY = 0.75;
+/** Shares of the metal's brightness. In the live view no shadow falls into so small a joint. */
+const TONES = { metal: 1, joint: 0.12, clip: 0.55, capped: 0.9 };
 
-/** Channel along x with its lens facing +y. Its back lies flat on the surface, `depth` behind the lens and leaning by `lean`. */
-function channelShape(length: number, width: number, lean: number, depth: number, foot: number) {
+/** Channel along x with its lens facing +y. Its back is `joint` away from the surface, which is `depth` behind the lens and leans by `lean`. */
+function channelShape(length: number, width: number, lean: number, depth: number, joint: number) {
   const normal: [number, number] = [Math.cos(lean), Math.sin(lean)];
   const half = width / 2;
   /** Four corners around the channel: along the way it faces, and across. */
-  const outline = (grow: number, front: number, above = foot): Array<[number, number]> => {
+  const outline = (grow: number, front: number, above = joint): Array<[number, number]> => {
     const corners: Array<[number, number]> = [[front, -half - grow], [front, half + grow]];
     const back = ([a, c]: [number, number]): [number, number] => {
       const reach = Math.max(0.001, a * normal[0] + c * normal[1] + depth - above);
@@ -105,18 +110,39 @@ function channelShape(length: number, width: number, lean: number, depth: number
   // Along the light, so that outlines can be drawn across it.
   const b = builder.placed({ origin: [0, 0, 0], x: [0, 1, 0], y: [0, 0, 1], z: [1, 0, 0] });
   const back = builder.placed({ origin: [0, 0, 0], x: [0, 1, 0], y: [0, 0, -1], z: [-1, 0, 0] });
-  b.slab(outline(0, -0.0001), -length / 2, length / 2, { back: foot > 0 });
-  if (foot > 0) b.slab(outline(-0.0026, -0.002, 0), -length / 2 + 0.0004, length / 2 - 0.0004, { back: true });
-  const cap = outline(WALL, 0.0001);
-  b.slab(cap, length / 2, length / 2 + 0.0014, { bevel: 0.0003, back: true });
-  back.slab(cap.map(([a, c]): [number, number] => [a, -c]).reverse(), length / 2, length / 2 + 0.0014, { bevel: 0.0003, back: true });
+  const tones: number[] = [];
+  /** For everything drawn since the last time. */
+  const paint = (tone: number) => {
+    while (tones.length < builder.vertexCount) tones.push(tone);
+  };
+  const end = length / 2;
+
+  b.slab(outline(0, -0.0001), -end, end, { back: joint > 0 });
+  const [low, high, outer, inner] = [-0.0001, RIM, half, half - 0.0012];
+  b.slab([[low, inner], [high, inner], [high, outer - 0.0004], [high - 0.0004, outer], [low, outer]], -end, end);
+  b.slab([[low, -outer], [high - 0.0004, -outer], [high, -outer + 0.0004], [high, -inner], [low, -inner]], -end, end);
+  paint(TONES.metal);
+  const cap = outline(CAP, RIM + 0.0001);
+  b.slab(cap, end, end + 0.0014, { bevel: 0.0003, back: true });
+  back.slab(cap.map(([a, c]): [number, number] => [a, -c]).reverse(), end, end + 0.0014, { bevel: 0.0003, back: true });
+  paint(TONES.capped);
+  if (joint > 0) b.slab(outline(-0.0026, -0.002, 0), -end + 0.0004, end - 0.0004, { back: true });
+  paint(TONES.joint);
   const clips = length > 0.12 ? Math.max(2, Math.ceil(length / CLIPS_EVERY)) : 0;
   const edge = Math.min(0.07, length * 0.2);
   for (let i = 0; i < clips; i += 1) {
-    const x = -length / 2 + edge + ((length - edge * 2) * i) / Math.max(1, clips - 1);
-    b.slab(outline(0.0005, -0.0012), x - CLIP / 2, x + CLIP / 2, { bevel: 0.0002, back: true });
+    const x = -end + edge + ((length - edge * 2) * i) / Math.max(1, clips - 1);
+    const clip = joint > 0 ? outline(-0.0008, -0.002, 0) : outline(0.0005, -0.0012);
+    b.slab(clip, x - CLIP / 2, x + CLIP / 2, { bevel: 0.0002, back: true });
   }
-  return geometryOf(builder);
+  paint(TONES.clip);
+
+  const geometry = geometryOf(builder);
+  const { position } = geometry.attributes;
+  // Less light gets to the metal close to the surface.
+  const shades = tones.flatMap((tone, i) => Array<number>(3).fill(tone * (1 - 0.3 * Math.min(1, Math.max(0, -position.getY(i) / depth)))));
+  geometry.setAttribute("color", new Float32BufferAttribute(shades, 3));
+  return geometry;
 }
 
 /**

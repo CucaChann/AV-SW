@@ -199,6 +199,25 @@ describe("linear lights", () => {
     }
   });
 
+  it("shows a dark joint above a channel in millwork, and sides that hide the edge of its lens", () => {
+    const inShelf = plans.flatMap(({ runs }) => runs).find((placed) => placed.slot && !isFire(placed))!;
+    const visual = buildRun(inShelf);
+    const lens = visual.lens.localToWorld(new Vector3().fromBufferAttribute(visual.lens.geometry.attributes.position, 0));
+    const facing = new Vector3(...inShelf.axis).normalize();
+    for (const { mesh } of partsOf(visual).filter((part) => part.mesh !== visual.lens)) {
+      const { position, color } = mesh.geometry.attributes;
+      const shades = Array.from({ length: color.count }, (_, i) => color.getX(i));
+      expect(color.count).toBe(position.count);
+      expect(Math.min(...shades)).toBeGreaterThan(0);
+      expect(Math.min(...shades)).toBeLessThan(0.15);
+      expect(Math.max(...shades)).toBeLessThanOrEqual(1);
+      const corners = Array.from({ length: position.count }, (_, i) => mesh.localToWorld(new Vector3().fromBufferAttribute(position, i)).sub(lens).dot(facing));
+      expect(Math.max(...corners)).toBeGreaterThan(0.0003);
+      expect(Math.max(...corners)).toBeLessThan(0.001);
+    }
+    disposeVisual(visual.group);
+  });
+
   it("burns with as much light as the product gives, from every side", () => {
     const visual = buildRun(fire);
     const { position, color } = visual.lens.geometry.attributes;
