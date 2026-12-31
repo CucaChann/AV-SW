@@ -7,7 +7,7 @@ import type { DistributionTable } from "../photometry/distribution";
 import { libraryLights } from "./fromLibrary";
 import { chosenFamily, resolveProduct } from "./resolve";
 import { brandsFor, productFor } from "./roles";
-import { createCatalog, tiltLimit, type LightFamily } from "./types";
+import { createCatalog, tiltLimit, washTilt, type LightFamily } from "./types";
 import { studioCatalog } from ".";
 
 const review = { status: "proposed", proposedBy: "test", proposedOn: "2026-01-01" } as const;
@@ -321,6 +321,35 @@ describe("the bundled catalog", () => {
       if (light.colorMode === "static" || light.colorMode === "warm-dim") expect(light.cctOptions.length, light.id).toBeGreaterThan(0);
       else expect(light.cctRange, light.id).toBeDefined();
     });
+  });
+
+  it("keeps each version to its own sheet", () => {
+    const chosen = (familyId: string, optionId: string, cctK = 3000) =>
+      resolveProduct(catalog, { ...defaultChoice(catalog.get(familyId)!), optionId, cctK });
+
+    // DMF X: tunable white is DALI-2 only, static white in 1000 lm is anything but, and 2700 K gives 0.93 of the light.
+    const flood = chosen("dmf-x-series-downlight", "dmf-x-dl-1000lm-flood", 2700);
+    expect(flood.family.controls).toEqual(["0-10v", "phase"]);
+    expect(flood.lumens).toBeCloseTo(1061 * 0.93, 6);
+    expect(chosen("dmf-x-series-downlight:tunable-white-1800-4000", "dmf-x-dl-1000lm-flood-tunable-t1").family.controls).toEqual(["dali"]);
+    // 2400 K isn't made in 1500 lm.
+    expect(chosen("dmf-x-series-downlight", "dmf-x-dl-1500lm-flood").family.cctOptions).toEqual([2700, 3000, 3500, 4000]);
+
+    const boxy = chosen("delta-light-boxy-r", "delta-light-boxy-r-20-6-9w-3000k");
+    expect(boxy.family.controls).toEqual(["switched"]);
+    expect(boxy.option.orderingNotes?.map(({ text }) => text)).toEqual(expect.arrayContaining([expect.stringMatching(/^220-240 V/), expect.stringMatching(/^Not dimmable/)]));
+
+    // The strip's 496 lm/ft are for 3000 K; its table prints 413 lm/ft at 90 CRI for 2400 K.
+    const wash = chosen("pureedge-reveal-wall-wash-2", "pureedge-rvww2-7wdc-30k", 2400).option;
+    expect(wash).toMatchObject({ lumensPerFt: expect.closeTo(413, 6), cri: 90, packageCode: "7WDC", orderCode: undefined });
+
+    expect(washTilt(chosen("lucifer-ctm2-wallwash", catalog.get("lucifer-ctm2-wallwash")!.options[0].id))).toBe(15);
+    for (const option of catalog.get("modular-pista-linear-spots-track-48v")!.options) {
+      expect(tiltLimit(chosen("modular-pista-linear-spots-track-48v", option.id)), option.id).toEqual({ degrees: 0, printed: true });
+      expect(option.supply?.voltageV, option.id).toBe(48);
+    }
+    // The 10° optic of Element's fixed 3 in comes in static white only.
+    expect(catalog.get("visual-comfort-element-3-fixed:warm-dim-1800-3000")!.options.map(({ beamDeg }) => beamDeg)).toEqual([18, 25, 40, 60]);
   });
 
   it("finds a product for each job in the brands that make one", () => {

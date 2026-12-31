@@ -1522,6 +1522,24 @@
       "cri": 90,
       "orderCode": "251 70 811 922 B-B",
       "notes": "International article, 110-240V, non-dimmable. The US page shows the same lumen range (815 lm - 883 lm) at 9 W.",
+      "dimmingMethods": {
+        "value": ["non-dimming"],
+        "source": {
+          "sourceId": "delta-light-boxy-r-web",
+          "locator": "Product table, row 251 70 811 922 B-B",
+          "excerpt": "Dimming type non-dimmable"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Not dimmable",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, row 251 70 811 922 B-B",
+            "excerpt": "Dimming type non-dimmable"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 251 70 811 922 B-B",
@@ -1554,6 +1572,24 @@
       "cri": 90,
       "orderCode": "251 70 811 932 B-B",
       "notes": "International article, 110-240V, non-dimmable. The US page shows the same lumen range (815 lm - 883 lm) at 9 W.",
+      "dimmingMethods": {
+        "value": ["non-dimming"],
+        "source": {
+          "sourceId": "delta-light-boxy-r-web",
+          "locator": "Product table, row 251 70 811 932 B-B",
+          "excerpt": "Dimming type non-dimmable"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Not dimmable",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, row 251 70 811 932 B-B",
+            "excerpt": "Dimming type non-dimmable"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 251 70 811 932 B-B",
@@ -1585,6 +1621,32 @@
       "cri": 90,
       "orderCode": "10746 9220 B-B",
       "notes": "International 220-240V article. Phase-dimmable version is 10749.",
+      "dimmingMethods": {
+        "value": ["non-dimming"],
+        "source": {
+          "sourceId": "delta-light-boxy-r-web",
+          "locator": "Product table, row 10746 9220 B-B",
+          "excerpt": "Dimming type non-dimmable"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "220-240 V article, not for 120 V",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, row 10746 9220 B-B",
+            "excerpt": "Voltage 220-240V"
+          }
+        },
+        {
+          "text": "Not dimmable; 10749 9228 is the article for phase dimming",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, rows 10746 9220 B-B and 10749 9228 B-B",
+            "excerpt": "Dimming type non-dimmable … Dimming type mains (phase cut-off)"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 10746 9220 B-B",
@@ -1606,6 +1668,32 @@
       "cri": 90,
       "orderCode": "10746 9320 B-B",
       "notes": "International 220-240V article. Phase-dimmable version is 10749.",
+      "dimmingMethods": {
+        "value": ["non-dimming"],
+        "source": {
+          "sourceId": "delta-light-boxy-r-web",
+          "locator": "Product table, row 10746 9320 B-B",
+          "excerpt": "Dimming type non-dimmable"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "220-240 V article, not for 120 V",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, row 10746 9320 B-B",
+            "excerpt": "Voltage 220-240V"
+          }
+        },
+        {
+          "text": "Not dimmable; 10749 9328 is the article for phase dimming",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, rows 10746 9320 B-B and 10749 9328 B-B",
+            "excerpt": "Dimming type non-dimmable … Dimming type mains (phase cut-off)"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 10746 9320 B-B",
@@ -1627,6 +1715,32 @@
       "cri": 90,
       "orderCode": "10746 9230 B-B",
       "notes": "International 220-240V article. Phase-dimmable version is 10749.",
+      "dimmingMethods": {
+        "value": ["non-dimming"],
+        "source": {
+          "sourceId": "delta-light-boxy-r-web",
+          "locator": "Product table, row 10746 9230 B-B",
+          "excerpt": "Dimming type non-dimmable"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "220-240 V article, not for 120 V",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, row 10746 9230 B-B",
+            "excerpt": "Voltage 220-240V"
+          }
+        },
+        {
+          "text": "Not dimmable; 10749 9238 is the article for phase dimming",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, rows 10746 9230 B-B and 10749 9238 B-B",
+            "excerpt": "Dimming type non-dimmable … Dimming type mains (phase cut-off)"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 10746 9230 B-B",
@@ -1648,6 +1762,32 @@
       "cri": 90,
       "orderCode": "10746 9330 B-B",
       "notes": "International 220-240V article. Phase-dimmable version is 10749.",
+      "dimmingMethods": {
+        "value": ["non-dimming"],
+        "source": {
+          "sourceId": "delta-light-boxy-r-web",
+          "locator": "Product table, row 10746 9330 B-B",
+          "excerpt": "Dimming type non-dimmable"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "220-240 V article, not for 120 V",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, row 10746 9330 B-B",
+            "excerpt": "Voltage 220-240V"
+          }
+        },
+        {
+          "text": "Not dimmable; 10749 9338 is the article for phase dimming",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, rows 10746 9330 B-B and 10749 9338 B-B",
+            "excerpt": "Dimming type non-dimmable … Dimming type mains (phase cut-off)"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 10746 9330 B-B",
@@ -1669,6 +1809,24 @@
       "cri": 90,
       "orderCode": "10745 9038 B-B",
       "notes": "International 220-240V article, warm dim, phase dimmable. The sheet does not say at which color temperature this was measured.",
+      "dimmingMethods": {
+        "value": ["phase"],
+        "source": {
+          "sourceId": "delta-light-boxy-r-web",
+          "locator": "Product table, row 10745 9038 B-B",
+          "excerpt": "Dimming type mains (phase cut-off)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "220-240 V article, not for 120 V",
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Product table, row 10745 9038 B-B",
+            "excerpt": "Voltage 220-240V"
+          }
+        }
+      ],
       "source": {
         "sourceId": "delta-light-boxy-r-web",
         "locator": "Product table, row 10745 9038 B-B",

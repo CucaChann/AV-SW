@@ -218,6 +218,14 @@
             "excerpt": "0-10V (1%), TRIAC/ ELV (1%), DALI-2 (0.1%)"
           }
         },
+        "dimming.tunableMethods": {
+          "value": ["dali-2"],
+          "source": {
+            "sourceId": "dmf-x-dl-v122425",
+            "locator": "p. 2, footnote 8 (Tunable White)",
+            "excerpt": "Only available in 1000 lm, DALI-2 dimming; Not available in Narrow Spot beam spread or with Hexcell Louvers. Not compatible with AWN option."
+          }
+        },
         "dimming.minLevelsPct": {
           "value": [1, 0.1],
           "unit": "%",
@@ -327,6 +335,39 @@
           }
         }
       },
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          { "cctK": 2400, "value": 0.9 },
+          { "cctK": 2700, "value": 0.93 },
+          { "cctK": 3000, "value": 1 },
+          { "cctK": 3500, "value": 1.05 },
+          { "cctK": 4000, "value": 1.07 }
+        ],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 5, CCT Multiplier table, Static columns",
+          "excerpt": "CCT 2400K 2700K 3000K 3500K 4000K … MULTIPLIER 0.9 0.93 1 1.05 1.07"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the housing, the LED module and the trim; each has its own code",
+          "source": {
+            "sourceId": "dmf-x-dl-v122425",
+            "locator": "p. 2, Product Builder, the three tables",
+            "excerpt": "HOUSING … MODULE … TRIM"
+          }
+        },
+        {
+          "text": "The last letter of the module code is the dimming: O for 0-10V, T for TRIAC/ELV, D for DALI-2",
+          "source": {
+            "sourceId": "dmf-x-dl-v122425",
+            "locator": "p. 2, Module table, Dimming column",
+            "excerpt": "O 0-10V … T TRIAC/ELV … D DALI-2"
+          }
+        }
+      ],
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "pp. 1-5, spec sheet; pp. 14-16, photometry"
@@ -1114,7 +1155,7 @@
     {
       "id": "dmf-x-dl-500lm-ultra-narrow-spot",
       "familyId": "dmf-x-series-downlight",
-      "label": "500 lm Ultra Narrow Spot (10°), 3000K",
+      "label": "500 lm Ultra Narrow Spot (10°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -1125,6 +1166,22 @@
       "centerBeamCd": 7610,
       "cri": 93,
       "notes": "Nominal beam (p. 2); no measured angle is printed.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 5, Module Performance, UN rows, PN 05 static column (9.5W)",
@@ -1148,7 +1205,7 @@
     {
       "id": "dmf-x-dl-750lm-narrow-spot",
       "familyId": "dmf-x-series-downlight",
-      "label": "750 lm Narrow Spot (20°), 3000K",
+      "label": "750 lm Narrow Spot (20°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -1159,6 +1216,14 @@
       "centerBeamCd": 4005,
       "cri": 93,
       "notes": "Nominal beam (p. 2).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 5, Module Performance, NS rows, PN 07 static column (9.5W)",
@@ -1183,7 +1248,7 @@
     {
       "id": "dmf-x-dl-750lm-spot",
       "familyId": "dmf-x-series-downlight",
-      "label": "750 lm Spot (30°), 3000K",
+      "label": "750 lm Spot (30°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -1195,6 +1260,14 @@
       "cri": 93,
       "orderCode": "XMD07930SPT",
       "notes": "Nominal beam (p. 2). Order code from the light distribution article.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 5, Module Performance, SP rows, PN 07 static column (9.5W)",
@@ -1219,7 +1292,7 @@
     {
       "id": "dmf-x-dl-750lm-flood",
       "familyId": "dmf-x-series-downlight",
-      "label": "750 lm Flood (40°), 3000K",
+      "label": "750 lm Flood (40°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -1231,6 +1304,14 @@
       "cri": 93,
       "orderCode": "XMD07930FLT",
       "notes": "Nominal beam (p. 2). Order code from the light distribution article.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 5, Module Performance, FL rows, PN 07 static column (9.5W)",
@@ -1255,7 +1336,7 @@
     {
       "id": "dmf-x-dl-750lm-wide-flood",
       "familyId": "dmf-x-series-downlight",
-      "label": "750 lm Wide Flood (50°), 3000K",
+      "label": "750 lm Wide Flood (50°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -1266,6 +1347,14 @@
       "centerBeamCd": 1120,
       "cri": 93,
       "notes": "Nominal beam (p. 2).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 5, Module Performance, WF rows, PN 07 static column (9.5W)",
@@ -1290,7 +1379,7 @@
     {
       "id": "dmf-x-dl-1000lm-narrow-spot",
       "familyId": "dmf-x-series-downlight",
-      "label": "1000 lm Narrow Spot (20°), 3000K",
+      "label": "1000 lm Narrow Spot (20°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -1302,6 +1391,14 @@
       "cri": 93,
       "orderCode": "XMD10930NST",
       "notes": "Measured beam 21° (p. 14; prints 1098 lm, 5224 cd). Footcandles / beam diameter: 3 ft 580.4 / 1.1 ft, 6 ft 145.1 / 2.3 ft, 9 ft 64.5 / 3.4 ft, 12 ft 36.3 / 4.5 ft.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 5, Module Performance, NS rows, PN 10 static column (12.5W)",
@@ -1326,7 +1423,7 @@
     {
       "id": "dmf-x-dl-1000lm-spot",
       "familyId": "dmf-x-series-downlight",
-      "label": "1000 lm Spot (30°), 3000K",
+      "label": "1000 lm Spot (30°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -1338,6 +1435,14 @@
       "cri": 93,
       "orderCode": "XMD10930SPT",
       "notes": "Measured beam 27° x 28°, wider plane recorded (p. 14; prints 1044 lm, 3560 cd). Footcandles / beam diameter: 3 ft 395.6 / 1.5 ft, 6 ft 98.9 / 2.9 ft, 9 ft 44.0 / 4.4 ft, 12 ft 24.7 / 5.9 ft.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 5, Module Performance, SP rows, PN 10 static column (12.5W)",
@@ -1362,7 +1467,7 @@
     {
       "id": "dmf-x-dl-1000lm-flood",
       "familyId": "dmf-x-series-downlight",
-      "label": "1000 lm Flood (40°), 3000K",
+      "label": "1000 lm Flood (40°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -1374,6 +1479,14 @@
       "cri": 93,
       "orderCode": "XMD10930FLT",
       "notes": "Measured beam 38° x 39°, wider plane recorded (p. 15; prints 1061 lm, 2289 cd). Footcandles / beam diameter: 3 ft 254.3 / 2.1 ft, 6 ft 63.6 / 4.2 ft, 9 ft 28.3 / 6.3 ft, 12 ft 15.9 / 8.4 ft. Zonal table totals 1048 lm.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 5, Module Performance, FL rows, PN 10 static column (12.5W)",
@@ -1398,7 +1511,7 @@
     {
       "id": "dmf-x-dl-1000lm-wide-flood",
       "familyId": "dmf-x-series-downlight",
-      "label": "1000 lm Wide Flood (50°), 3000K",
+      "label": "1000 lm Wide Flood (50°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -1410,6 +1523,14 @@
       "cri": 93,
       "orderCode": "XMD10930WFT",
       "notes": "Measured beam 54° x 54° (p. 15; prints 1052 lm, 1447 cd). Footcandles / beam diameter: 3 ft 160.8 / 3.1 ft, 6 ft 40.2 / 6.2 ft, 9 ft 17.9 / 9.2 ft, 12 ft 10.1 / 12.3 ft.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 5, Module Performance, WF rows, PN 10 static column (12.5W)",
@@ -1434,7 +1555,7 @@
     {
       "id": "dmf-x-dl-1000lm-linear-spread",
       "familyId": "dmf-x-series-downlight",
-      "label": "1000 lm Linear Spread (50°x30°), 3000K",
+      "label": "1000 lm Linear Spread (50°x30°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -1446,6 +1567,14 @@
       "cri": 93,
       "orderCode": "XMD10930LST",
       "notes": "Measured beam 53° x 29°, wider plane recorded (p. 16; prints 1003 lm, 1751 cd, 12.5 W). Footcandles / beam diameter: 3 ft 194.6 / 3.0 ft, 6 ft 48.6 / 6.0 ft, 9 ft 21.6 / 9.0 ft, 12 ft 12.2 / 12.0 ft. Diameters are for the 53° plane.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 5, Module Performance, LS rows, PN 10 static column (12.5W)",
@@ -1469,7 +1598,7 @@
     {
       "id": "dmf-x-dl-1500lm-flood",
       "familyId": "dmf-x-series-downlight",
-      "label": "1500 lm Flood (40°), 3000K",
+      "label": "1500 lm Flood (40°)",
       "distribution": "spot",
       "aiming": "fixed",
       "colorMode": "static-white",
@@ -1480,6 +1609,22 @@
       "centerBeamCd": 2953,
       "cri": 93,
       "notes": "Nominal beam (p. 2).",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 11 (DALI-2)",
+          "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+        }
+      },
+      "notOfferedIn": {
+        "cctK": [2400],
+        "source": {
+          "sourceId": "dmf-x-dl-v122425",
+          "locator": "p. 2, footnote 6 (2400K)",
+          "excerpt": "Not available in 500, 1250 or 1500 lm"
+        }
+      },
       "source": {
         "sourceId": "dmf-x-dl-v122425",
         "locator": "p. 5, Module Performance, FL rows, PN 15 static column (14.3W)",

@@ -16,8 +16,8 @@ const order = (family: LightFamily, lengthIn: number, option = family.options[0]
 function listed(rowId: string, lengthIn: number) {
   const row = library.photometry.find(({ id }) => id === rowId);
   if (!row) throw new Error(`${rowId} isn't in the library`);
-  const { id, label, orderCode, wattsPerFt, familyId } = row;
-  return order({ ...KURV, id: "catalog-id", libraryId: familyId, name: "" }, lengthIn, { ...SW, id, label, orderCode, wattsPerFt });
+  const { id, label, orderCode, packageCode, wattsPerFt, familyId } = row;
+  return order({ ...KURV, id: "catalog-id", libraryId: familyId, name: "" }, lengthIn, { ...SW, id, label, orderCode, packageCode, wattsPerFt });
 }
 
 describe("library records", () => {
@@ -104,7 +104,7 @@ describe("orderable lengths", () => {
     expect(order(KURV, 0).lengths).toEqual([]);
   });
 
-  it("finds rules named by order code or by output, with their own limits", () => {
+  it("finds rules named by package or by output, with their own limits", () => {
     // 229 in is one piece at 1.5 W/ft (up to 768 in) and two at 5 W/ft (up to 228 in).
     expect(listed("qtl-sw24-1-5w-30k", 229)).toMatchObject({ lengths: [{ lengthIn: 229, piecesIn: [229] }], longest: { value: 768 } });
     const strong = listed("qtl-sw24-5w-30k", 229);
@@ -114,8 +114,9 @@ describe("orderable lengths", () => {
     // "7WDC" is printed as the code of the 7.5 W/ft version: up to 12 ft on one feed, where 2.5 W/ft goes to 40 ft.
     expect(listed("pureedge-tl5a-7wdc-30k", 156)).toMatchObject({ lengths: [{ lengthIn: 156, piecesIn: [84, 72] }], longest: { value: 144 } });
     expect(listed("pureedge-tl5a-2wdc-30k", 156)).toMatchObject({ lengths: [{ lengthIn: 156, piecesIn: [156] }], longest: { value: 480 } });
-    // The high-efficiency version isn't in the rule.
-    expect(listed("pureedge-tl5a-he-6w-30kh", 150)).toMatchObject({ lengths: [], longest: null });
+    // The high-efficiency strips come in the same packages, so they have the same limits: 5WDC up to 20 ft, 7WDC up to 12 ft.
+    expect(listed("pureedge-tl5a-he-6w-30kh", 156)).toMatchObject({ lengths: [{ lengthIn: 156, piecesIn: [156] }], longest: { value: 240 } });
+    expect(listed("pureedge-tl5a-he-8-3w-30kh", 360)).toMatchObject({ lengths: [{ lengthIn: 360, piecesIn: [120, 120, 120], minimumPieces: 3 }], longest: { value: 144 } });
   });
 
   it("gives up an inch or two rather than add a piece", () => {
