@@ -1,6 +1,6 @@
 /** Small building blocks shared by every panel. */
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { formatLength, parseLength, type UnitSystem } from "../model/units";
+import { formatLength, lengthWithin, readNumber, type UnitSystem } from "../model/units";
 import { Icon, type IconName } from "./icons";
 
 export function IconButton({
@@ -81,6 +81,20 @@ export function Select({ value, onChange, children, label }: { value: string; on
   );
 }
 
+/** Floats over what is below, so that nothing moves away under the pointer. */
+const REFUSAL: CSSProperties = {
+  position: "absolute",
+  zIndex: 5,
+  top: "calc(100% + 4px)",
+  left: 0,
+  right: 0,
+  padding: "4px 10px",
+  borderRadius: 6,
+  background: "#212327",
+  boxShadow: "var(--shadow)",
+  color: "var(--bad)",
+};
+
 /** Text box that commits on Enter or when focus leaves, and restores bad input. */
 export function CommitInput({
   value,
@@ -89,21 +103,33 @@ export function CommitInput({
   placeholder,
   numeric,
   suffix,
+  help,
 }: {
   value: string;
-  /** Return false to reject the text. */
-  onCommit(text: string): boolean | void;
+  /** Return false to reject the text, or the reason in words. */
+  onCommit(text: string): boolean | string | void;
   label?: string;
   placeholder?: string;
   numeric?: boolean;
   suffix?: string;
+  /** How to fill the box in; shows when the pointer rests on it. */
+  help?: string;
 }) {
   const [text, setText] = useState<string | null>(null);
   const [bad, setBad] = useState(false);
+  const [refusal, setRefusal] = useState("");
+  // Stays for a while after the old value is back in the box, or nobody would know why it is.
+  useEffect(() => {
+    if (!refusal || bad) return;
+    const timer = window.setTimeout(() => setRefusal(""), 6000);
+    return () => window.clearTimeout(timer);
+  }, [refusal, bad]);
   const commit = () => {
     if (text === null) return;
-    const accepted = text === value || onCommit(text) !== false;
+    const answer = text === value || onCommit(text);
+    const accepted = answer !== false && typeof answer !== "string";
     setBad(!accepted);
+    setRefusal(typeof answer === "string" ? answer : "");
     if (accepted) setText(null);
   };
   return (
@@ -113,11 +139,13 @@ export function CommitInput({
         aria-label={label}
         aria-invalid={bad}
         placeholder={placeholder}
+        title={help}
         inputMode={numeric ? "decimal" : undefined}
         onFocus={(event) => event.target.select()}
         onChange={(event) => {
           setText(event.target.value);
           setBad(false);
+          setRefusal("");
         }}
         onBlur={() => {
           commit();
@@ -130,13 +158,27 @@ export function CommitInput({
           if (event.key === "Escape") {
             setText(null);
             setBad(false);
+            setRefusal("");
           }
         }}
       />
       {suffix ? <i>{suffix}</i> : null}
+      {refusal ? (
+        <small role="alert" style={REFUSAL}>
+          {refusal}
+        </small>
+      ) : null}
     </span>
   );
 }
+
+/** The reason for refusing a value: what the field can take. */
+const limits = (low: string, high: string) => (low === high ? `Only ${low} fits here` : `Between ${low} and ${high}`);
+
+const LENGTH_HELP: Record<UnitSystem, string> = {
+  imperial: `Like 9'-6", 114" or 2.9 m. A number alone is in feet, or in inches where feet don't fit.`,
+  metric: `Like 2.9 m, 290 cm or 9'-6". A number alone is in meters, or in millimeters where meters don't fit.`,
+};
 
 export function LengthInput({
   value,
@@ -153,15 +195,17 @@ export function LengthInput({
   onCommit(meters: number): void;
   label?: string;
 }) {
+  // A small room can leave less space than a setting asks for.
+  const low = Math.min(min, max);
   return (
     <CommitInput
       value={formatLength(value, units)}
       label={label}
+      help={LENGTH_HELP[units]}
       onCommit={(text) => {
-        const meters = parseLength(text, units);
-        if (meters === null || !Number.isFinite(meters)) return false;
-        onCommit(Math.min(max, Math.max(min, meters)));
-        return true;
+        const meters = lengthWithin(text, units, low, max);
+        if (meters === null) return limits(formatLength(low, units), formatLength(max, units));
+        onCommit(meters);
       }}
     />
   );
@@ -169,6 +213,7 @@ export function LengthInput({
 
 export function NumberInput({ value, min, max, step = 1, onCommit, label, suffix }: { value: number; min: number; max: number; step?: number; onCommit(value: number): void; label?: string; suffix?: string }) {
   const digits = step < 1 ? 2 : 0;
+  const shown = (limit: number) => `${limit.toLocaleString("en-US")}${suffix ?? ""}`;
   return (
     <CommitInput
       numeric
@@ -176,10 +221,9 @@ export function NumberInput({ value, min, max, step = 1, onCommit, label, suffix
       label={label}
       suffix={suffix}
       onCommit={(text) => {
-        const number = Number(text.replace(",", "."));
-        if (!Number.isFinite(number) || text.trim() === "") return false;
-        onCommit(Math.min(max, Math.max(min, number)));
-        return true;
+        const number = readNumber(text);
+        if (number === null || number < min || number > max) return limits(shown(min), shown(max));
+        onCommit(number);
       }}
     />
   );
