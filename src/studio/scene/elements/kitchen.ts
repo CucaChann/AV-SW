@@ -470,10 +470,11 @@ function wallCabinets(b: ElementBuilder, x: number, cooking: Unit | null, pull: 
   const bottom = UPPER_BOTTOM + VALANCE;
   const inner = x - PANEL;
   cabinets.box([-inner, bottom, 0], [inner, top, UPPER_FRONT - 0.002], { step: 0.09, bevel: 0, grain: "x", skip: ["-z", "+z", "-x", "+x"] });
-  b.part("dark", "rubber-black", { cellSize: 0.3 }).quad([-inner, bottom, UPPER_FRONT - 0.001], [inner * 2, 0, 0], [0, top - bottom, 0], { step: Infinity });
   for (const side of [1, -1] as const) endPanel(cabinets, side, inner, x, UPPER_BOTTOM, top, UPPER_FRONT + BOARD, []);
-  // Backs of the doors where they hang lower than the cabinets.
-  cabinets.quad([inner, UPPER_BOTTOM + GAP, UPPER_FRONT], [-inner * 2, 0, 0], [0, VALANCE - GAP, 0], { step: 0.12, turnGrain: true });
+  // The doors hang lower than the cabinets: dark in the gaps between them, wood on their backs.
+  const low = UPPER_BOTTOM + GAP;
+  b.part("dark", "rubber-black", { cellSize: 0.3 }).quad([-inner, low, UPPER_FRONT + 0.001], [inner * 2, 0, 0], [0, top - low, 0], { step: Infinity });
+  cabinets.quad([inner, low, UPPER_FRONT], [-inner * 2, 0, 0], [0, VALANCE - GAP, 0], { step: 0.12, turnGrain: true });
   // The cabinet over the cooktop is as wide as the one below it.
   const edges = cooking ? [-inner, cooking.x0, cooking.x1, inner] : [-inner, inner];
   let sheet = 60;

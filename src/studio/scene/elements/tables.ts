@@ -100,26 +100,32 @@ function roundTable(b: ElementBuilder, r: number, h: number) {
   // Flat below as well, so the grain runs straight there too.
   top.disc([0, under, 0], r - slope, [0, -1, 0], 72);
   top.lathe([0, under, 0], [[r - slope, 0], [r - 0.0015, TOP - EDGE], [r, TOP - EDGE + 0.0015], [r, TOP - 0.0026], [r - 0.0026, TOP]], 72);
-  // Turned from one piece: a flat foot, a waist, and a plate the top is screwed to.
-  const foot = r * 0.46;
-  const profile: Array<[number, number]> = [
-    [foot - 0.003, 0],
-    [foot, 0.003],
-    [foot, 0.011],
-    [foot - 0.003, 0.014],
-    [r * 0.38, 0.021],
-    [r * 0.27, 0.045],
-    [r * 0.18, 0.1],
-    [r * 0.132, h * 0.24],
-    [r * 0.115, h * 0.45],
-    [r * 0.122, h * 0.66],
-    [r * 0.155, h * 0.82],
-    [r * 0.24, under - 0.034],
-    [r * 0.31, under - 0.017],
-    [r * 0.34, under - 0.0145],
-    [r * 0.34, under],
-  ];
-  b.part("base", "base", { cellSize: 0.12 }).lathe([0, 0, 0], profile, 44);
+  pedestal(b.part("base", "base", { cellSize: 0.12 }), r, under);
+}
+
+/** Turned from one piece: a flat foot, a waist, and a plate the top is screwed to. */
+function pedestal(base: MeshBuilder, r: number, high: number) {
+  const segments = 44;
+  const [foot, waist, plate] = [r * 0.46 - 0.003, r * 0.115, r * 0.31];
+  const [low, middle, top] = [0.014, high * 0.49, high - 0.017];
+  base.lathe([0, 0, 0], [[foot, 0], [foot + 0.003, 0.003], [foot + 0.003, 0.011], [foot, low]], segments);
+  base.lathe([0, 0, 0], [[plate, top], [r * 0.34, top + 0.0025], [r * 0.34, high]], segments);
+  // Two curves that start upright at the waist and end level, the lower one wider and fuller.
+  const curve = (turn: number): [number, number] => {
+    const [wide, end, power] = turn < 0 ? [foot, low, 2 / 3] : [plate, top, 1 / 2];
+    const angle = (Math.abs(turn) * Math.PI) / 2;
+    return [wide - (wide - waist) * Math.cos(angle), middle + (end - middle) * Math.sin(angle) ** power];
+  };
+  // One width of veneer all the way up: turned wood shows the same grain closer in the waist.
+  base.surface(
+    segments,
+    24,
+    (u, v) => {
+      const [radius, y] = curve(v * 2 - 1);
+      return [Math.cos(u * Math.PI * 2) * radius, y, -Math.sin(u * Math.PI * 2) * radius];
+    },
+    [Math.PI * 2 * r * 0.24, high * 1.4],
+  );
 }
 
 /** Plates, glasses, cutlery and napkins for everyone who fits, and candles in the middle. */
