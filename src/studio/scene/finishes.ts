@@ -96,6 +96,8 @@ const BRUSHED = { micro: micro("brushed", 0.05, 0.12, 0.03), clouds: clouds(0.01
 const CLOTH = { micro: micro("weave", 0.12, 0.03, 0.04), clouds: clouds(0.03, 0.02) };
 const GLAZE = { micro: micro("polish", 0.012, 0.15, 0), clouds: clouds(0.03, 0.1, 0.004) };
 const WOOL = { clouds: clouds(0.045, 0.03) };
+/** No regular weave: on clothes across a room it would show as wavy lines. */
+const GARMENT = { micro: micro("grit", 0.045, 0.03, 0.04), clouds: clouds(0.035, 0.02) };
 
 export type TextureData = {
   tileMeters: number;
@@ -273,11 +275,11 @@ const INTERNAL: Finish[] = [
   finish({ id: "leaf", label: "Leaves", color: "#5c7046", uses: [], roughness: 0.55, micro: micro("polish", 0.01, 0.1, 0.03), clouds: clouds(0.1, 0.08) }),
 
   // Clothes
-  finish({ id: "garment-light", label: "Garment", color: "#dcd6c9", uses: [], roughness: 1, ...CLOTH }),
-  finish({ id: "garment-mid", label: "Garment", color: "#8b7f72", uses: [], roughness: 1, ...CLOTH }),
-  finish({ id: "garment-dark", label: "Garment", color: "#2e2f36", uses: [], roughness: 1, ...CLOTH }),
-  finish({ id: "garment-camel", label: "Garment", color: "#a98560", uses: [], roughness: 1, ...CLOTH }),
-  finish({ id: "garment-blue", label: "Garment", color: "#8d9aa6", uses: [], roughness: 1, ...CLOTH }),
+  finish({ id: "garment-light", label: "Garment", color: "#dcd6c9", uses: [], roughness: 1, ...GARMENT }),
+  finish({ id: "garment-mid", label: "Garment", color: "#8b7f72", uses: [], roughness: 1, ...GARMENT }),
+  finish({ id: "garment-dark", label: "Garment", color: "#2e2f36", uses: [], roughness: 1, ...GARMENT }),
+  finish({ id: "garment-camel", label: "Garment", color: "#a98560", uses: [], roughness: 1, ...GARMENT }),
+  finish({ id: "garment-blue", label: "Garment", color: "#8d9aa6", uses: [], roughness: 1, ...GARMENT }),
   finish({ id: "shoe-dark", label: "Leather", color: "#2b2320", uses: [], roughness: 0.38, micro: micro("pebble", 0.02, 0.08, 0.03), clouds: clouds(0.05, 0.12, 0.001) }),
   finish({ id: "shoe-tan", label: "Leather", color: "#7b5236", uses: [], roughness: 0.38, micro: micro("pebble", 0.02, 0.08, 0.03), clouds: clouds(0.05, 0.12, 0.001) }),
 

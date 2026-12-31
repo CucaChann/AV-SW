@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MeshBuilder, type MeshData } from "../meshBuilder";
 import { book, BOTH } from "./books";
 import { CLOTHS, COLUMN, EDITIONS, FORMATS, PAGES, PLAIN, type Format } from "./editions";
+import { spun } from "./ornaments";
 
 const volume = (index: number) => {
   const edition = EDITIONS[index];
@@ -81,5 +82,27 @@ describe("a book", () => {
       book(hidden, one, { left: one.height, right: one.height });
       expect(hidden.vertexCount).toBeLessThan(85);
     }
+  });
+});
+
+/** Edges that belong to one triangle only: where one could look in. */
+function openEdges({ positions, indices }: MeshData) {
+  const uses = new Map<string, number>();
+  const corner = (i: number) => [0, 1, 2].map((k) => Math.round(positions[i * 3 + k] * 1e6)).join();
+  for (let t = 0; t < indices.length; t += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => corner(indices[t + k]));
+    for (const edge of [[a, b], [b, c], [c, a]]) {
+      const key = edge.sort().join("/");
+      uses.set(key, (uses.get(key) ?? 0) + 1);
+    }
+  }
+  return [...uses.values()].filter((count) => count === 1).length;
+}
+
+describe("a turned piece", () => {
+  it("is closed everywhere but at its foot", () => {
+    const builder = new MeshBuilder();
+    spun(builder, [0, 0, 0], [[0.02, 0], [0.02, 0.03], [0.0008, 0.04]], 12);
+    expect(openEdges(builder.build())).toBe(12);
   });
 });

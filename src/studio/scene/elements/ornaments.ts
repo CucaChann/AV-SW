@@ -27,10 +27,12 @@ export function spun(m: MeshBuilder, [x, y, z]: Vec3, profile: Profile, segments
     const [dr, dh] = [after[0] - before[0], after[1] - before[1]];
     const l = Math.hypot(dr, dh) || 1;
     if (j > 0) along += Math.hypot(r - before[0], h - before[1]);
+    // A tip closes on the axis, or thin gaps would open between its triangles.
+    const out = r > 0.001 ? r : 0;
     for (let i = 0; i <= segments; i += 1) {
       const angle = (i / segments) * Math.PI * 2;
       const [c, s] = [Math.cos(angle), Math.sin(angle)];
-      m.vertex([x + c * r, y + h, z - s * r], [(c * dh) / l, -dr / l, (-s * dh) / l], angle * Math.max(r, 0.02), along);
+      m.vertex([x + c * out, y + h, z - s * out], [(c * dh) / l, -dr / l, (-s * dh) / l], angle * Math.max(r, 0.02), along);
     }
   });
   const row = segments + 1;
@@ -138,8 +140,8 @@ export function pebble(m: MeshBuilder, [x, y, z]: Vec3, [rx, ry, rz]: Vec3, yaw:
   const [columns, rows] = [18, 12];
   local.surface(columns, rows, (u, v) => {
     const angle = u * Math.PI * 2;
-    // Half a millimetre short of the poles, so that every corner has a direction.
-    const up = (Math.min(0.9994, Math.max(0.0006, v)) - 0.5) * Math.PI;
+    // A hair short of the poles, so that every corner has a direction.
+    const up = (Math.min(0.99999, Math.max(0.00001, v)) - 0.5) * Math.PI;
     // Rounder at its rim than an egg, and a little lopsided, as stones from a river are.
     const out = Math.cos(up) ** 0.7 * (1 + 0.05 * Math.sin(angle * 2 + rx * 90));
     return [Math.cos(angle) * rx * out, Math.sign(up) * Math.abs(Math.sin(up)) ** 1.15 * ry, -Math.sin(angle) * rz * out];
