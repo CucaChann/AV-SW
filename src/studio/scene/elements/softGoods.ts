@@ -45,9 +45,14 @@ function drawCurtain(fabric: MeshBuilder, pleats: Pleat[], width: number, top: n
   pleats.forEach((_, i) => {
     for (const q of [...BESIDE.slice(1).reverse().map((value) => -value), ...BESIDE]) if (q > -0.5 || i === 0) columns.push({ i, q, back: 0 });
   });
-  const [first, last] = [columns[0], columns[columns.length - 1]];
-  columns.unshift({ ...first, back: 2 }, { ...first, back: 1 });
-  columns.push({ ...last, back: 1 }, { ...last, back: 2 });
+  // Side hems: the cloth turns back at both edges and stays right behind itself. The edges are
+  // sharp, so only a narrow strip turns toward the light from the side.
+  const strip = 0.5 - 0.003 / pitch;
+  const turnBack = (i: number, side: number) => [0.5, 0.42, 0.3].map((q) => ({ i, q: side * q, back: 1 }));
+  columns.splice(1, 0, { i: 0, q: -strip, back: 0 });
+  columns.splice(-1, 0, { i: pleats.length - 1, q: strip, back: 0 });
+  columns.unshift(...turnBack(0, -1).reverse());
+  columns.push(...turnBack(pleats.length - 1, 1));
 
   const at = ({ i, q, back }: { i: number; q: number; back: number }, y: number): Vec3 => {
     const down = top - y;
@@ -73,13 +78,13 @@ function drawCurtain(fabric: MeshBuilder, pleats: Pleat[], width: number, top: n
     if (stitched) z -= 0.0016;
     else if (y < HEM) z += 0.0012;
     if (back > 0) {
-      x -= Math.sign(x) * (back === 1 ? -0.002 : 0.035);
-      z -= back === 1 ? 0.003 : 0.007;
+      z -= 0.0026;
+      if (share === 0.5) x += Math.sign(x) * 0.0008;
     }
     return [x, y, z];
   };
   const across: number[] = [];
-  columns.forEach((column, k) => across.push(k === 0 ? 0 : across[k - 1] + (column.back > 0 || columns[k - 1].back > 0 ? 0.02 : Math.abs(pitch * (column.i + column.q - columns[k - 1].i - columns[k - 1].q)) * 2)));
+  columns.forEach(({ i, q }, k) => across.push(k === 0 ? 0 : across[k - 1] + Math.max(0.003, Math.abs(i + q - columns[k - 1].i - columns[k - 1].q) * pitch * 2)));
   const heading = [0, 0.006, 0.012, 0.018, 0.05, 0.08, HEADING - 0.006, HEADING, HEADING + 0.006, 0.12, 0.155, 0.21, 0.28, 0.37, 0.48].map((down) => top - down).filter((y) => y > HEM + 0.12);
   const hem = [0.003, 0.03, 0.065, HEM - 0.005, HEM, HEM + 0.005, HEM + 0.05];
   const low = heading[heading.length - 1];

@@ -156,7 +156,7 @@ const FOLDED = 0.34;
 const FOLD_PROFILE: ReadonlyArray<readonly [at: number, up: number]> = [
   [0.075, 0], [0.034, 0.03], [0.01, 0.16], [0, 0.38], [0.006, 0.62], [0.024, 0.83], [0.055, 0.95], [0.1, 1], [0.15, 1], [0.2, 0.985], [0.24, 0.97],
   // A stitched hem as wide as three fingers.
-  [0.268, 0.965], [0.274, 0.93], [0.28, 0.965], [0.305, 0.95], [0.323, 0.91], [0.335, 0.83], [FOLDED, 0.72], [FOLDED - 0.005, 0.53],
+  [0.268, 0.965], [0.274, 0.93], [0.28, 0.965], [0.305, 0.95], [0.323, 0.91], [0.335, 0.83], [FOLDED, 0.7], [FOLDED - 0.0015, 0.53],
 ];
 
 function drawFold(builder: MeshBuilder, cloth: Drape, duvet: Duvet, seed: string, from: number, fall: number) {

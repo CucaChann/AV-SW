@@ -24,6 +24,13 @@ export function hills(seed: string) {
 }
 
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const long = (a: Vec3) => Math.sqrt(dot(a, a)) || 1;
+const less = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (to: Vec3, a: Vec3, share: number) => {
+  to[0] += a[0] * share;
+  to[1] += a[1] * share;
+  to[2] += a[2] * share;
+};
 
 /** Even steps from one place to another, both included. */
 export function steps(from: number, to: number, step: number) {
@@ -36,19 +43,15 @@ export function steps(from: number, to: number, step: number) {
  * a weave keeps its size however close together the lines are. It faces the way
  * of the first lines times the way of the second.
  */
-export function net(
-  builder: MeshBuilder,
-  across: number[],
-  along: number[],
-  at: (s: number, t: number, i: number, j: number) => Vec3,
-  /** Place in the weave, where that isn't simply on the lines. */
-  weave?: (s: number, t: number, i: number, j: number) => [number, number],
-) {
+export function net(builder: MeshBuilder, across: number[], along: number[], at: (s: number, t: number, i: number, j: number) => Vec3) {
   const row = across.length;
   const points = along.flatMap((t, j) => across.map((s, i) => at(s, t, i, j)));
   const sums = points.map((): Vec3 => [0, 0, 0]);
   const triangles: Array<[number, number, number]> = [];
-  const apart = (a: number, b: number) => Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1], points[a][2] - points[b][2]);
+  const apart = (a: number, b: number) => {
+    const way = less(points[a], points[b]);
+    return Math.sqrt(dot(way, way));
+  };
   for (let j = 0; j + 1 < along.length; j += 1) {
     for (let i = 0; i + 1 < row; i += 1) {
       const a = j * row + i;
@@ -61,17 +64,14 @@ export function net(
     }
   }
   // Every face counts by its angle at the corner, so that narrow faces round a hem as much as wide ones.
-  const faces = triangles.map((triangle) => {
-    let face: Vec3 = [0, 0, 0];
-    triangle.forEach((index, k) => {
-      const p = points[index];
-      const [q, r] = [1, 2].map((on) => points[triangle[(k + on) % 3]].map((value, axis) => value - p[axis]));
-      const n = [q[1] * r[2] - q[2] * r[1], q[2] * r[0] - q[0] * r[2], q[0] * r[1] - q[1] * r[0]];
-      const size = Math.hypot(...n) || 1;
-      const share = Math.atan2(size, q[0] * r[0] + q[1] * r[1] + q[2] * r[2]);
-      face = [n[0] / size, n[1] / size, n[2] / size];
-      face.forEach((value, axis) => (sums[index][axis] += value * share));
-    });
+  const faces = triangles.map(([a, b, c]) => {
+    const [ab, bc, ca] = [less(points[b], points[a]), less(points[c], points[b]), less(points[a], points[c])];
+    const face: Vec3 = [ca[1] * ab[2] - ca[2] * ab[1], ca[2] * ab[0] - ca[0] * ab[2], ca[0] * ab[1] - ca[1] * ab[0]];
+    const size = long(face);
+    for (let axis = 0; axis < 3; axis += 1) face[axis] /= size;
+    add(sums[a], face, Math.atan2(size, -dot(ab, ca)));
+    add(sums[b], face, Math.atan2(size, -dot(bc, ab)));
+    add(sums[c], face, Math.atan2(size, -dot(ca, bc)));
     return face;
   });
   // A net that closes on itself has no seam in its shading.
@@ -82,20 +82,22 @@ export function net(
     sums[b] = sums[a];
   }
   // In a sharp crease the average can point away from a small face; that one gets more say.
-  for (let round = 0; round < 4; round += 1) {
+  let left = true;
+  for (let round = 0; left && round < 4; round += 1) {
+    left = false;
     triangles.forEach((triangle, k) => {
-      const face = faces[k];
-      const shaded = triangle.reduce((sum, index) => sum + dot(sums[index], face) / (Math.hypot(...sums[index]) || 1), 0);
-      if (shaded < 0.1) for (const index of triangle) face.forEach((value, axis) => (sums[index][axis] += value * Math.hypot(...sums[index]) * 0.6));
+      let shaded = 0;
+      for (const index of triangle) shaded += dot(sums[index], faces[k]) / long(sums[index]);
+      if (shaded >= 0.1) return;
+      left = true;
+      for (const index of triangle) add(sums[index], faces[k], long(sums[index]) * 0.6);
     });
   }
   const first = builder.vertexCount;
   points.forEach((p, index) => {
     const [x, y, z] = sums[index];
     const l = Math.hypot(x, y, z);
-    const [i, j] = [index % row, Math.floor(index / row)];
-    const [u, v] = weave?.(across[i], along[j], i, j) ?? [across[i], along[j]];
-    builder.vertex(p, l > 1e-14 ? [x / l, y / l, z / l] : [0, 1, 0], u, v);
+    builder.vertex(p, l > 1e-14 ? [x / l, y / l, z / l] : [0, 1, 0], across[index % row], along[Math.floor(index / row)]);
   });
   for (const [a, b, c] of triangles) builder.triangle(first + a, first + b, first + c);
 }

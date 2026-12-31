@@ -97,7 +97,7 @@ const CLOTH = { micro: micro("weave", 0.12, 0.03, 0.04), clouds: clouds(0.03, 0.
 const GLAZE = { micro: micro("polish", 0.012, 0.15, 0), clouds: clouds(0.03, 0.1, 0.004) };
 const WOOL = { clouds: clouds(0.045, 0.03) };
 /** Creases of linen and cotton; the threads are in the texture already. Stretched over a board there are fewer than on a bed. */
-const LINEN = { micro: micro("crease", 0.05, 0.03, 0.01), clouds: clouds(0.03, 0.03) };
+const LINEN = { micro: micro("crease", 0.044, 0.03, 0.01), clouds: clouds(0.03, 0.03) };
 const COVER = { micro: micro("crease", 0.019, 0.03, 0.006), clouds: clouds(0.03, 0.03) };
 
 export type TextureData = {

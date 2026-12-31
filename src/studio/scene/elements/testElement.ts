@@ -40,19 +40,19 @@ export function outside(meshes: SceneMesh[], { width, height, depth }: ElementSi
   return most;
 }
 
-/** Real numbers, known finishes, and triangles that face the way they are shaded. */
+/** Real numbers, known finishes, and triangles that have a size and face the way they are shaded. */
 export function sound(meshes: SceneMesh[]) {
   for (const { id, finish, positions, normals, uvs, indices } of meshes) {
     expect(getFinish(finish).id, id).toBe(finish);
     expect([positions, normals, uvs].every((list) => list.every(Number.isFinite)), id).toBe(true);
-    let flipped = 0;
+    let [flipped, empty] = [0, 0];
     for (let t = 0; t < indices.length; t += 3) {
       const [a, b, c] = [indices[t] * 3, indices[t + 1] * 3, indices[t + 2] * 3];
       const [u, v] = [b, c].map((k) => [0, 1, 2].map((axis) => positions[k + axis] - positions[a + axis]));
       const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-      if (Math.hypot(...n) < 1e-10) continue;
-      if (n.reduce((sum, value, axis) => sum + value * (normals[a + axis] + normals[b + axis] + normals[c + axis]), 0) < 0) flipped += 1;
+      if (Math.hypot(...n) < 1e-10) empty += 1;
+      else if (n.reduce((sum, value, axis) => sum + value * (normals[a + axis] + normals[b + axis] + normals[c + axis]), 0) < 0) flipped += 1;
     }
-    expect(flipped, `${id}: triangles facing the wrong way`).toBe(0);
+    expect({ flipped, empty }, id).toEqual({ flipped: 0, empty: 0 });
   }
 }
