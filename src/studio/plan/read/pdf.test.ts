@@ -198,6 +198,13 @@ describe("dashed lines on a page", () => {
     expect(sheet.lines.filter(({ dashed }) => !dashed)).toHaveLength(5);
   });
 
+  it("are joined up to the corners where they meet", async () => {
+    const [across, down] = [[0, 12, 24, 36, 48, 60].map((x) => `${100 + x} 100 m ${106 + x} 100 l S`), [0, 12, 24, 36, 48, 60].map((y) => `100 ${100 + y} m 100 ${106 + y} l S`)];
+    const sheet = await read({ content: [...across, ...down].join(" ") });
+    expect(sheet.lines).toEqual([expect.objectContaining({ dashed: true }), expect.objectContaining({ dashed: true })]);
+    expect(sheet.lines.map(({ a, b }) => distance(a, b))).toEqual([near(66), near(66)]);
+  });
+
   it("are not seen in a line that is drawn in many pieces", async () => {
     const pieces = Array.from({ length: 40 }, (_, i) => `${20 + i * 3} 50 m ${23 + i * 3} 50 l S`).join(" ");
     const sheet = await read({ content: pieces });

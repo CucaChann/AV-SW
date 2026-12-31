@@ -34,7 +34,7 @@ export function readDxf(bytes: Uint8Array, name: string): Sheet {
   if (!file) throw new DrawingError(`${name} is damaged: the part with the drawing is missing. Save it again as DXF or PDF and open the new file.`);
   const { ink, objects, linked } = drawDxf(file);
   if (ink.lines.length + ink.arcs.length + ink.fills.length === 0) {
-    if (objects > 0) throw new DrawingError(`${name} holds only objects of a special CAD program, such as AutoCAD Architecture walls, and no lines. In that program, use "Export to AutoCAD" or explode the drawing, or save it as a PDF, and open that.`);
+    if (objects > 0) throw new DrawingError(`${name} holds only objects of a special CAD program, such as AutoCAD Architecture walls, and no lines. In that program, use "Export to AutoCAD", or save it as a PDF, and open that.`);
     if (linked > 0) throw new DrawingError(`${name} only points to other drawings. In your CAD program, bind the external references, or save it as a PDF, and open that.`);
     throw new DrawingError(`Nothing is drawn in ${name}, or all of it is on layers that are turned off. Turn the layers of the plan on, save it again and open that.`);
   }

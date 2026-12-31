@@ -218,6 +218,8 @@ export function straightChains(lines: SheetLine[], near = 0): { lines: SheetLine
   return arcs.length > 0 ? { lines: lines.filter((_, i) => !used[i]), arcs } : { lines, arcs };
 }
 
+const AROUND = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [i, j]));
+
 /** Whether lengths repeat in ones, twos or threes, as the dashes and dots of a line do. */
 function repeats(lengths: number[], near: number) {
   return [1, 2, 3].some((period) => lengths.length >= period * 2 + 1 && lengths.every((length, i) => i < period || Math.abs(length - lengths[i - period]) <= Math.max(near * 3, length * 0.15)));
@@ -228,13 +230,24 @@ function repeats(lengths: number[], near: number) {
  * how long a dash can be: what is longer is a wall between two openings.
  */
 export function joinDashes(lines: SheetLine[], longest: number, near: number): SheetLine[] {
+  const pointAt = (end: number) => (end % 2 === 0 ? lines[end >> 1].a : lines[end >> 1].b);
+  // Ends of all lines by their place, to leave out lines that touch others at both ends: those are parts of shapes and curves.
+  const touch = near * 2;
+  const spotAt = (x: number, y: number) => Math.round(x / touch) * 2 ** 26 + Math.round(y / touch);
+  const spots = new Map<number, number>();
+  for (const { a, b } of lines) for (const [x, y] of [a, b]) spots.set(spotAt(x, y), (spots.get(spotAt(x, y)) ?? 0) + 1);
+  const isFree = ([x, y]: Point) => {
+    let ends = 0;
+    for (const [i, j] of AROUND) ends += spots.get(spotAt(x + i * touch, y + j * touch)) ?? 0;
+    return ends === 1;
+  };
   const short: number[] = [];
   lines.forEach(({ a, b, dashed }, i) => {
-    if (!dashed && Math.hypot(b[0] - a[0], b[1] - a[1]) <= longest) short.push(i);
+    if (!dashed && Math.hypot(b[0] - a[0], b[1] - a[1]) <= longest && (isFree(a) || isFree(b))) short.push(i);
   });
   if (short.length < 5) return lines;
-  const cell = longest;
-  const keyAt = (x: number, y: number) => Math.floor(x / cell) * 1e7 + Math.floor(y / cell);
+  const cell = longest / 4;
+  const keyAt = (x: number, y: number) => Math.floor(x / cell) * 2 ** 26 + Math.floor(y / cell);
   const grid = new Map<number, number[]>();
   for (const i of short) {
     for (const [end, p] of [[2 * i, lines[i].a], [2 * i + 1, lines[i].b]] as Array<[number, Point]>) {
@@ -242,10 +255,9 @@ export function joinDashes(lines: SheetLine[], longest: number, near: number): S
       const list = grid.get(key);
       // So many ends in one place are a hatch or a letter, and no dashed line.
       if (!list) grid.set(key, [end]);
-      else if (list.length < 400) list.push(end);
+      else if (list.length < 120) list.push(end);
     }
   }
-  const pointAt = (end: number) => (end % 2 === 0 ? lines[end >> 1].a : lines[end >> 1].b);
   const used = new Uint8Array(lines.length);
   const made: SheetLine[] = [];
 
@@ -253,22 +265,23 @@ export function joinDashes(lines: SheetLine[], longest: number, near: number): S
   const ahead = (end: number, d: Point): { end: number; gap: number } | null => {
     const line = lines[end >> 1];
     const [x, y] = pointAt(end);
+    const aside = (qx: number, qy: number) => Math.abs((qx - x) * d[1] - (qy - y) * d[0]);
+    const width = near * 2 + longest * 0.02;
+    const visited: number[] = [];
     let best: { end: number; gap: number } | null = null;
-    for (let i = -1; i <= 1; i += 1) {
-      for (let j = -1; j <= 1; j += 1) {
-        for (const other of grid.get(keyAt(x + i * cell, y + j * cell)) ?? []) {
+    // Along the line and a little to both sides of it.
+    for (let far = 0; far <= longest * 0.8 + cell && !(best && best.gap < far - cell); far += cell * 0.5) {
+      for (const side of [-width, width]) {
+        const key = keyAt(x + d[0] * far - d[1] * side, y + d[1] * far + d[0] * side);
+        if (visited.includes(key)) continue;
+        visited.push(key);
+        for (const other of grid.get(key) ?? []) {
           const dash = lines[other >> 1];
           if (other >> 1 === end >> 1 || used[other >> 1] || dash.layer !== line.layer || dash.pen !== line.pen) continue;
           const [px, py] = pointAt(other);
           const gap = (px - x) * d[0] + (py - y) * d[1];
-          if (gap < -near * 2 || gap > longest * 0.8 || (best && gap >= best.gap)) continue;
+          if (gap < near * 2 || gap > longest * 0.8 || (best && gap >= best.gap)) continue;
           const [qx, qy] = pointAt(other ^ 1);
-          const aside = (qx0: number, qy0: number) => Math.abs((qx0 - x) * d[1] - (qy0 - y) * d[0]);
-          // A line that goes on without a gap is one of many pieces, and no dash.
-          if (gap < near * 2) {
-            if (aside(px, py) < near * 2 && (qx - px) * d[0] + (qy - py) * d[1] > 0) return null;
-            continue;
-          }
           if (aside(px, py) > near * 2 + gap * 0.02 || aside(qx, qy) > near * 3 + (gap + longest) * 0.03 || (qx - px) * d[0] + (qy - py) * d[1] < 0) continue;
           best = { end: other, gap };
         }

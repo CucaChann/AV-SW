@@ -267,6 +267,48 @@ describe("what is left out", () => {
     expect(sheet.arcs).toEqual([expect.objectContaining({ radius: 3, dashed: true })]);
   });
 
+  it("draws the pictures that objects of special programs carry", () => {
+    const words = (kind: number, ...parts: Array<["real" | "whole" | "text", ...Array<number | string>]>) => {
+      const bytes: number[] = [];
+      for (const [sort, ...values] of parts) {
+        for (const value of values) {
+          const view = new DataView(new ArrayBuffer(sort === "real" ? 8 : 4));
+          if (sort === "real") view.setFloat64(0, Number(value), true);
+          if (sort === "whole") view.setInt32(0, Number(value), true);
+          bytes.push(...(sort === "text" ? [...`${value}\0`].map((c) => c.charCodeAt(0)) : new Uint8Array(view.buffer)));
+          while (bytes.length % 4) bytes.push(0);
+        }
+      }
+      const head = new Uint8Array(new Uint32Array([bytes.length + 8, kind]).buffer);
+      return [...head, ...bytes];
+    };
+    const steps = [
+      ...words(16, ["whole", 1]),
+      ...words(6, ["whole", 2], ["real", 0, 0, 0, 10, 0, 0]),
+      ...words(20, ["whole", 1]),
+      ...words(7, ["whole", 3], ["real", 0, 0, 0, 4, 0, 0, 0, 4, 0]),
+      ...words(29, ["real", 1, 0, 0, 100, 0, 1, 0, 50, 0, 0, 1, 0, 0, 0, 0, 1]),
+      // A quarter circle that runs clockwise, as seen from below.
+      ...words(4, ["real", 0, 0, 0, 3, 0, 0, -1, 0, 1, 0, Math.PI / 2], ["whole", 0]),
+      ...words(31),
+      ...words(5, ["real", 5, 0, 0, 0, 5, 0, -5, 0, 0], ["whole", 0]),
+      ...words(9, ["whole", 3], ["real", 0, 0, 0, 1, 0, 0, 1, 1, 0], ["whole", 4, 3, 0, 1, 2]),
+      ...words(10, ["real", 20, 20, 0, 0, 0, 1, 1, 0, 0, 2, 1, 0], ["text", "DOOR 1"]),
+    ];
+    const hex = steps.map((byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+    const data = `${"00".repeat(8)}${hex}`;
+    const lines = data.match(/.{1,254}/g)!.flatMap((part) => [310, part]);
+    const sheet = read({ layers: [["0"], ["A-WALL"]], entities: [["AEC_WALL", 8, "0", 160, data.length / 2, ...lines, 100, "AecDbWall"], ["ACAD_PROXY_ENTITY", 8, "0", 90, 498, 92, 0, 93, 8, 310, "FF"]] });
+    expect(sheet.lines.map(({ a, b }) => [...a, ...b])).toEqual([[0, 0, 10, 0], [0, 0, 1, 0], [1, 0, 1, -1], [1, -1, 0, 0]].map((line) => line.map((value) => expect.closeTo(value, 6))));
+    expect(sheet.fills).toEqual([expect.objectContaining({ shade: 0.15 })]);
+    expect(sheet.arcs).toEqual([
+      expect.objectContaining({ center: close([100, -50]), radius: 3, from: expect.closeTo(270, 6), to: expect.closeTo(360, 6) }),
+      expect.objectContaining({ center: close([0, 0]), radius: expect.closeTo(5, 6), from: expect.closeTo(180, 6), to: expect.closeTo(360, 6) }),
+    ]);
+    expect(sheet.texts).toEqual([expect.objectContaining({ text: "DOOR 1", height: 2, turn: 0 })]);
+    expect(sheet.layers[sheet.lines[0].layer]).toBe("A-WALL");
+  });
+
   it("lost lines far away and lines that run for miles", () => {
     const home = drawPlan(FLAT, PLAIN);
     const text = strokesToDxf(home, { at: [5e6, 5e6] });

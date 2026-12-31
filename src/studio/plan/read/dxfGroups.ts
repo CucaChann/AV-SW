@@ -116,8 +116,11 @@ export class Entity {
   }
 }
 
+/** Things of special programs. Some carry a picture of themselves, the others can't be drawn. */
+export const OBJECTS = /^(AEC_|AECC_|ACAD_PROXY_ENTITY|ACDB|3DSOLID|BODY|REGION|SURFACE|EXTRUDEDSURFACE|LOFTEDSURFACE|PLANESURFACE|REVOLVEDSURFACE|SWEPTSURFACE|NURBSURFACE|ARC_DIMENSION|ACAD_TABLE)/;
+
 /** Extended data and handles take much room and draw nothing. */
-const useless = (code: number) => code >= 1000 || code === 5 || code === 102 || code === 105 || code === 310 || (code >= 320 && code <= 369) || (code >= 390 && code < 400);
+const useless = (code: number, type: string) => code >= 1000 || code === 5 || code === 102 || code === 105 || (code === 310 && !OBJECTS.test(type)) || (code >= 320 && code <= 369) || (code >= 390 && code < 400);
 
 /** Reads entities up to the end of their section or block. `each` gets them one by one, so that a large file doesn't stay in memory. */
 export function readEntities(groups: Groups, each: (entity: Entity) => void) {
@@ -133,7 +136,7 @@ export function readEntities(groups: Groups, each: (entity: Entity) => void) {
     if (code !== 0) {
       // From here on newer files repeat the text in another form, with the same codes.
       if (code === 101) closed = true;
-      if (current && !closed && !useless(code)) {
+      if (current && !closed && !useless(code, current.type)) {
         current.codes.push(code);
         current.values.push(value);
       }

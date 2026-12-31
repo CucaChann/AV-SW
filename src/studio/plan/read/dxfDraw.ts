@@ -1,10 +1,11 @@
 /** Turns what a DXF file holds into lines, arcs, fills and texts on a sheet. */
 import type { Point } from "../types";
 import { areasOf } from "./areas";
-import { Entity, keyOf, type Block, type DxfFile } from "./dxfGroups";
+import { Entity, keyOf, OBJECTS, type Block, type DxfFile } from "./dxfGroups";
 import { plainLines, plainText, widthOf, wrap } from "./dxfText";
 import { arcPoints, Collector } from "./ink";
 import { aim, angleOf, FLIP, inOrder, isMirrored, put, SAME, sameAngle, scale, shift, sizeOf, times, turn, type Matrix } from "./matrix";
+import { drawProxy } from "./proxy";
 import { splinePoints } from "./spline";
 
 /** Where something is drawn: inside which blocks, and what it takes over from them. */
@@ -25,9 +26,6 @@ const PATTERN = 0.6;
 
 const at = (entity: Entity, code: number): Point => [entity.number(code), entity.number(code + 10)];
 const dashedName = (name: string) => /dash|hidden|dot|cent(er|re)|phantom|border|divide|zigzag/i.test(name);
-
-/** Things without lines that other programs can see. */
-const OBJECTS = /^(AEC_|AECC_|ACAD_PROXY_ENTITY|ACDB|3DSOLID|BODY|REGION|SURFACE|EXTRUDEDSURFACE|LOFTEDSURFACE|PLANESURFACE|REVOLVEDSURFACE|SWEPTSURFACE|NURBSURFACE|ARC_DIMENSION|ACAD_TABLE)/;
 
 /** The matrix of an entity that is seen from another side: extrusion 0,0,-1 mirrors it. */
 function sideOf(entity: Entity): Matrix {
@@ -60,6 +58,13 @@ export function drawDxf(file: DxfFile): { ink: Collector; objects: number; linke
     return place.layer !== null && name === "0" ? place.layer : name;
   };
   const layerNumber = (name: string) => ink.layer(file.layers.get(keyOf(name))?.name ?? name);
+
+  /** Pictures of objects name layers by their place in the file. */
+  const layerList = [...file.layers.values()];
+  const layerAt = (index: number) => {
+    const layer = layerList[index];
+    return !layer ? layerNumber("0") : layer.frozen || layer.hidden || keyOf(layer.name) === "DEFPOINTS" ? null : layerNumber(layer.name);
+  };
 
   const isDashed = (entity: Entity, layer: string, place: Place) => {
     const own = keyOf(entity.name(6) || "BYLAYER");
@@ -351,7 +356,7 @@ export function drawDxf(file: DxfFile): { ink: Collector; objects: number; linke
     if (layer?.frozen || (layer?.hidden && entity.type !== "INSERT") || keyOf(name) === "DEFPOINTS") return;
     const run = draw[entity.type];
     if (!run) {
-      if (OBJECTS.test(entity.type)) objects += 1;
+      if (OBJECTS.test(entity.type) && !drawProxy(entity, ink, place.m, layerNumber(name), layerAt)) objects += 1;
       return;
     }
     run(entity, place.m, entity.type === "INSERT" ? -1 : layerNumber(name), isDashed(entity, name, place), place, name);
