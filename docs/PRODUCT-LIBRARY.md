@@ -56,7 +56,8 @@ numbers exactly as printed. What a sheet doesn't print is left out.
 - `distribution` is the shape of the light: `spot` (a round beam of any width,
   including soft domes), `wall-wash`, `linear-diffuse`, `linear-optic` or `omni`.
 - `colorMode` says how its color can change. Warm-dim and tunable rows name the
-  range in `cctRangeK`, which must be one of the ranges the family lists.
+  range in `cctRangeK`, written from low to high ("1800-3000"). It must be one
+  of the ranges the family lists.
 - `lightLoss` is for lenses and extrusions whose sheet only prints the share of
   light they take. It names the bare product's row, and `lightOutput()` in
   `src/library/query.ts` works out the rest and says where the number came from.
@@ -69,6 +70,194 @@ numbers exactly as printed. What a sheet doesn't print is left out.
   you download yourself.
 - A row that cites only a `photometric-file` source is a version the maker tested
   but doesn't print on the sheet.
+
+### Ordering, dimming and placing a version
+
+A sheet says more about a light than its numbers. The fields below are optional.
+Those with a `source` cite the page they were read on, like a spec does. A fact
+on a family counts for all of its rows, and a row's own takes its place. Only
+`orderingNotes` add up: the family's notes come first, then the row's.
+
+| Field | Goes on | Holds |
+| --- | --- | --- |
+| `orderCode` | row | The code or pattern that orders this version, complete as printed |
+| `packageCode` | row | The part of the code that names this output |
+| `orderingNotes` | family, row | What a person has to know before ordering |
+| `supply` | family, row | The power supply to order with it |
+| `dimmingMethods` | row | The dimming this version takes |
+| `outputByCct` | family, row | Lumens and CRI in other color temperatures |
+| `notOfferedIn` | row | Light sources and color temperatures it isn't sold in |
+| `wallWash` | family, row | Where to put a wall washer |
+| `aiming` | row | `"fixed"` for a track light that can't be aimed |
+
+**Order codes.** `orderCode` is for a code or pattern someone can order by, such
+as `XMD10930FLT`. Many sheets only print the parts of a code. Then the part that
+names this output goes in `packageCode`, and `orderCode` stays empty. Schedules
+must never show a package as an order code. Length rules find a linear light by
+its package, so a row can have both. The name of an IES file is not an order
+code.
+
+```json
+"packageCode": "7WDC"
+```
+
+**Before ordering.** `orderingNotes` are for the person who orders. Each note is
+one fact in plain words that says what to do or what won't work: "Order the
+housing, the LED module and the trim; each has its own code", "LED load only,
+driver not included", "Not dimmable". Remarks about the numbers stay in `notes`,
+and remarks for the person who checks the record in `review.notes`.
+
+```json
+"orderingNotes": [
+  {
+    "text": "220-240 V article, not for 120 V",
+    "source": {
+      "sourceId": "delta-light-boxy-r-web",
+      "locator": "Product table, row 10746 9220 B-B",
+      "excerpt": "Voltage 220-240V"
+    }
+  }
+]
+```
+
+**Power supply.** `supply` is for a fixture that doesn't run from the line.
+`text` says what to buy. `voltageV` is its output voltage, when the sheet prints
+one. Write "sold separately" only if the sheet says so. Linear light doesn't need
+this field: Light Studio plans its power supplies run by run.
+
+```json
+"supply": {
+  "text": "48 V DC remote power supply, sold separately",
+  "voltageV": 48,
+  "source": {
+    "sourceId": "pureedge-mtc48-2026",
+    "locator": "p.1, Power supply and dimming",
+    "excerpt": "POWER SUPPLY AND DIMMING (SOLD SEPARATELY) 2 x 96W 48VDC, Remote Power"
+  }
+}
+```
+
+**Dimming.** The family's `dimming.methods` lists everything its sheet offers.
+Where all tunable versions take fewer, the family says so in its specs:
+
+```json
+"dimming.tunableMethods": {
+  "value": ["dali-2"],
+  "source": {
+    "sourceId": "dmf-x-dl-v122425",
+    "locator": "p. 2, footnote 8 (Tunable White)",
+    "excerpt": "Only available in 1000 lm, DALI-2 dimming; Not available in Narrow Spot beam spread or with Hexcell Louvers. Not compatible with AWN option."
+  }
+}
+```
+
+`dimmingMethods` on a row counts for that row alone and replaces both lists.
+`["non-dimming"]` is for a version that only switches on and off. Light Studio
+puts a new light on a zone that its own version can dim on, and checks the zone's
+control against the same list.
+
+```json
+"dimmingMethods": {
+  "value": ["0-10v", "forward-phase", "reverse-phase"],
+  "source": {
+    "sourceId": "dmf-x-dl-v122425",
+    "locator": "p. 2, footnote 11 (DALI-2)",
+    "excerpt": "Only available in 1000 lm with Tunable White CCT, 1000 lm Warm Dim or 1250 lm with static CCT."
+  }
+}
+```
+
+**Other color temperatures.** `outputByCct` is the maker's table for static
+white. Copy all of it, also the color temperature the row was measured at,
+because the others are worked out from that one. `unit` is `factor` for a table
+of multipliers, else `lm` or `lm/ft`.
+
+```json
+"lumensPerFt": 496,
+"cctK": 3000,
+"cri": 95,
+"outputByCct": {
+  "unit": "lm/ft",
+  "values": [
+    { "cctK": 2400, "value": 413, "cri": 90 },
+    { "cctK": 2700, "value": 454, "cri": 95 },
+    { "cctK": 3000, "value": 496, "cri": 95 },
+    { "cctK": 3500, "value": 568, "cri": 85 },
+    { "cctK": 4000, "value": 617, "cri": 85 }
+  ],
+  "source": {
+    "sourceId": "pureedge-rvww2-2024",
+    "locator": "p.2 lumen table, 7.5W columns",
+    "excerpt": "7w (7.5 watts) … 24K 27K 30K 35K 40K … 413 454 496 568 617 … 90+ 95+ 95+ 85+ 85+"
+  }
+}
+```
+
+- The studio multiplies the row's lumens and candela by the table's value for
+  the chosen color, divided by its value for the row's own color. With factors
+  of 1 at 3000 K and 0.93 at 2700 K, 1061 lm become 987 lm.
+- `cri` is the CRI in that color, if the table prints it. When a table has one
+  column for 80 CRI and one for 90, enter each value with its `cri`. A row then
+  reads the column of its own `cri`.
+- A table on the family serves every static white row that was measured at one of
+  its color temperatures.
+- When one row stands for every color temperature, leave the color temperature
+  out of its `label`. Light Studio ties a version called "24° beam, 3000K" to
+  that color.
+- Without a table the numbers stay as measured, and the schedules say at which
+  color temperature that was.
+
+**Not sold like that.** `notOfferedIn` names the light sources (`colorModes`) and
+color temperatures (`cctK`) that the family comes in, but not with this optic or
+output.
+
+```json
+"notOfferedIn": {
+  "colorModes": ["warm-dim", "tunable-white"],
+  "source": {
+    "sourceId": "visual-comfort-el3-fixed-sheet",
+    "locator": "p.2, footnote 5",
+    "excerpt": "10° optic has a unique LED module not available with warm dim or tunable white."
+  }
+}
+```
+
+It matters most for a light source that has no row yet. Light Studio still offers
+every range in `led.warmDimRangesK` and `led.tunableRangesK`. It borrows the beam
+and lumens of the closest rows and says that the library has no output for that
+light source yet. It never borrows an order code, a CRI or a row's ordering
+notes, and it leaves out the rows whose `notOfferedIn` names the light source.
+As soon as the range has a row of its own, only its own rows are offered.
+
+**Wall washers.** `wallWash` is the layout the sheet recommends: `setbackIn` from
+the wall, `spacingIn` from center to center, and `tiltDeg` toward the wall. Enter
+the ones that are printed. "Wash the wall" uses all three, and a wall washer
+placed by hand starts at the printed tilt. Without a printed distance, the
+studio's general rule counts: as far apart as from the wall, starting at 36 in.
+
+```json
+"wallWash": {
+  "setbackIn": 36,
+  "spacingIn": 36,
+  "tiltDeg": 15,
+  "source": {
+    "sourceId": "lucifer-ctm2-ww-2025",
+    "locator": "p.5, Spacing and tilt",
+    "excerpt": "Recommended fixture spacing is 36” on center with 36” setback from wall plane with 15° tilt."
+  }
+}
+```
+
+**Track lights that don't aim.** Light Studio lets every track light tilt unless
+its row says that it is fixed.
+
+```json
+"aiming": "fixed"
+```
+
+The validator also refuses facts that can't be right, such as a table without the
+row's own color temperature, a wall-wash layout on another kind of light, or a
+row that rules out its own light source.
 
 ## Data rules
 
