@@ -1,5 +1,6 @@
 /** Furniture drawn from dimensions: beds, tables, tubs and glass screens. */
 import type { Vec3 } from "../../model/types";
+import { feet, inches } from "../../model/units";
 import type { MeshBuilder } from "../meshBuilder";
 import { choice, length, toggle, type ElementDefinition } from "./builder";
 
@@ -136,8 +137,8 @@ export const tableElement: ElementDefinition = {
       { value: 0, label: "Rectangular" },
       { value: 1, label: "Round" },
     ]),
-    length("width", "Length", 2.6, 0.6, 5),
-    length("depth", "Depth", 1.05, 0.5, 1.8),
+    length("width", "Length", feet(8), 0.6, 5),
+    length("depth", "Depth", inches(42), 0.5, 1.8),
     length("height", "Height", 0.75, 0.35, 1.1),
   ],
   finishes: [
@@ -232,7 +233,7 @@ export const glassScreenElement: ElementDefinition = {
   label: "Glass screen",
   group: "Kitchen and bath",
   mount: "floor",
-  params: [length("width", "Width", 1.2, 0.3, 5), length("height", "Height", 2.2, 0.8, 4)],
+  params: [length("width", "Width", feet(4), 0.3, 5), length("height", "Height", feet(7), 0.8, 4)],
   finishes: [{ key: "metal", label: "Channel", uses: ["metal"], default: "metal-black" }],
   size: (p) => ({ width: p.width, height: p.height, depth: 0.03 }),
   build(b) {

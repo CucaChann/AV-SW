@@ -25,6 +25,7 @@ import type { Catalog } from "../catalog/types";
 import {
   assembleLights,
   automaticWhiteBalance,
+  type LayerInfo,
   layerMix,
   LayerTable,
   type LightPlan,
@@ -113,8 +114,13 @@ type Placed<T, V> = { placed: T; key: string; visual: V };
 /** Typical room brightness, cd/m2; darker scenes stay a little darker on screen. */
 const TYPICAL_LUMINANCE = 9;
 const FADE_SECONDS = 0.8;
+/** Plain light to see a room by before it has lamps, lux. */
+const WORK_LUX = 95;
 
 const lumaOf = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+/** Light from lamps that have an output; the other layers are the sky and the sun. */
+const fromLamps = ({ zoneId, lumens }: LayerInfo) => zoneId !== null && lumens > 0;
 
 export class StudioEngine {
   readonly rig: CameraRig;
@@ -124,6 +130,8 @@ export class StudioEngine {
   plan: LightPlan | null = null;
   geometry: SceneGeometry | null = null;
   document: StudioDocument | null = null;
+  /** Average light on the surfaces per layer, for the automatic white balance here and in exports. */
+  averages = new Map<number, Rgb>();
 
   onStatus: (status: EngineStatus) => void = () => {};
   /** Runs before every picture; overlays that follow the camera hook in here. */
@@ -167,8 +175,6 @@ export class StudioEngine {
   /** Share of each sample in the room's average brightness. */
   private weights = new Float32Array(0);
   private meanLux = 80;
-  /** Average light on the surfaces per layer, for the automatic white balance. */
-  private averages = new Map<number, Rgb>();
   private mix = new Map<number, LayerMix>();
   private fade: { from: Map<number, LayerMix>; to: Map<number, LayerMix>; elapsed: number } | null = null;
   private lightDirty = false;
@@ -329,6 +335,14 @@ export class StudioEngine {
     return this.ready && !this.status.busy && this.loading === 0;
   }
 
+  /** Nothing lights the room: it has no lamps, and outside there is at most the moon. */
+  private get unlit() {
+    const { document, plan } = this;
+    if (!document || !plan) return false;
+    if (plan.layers.some(fromLamps)) return false;
+    return plan.lights.length === 0 || document.view.exterior === "night";
+  }
+
   /** White balance in use, for the readout next to the automatic setting. */
   get whiteBalance() {
     const { document, plan } = this;
@@ -395,6 +409,7 @@ export class StudioEngine {
     this.materials.setEnvironment(this.roomPicture?.texture ?? null);
     this.setEnvironment(this.roomPicture?.texture ?? null);
 
+    if (this.unlit) this.lightDirty = true;
     window.clearTimeout(this.modelTimer);
     if (this.loading > 0 && !this.ready) this.waitForFurniture();
     else this.solve();
@@ -554,12 +569,22 @@ export class StudioEngine {
       }
     });
     for (let i = 0; i < this.weights.length; i += 1) this.weights[i] /= total;
+    if (this.unlit) this.lightDirty = true;
   }
 
   private composeLight() {
-    const { field, surfaces, lux, toward, weights } = this;
+    const { field, surfaces, lux, toward, weights, plan } = this;
     this.lightDirty = false;
-    if (!field || !surfaces || field.layerIds.length === 0) return;
+    if (this.unlit && (this.photoDisplay ?? this.mode) === "picture") {
+      this.layWorkLight();
+      return;
+    }
+    if (!field || !surfaces || !plan) return;
+    // Until the first lamp is solved, or daylight in a room without lamps, surfaces keep the light they have.
+    const lamps = plan.layers.filter(fromLamps);
+    const awaited = lamps.length > 0 ? lamps : plan.layers.filter(({ zoneId }) => zoneId === null);
+    const solved = field.layerIds;
+    if (awaited.length > 0 && !awaited.some(({ index }) => solved.includes(index))) return;
     field.compose(this.mix, lux, toward);
     this.solved.forEach((drawn, index) => {
       const offset = surfaces.meshOffset[index];
@@ -585,6 +610,21 @@ export class StudioEngine {
     this.meanLux = mean / Math.max(area, 1e-6);
     this.shared.uMeanLux.value = this.meanLux;
     this.brightness = Math.max(0.02, soft ** 2 / Math.PI);
+    this.onLight();
+  }
+
+  /** Shows a room without lamps. It comes from above and one side, so that shapes stand out. */
+  private layWorkLight() {
+    for (const { light, toward, normals } of this.meshes) {
+      const lux = light.array as Float32Array;
+      for (let i = 0; i < lux.length; i += 3) lux.fill(WORK_LUX * (0.85 + 0.15 * normals[i + 1] + 0.06 * normals[i]), i, i + 3);
+      (toward.array as Float32Array).fill(0);
+      light.needsUpdate = true;
+      toward.needsUpdate = true;
+    }
+    this.meanLux = WORK_LUX;
+    this.shared.uMeanLux.value = WORK_LUX;
+    this.brightness = TYPICAL_LUMINANCE;
     this.onLight();
   }
 
@@ -837,6 +877,7 @@ export class StudioEngine {
     const tall = width < height && this.width >= this.height;
     this.photographing = true;
     this.photoDisplay = display;
+    this.lightDirty = true;
     try {
       pipeline.setSize(width, height);
       this.settleLight();
@@ -866,6 +907,7 @@ export class StudioEngine {
     } finally {
       this.photographing = false;
       this.photoDisplay = null;
+      this.lightDirty = true;
       pipeline.dispose();
       film.dispose();
       if (!this.disposed) {
@@ -932,6 +974,7 @@ export class StudioEngine {
 
   setDisplay(mode: DisplayMode, topLux = 500) {
     this.mode = mode;
+    this.lightDirty = true;
     this.shared.uHeatMax.value = topLux;
     this.invalidate();
   }

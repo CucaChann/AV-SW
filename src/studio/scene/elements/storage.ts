@@ -1,4 +1,5 @@
 import type { Vec3 } from "../../model/types";
+import { feet, inches } from "../../model/units";
 import type { MeshBuilder } from "../meshBuilder";
 import { count, length, seededRandom, toggle, type ElementBuilder, type ElementDefinition } from "./builder";
 import { fillCompartment } from "./decor";
@@ -17,10 +18,10 @@ export const nicheElement: ElementDefinition = {
   group: "Millwork",
   mount: "wall",
   hangs: true,
-  defaultElevation: 0.85,
+  defaultElevation: inches(36),
   params: [
-    length("width", "Width", 1.1, 0.25, 4),
-    length("height", "Height", 1.5, 0.25, 3),
+    length("width", "Width", inches(42), 0.25, 4),
+    length("height", "Height", feet(5), 0.25, 3),
     length("depth", "Depth", 0.3, 0.1, 0.6),
     count("shelves", "Shelves", 2, 0, 8),
     toggle("decor", "Styled", true),
@@ -105,9 +106,9 @@ export const bookcaseElement: ElementDefinition = {
   group: "Millwork",
   mount: "wall",
   params: [
-    length("width", "Width", 2.7, 0.5, 7),
-    length("height", "Height", 2.5, 0.8, 3.6),
-    length("depth", "Shelf depth", 0.34, 0.2, 0.7),
+    length("width", "Width", feet(9), 0.5, 7),
+    length("height", "Height", feet(8), 0.8, 3.6),
+    length("depth", "Shelf depth", inches(14), 0.2, 0.7),
     count("bays", "Bays", 3, 1, 10),
     count("shelves", "Shelves", 4, 1, 9),
     length("base", "Cabinet height", 0.6, 0, 1),
@@ -188,12 +189,12 @@ export const floatingShelvesElement: ElementDefinition = {
   group: "Millwork",
   mount: "wall",
   hangs: true,
-  defaultElevation: 1,
+  defaultElevation: inches(40),
   params: [
-    length("width", "Width", 1.6, 0.3, 5),
+    length("width", "Width", feet(5), 0.3, 5),
     length("depth", "Depth", 0.28, 0.12, 0.6),
     count("count", "Shelves", 3, 1, 8),
-    length("spacing", "Spacing", 0.42, 0.2, 0.8),
+    length("spacing", "Spacing", inches(16), 0.2, 0.8),
     length("thickness", "Thickness", 0.05, 0.02, 0.12),
     toggle("decor", "Styled", true),
   ],
@@ -260,8 +261,8 @@ export const closetElement: ElementDefinition = {
   group: "Millwork",
   mount: "wall",
   params: [
-    length("width", "Width", 3.2, 0.8, 9),
-    length("height", "Height", 2.5, 1.8, 3.4),
+    length("width", "Width", feet(10), 0.8, 9),
+    length("height", "Height", feet(8), 1.8, 3.4),
     length("depth", "Depth", 0.6, 0.35, 0.8),
     count("bays", "Bays", 3, 1, 10),
     toggle("decor", "Styled", true),

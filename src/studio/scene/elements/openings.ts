@@ -1,16 +1,22 @@
 import type { Vec3 } from "../../model/types";
+import { feet, inches } from "../../model/units";
 import type { MeshBuilder } from "../meshBuilder";
 import { count, length, type ElementDefinition } from "./builder";
+
+/** Inside faces stick out this far, or single background pixels show between them and the wall. */
+const LIP = 0.0015;
 
 /** Inside faces of a hole in the wall: bottom, top, left, right. */
 export function reveal(builder: MeshBuilder, w: number, h: number, depth: number, step: number) {
   const x = w / 2;
   const across: Vec3 = [w, 0, 0];
   const up: Vec3 = [0, h, 0];
-  builder.quad([-x, 0, 0], across, [0, 0, -depth], { step });
-  builder.quad([-x, h, -depth], across, [0, 0, depth], { step });
-  builder.quad([-x, 0, 0], [0, 0, -depth], up, { step, turnGrain: true });
-  builder.quad([x, 0, -depth], [0, 0, depth], up, { step, turnGrain: true });
+  const inward: Vec3 = [0, 0, -depth - LIP];
+  const outward: Vec3 = [0, 0, depth + LIP];
+  builder.quad([-x, 0, LIP], across, inward, { step });
+  builder.quad([-x, h, -depth], across, outward, { step });
+  builder.quad([-x, 0, LIP], inward, up, { step, turnGrain: true });
+  builder.quad([x, 0, -depth], outward, up, { step, turnGrain: true });
 }
 
 const WALL_DEPTH = 0.2;
@@ -21,10 +27,10 @@ export const windowElement: ElementDefinition = {
   group: "Openings",
   mount: "wall",
   hangs: true,
-  defaultElevation: 0.45,
+  defaultElevation: inches(18),
   params: [
-    length("width", "Width", 1.8, 0.4, 7),
-    length("height", "Height", 2.1, 0.4, 3.6),
+    length("width", "Width", feet(6), 0.4, 7),
+    length("height", "Height", feet(7), 0.4, 3.6),
     count("columns", "Panes across", 2, 1, 8),
     count("rows", "Panes high", 1, 1, 6),
   ],
@@ -68,7 +74,7 @@ export const doorElement: ElementDefinition = {
   label: "Door",
   group: "Openings",
   mount: "wall",
-  params: [length("width", "Width", 0.9, 0.6, 2.4), length("height", "Height", 2.4, 1.9, 3.4)],
+  params: [length("width", "Width", feet(3), 0.6, 2.4), length("height", "Height", feet(8), 1.9, 3.4)],
   finishes: [
     { key: "leaf", label: "Door", uses: ["cabinet"], default: "lacquer-white" },
     { key: "hardware", label: "Hardware", uses: ["metal"], default: "metal-black" },

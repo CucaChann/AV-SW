@@ -2,6 +2,7 @@
 import type { Catalog } from "../catalog/types";
 import { Draft } from "./draft";
 import type { Room, StudioDocument } from "./types";
+import { feet } from "./units";
 
 export type Template = {
   id: string;
@@ -320,12 +321,12 @@ function stairHall(catalog: Catalog) {
 }
 
 function emptyRoom(catalog: Catalog) {
-  const d = new Draft("New room", room(6, 5, 2.75), catalog);
+  const d = new Draft("New room", room(feet(20), feet(16), feet(9)), catalog);
   d.zone("Zone 1");
   d.scene("Full", { "Zone 1": 1 });
   d.settings({ exterior: "night" });
-  d.view("Inside", [-0.6, 1.5, 2.35], [0.3, 1.25, -2.5], 60);
-  d.view("From above", [4.4, 5.8, 5.8], [0, 0.6, -0.2], 38);
+  d.view("Inside", [-0.6, 1.5, 2.3], [0.3, 1.25, -2.5], 60);
+  d.view("From above", [5.2, 7.2, 7.4], [0, 0.4, 0], 38);
   return d.build();
 }
 

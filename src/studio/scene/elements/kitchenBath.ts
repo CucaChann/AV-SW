@@ -1,4 +1,5 @@
 import type { Vec3 } from "../../model/types";
+import { feet, inches } from "../../model/units";
 import { choice, count, length, toggle, type ElementBuilder, type ElementDefinition } from "./builder";
 import { cabinetFronts } from "./storage";
 
@@ -66,13 +67,13 @@ export const kitchenElement: ElementDefinition = {
   group: "Kitchen and bath",
   mount: "wall",
   params: [
-    length("width", "Width", 3.9, 0.9, 10),
+    length("width", "Width", feet(13), 0.9, 10),
     choice("uppers", "Above the counter", 1, [
       { value: 0, label: "Nothing" },
       { value: 1, label: "Wall cabinets" },
       { value: 2, label: "Open shelves" },
     ]),
-    length("upperHeight", "Cabinet height", 0.95, 0.4, 1.6),
+    length("upperHeight", "Cabinet height", inches(36), 0.4, 1.6),
     toggle("sink", "Sink", true),
     toggle("cooktop", "Cooktop", true),
   ],
@@ -129,8 +130,8 @@ export const islandElement: ElementDefinition = {
   group: "Kitchen and bath",
   mount: "floor",
   params: [
-    length("width", "Length", 2.7, 1, 6),
-    length("depth", "Depth", 1.1, 0.6, 2),
+    length("width", "Length", feet(9), 1, 6),
+    length("depth", "Depth", inches(42), 0.6, 2),
     length("overhang", "Seating overhang", 0.32, 0, 0.45),
     toggle("waterfall", "Waterfall ends", true),
   ],
@@ -177,11 +178,11 @@ export const vanityElement: ElementDefinition = {
   group: "Kitchen and bath",
   mount: "wall",
   params: [
-    length("width", "Width", 1.8, 0.6, 4),
+    length("width", "Width", feet(6), 0.6, 4),
     count("basins", "Basins", 2, 1, 3),
     toggle("floating", "Floating", true),
-    length("mirrorHeight", "Mirror height", 1.15, 0.4, 2),
-    length("mirrorWidth", "Mirror width", 1.7, 0.4, 4),
+    length("mirrorHeight", "Mirror height", inches(42), 0.4, 2),
+    length("mirrorWidth", "Mirror width", inches(66), 0.4, 4),
   ],
   finishes: [
     { key: "cabinet", label: "Cabinet", uses: ["cabinet"], default: "walnut-veneer" },

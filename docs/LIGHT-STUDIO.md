@@ -28,7 +28,8 @@ Rooms are kept in the browser they were made in, and can be saved to a
 - **Lights.** Search the catalog, pick the version, color temperature and
   finish, and click to place. Lights snap to rows and to each other. Accent
   lights aim where you click. Linear light follows the millwork or is drawn
-  freely.
+  freely. Drop an `.ies` file on the room to give the selected light the
+  maker's measured beam.
 - **Light this room.** Lays out general, accent, wall-wash and linear light in
   one step, using the brands you choose.
 - **Zones and scenes.** Each zone is one dimmer. Scenes set the level, and the

@@ -340,6 +340,11 @@ function ElementInspector({ element }: { element: Element }) {
   const raises = definition ? definition.hangs : model?.mount !== "floor";
   const isArt = element.kind === "art" || model?.group === "Art";
   const scale = element.params.scale > 0 ? element.params.scale : 1;
+  /** Drapery and wall panels are made for tall rooms and stop at the ceiling, so their height here is what's left of it. */
+  const shown = (spec: ParamSpec) => {
+    const value = definition ? paramValue(definition, element, spec.key) : spec.default;
+    return spec.key === "height" ? Math.min(value, size.height) : value;
+  };
   const setParam = (key: string) => (value: number) =>
     store.change((doc) => updateElement(anchorRuns(doc, slots), element.id, { params: { ...element.params, [key]: value } }));
   const turn = (degrees: number) => set({ rotation: (Math.round(degrees) + 360) % 360 });
@@ -378,15 +383,15 @@ function ElementInspector({ element }: { element: Element }) {
         <Section title="Size">
           <div className="st-row">
             {lengths.map((spec) => (
-              <ParamField key={spec.key} spec={spec} value={paramValue(definition, element, spec.key)} onChange={setParam(spec.key)} />
+              <ParamField key={spec.key} spec={spec} value={shown(spec)} onChange={setParam(spec.key)} />
             ))}
           </div>
           {toggles.map((spec) => (
-            <ParamField key={spec.key} spec={spec} value={paramValue(definition, element, spec.key)} onChange={setParam(spec.key)} />
+            <ParamField key={spec.key} spec={spec} value={shown(spec)} onChange={setParam(spec.key)} />
           ))}
         </Section>
       ) : (
-        toggles.map((spec) => definition && <ParamField key={spec.key} spec={spec} value={paramValue(definition, element, spec.key)} onChange={setParam(spec.key)} />)
+        toggles.map((spec) => <ParamField key={spec.key} spec={spec} value={shown(spec)} onChange={setParam(spec.key)} />)
       )}
       {element.kind === "model" ? (
         <Section title="Size">

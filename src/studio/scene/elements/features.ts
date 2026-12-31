@@ -1,4 +1,5 @@
 import type { Vec3 } from "../../model/types";
+import { feet, inches } from "../../model/units";
 import { wallHeight } from "../frames";
 import { choice, count, length, toggle, type ElementBuilder, type ElementDefinition } from "./builder";
 
@@ -10,10 +11,10 @@ export const artElement: ElementDefinition = {
   group: "Features",
   mount: "wall",
   hangs: true,
-  defaultElevation: 0.95,
+  defaultElevation: inches(36),
   params: [
-    length("width", "Width", 1.2, 0.2, 4),
-    length("height", "Height", 1.5, 0.2, 3),
+    length("width", "Width", feet(4), 0.2, 4),
+    length("height", "Height", feet(5), 0.2, 3),
     length("offset", "Off the wall", 0, 0, 1),
     toggle("frame", "Frame", true),
   ],
@@ -48,10 +49,10 @@ export const fireplaceElement: ElementDefinition = {
   group: "Features",
   mount: "wall",
   params: [
-    length("width", "Width", 2.4, 1.2, 6),
-    length("height", "Height", 3.6, 1, 4.5),
+    length("width", "Width", feet(8), 1.2, 6),
+    length("height", "Height", feet(12), 1, 4.5),
     length("depth", "Depth", 0.36, 0.2, 0.9),
-    length("openingWidth", "Firebox width", 1.4, 0.5, 3.5),
+    length("openingWidth", "Firebox width", inches(54), 0.5, 3.5),
     length("openingHeight", "Firebox height", 0.46, 0.3, 1.2),
     length("hearth", "Hearth height", 0.36, 0, 0.6),
   ],
@@ -109,7 +110,7 @@ export const featurePanelElement: ElementDefinition = {
   group: "Features",
   mount: "wall",
   params: [
-    length("width", "Width", 2.6, 0.4, 10),
+    length("width", "Width", feet(8), 0.4, 10),
     length("height", "Height", 4, 0.4, 4.5),
     length("thickness", "Thickness", 0.05, 0.02, 0.3),
   ],
@@ -147,7 +148,7 @@ export const displayElement: ElementDefinition = {
   group: "Features",
   mount: "wall",
   hangs: true,
-  defaultElevation: 0.65,
+  defaultElevation: inches(26),
   params: [
     choice("diagonal", "Size", 77, [55, 65, 77, 83, 98].map((value) => ({ value, label: `${value}"` }))),
     length("offset", "Off the wall", 0, 0, 1),
@@ -178,7 +179,7 @@ export const stairElement: ElementDefinition = {
     count("risers", "Risers", 9, 2, 18),
     length("rise", "Rise", 0.178, 0.12, 0.2),
     length("run", "Tread depth", 0.28, 0.22, 0.36),
-    length("width", "Stair width", 1.1, 0.7, 2),
+    length("width", "Stair width", inches(42), 0.7, 2),
   ],
   finishes: [
     { key: "tread", label: "Treads", uses: ["cabinet", "floor", "counter"], default: "oak-veneer" },
@@ -219,7 +220,7 @@ export const plinthElement: ElementDefinition = {
   label: "Plinth",
   group: "Features",
   mount: "floor",
-  params: [length("width", "Width", 0.4, 0.15, 2), length("depth", "Depth", 0.4, 0.15, 2), length("height", "Height", 0.95, 0.1, 1.6)],
+  params: [length("width", "Width", 0.4, 0.15, 2), length("depth", "Depth", 0.4, 0.15, 2), length("height", "Height", inches(36), 0.1, 1.6)],
   finishes: [{ key: "body", label: "Material", uses: ["counter", "cabinet", "wall"], default: "lacquer-white" }],
   size: (p) => ({ width: p.width, height: p.height, depth: p.depth }),
   build(b) {
@@ -235,11 +236,11 @@ export const headboardElement: ElementDefinition = {
   group: "Features",
   mount: "wall",
   params: [
-    length("width", "Width", 3.4, 1.2, 7),
-    length("height", "Height", 1.3, 0.8, 2.6),
+    length("width", "Width", feet(11), 1.2, 7),
+    length("height", "Height", inches(52), 0.8, 2.6),
     length("channel", "Channel width", 0.17, 0.08, 0.6),
     toggle("nightstands", "Nightstands", true),
-    length("bed", "Bed width", 1.95, 0.9, 2.3),
+    length("bed", "Bed width", inches(76), 0.9, 2.3),
   ],
   finishes: [
     { key: "fabric", label: "Upholstery", uses: ["fabric"], default: "linen-natural" },
@@ -309,7 +310,7 @@ export const draperyElement: ElementDefinition = {
   group: "Soft goods",
   mount: "wall",
   params: [
-    length("width", "Width", 1.2, 0.3, 9),
+    length("width", "Width", feet(4), 0.3, 9),
     length("height", "Height", 4, 1, 4.5),
     length("pleat", "Pleat width", 0.13, 0.08, 0.3),
   ],
@@ -358,7 +359,7 @@ export const rugElement: ElementDefinition = {
   label: "Area rug",
   group: "Soft goods",
   mount: "floor",
-  params: [length("width", "Width", 3.2, 0.6, 9), length("depth", "Depth", 2.5, 0.6, 9)],
+  params: [length("width", "Width", feet(10), 0.6, 9), length("depth", "Depth", feet(8), 0.6, 9)],
   finishes: [{ key: "pile", label: "Rug", uses: ["rug"], default: "carpet-wool" }],
   size: (p) => ({ width: p.width, height: 0.014, depth: p.depth }),
   build(b) {
