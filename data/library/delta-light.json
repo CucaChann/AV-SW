@@ -1632,6 +1632,7 @@
       "orderingNotes": [
         {
           "text": "220-240 V article, not for 120 V",
+          "warning": true,
           "source": {
             "sourceId": "delta-light-boxy-r-web",
             "locator": "Product table, row 10746 9220 B-B",
@@ -1679,6 +1680,7 @@
       "orderingNotes": [
         {
           "text": "220-240 V article, not for 120 V",
+          "warning": true,
           "source": {
             "sourceId": "delta-light-boxy-r-web",
             "locator": "Product table, row 10746 9320 B-B",
@@ -1726,6 +1728,7 @@
       "orderingNotes": [
         {
           "text": "220-240 V article, not for 120 V",
+          "warning": true,
           "source": {
             "sourceId": "delta-light-boxy-r-web",
             "locator": "Product table, row 10746 9230 B-B",
@@ -1773,6 +1776,7 @@
       "orderingNotes": [
         {
           "text": "220-240 V article, not for 120 V",
+          "warning": true,
           "source": {
             "sourceId": "delta-light-boxy-r-web",
             "locator": "Product table, row 10746 9330 B-B",
@@ -1820,6 +1824,7 @@
       "orderingNotes": [
         {
           "text": "220-240 V article, not for 120 V",
+          "warning": true,
           "source": {
             "sourceId": "delta-light-boxy-r-web",
             "locator": "Product table, row 10745 9038 B-B",

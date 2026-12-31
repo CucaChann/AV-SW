@@ -362,7 +362,7 @@ describe("published light output", () => {
       outputByCct: byFactor as Record<string, unknown>,
       wallWash: { setbackIn: 36, spacingIn: 36, tiltDeg: 15, source: cited } as Record<string, unknown>,
       supply: { text: "48 V DC power supply, sold separately", voltageV: 48, source: cited },
-      orderingNotes: [{ text: "Needs a trim", source: cited }],
+      orderingNotes: [{ text: "Needs a trim", source: cited }, { text: "220-240 V article", warning: true, source: { ...cited } }],
     };
     Object.assign(file.families[0], facts);
     Object.assign(file.photometry[0], {

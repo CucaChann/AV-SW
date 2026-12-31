@@ -185,8 +185,11 @@ const usage = {
   outputByCct: outputByCctSchema.optional(),
   wallWash: wallWashSchema.optional(),
   supply: supplySchema.optional(),
-  /** What a person has to know before ordering, in plain words. Remarks about the data go in `notes`. */
-  orderingNotes: z.array(z.strictObject({ text, source: sourceRefSchema })).optional(),
+  /**
+   * What a person has to know before ordering, in plain words. A `warning` makes
+   * the order useless when nobody reads it. Remarks about the data go in `notes`.
+   */
+  orderingNotes: z.array(z.strictObject({ text, warning: z.boolean().optional(), source: sourceRefSchema })).optional(),
 };
 
 export const manufacturerSchema = z.strictObject({

@@ -59,8 +59,8 @@ export type LightOption = {
   packageCode?: string;
   /** Dimming this version takes instead of its family's. `resolveProduct` and `chosenFamily` give the family with it. */
   controls?: ControlType[];
-  /** What to know before ordering. */
-  orderingNotes?: CitedText[];
+  /** What to know before ordering; a warning belongs among the checks, not only in a footnote. */
+  orderingNotes?: Array<CitedText & { warning?: boolean }>;
   /** Power supply to order with a light that doesn't run from the line. */
   supply?: CitedText & { voltageV?: number };
   /** Where the maker puts this wall washer: metres from the wall and apart, degrees toward it. */

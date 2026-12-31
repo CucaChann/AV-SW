@@ -206,7 +206,7 @@ describe("library products in the studio", () => {
         [family(facts)],
         [
           row({ id: "plain", packageCode: "9010D" }),
-          row({ id: "own", supply: { text: "Remote constant-current driver, sold separately", source }, orderingNotes: [{ text: "220-240 V article", source }] }),
+          row({ id: "own", supply: { text: "Remote constant-current driver, sold separately", source }, orderingNotes: [{ text: "220-240 V article", warning: true, source }] }),
         ],
       ),
     );
@@ -215,7 +215,7 @@ describe("library products in the studio", () => {
     expect(plain).toMatchObject({ packageCode: "9010D", supply: { text: "48 V DC power supply, sold separately", voltageV: 48, citation }, orderingNotes: [{ text: "Needs a trim", citation }] });
     expect(own.supply).toMatchObject({ text: "Remote constant-current driver, sold separately", citation });
     expect(own.supply?.voltageV).toBeUndefined();
-    expect(own.orderingNotes?.map((note) => note.text)).toEqual(["Needs a trim", "220-240 V article"]);
+    expect(own.orderingNotes?.map((note) => [note.text, note.warning])).toEqual([["Needs a trim", undefined], ["220-240 V article", true]]);
   });
 
   it("gives wall washers, and nothing else, the maker's layout", () => {
@@ -337,7 +337,7 @@ describe("the bundled catalog", () => {
 
     const boxy = chosen("delta-light-boxy-r", "delta-light-boxy-r-20-6-9w-3000k");
     expect(boxy.family.controls).toEqual(["switched"]);
-    expect(boxy.option.orderingNotes?.map(({ text }) => text)).toEqual(expect.arrayContaining([expect.stringMatching(/^220-240 V/), expect.stringMatching(/^Not dimmable/)]));
+    expect(boxy.option.orderingNotes).toMatchObject([{ text: expect.stringMatching(/^220-240 V/), warning: true }, { text: expect.stringMatching(/^Not dimmable/) }]);
 
     // The strip's 496 lm/ft are for 3000 K; its table prints 413 lm/ft at 90 CRI for 2400 K.
     const wash = chosen("pureedge-reveal-wall-wash-2", "pureedge-rvww2-7wdc-30k", 2400).option;

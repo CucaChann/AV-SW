@@ -173,7 +173,7 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
   // Another range of the same kind of light takes the same drivers.
   const methods = (row.colorMode ?? "static-white") === version.led ? row.dimmingMethods?.value : undefined;
   const byCct = ownRow && cctFactors(family, row);
-  const orderingNotes = [...(family.orderingNotes ?? []), ...(ownRow?.orderingNotes ?? [])].map(citedText);
+  const orderingNotes = [...(family.orderingNotes ?? []), ...(ownRow?.orderingNotes ?? [])].map((note) => ({ ...citedText(note), warning: note.warning }));
   const supply = row.supply ?? family.supply;
   const layout = row.distribution === "wall-wash" ? row.wallWash ?? family.wallWash : undefined;
 

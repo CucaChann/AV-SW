@@ -104,13 +104,16 @@ code.
 **Before ordering.** `orderingNotes` are for the person who orders. Each note is
 one fact in plain words that says what to do or what won't work: "Order the
 housing, the LED module and the trim; each has its own code", "LED load only,
-driver not included", "Not dimmable". Remarks about the numbers stay in `notes`,
-and remarks for the person who checks the record in `review.notes`.
+driver not included", "Not dimmable". `"warning": true` is for a note that makes
+the order useless when nobody reads it, such as the wrong voltage: it belongs
+among the checks, not only in a footnote. Remarks about the numbers stay in
+`notes`, and remarks for the person who checks the record in `review.notes`.
 
 ```json
 "orderingNotes": [
   {
     "text": "220-240 V article, not for 120 V",
+    "warning": true,
     "source": {
       "sourceId": "delta-light-boxy-r-web",
       "locator": "Product table, row 10746 9220 B-B",
