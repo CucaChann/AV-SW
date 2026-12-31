@@ -1,9 +1,9 @@
 /** Shared plumbing for the parametric elements (millwork, openings, features). */
 import type { Element, Room, Vec3 } from "../../model/types";
 import { toBuildable } from "../../model/units";
-import type { FinishUse } from "../finishes";
+import { rowsOf, type FinishUse } from "../finishes";
 import { elementFrame } from "../frames";
-import { directionToWorld, MeshBuilder, toWorld, type Frame } from "../meshBuilder";
+import { directionToWorld, MeshBuilder, seededNumbers, toWorld, type Frame } from "../meshBuilder";
 import type { LightSlot, Opening, Pane, SceneMesh, SlotKind } from "../types";
 
 export type ElementGroup = "Openings" | "Millwork" | "Kitchen and bath" | "Features" | "Soft goods" | "Furniture";
@@ -84,6 +84,9 @@ export function paramValue(definition: ElementDefinition, element: Element, key:
   return spec.kind === "length" ? held : Math.round(held);
 }
 
+/** Edges are eased this much, as a cabinetmaker does with sandpaper. */
+const EASED = 0.0012;
+
 export class ElementBuilder {
   readonly frame: Frame;
   readonly slots: LightSlot[] = [];
@@ -111,7 +114,8 @@ export class ElementBuilder {
   part(name: string, finish: string, options: Partial<SceneMesh> = {}): MeshBuilder {
     let part = this.parts.get(name);
     if (!part) {
-      part = { builder: new MeshBuilder(this.frame), finish: this.finish(finish), options };
+      const id = this.finish(finish);
+      part = { builder: new MeshBuilder(this.frame, { seed: this.element.id, rows: rowsOf(id), soft: EASED }), finish: id, options };
       this.parts.set(name, part);
     }
     return part.builder;
@@ -171,13 +175,4 @@ export class ElementBuilder {
 }
 
 /** Repeatable random numbers, so decor never changes between rebuilds. */
-export function seededRandom(text: string) {
-  let state = 2166136261;
-  for (let i = 0; i < text.length; i += 1) state = Math.imul(state ^ text.charCodeAt(i), 16777619);
-  return () => {
-    state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d);
-    state = Math.imul(state ^ (state >>> 12), 0x297a2d39);
-    state ^= state >>> 15;
-    return (state >>> 0) / 4294967296;
-  };
-}
+export const seededRandom = seededNumbers;

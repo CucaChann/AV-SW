@@ -7,6 +7,10 @@ credit appreciated but not required. All files were resized and recompressed for
 was done to a model is in the last column of its table and in `models/manifest.json`. Check an
 asset's own page before reusing it outside this project.
 
+Every folder in `textures/` also has a `fine.webp`: what the same source shows, at twice the
+sharpness, between the pixels of the other pictures (lighter and darker above, height below). The app
+adds it to surfaces close to the camera.
+
 The pictures in `rooms/` and `thumbs/` were made with Light Studio itself.
 
 ## Textures

@@ -6,6 +6,8 @@
  * bounces with. For textured finishes it is measured from the texture itself.
  */
 import { hexToLinear, type Rgb } from "../photometry/color";
+import type { TextureRows } from "./meshBuilder";
+import type { Clouds, Micro, MicroKind } from "./micro";
 
 export type FinishUse =
   | "floor"
@@ -38,6 +40,10 @@ export type Finish = {
   clearcoat?: number;
   /** Soft fabric sheen. */
   sheen?: number;
+  /** Structure too small for the texture. */
+  micro?: Micro;
+  /** How uneven it is over a hand or an arm's length. */
+  clouds?: Clouds;
 };
 
 type FinishInput = Omit<Finish, "reflectance" | "metalness" | "relief" | "color" | "roughness"> & {
@@ -48,30 +54,85 @@ type FinishInput = Omit<Finish, "reflectance" | "metalness" | "relief" | "color"
   relief?: number;
 };
 
+/** Where the boards and stones of a texture meet, measured in the texture. */
+const ROWS: Record<string, Omit<TextureRows, "tile">> = {
+  "oak-wide-plank": {
+    across: "u",
+    joints: [0.0653, 0.1904, 0.3153, 0.4403, 0.5651, 0.6901, 0.8152, 0.9404],
+    ends: [[0.0596], [0.9082], [0.7532], [0.5825], [0.9009], [0.7515], [0.602], [0.2056]],
+  },
+  "dark-oak-plank": {
+    across: "u",
+    joints: [0.0005, 0.111, 0.2223, 0.3337, 0.4438, 0.5556, 0.667, 0.7781, 0.8889],
+    ends: [[0.0864], [0.2944], [0.6294], [0.0835], [0.3071], [0.6274], [0.8647], [0.0347], [0.605]],
+  },
+  limestone: {
+    across: "v",
+    joints: [0.0036, 0.3184, 0.5555, 0.7935],
+    ends: [
+      [0.065, 0.314, 0.5664, 0.8169],
+      [0.3067, 0.5912, 0.9146],
+      [0.0601, 0.4644, 0.6939],
+      [0.0196, 0.3418, 0.6472],
+    ],
+  },
+};
+
+const micro = (kind: MicroKind, slope: number, rough: number, tone: number): Micro => ({ kind, slope, rough, tone });
+const clouds = (tone: number, rough: number, wave = 0): Clouds => ({ tone, rough, wave });
+
+/**
+ * Structure and unevenness of materials that come in several colors. Chosen by
+ * eye: enough to see up close and in reflections, too little to change how light
+ * or how glossy something is.
+ */
+const PAINT = { micro: micro("stipple", 0.03, 0.05, 0), clouds: clouds(0.012, 0.06, 0.0015) };
+const PLASTER = { micro: micro("grit", 0.035, 0.06, 0.012), clouds: clouds(0.02, 0.05, 0.004) };
+const VENEER = { micro: micro("pores", 0.04, 0.1, 0.06), clouds: clouds(0.035, 0.09, 0.0012) };
+const BOARDS = { micro: micro("pores", 0.05, 0.12, 0.05), clouds: clouds(0.03, 0.13, 0.002) };
+const LACQUER = { micro: micro("polish", 0.004, 0.1, 0), clouds: clouds(0.006, 0.1, 0.0015) };
+const POLISHED = { micro: micro("polish", 0.0015, 0.18, 0), clouds: clouds(0.01, 0.12, 0.0008) };
+const BRUSHED = { micro: micro("brushed", 0.05, 0.12, 0.03), clouds: clouds(0.015, 0.1, 0.002) };
+const CLOTH = { micro: micro("weave", 0.12, 0.03, 0.04), clouds: clouds(0.03, 0.02) };
+const GLAZE = { micro: micro("polish", 0.012, 0.15, 0), clouds: clouds(0.03, 0.1, 0.004) };
+const WOOL = { clouds: clouds(0.045, 0.03) };
+
+export type TextureData = {
+  tileMeters: number;
+  mean: Rgb;
+  roughness: number;
+  /**
+   * The picture that sharpens this texture up close: pixels along each side (the
+   * others have half as many), the largest change of color in it as a share, and
+   * the largest height in its own pixels.
+   */
+  fine: { size: number; tone: number; height: number };
+};
+
 /** Measured from the shipped textures (public/studio/textures/manifest.json). */
-export const TEXTURE_DATA: Record<string, { tileMeters: number; mean: Rgb; roughness: number }> = {
-  "oak-wide-plank": { tileMeters: 1.7, mean: [0.479, 0.3382, 0.2121], roughness: 0.38 },
-  "walnut-herringbone": { tileMeters: 3.4, mean: [0.1555, 0.0827, 0.0451], roughness: 0.36 },
-  "dark-oak-plank": { tileMeters: 1.7, mean: [0.0721, 0.0426, 0.0262], roughness: 0.47 },
-  "marble-white": { tileMeters: 2.0021, mean: [0.7378, 0.7325, 0.7076], roughness: 0.19 },
-  limestone: { tileMeters: 1.5, mean: [0.5955, 0.5227, 0.4013], roughness: 0.51 },
-  "concrete-polished": { tileMeters: 3.2, mean: [0.3049, 0.2924, 0.2685], roughness: 0.32 },
-  "carpet-wool": { tileMeters: 0.6, mean: [0.5521, 0.4982, 0.4129], roughness: 0.81 },
-  "plaster-smooth": { tileMeters: 2, mean: [0.7844, 0.7634, 0.7095], roughness: 0.92 },
-  "plaster-limewash": { tileMeters: 4, mean: [0.6172, 0.5224, 0.4017], roughness: 0.91 },
-  "paint-eggshell": { tileMeters: 1.9981, mean: [0.843, 0.8322, 0.7801], roughness: 0.6 },
-  "brick-white": { tileMeters: 1.8, mean: [0.7528, 0.7343, 0.6764], roughness: 0.93 },
-  "stone-split": { tileMeters: 1.5, mean: [0.3422, 0.2966, 0.2347], roughness: 0.71 },
-  "wood-slat-or-panel": { tileMeters: 2, mean: [0.2233, 0.1251, 0.0667], roughness: 0.72 },
-  "wallcovering-linen": { tileMeters: 1.8, mean: [0.5508, 0.4751, 0.3511], roughness: 0.75 },
-  "tile-zellige": { tileMeters: 1.27, mean: [0.7281, 0.7119, 0.6584], roughness: 0.24 },
-  "walnut-veneer": { tileMeters: 1.8, mean: [0.1682, 0.089, 0.0497], roughness: 0.58 },
-  "oak-veneer": { tileMeters: 1, mean: [0.5339, 0.3978, 0.2571], roughness: 0.54 },
-  "black-stained-wood": { tileMeters: 1, mean: [0.0205, 0.0185, 0.0173], roughness: 0.66 },
-  "boucle-ivory": { tileMeters: 0.3358, mean: [0.7926, 0.7391, 0.6438], roughness: 0.9 },
-  "linen-natural": { tileMeters: 0.2707, mean: [0.5304, 0.4585, 0.3377], roughness: 0.72 },
-  "leather-cognac": { tileMeters: 0.6, mean: [0.3132, 0.0936, 0.0299], roughness: 0.51 },
-  "velvet-deep": { tileMeters: 0.2842, mean: [0.0103, 0.0425, 0.0356], roughness: 0.73 },
+export const TEXTURE_DATA: Record<string, TextureData> = {
+  "oak-wide-plank": { tileMeters: 1.7, mean: [0.479, 0.3382, 0.2121], roughness: 0.38, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  "walnut-herringbone": { tileMeters: 3.4, mean: [0.1555, 0.0827, 0.0451], roughness: 0.36, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  "dark-oak-plank": { tileMeters: 1.7, mean: [0.0721, 0.0426, 0.0262], roughness: 0.47, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  "marble-white": { tileMeters: 2.0021, mean: [0.7378, 0.7325, 0.7076], roughness: 0.19, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  limestone: { tileMeters: 1.5, mean: [0.5955, 0.5227, 0.4013], roughness: 0.51, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  "concrete-polished": { tileMeters: 3.2, mean: [0.3049, 0.2924, 0.2685], roughness: 0.32, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  "carpet-wool": { tileMeters: 0.6, mean: [0.5521, 0.4982, 0.4129], roughness: 0.81, fine: { size: 1024, tone: 0.8968, height: 0.1612 } },
+  "plaster-smooth": { tileMeters: 2, mean: [0.7844, 0.7634, 0.7095], roughness: 0.92, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  "plaster-limewash": { tileMeters: 4, mean: [0.6172, 0.5224, 0.4017], roughness: 0.91, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  "paint-eggshell": { tileMeters: 1.9981, mean: [0.843, 0.8322, 0.7801], roughness: 0.6, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  "brick-white": { tileMeters: 1.8, mean: [0.7528, 0.7343, 0.6764], roughness: 0.93, fine: { size: 2048, tone: 0.6, height: 0.3209 } },
+  "stone-split": { tileMeters: 1.5, mean: [0.3422, 0.2966, 0.2347], roughness: 0.71, fine: { size: 2048, tone: 0.6, height: 0.6526 } },
+  "wood-slat-or-panel": { tileMeters: 2, mean: [0.2233, 0.1251, 0.0667], roughness: 0.72, fine: { size: 2048, tone: 0.644, height: 0.12 } },
+  "wallcovering-linen": { tileMeters: 1.8, mean: [0.5508, 0.4751, 0.3511], roughness: 0.75, fine: { size: 2048, tone: 0.6, height: 0.1611 } },
+  "tile-zellige": { tileMeters: 1.27, mean: [0.7281, 0.7119, 0.6584], roughness: 0.24, fine: { size: 2048, tone: 0.6, height: 0.1516 } },
+  "walnut-veneer": { tileMeters: 1.8, mean: [0.1682, 0.089, 0.0497], roughness: 0.58, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  "oak-veneer": { tileMeters: 1, mean: [0.5339, 0.3978, 0.2571], roughness: 0.54, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  "black-stained-wood": { tileMeters: 1, mean: [0.0205, 0.0185, 0.0173], roughness: 0.66, fine: { size: 2048, tone: 0.6, height: 0.12 } },
+  "boucle-ivory": { tileMeters: 0.3358, mean: [0.7926, 0.7391, 0.6438], roughness: 0.9, fine: { size: 1024, tone: 0.6, height: 0.12 } },
+  "linen-natural": { tileMeters: 0.2707, mean: [0.5304, 0.4585, 0.3377], roughness: 0.72, fine: { size: 1024, tone: 0.6, height: 0.2657 } },
+  "leather-cognac": { tileMeters: 0.6, mean: [0.3132, 0.0936, 0.0299], roughness: 0.51, fine: { size: 2048, tone: 0.8624, height: 0.1613 } },
+  "velvet-deep": { tileMeters: 0.2842, mean: [0.0103, 0.0425, 0.0356], roughness: 0.73, fine: { size: 1024, tone: 0.6767, height: 0.12 } },
 };
 
 function finish(input: FinishInput): Finish {
@@ -96,26 +157,27 @@ function linearToHex(rgb: Rgb) {
 }
 
 const paint = (id: string, label: string, tint: string, uses: FinishUse[] = ["wall", "ceiling"]) =>
-  finish({ id, label, tint, texture: "paint-eggshell", uses });
+  finish({ id, label, tint, texture: "paint-eggshell", uses, ...PAINT });
 
 const lacquer = (id: string, label: string, color: string) =>
-  finish({ id, label, color, uses: ["cabinet"], roughness: 0.38 });
+  finish({ id, label, color, uses: ["cabinet"], roughness: 0.38, ...LACQUER });
 
 /** Metals reflect their color specularly; almost nothing scatters. */
-const metal = (id: string, label: string, color: string, roughness: number) =>
-  finish({ id, label, color, uses: ["metal"], roughness, metalness: 1, reflectance: hexToLinear(color).map((c) => c * 0.35) as Rgb });
+const metal = (id: string, label: string, color: string, roughness: number, structure: Pick<Finish, "micro" | "clouds"> = BRUSHED) =>
+  finish({ id, label, color, uses: ["metal"], roughness, metalness: 1, reflectance: hexToLinear(color).map((c) => c * 0.35) as Rgb, ...structure });
 
-const art = (id: string, label: string, color: string) => finish({ id, label, color, uses: ["art"], roughness: 0.75 });
+/** On canvas. */
+const art = (id: string, label: string, color: string) => finish({ id, label, color, uses: ["art"], roughness: 0.75, micro: micro("weave", 0.09, 0.05, 0.015) });
 
 const ALL: Finish[] = [
   // Floors
-  finish({ id: "oak-wide-plank", label: "Natural oak, wide plank", texture: "oak-wide-plank", uses: ["floor"] }),
-  finish({ id: "walnut-herringbone", label: "Walnut herringbone", texture: "walnut-herringbone", uses: ["floor"] }),
-  finish({ id: "dark-oak-plank", label: "Dark oak plank", texture: "dark-oak-plank", uses: ["floor"] }),
-  finish({ id: "marble-white", label: "White veined marble", texture: "marble-white", uses: ["floor", "wall", "counter"] }),
-  finish({ id: "limestone", label: "Honed limestone", texture: "limestone", uses: ["floor", "wall", "counter"] }),
-  finish({ id: "concrete-polished", label: "Polished concrete", texture: "concrete-polished", uses: ["floor", "wall", "counter"] }),
-  finish({ id: "carpet-wool", label: "Wool carpet", texture: "carpet-wool", uses: ["floor", "rug"] }),
+  finish({ id: "oak-wide-plank", label: "Natural oak, wide plank", texture: "oak-wide-plank", uses: ["floor"], ...BOARDS }),
+  finish({ id: "walnut-herringbone", label: "Walnut herringbone", texture: "walnut-herringbone", uses: ["floor"], ...BOARDS }),
+  finish({ id: "dark-oak-plank", label: "Dark oak plank", texture: "dark-oak-plank", uses: ["floor"], ...BOARDS }),
+  finish({ id: "marble-white", label: "White veined marble", texture: "marble-white", uses: ["floor", "wall", "counter"], ...POLISHED }),
+  finish({ id: "limestone", label: "Honed limestone", texture: "limestone", uses: ["floor", "wall", "counter"], micro: micro("grit", 0.035, 0.09, 0.03), clouds: clouds(0.025, 0.1, 0.0015) }),
+  finish({ id: "concrete-polished", label: "Polished concrete", texture: "concrete-polished", uses: ["floor", "wall", "counter"], micro: micro("grit", 0.02, 0.12, 0.02), clouds: clouds(0.03, 0.15, 0.002) }),
+  finish({ id: "carpet-wool", label: "Wool carpet", texture: "carpet-wool", uses: ["floor", "rug"], ...WOOL }),
 
   // Paint
   paint("paint-white", "White paint", "#f3f2ee"),
@@ -130,21 +192,21 @@ const ALL: Finish[] = [
   paint("paint-black", "Soft black paint", "#242424"),
 
   // Wall materials
-  finish({ id: "plaster-smooth", label: "Smooth plaster", texture: "plaster-smooth", uses: ["wall", "ceiling"] }),
-  finish({ id: "plaster-limewash", label: "Limewash, sand", texture: "plaster-limewash", uses: ["wall", "ceiling"] }),
-  finish({ id: "plaster-limewash-gray", label: "Limewash, warm gray", texture: "plaster-limewash", tint: "#9b958d", uses: ["wall"] }),
-  finish({ id: "brick-white", label: "Painted brick", texture: "brick-white", uses: ["wall"] }),
-  finish({ id: "stone-split", label: "Split-face stone", texture: "stone-split", uses: ["wall"] }),
-  finish({ id: "wood-slat", label: "Wood panelling", texture: "wood-slat-or-panel", uses: ["wall", "cabinet"] }),
-  finish({ id: "grasscloth", label: "Grasscloth", texture: "wallcovering-linen", uses: ["wall"] }),
-  finish({ id: "grasscloth-charcoal", label: "Grasscloth, charcoal", texture: "wallcovering-linen", tint: "#4a4744", uses: ["wall"] }),
-  finish({ id: "tile-zellige", label: "Stacked glazed tile", texture: "tile-zellige", uses: ["wall"] }),
-  finish({ id: "tile-zellige-green", label: "Stacked glazed tile, deep green", texture: "tile-zellige", tint: "#4c6a5b", uses: ["wall"] }),
+  finish({ id: "plaster-smooth", label: "Smooth plaster", texture: "plaster-smooth", uses: ["wall", "ceiling"], ...PLASTER }),
+  finish({ id: "plaster-limewash", label: "Limewash, sand", texture: "plaster-limewash", uses: ["wall", "ceiling"], ...PLASTER }),
+  finish({ id: "plaster-limewash-gray", label: "Limewash, warm gray", texture: "plaster-limewash", tint: "#9b958d", uses: ["wall"], ...PLASTER }),
+  finish({ id: "brick-white", label: "Painted brick", texture: "brick-white", uses: ["wall"], ...PLASTER }),
+  finish({ id: "stone-split", label: "Split-face stone", texture: "stone-split", uses: ["wall"], micro: micro("grit", 0.09, 0.08, 0.05), clouds: clouds(0.03, 0.05) }),
+  finish({ id: "wood-slat", label: "Wood panelling", texture: "wood-slat-or-panel", uses: ["wall", "cabinet"], ...VENEER }),
+  finish({ id: "grasscloth", label: "Grasscloth", texture: "wallcovering-linen", uses: ["wall"], ...WOOL }),
+  finish({ id: "grasscloth-charcoal", label: "Grasscloth, charcoal", texture: "wallcovering-linen", tint: "#4a4744", uses: ["wall"], ...WOOL }),
+  finish({ id: "tile-zellige", label: "Stacked glazed tile", texture: "tile-zellige", uses: ["wall"], ...GLAZE }),
+  finish({ id: "tile-zellige-green", label: "Stacked glazed tile, deep green", texture: "tile-zellige", tint: "#4c6a5b", uses: ["wall"], ...GLAZE }),
 
   // Millwork. Veneer is sanded flat: the relief as scanned looks hammered beside a strip light.
-  finish({ id: "walnut-veneer", label: "Walnut", texture: "walnut-veneer", uses: ["cabinet", "wall"], relief: 0.2 }),
-  finish({ id: "oak-veneer", label: "White oak", texture: "oak-veneer", uses: ["cabinet", "wall"], relief: 0.2 }),
-  finish({ id: "black-stained-wood", label: "Black-stained oak", texture: "black-stained-wood", uses: ["cabinet", "wall"], relief: 0.35 }),
+  finish({ id: "walnut-veneer", label: "Walnut", texture: "walnut-veneer", uses: ["cabinet", "wall"], relief: 0.2, ...VENEER }),
+  finish({ id: "oak-veneer", label: "White oak", texture: "oak-veneer", uses: ["cabinet", "wall"], relief: 0.2, ...VENEER }),
+  finish({ id: "black-stained-wood", label: "Black-stained oak", texture: "black-stained-wood", uses: ["cabinet", "wall"], relief: 0.35, ...VENEER }),
   lacquer("lacquer-white", "White lacquer", "#eeece6"),
   lacquer("lacquer-greige", "Greige lacquer", "#c3b8a8"),
   lacquer("lacquer-charcoal", "Charcoal lacquer", "#3c3d40"),
@@ -152,23 +214,23 @@ const ALL: Finish[] = [
   lacquer("lacquer-forest", "Forest lacquer", "#36463c"),
 
   // Counters
-  finish({ id: "quartz-white", label: "White quartz", color: "#ebe9e3", uses: ["counter"], roughness: 0.22 }),
-  finish({ id: "stone-black", label: "Black stone", color: "#1c1c1d", uses: ["counter"], roughness: 0.18 }),
+  finish({ id: "quartz-white", label: "White quartz", color: "#ebe9e3", uses: ["counter"], roughness: 0.22, micro: micro("grit", 0.004, 0.12, 0.035), clouds: clouds(0.012, 0.12, 0.0008) }),
+  finish({ id: "stone-black", label: "Black stone", color: "#1c1c1d", uses: ["counter"], roughness: 0.18, micro: micro("grit", 0.004, 0.15, 0.14), clouds: clouds(0.05, 0.15, 0.0008) }),
 
   // Metals
-  metal("metal-black", "Matte black", "#1d1d1e", 0.55),
-  metal("metal-bronze", "Dark bronze", "#4a3a2c", 0.4),
+  metal("metal-black", "Matte black", "#1d1d1e", 0.55, { micro: micro("grit", 0.03, 0.05, 0.02), clouds: clouds(0.01, 0.07, 0.001) }),
+  metal("metal-bronze", "Dark bronze", "#4a3a2c", 0.4, { micro: BRUSHED.micro, clouds: clouds(0.08, 0.14, 0.002) }),
   metal("metal-brass", "Brushed brass", "#c9a467", 0.32),
   metal("metal-nickel", "Satin nickel", "#c8c5be", 0.28),
-  finish({ id: "metal-white", label: "White", color: "#f1f0ec", uses: ["metal"], roughness: 0.5 }),
+  finish({ id: "metal-white", label: "White", color: "#f1f0ec", uses: ["metal"], roughness: 0.5, ...LACQUER }),
 
   // Fabric
-  finish({ id: "boucle-ivory", label: "Ivory boucle", texture: "boucle-ivory", uses: ["fabric", "rug"], sheen: 0.3 }),
-  finish({ id: "linen-natural", label: "Natural linen", texture: "linen-natural", uses: ["fabric", "rug"] }),
-  finish({ id: "linen-white", label: "White linen", texture: "linen-natural", tint: "#ece8df", uses: ["fabric", "rug"] }),
-  finish({ id: "linen-charcoal", label: "Charcoal linen", texture: "linen-natural", tint: "#4b4a4a", uses: ["fabric", "rug"] }),
-  finish({ id: "leather-cognac", label: "Cognac leather", texture: "leather-cognac", uses: ["fabric"] }),
-  finish({ id: "velvet-deep", label: "Deep green velvet", texture: "velvet-deep", uses: ["fabric"], sheen: 1 }),
+  finish({ id: "boucle-ivory", label: "Ivory boucle", texture: "boucle-ivory", uses: ["fabric", "rug"], sheen: 0.3, ...WOOL }),
+  finish({ id: "linen-natural", label: "Natural linen", texture: "linen-natural", uses: ["fabric", "rug"], ...WOOL }),
+  finish({ id: "linen-white", label: "White linen", texture: "linen-natural", tint: "#ece8df", uses: ["fabric", "rug"], ...WOOL }),
+  finish({ id: "linen-charcoal", label: "Charcoal linen", texture: "linen-natural", tint: "#4b4a4a", uses: ["fabric", "rug"], ...WOOL }),
+  finish({ id: "leather-cognac", label: "Cognac leather", texture: "leather-cognac", uses: ["fabric"], micro: micro("pebble", 0.07, 0.08, 0.05), clouds: clouds(0.05, 0.1, 0.002) }),
+  finish({ id: "velvet-deep", label: "Deep green velvet", texture: "velvet-deep", uses: ["fabric"], sheen: 1, clouds: clouds(0.1, 0.05) }),
 
   // Art, painted by the app itself (engine/artwork.ts)
   art("art-horizon", "Horizon", "#a98f73"),
@@ -178,24 +240,30 @@ const ALL: Finish[] = [
   art("art-blocks", "Blocks", "#7b8791"),
 ];
 
+/** Boards or stones to lay a finish with, if it has any. */
+export function rowsOf(id: string): TextureRows | undefined {
+  const { texture } = getFinish(id);
+  return texture && ROWS[texture] ? { ...ROWS[texture], tile: TEXTURE_DATA[texture].tileMeters } : undefined;
+}
+
 /** How matte a finish is overall, texture included. */
 export const averageRoughness = ({ texture, roughness }: Finish) => roughness * (texture ? TEXTURE_DATA[texture].roughness : 1);
 
 /** Finishes the scene builder uses itself and never offers in menus. */
 const INTERNAL: Finish[] = [
-  finish({ id: "firebox", label: "Firebox", color: "#151312", uses: [], roughness: 0.95 }),
-  finish({ id: "screen-off", label: "Screen", color: "#060607", uses: [], roughness: 0.12 }),
+  finish({ id: "firebox", label: "Firebox", color: "#151312", uses: [], roughness: 0.95, micro: micro("grit", 0.12, 0.03, 0.12), clouds: clouds(0.15, 0.03) }),
+  finish({ id: "screen-off", label: "Screen", color: "#060607", uses: [], roughness: 0.12, clouds: clouds(0, 0.2, 0.0004) }),
   finish({ id: "mirror", label: "Mirror", color: "#e9ecec", uses: [], roughness: 0.03, metalness: 1, reflectance: [0.02, 0.02, 0.02] }),
-  finish({ id: "porcelain", label: "Porcelain", color: "#f2f1ed", uses: [], roughness: 0.12, clearcoat: 0.6 }),
-  finish({ id: "book-cream", label: "Book", color: "#d9cfbb", uses: [], roughness: 0.85 }),
-  finish({ id: "book-rust", label: "Book", color: "#8a4a32", uses: [], roughness: 0.8 }),
-  finish({ id: "book-ink", label: "Book", color: "#2c3440", uses: [], roughness: 0.8 }),
-  finish({ id: "book-moss", label: "Book", color: "#59604a", uses: [], roughness: 0.8 }),
-  finish({ id: "ceramic-sand", label: "Ceramic", color: "#cbb99e", uses: [], roughness: 0.55 }),
-  finish({ id: "ceramic-dark", label: "Ceramic", color: "#38332f", uses: [], roughness: 0.4 }),
-  finish({ id: "garment-light", label: "Garment", color: "#d8d2c6", uses: [], roughness: 1 }),
-  finish({ id: "garment-mid", label: "Garment", color: "#8b7f72", uses: [], roughness: 1 }),
-  finish({ id: "garment-dark", label: "Garment", color: "#2e2f36", uses: [], roughness: 1 }),
+  finish({ id: "porcelain", label: "Porcelain", color: "#f2f1ed", uses: [], roughness: 0.12, clearcoat: 0.6, micro: micro("polish", 0.004, 0.12, 0), clouds: clouds(0.008, 0.12, 0.002) }),
+  finish({ id: "book-cream", label: "Book", color: "#d9cfbb", uses: [], roughness: 0.85, ...CLOTH }),
+  finish({ id: "book-rust", label: "Book", color: "#8a4a32", uses: [], roughness: 0.8, ...CLOTH }),
+  finish({ id: "book-ink", label: "Book", color: "#2c3440", uses: [], roughness: 0.8, ...CLOTH }),
+  finish({ id: "book-moss", label: "Book", color: "#59604a", uses: [], roughness: 0.8, ...CLOTH }),
+  finish({ id: "ceramic-sand", label: "Ceramic", color: "#cbb99e", uses: [], roughness: 0.55, micro: micro("grit", 0.03, 0.08, 0.05), clouds: clouds(0.04, 0.1, 0.003) }),
+  finish({ id: "ceramic-dark", label: "Ceramic", color: "#38332f", uses: [], roughness: 0.4, micro: micro("grit", 0.03, 0.08, 0.05), clouds: clouds(0.04, 0.1, 0.003) }),
+  finish({ id: "garment-light", label: "Garment", color: "#d8d2c6", uses: [], roughness: 1, ...CLOTH }),
+  finish({ id: "garment-mid", label: "Garment", color: "#8b7f72", uses: [], roughness: 1, ...CLOTH }),
+  finish({ id: "garment-dark", label: "Garment", color: "#2e2f36", uses: [], roughness: 1, ...CLOTH }),
 ];
 
 const BY_ID = new Map([...ALL, ...INTERNAL].map((item) => [item.id, item]));

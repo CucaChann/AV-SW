@@ -29,12 +29,21 @@ describe("files the starter rooms need", () => {
   });
 
   it("every texture a finish uses is there, with the size and color it was measured at", () => {
-    const { textures } = manifest<{ textures: Array<{ id: string; tileMeters: number; meanAlbedo: number[] }> }>("textures");
+    const { textures } = manifest<{ textures: Array<{ id: string; tileMeters: number; meanAlbedo: number[]; fine: object }> }>("textures");
     const folders = readdirSync(`${root}/textures`);
     for (const [id, data] of Object.entries(TEXTURE_DATA)) {
       expect(folders).toContain(id);
       const shipped = textures.find((item) => item.id === id);
-      expect(data, id).toMatchObject({ tileMeters: shipped?.tileMeters, mean: shipped?.meanAlbedo });
+      expect(data, id).toMatchObject({ tileMeters: shipped?.tileMeters, mean: shipped?.meanAlbedo, fine: shipped?.fine });
+    }
+  });
+
+  it("every texture has its sharper picture, as large as the app expects", () => {
+    for (const [id, { fine }] of Object.entries(TEXTURE_DATA)) {
+      const file = readFileSync(`${root}/textures/${id}/fine.webp`);
+      // A plain WebP file has its width and height, 14 bits each, right after its start code.
+      expect(file.toString("latin1", 12, 16), id).toBe("VP8 ");
+      expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff], id).toEqual([fine.size, fine.size * 2]);
     }
   });
 

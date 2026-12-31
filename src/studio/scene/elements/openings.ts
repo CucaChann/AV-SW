@@ -6,17 +6,17 @@ import { count, length, type ElementDefinition } from "./builder";
 /** Inside faces stick out this far, or single background pixels show between them and the wall. */
 const LIP = 0.0015;
 
-/** Inside faces of a hole in the wall: bottom, top, left, right. */
+/** Inside faces of a hole in the wall: bottom, top, left, right. Wood grain runs around it. */
 export function reveal(builder: MeshBuilder, w: number, h: number, depth: number, step: number) {
   const x = w / 2;
   const across: Vec3 = [w, 0, 0];
   const up: Vec3 = [0, h, 0];
   const inward: Vec3 = [0, 0, -depth - LIP];
   const outward: Vec3 = [0, 0, depth + LIP];
-  builder.quad([-x, 0, LIP], across, inward, { step });
-  builder.quad([-x, h, -depth], across, outward, { step });
-  builder.quad([-x, 0, LIP], inward, up, { step, turnGrain: true });
-  builder.quad([x, 0, -depth], outward, up, { step, turnGrain: true });
+  builder.quad([-x, 0, LIP], across, inward, { step, turnGrain: true });
+  builder.quad([-x, h, -depth], across, outward, { step, turnGrain: true });
+  builder.quad([-x, 0, LIP], inward, up, { step });
+  builder.quad([x, 0, -depth], outward, up, { step });
 }
 
 const WALL_DEPTH = 0.2;

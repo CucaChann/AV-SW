@@ -1,18 +1,20 @@
 /** Floor, walls and ceiling, including cove and floating ceilings. */
 import type { Room, SurfaceId, Vec3, WallId } from "../model/types";
 import { WALLS } from "../model/types";
+import { rowsOf } from "./finishes";
 import { wallFrame, wallHeight, wallLength } from "./frames";
-import { MeshBuilder, type Rect } from "./meshBuilder";
+import { MeshBuilder, type BoxFace, type Rect } from "./meshBuilder";
 import type { LightSlot, Opening, SceneMesh } from "./types";
 
 /** Light is resolved at this grid size on each surface, metres. */
-const FLOOR_STEP = 0.075;
+const FLOOR_STEP = 0.045;
 const WALL_STEP = 0.055;
 const CEILING_STEP = 0.09;
 const COVE_STEP = 0.05;
 
 const BASEBOARD_HEIGHT = 0.12;
 const BASEBOARD_DEPTH = 0.014;
+const BASEBOARD_EDGE = 0.0025;
 /** Thickness of the front lip that hides cove light. */
 const LIP_THICKNESS = 0.02;
 const TROUGH_FLOOR = 0.015;
@@ -44,7 +46,10 @@ export function buildRoom(room: Room, openings: Opening[]) {
   add(
     "floor",
     "floor",
-    new MeshBuilder().quad([-hw, 0, hd], [w, 0, 0], [0, 0, -d], { step: FLOOR_STEP, turnGrain: d > w }),
+    new MeshBuilder(undefined, { seed: "floor", rows: rowsOf(finishes.floor) }).quad([-hw, 0, hd], [w, 0, 0], [0, 0, -d], {
+      step: FLOOR_STEP,
+      turnGrain: w > d,
+    }),
   );
 
   for (const wall of WALLS) {
@@ -53,17 +58,19 @@ export function buildRoom(room: Room, openings: Opening[]) {
     const holes: Rect[] = openings
       .filter((opening) => opening.wall === wall)
       .map((o) => ({ u0: o.u0 + length / 2, u1: o.u1 + length / 2, v0: o.v0, v1: o.v1 }));
-    const builder = new MeshBuilder(wallFrame(room, wall));
+    const builder = new MeshBuilder(wallFrame(room, wall), { seed: wall, rows: rowsOf(finishes[wall]) });
     builder.quad([-length / 2, 0, 0], [length, 0, 0], [0, top, 0], { step: WALL_STEP, holes });
     add(wall, wall, builder, { hideBehind: wall });
 
     if (room.baseboard) {
       const board = new MeshBuilder(wallFrame(room, wall));
+      // In the corners, two boards end against the other two.
+      const short = wall === "east" || wall === "west" ? BASEBOARD_DEPTH : 0;
       for (const [from, to] of gapsBetween(length, holes.filter((hole) => hole.v0 < BASEBOARD_HEIGHT))) {
-        board.box([from - length / 2, 0, 0], [to - length / 2, BASEBOARD_HEIGHT, BASEBOARD_DEPTH], {
-          step: 0.12,
-          skip: ["-z", "-y"],
-        });
+        const ends: BoxFace[] = [...(from < 0.001 ? (["-x"] as const) : []), ...(to > length - 0.001 ? (["+x"] as const) : [])];
+        const x0 = Math.max(from, short) - length / 2;
+        const x1 = Math.min(to, length - short) - length / 2;
+        board.box([x0, 0, 0], [x1, BASEBOARD_HEIGHT, BASEBOARD_DEPTH], { step: 0.12, bevel: BASEBOARD_EDGE, skip: ["-z", "-y", ...ends] });
       }
       add(`${wall}-baseboard`, wall, board, { finish: "lacquer-white", hideBehind: wall });
     }

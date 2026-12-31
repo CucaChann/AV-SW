@@ -3,7 +3,8 @@
  *
  * Light is stored per vertex, so flat surfaces are split into a grid ("step",
  * in metres): the finer the grid, the crisper scallops and shelf glow look.
- * UVs are in metres too, so every texture shows at its real size.
+ * UVs are in metres too, so every texture shows at its real size. The grain of
+ * wood, and boards, run along v.
  */
 import type { Vec3 } from "../model/types";
 
@@ -44,8 +45,10 @@ export type QuadOptions = {
   holes?: Rect[];
   /** Texture position of the origin corner, metres. */
   uv?: [number, number];
-  /** Turns the texture a quarter turn, for grain running the other way. */
+  /** Turns the texture a quarter turn: the grain runs along `u` instead of `v`. */
   turnGrain?: boolean;
+  /** Metres of texture for each metre along u and v; negative runs it backwards. */
+  uvStep?: [number, number];
   /** Stretches the texture once across the quad instead of tiling it in metres (artwork). */
   fitTexture?: boolean;
 };
@@ -54,15 +57,46 @@ export type BoxFace = "+x" | "-x" | "+y" | "-y" | "+z" | "-z";
 
 export type BoxOptions = {
   step?: number;
-  /** Rounded edge radius; small values make edges catch the light. */
+  /** Rounded edge radius; even a millimetre makes edges catch the light. Without it the material's own. */
   bevel?: number;
-  /** Faces to leave out (hidden against another surface). Ignored when beveled. */
+  /** Faces to leave out (hidden against another surface). The edges around them stay square. */
   skip?: BoxFace[];
   /** Direction wood grain runs on the visible faces. */
   grain?: "x" | "y" | "z";
 };
 
+/**
+ * Rows of boards or stones in a texture. Surfaces are laid with them one by one,
+ * in random order, so that the same knot doesn't come back every two metres.
+ */
+export type TextureRows = {
+  /** Size of the whole texture, metres. */
+  tile: number;
+  /** Texture axis that crosses the rows. */
+  across: "u" | "v";
+  /** Where one row ends and the next begins, 0 to 1 in rising order. */
+  joints: number[];
+  /** The joints within each row, 0 to 1 in rising order. */
+  ends: number[][];
+};
+
+/** What a shape is made of, as far as its edges and the place of its texture go. */
+export type Stuff = {
+  /** Every seed cuts other pieces from the same sheet of veneer or slab of stone. Without one the texture starts at the corner. */
+  seed?: string;
+  rows?: TextureRows;
+  /** Edge radius of boxes that don't name one. */
+  soft?: number;
+};
+
+/** Corners of a flat grid: `columns` along u in each of `rows` along v. */
+type Grid = { first: number; columns: number; rows: number };
+
 const DEFAULT_STEP = 0.06;
+/** Above this radius an edge is round to the eye, below it one slanted strip will do. */
+const ROUND_FROM = 0.0025;
+/** Rows whose widths differ by less than this can swap boards. */
+const SAME_WIDTH = 0.02;
 
 export class MeshBuilder {
   private positions: number[] = [];
@@ -70,7 +104,10 @@ export class MeshBuilder {
   private uvs: number[] = [];
   private indices: number[] = [];
 
-  constructor(private readonly frame: Frame = WORLD_FRAME) {}
+  constructor(
+    private readonly frame: Frame = WORLD_FRAME,
+    private readonly stuff: Stuff = {},
+  ) {}
 
   get vertexCount() {
     return this.positions.length / 3;
@@ -99,6 +136,72 @@ export class MeshBuilder {
     const lengthU = Math.hypot(...u);
     const lengthV = Math.hypot(...v);
     if (lengthU < 1e-5 || lengthV < 1e-5) return this;
+    const { rows } = this.stuff;
+    if (rows && !options.fitTexture) return this.lay(rows, origin, u, v, options);
+    this.sheet(origin, u, v, options);
+    return this;
+  }
+
+  /** A quad laid with the boards or stones of a texture. */
+  private lay({ tile, across, joints, ends }: TextureRows, origin: Vec3, u: Vec3, v: Vec3, options: QuadOptions) {
+    // Rows cross the quad's own u unless they run along it.
+    const crossU = (across === "u") !== (options.turnGrain === true);
+    const [side, along] = crossU ? [u, v] : [v, u];
+    const width = Math.hypot(...side);
+    const length = Math.hypot(...along);
+    const base = options.uv?.[crossU ? 0 : 1] ?? 0;
+    const count = joints.length;
+    const spanOf = (list: number[], i: number) => (i + 1 < list.length ? list[i + 1] : list[0] + 1) - list[i];
+    // One row before the start, as the quad can begin in the middle of it.
+    for (let k = Math.floor(base / tile) * count - 1; ; k += 1) {
+      const row = ((k % count) + count) % count;
+      const wide = spanOf(joints, row);
+      const start = (Math.floor(k / count) + joints[row]) * tile - base;
+      if (start >= width - 1e-5) break;
+      const [from, to] = [Math.max(0, start), Math.min(width, start + wide * tile)];
+      if (to - from < 1e-5) continue;
+      // Numbers of its own, so that a row stays the same when the surface grows.
+      const random = seededNumbers(`${this.stuff.seed ?? ""}|${Math.round(origin[1] * 100)}|${k}`);
+      // Boards and stones of any row about as wide fit in.
+      const stock = joints.flatMap((_, source) =>
+        Math.abs(spanOf(joints, source) / wide - 1) < SAME_WIDTH ? ends[source].map((_end, piece) => ({ source, piece })) : [],
+      );
+      const deal = dealer(stock, random);
+      let at = Number.NaN;
+      while (!(at >= length - 1e-5)) {
+        const { source, piece } = deal();
+        const long = spanOf(ends[source], piece) * tile;
+        const turned = random() < 0.5;
+        if (Number.isNaN(at)) at = -random() * long;
+        const [begin, end] = [Math.max(0, at), Math.min(length, at + long)];
+        if (end - begin > 1e-5) {
+          const fit = spanOf(joints, source) / wide;
+          // Where the corner of this piece is in the texture, across the rows and along them.
+          const inRow = turned ? spanOf(joints, source) * tile - (from - start) * fit : (from - start) * fit;
+          const inPiece = turned ? long - (begin - at) : begin - at;
+          const place: [number, number] = [joints[source] * tile + inRow, ends[source][piece] * tile + inPiece];
+          const pace: [number, number] = turned ? [-fit, -1] : [fit, 1];
+          const corner = origin.map((value, axis) => value + (side[axis] * from) / width + (along[axis] * begin) / length) as Vec3;
+          const sideways = side.map((value) => (value * (to - from)) / width) as Vec3;
+          const onward = along.map((value) => (value * (end - begin)) / length) as Vec3;
+          const [du, dv] = crossU ? [from, begin] : [begin, from];
+          this.sheet(corner, crossU ? sideways : onward, crossU ? onward : sideways, {
+            ...options,
+            uv: crossU ? place : [place[1], place[0]],
+            uvStep: crossU ? pace : [pace[1], pace[0]],
+            holes: options.holes?.map((hole) => ({ u0: hole.u0 - du, u1: hole.u1 - du, v0: hole.v0 - dv, v1: hole.v1 - dv })),
+          });
+        }
+        at += long;
+      }
+    }
+    return this;
+  }
+
+  /** The grid of a quad; tells where its corners are. */
+  private sheet(origin: Vec3, u: Vec3, v: Vec3, options: QuadOptions): Grid {
+    const lengthU = Math.hypot(...u);
+    const lengthV = Math.hypot(...v);
     const step = options.step ?? DEFAULT_STEP;
     const holes = (options.holes ?? []).filter((h) => h.u1 > 0 && h.u0 < lengthU && h.v1 > 0 && h.v0 < lengthV);
     const nx = u[1] * v[2] - u[2] * v[1];
@@ -109,6 +212,7 @@ export class MeshBuilder {
     const linesU = gridLines(lengthU, step, holes.flatMap((h) => [h.u0, h.u1]));
     const linesV = gridLines(lengthV, step, holes.flatMap((h) => [h.v0, h.v1]));
     const [baseU, baseV] = options.uv ?? [0, 0];
+    const [stepU, stepV] = options.uvStep ?? [1, 1];
 
     const first = this.vertexCount;
     for (const b of linesV) {
@@ -118,8 +222,8 @@ export class MeshBuilder {
         this.vertex(
           [origin[0] + u[0] * s + v[0] * t, origin[1] + u[1] * s + v[1] * t, origin[2] + u[2] * s + v[2] * t],
           normal,
-          options.fitTexture ? s : options.turnGrain ? baseV + b : baseU + a,
-          options.fitTexture ? t : options.turnGrain ? baseU + a : baseV + b,
+          options.fitTexture ? s : options.turnGrain ? baseV + b * stepV : baseU + a * stepU,
+          options.fitTexture ? t : options.turnGrain ? baseU + a * stepU : baseV + b * stepV,
         );
       }
     }
@@ -135,110 +239,181 @@ export class MeshBuilder {
         else this.indices.push(a, a + 1, a + row, a + 1, a + row + 1, a + row);
       }
     }
-    return this;
+    return { first, columns: linesU.length, rows: linesV.length };
   }
 
-  /** Box from corner to corner, faces outward. */
+  /**
+   * Box from corner to corner, faces outward. Faces in the same plane continue
+   * each other's grain, as on doors cut from one sheet.
+   */
   box(min: Vec3, max: Vec3, options: BoxOptions = {}) {
-    const [x0, y0, z0] = min;
-    const [x1, y1, z1] = max;
-    const w = x1 - x0;
-    const h = y1 - y0;
-    const d = z1 - z0;
-    if (w <= 1e-5 || h <= 1e-5 || d <= 1e-5) return this;
-    const step = options.step ?? DEFAULT_STEP;
-    const bevel = Math.min(options.bevel ?? 0, w / 2.01, h / 2.01, d / 2.01);
-    if (bevel > 0) return this.bevelBox(min, max, bevel, step, options.grain);
-    const skip = new Set(options.skip ?? []);
-    const grain = options.grain ?? (w >= h && w >= d ? "x" : h >= d ? "y" : "z");
-    const q = (origin: Vec3, u: Vec3, v: Vec3, turnGrain: boolean) => this.quad(origin, u, v, { step, turnGrain });
-    if (!skip.has("+z")) q([x0, y0, z1], [w, 0, 0], [0, h, 0], grain === "y");
-    if (!skip.has("-z")) q([x1, y0, z0], [-w, 0, 0], [0, h, 0], grain === "y");
-    if (!skip.has("+x")) q([x1, y0, z1], [0, 0, -d], [0, h, 0], grain === "y");
-    if (!skip.has("-x")) q([x0, y0, z0], [0, 0, d], [0, h, 0], grain === "y");
-    if (!skip.has("+y")) q([x0, y1, z1], [w, 0, 0], [0, 0, -d], grain === "z");
-    if (!skip.has("-y")) q([x0, y0, z0], [w, 0, 0], [0, 0, d], grain === "z");
-    return this;
-  }
-
-  /** Box whose edges are softened by a narrow bevel with smooth shading. */
-  private bevelBox(min: Vec3, max: Vec3, r: number, step: number, grainAxis?: "x" | "y" | "z") {
     const size: Vec3 = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
-    const centre: Vec3 = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
-    const grain = grainAxis ?? (size[0] >= size[1] && size[0] >= size[2] ? "x" : size[1] >= size[2] ? "y" : "z");
-    const axes = [0, 1, 2] as const;
-    // Six inset faces.
-    for (const axis of axes) {
-      const ua = axis === 0 ? 2 : 0;
-      const va = axis === 1 ? 2 : 1;
+    if (size.some((length) => length <= 1e-5)) return this;
+    const step = options.step ?? DEFAULT_STEP;
+    const r = Math.max(0, Math.min(options.bevel ?? this.stuff.soft ?? 0, ...size.map((length) => length / 2.01)));
+    const grain = options.grain ?? (size[0] >= size[1] && size[0] >= size[2] ? "x" : size[1] >= size[2] ? "y" : "z");
+    const skip = new Set(options.skip ?? []);
+    const has = (axis: number, side: number) => !skip.has(`${side > 0 ? "+" : "-"}${"xyz"[axis]}` as BoxFace);
+    /** How far a face stays away from the edge it shares with its neighbor. */
+    const inset = (axis: number, side: number) => (r > 0 && has(axis, side) ? r : 0);
+    const low = (axis: number) => min[axis] + inset(axis, -1);
+    const high = (axis: number) => max[axis] - inset(axis, 1);
+
+    const faces = new Map<string, Grid & { across: number; flip: number }>();
+    for (const axis of [0, 1, 2]) {
+      const across = axis === 0 ? 2 : 0;
+      const up = axis === 1 ? 2 : 1;
       for (const side of [1, -1]) {
-        const origin: Vec3 = [...centre];
-        origin[axis] += (side * size[axis]) / 2;
+        if (!has(axis, side)) continue;
+        // `u` runs so that u x v points outward.
+        const flip = axis === 2 ? side : -side;
+        const origin: Vec3 = [0, 0, 0];
+        origin[axis] = side > 0 ? max[axis] : min[axis];
+        origin[across] = flip > 0 ? low(across) : high(across);
+        origin[up] = low(up);
         const u: Vec3 = [0, 0, 0];
         const v: Vec3 = [0, 0, 0];
-        // Pick the u direction so that u x v points outward.
-        const flip = (axis === 1 ? -1 : axis === 0 ? -1 : 1) * side;
-        u[ua] = flip * (size[ua] - 2 * r);
-        v[va] = size[va] - 2 * r;
-        origin[ua] -= u[ua] / 2;
-        origin[va] -= v[va] / 2;
-        const alongV = (va === 1 && grain === "y") || (va === 2 && grain === "z") || (ua === 2 && grain === "y");
-        this.quad(origin, u, v, { step, turnGrain: alongV });
+        u[across] = flip * (high(across) - low(across));
+        v[up] = high(up) - low(up);
+        const [du, dv] = this.piece(axis, side, origin[axis]);
+        const options: QuadOptions = { step, turnGrain: grain === "xyz"[across], uv: [flip * origin[across] + du, origin[up] + dv] };
+        if (this.stuff.rows) this.lay(this.stuff.rows, origin, u, v, options);
+        else faces.set(`${axis}|${side}`, { ...this.sheet(origin, u, v, options), across, flip });
       }
     }
-    // Twelve edge strips; each side keeps the normal of the face it meets, so
-    // the shading rolls over the edge.
-    for (const along of axes) {
-      const [a, b] = axes.filter((axis) => axis !== along);
+    // Edges of stonework stay square: its faces come in pieces.
+    if (r > 0 && !this.stuff.rows) {
+      if (r > ROUND_FROM) this.roundEdges(min, max, r, step, grain, has);
+      else this.slantEdges(faces, has);
+    }
+    return this;
+  }
+
+  /** Where in its sheet or slab a face is cut. The same for all faces in one plane. */
+  private piece(axis: number, side: number, at: number): [number, number] {
+    const { seed } = this.stuff;
+    if (!seed) return [0, 0];
+    const random = seededNumbers(`${seed}|${axis}|${side}|${Math.round(at * 250)}`);
+    return [random() * 7, random() * 7];
+  }
+
+  /**
+   * Slanted strips along the edges of a box, and a triangle on each corner. They
+   * share the corners of the faces they join, so the shading rolls over the edge
+   * and there is nothing more to light.
+   */
+  private slantEdges(faces: Map<string, Grid & { across: number; flip: number }>, has: (axis: number, side: number) => boolean) {
+    /** Corner of a face, counted along its two axes from the low end; -1 is the high end. */
+    const corner = (axis: number, side: number, place: Record<number, number>) => {
+      const { first, columns, rows, across, flip } = faces.get(`${axis}|${side}`)!;
+      const up = axis === 1 ? 2 : 1;
+      const i = place[across] < 0 ? columns - 1 : place[across];
+      const j = place[up] < 0 ? rows - 1 : place[up];
+      return first + j * columns + (flip > 0 ? i : columns - 1 - i);
+    };
+    const end = (side: number) => (side > 0 ? -1 : 0);
+    for (const along of [0, 1, 2]) {
+      const [a, b] = [0, 1, 2].filter((axis) => axis !== along);
       for (const sa of [1, -1]) {
         for (const sb of [1, -1]) {
-          const steps = Math.max(1, Math.round((size[along] - 2 * r) / Math.max(step, 0.04)));
-          const na: Vec3 = [0, 0, 0];
-          const nb: Vec3 = [0, 0, 0];
-          na[a] = sa;
-          nb[b] = sb;
-          const first = this.vertexCount;
-          for (let i = 0; i <= steps; i += 1) {
-            const t = -size[along] / 2 + r + ((size[along] - 2 * r) * i) / steps;
-            const pa: Vec3 = [...centre];
-            const pb: Vec3 = [...centre];
-            pa[along] += t;
-            pb[along] += t;
-            pa[a] += (sa * size[a]) / 2;
-            pa[b] += sb * (size[b] / 2 - r);
-            pb[a] += sa * (size[a] / 2 - r);
-            pb[b] += (sb * size[b]) / 2;
-            this.vertex(pa, na, t, 0);
-            this.vertex(pb, nb, t, r);
-          }
-          // Orientation: compare the strip's face normal with the outward diagonal.
-          const outward = sa * sb * (along === 1 ? -1 : 1);
+          if (!has(a, sa) || !has(b, sb)) continue;
+          const { columns, rows, across } = faces.get(`${a}|${sa}`)!;
+          const steps = (across === along ? columns : rows) - 1;
+          const outward = sa * sb * (along === 1 ? -1 : 1) > 0;
           for (let i = 0; i < steps; i += 1) {
-            const k = first + i * 2;
-            if (outward > 0) this.indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
-            else this.indices.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+            const k = corner(a, sa, { [along]: i, [b]: end(sb) });
+            const l = corner(b, sb, { [along]: i, [a]: end(sa) });
+            const m = corner(a, sa, { [along]: i + 1, [b]: end(sb) });
+            const n = corner(b, sb, { [along]: i + 1, [a]: end(sa) });
+            if (outward) this.indices.push(k, l, m, l, n, m);
+            else this.indices.push(k, m, l, l, m, n);
           }
         }
       }
     }
-    // Eight corner triangles.
     for (const sx of [1, -1]) {
       for (const sy of [1, -1]) {
         for (const sz of [1, -1]) {
-          const at = (dx: number, dy: number, dz: number): Vec3 => [
-            centre[0] + sx * (size[0] / 2 - dx),
-            centre[1] + sy * (size[1] / 2 - dy),
-            centre[2] + sz * (size[2] / 2 - dz),
-          ];
-          const x = this.vertex(at(0, r, r), [sx, 0, 0], 0, 0);
-          const y = this.vertex(at(r, 0, r), [0, sy, 0], r, 0);
-          const z = this.vertex(at(r, r, 0), [0, 0, sz], 0, r);
+          if (!has(0, sx) || !has(1, sy) || !has(2, sz)) continue;
+          const x = corner(0, sx, { 1: end(sy), 2: end(sz) });
+          const y = corner(1, sy, { 0: end(sx), 2: end(sz) });
+          const z = corner(2, sz, { 0: end(sx), 1: end(sy) });
           if (sx * sy * sz > 0) this.indices.push(x, y, z);
           else this.indices.push(x, z, y);
         }
       }
     }
-    return this;
+  }
+
+  /** Quarter rounds along the edges of a box and an eighth of a ball on each corner. */
+  private roundEdges(min: Vec3, max: Vec3, r: number, step: number, grain: "x" | "y" | "z", has: (axis: number, side: number) => boolean) {
+    const parts = r > 0.02 ? 5 : 3;
+    /** Middle of the rounding at a corner or edge. */
+    const inner = (axis: number, side: number) => (side > 0 ? max[axis] - (has(axis, 1) ? r : 0) : min[axis] + (has(axis, -1) ? r : 0));
+    for (const along of [0, 1, 2]) {
+      const [a, b] = [0, 1, 2].filter((axis) => axis !== along);
+      const from = inner(along, -1);
+      const length = inner(along, 1) - from;
+      const steps = Number.isFinite(step) ? Math.max(1, Math.round(length / Math.max(step, 0.04))) : 1;
+      for (const sa of [1, -1]) {
+        for (const sb of [1, -1]) {
+          if (!has(a, sa) || !has(b, sb)) continue;
+          const first = this.vertexCount;
+          for (let i = 0; i <= steps; i += 1) {
+            for (let j = 0; j <= parts; j += 1) {
+              const turn = (j / parts) * (Math.PI / 2);
+              const n: Vec3 = [0, 0, 0];
+              n[a] = sa * Math.cos(turn);
+              n[b] = sb * Math.sin(turn);
+              const p: Vec3 = [0, 0, 0];
+              p[along] = from + (length * i) / steps;
+              p[a] = inner(a, sa) + n[a] * r;
+              p[b] = inner(b, sb) + n[b] * r;
+              if (grain === "xyz"[along]) this.vertex(p, n, turn * r, p[along]);
+              else this.vertex(p, n, p[along], turn * r);
+            }
+          }
+          const outward = sa * sb * (along === 1 ? -1 : 1) > 0;
+          for (let i = 0; i < steps; i += 1) {
+            for (let j = 0; j < parts; j += 1) {
+              const k = first + i * (parts + 1) + j;
+              const m = k + parts + 1;
+              if (outward) this.indices.push(k, k + 1, m, k + 1, m + 1, m);
+              else this.indices.push(k, m, k + 1, k + 1, m, m + 1);
+            }
+          }
+        }
+      }
+    }
+    for (const sx of [1, -1]) {
+      for (const sy of [1, -1]) {
+        for (const sz of [1, -1]) {
+          if (!has(0, sx) || !has(1, sy) || !has(2, sz)) continue;
+          const first = this.vertexCount;
+          // Rows from the pole at the top or bottom down to the vertical edge.
+          for (let j = 0; j <= parts; j += 1) {
+            const down = (j / parts) * (Math.PI / 2);
+            for (let i = 0; i <= parts; i += 1) {
+              const turn = (i / parts) * (Math.PI / 2);
+              const n: Vec3 = [sx * Math.sin(down) * Math.cos(turn), sy * Math.cos(down), sz * Math.sin(down) * Math.sin(turn)];
+              this.vertex([inner(0, sx) + n[0] * r, inner(1, sy) + n[1] * r, inner(2, sz) + n[2] * r], n, turn * r, down * r);
+            }
+          }
+          const outward = sx * sy * sz > 0;
+          for (let j = 0; j < parts; j += 1) {
+            for (let i = 0; i < parts; i += 1) {
+              const k = first + j * (parts + 1) + i;
+              const m = k + parts + 1;
+              const triangles = j === 0 ? [[k, m + 1, m]] : [[k, k + 1, m + 1], [k, m + 1, m]];
+              for (const [p, q, t] of triangles) {
+                if (outward) this.indices.push(p, q, t);
+                else this.indices.push(p, t, q);
+              }
+            }
+          }
+        }
+      }
+    }
   }
 
   /** Upright cylinder (or cone frustum) standing on `base`. */
@@ -418,6 +593,31 @@ export class MeshBuilder {
       indices: new Uint32Array(this.indices),
     };
   }
+}
+
+/** Repeatable random numbers from 0 to 1, so that nothing changes between rebuilds. */
+export function seededNumbers(text: string) {
+  let state = 2166136261;
+  for (let i = 0; i < text.length; i += 1) state = Math.imul(state ^ text.charCodeAt(i), 16777619);
+  return () => {
+    state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d);
+    state = Math.imul(state ^ (state >>> 12), 0x297a2d39);
+    state ^= state >>> 15;
+    return (state >>> 0) / 4294967296;
+  };
+}
+
+/** Hands out a stock in random order, all of it before anything comes back. */
+function dealer<T>(stock: T[], random: () => number): () => T {
+  let left: T[] = [];
+  let last: T | undefined;
+  return () => {
+    if (left.length === 0) left = [...stock];
+    let pick = Math.floor(random() * left.length);
+    if (left[pick] === last && left.length > 1) pick = (pick + 1) % left.length;
+    [last] = left.splice(pick, 1);
+    return last;
+  };
 }
 
 /** Evenly spaced lines from 0 to `length`, plus exact lines at `extra` (hole edges). */

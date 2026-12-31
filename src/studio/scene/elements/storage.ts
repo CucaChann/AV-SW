@@ -93,7 +93,7 @@ export function cabinetFronts(
       const low = y0 + ((y1 - y0) * j) / rows;
       const high = y0 + ((y1 - y0) * (j + 1)) / rows;
       const front = { x0: from + gap, x1: to - gap, y0: low + gap, y1: high - gap };
-      builder.box([front.x0, front.y0, z], [front.x1, front.y1, z + 0.02], { step: 0.07, bevel: 0.0016, grain: "y" });
+      builder.box([front.x0, front.y0, z], [front.x1, front.y1, z + 0.02], { step: 0.07, bevel: 0.0016, grain: "y", skip: ["-z"] });
       fronts.push(front);
     }
   }
@@ -135,7 +135,7 @@ export const bookcaseElement: ElementDefinition = {
       const front = d + 0.08;
       const toe = 0.075;
       body.box([-x + 0.01, 0, 0.01], [x - 0.01, toe, front - 0.07], { step: 0.12, skip: ["-y", "-z", "+y"] });
-      body.box([-x, toe, 0], [x, base - 0.03, front - 0.021], { step: 0.12, skip: ["-z", "+z", "+y"] });
+      body.box([-x, toe, 0], [x, base - 0.03, front - 0.021], { step: 0.12, skip: ["-z", "+y"] });
       cabinetFronts(b.part("fronts", "body", { cellSize: 0.1 }), -x, x, toe, base - 0.032, front - 0.02, 0.5);
       body.box([-x, base - 0.03, 0], [x, base, front], { step, bevel: 0.002, grain: "x" });
       b.slot("toe", "toe-kick", "Toe-kick", [-x + 0.03, toe - LENS, front - 0.05], [x - 0.03, toe - LENS, front - 0.05], [0, -1, 0.35]);
@@ -152,7 +152,6 @@ export const bookcaseElement: ElementDefinition = {
     }
     b.part("back", "back", { cellSize: 0.1 }).quad([-x + t, bottom, BACK], [w - t * 2, 0, 0], [0, h - t - bottom, 0], {
       step: 0.04,
-      turnGrain: true,
     });
 
     const random = seededRandom(b.element.id);
@@ -286,7 +285,6 @@ export const closetElement: ElementDefinition = {
     body.box([-x, h - t, 0], [x, h, d], { step, grain: "x", skip: ["-z"] });
     b.part("back", "body", { cellSize: 0.12 }).quad([-x + t, 0.07 + t, BACK], [w - 2 * t, 0, 0], [0, h - 0.07 - 2 * t, 0], {
       step: 0.06,
-      turnGrain: true,
     });
     const random = seededRandom(b.element.id);
     const z = d - 0.03;

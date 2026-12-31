@@ -91,7 +91,7 @@ export const kitchenElement: ElementDefinition = {
     const uppers = b.p("uppers");
     const cabinet = b.part("carcass", "cabinet", { cellSize: 0.12 });
     cabinet.box([-x + 0.01, 0, 0.01], [x - 0.01, TOE_HEIGHT, 0.54], { step: 0.15, skip: ["-y", "-z", "+y"] });
-    cabinet.box([-x, TOE_HEIGHT, 0], [x, COUNTER_HEIGHT - 0.04, 0.598], { step: 0.12, skip: ["-z", "+z", "+y"] });
+    cabinet.box([-x, TOE_HEIGHT, 0], [x, COUNTER_HEIGHT - 0.04, 0.598], { step: 0.12, skip: ["-z", "+y"] });
     const fronts = cabinetFronts(b.part("fronts", "cabinet", { cellSize: 0.12 }), -x, x, TOE_HEIGHT, COUNTER_HEIGHT - 0.042, 0.6, 0.52, (i) => (i % 3 === 1 ? 3 : 1));
     pulls(b, fronts, 0.602, false);
     const sink = b.p("sink") && w > 1.4 ? { x: w > 2.4 ? -w * 0.18 : 0, w: 0.72, d: 0.4 } : null;
@@ -107,7 +107,7 @@ export const kitchenElement: ElementDefinition = {
       const height = Math.min(b.p("upperHeight"), b.room.height - upperBottom);
       const top = upperBottom + height;
       const upper = b.part("uppers", "cabinet", { cellSize: 0.12 });
-      upper.box([-x, upperBottom + 0.018, 0], [x, top, 0.34], { step: 0.07, skip: ["-z", "+z"] });
+      upper.box([-x, upperBottom + 0.018, 0], [x, top, 0.34], { step: 0.07, skip: ["-z"] });
       pulls(b, cabinetFronts(b.part("upper-fronts", "cabinet", { cellSize: 0.12 }), -x, x, upperBottom, top, 0.341, 0.48), 0.343, true);
       b.slot("under-cabinet", "under-cabinet", "Under the wall cabinets", [-x + 0.02, upperBottom + 0.018 - LENS, 0.3], [x - 0.02, upperBottom + 0.018 - LENS, 0.3], [0, -1, -0.25]);
       if (b.room.height - top > 0.12) {
@@ -154,7 +154,7 @@ export const islandElement: ElementDefinition = {
     const back = -z + over;
     const cabinet = b.part("carcass", "cabinet", { cellSize: 0.12 });
     cabinet.box([-inner + 0.06, 0, back + 0.07], [inner - 0.06, TOE_HEIGHT, z - 0.08], { step: 0.15, skip: ["-y", "+y"] });
-    cabinet.box([-inner, TOE_HEIGHT, back], [inner, top - slab, z - 0.04], { step: 0.07, skip: ["+z", "+y"], grain: "y" });
+    cabinet.box([-inner, TOE_HEIGHT, back], [inner, top - slab, z - 0.041], { step: 0.07, skip: ["+y"], grain: "y" });
     pulls(b, cabinetFronts(b.part("fronts", "cabinet", { cellSize: 0.12 }), -inner, inner, TOE_HEIGHT, top - slab - 0.002, z - 0.04, 0.52, (i) => (i % 2 === 0 ? 3 : 1)), z - 0.038, false);
     const counter = b.part("counter", "counter", { cellSize: 0.12 });
     counter.box([-x, top - slab, -z], [x, top, z], { step: 0.05, bevel: 0.003, grain: "x" });
@@ -198,7 +198,7 @@ export const vanityElement: ElementDefinition = {
     const d = 0.54;
     const body = b.part("cabinet", "cabinet", { cellSize: 0.1 });
     if (!b.p("floating")) body.box([-x + 0.02, 0, 0.01], [x - 0.02, 0.08, d - 0.08], { step: 0.15, skip: ["-y", "-z", "+y"] });
-    body.box([-x, bottom, 0], [x, top - 0.032, d - 0.042], { step: 0.07, skip: ["-z", "+z"] });
+    body.box([-x, bottom, 0], [x, top - 0.032, d - 0.042], { step: 0.07, skip: ["-z"] });
     const fronts = cabinetFronts(b.part("fronts", "cabinet", { cellSize: 0.1 }), -x, x, bottom, top - 0.034, d - 0.04, 0.6, () => 2);
     pulls(b, fronts, d - 0.038, false);
     b.part("counter", "counter", { cellSize: 0.1 }).box([-x - 0.004, top - 0.03, 0], [x + 0.004, top, d], { step: 0.05, bevel: 0.002, grain: "x" });
