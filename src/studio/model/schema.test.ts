@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
+import { HOUSES } from "../plan/testing/houses";
+import type { FloorPlan } from "../plan/types";
+import { shellOf } from "../scene/shell";
+import { startFromPlan } from "./fromPlan";
 import { parseStudioDocument, TEXT_LENGTH } from "./schema";
 import { TEMPLATES } from "./templates";
 import type { CeilingSpec, Element, StudioDocument, Vec3 } from "./types";
@@ -108,5 +112,60 @@ describe("rooms with impossible sizes", () => {
     // Without its length, a run could never be made longer again.
     expect(opened.runs[1]).toEqual({ ...run, id: "short", slotId: null, start: [100, 2, -100], end: [98, 2, -100] });
     expect(opened.elements[0]).toEqual({ ...element, along: 100, x: -100, z: 100, elevation: 100 });
+  });
+});
+
+describe("floor plans", () => {
+  const home = (name: keyof typeof HOUSES) => startFromPlan(HOUSES[name], { name, height: 2.8 });
+  const flat = home("flat");
+  const withPlan = (change: (plan: FloorPlan) => Partial<FloorPlan>): StudioDocument => ({ ...flat, room: { ...flat.room, plan: { ...flat.room.plan!, ...change(flat.room.plan!) } } });
+
+  it.each(["flat", "villa", "bay"] as const)("come back as they were: the %s", (name) => {
+    const document = home(name);
+    const { plan } = document.room;
+    const own: StudioDocument = {
+      ...document,
+      room: {
+        ...document.room,
+        finishes: { ...document.room.finishes, [`walls/${plan!.rooms[0].id}`]: "paint-sage" },
+        plan: { ...plan!, rooms: plan!.rooms.map((room, i) => (i === 0 ? { ...room, height: 3.1, ceiling: { type: "tray", border: 0.6, rise: 0.3, trough: 0.1, lip: 0.05 } } : room)) },
+      },
+    };
+    expect(reopened(own)).toEqual(own);
+  });
+
+  it("keep the picture of the drawing, but none that would be fetched from somewhere", () => {
+    const underlay = { name: "home.pdf", image: "data:image/png;base64,iVBORw0KGgo=", x: 0, z: 0, width: 12, depth: 9, turn: 0 };
+    expect(reopened(withPlan(() => ({ underlay }))).room.plan!.underlay).toEqual(underlay);
+    for (const image of ["https://example.com/plan.png", "data:text/html;base64,AAAA", "data:image/svg+xml;base64,AAAA"]) {
+      expect(reopened(withPlan(() => ({ underlay: { ...underlay, image } }))).room.plan!.underlay).toBeUndefined();
+    }
+  });
+
+  it("open without the walls that lost an end, and with a room in every space", () => {
+    const opened = reopened(
+      withPlan(({ walls, rooms }) => ({
+        walls: [...walls, { id: "loose", from: walls[0].from, to: "gone", thickness: 0.1 }, { id: "point", from: walls[0].from, to: walls[0].from, thickness: 0.1 }, walls[0]],
+        rooms: rooms.slice(1),
+      })),
+    );
+    expect(opened.room.plan!.walls).toEqual(flat.room.plan!.walls);
+    expect(shellOf(opened.room).spaces).toHaveLength(HOUSES.flat.plan.rooms.length);
+  });
+
+  it("don't open when their walls enclose nothing", () => {
+    expect(() => reopened(withPlan(({ walls }) => ({ walls: walls.slice(0, 2) })))).toThrow(/don't enclose a room/);
+  });
+
+  it("can be wider than one room", () => {
+    const { plan, ...box } = flat.room;
+    expect(() => reopened({ ...flat, elements: [], room: { ...box, width: 41 } })).toThrow('The first problem is at "room.width".');
+    const far = plan!.corners.map((corner) => ({ ...corner, x: corner.x * 4 }));
+    expect(reopened(withPlan(() => ({ corners: far, rooms: [] }))).room.width).toBeCloseTo(flat.room.width * 4, 6);
+  });
+
+  it("stand things on the floor whose wall is gone", () => {
+    const [first, ...rest] = flat.elements;
+    expect(reopened({ ...flat, elements: [{ ...first, wall: "r0/gone" }, ...rest] }).elements[0].wall).toBeNull();
   });
 });

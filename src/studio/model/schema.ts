@@ -1,8 +1,11 @@
 /** Checks a studio document read from a file or from browser storage. */
 import { z } from "zod";
+import { placeRooms } from "../plan/rooms";
+import type { FloorPlan } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
-import { shellOf } from "../scene/shell";
-import type { Element, StudioDocument } from "./types";
+import { hasPlan, shellOf } from "../scene/shell";
+import { sizeOf } from "./fromPlan";
+import type { Element, Room, StudioDocument } from "./types";
 import { upgraded } from "./upgrade";
 
 /** Longest name or note, in characters. Text fields stop there. */
@@ -21,7 +24,8 @@ const near = (value: number) => Math.min(FAR, Math.max(-FAR, value));
 const place = number.transform(near);
 // Ceiling steps are divided into small pieces for the light. A kilometre of them would fill the memory.
 const step = number.max(5);
-const wall = z.enum(["north", "east", "south", "west"]);
+/** Largest box-shaped room, metres. */
+const WIDEST = 40;
 
 const ceiling = z.discriminatedUnion("type", [
   z.object({ type: z.literal("flat") }),
@@ -35,20 +39,46 @@ const ceiling = z.discriminatedUnion("type", [
   z.object({ type: z.literal("floating"), gap: step.positive(), drop: step.positive() }),
 ]);
 
-const room = z.object({
-  width: number.min(1).max(40),
-  depth: number.min(1).max(40),
-  height: number.min(1.8).max(12),
-  ceiling,
-  finishes: z.object({ floor: id, ceiling: id, north: id, east: id, south: id, west: id }),
-  baseboard: z.boolean(),
+const storey = number.min(1.8).max(12);
+
+const plan = z.object({
+  corners: z.array(z.object({ id, x: place, z: place })).max(5000),
+  walls: z.array(z.object({ id, from: id, to: id, thickness: number.min(0).max(3), open: z.boolean().optional() })).max(5000),
+  rooms: z.array(z.object({ id, name: label, x: place, z: place, height: storey.optional(), ceiling: ceiling.optional(), shaft: z.boolean().optional() })).max(2000),
+  // Without its drawing a plan is still whole. Only pictures inside the file: nothing is fetched because a file says so.
+  underlay: z
+    .object({
+      name: label,
+      image: z.string().max(4_000_000).regex(/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]*$/i),
+      x: number,
+      z: number,
+      width: number.positive(),
+      depth: number.positive(),
+      turn: number,
+    })
+    .optional()
+    .catch(undefined),
 });
+
+const room = z
+  .object({
+    width: number.min(1).max(FAR * 2),
+    depth: number.min(1).max(FAR * 2),
+    height: storey,
+    ceiling,
+    // A floor plan can have one more for each of its floors, walls and ceilings.
+    finishes: z.object({ floor: id, ceiling: id, north: id, east: id, south: id, west: id }).catchall(id),
+    baseboard: z.boolean(),
+    plan: plan.optional(),
+  })
+  .refine(({ width, plan }) => plan !== undefined || width <= WIDEST, { path: ["width"] })
+  .refine(({ depth, plan }) => plan !== undefined || depth <= WIDEST, { path: ["depth"] });
 
 const element = z.object({
   id,
   kind: id,
   name: label,
-  wall: wall.nullable(),
+  wall: id.nullable(),
   ceiling: z.boolean().optional(),
   along: place,
   x: place,
@@ -190,17 +220,36 @@ export function parseStudioDocument(data: unknown): StudioDocument {
   return repair(result.data);
 }
 
+/** A floor plan with only walls that have two ends, and with a room in every space between them. */
+function mended({ corners, walls, ...plan }: FloorPlan): FloorPlan {
+  const once = <T extends { id: string }>(items: T[]) => [...new Map(items.map((item) => [item.id, item])).values()];
+  const ends = new Set(corners.map(({ id }) => id));
+  const standing = once(walls).filter(({ from, to }) => from !== to && ends.has(from) && ends.has(to));
+  return placeRooms({ ...plan, corners: once(corners), walls: standing, rooms: once(plan.rooms) }).plan;
+}
+
+function enclosed(room: Room): Room {
+  if (!room.plan) return room;
+  const plan = mended(room.plan);
+  const next = { ...room, ...sizeOf(plan), plan };
+  if (!hasPlan(next)) throw new StudioFileError("This floor plan is damaged and can't be opened: its walls don't enclose a room.");
+  return next;
+}
+
 /** Mends references a hand-edited or partly damaged file may have broken. */
 function repair(document: StudioDocument): StudioDocument {
+  const room = enclosed(document.room);
+  const { faces } = shellOf(room);
   const zones = new Set(document.zones.map((zone) => zone.id));
   const fallback = document.zones[0].id;
   const inZone = <T extends { zoneId: string }>(item: T): T => (zones.has(item.zoneId) ? item : { ...item, zoneId: fallback });
   return {
     ...document,
+    room,
     fixtures: document.fixtures.map(inZone),
     runs: document.runs.map(inZone),
     activeSceneId: document.scenes.some((scene) => scene.id === document.activeSceneId) ? document.activeSceneId : document.scenes[0].id,
-    elements: document.elements.map((item) => mounted(item.wall && !shellOf(document.room).faces.has(item.wall) ? { ...item, wall: null } : item)),
+    elements: document.elements.map((item) => mounted(item.wall && !faces.has(item.wall) ? { ...item, wall: null } : item)),
   };
 }
 
