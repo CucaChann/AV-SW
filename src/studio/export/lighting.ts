@@ -22,9 +22,15 @@ export type SceneLighting = {
   layer(index: number): { level: number; color: Rgb; cctK: number };
 };
 
-export function sceneLighting(document: StudioDocument, plan: LightPlan, scene: LightingScene): SceneLighting {
+/**
+ * What the light of every layer adds up to on the room's surfaces, bounces and
+ * wall colors included. The engine works it out once it has solved the room.
+ */
+export type SurfaceLight = Map<number, Rgb>;
+
+export function sceneLighting(document: StudioDocument, plan: LightPlan, scene: LightingScene, averages?: SurfaceLight): SceneLighting {
   const { exterior, whiteBalanceK } = document.view;
-  const balance = whiteBalanceK ?? automaticWhiteBalance(plan.layers, scene, exterior);
+  const balance = whiteBalanceK ?? automaticWhiteBalance(plan.layers, scene, exterior, averages);
   const mix: Map<number, LayerMix> = layerMix(plan.layers, scene, exterior, balance);
   const infos = new Map<number, LayerInfo>(plan.layers.map((info) => [info.index, info]));
   return {

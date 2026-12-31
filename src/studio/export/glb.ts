@@ -1,6 +1,7 @@
 /** Writes a three.js scene as one binary glTF file. */
 import type { Object3D } from "three";
 import { GLTFExporter, type GLTFExporterPlugin, type GLTFWriter } from "three/examples/jsm/exporters/GLTFExporter.js";
+import { soundJson } from "./names";
 
 /** Larger pictures cost memory everywhere and show nothing more in a room. */
 const MAX_PICTURE = 2048;
@@ -24,5 +25,9 @@ function names(writer: GLTFWriter): GLTFExporterPlugin {
 export async function exportGlb(scene: Object3D): Promise<Uint8Array<ArrayBuffer>> {
   const result = await new GLTFExporter().register(names).parseAsync(scene, { binary: true, trs: true, maxTextureSize: MAX_PICTURE });
   if (!(result instanceof ArrayBuffer)) throw new Error("The 3D file could not be written.");
-  return new Uint8Array(result);
+  const file = new Uint8Array(result);
+  // A header of 12 bytes, the length of the JSON and its kind, then the JSON itself.
+  const json = file.subarray(20, 20 + new DataView(result).getUint32(12, true));
+  json.set(new TextEncoder().encode(soundJson(new TextDecoder().decode(json))));
+  return file;
 }

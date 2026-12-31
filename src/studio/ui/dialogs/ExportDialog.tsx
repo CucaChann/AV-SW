@@ -1,10 +1,30 @@
 /** Taking the room to Blender, Unity, Unreal or another copy of the studio. */
 import { useState } from "react";
+import type { StudioEngine } from "../../engine/studioEngine";
+import { wordList } from "../../report/format";
 import { useStudio, useStudioState } from "../context";
 import { Button, Dialog } from "../controls";
 import { roomFile, saveFile, slug } from "../files";
 
 type Job = "blender" | "glb" | "room";
+
+type Saved = {
+  name: string;
+  /** Furniture whose file couldn't be loaded. */
+  missing: string[];
+};
+
+/** What to say once a file is saved, including what isn't in it. */
+export function savedMessage({ name, missing }: Saved) {
+  if (missing.length === 0) return `${name} saved`;
+  const left = missing.length > 3 ? `${missing.length} pieces of furniture` : wordList(missing);
+  return `${name} saved without ${left}. The furniture files couldn't be loaded.`;
+}
+
+/** White balance and brightness come from the finished light. After half a minute it goes without. */
+async function lightReady(engine: StudioEngine) {
+  for (let i = 0; i < 100 && !engine.settled; i += 1) await new Promise((resolve) => window.setTimeout(resolve, 300));
+}
 
 export function ExportDialog({ onClose }: { onClose(): void }) {
   const { engine, base, notify } = useStudio();
@@ -17,7 +37,7 @@ export function ExportDialog({ onClose }: { onClose(): void }) {
     setProblem("");
     try {
       const saved = await make(job);
-      if (saved) notify(`${saved} saved`);
+      if (saved) notify(savedMessage(saved));
     } catch (error) {
       setProblem(error instanceof Error ? error.message : "The file couldn't be made");
     } finally {
@@ -25,29 +45,30 @@ export function ExportDialog({ onClose }: { onClose(): void }) {
     }
   };
 
-  const make = async (job: Job) => {
+  /** Null when the person closed the save window. */
+  const make = async (job: Job): Promise<Saved | null> => {
     if (job === "room") {
       const { name, data } = roomFile(document);
-      return (await saveFile(name, data)) && name;
+      return (await saveFile(name, data)) ? { name, missing: [] } : null;
     }
     if (!engine?.plan || !engine.geometry) throw new Error("The room is still loading. Try again in a moment.");
     // The exporters are large and most visits don't need them.
-    const { buildBlenderKit, buildExportScene, exportGlb, modelFiles } = await import("../../export");
-    const { plan, geometry } = engine;
-    const input = { document, geometry, plan, assetBase: base, models: modelFiles(base) };
+    const [{ buildBlenderKit, buildExportScene, exportGlb, modelFiles }] = await Promise.all([import("../../export"), lightReady(engine)]);
+    const { plan, geometry, averages } = engine;
+    const input = { document, geometry, plan, averages, assetBase: base, models: modelFiles(base) };
     if (job === "glb") {
-      const { scene, dispose } = await buildExportScene(input);
+      const { scene, missing, dispose } = await buildExportScene(input);
       try {
         const name = `${slug(document.name)}.glb`;
-        return (await saveFile(name, new Blob([await exportGlb(scene)], { type: "model/gltf-binary" }))) && name;
+        return (await saveFile(name, new Blob([await exportGlb(scene)], { type: "model/gltf-binary" }))) ? { name, missing } : null;
       } finally {
         dispose();
       }
     }
     const { clientWidth, clientHeight } = engine.canvas;
-    const kit = await buildBlenderKit({ ...input, camera: { ...engine.rig.pose(), aspect: clientWidth / clientHeight }, exposure: engine.currentExposure });
+    const { file, missing } = await buildBlenderKit({ ...input, camera: { ...engine.rig.pose(), aspect: clientWidth / clientHeight }, exposure: engine.currentExposure });
     const name = `${slug(document.name)}-blender.zip`;
-    return (await saveFile(name, new Blob([kit], { type: "application/zip" }))) && name;
+    return (await saveFile(name, new Blob([file], { type: "application/zip" }))) ? { name, missing } : null;
   };
 
   const offers: Array<{ job: Job; title: string; detail: string }> = [

@@ -54,6 +54,20 @@ describe("scene.glb", () => {
     expect(json.images?.some(({ mimeType }) => mimeType === "image/webp") ?? false).toBe(false);
   });
 
+  it("opens everywhere, also when a name ends in half an emoji", async () => {
+    const document = withFixture(bareRoom(), "generic-downlight");
+    const half = "Den \ud83d";
+    const { scene } = await buildExportScene(kitInput({
+      ...document,
+      name: half,
+      zones: document.zones.map((zone) => ({ ...zone, name: half })),
+      fixtures: document.fixtures.map((fixture) => ({ ...fixture, tag: half })),
+    }));
+    const text = JSON.stringify(read(await exportGlb(scene)));
+    expect(text).toContain("Den \ufffd");
+    expect(text).not.toMatch(/\\ud[89a-f]/);
+  });
+
   it("carries spot lights in candela", async () => {
     const input = kitInput(withFixture(bareRoom(0.5), "generic-downlight", { lumens: 900, beamDeg: 40 }));
     const { scene } = await buildExportScene(input);

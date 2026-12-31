@@ -10,10 +10,10 @@ import { buildFixture, buildRun, disposeVisual } from "../engine/fixtureMeshes";
 import type { LightPlan, PlacedFixture } from "../light/assemble";
 import { activeScene } from "../model/operations";
 import type { Exterior, LightingScene, Room, StudioDocument, Vec3 } from "../model/types";
-import type { Rgb } from "../photometry/color";
+import { luminanceOf, type Rgb } from "../photometry/color";
 import { lightList } from "../report/format";
 import { ceilingHeightAt } from "../scene/frames";
-import { isDiffuse, lensLuminance, runLumens, sceneLighting, type SceneLighting } from "./lighting";
+import { isDiffuse, lensLuminance, runLumens, sceneLighting, type SceneLighting, type SurfaceLight } from "./lighting";
 import { exportIesFiles, productLabel, type IesSet } from "./sceneFiles";
 
 export type ExportCamera = {
@@ -122,7 +122,7 @@ export type SceneEntry = {
   name: string;
   active: boolean;
   whiteBalanceK: number;
-  /** Rough picture brightness per cd/m2, from lumens and room size. */
+  /** Picture brightness per cd/m2 the app would pick for this scene, roughly. Good for going from one scene to another. */
   exposureGuess: number;
   sky: Omit<LightState, "level">;
   sun: Omit<LightState, "level">;
@@ -162,6 +162,8 @@ export type LightsFileInput = {
   camera: ExportCamera;
   ies?: IesSet;
   exposure?: number | null;
+  /** The engine's `averages`; see ExportSceneInput. */
+  averages?: SurfaceLight;
   backdrop?: { file: string; brightness: number } | null;
   /** Names of furniture that couldn't be exported. */
   missing?: string[];
@@ -180,7 +182,7 @@ export function buildLightsFile(input: LightsFileInput): LightsFile {
   const ies = input.ies ?? exportIesFiles(document, plan);
   const zones = new Map(document.zones.map((zone) => [zone.id, zone.name]));
   const current = activeScene(document);
-  const lighting = sceneLighting(document, plan, current);
+  const lighting = sceneLighting(document, plan, current, input.averages);
   const reference = (id: string): IesReference | null => {
     const entry = ies.byLight.get(id);
     return entry ? { file: `ies/${entry.file}`, lumens: number(entry.lumens, 3), turnDeg: number(entry.turnDeg, 2) } : null;
@@ -306,12 +308,12 @@ function state(lighting: SceneLighting, layer: number): LightState {
 }
 
 function sceneEntry(
-  { document, plan }: LightsFileInput,
+  { document, plan, averages }: LightsFileInput,
   scene: LightingScene,
   active: boolean,
   outside: { skyLayer: number; sunLayer: number; daylight: number },
 ): SceneEntry {
-  const lighting = sceneLighting(document, plan, scene);
+  const lighting = sceneLighting(document, plan, scene, averages);
   const lights: Record<string, LightState> = {};
   let lumens = outside.daylight;
   for (const { fixture, product, layer } of plan.fixtures) {
@@ -324,6 +326,7 @@ function sceneEntry(
     lights[`run/${placed.run.id}`] = light;
     lumens += runLumens(placed) * light.level;
   }
+  const luminance = averages?.size ? solvedLuminance(averages, lighting) : guessLuminance(document.room, lumens);
   const tint = (layer: number) => {
     const { color, cctK } = state(lighting, layer);
     return { color, cctK };
@@ -332,7 +335,7 @@ function sceneEntry(
     name: scene.name,
     active,
     whiteBalanceK: Math.round(lighting.whiteBalanceK),
-    exposureGuess: Number(guessExposure(document.room, lumens).toPrecision(3)),
+    exposureGuess: Number(exposureFor(luminance).toPrecision(4)),
     sky: tint(outside.skyLayer),
     sun: tint(outside.sunLayer),
     lights,
@@ -340,16 +343,34 @@ function sceneEntry(
 }
 
 /**
- * Picture brightness per cd/m2 that puts the average surface at middle gray.
- * Light bounces around until surfaces absorb it, so the average lux is lumens
- * over the absorbing area; half of what lands is taken to come back.
+ * Picture brightness per cd/m2 the app picks for a room this bright, in cd/m2.
+ * The engine has the same rule: 18% gray, but a dark scene is only partly
+ * brightened, so it still looks darker than a bright one.
  */
-export function guessExposure(room: Pick<Room, "width" | "depth" | "height">, lumens: number) {
-  const { width: w, depth: d, height: h } = room;
+export const exposureFor = (luminance: number) => 0.18 / (Math.max(0.02, luminance) ** 0.7 * 9 ** 0.3);
+
+/**
+ * How bright a room is from its lumens alone, cd/m2. Light bounces around until
+ * surfaces absorb it, so the average lux is lumens over the absorbing area; half
+ * of what lands is taken to come back.
+ */
+export function guessLuminance({ width: w, depth: d, height: h }: Pick<Room, "width" | "depth" | "height">, lumens: number) {
   const surface = 2 * (w * d + w * h + d * h);
   const reflectance = 0.5;
-  const averageLux = Math.max(lumens, 1) / (surface * (1 - reflectance));
-  return 0.18 / ((averageLux * reflectance) / Math.PI);
+  const average = ((lumens / (surface * (1 - reflectance))) * reflectance) / Math.PI;
+  // Most of a room is darker than its average, and more so in dark scenes. Both
+  // numbers are fitted to what the app shows for the lighting scenes of the templates.
+  return 0.32 * average ** 1.17;
+}
+
+/** The same from the light on the surfaces, which comes much closer; fitted the same way. */
+function solvedLuminance(averages: SurfaceLight, lighting: SceneLighting) {
+  let lux = 0;
+  for (const [index, light] of averages) {
+    const { level, color } = lighting.layer(index);
+    lux += level * luminanceOf([light[0] * color[0], light[1] * color[1], light[2] * color[2]]);
+  }
+  return 0.15 * lux;
 }
 
 /** Half the width of what glows, kept smaller where the fixture sits close to a surface. */

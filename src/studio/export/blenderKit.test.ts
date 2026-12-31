@@ -43,6 +43,19 @@ describe("Blender kit", () => {
     expect(files["lights.json"]).toMatch(/"position": \[-?[\d.]+, -?[\d.]+, -?[\d.]+\]/);
   });
 
+  it("writes names that Python and Blender can use, whatever is in them", () => {
+    const document = template("great-room");
+    const names = ['"; import os #', "C:\\new\\ud83d", "Tom\u2019s \u591c \ud83d\ude00", "[\n1,\n2\n]"];
+    const scenes = document.scenes.map((scene, i) => ({ ...scene, name: names[i % names.length] }));
+    // A name cut short in the middle of an emoji.
+    const cut = "Den \ud83d\ude00".slice(0, 5);
+    const text = textOf({ ...kitInput({ ...document, name: cut, scenes }), exposure: 0.01 })["lights.json"];
+    expect(text).not.toMatch(/(?<!\\)(\\\\)*\\ud[89a-f]/);
+    const lights = JSON.parse(text) as LightsFile;
+    expect(lights.room.name).toBe("Den \ufffd");
+    expect(lights.scenes.map(({ name }) => name)).toEqual(scenes.map(({ name }) => name));
+  });
+
   it("leaves the view outside out when it can't be drawn", () => {
     const bare = kitFiles(input, { glb });
     expect(Object.keys(bare)).not.toContain("exterior.jpg");

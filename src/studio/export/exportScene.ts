@@ -43,8 +43,9 @@ import { elementFrame } from "../scene/frames";
 import { WORLD_FRAME, type Frame, type MeshData } from "../scene/meshBuilder";
 import type { Pane, SceneGeometry } from "../scene/types";
 import { cutHoles, type CeilingHole } from "./cutouts";
-import { hiddenWith, lensLuminance, normalizedColor, runLumens, sceneLighting } from "./lighting";
+import { hiddenWith, lensLuminance, normalizedColor, runLumens, sceneLighting, type SurfaceLight } from "./lighting";
 import { createNamer, elementGroup, EXPORT_GROUPS, FORM_NAMES, materialName, meshName, paneName, readable, type ExportGroup } from "./names";
+import { separateFaces } from "./overlaps";
 import { bakeRecolor, recolorFor } from "./recolor";
 
 export type ExportSceneInput = {
@@ -55,6 +56,12 @@ export type ExportSceneInput = {
   assetBase: string;
   /** A furniture model by id; null when it isn't there. The object is copied, never changed. */
   models: (id: string) => Promise<Object3D | null>;
+  /**
+   * The engine's `averages`, so that light has the white balance of the picture
+   * on screen. Without them only the lamps count, and a room with oak and warm
+   * walls comes out warmer than the app shows it.
+   */
+  averages?: SurfaceLight;
 };
 
 export type ExportScene = {
@@ -74,7 +81,7 @@ type Tags = Record<string, string | number>;
 
 export async function buildExportScene(input: ExportSceneInput): Promise<ExportScene> {
   const { document, geometry, plan } = input;
-  const lighting = sceneLighting(document, plan, activeScene(document));
+  const lighting = sceneLighting(document, plan, activeScene(document), input.averages);
   const elements = new Map(document.elements.map((element) => [element.id, element]));
   const zones = new Map(document.zones.map((zone) => [zone.id, zone.name]));
   const made = new Made();
@@ -227,6 +234,11 @@ export async function buildExportScene(input: ExportSceneInput): Promise<ExportS
   }
 
   scene.updateMatrixWorld(true);
+  const solid: Mesh[] = [];
+  scene.traverse((object) => {
+    if (object instanceof Mesh && ["surface", "body"].includes(String(object.userData.studio_kind))) solid.push(object);
+  });
+  separateFaces(solid);
   return { scene, missing, dispose: () => made.dispose() };
 }
 

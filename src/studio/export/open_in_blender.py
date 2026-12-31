@@ -27,12 +27,14 @@ import bpy
 from mathutils import Matrix, Vector
 
 # Change these, then run the script again. ------------------------------------
+# Names and folders go between the quotes. Leave out quotes that are part of a name
+# and a backslash at the end.
 
-LIGHTING_SCENE = ""  # A lighting scene by name. Empty: the one that was on when you exported.
-VIEW = ""            # A saved view by name. Empty: the view you exported from.
-SAMPLES = 256        # Higher is cleaner and slower.
-WIDTH = 1920         # Width of the picture in pixels.
-FOLDER = ""          # Only needed when the script can't find scene.glb by itself.
+LIGHTING_SCENE = r""  # A lighting scene by name. Empty: the one that was on when you exported.
+VIEW = r""            # A saved view by name. Empty: the view you exported from.
+SAMPLES = 256         # Higher is cleaner and slower.
+WIDTH = 1920          # Width of the picture in pixels.
+FOLDER = r""          # Only needed when the script can't find scene.glb by itself.
 
 # -----------------------------------------------------------------------------
 
@@ -94,11 +96,17 @@ def read_kit(folder):
     return data, format(mark, "08x")
 
 
+def plain(name):
+    """A name without what people type differently or have to leave out."""
+    return "".join(letter for letter in name.lower() if letter not in "\"'\\\u2018\u2019\u201c\u201d").strip()
+
+
 def by_name(items, name, what):
-    """Item with a name, forgiving about capitals; None when there is no such item."""
-    for item in items:
-        if item["name"].strip().lower() == name.strip().lower():
-            return item
+    """Item with a name, forgiving about capitals and quotes; None when there is no such item."""
+    for same in (str, plain):
+        for item in items:
+            if same(item["name"]) == same(name):
+                return item
     if name:
         known = ", ".join(item["name"] for item in items) or "none"
         note('There is no %s called "%s". You can use: %s.' % (what, name, known))
@@ -122,6 +130,12 @@ def attempt(owner, name, *values):
         except (AttributeError, TypeError, ValueError):
             continue
     return False
+
+
+def for_cycles(owner, name, value):
+    """A setting of Cycles, which nothing has when Cycles is switched off."""
+    settings = getattr(owner, "cycles", None)
+    return settings is not None and attempt(settings, name, value)
 
 
 class Nodes:
@@ -563,9 +577,16 @@ def add_run_light(collection, entry, files, parent):
 # These sit in the ceiling or wall, so nothing is lost when they cast no shadow.
 BUILT_IN = {"downlight", "adjustable", "wall-washer", "step"}
 
-# Blender keeps 64 lists of what may block a light, and one is for all other
-# lights. A light past that limit would be stuck inside its own fixture.
+# Blender keeps 64 lists of what may block a light. One is for all other lights
+# and one for the ceiling openings. A light past that limit would be stuck
+# inside its own fixture.
 MAX_LISTS = 60
+
+
+def leave_out(parts):
+    """Makes a list of blockers mean the opposite: everything blocks the light except these."""
+    for item in parts.collection_objects:
+        item.light_linking.link_state = "EXCLUDE"
 
 
 def let_light_out(lamps):
@@ -590,8 +611,7 @@ def let_light_out(lamps):
             own.objects.link(part)
         linking.blocker_collection = own
     for own in lists:
-        for item in own.collection_objects:
-            item.light_linking.link_state = "EXCLUDE"
+        leave_out(own)
 
 
 def add_glow(lens, entry, text, placement):
@@ -634,7 +654,7 @@ def add_glow(lens, entry, text, placement):
     both = nodes.add("ShaderNodeAddShader", {0: emission.outputs[0], 1: surface.outputs[0]})
     nodes.add("ShaderNodeOutputMaterial", {"Surface": both.outputs[0]})
     # Keeps Blender from treating the lens as a second lamp.
-    attempt(material.cycles, "emission_sampling", "NONE")
+    for_cycles(material, "emission_sampling", "NONE")
     lens.data.materials.clear()
     lens.data.materials.append(material)
     if old is not None and old.users == 0:
@@ -682,10 +702,11 @@ def add_lights(scene, data, files, objects, collections):
     let_light_out(lamps)
 
 
-def close_openings(collection, fixtures):
+def close_openings(scene, collection, fixtures):
     """
     Recessed fixtures leave openings in the ceiling. A house has their housings
     and a roof above it; without these lids the sun would shine right through.
+    A recessed lamp sits partly above the ceiling, so its own light ignores them.
     """
     corners, faces = [], []
     for opening in (entry["opening"] for entry in fixtures if entry["opening"]):
@@ -702,6 +723,14 @@ def close_openings(collection, fixtures):
     lids.display_type = "WIRE"
     for ray in ("camera", "diffuse", "glossy", "transmission", "volume_scatter"):
         setattr(lids, "visible_" + ray, False)
+    ignored = bpy.data.collections.new("Ceiling openings")
+    ignored.objects.link(lids)
+    for lamp in [ob for ob in scene.objects if ob.type == "LIGHT" and ob.data.type != "SUN"]:
+        linking = getattr(lamp, "light_linking", None)
+        # Other lamps hang below the ceiling and have a list of their own.
+        if linking is not None and linking.blocker_collection is None:
+            linking.blocker_collection = ignored
+    leave_out(ignored)
 
 
 def add_daylight(scene, data):
@@ -729,7 +758,7 @@ def add_daylight(scene, data):
         lamp = link_light(collection, "Sun", light, aimed(data["sun"]["axis"], across, Vector((0, 0, data["room"]["height"] + 1))))
         lamp["studio_daylight"] = "sun"
         lamp["lux"] = data["sun"]["lux"]
-        close_openings(collection, data["fixtures"])
+        close_openings(scene, collection, data["fixtures"])
 
 
 def add_backdrop(scene, data, folder):
@@ -761,7 +790,7 @@ def add_backdrop(scene, data, folder):
     from_outside = nodes.math("MULTIPLY", ray.outputs["Is Camera Ray"], nodes.value("Seen from outside", 0.0))
     mix = nodes.add("ShaderNodeMixShader", {0: from_outside, 1: outside.outputs[0], 2: dark.outputs[0]})
     nodes.add("ShaderNodeOutputWorld", {"Surface": mix.outputs[0]})
-    attempt(world.cycles, "sampling_method", "NONE")
+    for_cycles(world, "sampling_method", "NONE")
 
 
 # Cameras ---------------------------------------------------------------------
@@ -839,22 +868,30 @@ def picture_gain(scene, data, lighting):
     active = next((item for item in data["scenes"] if item["active"]), lighting)
     exposure = data["exposure"]
     if exposure["fromApp"]:
-        # A darker scene is only partly brightened, so it still looks darker.
-        return exposure["fromApp"] * (lighting["exposureGuess"] / active["exposureGuess"]) ** 0.82
+        return exposure["fromApp"] * lighting["exposureGuess"] / active["exposureGuess"]
+    gain = lighting["exposureGuess"]
     set_world(scene, {"Brightness": 0.0, "Ground": 0.0})
     try:
         camera_aspect = data["camera"]["aspect"]
         pixels = quick_render(scene, 160, max(1, round(160 / camera_aspect)), 24)
         lit = [value for value in (sum(w * c for w, c in zip(LUMA, pixel)) for pixel in pixels) if value > 0]
-        if not lit:
-            return lighting["exposureGuess"]
-        # Averaging square roots keeps a few bright spots from darkening the picture.
-        typical = (sum(math.sqrt(value) for value in lit) / len(lit)) ** 2 * LUMENS_PER_WATT
-        gain = 0.3 / (typical**0.82 * 9**0.18)
+        if lit:
+            # Averaging square roots keeps a few bright spots from darkening the picture.
+            typical = (sum(math.sqrt(value) for value in lit) / len(lit)) ** 2 * LUMENS_PER_WATT
+            # The app's own rule: a darker scene is only partly brightened, so it still looks darker.
+            gain = 0.18 / (max(0.02, typical) ** 0.7 * 9**0.3)
     except Exception as error:
         print("The test picture failed: %s" % error)
-        gain = lighting["exposureGuess"]
     return gain * 2 ** exposure["stops"]
+
+
+def is_lit(scene, data):
+    """Whether any light is on. Moonlight in the windows doesn't count: it is too faint for a picture."""
+    return any(
+        ob.data.energy > 0
+        for ob in scene.objects
+        if ob.type == "LIGHT" and not (data["exterior"] == "night" and ob.get("studio_daylight"))
+    )
 
 
 def set_world(scene, values):
@@ -872,9 +909,9 @@ def expose(scene, gain):
     scene.view_settings.exposure = max(-32.0, min(32.0, math.log2(factor)))
     set_world(scene, {"Brightness": scene.get("studio_backdrop", 1.0) / factor, "Ground": 1.0 / factor})
     # Blender's own numbers are meant for pictures where white is 1.
-    scene.cycles.adaptive_threshold = max(0.0005, 0.01 / math.sqrt(factor))
-    scene.cycles.sample_clamp_indirect = 10.0 / factor
-    scene.cycles.sample_clamp_direct = 0.0
+    for_cycles(scene, "adaptive_threshold", max(0.0005, 0.01 / math.sqrt(factor)))
+    for_cycles(scene, "sample_clamp_indirect", 10.0 / factor)
+    for_cycles(scene, "sample_clamp_direct", 0.0)
 
 
 # Render settings -------------------------------------------------------------
@@ -906,10 +943,19 @@ def use_graphics_card():
     return False
 
 
-def set_up_render(scene, data):
+def set_quality(scene, data):
+    """Applies WIDTH and SAMPLES when they are new. What you change in Blender itself stays otherwise."""
+    if scene.get("studio_width") != WIDTH:
+        scene["studio_width"] = WIDTH
+        scene.render.resolution_x = WIDTH
+        scene.render.resolution_y = max(2, round(WIDTH / data["camera"]["aspect"] / 2) * 2)
+    if scene.get("studio_samples") != SAMPLES:
+        scene["studio_samples"] = SAMPLES
+        for_cycles(scene, "samples", SAMPLES)
+
+
+def set_up_render(scene):
     render = scene.render
-    render.resolution_x = WIDTH
-    render.resolution_y = max(2, round(WIDTH / data["camera"]["aspect"] / 2) * 2)
     render.resolution_percentage = 100
     render.film_transparent = False
     attempt(scene.display_settings, "display_device", "sRGB")
@@ -919,13 +965,11 @@ def set_up_render(scene, data):
 
     if not attempt(render, "engine", "CYCLES"):
         attempt(render, "engine", "BLENDER_EEVEE", "BLENDER_EEVEE_NEXT")
-        note("This Blender has no Cycles, so beams have plain shapes and light is only roughly right.")
+        note("Cycles is missing or switched off (Edit, Preferences, Add-ons), so beams have plain shapes and light is only roughly right.")
         return False
-    cycles = scene.cycles
     card = use_graphics_card()
     for name, value in {
         "device": "GPU" if card else "CPU",
-        "samples": SAMPLES,
         "preview_samples": 64,
         "use_adaptive_sampling": True,
         "adaptive_min_samples": 16,
@@ -944,7 +988,7 @@ def set_up_render(scene, data):
         "caustics_refractive": False,
         "blur_glossy": 0.5,
     }.items():
-        attempt(cycles, name, value)
+        for_cycles(scene, name, value)
     render.use_persistent_data = True
     return card
 
@@ -992,8 +1036,9 @@ def tell(title, lines):
 
 def build(folder, data, mark):
     scene = prepare_scene(data["room"]["name"] or "Room")
-    card = set_up_render(scene, data)
-    measure_light_units()
+    card = set_up_render(scene)
+    if scene.render.engine == "CYCLES":
+        measure_light_units()
     show_scene(scene)
     objects = import_room(folder)
     collections = sort_objects(scene, objects)
@@ -1007,14 +1052,13 @@ def build(folder, data, mark):
 
 
 def main(folder="", lighting="", view=""):
-    """Builds the room, or only changes its lighting and view when it is already open."""
-    global WIDTH
+    """Builds the room, or only changes its lighting, view and quality when it is already open."""
     folder = find_folder(folder)
     if folder is None:
         tell("The room could not be opened", [
             "lights.json is not next to this script.",
             "Unzip the whole folder first, then open the script from there.",
-            "You can also write the folder's address after FOLDER near the top of the script.",
+            "You can also put the folder's address between the quotes after FOLDER near the top of the script.",
         ])
         return None
     if not os.path.isfile(os.path.join(folder, "scene.glb")):
@@ -1032,10 +1076,11 @@ def main(folder="", lighting="", view=""):
     else:
         show_scene(scene)
         card = scene.render.engine == "CYCLES" and scene.cycles.device == "GPU"
+    set_quality(scene, data)
     set_lighting(scene, chosen)
     set_view(scene, data, view)
     expose(scene, picture_gain(scene, data, chosen))
-    if not any(ob.data.energy > 0 for ob in scene.objects if ob.type == "LIGHT"):
+    if not is_lit(scene, data):
         note("Nothing is lit in this lighting scene, so the picture stays dark.")
     if not bpy.app.background:
         show_in_viewports(scene, card)

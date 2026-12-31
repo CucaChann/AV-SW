@@ -94,6 +94,13 @@ export function materialName(finishId: string) {
   return finish.uses.length > 0 ? finish.label : readable(finish.id);
 }
 
+/**
+ * Half an emoji, left where a name was cut short, stands in JSON as \ud83d and
+ * stops Blender. This writes the usual replacement character instead, which
+ * takes up exactly as much room.
+ */
+export const soundJson = (json: string) => json.replace(/\\(?:\\|ud[0-9a-f]{3})/g, (found) => (found === "\\\\" ? found : "\\ufffd"));
+
 /** Adds 2, 3... to names that repeat, so every object can be told apart. */
 export function createNamer() {
   const used = new Set<string>();

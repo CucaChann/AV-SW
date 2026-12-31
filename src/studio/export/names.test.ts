@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createNamer, elementGroup, materialName, meshName, paneName, readable } from "./names";
+import { createNamer, elementGroup, materialName, meshName, paneName, readable, soundJson } from "./names";
 
 describe("names", () => {
   it("calls surfaces what people call them", () => {
@@ -42,6 +42,15 @@ describe("names", () => {
       "Chair 2 2",
       "Object",
     ]);
+  });
+
+  it("replaces half an emoji in JSON, and nothing else", () => {
+    const [half, other] = ["Den \ud83d", "\ude00 den"];
+    const whole = { name: "Den \ud83d\ude00 \u591c", path: "C:\\new\\ud83d", quote: '"\\"', control: "\u0000\n" };
+    const text = JSON.stringify({ half, other, whole, [half]: 1 });
+    const repaired = soundJson(text);
+    expect(JSON.parse(repaired)).toEqual({ half: "Den \ufffd", other: "\ufffd den", whole, "Den \ufffd": 1 });
+    expect(new TextEncoder().encode(repaired)).toHaveLength(new TextEncoder().encode(text).length);
   });
 
   it("names materials by their label in the app", () => {

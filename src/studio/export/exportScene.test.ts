@@ -16,9 +16,13 @@ import {
 } from "three";
 import { describe, expect, it } from "vitest";
 import { activeScene, addRun } from "../model/operations";
+import type { Vec3 } from "../model/types";
+import type { Rgb } from "../photometry/color";
 import { getFinish, TEXTURE_DATA } from "../scene/finishes";
 import { buildExportScene, spotCone } from "./exportScene";
 import { runLumens, sceneLighting } from "./lighting";
+import { buildLightsFile } from "./lightsFile";
+import { sharedFaces } from "./overlaps";
 import { bareRoom, choice, kitInput, template, withFixture } from "./testRoom";
 
 const all = (root: Object3D) => {
@@ -104,6 +108,23 @@ describe("room for other programs", () => {
     }
   });
 
+  it("leaves no two faces in one place, which Blender would paint black", async () => {
+    const line = { product: choice("generic-linear"), normal: [0, -1, 0] as Vec3 };
+    const straight = addRun(template("great-room"), { ...line, start: [-1, 2.4, 0], end: [1, 2.4, 0] }).document;
+    const { document } = addRun(straight, { ...line, start: [1, 2.4, 0], end: [1, 2.4, 1] });
+    expect(document.room.ceiling.type).toBe("tray");
+    const { scene } = await buildExportScene(kitInput(document));
+    const solid = meshesOf(scene).filter((mesh) => ["surface", "body"].includes(kindOf(mesh) ?? ""));
+    expect(sharedFaces(solid)).toEqual([]);
+    // The underside of the lip around a cove sits just behind the ceiling border, not in it.
+    const under = (name: string) => new Box3().setFromObject(scene.getObjectByName(name) as Object3D, true).min.y;
+    const lip = scene.getObjectByName("Cove lip") as Mesh;
+    const { position, normal } = lip.geometry.attributes;
+    const undersides = Array.from({ length: position.count }, (_, i) => i).filter((i) => normal.getY(i) < -0.9).map((i) => position.getY(i));
+    expect(undersides.length).toBeGreaterThan(0);
+    for (const y of undersides) expect((y - under("Ceiling border")) * 1000).toBeCloseTo(0.2, 2);
+  });
+
   it("repeats textures by their real size", async () => {
     const input = kitInput(bareRoom());
     const { scene } = await buildExportScene(input);
@@ -151,6 +172,20 @@ describe("lights in the 3D file", () => {
     expect(candela).toBeCloseTo(placed.product.table.peak * 800 * 0.4, 0);
     expect(light.color.r * light.intensity).toBeCloseTo(candela * color[0], 0);
     expect(light.userData).toMatchObject({ studio_tag: "D1", studio_lumens: 800, studio_level: 0.4 });
+  });
+
+  it("has the tint of the picture on screen, the same as in the light list", async () => {
+    const input = kitInput(withFixture(bareRoom(1), "generic-downlight"));
+    const averages = new Map(input.plan.layers.map(({ index }): [number, Rgb] => [index, [90, 70, 45]]));
+    const tint = async (given?: Map<number, Rgb>) => {
+      const { scene } = await buildExportScene({ ...input, averages: given });
+      const [{ color }] = all(scene).filter((object): object is SpotLight => object instanceof SpotLight);
+      return color.r / color.b;
+    };
+    const [{ color }] = buildLightsFile({ ...input, averages }).fixtures;
+    expect((await tint(averages)) / (color[0] / color[2])).toBeCloseTo(1, 3);
+    // Light that has bounced off warm walls makes the camera lean toward them, and the lamp look whiter.
+    expect(await tint(averages)).toBeLessThan((await tint()) * 0.95);
   });
 
   it("points a wall washer's spot where the wash is brightest", async () => {

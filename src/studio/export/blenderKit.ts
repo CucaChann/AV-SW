@@ -11,6 +11,7 @@ import type { Exterior } from "../model/types";
 import { buildExportScene, type ExportSceneInput } from "./exportScene";
 import { exportGlb } from "./glb";
 import { buildLightsFile, type ExportCamera, type LightsFile } from "./lightsFile";
+import { soundJson } from "./names";
 import OPEN_IN_BLENDER from "./open_in_blender.py?raw";
 import { exportIesFiles } from "./sceneFiles";
 
@@ -40,7 +41,7 @@ Open Blender 4.2 or newer, go to the Scripting tab, choose Open, pick open_in_bl
 
 The room appears with its finishes, cameras and lights; press F12 to render it.
 
-To see another lighting scene or saved view, type its name after LIGHTING_SCENE or VIEW near the top of the script and run it again; your other changes stay.
+To see another lighting scene or saved view, type its name between the quotes after LIGHTING_SCENE or VIEW near the top of the script and run it again; your other changes stay.
 
 Every light has the lumens, color and beam from the design: watts in Blender are lumens divided by 683, and beam shapes come from the ies folder.
 
@@ -74,18 +75,19 @@ const plainText = (text: string) => strToU8(text.replace(/\n/g, "\r\n"));
 /** One line per value, but positions and colors stay together. */
 function readableJson(value: LightsFile) {
   // Text inside JSON never holds a real line break, so names can't match this.
-  return `${JSON.stringify(value, null, 2).replace(/\[\n\s+([-\d.e,\s]+?)\n\s+\]/g, (_, numbers: string) => `[${numbers.replace(/\s+/g, " ")}]`)}\n`;
+  return `${soundJson(JSON.stringify(value, null, 2)).replace(/\[\n\s+([-\d.e,\s]+?)\n\s+\]/g, (_, numbers: string) => `[${numbers.replace(/\s+/g, " ")}]`)}\n`;
 }
 
 /** Every file of the kit by its path. */
 export function kitFiles(input: BlenderKitInput, { glb, backdrop, missing }: KitPictures): Record<string, Uint8Array> {
-  const { document, plan, camera, exposure } = input;
+  const { document, plan, camera, exposure, averages } = input;
   const ies = exportIesFiles(document, plan);
   const lights: LightsFile = buildLightsFile({
     document,
     plan,
     camera,
     exposure,
+    averages,
     ies,
     missing,
     backdrop: backdrop ? { file: "exterior.jpg", brightness: Number(backdrop.brightness.toPrecision(4)) } : null,
@@ -108,13 +110,13 @@ export function packKit(files: Record<string, Uint8Array>): Uint8Array<ArrayBuff
   return zipSync(entries);
 }
 
-/** The whole kit as a .zip. Runs in the browser, which draws the pictures. */
-export async function buildBlenderKit(input: BlenderKitInput): Promise<Uint8Array<ArrayBuffer>> {
+/** The whole kit as a .zip, and the furniture that couldn't be loaded for it. Runs in the browser, which draws the pictures. */
+export async function buildBlenderKit(input: BlenderKitInput): Promise<{ file: Uint8Array<ArrayBuffer>; missing: string[] }> {
   const { scene, missing, dispose } = await buildExportScene(input);
   try {
     const glb = await exportGlb(scene);
     const backdrop = await exteriorPicture(input.document.view.exterior);
-    return packKit(kitFiles(input, { glb, backdrop, missing }));
+    return { file: packKit(kitFiles(input, { glb, backdrop, missing })), missing };
   } finally {
     dispose();
   }

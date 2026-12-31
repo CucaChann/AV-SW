@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createCatalog, type LightFamily } from "../catalog/types";
+import STUDIO_ENGINE from "../engine/studioEngine.ts?raw";
+import { automaticWhiteBalance } from "../light/assemble";
 import { cross } from "../light/lights";
 import { activeScene, addFixtures, addIes, addRun, updateFixture, updateRun } from "../model/operations";
 import type { StudioDocument, Vec3 } from "../model/types";
-import { buildLightsFile, guessExposure, type LightsFile } from "./lightsFile";
+import type { Rgb } from "../photometry/color";
+import { buildLightsFile, exposureFor, guessLuminance, type LightsFile } from "./lightsFile";
+import OPEN_IN_BLENDER from "./open_in_blender.py?raw";
 import { exportIesFiles } from "./sceneFiles";
 import { bareRoom, catalog, choice, kitInput, template, withFixture } from "./testRoom";
 
@@ -219,12 +223,51 @@ describe("lights.json details", () => {
     expect(fixtures[1].radius).toBeCloseTo(0.009, 6);
   });
 
+  it("exposes by the same rule as the app, here and in the script", () => {
+    const rule = /target = \(([\d.]+) \/ \(this\.brightness \*\* ([\d.]+) \* TYPICAL_LUMINANCE \*\* ([\d.]+)\)\)/.exec(STUDIO_ENGINE);
+    const level = /TYPICAL_LUMINANCE = ([\d.]+);/.exec(STUDIO_ENGINE);
+    const limit = /this\.brightness = Math\.max\(([\d.]+), /.exec(STUDIO_ENGINE);
+    if (!rule || !level || !limit) throw new Error("The engine sets its exposure in another way now. exposureFor and picture_gain have to follow it.");
+    const [gray, power, rest, typical, darkest] = [rule[1], rule[2], rule[3], level[1], limit[1]];
+    for (const luminance of [0.001, 0.02, 1, 9, 300]) {
+      const brightness = Math.max(Number(darkest), luminance);
+      expect(exposureFor(luminance) / (Number(gray) / (brightness ** Number(power) * Number(typical) ** Number(rest)))).toBeCloseTo(1, 9);
+    }
+    expect(OPEN_IN_BLENDER).toContain(`gain = ${gray} / (max(${darkest}, typical) ** ${power} * ${typical}**${rest})`);
+  });
+
   it("guesses a brighter picture for a darker room", () => {
     const room = { width: 5, depth: 4, height: 2.7 };
-    expect(guessExposure(room, 1000) / guessExposure(room, 4000)).toBeCloseTo(4, 6);
-    expect(guessExposure(room, 0)).toBeLessThan(Infinity);
-    // 6000 lm in 88.6 m2 of half-gray surfaces: 135 lux, 21.6 cd/m2 on average.
-    expect(guessExposure(room, 6000) * 21.56).toBeCloseTo(0.18, 2);
+    const guess = (lumens: number) => exposureFor(guessLuminance(room, lumens));
+    expect(guess(1000)).toBeGreaterThan(guess(4000) * 2);
+    // Not all the way, or a goodnight scene would look like daytime.
+    expect(guess(1000)).toBeLessThan(guess(4000) * 4);
+    expect(guess(0)).toBeLessThan(Infinity);
+    // 6000 lm in 88.6 m2 of half-gray surfaces: 135 lux, 21.6 cd/m2 on average, and less in most places.
+    expect(guessLuminance(room, 6000)).toBeGreaterThan(21.6 * 0.4);
+    expect(guessLuminance(room, 6000)).toBeLessThan(21.6 * 0.7);
+  });
+
+  it("follows the light the app found on the surfaces, in every lighting scene", () => {
+    const document = template("kitchen");
+    const input = kitInput(document);
+    // Half of the light has bounced off something warm.
+    const averages = new Map(input.plan.layers.map(({ index }): [number, Rgb] => [index, [90, 70, 45]]));
+    const lights = buildLightsFile({ ...input, averages });
+    expect(lights.scenes.length).toBeGreaterThan(2);
+    lights.scenes.forEach((entry, i) => {
+      const wanted = automaticWhiteBalance(input.plan.layers, document.scenes[i], document.view.exterior, averages);
+      expect(entry.whiteBalanceK).toBe(wanted);
+      expect(wanted).toBeLessThan(automaticWhiteBalance(input.plan.layers, document.scenes[i], document.view.exterior));
+    });
+    // A white balance someone set by hand wins.
+    const fixed = buildLightsFile({ ...input, averages, document: { ...document, view: { ...document.view, whiteBalanceK: 4000 } } });
+    expect(fixed.scenes.map(({ whiteBalanceK }) => whiteBalanceK)).toEqual(fixed.scenes.map(() => 4000));
+    // Twice the light is a darker picture by the app's rule; the lumens alone would not have noticed.
+    const twice = buildLightsFile({ ...input, averages: new Map([...averages].map(([index, [r, g, b]]) => [index, [r * 2, g * 2, b * 2]])) });
+    twice.scenes.forEach(({ exposureGuess }, i) => expect(lights.scenes[i].exposureGuess / exposureGuess).toBeCloseTo(2 ** 0.7, 2));
+    // Before the room is solved there are no averages yet.
+    expect(buildLightsFile({ ...input, averages: new Map() })).toEqual(buildLightsFile(input));
   });
 
   it("works for a room without lights", () => {
