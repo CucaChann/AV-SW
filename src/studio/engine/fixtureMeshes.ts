@@ -1,341 +1,413 @@
 /** Trims, lenses, shades and channels: what fixtures look like in the room. */
-import {
-  BoxGeometry,
-  BufferGeometry,
-  CircleGeometry,
-  Color,
-  CylinderGeometry,
-  DoubleSide,
-  Float32BufferAttribute,
-  Group,
-  LatheGeometry,
-  Matrix4,
-  Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  SphereGeometry,
-  Vector2,
-  Vector3,
-  type Material,
-} from "three";
-import { isSquare, openingOf } from "../catalog/types";
-import { LAMP_HEIGHT, type PlacedFixture, type PlacedRun } from "../light/assemble";
+import { type BufferGeometry, Group, type Material, Mesh, MeshBasicMaterial, Vector3 } from "three";
+import { type FixtureForm, isSquare, openingOf } from "../catalog/types";
+import type { PlacedFixture, PlacedRun } from "../light/assemble";
+import type { Vec3 } from "../model/types";
+import { bodyMaterial, isDark, lensMaterial, partMaterial, ReflectorMaterial, type ReflectorName } from "./fixtureMaterials";
+import { add, type FixtureVisual, glowing, orient } from "./fixtureParts";
+import { honeycomb, knurled, type Profile, roundedBar, roundness, screw, shape, turn } from "./fixtureShapes";
 import { GlowLineMaterial } from "./glowLine";
+import { buildLamp, buildPendant, buildSconce } from "./hungFixtures";
+import { buildLine, type RunVisual } from "./linearMeshes";
 
-export type FixtureVisual = {
-  group: Group;
-  /** Part that glows; its color is set by the engine each frame. */
-  lens: Mesh<BufferGeometry, MeshBasicMaterial> | null;
-  /** Glowing area in m2, for its real brightness. */
-  lensArea: number;
-  /** Glows the same from every side (shades, globes) instead of following the beam. */
-  diffuse: boolean;
-  /** Opening to cut in the ceiling. */
-  hole: { x: number; y: number; z: number; radius: number; square: boolean; turn: number } | null;
-};
+export { bodyMaterial, dressFixtures, fixtureMaterials, glowOf, partNames } from "./fixtureMaterials";
+export type { FixtureVisual } from "./fixtureParts";
+export type { RunVisual } from "./linearMeshes";
 
-const FINISH_COLORS: Array<[RegExp, { color: string; metalness: number; roughness: number }]> = [
-  [/black/i, { color: "#191919", metalness: 0.2, roughness: 0.55 }],
-  [/bronze/i, { color: "#4b3a2b", metalness: 0.8, roughness: 0.42 }],
-  [/brass|gold/i, { color: "#c8a261", metalness: 1, roughness: 0.3 }],
-  [/nickel|alumin|silver|chrome|steel|satin/i, { color: "#c4c3bf", metalness: 1, roughness: 0.32 }],
-];
-
-const bodyMaterials = new Map<string, MeshStandardMaterial>();
-
-/** Body material for a finish name; anything unrecognized is white. */
-export function bodyMaterial(finish: string): MeshStandardMaterial {
-  const match = FINISH_COLORS.find(([pattern]) => pattern.test(finish));
-  const key = match ? match[1].color : "white";
-  let material = bodyMaterials.get(key);
-  if (!material) {
-    material = match ? new MeshStandardMaterial(match[1]) : new MeshStandardMaterial({ color: "#efeeea", roughness: 0.55 });
-    material.name = `fixture-${key}`;
-    material.side = DoubleSide;
-    bodyMaterials.set(key, material);
-  }
-  return material;
+/** Frosted lens, a little dimmer toward its rim. */
+function frostedLens(radius: number, square: boolean) {
+  const rings = [0, 0.5, 0.82, 1];
+  const geometry = shape("lens", [radius, square], (b) =>
+    turn(b, rings.map((t): [number, number] => [radius * t, 0]), { square, segments: roundness(radius), glow: rings }),
+  );
+  return glowing(geometry, lensMaterial(), (t) => 1 - 0.32 * t ** 4);
 }
 
-/** Every shared body material made so far, so the engine can give them the room's reflections. */
-export function fixtureMaterials(): MeshStandardMaterial[] {
-  return [...bodyMaterials.values(), ...cones.values(), ceramic];
+const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+const radians = (degrees: number) => (degrees * Math.PI) / 180;
+
+/** Beams narrower than this get a honeycomb in front of the lens. */
+const NARROW = 22;
+
+/** Flange with an eased edge. Trimless lights only show the thin rim that the plaster runs up to. */
+function trimShape(r: number, square: boolean, trimless: boolean) {
+  return shape("trim", [r, square, trimless], (b) => {
+    const wide = clamp(0.004 + r * 0.22, 0.006, 0.012);
+    const rim: Profile = trimless
+      ? [[r - 0.0004, 0.005], [r - 0.0004, 0], [r + 0.0002, -0.0005], [r + 0.0034, -0.0004], [r + 0.0042, 0.0002]]
+      : [[r - 0.0004, 0.005], [r - 0.0004, -0.0009], [r + 0.0007, -0.0019], [r + wide - 0.0018, -0.0013], [r + wide - 0.0003, -0.0007], [r + wide, 0.0002]];
+    turn(b, rim, { square, segments: roundness(r) });
+  });
 }
 
-const profile = (points: Array<[number, number]>) => points.map(([x, y]) => new Vector2(Math.max(x, 0), y));
+type Recess = { r: number; lens: number; depth: number; lean: number; square: boolean };
 
-/**
- * Frame whose -y axis is `down` (out of the mounting surface) and whose z axis is
- * as close as possible to `front`.
- */
-function orient(group: Group, position: readonly number[], down: Vector3, front: Vector3) {
-  const y = down.clone().negate().normalize();
-  const z = front.clone().addScaledVector(y, -front.dot(y));
-  if (z.lengthSq() < 1e-6) z.set(1, 0, 0).addScaledVector(y, -y.x);
-  z.normalize();
-  const x = new Vector3().crossVectors(y, z);
-  group.matrixAutoUpdate = false;
-  group.matrix.copy(new Matrix4().makeBasis(x, y, z)).setPosition(position[0], position[1], position[2]);
-  group.matrixWorldNeedsUpdate = true;
+/** Inside of a recessed light from its ceiling plate down to the opening. The lens hangs in it. */
+function reflectorShape({ r, lens, depth, lean, square }: Recess, kind: ReflectorName, form: FixtureForm) {
+  return shape("reflector", [r, lens, depth, lean, square, kind, form], (b) => {
+    const rise = lens * 1.12 * Math.sin(radians(lean)) + 0.003;
+    const liner = Math.min(r * 0.97, lens * 1.16);
+    const top = depth + rise;
+    const start = Math.max(depth * 0.3, depth - rise - 0.003);
+    const edge = r - 0.0006;
+    const end = 0.0014;
+    /** Light from the lens thins out quickly on the way to the opening. */
+    const glow = (y: number) => 0.012 + 0.988 * Math.exp((-4.4 * (start - y)) / start);
+    const points: Array<[number, number, number]> = [[0, top, 0.3], [liner, top, 0.3], [liner, start, 1]];
+    const radiusAt = (y: number) => edge - (edge - liner) * Math.max(0, (y - end) / (start - end)) ** 1.3;
+    // The can of an aimable light hides most of it.
+    const steps = form === "adjustable" ? 3 : kind === "dark" ? 6 : 8;
+    for (let i = 1; i <= steps; i += 1) {
+      const y = start + ((end - start) * i) / steps;
+      // A black baffle is stepped, so that every ring hides the light on the one above.
+      if (kind === "dark" && form !== "adjustable") {
+        const above = start + ((end - start) * (i - 1)) / steps;
+        points.push([radiusAt(above), y + (above - y) * 0.22, glow(y) * 0.6]);
+      }
+      points.push([radiusAt(y), y, glow(y)]);
+    }
+    turn(b, points.map(([radius, y]) => [radius, y]), { square, segments: roundness(r), glow: points.map(([, , share]) => share) });
+    if (form === "wall-washer") {
+      // The kick reflector throws light up the wall; it stands on the room's side of the lens.
+      const low = start * 0.28;
+      const inner = (v: number) => (lens * 0.98 + (radiusAt(low) - 0.003 - lens * 0.98) * (1 - v) ** 1.7);
+      const height = (v: number) => low + (start - 0.001 - low) * v;
+      b.surface(10, 5, (u, v) => {
+        const across = (u - 0.5) * 2;
+        if (square) return [across * inner(v) * 0.9, height(v), -inner(v)];
+        return [Math.sin(across) * inner(v), height(v), -Math.cos(across) * inner(v)];
+      }, [0, 1]);
+    }
+  });
 }
 
-const glow = () => new MeshBasicMaterial({ color: new Color(1, 1, 1), side: DoubleSide });
-
-/** Open drum shade whose fabric is brightest around the bulb and falls off toward the rims. */
-function shadeMesh(top: number, bottom: number, height: number) {
-  const geometry = new CylinderGeometry(top, bottom, height, 48, 12, true);
-  const { position } = geometry.attributes;
-  const colors = new Float32Array(position.count * 3);
-  for (let i = 0; i < position.count; i += 1) {
-    const t = position.getY(i) / height;
-    colors.fill(0.62 + 0.62 * Math.exp(-((t + 0.05) ** 2) * 9), i * 3, i * 3 + 3);
-  }
-  geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
-  const material = glow();
-  material.vertexColors = true;
-  return new Mesh<BufferGeometry, MeshBasicMaterial>(geometry, material);
+/** Ring that holds the lens, leaning with it. */
+function holderShape(lens: number, square: boolean) {
+  return shape("holder", [lens, square], (b) =>
+    turn(b, [[lens * 0.955, 0.002], [lens * 0.955, -0.0012], [lens * 1.07, -0.0024], [lens * 1.11, -0.0016], [lens * 1.11, 0.002]], {
+      square,
+      segments: roundness(lens),
+      glow: [0.9, 0.7, 0.16, 0.05, 0.05],
+    }),
+  );
 }
 
-function add(group: Group, geometry: BufferGeometry, material: Material, y = 0) {
-  const mesh = new Mesh(geometry, material);
-  mesh.position.y = y;
-  group.add(mesh);
-  return mesh;
+/** The can of an aimable light with its lens deep inside, and the ring it tilts in. */
+function gimbalShape(lens: number, narrow: boolean) {
+  return shape("gimbal", [lens, narrow], (b) => {
+    const segments = roundness(lens);
+    const long = lens * 0.55;
+    const outer = lens * 1.15;
+    turn(
+      b,
+      [[lens * 1.004, 0.0012], [lens * 1.02, -long * 0.35], [outer - 0.0014, -long + 0.0006], [outer - 0.0008, -long], [outer, -long + 0.0008], [outer, 0.012], [0, 0.013]],
+      { segments, glow: [1, 0.55, 0.2, 0.06, 0.02, 0.02, 0.02] },
+    );
+    const ring = outer + 0.0012;
+    const high = -long * 0.42;
+    turn(b, [[ring, high + 0.0014], [ring, high - 0.0012], [ring + 0.0028, high - 0.0012], [ring + 0.0028, high + 0.0014], [ring, high + 0.0014]], { segments: 28, glow: [0.05, 0.05, 0.03, 0.02, 0.02] });
+    if (narrow) honeycomb(b, lens * 0.99, -0.0012, -0.0012 - lens * 0.2, [0.5, 0.05]);
+  });
 }
 
-/** Square version of a turned profile: four mitred sides. */
-function squareLathe(points: Array<[number, number]>) {
-  const geometry = new LatheGeometry(
-    points.map(([x, y]) => new Vector2(Math.max(x, 0) * Math.SQRT2, y)),
-    4,
-    Math.PI / 4,
-  ).toNonIndexed();
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-const turned = (points: Array<[number, number]>, square: boolean, segments = 40): BufferGeometry =>
-  square ? squareLathe(points) : new LatheGeometry(profile(points), segments);
-
-export function buildFixture(placed: PlacedFixture): FixtureVisual {
-  const { fixture, product, axis } = placed;
-  const { form } = product.option;
+function buildRecessed(placed: PlacedFixture, group: Group): FixtureVisual {
+  const { fixture, product } = placed;
+  const { form, beamDeg } = product.option;
+  const { finish } = fixture.product;
   const square = isSquare(product);
-  const group = new Group();
-  group.name = `fixture/${fixture.id}`;
-  const body = bodyMaterial(fixture.product.finish);
   const normal = new Vector3(...fixture.normal).normalize();
   const front = new Vector3(...placed.front);
-  const r = Math.min(0.16, Math.max(0.005, openingOf(product) / 2));
+  orient(group, fixture.position, normal, front);
+  const r = clamp(openingOf(product) / 2, 0.005, 0.16);
+  const depth = Math.max(0.035, r * 1.7);
+  const lensRadius = r * 0.66;
+  const kind: ReflectorName = isDark(finish) ? "dark" : "satin";
+  // Tilted lamps lean inside the opening; washers show an angled lens.
+  const lean = form === "wall-washer" ? 14 : Math.min(28, fixture.tilt);
 
-  switch (form) {
+  const lens = frostedLens(lensRadius, square);
+  const reflector = new ReflectorMaterial(kind, lens.material);
+  add(group, trimShape(r, square, /trimless/i.test(`${product.family.id} ${finish}`)), bodyMaterial(finish));
+  add(group, reflectorShape({ r, lens: lensRadius, depth, lean: Math.round(lean), square }, kind, form), reflector);
+  const holder = new Group();
+  holder.position.y = depth - 0.002;
+  holder.rotation.x = -radians(lean);
+  const narrow = beamDeg !== undefined && beamDeg <= NARROW;
+  add(holder, form === "adjustable" && !square ? gimbalShape(lensRadius, narrow) : holderShape(lensRadius, square), reflector);
+  holder.add(lens);
+  group.add(holder);
+  return {
+    group,
+    lens,
+    lensArea: square ? (lensRadius * 2) ** 2 : Math.PI * lensRadius ** 2,
+    diffuse: false,
+    hole:
+      Math.abs(normal.y) > 0.7
+        ? { x: fixture.position[0], y: fixture.position[1], z: fixture.position[2], radius: r + 0.003, square, turn: Math.atan2(front.x, front.z) }
+        : null,
+  };
+}
+
+const CYLINDER = 0.13;
+
+function buildSurface(placed: PlacedFixture, group: Group): FixtureVisual {
+  const { fixture, product } = placed;
+  const square = isSquare(product);
+  orient(group, fixture.position, new Vector3(...fixture.normal).normalize(), new Vector3(...placed.front));
+  const r = clamp(openingOf(product) / 2, 0.005, 0.16);
+  const R = r + 0.008;
+  const h = CYLINDER;
+  const { finish } = fixture.product;
+  const lens = frostedLens(r * 0.8, square);
+  const segments = roundness(R);
+  // It hangs from a smaller plate, which leaves a dark line below the ceiling.
+  const body = shape("cylinder", [r, square], (b) => {
+    turn(b, [[R - 0.0032, -h + 0.006], [R - 0.0032, -h + 0.0006], [R - 0.0024, -h], [R - 0.0009, -h], [R, -h + 0.0009], [R, -0.0042], [R - 0.0008, -0.0034], [R - 0.005, -0.0034], [R - 0.005, -0.0002]], { square, segments });
+    screw(b, [R - 0.0002, -0.012, 0], "x", 1, 0.0019, 0.0006);
+  });
+  add(group, body, bodyMaterial(finish));
+  const kind: ReflectorName = isDark(finish) ? "dark" : "satin";
+  const reflector = new ReflectorMaterial(kind, lens.material);
+  const lean = Math.min(28, fixture.tilt);
+  const inside = shape("cylinder inside", [r, square, Math.round(lean), kind], (b) => {
+    const [low, high] = [-h + 0.0055, -h + 0.03 - (r * 0.86 * Math.sin(radians(lean)))];
+    const top = -h + 0.038 + r * 0.86 * Math.sin(radians(lean));
+    const wall = Math.min(R - 0.0033, r * 0.98);
+    turn(b, [[0, top], [wall, top], [wall, Math.max(low + 0.004, high)], [(wall + R - 0.0033) / 2, (Math.max(low + 0.004, high) + low) / 2], [R - 0.0033, low]], { square, segments, glow: [0.3, 0.3, 1, 0.3, 0.05] });
+  });
+  add(group, inside, reflector);
+  const holder = new Group();
+  holder.position.y = -h + 0.034;
+  // An aimed lamp leans inside the cylinder.
+  holder.rotation.x = -radians(lean);
+  add(holder, holderShape(r * 0.8, square), reflector);
+  holder.add(lens);
+  group.add(holder);
+  return { group, lens, lensArea: Math.PI * (r * 0.8) ** 2, diffuse: false, hole: null };
+}
+
+const TRACK = { width: 0.032, height: 0.019, length: 0.36 };
+
+/** Piece of track along x: two rails with a slot between them, an end cap, and the box where the power comes in. */
+const trackShape = () =>
+  shape("track", [], (b) => {
+    const { width, height, length } = TRACK;
+    const [x, z] = [length / 2, width / 2];
+    for (const [near, far] of [[0.0062, z], [-z, -0.0062]]) {
+      b.box([-x, -height, near], [x, -0.0004, far], { step: 1, bevel: 0.0008, skip: ["+x", "-x"] });
+    }
+    for (const [from, to] of [[-x - 0.003, -x + 0.003], [x - 0.044, x + 0.003]]) {
+      b.box([from, -height - 0.0006, -z - 0.0005], [to, -0.0002, z + 0.0005], { step: 1, bevel: 0.0011 });
+    }
+  });
+
+/** Dark inside of the track with its two conductors. */
+const slotShape = () =>
+  shape("track slot", [], (b) => {
+    const { height, length } = TRACK;
+    b.quad([-length / 2, -height + 0.009, -0.0064], [length, 0, 0], [0, 0, 0.0128], { step: 1 });
+  });
+
+/** Adapter in the track, a stem and a fork that holds the head at its middle. */
+function forkShape(R: number) {
+  return shape("fork", [R], (b) => {
+    const low = -TRACK.height;
+    b.box([-0.034, low - 0.0036, -0.0058], [0.034, low + 0.004, 0.0058], { step: 1, bevel: 0.0008 });
+    b.cylinder([0, low - 0.0075, 0], 0.0058, 0.004, { segments: 20 });
+    const [arm, wide] = [R + 0.0032, 0.0055];
+    const high = low - 0.0068;
+    b.box([-arm - 0.0022, high - 0.0024, -wide], [arm + 0.0022, high, wide], { step: 1, bevel: 0.0006 });
+    for (const side of [1, -1] as const) {
+      b.box([side > 0 ? arm : -arm - 0.0022, -0.1 - wide, -wide], [side > 0 ? arm + 0.0022 : -arm, high - 0.0012, wide], { step: 1, bevel: 0.0006, skip: ["+y"] });
+      // Knurled screws that lock the tilt.
+      const knob = b.placed({ origin: [side * (arm + 0.0022), -0.1, 0], x: [0, 0, side], y: [side, 0, 0], z: [0, 1, 0] });
+      knob.slab(knurled(0.0056, 20), 0.0002, 0.0058, { bevel: 0.0006 });
+    }
+  });
+}
+
+/** Head of a track light with cooling fins at its back. */
+function headShape(r: number) {
+  return shape("head", [r], (b) => {
+    const R = r + 0.006;
+    const front: Profile = [[R - 0.0026, -0.012], [R - 0.0024, -0.0295], [R - 0.0016, -0.03], [R - 0.0006, -0.03], [R, -0.0292], [R, 0.036]];
+    const fins: Profile = [0, 1, 2, 3, 4].flatMap((i): Profile => {
+      const y = 0.036 + i * 0.0068;
+      return [[R, y + 0.0002], [R - 0.0048, y + 0.0003], [R - 0.0048, y + 0.0036], [R, y + 0.0037]];
+    });
+    turn(b, [...front, ...fins.slice(1), [R, 0.0715], [R - 0.0016, 0.0748], [0, 0.075]], { segments: roundness(R) });
+  });
+}
+
+function buildTrack(placed: PlacedFixture, group: Group): FixtureVisual {
+  const { fixture, product, axis } = placed;
+  const { finish } = fixture.product;
+  const normal = new Vector3(...fixture.normal).normalize();
+  const front = new Vector3(...placed.front);
+  const body = bodyMaterial(finish);
+  const r = clamp(openingOf(product) / 2, 0.005, 0.16);
+  const R = r + 0.006;
+  // Track runs along the walls, across the way the head is turned.
+  const rail = new Group();
+  orient(rail, fixture.position, normal, Math.abs(front.x) > Math.abs(front.z) ? new Vector3(1, 0, 0) : new Vector3(0, 0, 1));
+  add(rail, trackShape(), body);
+  add(rail, slotShape(), partMaterial("hollow"));
+  const fork = new Group();
+  orient(fork, fixture.position, normal, front);
+  add(fork, forkShape(R), body);
+
+  const head = new Group();
+  orient(head, placed.position, new Vector3(...axis), front.clone());
+  add(head, headShape(r), body);
+  const lens = frostedLens(r * 0.85, false);
+  lens.position.y = -0.01;
+  const reflector = new ReflectorMaterial(isDark(finish) ? "dark" : "satin", lens.material);
+  const inside = shape("head inside", [r], (b) =>
+    turn(b, [[r * 0.84, -0.0085], [r * 0.84, -0.0112], [r * 0.9, -0.0118], [R - 0.0027, -0.029]], { segments: roundness(R), glow: [1, 0.9, 0.5, 0.03] }),
+  );
+  add(head, inside, reflector);
+  head.add(lens);
+  group.add(rail, fork, head);
+  return { group, lens, lensArea: Math.PI * (r * 0.85) ** 2, diffuse: false, hole: null };
+}
+
+/** Strip that glows: a flat face from corner to corner, brighter in its middle. */
+function lensBar(name: string, x: number, along: Vec3, up: Vec3, at: Vec3) {
+  const geometry = shape(name, [x, ...at], (b) => {
+    const facing = new Vector3(...along).cross(new Vector3(...up)).normalize().toArray() as Vec3;
+    const columns = 8;
+    for (let i = 0; i <= columns; i += 1) {
+      const t = i / columns - 0.5;
+      const point = (side: number) => [0, 1, 2].map((k) => at[k] + along[k] * t + up[k] * side) as Vec3;
+      b.vertex(point(-0.5), facing, i / columns, 0);
+      b.vertex(point(0.5), facing, i / columns, 1);
+      if (i === 0) continue;
+      const a = (i - 1) * 2;
+      b.triangle(a, a + 2, a + 3);
+      b.triangle(a, a + 3, a + 1);
+    }
+  });
+  return glowing(geometry, lensMaterial(), () => 1);
+}
+
+function buildPicture(placed: PlacedFixture, group: Group): FixtureVisual {
+  const { fixture } = placed;
+  orient(group, fixture.position, new Vector3(0, -1, 0), new Vector3(...fixture.normal).normalize());
+  const body = shape("picture light", [], (b) => {
+    const [y, z] = [0.012, 0.17];
+    // Wall plate with its two screws.
+    b.slab(roundedBar(0.15, 0.034, 0.006).map(([u, v]) => [u, v + y]), 0.0002, 0.0095, { bevel: 0.0012 });
+    const pipe = b.placed({ origin: [0, y, z], x: [0, 1, 0], y: [-1, 0, 0], z: [0, 0, 1] });
+    turn(pipe, [[0, -0.2125], [0.0092, -0.2125], [0.0116, -0.211], [0.0118, -0.206], [0.011, -0.2055], [0.011, 0.2055], [0.0118, 0.206], [0.0116, 0.211], [0.0092, 0.2125], [0, 0.2125]], { segments: 28 });
+    // Lips on both sides of the lens.
+    for (const side of [1, -1]) {
+      const [a, c] = [z + side * 0.0074, z + side * 0.0088].sort((p, q) => p - q);
+      b.box([-0.203, -0.0008, a], [0.203, 0.006, c], { step: 1, bevel: 0.0003 });
+    }
+    for (const side of [1, -1] as const) {
+      const x = side * 0.05;
+      const path: Vec3[] = [[x, y, 0.009], [x, y, 0.03], [x, y + 0.004, 0.05], [x, y + 0.012, 0.085], [x, y + 0.0165, 0.115], [x, y + 0.0165, 0.14], [x, y + 0.0135, 0.158], [x, y + 0.009, 0.166]];
+      b.tube(path, 0.0036, { segments: 12 });
+      const foot = b.placed({ origin: [x, y, 0.0095], x: [1, 0, 0], y: [0, 0, 1], z: [0, -1, 0] });
+      turn(foot, [[0.0078, 0], [0.0078, 0.0022], [0.0062, 0.0034], [0.0052, 0.007], [0.0036, 0.008]], { segments: 20 });
+      // Knuckle that the bar turns in.
+      const knuckle = b.placed({ origin: [x, y, z], x: [0, 1, 0], y: [-1, 0, 0], z: [0, 0, 1] });
+      turn(knuckle, [[0.0108, -0.0072], [0.0134, -0.0066], [0.0134, 0.0066], [0.0108, 0.0072]], { segments: 28 });
+      screw(b, [side * 0.068, y, 0.0095], "z", 1, 0.0024, 0.0008);
+    }
+  });
+  add(group, body, bodyMaterial(fixture.product.finish));
+  const lens = lensBar("picture lens", 0.4, [0.4, 0, 0], [0, 0, 0.014], [0, 0, 0.17]);
+  group.add(lens);
+  return { group, lens, lensArea: 0.4 * 0.014, diffuse: false, hole: null };
+}
+
+function buildStep(placed: PlacedFixture, group: Group): FixtureVisual {
+  const { fixture } = placed;
+  orient(group, fixture.position, new Vector3(0, -1, 0), new Vector3(...fixture.normal).normalize());
+  const [x, y, z] = [0.039, 0.008, 0.0056];
+  const body = shape("step light", [], (b) => {
+    b.slab(roundedBar(0.1, 0.055, 0.0035), 0.0002, 0.005, { bevel: 0.0011 });
+    // Hood and cheeks around the lens, so it lights the stair and not the eye.
+    b.box([-x - 0.0022, y + 0.0078, 0.0046], [x + 0.0022, y + 0.0096, 0.0145], { step: 1, bevel: 0.0006, skip: ["-z"] });
+    for (const side of [1, -1]) {
+      const [a, c] = [side * (x + 0.0004), side * (x + 0.0022)].sort((p, q) => p - q);
+      b.box([a, y - 0.0078, 0.0046], [c, y + 0.008, 0.0118], { step: 1, bevel: 0.0005, skip: ["-z"] });
+    }
+    for (const side of [1, -1]) screw(b, [side * 0.0452, -0.0195, 0.005], "z", 1, 0.0019, 0.0005);
+  });
+  add(group, body, bodyMaterial(fixture.product.finish));
+  const lens = lensBar("step lens", 0.078, [0.078, 0, 0], [0, 0.014, 0], [0, y, z]);
+  // Blades that catch the light of the lens.
+  const louver = shape("step louver", [], (b) => {
+    for (const [i, at] of [-0.0036, 0.0008, 0.0052].entries()) {
+      const top = y + at;
+      const [near, far] = [z + 0.0003, z + 0.0052];
+      const drop = 0.0022;
+      const [p, q] = [[-x, top, near], [-x, top - drop, far]] as [Vec3, Vec3];
+      for (const under of [0, 1]) {
+        const lower = under * 0.0005;
+        const facing: Vec3 = under ? [0, -0.91, -0.41] : [0, 0.91, 0.41];
+        const corners = [p, q].flatMap(([, h, d]) => [-x, x].map((side) => b.vertex([side, h - lower, d], facing, 0, d === near ? 0.9 : 0.12 + i * 0.01)));
+        if (under) {
+          b.triangle(corners[0], corners[1], corners[3]);
+          b.triangle(corners[0], corners[3], corners[2]);
+        } else {
+          b.triangle(corners[0], corners[3], corners[1]);
+          b.triangle(corners[0], corners[2], corners[3]);
+        }
+      }
+    }
+  });
+  add(group, louver, new ReflectorMaterial(isDark(fixture.product.finish) ? "dark" : "white", lens.material));
+  group.add(lens);
+  return { group, lens, lensArea: 0.078 * 0.014, diffuse: false, hole: null };
+}
+
+export function buildFixture(placed: PlacedFixture): FixtureVisual {
+  const { fixture, product } = placed;
+  const group = new Group();
+  group.name = `fixture/${fixture.id}`;
+  switch (product.option.form) {
     case "downlight":
     case "adjustable":
-    case "wall-washer": {
-      orient(group, fixture.position, normal, front);
-      const flange = 0.011;
-      const depth = Math.max(0.035, r * 1.7);
-      const lensRadius = r * 0.66;
-      add(group, turned([[r + flange, 0.0005], [r + flange, -0.0012], [r + 0.001, -0.0022], [r - 0.0005, 0]], square), body);
-      // Regressed cone, darker than the trim so the opening reads as deep.
-      add(group, turned([[r, 0], [lensRadius * 1.02, depth]], square), coneMaterial(fixture.product.finish));
-      const lens = new Mesh<BufferGeometry, MeshBasicMaterial>(square ? new BoxGeometry(lensRadius * 2, 0.0005, lensRadius * 2) : new CircleGeometry(lensRadius, 32), glow());
-      const holder = new Group();
-      holder.position.y = depth - 0.002;
-      if (!square) lens.rotation.x = Math.PI / 2;
-      holder.add(lens);
-      // Tilted lamps lean inside the opening; washers show an angled lens.
-      const lean = form === "wall-washer" ? 14 : Math.min(28, fixture.tilt);
-      holder.rotation.x = -(lean * Math.PI) / 180;
-      group.add(holder);
-      add(group, square ? new BoxGeometry(r * 2, 0.001, r * 2) : new CircleGeometry(r, 24).rotateX(Math.PI / 2), coneMaterial(fixture.product.finish), depth + 0.004);
-      return {
-        group,
-        lens,
-        lensArea: square ? (lensRadius * 2) ** 2 : Math.PI * lensRadius ** 2,
-        diffuse: false,
-        hole:
-          Math.abs(normal.y) > 0.7
-            ? { x: fixture.position[0], y: fixture.position[1], z: fixture.position[2], radius: r + 0.003, square, turn: Math.atan2(front.x, front.z) }
-            : null,
-      };
-    }
-    case "surface": {
-      orient(group, fixture.position, normal, front);
-      const R = r + 0.008;
-      const h = 0.13;
-      add(group, turned([[0, 0], [R, 0], [R, -h], [R - 0.004, -h], [r * 0.8, -h + 0.035]], square), body);
-      const lens = lensDisc(r * 0.8, square);
-      // An aimed lamp leans inside the cylinder.
-      const holder = new Group();
-      holder.position.y = -h + 0.034;
-      holder.rotation.x = -(Math.min(28, fixture.tilt) * Math.PI) / 180;
-      holder.add(lens);
-      group.add(holder);
-      return { group, lens, lensArea: Math.PI * (r * 0.8) ** 2, diffuse: false, hole: null };
-    }
-    case "track": {
-      orient(group, fixture.position, normal, front);
-      // A stub of track so a single head reads as track lighting.
-      add(group, new BoxGeometry(0.022, 0.018, 0.34), body, -0.009);
-      add(group, new CylinderGeometry(0.006, 0.006, 0.05, 12), body, -0.04);
-      const head = new Group();
-      const down = new Vector3(...axis);
-      orient(head, placed.position, down, front.clone());
-      const R = r + 0.006;
-      add(head, turned([[0, 0.075], [R * 0.86, 0.075], [R, 0.066], [R, -0.03], [R - 0.003, -0.03], [r * 0.85, -0.008]], false), body);
-      const lens = lensDisc(r * 0.85, false);
-      lens.position.y = -0.01;
-      head.add(lens);
-      const outer = new Group();
-      outer.name = group.name;
-      outer.add(group, head);
-      return { group: outer, lens, lensArea: Math.PI * (r * 0.85) ** 2, diffuse: false, hole: null };
-    }
+    case "wall-washer":
+      return buildRecessed(placed, group);
+    case "surface":
+      return buildSurface(placed, group);
+    case "track":
+      return buildTrack(placed, group);
     case "pendant-cone":
-    case "pendant-globe": {
-      const p = placed.position;
-      orient(group, p, normal, new Vector3(0, 0, 1));
-      const drop = Math.max(0.1, fixture.drop);
-      add(group, new CylinderGeometry(0.0022, 0.0022, drop - 0.16, 8), bodyMaterial("black"), 0.16 + (drop - 0.16) / 2);
-      add(group, new CylinderGeometry(0.05, 0.05, 0.02, 32), body, drop - 0.01);
-      if (form === "pendant-cone") {
-        add(group, new LatheGeometry(profile([[0.016, 0.19], [0.02, 0.15], [0.05, 0.11], [0.14, -0.03], [0.142, -0.036]]), 48), body);
-        add(group, new LatheGeometry(profile([[0.03, 0.108], [0.048, 0.104], [0.139, -0.034]]), 48), bodyMaterial("white"));
-        const lens = lensDisc(0.052, false);
-        lens.position.y = 0.06;
-        group.add(lens);
-        return { group, lens, lensArea: Math.PI * 0.052 ** 2, diffuse: false, hole: null };
-      }
-      add(group, new CylinderGeometry(0.03, 0.036, 0.05, 32), body, 0.135);
-      const globe = new Mesh<BufferGeometry, MeshBasicMaterial>(new SphereGeometry(0.115, 40, 28), glow());
-      group.add(globe);
-      return { group, lens: globe, lensArea: 4 * Math.PI * 0.115 ** 2, diffuse: true, hole: null };
-    }
-    case "sconce": {
-      orient(group, fixture.position, new Vector3(0, -1, 0), normal);
-      const plate = new Mesh(new BoxGeometry(0.06, 0.26, 0.012), body);
-      plate.position.set(0, 0, 0.006);
-      group.add(plate);
-      const arm = new Mesh(new BoxGeometry(0.014, 0.014, 0.1), body);
-      arm.position.set(0, -0.06, 0.06);
-      group.add(arm);
-      const shade = shadeMesh(0.062, 0.07, 0.2);
-      shade.position.set(0, 0.02, 0.11);
-      group.add(shade);
-      return { group, lens: shade, lensArea: 2 * Math.PI * 0.066 * 0.2, diffuse: true, hole: null };
-    }
-    case "picture": {
-      orient(group, fixture.position, new Vector3(0, -1, 0), normal);
-      const bar = new Mesh(new CylinderGeometry(0.011, 0.011, 0.42, 20), body);
-      bar.rotation.z = Math.PI / 2;
-      bar.position.set(0, 0.012, 0.17);
-      group.add(bar);
-      for (const x of [-0.05, 0.05]) {
-        const arm = new Mesh(new BoxGeometry(0.008, 0.008, 0.17), body);
-        arm.position.set(x, 0.012, 0.085);
-        group.add(arm);
-      }
-      const lens = new Mesh<BufferGeometry, MeshBasicMaterial>(new BoxGeometry(0.4, 0.001, 0.014), glow());
-      lens.position.set(0, 0, 0.17);
-      group.add(lens);
-      return { group, lens, lensArea: 0.4 * 0.014, diffuse: false, hole: null };
-    }
-    case "step": {
-      orient(group, fixture.position, new Vector3(0, -1, 0), normal);
-      const plate = new Mesh(new BoxGeometry(0.1, 0.055, 0.005), body);
-      plate.position.z = 0.0025;
-      group.add(plate);
-      const lens = new Mesh<BufferGeometry, MeshBasicMaterial>(new BoxGeometry(0.078, 0.014, 0.001), glow());
-      lens.position.set(0, 0.008, 0.0056);
-      group.add(lens);
-      return { group, lens, lensArea: 0.078 * 0.014, diffuse: false, hole: null };
-    }
+    case "pendant-globe":
+      return buildPendant(placed, group);
+    case "sconce":
+      return buildSconce(placed, group);
+    case "picture":
+      return buildPicture(placed, group);
+    case "step":
+      return buildStep(placed, group);
     case "table-lamp":
-    case "floor-lamp": {
-      orient(group, fixture.position, new Vector3(0, -1, 0), new Vector3(0, 0, 1));
-      const bulb = LAMP_HEIGHT[form];
-      const shadeRadius = form === "table-lamp" ? 0.17 : 0.2;
-      const shadeHeight = form === "table-lamp" ? 0.22 : 0.26;
-      if (form === "table-lamp") {
-        add(group, new LatheGeometry(profile([[0, 0], [0.07, 0], [0.075, 0.012], [0.095, 0.07], [0.088, 0.15], [0.045, 0.225], [0.016, 0.255], [0.012, 0.3], [0, 0.3]]), 40), ceramic);
-      } else {
-        add(group, new CylinderGeometry(0.14, 0.14, 0.02, 48), body, 0.01);
-        add(group, new CylinderGeometry(0.008, 0.008, bulb - 0.1, 16), body, (bulb - 0.1) / 2);
-      }
-      const shade = shadeMesh(shadeRadius * 0.84, shadeRadius, shadeHeight);
-      shade.position.y = bulb;
-      group.add(shade);
-      return { group, lens: shade, lensArea: 2 * Math.PI * shadeRadius * 0.92 * shadeHeight, diffuse: true, hole: null };
-    }
+    case "floor-lamp":
+      return buildLamp(placed, group);
     case "linear":
       // Linear products are runs, not fixtures; nothing sensible to draw here.
       return { group, lens: null, lensArea: 0, diffuse: false, hole: null };
   }
 }
 
-const ceramic = new MeshStandardMaterial({ color: "#cfc4b2", roughness: 0.35, name: "fixture-ceramic" });
-
-const cones = new Map<string, MeshStandardMaterial>();
-function coneMaterial(finish: string) {
-  const dark = /black|bronze/i.test(finish);
-  const key = dark ? "dark" : "light";
-  let material = cones.get(key);
-  if (!material) {
-    material = new MeshStandardMaterial({ color: dark ? "#0b0b0b" : "#8f8e8a", roughness: 0.35, metalness: dark ? 0 : 0.6, side: DoubleSide });
-    material.name = `fixture-cone-${key}`;
-    cones.set(key, material);
-  }
-  return material;
-}
-
-function lensDisc(radius: number, square: boolean) {
-  const geometry = square ? new BoxGeometry(radius * 2, 0.0005, radius * 2) : new CircleGeometry(radius, 32).rotateX(Math.PI / 2);
-  return new Mesh<BufferGeometry, MeshBasicMaterial>(geometry, glow());
-}
-
-export type RunVisual = { group: Group; lens: Mesh<BufferGeometry, GlowLineMaterial>; lensWidth: number };
-
-/** Aluminium channel with a lens; the lit part glows. */
 export function buildRun(placed: PlacedRun): RunVisual {
-  const profile = placed.product.family.profile ?? { width: 0.016, height: 0.01 };
-  // Millwork grooves are drawn for a small channel; a bigger profile would show through a thin shelf.
-  const size = placed.slot ? { width: Math.min(0.024, profile.width), height: Math.min(0.014, profile.height) } : profile;
   const group = new Group();
   group.name = `run/${placed.run.id}`;
-  const along = new Vector3(placed.end[0] - placed.start[0], placed.end[1] - placed.start[1], placed.end[2] - placed.start[2]);
-  const length = Math.max(0.001, along.length());
-  along.normalize();
-  const face = new Vector3(...placed.axis).normalize();
-  const side = new Vector3().crossVectors(face, along).normalize();
-  const middle = (a: readonly number[], b: readonly number[]) => new Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
-  const basis = new Matrix4().makeBasis(along, face, side);
-
-  const channel = new Mesh(new BoxGeometry(length, size.height, size.width), bodyMaterial(placed.run.product.finish || "aluminum"));
-  channel.matrixAutoUpdate = false;
-  channel.matrix.copy(basis).setPosition(middle(placed.start, placed.end).addScaledVector(face, -size.height / 2 - 0.001));
-  group.add(channel);
-
-  const lensWidth = Math.min(0.02, size.width * 0.75);
-  const half = Math.max(0.001, placed.litLength / 2);
-  const geometry = new BufferGeometry();
-  geometry.setAttribute("position", new Float32BufferAttribute([-half, 0, 0, half, 0, 0, half, 0, 0, -half, 0, 0], 3));
-  geometry.setAttribute("across", new Float32BufferAttribute([0, 1, 2, 3].flatMap(() => [0, 0, lensWidth / 2]), 3));
-  geometry.setAttribute("along", new Float32BufferAttribute([0, 1, 2, 3].flatMap(() => [1, 0, 0]), 3));
-  geometry.setAttribute("side", new Float32BufferAttribute([-1, -1, 1, 1], 1));
-  geometry.setIndex([0, 2, 1, 0, 3, 2]);
-  const lens = new Mesh<BufferGeometry, GlowLineMaterial>(geometry, new GlowLineMaterial());
-  lens.matrixAutoUpdate = false;
-  lens.matrix.copy(basis).setPosition(middle(placed.litStart, placed.litEnd).addScaledVector(face, 0.0004));
-  group.add(lens);
-  return { group, lens, lensWidth };
+  return buildLine(placed, group);
 }
 
-/** Frees what belongs to one fixture; body materials are shared and stay. */
+/** Frees what belongs to one fixture; body materials and the shapes of common parts are shared and stay. */
 export function disposeVisual(group: Group) {
   group.traverse((object) => {
     if (!(object instanceof Mesh)) return;
-    (object.geometry as BufferGeometry).dispose();
-    if (object.material instanceof MeshBasicMaterial || object.material instanceof GlowLineMaterial) object.material.dispose();
+    const geometry = object.geometry as BufferGeometry;
+    if (geometry.userData.shared !== true) geometry.dispose();
+    const material = object.material as Material;
+    if (material instanceof MeshBasicMaterial || material instanceof ReflectorMaterial || material instanceof GlowLineMaterial) material.dispose();
   });
 }

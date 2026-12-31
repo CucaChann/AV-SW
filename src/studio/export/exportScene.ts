@@ -32,7 +32,7 @@ import {
   type Material,
 } from "three";
 import { isArtwork, paintArtwork } from "../engine/artwork";
-import { buildFixture, buildRun, disposeVisual } from "../engine/fixtureMeshes";
+import { buildFixture, buildRun, disposeVisual, partNames } from "../engine/fixtureMeshes";
 import type { LightPlan, PlacedFixture, PlacedRun } from "../light/assemble";
 import { cross } from "../light/lights";
 import { activeScene } from "../model/operations";
@@ -164,7 +164,7 @@ export async function buildExportScene(input: ExportSceneInput): Promise<ExportS
     visual.group.updateMatrixWorld(true);
     for (const { material, geometry: body } of bodyParts(visual.group, visual.lens, group.position)) {
       const mesh = new Mesh(made.keep(body), bodies.get(material, fixture.product.finish));
-      mesh.name = `${short} ${/cone/.test(material.name) ? "reflector" : "body"}`;
+      mesh.name = `${short} ${partNames(material, "").part}`;
       mesh.userData = tags({ studio_kind: "body", ...about });
       group.add(mesh);
     }
@@ -557,7 +557,7 @@ class BodyMaterials {
     if (!copy) {
       const standard = this.made.keep(source instanceof MeshStandardMaterial ? source.clone() : plainColor(source));
       standard.envMap = null;
-      standard.name = /ceramic/.test(source.name) ? "Lamp base" : /cone/.test(source.name) ? "Fixture reflector" : `Fixture ${finish.trim().toLowerCase() || "white"}`;
+      standard.name = partNames(source, finish).material;
       copy = standard;
       this.copies.set(source, copy);
     }

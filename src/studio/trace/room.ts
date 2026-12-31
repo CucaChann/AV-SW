@@ -48,8 +48,10 @@ export type TraceObject = {
   open?: boolean;
   /** Window glass reflects on the side of the room only, a screen on both. */
   glass?: "window" | "screen" | "mirror";
-  /** Lamp this is the lens or shade of; -2 when it is switched off for good. */
+  /** Lamp this is the lens or shade of, or with a material of its own the inside of; -2 when it is switched off for good. */
   lamp?: number;
+  /** Fire: adds its light to what is behind it. Its normals are the colors of its corners. */
+  veil?: boolean;
   /** Average share of light it gives back, for light that has bounced. */
   reflectance: Rgb;
 };
@@ -98,6 +100,8 @@ export type TraceLamp = {
 
 /** Brightness of what glows while it is off, against white in the same light: a frosted lens in its dark opening, and the fabric of a shade. */
 export const UNLIT = { lens: 0.38, shade: 0.8 };
+/** Share of its brightness that a globe or shade loses where it turns away: light has more glass or cloth to get through. */
+export const TURNED_AWAY = 0.45;
 
 /** Openings for recessed lamps: x, y, z, radius (negative for a square one) and turn, five numbers each. */
 export type TraceHoles = Float32Array;
