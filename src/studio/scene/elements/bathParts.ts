@@ -83,9 +83,9 @@ export function hose(metal: MeshBuilder, from: Vec3, to: Vec3, lowest: number) {
   metal.tube([...strand(from, middle + side * bend), ...around, ...strand(to, middle - side * bend).reverse()], 0.0065, { segments: 9 });
 }
 
-/** What towels and mats are made of. The loops of terry are finer than those of the cloth its texture was scanned from. */
-export const TERRY = "terry-white";
-export const PILE = 3;
+/** What towels and mats are made of. Thick towels have longer loops than the cloth in the texture, so it is laid larger. */
+export const TERRY = "towel-white";
+export const PILE = 0.75;
 
 /** How thick a towel is near its edges, as a share, and how far from the edge in metres. */
 const EDGE: Array<[number, number]> = [[0, 0.03], [0.0006, 0.35], [0.0035, 0.75], [0.011, 1]];

@@ -297,7 +297,7 @@ function paperRoll(b: ElementBuilder, metal: MeshBuilder, x: number, y: number) 
   const z = 0.072;
   rosette(offWall(metal, [x, y, 0]), [0, 0, 0], 0.0225, 0.006, 0.008);
   metal.tube(roundCorners([[x, y, 0.004], [x, y, z], [x + 0.14, y, z]], 0.018), 0.008, { segments: 14 });
-  const paper = b.part("paper", "towel-white", SLIM);
+  const paper = b.part("paper", "tissue", SLIM);
   // The roll rests on the arm, so its middle is lower.
   const middle = y - 0.012;
   const r = 0.053;
