@@ -1,0 +1,60 @@
+/** From the bytes of a DXF file to a sheet. Runs in a worker for large files, so it doesn't touch the page. */
+import { straightChains } from "./curves";
+import { parseDxf } from "./dxfGroups";
+import { drawDxf } from "./dxfDraw";
+import { keepMain } from "./extent";
+import { DrawingError, type Sheet } from "./types";
+
+/** $INSUNITS: metres for one unit, and its name. */
+const UNITS: Record<number, [meters: number, name: string]> = {
+  1: [0.0254, "inches"],
+  2: [0.3048, "feet"],
+  3: [1609.344, "miles"],
+  4: [0.001, "millimeters"],
+  5: [0.01, "centimeters"],
+  6: [1, "meters"],
+  7: [1000, "kilometers"],
+  8: [2.54e-8, "microinches"],
+  9: [2.54e-5, "mils"],
+  10: [0.9144, "yards"],
+  13: [1e-6, "microns"],
+  14: [0.1, "decimeters"],
+  15: [10, "decameters"],
+  16: [100, "hectometers"],
+  21: [1200 / 3937, "US survey feet"],
+  22: [100 / 3937, "US survey inches"],
+  23: [3600 / 3937, "US survey yards"],
+};
+
+/** White space around the drawing, so that its outer lines aren't cut in half. */
+const MARGIN = 0.015;
+
+export function readDxf(bytes: Uint8Array, name: string): Sheet {
+  const file = parseDxf(bytes);
+  if (!file) throw new DrawingError(`${name} is damaged: the part with the drawing is missing. Save it again as DXF or PDF and open the new file.`);
+  const { ink, objects, linked } = drawDxf(file);
+  if (ink.lines.length + ink.arcs.length + ink.fills.length === 0) {
+    if (objects > 0) throw new DrawingError(`${name} holds only objects of a special CAD program, such as AutoCAD Architecture walls, and no lines. In that program, use "Export to AutoCAD" or explode the drawing, or save it as a PDF, and open that.`);
+    if (linked > 0) throw new DrawingError(`${name} only points to other drawings. In your CAD program, bind the external references, or save it as a PDF, and open that.`);
+    throw new DrawingError(`Nothing is drawn in ${name}, or all of it is on layers that are turned off. Turn the layers of the plan on, save it again and open that.`);
+  }
+  const { lines, arcs } = straightChains(ink.lines);
+  ink.lines = lines;
+  ink.arcs.push(...arcs);
+  const bounds = keepMain(ink)!;
+  const margin = Math.max(bounds.right - bounds.left, bounds.bottom - bounds.top) * MARGIN;
+  const unit = UNITS[Number.parseInt(file.header.get("$INSUNITS") ?? "", 10)];
+  return {
+    name,
+    source: "dxf",
+    bounds: { left: bounds.left - margin, top: bounds.top - margin, right: bounds.right + margin, bottom: bounds.bottom + margin },
+    lines: ink.lines,
+    arcs: ink.arcs,
+    fills: ink.fills,
+    texts: ink.texts,
+    layers: ink.layers.length > 0 ? ink.layers : [""],
+    unit: unit ? { meters: unit[0], because: `Units in the file: ${unit[1]}` } : null,
+    paper: null,
+    picture: null,
+  };
+}

@@ -82,6 +82,8 @@ export type Drawing = {
   name: string;
   source: Sheet["source"];
   pages: SheetPage[];
+  /** Draws the small picture of a page that has none yet, when someone is about to see it. */
+  preview?(page: number): Promise<string | null>;
   read(page: number): Promise<Sheet>;
   close(): void;
 };
