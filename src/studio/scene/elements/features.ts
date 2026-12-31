@@ -198,7 +198,8 @@ export const stairElement: ElementDefinition = {
     for (let i = 0; i < risers; i += 1) {
       const x0 = start + i * run;
       const top = (i + 1) * rise;
-      risersPart.box([x0, i * rise, 0], [x0 + run, top - board, w], { step: 0.05, skip: ["-z", "+y", "-y", "+x"] });
+      // Solid blocks: the flight is open underneath, so their backs and undersides show.
+      risersPart.box([x0, i * rise, 0], [x0 + run, top - board, w], { step: 0.05, skip: i === 0 ? ["-z", "+y", "-y"] : ["-z", "+y"] });
       treads.box([x0 - nosing, top - board, 0], [x0 + run, top, w + 0.012], { step: 0.05, bevel: 0.003, grain: "z" });
       b.slot(
         `tread-${i + 1}`,
@@ -209,8 +210,6 @@ export const stairElement: ElementDefinition = {
         [-0.15, -1, 0],
       );
     }
-    // Closed end so the flight doesn't read as hollow from behind.
-    risersPart.quad([start + risers * run, 0, w], [0, 0, -w], [0, risers * rise - board, 0], { step: 0.12 });
   },
 };
 

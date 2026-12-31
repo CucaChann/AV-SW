@@ -1,0 +1,111 @@
+/** How the catalog is listed, searched and described in the product panels. */
+import type { Catalog, LightFamily, LightOption } from "../catalog/types";
+import type { ProductChoice } from "../model/types";
+
+/** One product line; its families are the light sources it comes in. */
+export type ProductLine = {
+  id: string;
+  brand: string;
+  name: string;
+  group: LightFamily["group"];
+  families: LightFamily[];
+};
+
+export type LineFilter = { text?: string; brand?: string; groups?: ReadonlyArray<LightFamily["group"]> };
+
+export function productLines(catalog: Catalog): ProductLine[] {
+  const lines = new Map<string, ProductLine>();
+  for (const family of catalog.families) {
+    const id = family.libraryId ?? family.id;
+    const line = lines.get(id);
+    if (line) line.families.push(family);
+    else lines.set(id, { id, brand: family.brand, name: family.name, group: family.group, families: [family] });
+  }
+  return [...lines.values()];
+}
+
+/** Makers first, alphabetically; generic lights last. */
+export function brandsOf(lines: ProductLine[]): Array<{ brand: string; count: number }> {
+  const counts = new Map<string, number>();
+  for (const { brand } of lines) counts.set(brand, (counts.get(brand) ?? 0) + 1);
+  const generic = new Set(lines.filter((line) => line.families[0].review === "generic").map((line) => line.brand));
+  return [...counts]
+    .map(([brand, count]) => ({ brand, count }))
+    .sort((a, b) => Number(generic.has(a.brand)) - Number(generic.has(b.brand)) || a.brand.localeCompare(b.brand));
+}
+
+/** Every word has to appear somewhere: brand, name, light source, beam, lens or order code. */
+export function filterLines(lines: ProductLine[], { text = "", brand = "", groups }: LineFilter): ProductLine[] {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  return lines.filter((line) => {
+    if (brand && line.brand !== brand) return false;
+    if (groups && !groups.includes(line.group)) return false;
+    if (words.length === 0) return true;
+    const haystack = [
+      line.brand,
+      line.name,
+      ...line.families.flatMap((family) => [
+        family.manufacturer,
+        family.description,
+        family.lightSource ?? "",
+        ...family.options.flatMap((option) => [option.label, option.lens ?? "", option.orderCode ?? ""]),
+      ]),
+    ]
+      .join(" ")
+      .toLowerCase();
+    return words.every((word) => haystack.includes(word));
+  });
+}
+
+const whole = (value: number) => Math.round(value).toLocaleString("en-US");
+
+function range(values: number[], unit: string) {
+  if (values.length === 0) return null;
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  return low === high || whole(low) === whole(high) ? `${whole(low)}${unit}` : `${whole(low)} to ${whole(high)}${unit}`;
+}
+
+/** "620 to 1,160 lm", or null when the maker prints no output. */
+export function outputRange(line: Pick<ProductLine, "families">) {
+  const options = line.families.flatMap((family) => family.options);
+  const perFoot = options.flatMap((option) => option.lumensPerFt ?? []);
+  return perFoot.length > 0 ? range(perFoot, " lm/ft") : range(options.flatMap((option) => option.lumens ?? []), " lm");
+}
+
+export const beamRange = (line: Pick<ProductLine, "families">) =>
+  range(line.families.flatMap((family) => family.options.flatMap((option) => (option.distribution === "spot" ? option.beamDeg ?? [] : []))), "°");
+
+export const lightSourceLabel = (family: LightFamily) =>
+  family.lightSource ?? { static: "Static white", "warm-dim": "Warm dim", tunable: "Tunable white", "full-color": "Full color" }[family.colorMode];
+
+/** Closest version when switching to another light source or product: same kind of light, then beam, then output. */
+export function closestOption(family: LightFamily, from: LightOption): LightOption {
+  const distance = (option: LightOption) => {
+    const apart = (a: number | undefined, b: number | undefined) => (a && b ? Math.abs(Math.log2(a / b)) : a === b ? 0 : 1);
+    return (
+      (option.form === from.form ? 0 : 20) +
+      (option.distribution === from.distribution ? 0 : 10) +
+      apart(option.beamDeg, from.beamDeg) * 2 +
+      apart(option.lumens ?? option.lumensPerFt, from.lumens ?? from.lumensPerFt) +
+      (option.lens === from.lens ? 0 : 0.2)
+    );
+  };
+  return family.options.reduce((best, option) => (distance(option) < distance(best) ? option : best));
+}
+
+/** Another light source of the same product, keeping beam, output, finish and color as near as possible. */
+export function switchFamily(choice: ProductChoice, from: LightFamily, to: LightFamily): ProductChoice {
+  const option = from.options.find((item) => item.id === choice.optionId) ?? from.options[0];
+  const cctK =
+    to.cctOptions.length > 0
+      ? to.cctOptions.reduce((best, cct) => (Math.abs(cct - choice.cctK) < Math.abs(best - choice.cctK) ? cct : best))
+      : choice.cctK;
+  return {
+    familyId: to.id,
+    optionId: closestOption(to, option).id,
+    cctK,
+    finish: to.finishes.includes(choice.finish) ? choice.finish : (to.finishes[0] ?? ""),
+    ...(choice.iesId ? { iesId: choice.iesId } : {}),
+  };
+}

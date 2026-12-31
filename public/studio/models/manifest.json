@@ -1,0 +1,1097 @@
+{
+  "license": "CC0 1.0 (Poly Haven)",
+  "units": "metres, Y up, origin at the centre of the footprint, y = 0 at the lowest point, front +Z",
+  "models": [
+    {
+      "id": "sofa-boucle-modular",
+      "name": "Bouclé three-seat sofa",
+      "category": "sofa",
+      "polyhavenId": "Ottoman_01",
+      "authors": [
+        "Caspian Fortune",
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/Ottoman_01",
+      "file": "models/sofa-boucle-modular.glb",
+      "size": [
+        2.6,
+        0.843,
+        0.975
+      ],
+      "triangles": 9738,
+      "bytes": 414952,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "Ottoman_01",
+          "authors": [
+            "Caspian Fortune"
+          ],
+          "url": "https://polyhaven.com/a/Ottoman_01",
+          "use": "cushion geometry"
+        },
+        {
+          "polyhavenId": "curly_teddy_natural",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/curly_teddy_natural",
+          "use": "fabric"
+        }
+      ],
+      "modified": "Assembled from resized Ottoman_01 cushions; fabric recoloured ivory; plinth is simple original geometry"
+    },
+    {
+      "id": "sofa-oak-leather",
+      "name": "Oak and leather three-seat sofa",
+      "category": "sofa",
+      "polyhavenId": "modern_arm_chair_01",
+      "authors": [
+        "Vibrant Nordic"
+      ],
+      "url": "https://polyhaven.com/a/modern_arm_chair_01",
+      "file": "models/sofa-oak-leather.glb",
+      "size": [
+        2.112,
+        0.767,
+        0.894
+      ],
+      "triangles": 11999,
+      "bytes": 602596,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "modern_arm_chair_01",
+          "authors": [
+            "Vibrant Nordic"
+          ],
+          "url": "https://polyhaven.com/a/modern_arm_chair_01",
+          "use": "frame and cushions"
+        }
+      ],
+      "modified": "Three-seat version of the armchair: frame widened, seat repeated, back lowered, scaled to a 0.46 m seat height"
+    },
+    {
+      "id": "sofa-tufted-leather",
+      "name": "Tufted leather two-seat sofa",
+      "category": "sofa",
+      "polyhavenId": "sofa_02",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "url": "https://polyhaven.com/a/sofa_02",
+      "file": "models/sofa-tufted-leather.glb",
+      "size": [
+        1.807,
+        0.709,
+        0.818
+      ],
+      "triangles": 2728,
+      "bytes": 221288,
+      "front": "+z",
+      "mount": "floor"
+    },
+    {
+      "id": "armchair-boucle-barrel",
+      "name": "Bouclé barrel armchair",
+      "category": "chair",
+      "polyhavenId": "Ottoman_01",
+      "authors": [
+        "Caspian Fortune",
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/Ottoman_01",
+      "file": "models/armchair-boucle-barrel.glb",
+      "size": [
+        0.811,
+        0.7,
+        0.806
+      ],
+      "triangles": 9352,
+      "bytes": 358092,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "Ottoman_01",
+          "authors": [
+            "Caspian Fortune"
+          ],
+          "url": "https://polyhaven.com/a/Ottoman_01",
+          "use": "cushion geometry"
+        },
+        {
+          "polyhavenId": "curly_teddy_natural",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/curly_teddy_natural",
+          "use": "fabric"
+        }
+      ],
+      "modified": "Assembled from resized and curved Ottoman_01 cushions; fabric recoloured ivory; round plinth is simple original geometry"
+    },
+    {
+      "id": "armchair-oak-leather",
+      "name": "Oak and leather armchair",
+      "category": "chair",
+      "polyhavenId": "modern_arm_chair_01",
+      "authors": [
+        "Vibrant Nordic"
+      ],
+      "url": "https://polyhaven.com/a/modern_arm_chair_01",
+      "file": "models/armchair-oak-leather.glb",
+      "size": [
+        0.738,
+        0.869,
+        0.878
+      ],
+      "triangles": 8190,
+      "bytes": 331252,
+      "front": "+z",
+      "mount": "floor",
+      "modified": "Scaled to 90 / 85 / 89 percent (w/h/d) for a 0.46 m seat height"
+    },
+    {
+      "id": "lounge-chair-midcentury",
+      "name": "Mid-century swivel lounge chair",
+      "category": "chair",
+      "polyhavenId": "mid_century_lounge_chair",
+      "authors": [
+        "Kuutti Siitonen"
+      ],
+      "url": "https://polyhaven.com/a/mid_century_lounge_chair",
+      "file": "models/lounge-chair-midcentury.glb",
+      "size": [
+        1.009,
+        1.169,
+        1.19
+      ],
+      "triangles": 5652,
+      "bytes": 250356,
+      "front": "+z",
+      "mount": "floor"
+    },
+    {
+      "id": "dining-chair-barrel",
+      "name": "Linen barrel dining chair",
+      "category": "chair",
+      "polyhavenId": "Ottoman_01",
+      "authors": [
+        "Caspian Fortune",
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/Ottoman_01",
+      "file": "models/dining-chair-barrel.glb",
+      "size": [
+        0.54,
+        0.8,
+        0.574
+      ],
+      "triangles": 6614,
+      "bytes": 232440,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "Ottoman_01",
+          "authors": [
+            "Caspian Fortune"
+          ],
+          "url": "https://polyhaven.com/a/Ottoman_01",
+          "use": "cushion geometry"
+        },
+        {
+          "polyhavenId": "rough_linen",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/rough_linen",
+          "use": "fabric"
+        }
+      ],
+      "modified": "Assembled from resized and curved Ottoman_01 cushions; fabric recoloured oat; legs are simple original geometry"
+    },
+    {
+      "id": "dining-chair-tufted",
+      "name": "Tufted leather dining chair",
+      "category": "chair",
+      "polyhavenId": "dining_chair_02",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/dining_chair_02",
+      "file": "models/dining-chair-tufted.glb",
+      "size": [
+        0.434,
+        0.973,
+        0.576
+      ],
+      "triangles": 11990,
+      "bytes": 372900,
+      "front": "+z",
+      "mount": "floor"
+    },
+    {
+      "id": "bar-stool-barrel",
+      "name": "Bouclé bar stool with brass footrest",
+      "category": "stool",
+      "polyhavenId": "Ottoman_01",
+      "authors": [
+        "Caspian Fortune",
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/Ottoman_01",
+      "file": "models/bar-stool-barrel.glb",
+      "size": [
+        0.472,
+        0.95,
+        0.5
+      ],
+      "triangles": 5784,
+      "bytes": 260400,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "Ottoman_01",
+          "authors": [
+            "Caspian Fortune"
+          ],
+          "url": "https://polyhaven.com/a/Ottoman_01",
+          "use": "cushion geometry"
+        },
+        {
+          "polyhavenId": "curly_teddy_natural",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/curly_teddy_natural",
+          "use": "fabric"
+        }
+      ],
+      "modified": "Assembled from resized and curved Ottoman_01 cushions; fabric recoloured ivory; legs and footrest are simple original geometry"
+    },
+    {
+      "id": "ottoman-leather",
+      "name": "Leather ottoman",
+      "category": "stool",
+      "polyhavenId": "Ottoman_01",
+      "authors": [
+        "Caspian Fortune"
+      ],
+      "url": "https://polyhaven.com/a/Ottoman_01",
+      "file": "models/ottoman-leather.glb",
+      "size": [
+        0.743,
+        0.456,
+        0.547
+      ],
+      "triangles": 4232,
+      "bytes": 190600,
+      "front": "+z",
+      "mount": "floor",
+      "modified": "Scaled to 84 / 73 / 88 percent (w/h/d) for a 0.46 m height"
+    },
+    {
+      "id": "coffee-table-marble-round",
+      "name": "Round marble coffee table",
+      "category": "table",
+      "polyhavenId": "coffee_table_round_01",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "url": "https://polyhaven.com/a/coffee_table_round_01",
+      "file": "models/coffee-table-marble-round.glb",
+      "size": [
+        1.301,
+        0.491,
+        1.301
+      ],
+      "triangles": 4044,
+      "bytes": 187324,
+      "front": "+z",
+      "mount": "floor",
+      "modified": "Marble tinted slightly warmer"
+    },
+    {
+      "id": "coffee-table-stone-oak",
+      "name": "Stone and oak coffee table",
+      "category": "table",
+      "polyhavenId": "modern_coffee_table_01",
+      "authors": [
+        "Amin"
+      ],
+      "url": "https://polyhaven.com/a/modern_coffee_table_01",
+      "file": "models/coffee-table-stone-oak.glb",
+      "size": [
+        1.202,
+        0.39,
+        0.6
+      ],
+      "triangles": 4114,
+      "bytes": 164112,
+      "front": "+z",
+      "mount": "floor"
+    },
+    {
+      "id": "side-table-marble-round",
+      "name": "Round marble side table",
+      "category": "table",
+      "polyhavenId": "coffee_table_round_01",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "url": "https://polyhaven.com/a/coffee_table_round_01",
+      "file": "models/side-table-marble-round.glb",
+      "size": [
+        0.484,
+        0.539,
+        0.484
+      ],
+      "triangles": 4044,
+      "bytes": 187320,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "coffee_table_round_01",
+          "authors": [
+            "Ulan Cabanilla"
+          ],
+          "url": "https://polyhaven.com/a/coffee_table_round_01",
+          "use": "top and base"
+        }
+      ],
+      "modified": "Coffee table narrowed and raised to side-table proportions; marble tinted slightly warmer"
+    },
+    {
+      "id": "dining-table-marble-round",
+      "name": "Round marble dining table",
+      "category": "table",
+      "polyhavenId": "coffee_table_round_01",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "url": "https://polyhaven.com/a/coffee_table_round_01",
+      "file": "models/dining-table-marble-round.glb",
+      "size": [
+        1.4,
+        0.742,
+        1.4
+      ],
+      "triangles": 4044,
+      "bytes": 187324,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "coffee_table_round_01",
+          "authors": [
+            "Ulan Cabanilla"
+          ],
+          "url": "https://polyhaven.com/a/coffee_table_round_01",
+          "use": "top and base"
+        }
+      ],
+      "modified": "Coffee table enlarged and raised to dining height; marble tinted slightly warmer"
+    },
+    {
+      "id": "dining-table-stone-oak",
+      "name": "Stone and oak dining table",
+      "category": "table",
+      "polyhavenId": "modern_coffee_table_01",
+      "authors": [
+        "Amin"
+      ],
+      "url": "https://polyhaven.com/a/modern_coffee_table_01",
+      "file": "models/dining-table-stone-oak.glb",
+      "size": [
+        2.235,
+        0.745,
+        1.032
+      ],
+      "triangles": 4132,
+      "bytes": 164916,
+      "front": "+z",
+      "mount": "floor",
+      "modified": "Coffee table enlarged to dining size"
+    },
+    {
+      "id": "bed-upholstered",
+      "name": "Upholstered bed with white linen",
+      "category": "bed",
+      "polyhavenId": "GothicBed_01",
+      "authors": [
+        "Kirill Sannikov",
+        "Caspian Fortune",
+        "Serhii Khromov",
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/GothicBed_01",
+      "file": "models/bed-upholstered.glb",
+      "size": [
+        1.988,
+        1.13,
+        2.195
+      ],
+      "triangles": 11832,
+      "bytes": 548252,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "GothicBed_01",
+          "authors": [
+            "Kirill Sannikov"
+          ],
+          "url": "https://polyhaven.com/a/GothicBed_01",
+          "use": "bedding only"
+        },
+        {
+          "polyhavenId": "Ottoman_01",
+          "authors": [
+            "Caspian Fortune"
+          ],
+          "url": "https://polyhaven.com/a/Ottoman_01",
+          "use": "base, mattress and headboard geometry"
+        },
+        {
+          "polyhavenId": "throw_pillows_01",
+          "authors": [
+            "Serhii Khromov"
+          ],
+          "url": "https://polyhaven.com/a/throw_pillows_01",
+          "use": "pillow shapes"
+        },
+        {
+          "polyhavenId": "poly_wool_herringbone",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/poly_wool_herringbone",
+          "use": "fabric"
+        },
+        {
+          "polyhavenId": "rough_linen",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/rough_linen",
+          "use": "fabric"
+        },
+        {
+          "polyhavenId": "velour_velvet",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/velour_velvet",
+          "use": "fabric"
+        }
+      ],
+      "modified": "Assembled from the parts listed; bedding cleaned to white, fabrics recoloured; plinth is simple original geometry"
+    },
+    {
+      "id": "nightstand-walnut",
+      "name": "Walnut nightstand",
+      "category": "storage",
+      "polyhavenId": "steel_frame_shelves_03",
+      "authors": [
+        "Ulan Cabanilla",
+        "Jenelle van Heerden"
+      ],
+      "url": "https://polyhaven.com/a/steel_frame_shelves_03",
+      "file": "models/nightstand-walnut.glb",
+      "size": [
+        0.539,
+        0.519,
+        0.46
+      ],
+      "triangles": 2312,
+      "bytes": 106796,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "steel_frame_shelves_03",
+          "authors": [
+            "Ulan Cabanilla"
+          ],
+          "url": "https://polyhaven.com/a/steel_frame_shelves_03",
+          "use": "drawer unit"
+        },
+        {
+          "polyhavenId": "walnut_veneer_02",
+          "authors": [
+            "Jenelle van Heerden"
+          ],
+          "url": "https://polyhaven.com/a/walnut_veneer_02",
+          "use": "wood"
+        }
+      ],
+      "modified": "Drawer unit narrowed, one pull per drawer, darker walnut; legs are simple original geometry"
+    },
+    {
+      "id": "sideboard-slatted-walnut",
+      "name": "Slatted walnut sideboard",
+      "category": "storage",
+      "polyhavenId": "modern_wooden_cabinet",
+      "authors": [
+        "Patrik Pangerl"
+      ],
+      "url": "https://polyhaven.com/a/modern_wooden_cabinet",
+      "file": "models/sideboard-slatted-walnut.glb",
+      "size": [
+        2.44,
+        0.68,
+        0.52
+      ],
+      "triangles": 7600,
+      "bytes": 519088,
+      "front": "+z",
+      "mount": "floor"
+    },
+    {
+      "id": "shelving-steel-walnut",
+      "name": "Steel and walnut shelving",
+      "category": "storage",
+      "polyhavenId": "steel_frame_shelves_03",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "url": "https://polyhaven.com/a/steel_frame_shelves_03",
+      "file": "models/shelving-steel-walnut.glb",
+      "size": [
+        2.351,
+        2.312,
+        0.721
+      ],
+      "triangles": 8340,
+      "bytes": 377216,
+      "front": "+z",
+      "mount": "floor"
+    },
+    {
+      "id": "plant-pachira-tree",
+      "name": "Tall pachira tree in square planter",
+      "category": "plant",
+      "polyhavenId": "pachira_aquatica_01",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers",
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/pachira_aquatica_01",
+      "file": "models/plant-pachira-tree.glb",
+      "size": [
+        0.928,
+        2.204,
+        0.877
+      ],
+      "triangles": 16998,
+      "bytes": 678564,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "pachira_aquatica_01",
+          "authors": [
+            "Rob Tuytel",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/pachira_aquatica_01",
+          "use": "tree"
+        },
+        {
+          "polyhavenId": "ceramic_vase_03",
+          "authors": [
+            "James Ray Cock"
+          ],
+          "url": "https://polyhaven.com/a/ceramic_vase_03",
+          "use": "planter"
+        },
+        {
+          "polyhavenId": "potted_plant_04",
+          "authors": [
+            "James Ray Cock"
+          ],
+          "url": "https://polyhaven.com/a/potted_plant_04",
+          "use": "pebbles"
+        }
+      ],
+      "modified": "Tree placed in an enlarged vase recoloured charcoal, with pebbles added"
+    },
+    {
+      "id": "plant-caladium",
+      "name": "Caladium in stone-white pot",
+      "category": "plant",
+      "polyhavenId": "potted_plant_02",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/potted_plant_02",
+      "file": "models/plant-caladium.glb",
+      "size": [
+        0.701,
+        0.841,
+        0.657
+      ],
+      "triangles": 16596,
+      "bytes": 560540,
+      "front": "+z",
+      "mount": "floor",
+      "modified": "Terracotta pot recoloured stone white; loose soil thinned out"
+    },
+    {
+      "id": "plant-succulent",
+      "name": "Succulent in white pot",
+      "category": "plant",
+      "polyhavenId": "potted_plant_04",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/potted_plant_04",
+      "file": "models/plant-succulent.glb",
+      "size": [
+        0.168,
+        0.267,
+        0.185
+      ],
+      "triangles": 8165,
+      "bytes": 354324,
+      "front": "+z",
+      "mount": "surface"
+    },
+    {
+      "id": "vase-bottle-white",
+      "name": "White bottle vase",
+      "category": "decor",
+      "polyhavenId": "ceramic_vase_01",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/ceramic_vase_01",
+      "file": "models/vase-bottle-white.glb",
+      "size": [
+        0.203,
+        0.4,
+        0.203
+      ],
+      "triangles": 3999,
+      "bytes": 116640,
+      "front": "+z",
+      "mount": "surface"
+    },
+    {
+      "id": "vase-handle-matte",
+      "name": "Matte white vase with handle",
+      "category": "decor",
+      "polyhavenId": "ceramic_vase_04",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/ceramic_vase_04",
+      "file": "models/vase-handle-matte.glb",
+      "size": [
+        0.181,
+        0.342,
+        0.181
+      ],
+      "triangles": 3999,
+      "bytes": 147008,
+      "front": "+z",
+      "mount": "surface"
+    },
+    {
+      "id": "vase-tall-square",
+      "name": "Tall square black vase",
+      "category": "decor",
+      "polyhavenId": "ceramic_vase_03",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/ceramic_vase_03",
+      "file": "models/vase-tall-square.glb",
+      "size": [
+        0.112,
+        0.414,
+        0.112
+      ],
+      "triangles": 2500,
+      "bytes": 120308,
+      "front": "+z",
+      "mount": "surface",
+      "modified": "Recoloured matte black"
+    },
+    {
+      "id": "bowl-burl-walnut",
+      "name": "Dark burl wood bowl",
+      "category": "decor",
+      "polyhavenId": "wooden_bowl_02",
+      "authors": [
+        "Kuutti Siitonen"
+      ],
+      "url": "https://polyhaven.com/a/wooden_bowl_02",
+      "file": "models/bowl-burl-walnut.glb",
+      "size": [
+        0.288,
+        0.161,
+        0.274
+      ],
+      "triangles": 4666,
+      "bytes": 253628,
+      "front": "+z",
+      "mount": "surface",
+      "modified": "Enlarged 2.2 times to centrepiece size and recoloured dark walnut"
+    },
+    {
+      "id": "throw-pillows",
+      "name": "Throw pillow pair",
+      "category": "decor",
+      "polyhavenId": "throw_pillows_01",
+      "authors": [
+        "Serhii Khromov",
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/throw_pillows_01",
+      "file": "models/throw-pillows.glb",
+      "size": [
+        0.94,
+        0.45,
+        0.452
+      ],
+      "triangles": 6362,
+      "bytes": 276056,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "throw_pillows_01",
+          "authors": [
+            "Serhii Khromov"
+          ],
+          "url": "https://polyhaven.com/a/throw_pillows_01",
+          "use": "pillow shapes"
+        },
+        {
+          "polyhavenId": "rough_linen",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/rough_linen",
+          "use": "fabric colour"
+        },
+        {
+          "polyhavenId": "velour_velvet",
+          "authors": [
+            "colormass",
+            "Rico Cilliers"
+          ],
+          "url": "https://polyhaven.com/a/velour_velvet",
+          "use": "fabric colour"
+        }
+      ],
+      "modified": "Zigzag print replaced by plain ivory linen and clay velvet"
+    },
+    {
+      "id": "books-stack",
+      "name": "Stack of three large books",
+      "category": "decor",
+      "polyhavenId": "decorative_book_set_01",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/decorative_book_set_01",
+      "file": "models/books-stack.glb",
+      "size": [
+        0.27,
+        0.096,
+        0.335
+      ],
+      "triangles": 4632,
+      "bytes": 165044,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "decorative_book_set_01",
+          "authors": [
+            "James Ray Cock"
+          ],
+          "url": "https://polyhaven.com/a/decorative_book_set_01",
+          "use": "book meshes, cloth and paper"
+        }
+      ],
+      "modified": "Covers replaced by plain cloth colours with a generic title"
+    },
+    {
+      "id": "books-row",
+      "name": "Row of seven cloth-bound books",
+      "category": "decor",
+      "polyhavenId": "decorative_book_set_01",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/decorative_book_set_01",
+      "file": "models/books-row.glb",
+      "size": [
+        0.28,
+        0.272,
+        0.204
+      ],
+      "triangles": 8999,
+      "bytes": 298300,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "decorative_book_set_01",
+          "authors": [
+            "James Ray Cock"
+          ],
+          "url": "https://polyhaven.com/a/decorative_book_set_01",
+          "use": "book meshes, cloth and paper"
+        }
+      ],
+      "modified": "Covers replaced by plain cloth colours with generic titles; book sizes varied"
+    },
+    {
+      "id": "bust-marble",
+      "name": "Marble bust",
+      "category": "art",
+      "polyhavenId": "marble_bust_01",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/marble_bust_01",
+      "file": "models/bust-marble.glb",
+      "size": [
+        0.272,
+        0.515,
+        0.3
+      ],
+      "triangles": 11990,
+      "bytes": 392756,
+      "front": "+z",
+      "mount": "surface"
+    },
+    {
+      "id": "sculpture-horse-bronze",
+      "name": "Bronze horse head sculpture",
+      "category": "art",
+      "polyhavenId": "horse_head",
+      "authors": [
+        "Tina"
+      ],
+      "url": "https://polyhaven.com/a/horse_head",
+      "file": "models/sculpture-horse-bronze.glb",
+      "size": [
+        0.215,
+        0.419,
+        0.334
+      ],
+      "triangles": 11990,
+      "bytes": 367468,
+      "front": "+z",
+      "mount": "surface"
+    },
+    {
+      "id": "sculpture-whale-bronze",
+      "name": "Bronze whale sculpture (1.07 m tall)",
+      "category": "art",
+      "polyhavenId": "bronze_whale_statue",
+      "authors": [
+        "Tina"
+      ],
+      "url": "https://polyhaven.com/a/bronze_whale_statue",
+      "file": "models/sculpture-whale-bronze.glb",
+      "size": [
+        0.932,
+        1.073,
+        1.366
+      ],
+      "triangles": 3816,
+      "bytes": 216452,
+      "front": "+z",
+      "mount": "floor"
+    },
+    {
+      "id": "painting-gilt-landscape",
+      "name": "Landscape painting in gilt frame",
+      "category": "art",
+      "polyhavenId": "fancy_picture_frame_01",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "url": "https://polyhaven.com/a/fancy_picture_frame_01",
+      "file": "models/painting-gilt-landscape.glb",
+      "size": [
+        0.603,
+        0.464,
+        0.02
+      ],
+      "triangles": 938,
+      "bytes": 133920,
+      "front": "+z",
+      "mount": "wall"
+    },
+    {
+      "id": "art-abstract-framed",
+      "name": "Framed abstract print",
+      "category": "art",
+      "polyhavenId": "hanging_picture_frame_01",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/hanging_picture_frame_01",
+      "file": "models/art-abstract-framed.glb",
+      "size": [
+        0.95,
+        1.346,
+        0.025
+      ],
+      "triangles": 2584,
+      "bytes": 118604,
+      "front": "+z",
+      "mount": "wall",
+      "sources": [
+        {
+          "polyhavenId": "hanging_picture_frame_01",
+          "authors": [
+            "James Ray Cock"
+          ],
+          "url": "https://polyhaven.com/a/hanging_picture_frame_01",
+          "use": "frame and mat"
+        }
+      ],
+      "modified": "Frame enlarged 1.6 times, glass removed; the abstract artwork was generated for this project and is not from Poly Haven"
+    },
+    {
+      "id": "pendant-globe",
+      "name": "Opal globe pendant",
+      "category": "lamp",
+      "polyhavenId": "modern_ceiling_lamp_01",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+      "file": "models/pendant-globe.glb",
+      "size": [
+        0.432,
+        0.952,
+        0.432
+      ],
+      "triangles": 5298,
+      "bytes": 189588,
+      "front": "+z",
+      "mount": "ceiling",
+      "modified": "Inner bulb removed; hangs from the top of its bounding box",
+      "light": {
+        "material": "opal_glass",
+        "center": [
+          0,
+          0.154,
+          0
+        ],
+        "radius": 0.216
+      }
+    },
+    {
+      "id": "table-lamp-globe",
+      "name": "Opal globe table lamp",
+      "category": "lamp",
+      "polyhavenId": "modern_ceiling_lamp_01",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+      "file": "models/table-lamp-globe.glb",
+      "size": [
+        0.238,
+        0.46,
+        0.238
+      ],
+      "triangles": 3628,
+      "bytes": 94112,
+      "front": "+z",
+      "mount": "surface",
+      "sources": [
+        {
+          "polyhavenId": "modern_ceiling_lamp_01",
+          "authors": [
+            "James Ray Cock"
+          ],
+          "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+          "use": "metal neck and proportions"
+        }
+      ],
+      "modified": "Metal neck reused; globe, stem and foot are simple original geometry",
+      "light": {
+        "material": "opal_glass",
+        "center": [
+          0,
+          0.342,
+          0
+        ],
+        "radius": 0.119
+      }
+    },
+    {
+      "id": "floor-lamp-globe",
+      "name": "Opal globe floor lamp",
+      "category": "lamp",
+      "polyhavenId": "modern_ceiling_lamp_01",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+      "file": "models/floor-lamp-globe.glb",
+      "size": [
+        0.29,
+        1.545,
+        0.29
+      ],
+      "triangles": 3772,
+      "bytes": 96992,
+      "front": "+z",
+      "mount": "floor",
+      "sources": [
+        {
+          "polyhavenId": "modern_ceiling_lamp_01",
+          "authors": [
+            "James Ray Cock"
+          ],
+          "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+          "use": "metal neck and proportions"
+        }
+      ],
+      "modified": "Metal neck reused; globe, stem and foot are simple original geometry",
+      "light": {
+        "material": "opal_glass",
+        "center": [
+          0,
+          1.411,
+          0
+        ],
+        "radius": 0.134
+      }
+    }
+  ]
+}

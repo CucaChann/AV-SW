@@ -35,7 +35,8 @@ function counterWithSink(b: ElementBuilder, x0: number, x1: number, y0: number, 
   top.quad([x0, y0, z1], [x1 - x0, 0, 0], [0, y1 - y0, 0], { step });
   top.quad([x1, y0, z1], [0, 0, z0 - z1], [0, y1 - y0, 0], { step });
   top.quad([x0, y0, z0], [0, 0, z1 - z0], [0, y1 - y0, 0], { step });
-  top.quad([x0, y0, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], { step: 0.12 });
+  // The underside is cut out too, or the sink would sit in the dark.
+  top.quad([x0, y0, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], { step: 0.12, holes: holes.map((hole) => ({ ...hole, v0: 0.12, v1: 0.12 + sink!.d })) });
   if (!sink) return;
   const bowl = b.part("sink", "metal", { cellSize: 0.12 });
   const sx = sink.x - sink.w / 2;

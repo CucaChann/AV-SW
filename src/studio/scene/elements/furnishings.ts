@@ -93,7 +93,8 @@ export const bedElement: ElementDefinition = {
     const length2 = z1 + 0.028 - start;
     const cloth = drape(half, length2, 0.06);
     bedding.surface(46, 40, (u, v) => {
-      const s = (u - 0.5) * span;
+      // Runs right to left, so the cloth faces up.
+      const s = (0.5 - u) * span;
       const t = v * (length2 + fall);
       const p = cloth(s, t);
       const folds = 0.006 * Math.sin(s * 5.1 + t * 2.3) + 0.004 * Math.sin(t * 9.1 - s * 3.7);
@@ -116,7 +117,7 @@ export const bedElement: ElementDefinition = {
       const at = z1 - 0.62;
       const side = drape(half + 0.008, 10, 0.06);
       b.part("throw", "accent", { cellSize: 0.1 }).surface(44, 12, (u, v) => {
-        const s = (u - 0.5) * (span - 0.03);
+        const s = (0.5 - u) * (span - 0.03);
         const p = side(s, 0);
         const ripple = 0.005 * Math.sin(v * 17 + s * 2.1);
         return [p.x, top + 0.013 - p.drop + ripple * 0.6, at + v * 0.44 + 0.012 * Math.sin(s * 3)];

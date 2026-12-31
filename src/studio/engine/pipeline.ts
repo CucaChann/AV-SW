@@ -178,7 +178,7 @@ export type PipelineSettings = {
 };
 
 export class Pipeline {
-  readonly settings: PipelineSettings = { exposure: 1, glare: 0.045, contactShadows: true, flat: false };
+  readonly settings: PipelineSettings = { exposure: 1, glare: 0.02, contactShadows: true, flat: false };
   private main: WebGLRenderTarget;
   private levels: WebGLRenderTarget[] = [];
   private shadeA: WebGLRenderTarget;
@@ -204,8 +204,8 @@ export class Pipeline {
     flatColor: { value: 0 },
     vignette: { value: 0.18 },
     aspect: { value: 1 },
-    contrast: { value: 1.16 },
-    saturation: { value: 1.22 },
+    contrast: { value: 1.32 },
+    saturation: { value: 1.2 },
   });
   private width = 1;
   private height = 1;

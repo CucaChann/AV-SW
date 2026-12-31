@@ -39,7 +39,7 @@ import { activeScene } from "../model/operations";
 import type { SavedView, StudioDocument, Vec3, WallId } from "../model/types";
 import { sampleTable } from "../photometry/distribution";
 import { SceneBuilder } from "../scene/build";
-import { getFinish } from "../scene/finishes";
+import { averageRoughness, getFinish } from "../scene/finishes";
 import { roomTop, wallNormal } from "../scene/frames";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import { CameraRig, type CameraMode, type CameraPose } from "./cameraRig";
@@ -550,7 +550,7 @@ export class StudioEngine {
   private updateExposure(seconds: number): boolean {
     const compensation = 2 ** (this.document?.view.exposure ?? 0);
     // Partly adapts: a goodnight scene should still feel darker than a cleaning scene.
-    const target = (0.3 / (this.brightness ** 0.82 * TYPICAL_LUMINANCE ** 0.18)) * compensation;
+    const target = (0.18 / (this.brightness ** 0.7 * TYPICAL_LUMINANCE ** 0.3)) * compensation;
     this.exposureTarget = target;
     if (this.exposure === 0 || !this.ready) {
       this.exposure = target;
@@ -766,7 +766,7 @@ export class StudioEngine {
 
   private floorIsPolished() {
     const finish = this.document ? getFinish(this.document.room.finishes.floor) : null;
-    return finish !== null && finish.roughness < 0.7;
+    return finish !== null && averageRoughness(finish) < 0.45;
   }
 
   /** Hides whatever stands between an outside viewpoint and the room. */

@@ -324,7 +324,7 @@ export function automaticWhiteBalance(layers: LayerInfo[], scene: LightingScene,
   }
   if (weight <= 0) return 3400;
   const room = mired / weight;
-  return Math.round(1e6 / (room * 0.68 + (1e6 / 6000) * 0.32));
+  return Math.round(1e6 / (room * 0.75 + (1e6 / 6000) * 0.25));
 }
 
 export function layerMix(

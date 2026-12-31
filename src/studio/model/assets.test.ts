@@ -1,13 +1,15 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
 import { TEXTURE_DATA } from "../scene/finishes";
+import { FURNITURE } from "../scene/furniture";
 import { TEMPLATES } from "./templates";
 
 const root = resolve(__dirname, "../../../public/studio");
 const catalog = createCatalog(GENERIC_FAMILIES);
+const manifest = <T,>(folder: string) => JSON.parse(readFileSync(`${root}/${folder}/manifest.json`, "utf8")) as T;
 
 describe("files the starter rooms need", () => {
   it.each(TEMPLATES.map((item) => [item.id, item] as const))("%s has all its furniture", (_, template) => {
@@ -16,9 +18,26 @@ describe("files the starter rooms need", () => {
     expect(missing).toEqual([]);
   });
 
-  it("every texture a finish uses is there", () => {
+  it("every texture a finish uses is there, with the size and color it was measured at", () => {
+    const { textures } = manifest<{ textures: Array<{ id: string; tileMeters: number; meanAlbedo: number[] }> }>("textures");
     const folders = readdirSync(`${root}/textures`);
-    const missing = Object.keys(TEXTURE_DATA).filter((id) => !folders.includes(id));
-    expect(missing).toEqual([]);
+    for (const [id, data] of Object.entries(TEXTURE_DATA)) {
+      expect(folders).toContain(id);
+      const shipped = textures.find((item) => item.id === id);
+      expect(data, id).toMatchObject({ tileMeters: shipped?.tileMeters, mean: shipped?.meanAlbedo });
+    }
+  });
+
+  it("offers every piece of furniture that ships, at its real size", () => {
+    const { models } = manifest<{ models: Array<{ id: string; mount: string; size: number[]; category: string; authors: string[] }> }>("models");
+    // The lamps are left out: a lamp that doesn't light would mislead.
+    const pieces = models.filter((item) => item.category !== "lamp");
+    expect(FURNITURE.map(({ id, mount, size }) => ({ id, mount, size })).sort((a, b) => a.id.localeCompare(b.id))).toEqual(
+      pieces.map(({ id, mount, size }) => ({ id, mount, size })).sort((a, b) => a.id.localeCompare(b.id)),
+    );
+    for (const item of models) {
+      expect(existsSync(`${root}/models/${item.id}.glb`), item.id).toBe(true);
+      expect(item.authors.length, item.id).toBeGreaterThan(0);
+    }
   });
 });

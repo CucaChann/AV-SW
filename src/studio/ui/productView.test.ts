@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { studioCatalog } from "../catalog";
+import { defaultChoice } from "../model/operations";
+import { beamRange, brandsOf, closestOption, filterLines, outputRange, productLines, switchFamily } from "./productView";
+
+const catalog = studioCatalog();
+const lines = productLines(catalog);
+const line = (id: string) => lines.find((item) => item.id === id)!;
+
+describe("product browser", () => {
+  it("lists each product line once, with its light sources together", () => {
+    expect(new Set(lines.map((item) => item.id)).size).toBe(lines.length);
+    expect(line("dmf-m-series-downlight").families.length).toBeGreaterThan(1);
+    expect(lines.reduce((total, item) => total + item.families.length, 0)).toBe(catalog.families.length);
+  });
+
+  it("puts makers before generic lights", () => {
+    const brands = brandsOf(lines).map((item) => item.brand);
+    expect(brands[brands.length - 1]).toBe("Generic");
+    expect(brands).toEqual(expect.arrayContaining(["Ketra", "Rania", "QTL", "DMF"]));
+  });
+
+  it("finds products by any mix of words", () => {
+    const found = filterLines(lines, { text: "ketra wall wash" });
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.every((item) => item.brand === "Ketra")).toBe(true);
+    expect(filterLines(lines, { text: "ketra zebra" })).toEqual([]);
+    expect(filterLines(lines, { brand: "QTL", groups: ["Linear"] }).every((item) => item.brand === "QTL")).toBe(true);
+  });
+
+  it("describes output and beams in plain numbers", () => {
+    expect(outputRange({ families: [] })).toBeNull();
+    expect(outputRange(line("lutron-ketra-ls0-lightbar-slim"))).toMatch(/^[\d,]+ to [\d,]+ lm\/ft$/);
+    expect(beamRange(line("lutron-rania-d2"))).toBe("15 to 60°");
+  });
+});
+
+describe("switching a light in place", () => {
+  it("keeps the beam and kind of light when the light source changes", () => {
+    const [from, to] = line("dmf-m-series-adjustable").families;
+    for (const option of from.options) {
+      const next = switchFamily({ ...defaultChoice(from), optionId: option.id }, from, to);
+      const found = to.options.find((item) => item.id === next.optionId)!;
+      expect(found.form).toBe(option.form);
+      expect(to.cctOptions.length === 0 || to.cctOptions.includes(next.cctK)).toBe(true);
+    }
+  });
+
+  it("picks the nearest beam in another product", () => {
+    const rania = line("lutron-rania-d2").families[0];
+    const ketra = line("lutron-ketra-d2").families[0];
+    const from = rania.options.find((item) => item.beamDeg === 25 && item.form === "adjustable")!;
+    expect(closestOption(ketra, from)).toMatchObject({ form: "adjustable", beamDeg: 25 });
+  });
+});

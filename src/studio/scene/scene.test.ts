@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Element, Room } from "../model/types";
+import { buildBvh, closestHit, HIT } from "../light/bvh";
 import { buildSurfaces } from "../light/surfaces";
 import { buildScene } from "./build";
 import { ELEMENTS, getElementDefinition } from "./elements";
@@ -197,6 +198,55 @@ describe("scene", () => {
         expect(mesh.positions.every(Number.isFinite)).toBe(true);
       }
     }
+  });
+
+  it.each(ELEMENTS.map((definition) => [definition.kind, definition] as const))("never shows the inside of %s", (kind, definition) => {
+    const placed = element(kind, { wall: definition.mount === "wall" ? "north" : null, elevation: definition.defaultElevation ?? 0 });
+    const { meshes } = buildScene({ room: room(), elements: [placed] });
+    // Walls are in the way too: nobody sees a window frame through them.
+    const positions = new Float32Array(meshes.reduce((sum, mesh) => sum + mesh.positions.length, 0));
+    const indices: number[] = [];
+    const owners: Array<(typeof meshes)[number]> = [];
+    let offset = 0;
+    for (const mesh of meshes) {
+      positions.set(mesh.positions, offset);
+      for (const index of mesh.indices) indices.push(index + offset / 3);
+      for (let t = 0; t < mesh.indices.length; t += 3) owners.push(mesh);
+      offset += mesh.positions.length;
+    }
+    const bvh = buildBvh(positions, new Uint32Array(indices));
+    const corner = (triangle: number, which: number, k: number) => positions[indices[triangle * 3 + which] * 3 + k];
+    const middle = (triangle: number, k: number) => (corner(triangle, 0, k) + corner(triangle, 1, k) + corner(triangle, 2, k)) / 3;
+    const targets = owners.flatMap((mesh, triangle) => (mesh.owner.kind === "element" ? [triangle] : []));
+    const box = [0, 1, 2].map((k) => {
+      const values = targets.map((triangle) => middle(triangle, k));
+      return [values.reduce((a, b) => Math.min(a, b)) - 0.05, values.reduce((a, b) => Math.max(a, b)) + 0.05];
+    });
+    const wrong = new Map<string, number>();
+    let seen = 0;
+    let insideOut = 0;
+    for (let i = 0; i < 6000; i += 1) {
+      // Eyes spread evenly around the room, looking at evenly spread points of the element.
+      const eye = [(((i * 0.7549) % 1) - 0.5) * 6.8, 0.1 + ((i * 0.5698) % 1) * 2.6, (((i * 0.8191) % 1) - 0.5) * 5.3];
+      if (eye.every((value, k) => value > box[k][0] && value < box[k][1])) continue;
+      const target = targets[Math.floor(((i * 0.6180339) % 1) * targets.length)];
+      const d = [0, 1, 2].map((k) => middle(target, k) - eye[k]);
+      const distance = Math.hypot(...d);
+      if (!closestHit(bvh, eye[0], eye[1], eye[2], d[0] / distance, d[1] / distance, d[2] / distance, distance + 0.5)) continue;
+      const mesh = owners[HIT.triangle];
+      if (mesh.owner.kind !== "element" || mesh.twoSided) continue;
+      const u = [0, 1, 2].map((k) => corner(HIT.triangle, 1, k) - corner(HIT.triangle, 0, k));
+      const v = [0, 1, 2].map((k) => corner(HIT.triangle, 2, k) - corner(HIT.triangle, 0, k));
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      seen += 1;
+      if (n[0] * d[0] + n[1] * d[1] + n[2] * d[2] <= 0) continue;
+      insideOut += 1;
+      wrong.set(mesh.id, (wrong.get(mesh.id) ?? 0) + 1);
+    }
+    // Drapery is two-sided all over, so there is nothing to see here.
+    if (kind !== "drapery") expect(seen).toBeGreaterThan(500);
+    // Rays through the hairline gaps around doors and drawers can slip behind a front; whole faces can't be wrong.
+    expect(insideOut, [...wrong].map(([id, times]) => `${id}: ${times}`).join(", ")).toBeLessThanOrEqual(seen * 0.005);
   });
 
   it("keeps fractional choices such as bed widths", () => {
