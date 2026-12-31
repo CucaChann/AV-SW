@@ -274,6 +274,12 @@ const INTERNAL: Finish[] = [
 
   // Kitchens
   finish({ id: "cooktop-glass", label: "Cooktop", color: "#0b0b0c", uses: [], roughness: 0.06, clouds: clouds(0, 0.15, 0.0003) }),
+  // Printed on the glass. Light enough to find, too dark to stand out.
+  finish({ id: "cooktop-print", label: "Cooktop marks", color: "#4b4c4f", uses: [], roughness: 0.3 }),
+  // Glossy and dark: cast iron pots, oil bottles, bowls.
+  finish({ id: "enamel-dark", label: "Enamel", color: "#2c2a29", uses: [], roughness: 0.24, clouds: clouds(0.02, 0.12, 0.002) }),
+  finish({ id: "lemon", label: "Lemon", color: "#dcae2c", uses: [], roughness: 0.48, micro: micro("pebble", 0.05, 0.08, 0.03), clouds: clouds(0.06, 0.05) }),
+  finish({ id: "glass-smoke", label: "Smoked glass", color: "#372e27", uses: [], roughness: 0.05, clouds: clouds(0, 0.1, 0.001) }),
 
   // Bathrooms
   finish({ id: "porcelain", label: "Porcelain", color: "#f2f1ed", uses: [], roughness: 0.12, clearcoat: 0.6, micro: micro("polish", 0.004, 0.12, 0), clouds: clouds(0.008, 0.12, 0.002) }),
