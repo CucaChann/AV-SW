@@ -252,6 +252,29 @@ describe("QTL", () => {
     expect(at("qtl-quova-standalone", "qtl-quova-standalone-6he-24deg", 2700)).toEqual([expect.closeTo(571 * 0.99, 6), 95]);
   });
 
+  it("lets a profile follow the strip inside it, and says what a dark finish costs in light", () => {
+    const profiles = rows.filter((row) => /^(VERS|AK1|TH1|VV1)/.test(row.orderCode!));
+    expect(profiles).toHaveLength(46);
+    // QTL's guide: "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens", give or take 5%.
+    const off = profiles.filter((row) => {
+      const note = row.orderingNotes?.find((item) => item.text.startsWith("The lumens are for the satin finish"));
+      const [satin, black] = /([\d.]+) ([\d.]+) (?:[\d.]+|N\/A)$/.exec(note?.source.excerpt ?? "")!.slice(1).map(Number);
+      expect(note?.text, row.id).toMatch(new RegExp(`gives? ${Math.round(100 * (1 - black / satin))}% less light$`));
+      const strip = row.outputByCct!.values.find((entry) => entry.cctK === row.cctK)!.value;
+      return Math.abs(row.lumensPerFt! / (strip * satin) - 1) > 0.05;
+    });
+    expect(off.map((row) => row.id)).toEqual(["qtl-vers-asymmetric-09-9he-asym"]);
+
+    const at = (familyId: string, optionId: string, cctK: number) => {
+      const { option } = chosen(familyId, optionId, cctK);
+      return [option.lumensPerFt, option.cri];
+    };
+    expect(at("qtl-vers-flush-02", "qtl-vers-flush-02-3w-df", 2700)).toEqual([expect.closeTo((256 * 287) / 300, 6), 97]);
+    expect(at("qtl-vers-grazer-04", "qtl-vers-grazer-04-6he-gzr", 2700)).toEqual([expect.closeTo((751 * 710) / 771, 6), 97]);
+    expect(at("qtl-vers-flush-02", "qtl-vers-flush-02-3he-df", 3500)).toEqual([expect.closeTo((355 * 468) / 407, 6), 97.2]);
+    expect(at("qtl-thin-flat-01", "qtl-thin-flat-01-4w-fr", 2200)).toEqual([expect.closeTo((325 * 314) / 373, 6), 95.5]);
+  });
+
   it("has the codes of the order tables, not the names of the tested samples", () => {
     for (const row of rows) expect(row.orderCode, row.id).toMatch(/^(?!.*(-ST$|-ST-|°))\S+$/);
     const code = (id: string) => rows.find((row) => row.id === id)!.orderCode;
