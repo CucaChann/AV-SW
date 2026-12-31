@@ -54,8 +54,12 @@ export function pickTextFiles(accept: string, multiple = false): Promise<TextFil
 export const readTextFiles = (files: File[]): Promise<TextFile[]> =>
   Promise.all(files.map(async (file) => ({ name: file.name, text: await file.text() })));
 
+/** Longest IES file, in characters. The browser keeps about five million for all rooms together. */
+const IES_LENGTH = 2_000_000;
+
 /** Why an IES file can't be used, in words; empty when it can. */
 export function iesProblem(file: TextFile): string {
+  if (file.text.length > IES_LENGTH) return `${file.name} is too large. IES files can be up to 2 MB.`;
   try {
     parseIes(file.text);
     return "";

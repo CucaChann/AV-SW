@@ -1,5 +1,6 @@
 /** Small building blocks shared by every panel. */
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { TEXT_LENGTH } from "../model/schema";
 import { formatLength, lengthWithin, readNumber, type UnitSystem } from "../model/units";
 import { Icon, type IconName } from "./icons";
 
@@ -136,6 +137,7 @@ export function CommitInput({
     <span className={`st-input${bad ? " is-bad" : ""}`}>
       <input
         value={text ?? value}
+        maxLength={TEXT_LENGTH}
         aria-label={label}
         aria-invalid={bad}
         placeholder={placeholder}
@@ -145,7 +147,8 @@ export function CommitInput({
         onChange={(event) => {
           setText(event.target.value);
           setBad(false);
-          setRefusal("");
+          // The browser cuts what is pasted without a word.
+          setRefusal(event.target.value.length < TEXT_LENGTH ? "" : `Only ${TEXT_LENGTH.toLocaleString("en-US")} characters fit`);
         }}
         onBlur={() => {
           commit();

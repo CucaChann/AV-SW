@@ -29,6 +29,21 @@ describe("room files", () => {
     expect(iesProblem({ name: "spot.ies", text: `IESNA:LM-63-2002\nTILT=NONE\n1 1000 1 3 1 1 2 0 0 0\n1 1 10\n0 45 90\n0\n500 100 0\n` })).toBe("");
   });
 
+  it("opens again with every IES file it takes in", async () => {
+    // The same light, measured at more and more angles across the beam.
+    const fine = (planes: number) => {
+      const angles = Array.from({ length: 721 }, (_, i) => i / 4).join(" ");
+      const turns = Array.from({ length: planes }, (_, i) => (i * 360) / (planes - 1)).map((turn) => turn.toFixed(2)).join(" ");
+      return `IESNA:LM-63-2002\nTILT=NONE\n1 1000 1 721 ${planes} 1 2 0 0 0\n1 1 10\n${angles}\n${turns}\n${`${"512.25 ".repeat(721)}\n`.repeat(planes)}`;
+    };
+    const [taken, refused] = [{ name: "fine.ies", text: fine(361) }, { name: "finer.ies", text: fine(451) }];
+    expect(iesProblem(taken)).toBe("");
+    expect(iesProblem(refused)).toBe("finer.ies is too large. IES files can be up to 2 MB.");
+    const [first, ...fixtures] = room.fixtures;
+    const lit = { ...room, fixtures: [{ ...first, product: { ...first.product, iesId: "ies-1" } }, ...fixtures], ies: [{ id: "ies-1", ...taken }] };
+    expect(readRoom(await roomFile(lit).data.text()).ies).toEqual(lit.ies);
+  });
+
   it("always has a usable file name", () => {
     expect(slug("***")).toBe("room");
     expect(slug("a".repeat(200)).length).toBe(60);
