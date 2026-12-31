@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HEAT_STOPS, heatPosition } from "../engine/materials";
 import type { CameraMode } from "../engine/cameraRig";
-import { StudioEngine, type EngineStatus, type Quality } from "../engine/studioEngine";
+import { StudioEngine, type DisplayMode, type EngineStatus, type Quality } from "../engine/studioEngine";
 import { StudioTools } from "../engine/tools";
 import { newId } from "../model/operations";
 import type { Exterior, SavedView, StudioDocument } from "../model/types";
@@ -26,7 +26,13 @@ const CAMERA_MODES: ReadonlyArray<{ value: CameraMode; label: string; icon: Icon
   { value: "plan", label: "", icon: "plan", title: "Look down at the plan (P)" },
 ];
 
-const IDLE: EngineStatus = { progress: 0, busy: true, error: null, loading: 0, missing: [], ready: false };
+const DISPLAYS: ReadonlyArray<{ value: DisplayMode; label: string; icon: IconName; title: string }> = [
+  { value: "picture", label: "Picture", icon: "eye", title: "The room as you work on it" },
+  { value: "traced", label: "Ray traced", icon: "rays", title: "Follow every ray of light: real reflections, soft shadows and glass. Gets better for as long as you look." },
+  { value: "lux", label: "Light levels", icon: "heat", title: "Show light levels in false color" },
+];
+
+const IDLE: EngineStatus = { progress: 0, busy: true, error: null, loading: 0, missing: [], ready: false, light: 0 };
 
 /** First saved view, or a corner of the room for files without one. */
 export function openingView(document: StudioDocument): SavedView {
@@ -50,7 +56,9 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
   const [status, setStatus] = useState<EngineStatus>(IDLE);
   const [failure, setFailure] = useState<"start" | "lost" | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [display, setDisplay] = useState<"picture" | "lux">("picture");
+  const [display, setDisplay] = useState<DisplayMode>("picture");
+  /** How much of the ray-traced picture is done. */
+  const [traced, setTraced] = useState<number | null>(null);
   const [labels, setLabels] = useState(false);
 
   useEffect(() => {
@@ -65,6 +73,11 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
     setFailure(null);
     const liveTools = new StudioTools(live, store, () => catalog);
     live.onStatus = setStatus;
+    live.onTrace = setTraced;
+    live.onTraceError = () => {
+      setDisplay("picture");
+      notify("Ray tracing stopped, probably because the computer ran out of memory. Close other tabs and try again.");
+    };
     live.onContextLost = () => setFailure("lost");
     onReady(live, liveTools);
     return () => {
@@ -109,23 +122,15 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
         <Segmented value={cameraMode} options={CAMERA_MODES} onChange={onCameraMode} label="Camera" />
       </div>
       <div className="st-hud is-top-right">
-        <Segmented<"picture" | "lux">
-          value={display}
-          options={[
-            { value: "picture", label: "Picture", icon: "eye" },
-            { value: "lux", label: "Light levels", icon: "heat", title: "Show light levels in false color" },
-          ]}
-          onChange={setDisplay}
-          label="Display"
-        />
+        <Segmented<DisplayMode> value={display} options={DISPLAYS} onChange={setDisplay} label="Display" />
         <Look labels={labels} onLabels={setLabels} />
       </div>
 
       <Hint />
-      {display === "lux" ? <Levels status={status} /> : <LevelsOff />}
+      {display === "lux" ? <Levels status={status} /> : <Shown display={display} />}
       {cameraMode === "walk" ? <WalkPad /> : null}
       <SceneKeypad />
-      <Progress status={status} />
+      <Progress status={status} traced={display === "traced" ? traced : null} />
 
       {failure ? (
         <div className="st-failure" role="alert">
@@ -144,10 +149,18 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
   );
 }
 
-function Progress({ status }: { status: EngineStatus }) {
+function Progress({ status, traced }: { status: EngineStatus; traced: number | null }) {
   const percent = Math.round(status.progress * 100);
   if (status.error) return <p className="st-progress is-error" role="alert">{status.error}</p>;
-  if (!status.busy && status.loading === 0) return null;
+  if (!status.busy && status.loading === 0) {
+    if (traced === null || traced >= 1) return null;
+    return (
+      <p className="st-progress" role="status">
+        <i style={{ width: `${Math.max(4, traced * 100)}%` }} />
+        Ray tracing {Math.round(traced * 100)}%
+      </p>
+    );
+  }
   const text = status.loading > 0 ? "Loading furniture" : status.ready && percent > 0 ? `Refining light ${percent}%` : "Calculating light";
   return (
     <p className="st-progress" role="status">
@@ -304,7 +317,8 @@ function Levels({ status }: { status: EngineStatus }) {
   const { document } = useStudioState();
   const { units, workPlane } = document.view;
   const [step, setStep] = useState(3);
-  const [plane, setPlane] = useState<PlaneReading | null>(null);
+  /** Undefined while measuring, null when there is no light to speak of. */
+  const [plane, setPlane] = useState<PlaneReading | null | undefined>(undefined);
   const top = TOPS[units][step];
   const topLux = units === "imperial" ? top * LUX_PER_FOOTCANDLE : top;
   useEffect(() => engine?.setDisplay("lux", topLux), [engine, topLux]);
@@ -312,6 +326,7 @@ function Levels({ status }: { status: EngineStatus }) {
   const settled = status.ready && !status.busy;
   const { activeSceneId, scenes, view } = document;
   useEffect(() => {
+    setPlane(undefined);
     if (!engine || !settled) return;
     let current = true;
     // After the fade between scenes, which measuring would catch halfway.
@@ -321,7 +336,7 @@ function Levels({ status }: { status: EngineStatus }) {
       window.clearTimeout(timer);
     };
     // Only what changes the light at the table counts.
-  }, [engine, settled, activeSceneId, scenes, view.exterior]);
+  }, [engine, settled, status.light, activeSceneId, scenes, view.exterior, workPlane]);
 
   return (
     <div className="st-levels">
@@ -348,6 +363,8 @@ function Levels({ status }: { status: EngineStatus }) {
           <>
             <b>{formatIlluminance(plane.average, units)}</b> average, {formatIlluminance(plane.low, units)} to {formatIlluminance(plane.high, units)}
           </>
+        ) : plane === null ? (
+          "no light yet"
         ) : (
           "measuring"
         )}
@@ -356,9 +373,9 @@ function Levels({ status }: { status: EngineStatus }) {
   );
 }
 
-function LevelsOff() {
+function Shown({ display }: { display: DisplayMode }) {
   const { engine } = useStudio();
-  useEffect(() => engine?.setDisplay("picture"), [engine]);
+  useEffect(() => engine?.setDisplay(display), [engine, display]);
   return null;
 }
 

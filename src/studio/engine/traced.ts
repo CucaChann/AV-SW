@@ -144,6 +144,11 @@ export class TracedRoom {
     this.drawn = 0;
   }
 
+  /** Samples per second on this computer, as far as known. */
+  get speed() {
+    return this.client.speed;
+  }
+
   /** Share of the samples that every pixel has. */
   get progress() {
     return this.samples / this.total;

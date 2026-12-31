@@ -96,6 +96,8 @@ export type EngineStatus = SolverStatus & {
   missing: string[];
   /** The first lit picture is on screen. */
   ready: boolean;
+  /** Counts up whenever newly calculated light arrives. */
+  light: number;
 };
 
 /** The usual picture, one with every ray of light followed, or light levels in false color. */
@@ -228,6 +230,7 @@ export class StudioEngine {
   private outside = false;
   private status: SolverStatus = { progress: 0, busy: true, error: null };
   private ready = false;
+  private lightCount = 0;
 
   /** Made when it is first asked for: it takes a lot of memory. */
   private traced: TracedRoom | null = null;
@@ -284,6 +287,8 @@ export class StudioEngine {
       if (this.fade) this.fade.to = mix;
       else this.mix = mix;
       this.lightDirty = true;
+      this.lightVersion += 1;
+      this.lightCount += 1;
       if (!this.ready) this.ready = true;
       this.report();
       this.refreshRoomPicture();
@@ -302,7 +307,7 @@ export class StudioEngine {
   }
 
   private report() {
-    this.onStatus({ ...this.status, loading: this.loading, missing: [...this.furniture.failed], ready: this.ready });
+    this.onStatus({ ...this.status, loading: this.loading, missing: [...this.furniture.failed], ready: this.ready, light: this.lightCount });
   }
 
   private lost = (event: Event) => {
@@ -626,7 +631,6 @@ export class StudioEngine {
   private composeLight() {
     const { field, surfaces, lux, toward, weights, plan } = this;
     this.lightDirty = false;
-    this.lightVersion += 1;
     if (this.unlit && (this.photoDisplay ?? this.mode) !== "lux") {
       this.layWorkLight();
       return;
@@ -713,6 +717,7 @@ export class StudioEngine {
     this.mix = t >= 1 ? fade.to : mix;
     if (t >= 1) this.fade = null;
     this.lightDirty = true;
+    this.lightVersion += 1;
     return true;
   }
 
@@ -1020,6 +1025,7 @@ export class StudioEngine {
       this.mix = this.fade.to;
       this.fade = null;
       this.lightDirty = true;
+      this.lightVersion += 1;
     }
     if (this.lightDirty) this.composeLight();
     this.updateExposure(0);
@@ -1029,6 +1035,12 @@ export class StudioEngine {
   }
 
   /** The current view as a finished picture of any size, without marks. Photos are taken one after another. */
+  /** Seconds a ray-traced photo takes here, as far as known. */
+  tracingTime(width: number, height: number, rays: number): number | null {
+    const speed = this.traced?.speed;
+    return speed ? (width * height * rays) / speed : null;
+  }
+
   photograph(options: PhotoOptions): Promise<HTMLCanvasElement> {
     const next = this.lastPhoto.then(() => this.takePhoto(options));
     this.lastPhoto = next.catch(() => {});
@@ -1037,8 +1049,10 @@ export class StudioEngine {
 
   private async takePhoto({ width, height, shots, rays = 0, lens = 0, display = this.mode, onProgress, signal }: PhotoOptions) {
     if (this.disposed) throw new DOMException("The view was closed", "AbortError");
-    this.stopTracing();
-    this.traceState = "";
+    if (rays > 0) {
+      this.stopTracing();
+      this.traceState = "";
+    }
     const { renderer, rig } = this;
     // Many shifted pictures smooth the edges, so each one can do without.
     const pipeline = new Pipeline(renderer, 0);
@@ -1046,20 +1060,31 @@ export class StudioEngine {
     const screen = this.pipeline;
     const pose = rig.pose();
     const tall = width < height && this.width >= this.height;
+    // Only while drawing: clicks in between still mean what is on screen.
+    const look = () => {
+      rig.setAspect(width / height);
+      if (tall && rig.mode !== "plan") rig.jumpTo(pose);
+      rig.camera.updateMatrixWorld();
+    };
+    const lookAway = () => {
+      rig.setAspect(this.width / this.height);
+      if (tall && rig.mode !== "plan") rig.jumpTo(pose);
+      rig.camera.updateMatrixWorld();
+    };
     this.photographing = true;
     this.photoDisplay = display;
     this.lightDirty = true;
     try {
       pipeline.setSize(width, height);
       this.settleLight();
-      rig.setAspect(width / height);
-      if (tall && rig.mode !== "plan") rig.jumpTo(pose);
       const { position, target } = pose;
       const focus = Math.max(0.3, Math.hypot(target[0] - position[0], target[1] - position[1], target[2] - position[2]));
       const radius = rig.mode === "orbit" ? lens : 0;
       if (rays > 0 && display !== "lux" && this.geometry && this.plan) {
-        rig.camera.updateMatrixWorld();
-        const picture = await this.prepareTracer().photograph({ view: this.traceView(width, height, radius, focus), samples: rays, signal, onProgress });
+        look();
+        const view = this.traceView(width, height, radius, focus);
+        lookAway();
+        const picture = await this.prepareTracer().photograph({ view, samples: rays, signal, onProgress });
         if (this.disposed) throw new DOMException("The view was closed", "AbortError");
         pipeline.settings.exposure = this.exposure;
         pipeline.renderTraced(picture.texture, width, height, 1, film.frame);
@@ -1069,7 +1094,7 @@ export class StudioEngine {
       }
       for (let i = 0; i < shots; i += 1) {
         signal?.throwIfAborted();
-        rig.camera.updateMatrixWorld();
+        look();
         const putBack = frameShot(rig.camera, width, height, shotAt(i, radius), focus);
         this.pipeline = pipeline;
         try {
@@ -1079,6 +1104,7 @@ export class StudioEngine {
           putBack();
         }
         film.expose(shots);
+        lookAway();
         onProgress?.((i + 1) / shots);
         // Lets the page answer clicks between pictures.
         await new Promise((resolve) => setTimeout(resolve, 0));
@@ -1092,8 +1118,7 @@ export class StudioEngine {
       pipeline.dispose();
       film.dispose();
       if (!this.disposed) {
-        rig.setAspect(this.width / this.height);
-        if (tall && rig.mode !== "plan") rig.jumpTo(pose);
+        lookAway();
         this.invalidate();
       }
     }
@@ -1158,6 +1183,10 @@ export class StudioEngine {
     this.rig.setMode(mode);
   }
 
+  get display(): DisplayMode {
+    return this.mode;
+  }
+
   setDisplay(mode: DisplayMode, topLux = 500) {
     this.mode = mode;
     if (mode !== "traced") {
@@ -1201,6 +1230,8 @@ export class StudioEngine {
 
   /** Lux (white-balanced RGB's luminance) at a picked point. */
   luxAt(hit: SurfaceHit): number {
+    // What is drawn then is only light to work by.
+    if (this.unlit && this.mode !== "lux") return 0;
     const drawn = this.meshes.find((mesh) => mesh.id === hit.id);
     if (!drawn) return 0;
     const { array } = drawn.light;
@@ -1263,8 +1294,10 @@ export class StudioEngine {
     const layers = await this.solver.probe(points, normals);
     if (!layers) return null;
     const out = new Float32Array(points.length / 3);
+    // While one scene fades into the next, the next one counts.
+    const mixes = this.fade?.to ?? this.mix;
     for (const [layer, values] of layers) {
-      const mix = this.mix.get(layer);
+      const mix = mixes.get(layer);
       if (!mix || mix.level <= 0) continue;
       for (let i = 0; i < out.length; i += 1) {
         out[i] += lumaOf(values[i * 3] * mix.color[0], values[i * 3 + 1] * mix.color[1], values[i * 3 + 2] * mix.color[2]) * mix.level;

@@ -132,6 +132,9 @@ export class TraceClient {
   private latestLight = 0;
   private numbers = new WeakMap<TraceTexture, number>();
   private nextNumber = 1;
+  /** Samples made lately, and the milliseconds they took. */
+  private done = 0;
+  private spent = 0;
 
   constructor(options: TraceOptions = {}) {
     const ports = options.local ? [new LocalPort()] : createPorts(options.workers);
@@ -140,6 +143,11 @@ export class TraceClient {
 
   get threadCount() {
     return this.threads.length;
+  }
+
+  /** Samples per second here, as far as known. */
+  get speed(): number | null {
+    return this.spent > 500 ? (this.done / this.spent) * 1000 : null;
   }
 
   setRoom(room: TraceRoom) {
@@ -215,6 +223,21 @@ export class TraceClient {
     let round = 0;
     let next = 0;
     let finished = 0;
+    let last = 0;
+    const count = (samples: number) => {
+      const now = performance.now();
+      // The first answer also had to wait for the room.
+      if (last > 0) {
+        this.done += samples;
+        this.spent += now - last;
+        // Older pictures count for less: the next one may be of a brighter or simpler place.
+        if (this.spent > 20_000) {
+          this.done /= 2;
+          this.spent /= 2;
+        }
+      }
+      last = now;
+    };
     const serve = async ({ port, ready }: Thread) => {
       await ready;
       while (round < rounds.length && turn === this.turn) {
@@ -229,6 +252,7 @@ export class TraceClient {
         for (let at = from; at < to && turn === this.turn; at += LARGEST_ROUND) {
           const until = Math.min(to, at + LARGEST_ROUND);
           const film = (await port.send({ type: "trace", view, tile, from: at, to: until })) as Float32Array;
+          count(tile.width * tile.height * (until - at));
           if (turn === this.turn) onTile(tile, film, until - at);
         }
         left[own] -= 1;
