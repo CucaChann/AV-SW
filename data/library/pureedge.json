@@ -201,6 +201,23 @@
             "locator": "p.7 drawing, head body",
             "excerpt": "4-3/16\" (10.7cm) Ø2\" (5.1cm) 90˚"
           }
+        },
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.1, track system overview",
+            "excerpt": "CCT: 2700K, 3000K, 3500K, 4000K (Warm Dim available for 3000K)"
+          }
+        },
+        "dimming.methods": {
+          "value": ["forward-phase", "reverse-phase", "0-10v"],
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.1 Power supply",
+            "excerpt": "48VDC UNI Driver: Universal Dimming (ELV, TRIAC, 0-10V)"
+          }
         }
       },
       "source": { "sourceId": "pureedge-mtc48-2026" },
@@ -235,6 +252,23 @@
             "sourceId": "pureedge-mtc48-2026",
             "locator": "p.12 order table",
             "excerpt": "BK MW Black Powder Coat Matte White Powder Coat RAL 9003"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.1, track system overview",
+            "excerpt": "CCT: 2700K, 3000K, 3500K, 4000K (Warm Dim available for 3000K)"
+          }
+        },
+        "dimming.methods": {
+          "value": ["forward-phase", "reverse-phase", "0-10v"],
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.1 Power supply",
+            "excerpt": "48VDC UNI Driver: Universal Dimming (ELV, TRIAC, 0-10V)"
           }
         }
       },
@@ -281,6 +315,23 @@
             "locator": "p.7 drawing, head body",
             "excerpt": "4-3/16\" (10.7cm) Ø2-1/2\" (6.4cm) 90˚"
           }
+        },
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.1, track system overview",
+            "excerpt": "CCT: 2700K, 3000K, 3500K, 4000K (Warm Dim available for 3000K)"
+          }
+        },
+        "dimming.methods": {
+          "value": ["forward-phase", "reverse-phase", "0-10v"],
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.1 Power supply",
+            "excerpt": "48VDC UNI Driver: Universal Dimming (ELV, TRIAC, 0-10V)"
+          }
         }
       },
       "source": { "sourceId": "pureedge-mtc48-2026" },
@@ -317,6 +368,23 @@
             "sourceId": "pureedge-mtc48-2026",
             "locator": "p.9 drawing",
             "excerpt": "6W12: 11-11/16\" (29.7cm) 11W24: 23-1/4\" (59cm) 17W36: 34-13/16\" (88.4cm)"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.1, track system overview",
+            "excerpt": "CCT: 2700K, 3000K, 3500K, 4000K (Warm Dim available for 3000K)"
+          }
+        },
+        "dimming.methods": {
+          "value": ["forward-phase", "reverse-phase", "0-10v"],
+          "source": {
+            "sourceId": "pureedge-mtc48-2026",
+            "locator": "p.1 Power supply",
+            "excerpt": "48VDC UNI Driver: Universal Dimming (ELV, TRIAC, 0-10V)"
           }
         }
       },
@@ -397,6 +465,15 @@
             "locator": "p.1 Applications",
             "excerpt": "Designed for any Indoor space with drywall, including Damp locations."
           }
+        },
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "pureedge-tl5a-2026",
+            "locator": "p.1 order table, standard output",
+            "excerpt": "ST24K ST27K ST30K ST35K ST40K 2400K Very Warm White 2700K Incandescent White 3000K Warm White 3500K Neutral White 4000K Cool White"
+          }
         }
       },
       "source": { "sourceId": "pureedge-tl5a-2026" },
@@ -468,6 +545,15 @@
             "locator": "p.1 Applications",
             "excerpt": "Designed for any Indoor space with drywall, including Damp locations."
           }
+        },
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "pureedge-reveal-cove-2025",
+            "locator": "p.1 order table, standard output",
+            "excerpt": "ST24K ST27K ST30K ST35K ST40K 2400K Very Warm White 2700K Incandescent White 3000K Warm White 3500K Neutral White 4000K Cool White"
+          }
         }
       },
       "source": { "sourceId": "pureedge-reveal-cove-2025" },
@@ -538,6 +624,15 @@
             "sourceId": "pureedge-rvww2-2024",
             "locator": "p.1 Applications",
             "excerpt": "Indoor damp or dry locations only."
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "pureedge-rvww2-2024",
+            "locator": "p.1 order table, standard output",
+            "excerpt": "ST24K ST27K ST30K ST35K ST40K 2400K Very Warm White 2700K Incandescent White 3000K Warm White 3500K Neutral White 4000K Cool White"
           }
         }
       },

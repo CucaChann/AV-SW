@@ -834,6 +834,22 @@
             "locator": "Technical Information",
             "excerpt": "Lenses Encapsulated Clear, Encapsulated Translucent"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-kurv-spec",
+            "locator": "p.8, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -843,7 +859,7 @@
         "status": "proposed",
         "proposedBy": "chatgpt",
         "proposedOn": "2026-09-25",
-        "notes": "Min/max and the SW/SW-HE ordering increments were read from QTL's current product page. Other light-engine ordering increments remain unknown. Claude added on 2026-12-31: mounting, links and these specs: led.outputOptions, led.cctOptionsK, physical.widthIn, physical.heightIn, optics.lensOptions. Standard versions come in 1\" steps and HE versions in 2\" steps. HE is not offered submersible."
+        "notes": "Min/max and the SW/SW-HE ordering increments were read from QTL's current product page. Other light-engine ordering increments remain unknown. Claude added on 2026-12-31: mounting, links and these specs: led.outputOptions, led.cctOptionsK, physical.widthIn, physical.heightIn, optics.lensOptions, dimming.methods. Standard versions come in 1\" steps and HE versions in 2\" steps. HE is not offered submersible."
       }
     },
     {
@@ -961,6 +977,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Bronze, White, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-vers-02-spec",
+            "locator": "p.8, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -970,7 +1002,7 @@
         "status": "proposed",
         "proposedBy": "chatgpt",
         "proposedOn": "2026-09-25",
-        "notes": "Current product page publishes min/max length but not a simple universal ordering increment; the engine must not invent one. Claude added on 2026-12-31: mounting, links and these specs: led.outputOptions, led.cctOptionsK, physical.widthIn, physical.heightIn, optics.lensOptions, finish.options. All VERS static-white sheets list 1.5, 3.0, 4.0, 5.0, 1.5HE, 3.0HE, 6.0HE and 9.0HE. 9.0HE is DRY only."
+        "notes": "Current product page publishes min/max length but not a simple universal ordering increment; the engine must not invent one. Claude added on 2026-12-31: mounting, links and these specs: led.outputOptions, led.cctOptionsK, physical.widthIn, physical.heightIn, optics.lensOptions, finish.options, dimming.methods. All VERS static-white sheets list 1.5, 3.0, 4.0, 5.0, 1.5HE, 3.0HE, 6.0HE and 9.0HE. 9.0HE is DRY only."
       }
     },
     {
@@ -1209,6 +1241,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-alta-01-spec",
+            "locator": "p.8, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -1330,6 +1378,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-alta-02-spec",
+            "locator": "p.8, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -1454,6 +1518,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Bronze, White, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-pop-01-spec",
+            "locator": "p.7, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -1577,6 +1657,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-tilt-01-spec",
+            "locator": "p.7, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -1697,6 +1793,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-slite-01-spec",
+            "locator": "p.7, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -1819,6 +1931,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-kicker-01-spec",
+            "locator": "p.7, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -1950,6 +2078,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Bronze, White, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-vers-04-spec",
+            "locator": "p.9, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -2080,6 +2224,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Bronze, White, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-vers-05-spec",
+            "locator": "p.8, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -2208,6 +2368,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Bronze, White, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-vers-09-spec",
+            "locator": "p.9, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -2335,6 +2511,22 @@
             "locator": "Technical Information",
             "excerpt": "Rated Dry IP20, Wet IP67"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-wala-spec",
+            "locator": "p.8, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -2461,6 +2653,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Bronze, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-arka-01-spec",
+            "locator": "p.7, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -2589,6 +2797,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-thin-01-spec",
+            "locator": "p.7, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -2723,6 +2947,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin, Black, Bronze, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-veve-01-spec",
+            "locator": "p.7, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -2823,6 +3063,22 @@
             "locator": "p.1 V/Watts",
             "excerpt": "Voltage: 24VDC"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-sw24-spec",
+            "locator": "p.4, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -2952,6 +3208,22 @@
             "locator": "Technical Information",
             "excerpt": "Finish Satin"
           }
+        },
+        "dimming.methods": {
+          "value": [
+            "phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dmx",
+            "dali-2",
+            "non-dimming"
+          ],
+          "source": {
+            "sourceId": "qtl-quova-spec",
+            "locator": "p.8, Compatible power supplies, by dimming protocol",
+            "excerpt": "Non-Dim … Phase … 0-10V … Lutron Athena … ECO System … DMX … DALI-2: DT6"
+          },
+          "notes": "The power supply decides; the table names the ones for each protocol."
         }
       },
       "source": {
@@ -6923,6 +7195,892 @@
           "sourceId": "qtl-qv-p-stand-sw-he-ies",
           "locator": "QV-P-STAND-SW-9.0HE-30-DRY-ASYM-NA-ST-24.ies"
         }
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    }
+  ],
+  "compatibility": [
+    {
+      "id": "qtl-alta-flat-01-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-alta-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-alta-01-spec",
+        "locator": "p.8, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-alta-flat-01-with-qz-nd",
+      "a": {
+        "familyId": "qtl-alta-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-alta-01-spec",
+        "locator": "p.8, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-alta-optics-02-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-alta-optics-02"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-alta-02-spec",
+        "locator": "p.8, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-alta-optics-02-with-qz-nd",
+      "a": {
+        "familyId": "qtl-alta-optics-02"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-alta-02-spec",
+        "locator": "p.8, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-pop-flat-01-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-pop-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-pop-01-spec",
+        "locator": "p.7, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-pop-flat-01-with-qz-nd",
+      "a": {
+        "familyId": "qtl-pop-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-pop-01-spec",
+        "locator": "p.7, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-tilt-flat-01-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-tilt-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-tilt-01-spec",
+        "locator": "p.7, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-tilt-flat-01-with-qz-nd",
+      "a": {
+        "familyId": "qtl-tilt-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-tilt-01-spec",
+        "locator": "p.7, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-slite-flat-01-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-slite-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-slite-01-spec",
+        "locator": "p.7, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-slite-flat-01-with-qz-nd",
+      "a": {
+        "familyId": "qtl-slite-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-slite-01-spec",
+        "locator": "p.7, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-kicker-flat-01-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-kicker-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-kicker-01-spec",
+        "locator": "p.7, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-kicker-flat-01-with-qz-nd",
+      "a": {
+        "familyId": "qtl-kicker-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-kicker-01-spec",
+        "locator": "p.7, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-vers-flush-02-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-vers-flush-02"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-vers-02-spec",
+        "locator": "p.8, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-vers-flush-02-with-qz-nd",
+      "a": {
+        "familyId": "qtl-vers-flush-02"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-vers-02-spec",
+        "locator": "p.8, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-vers-grazer-04-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-vers-grazer-04"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-vers-04-spec",
+        "locator": "p.9, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-vers-grazer-04-with-qz-nd",
+      "a": {
+        "familyId": "qtl-vers-grazer-04"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-vers-04-spec",
+        "locator": "p.9, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-vers-optics-05-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-vers-optics-05"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-vers-05-spec",
+        "locator": "p.8, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-vers-optics-05-with-qz-nd",
+      "a": {
+        "familyId": "qtl-vers-optics-05"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-vers-05-spec",
+        "locator": "p.8, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-vers-asymmetric-09-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-vers-asymmetric-09"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-vers-09-spec",
+        "locator": "p.9, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-vers-asymmetric-09-with-qz-nd",
+      "a": {
+        "familyId": "qtl-vers-asymmetric-09"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-vers-09-spec",
+        "locator": "p.9, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-qcap-kurv-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-qcap-kurv"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-kurv-spec",
+        "locator": "p.8, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-qcap-kurv-with-qz-nd",
+      "a": {
+        "familyId": "qtl-qcap-kurv"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-kurv-spec",
+        "locator": "p.8, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-qcap-wala-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-qcap-wala"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-wala-spec",
+        "locator": "p.8, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-qcap-wala-with-qz-nd",
+      "a": {
+        "familyId": "qtl-qcap-wala"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-wala-spec",
+        "locator": "p.8, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-arka-flat-01-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-arka-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-arka-01-spec",
+        "locator": "p.7, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-arka-flat-01-with-qz-nd",
+      "a": {
+        "familyId": "qtl-arka-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-arka-01-spec",
+        "locator": "p.7, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-thin-flat-01-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-thin-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-thin-01-spec",
+        "locator": "p.7, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-thin-flat-01-with-qz-nd",
+      "a": {
+        "familyId": "qtl-thin-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-thin-01-spec",
+        "locator": "p.7, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-veve-flat-01-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-veve-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-veve-01-spec",
+        "locator": "p.7, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-veve-flat-01-with-qz-nd",
+      "a": {
+        "familyId": "qtl-veve-flat-01"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-veve-01-spec",
+        "locator": "p.7, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-sw24-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-sw24"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-sw24-spec",
+        "locator": "p.4, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-sw24-with-qz-nd",
+      "a": {
+        "familyId": "qtl-sw24"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-sw24-spec",
+        "locator": "p.4, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-quova-standalone-with-qz-pro-ph-010",
+      "a": {
+        "familyId": "qtl-quova-standalone"
+      },
+      "b": {
+        "familyId": "qtl-qz-pro-ph-010"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "Dims by phase or 0-10V."
+      ],
+      "ruleIds": [
+        "qtl-qz-pro-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-quova-spec",
+        "locator": "p.8, Compatible power supplies, Phase and 0-10V rows",
+        "excerpt": "QZ-PRO-PH/0-10V"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "qtl-quova-standalone-with-qz-nd",
+      "a": {
+        "familyId": "qtl-quova-standalone"
+      },
+      "b": {
+        "familyId": "qtl-qz-nd"
+      },
+      "relation": "compatible",
+      "conditions": [
+        "On and off only; it does not dim."
+      ],
+      "ruleIds": [
+        "qtl-qz-nd-output-grouping"
+      ],
+      "source": {
+        "sourceId": "qtl-quova-spec",
+        "locator": "p.8, Compatible power supplies, Non-Dim row",
+        "excerpt": "QZ-ND"
       },
       "review": {
         "status": "proposed",

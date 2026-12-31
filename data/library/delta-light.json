@@ -771,6 +771,15 @@
             "locator": "Product table, row 10745 9038 B-B",
             "excerpt": "CCT 3000K-1800K"
           }
+        },
+        "dimming.methods": {
+          "value": ["phase", "non-dimming"],
+          "source": {
+            "sourceId": "delta-light-boxy-r-web",
+            "locator": "Dimming type choices",
+            "excerpt": "mains (phase cut-off)"
+          },
+          "notes": "The same list also offers \"non-dimmable\"."
         }
       },
       "source": { "sourceId": "delta-light-boxy-r-web", "locator": "Product table" },

@@ -1111,6 +1111,14 @@
             "locator": "p. 2, Specifications",
             "excerpt": "120 V~ 60 Hz 120 / 277 V~ 60 Hz"
           }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3663426",
+            "locator": "p. 2, Specifications",
+            "excerpt": "Dimming Protocol Wireless RF / Lutron Clear … Connect-Type X (CCX)"
+          }
         }
       },
       "source": { "sourceId": "lutron-3663426", "locator": "pp. 1-3" },
@@ -1649,6 +1657,15 @@
             "locator": "p. 1, LED Tape Extrusions",
             "excerpt": "LED TAPE EXTRUSIONS … SR1 SR2 SR3 1 … 45S 45T RR1 1 MI1"
           }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 12-13, wireless controllers, Wireless Communication",
+            "excerpt": "2.4 GHz Wireless RF, Lutron Clear Connect-Type X (CCX)"
+          },
+          "notes": "Through a Lumaris wireless controller."
         }
       },
       "source": { "sourceId": "lutron-3663262", "locator": "pp. 1-3" },
@@ -1744,6 +1761,15 @@
             "locator": "p. 2, Specifications",
             "excerpt": "Voltage 24 V-"
           }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3663262",
+            "locator": "p. 12-13, wireless controllers, Wireless Communication",
+            "excerpt": "2.4 GHz Wireless RF, Lutron Clear Connect-Type X (CCX)"
+          },
+          "notes": "Through a Lumaris wireless controller."
         }
       },
       "source": { "sourceId": "lutron-3663262", "locator": "pp. 1-3" },

@@ -611,6 +611,14 @@
             "locator": "Attributes, Finish (micro flange; the flangeless version drops Clear Diffuse)",
             "excerpt": "Finish: White, Black, Clear Diffuse, Custom"
           }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "forward-phase", "reverse-phase", "dali-2"],
+          "source": {
+            "sourceId": "dmf-x-dl-v122425",
+            "locator": "p. 1, Power & Controls, Dimming",
+            "excerpt": "0-10V (1%), TRIAC/ ELV (1%), DALI-2 (0.1%)"
+          }
         }
       },
       "source": {
@@ -1079,6 +1087,14 @@
             "sourceId": "dmf-m-dl-v100325",
             "locator": "p. 1, Color Temperature",
             "excerpt": "Warm Dim (3000K–1800K)"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "dali-2", "forward-phase", "reverse-phase"],
+          "source": {
+            "sourceId": "dmf-m-dl-v100325",
+            "locator": "p. 1, Power & Controls, Dimming",
+            "excerpt": "0-10V (1%), DALI-2 (0.1%), TRIAC/ELV (1%),"
           }
         }
       },

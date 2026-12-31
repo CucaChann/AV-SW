@@ -275,6 +275,24 @@
             "locator": "Ordering, CCT",
             "excerpt": "TR 4000K- 1800K TH 5000K- 2700K"
           }
+        },
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, CCT (2400K in 90+ CRI only)",
+            "excerpt": "24 2400K* *(90+CRIOnly) 27 2700K 30 3000K 35 3500K 40 4000K"
+          }
+        },
+        "dimming.methods": {
+          "value": ["phase", "0-10v", "dali"],
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.15 driver table; p.1 Driver column footnotes",
+            "excerpt": "PHASE ECO 0-10V DALI DMX ATHENA … MX2 0.1% DMX, LOG* *(Not available for X, Y and C install types, consult factory) LP1 Lutron, Premier Ecosystem 0.1% … REMOTE ONLY AS1 Athena Control"
+          },
+          "notes": "EcoSystem, DMX and Athena need a remote driver."
         }
       },
       "source": { "sourceId": "lucifer-atomos2-2026" },
@@ -364,6 +382,23 @@
             "sourceId": "lucifer-atomos2-2026",
             "locator": "Ordering, CCT",
             "excerpt": "TR 4000K- 1800K TH 5000K- 2700K"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.1 Ordering, CCT (2400K in 90+ CRI only)",
+            "excerpt": "24 2400K* *(90+CRIOnly) 27 2700K 30 3000K 35 3500K 40 4000K"
+          }
+        },
+        "dimming.methods": {
+          "value": ["phase", "0-10v", "dali", "lutron-ecosystem", "dmx"],
+          "source": {
+            "sourceId": "lucifer-atomos2-2026",
+            "locator": "p.15 driver table; p.1 Driver column footnotes",
+            "excerpt": "PHASE ECO 0-10V DALI DMX ATHENA … MX2 0.1% DMX, LOG* *(Not available for X, Y and C install types, consult factory) LP1 Lutron, Premier Ecosystem 0.1%"
           }
         }
       },
@@ -495,6 +530,15 @@
             "locator": "Ordering, CCT",
             "excerpt": "WL 2700K- 1800K WD 3000K- 1800K"
           }
+        },
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "lucifer-ctm1-adj-2025",
+            "locator": "p.1 Ordering, CCT (2400K in 90+ CRI only)",
+            "excerpt": "24 2400K* *(90+CRIonly) 27 2700K 30 3000K 35 3500K 40 4000K"
+          }
         }
       },
       "source": { "sourceId": "lucifer-ctm1-adj-2025" },
@@ -558,6 +602,23 @@
             "sourceId": "lucifer-ctm1-ww-2025",
             "locator": "Ordering, CCT",
             "excerpt": "WL 2700K- 1800K WD 3000K- 1800K"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "lucifer-ctm1-ww-2025",
+            "locator": "p.1 Ordering, CCT (2400K in 90+ CRI only)",
+            "excerpt": "24 2400K* *(90+CRIonly) 27 2700K 30 3000K 35 3500K 40 4000K"
+          }
+        },
+        "dimming.methods": {
+          "value": ["reverse-phase", "forward-phase"],
+          "source": {
+            "sourceId": "lucifer-ctm1-ww-2025",
+            "locator": "p.1 Driver column",
+            "excerpt": "CE3 Electronic 3% ELV / TRIAC 120V"
           }
         }
       },
@@ -640,6 +701,23 @@
             "locator": "Ordering, CCT",
             "excerpt": "WL 2700K- 1800K WD 3000K- 1800K"
           }
+        },
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "lucifer-ctm2-adj-2025",
+            "locator": "p.1 Ordering, CCT (2400K in 90+ CRI only)",
+            "excerpt": "24 2400K* *(90+CRIonly) 27 2700K 30 3000K 35 3500K 40 4000K"
+          }
+        },
+        "dimming.methods": {
+          "value": ["reverse-phase", "forward-phase"],
+          "source": {
+            "sourceId": "lucifer-ctm2-adj-2025",
+            "locator": "p.1 Driver column",
+            "excerpt": "CE3 Electronic 2% ELV / TRIAC 120V"
+          }
         }
       },
       "source": { "sourceId": "lucifer-ctm2-adj-2025" },
@@ -703,6 +781,23 @@
             "sourceId": "lucifer-ctm2-ww-2025",
             "locator": "Ordering, CCT",
             "excerpt": "WL 2700K- 1800K WD 3000K- 1800K"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [2400, 2700, 3000, 3500, 4000],
+          "unit": "K",
+          "source": {
+            "sourceId": "lucifer-ctm2-ww-2025",
+            "locator": "p.1 Ordering, CCT (2400K in 90+ CRI only)",
+            "excerpt": "24 2400K* *(90+CRIonly) 27 2700K 30 3000K 35 3500K 40 4000K"
+          }
+        },
+        "dimming.methods": {
+          "value": ["reverse-phase", "forward-phase"],
+          "source": {
+            "sourceId": "lucifer-ctm2-ww-2025",
+            "locator": "p.1 Driver column",
+            "excerpt": "CE3 Electronic 2% ELV / TRIAC 120V"
           }
         }
       },
