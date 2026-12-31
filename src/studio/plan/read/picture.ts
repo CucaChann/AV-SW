@@ -1,15 +1,134 @@
 /** Reads pictures of plans: scans, photos, screenshots. */
 import { boundsOf } from "../geometry";
-import { DrawingError, type Drawing, type Sheet } from "./types";
+import { traceAside } from "./trace/client";
+import { fileInfo, paperPerPixel } from "./trace/fileInfo";
+import type { Pixels } from "./trace/ink";
+import { trace, type Traced } from "./trace/trace";
+import { DrawingError, type Drawing, type Sheet, type SheetPicture } from "./types";
 
-/** Four bytes per pixel, as a canvas gives them. */
-export type Pixels = { width: number; height: number; data: Uint8ClampedArray };
+export type { Pixels } from "./trace/ink";
 
-export async function openPicture(file: File): Promise<Drawing> {
-  throw new DrawingError(`${file.name} can't be opened yet.`);
-}
+/** Larger pictures are made smaller: walls are still many pixels thick, and lines stay visible. */
+const LONGEST = 3000;
+/** Browsers give up on pictures with more pixels than this. */
+const MOST_PIXELS = 268_000_000;
+/** Walls can't be told from lines in anything smaller. */
+const SMALLEST = 200;
+const PREVIEW = 320;
+/** A file up to this size is shown as it is, bytes. */
+const LIGHT_FILE = 1_500_000;
+
+type Source = { name: string; paper: number | null };
+
+const sheetOf = ({ lines, arcs, fills, layers }: Traced, { width, height }: Pixels, { name, paper }: Source, picture: SheetPicture | null): Sheet => ({
+  name,
+  source: "picture",
+  bounds: boundsOf([[0, 0], [width, height]]),
+  lines,
+  arcs,
+  fills,
+  // Letters aren't read, and their place alone is of no use.
+  texts: [],
+  layers,
+  unit: null,
+  paper,
+  picture,
+});
 
 /** Finds the lines and dark areas in a picture. The sheet counts in its pixels. Also for scanned pages of a PDF. */
-export function traceImage({ width, height }: Pixels, { name, paper }: { name: string; paper: number | null }): Sheet {
-  return { name, source: "picture", bounds: boundsOf([[0, 0], [width, height]]), lines: [], arcs: [], fills: [], texts: [], layers: [""], unit: null, paper, picture: null };
+export function traceImage(pixels: Pixels, source: Source): Sheet {
+  return sheetOf(trace(pixels), pixels, source, null);
+}
+
+/** The same on a background thread: a large picture takes seconds. */
+export async function traceImageAside(pixels: Pixels, source: Source, picture: SheetPicture | null = null): Promise<Sheet> {
+  return sheetOf(await traceAside(pixels), pixels, source, picture);
+}
+
+function canvasOf(width: number, height: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width));
+  canvas.height = Math.max(1, Math.round(height));
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) throw new Error("No canvas");
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
+  return { canvas, context };
+}
+
+/** Draws a picture smaller. Never by more than half at once, or thin lines would fall through the gaps. */
+function drawnAt(image: ImageBitmap, scale: number) {
+  let from: { image: CanvasImageSource; width: number; height: number } = { image, width: image.width, height: image.height };
+  const [width, height] = [Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale))];
+  for (;;) {
+    const last = from.width <= width * 2 && from.height <= height * 2;
+    const [w, h] = last ? [width, height] : [Math.max(width, Math.ceil(from.width / 2)), Math.max(height, Math.ceil(from.height / 2))];
+    const { canvas, context } = canvasOf(w, h);
+    context.drawImage(from.image, 0, 0, from.width, from.height, 0, 0, w, h);
+    if (last) return { canvas, context };
+    from = { image: canvas, width: w, height: h };
+  }
+}
+
+const asDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error("The picture can't be read."));
+    reader.readAsDataURL(blob);
+  });
+
+/** The picture on white, as small as it can be stored without becoming hard to read. */
+function shown(canvas: HTMLCanvasElement, quality: number) {
+  const { canvas: paper, context } = canvasOf(canvas.width, canvas.height);
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, paper.width, paper.height);
+  context.drawImage(canvas, 0, 0);
+  return paper.toDataURL("image/jpeg", quality);
+}
+
+export async function openPicture(file: File): Promise<Drawing> {
+  const { name } = file;
+  const info = fileInfo(await file.arrayBuffer());
+  if (!info) throw new DrawingError(`${name} isn't a PNG, JPEG or WebP picture. Save it as one of those and try again.`);
+  if (info.width * info.height > MOST_PIXELS) throw new DrawingError(`${name} is too large, at ${info.width} by ${info.height} pixels. Save it at half the size and try again.`);
+  if (Math.max(info.width, info.height) < SMALLEST) throw new DrawingError(`${name} is too small to find walls in. Use a picture at least 600 pixels wide.`);
+
+  let bitmap: ImageBitmap;
+  try {
+    // Photos are stored as the camera was held; this turns them upright.
+    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    throw new DrawingError(`${name} can't be read. It may be damaged: save it again as a PNG or JPEG picture.`);
+  }
+  const { width, height } = bitmap;
+  const scale = Math.min(1, LONGEST / Math.max(width, height));
+  let drawn: ReturnType<typeof drawnAt>;
+  let preview: string;
+  try {
+    drawn = drawnAt(bitmap, scale);
+    preview = shown(drawnAt(bitmap, Math.min(1, PREVIEW / Math.max(width, height))).canvas, 0.8);
+  } catch {
+    throw new DrawingError(`${name} is too large for this browser. Save it at half the size and try again.`);
+  } finally {
+    bitmap.close();
+  }
+  const paper = paperPerPixel(info);
+  let sheet: Promise<Sheet> | null = null;
+  const read = async () => {
+    const { canvas, context } = drawn;
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const asIs = scale === 1 && !info.turned && file.size <= LIGHT_FILE;
+    const picture = { image: asIs ? await asDataUrl(file) : shown(canvas, 0.86), width: canvas.width, height: canvas.height };
+    return traceImageAside(pixels, { name, paper: paper === null ? null : paper / scale }, picture);
+  };
+  return {
+    name,
+    source: "picture",
+    pages: [{ name: "Picture", aspect: width / height, preview }],
+    read: () => (sheet ??= read()),
+    close: () => {
+      sheet = null;
+    },
+  };
 }
