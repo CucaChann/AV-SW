@@ -70,10 +70,26 @@ export function plainLines(source: string): string[] {
 export function widthOf(text: string) {
   let width = 0;
   for (const c of text) {
-    if (/[\s.,:;'"!|()\-/il1]/.test(c)) width += 0.42;
+    if (/[\s.,:;'"!|()\-/ilI]/.test(c)) width += 0.42;
     else if (/[MWmw@]/.test(c)) width += 1.1;
     else if (/[a-z0-9]/.test(c)) width += 0.76;
     else width += c.charCodeAt(0) > 0x2e80 ? 1.3 : 0.92;
   }
   return width;
+}
+
+/** Breaks lines that are wider than their column, the way CAD programs do. Both in heights of the letters. */
+export function wrap(lines: string[], column: number): string[] {
+  // Widths are only known roughly, so a little too wide is taken for fitting.
+  const fits = (text: string) => widthOf(text) <= column * 1.1;
+  return lines.flatMap((line) => {
+    if (fits(line)) return [line];
+    const out: string[] = [];
+    for (const word of line.split(" ")) {
+      const longer = out.length > 0 ? `${out[out.length - 1]} ${word}` : word;
+      if (out.length > 0 && fits(longer)) out[out.length - 1] = longer;
+      else out.push(word);
+    }
+    return out;
+  });
 }

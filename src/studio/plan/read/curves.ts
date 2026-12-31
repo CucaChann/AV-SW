@@ -91,6 +91,9 @@ const LEAST_PART = 60;
 /** Lines that turn more than this from one to the next are corners. */
 const MOST_TURN = 33;
 const LONGEST_CHAIN = 720;
+const CROWD = 8;
+/** Rounded numbers turn short lines by up to this many degrees. */
+const MOST_NOISE = 25;
 
 /** Replaces chains of short lines that run along a circle by arcs. `near`: how exact the file's numbers are. */
 export function straightChains(lines: SheetLine[], near = 0): { lines: SheetLine[]; arcs: SheetArc[] } {
@@ -109,12 +112,16 @@ export function straightChains(lines: SheetLine[], near = 0): { lines: SheetLine
   const first = new Map<number, number>();
   /** The next line end on the same place; ends are numbered 2i and 2i + 1. */
   const next = new Int32Array(count * 2).fill(-1);
+  /** How many line ends lie there, counted at the first one of the list. */
+  const crowd = new Uint32Array(count * 2);
   const keys = new Float64Array(count * 2);
   lines.forEach(({ a, b }, i) => {
     for (const [end, p] of [[2 * i, a], [2 * i + 1, b]] as Array<[number, Point]>) {
       const key = keyAt(p);
       keys[end] = key;
-      next[end] = first.get(key) ?? -1;
+      const before = first.get(key) ?? -1;
+      next[end] = before;
+      crowd[end] = before < 0 ? 1 : crowd[before] + 1;
       first.set(key, end);
     }
   });
@@ -122,6 +129,7 @@ export function straightChains(lines: SheetLine[], near = 0): { lines: SheetLine
   const lengthOf = (i: number) => Math.hypot(lines[i].b[0] - lines[i].a[0], lines[i].b[1] - lines[i].a[1]);
   const used = new Uint8Array(count);
   const arcs: SheetArc[] = [];
+  const noiseAt = (length: number) => Math.min(MOST_NOISE, ((3 * near) / length) * (180 / Math.PI));
 
   /** Goes on from the end of a line along lines that turn a little to the same side. Gives the ends they are entered by. */
   const follow = (start: number, sense: number, seen: Set<number>): { ends: number[]; sense: number } => {
@@ -135,13 +143,17 @@ export function straightChains(lines: SheetLine[], near = 0): { lines: SheetLine
       let best = -1;
       let least = Infinity;
       let side = 0;
-      for (let other = first.get(keys[end]) ?? -1; other >= 0; other = next[other]) {
+      const list = first.get(keys[end]) ?? -1;
+      // Many lines that meet in one point are a star or a plant.
+      for (let other = list >= 0 && crowd[list] <= CROWD ? list : -1; other >= 0; other = next[other]) {
         const i = other >> 1;
-        if (used[i] || seen.has(i) || lines[i].layer !== line.layer || lines[i].pen !== line.pen || lines[i].dashed || lengthOf(i) > length * 2.5 + near * 4) continue;
+        const size = lengthOf(i);
+        if (used[i] || seen.has(i) || lines[i].layer !== line.layer || lines[i].pen !== line.pen || lines[i].dashed || size > length * 2.5 + near * 4) continue;
         const [p, q] = [pointAt(other), pointAt(other ^ 1)];
         const turn = between(heading, angleOf([q[0] - p[0], q[1] - p[1]]));
-        if (Math.abs(turn) > MOST_TURN || Math.abs(turn) < 0.05 || (sense !== 0 && Math.sign(turn) !== sense)) continue;
-        if (Math.abs(turn) < least) [best, least, side] = [other, Math.abs(turn), Math.sign(turn)];
+        const noise = noiseAt(Math.min(size, length));
+        if (Math.abs(turn) > MOST_TURN + noise || Math.abs(turn) < 0.05 - noise || turn * sense < -noise) continue;
+        if (Math.abs(turn) < least) [best, least, side] = [other, Math.abs(turn), Math.abs(turn) > noise ? Math.sign(turn) : sense];
       }
       if (best < 0) break;
       sense = side;
@@ -154,10 +166,12 @@ export function straightChains(lines: SheetLine[], near = 0): { lines: SheetLine
     return { ends, sense };
   };
 
-  const fits = (points: Point[]): Circle | null => {
+  const fits = (points: Point[], noise = near * 1.5): Circle | null => {
     const circle = circleAround(points);
-    return circle && points.every((p) => off(circle, p) <= Math.max(near * 1.5, circle.radius * 0.0008)) ? circle : null;
+    return circle && points.every((p) => off(circle, p) <= Math.max(noise, circle.radius * 0.0008)) ? circle : null;
   };
+  /** Pieces of other curves are only nearly round. */
+  const fitsWell = (points: Point[]) => fits(points, near * 0.6);
 
   for (let i = 0; i < count; i += 1) {
     if (used[i] || lines[i].dashed) continue;
@@ -178,13 +192,13 @@ export function straightChains(lines: SheetLine[], near = 0): { lines: SheetLine
       let size = PIECES;
       while (size > 0) {
         const wider: [number, number] | null = to + size <= chain.length ? [from, to + size] : from - size >= 0 ? [from - size, to] : null;
-        const fitting = wider && fits(points.slice(wider[0], wider[1] + 1));
+        const fitting = wider && fitsWell(points.slice(wider[0], wider[1] + 1));
         if (wider && fitting) {
           [from, to] = wider;
           circle = fitting;
         } else {
           const other: [number, number] | null = from - size >= 0 ? [from - size, to] : null;
-          const second = other && fits(points.slice(other[0], other[1] + 1));
+          const second = other && fitsWell(points.slice(other[0], other[1] + 1));
           if (other && second) {
             [from, to] = other;
             circle = second;
@@ -247,9 +261,14 @@ export function joinDashes(lines: SheetLine[], longest: number, near: number): S
           if (other >> 1 === end >> 1 || used[other >> 1] || dash.layer !== line.layer || dash.pen !== line.pen) continue;
           const [px, py] = pointAt(other);
           const gap = (px - x) * d[0] + (py - y) * d[1];
-          if (gap < near * 2 || gap > longest * 0.8 || (best && gap >= best.gap)) continue;
+          if (gap < -near * 2 || gap > longest * 0.8 || (best && gap >= best.gap)) continue;
           const [qx, qy] = pointAt(other ^ 1);
           const aside = (qx0: number, qy0: number) => Math.abs((qx0 - x) * d[1] - (qy0 - y) * d[0]);
+          // A line that goes on without a gap is one of many pieces, and no dash.
+          if (gap < near * 2) {
+            if (aside(px, py) < near * 2 && (qx - px) * d[0] + (qy - py) * d[1] > 0) return null;
+            continue;
+          }
           if (aside(px, py) > near * 2 + gap * 0.02 || aside(qx, qy) > near * 3 + (gap + longest) * 0.03 || (qx - px) * d[0] + (qy - py) * d[1] < 0) continue;
           best = { end: other, gap };
         }

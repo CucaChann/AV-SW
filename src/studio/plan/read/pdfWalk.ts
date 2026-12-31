@@ -30,6 +30,8 @@ export type Walked = {
   pieces: Piece[];
   /** Where pictures are. */
   pictures: Bounds[];
+  /** Points between two places a line can end at, when a printer driver has rounded them to dots; otherwise 0. */
+  grain: number;
 };
 
 type Pen = { shade: number | null; pattern: boolean; alpha: number };
@@ -245,7 +247,7 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
       else if ("chain" in part) part.chain.forEach(line);
       else {
         const arc = arcOf(part.swing, pen, number);
-        if (!dashed && isWithin(boxAround(arcEnds(arc)), clip)) into.arcs.push(arc);
+        if (isWithin(boxAround(arcEnds(arc)), clip)) into.arcs.push(dashed ? { ...arc, dashed } : arc);
         else arcPoints(part.swing.center, part.swing.radius, part.swing.start, part.swing.sweep).slice(1).forEach(line);
         last = part.end;
       }
@@ -276,7 +278,8 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
   const path = (op: number, data: ArrayLike<number> | null) => {
     const paint = PAINTS[op];
     const loops = data && (clipping || (paint && !hidden)) ? loopsOf(data, state.m) : [];
-    if (paint && !hidden && loops.length > 0) {
+    if (paint && !hidden && data && loops.length > 0) {
+      weigh(data);
       const number = ink.layer(layer);
       pale.layer(layer);
       if (paint[1]) fillLoops(loops, paint[2], number);
@@ -284,6 +287,21 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
     }
     if (clipping) state.clip = loops.length > 0 ? overlap(state.clip, boxAround(loops.flatMap(cornersOf))) : { left: 1, top: 1, right: 0, bottom: 0 };
     clipping = false;
+  };
+
+  /** How many paths have only whole numbers, by the size of a unit. */
+  const whole = new Map<string, number>();
+  let paths = 0;
+  const weigh = (data: ArrayLike<number>) => {
+    paths += 1;
+    for (let i = 0; i < Math.min(data.length, 24); i += 1) if (!Number.isInteger(data[i])) return;
+    const unit = sizeOf(state.m).toFixed(4);
+    whole.set(unit, (whole.get(unit) ?? 0) + 1);
+  };
+  const grainOf = () => {
+    const [unit, count] = [...whole].reduce((most, one) => (one[1] > most[1] ? one : most), ["0", 0]);
+    // Steps wider than this are the numbers of someone who writes PDFs by hand.
+    return count > paths * 0.6 && Number(unit) <= 0.3 ? Number(unit) : 0;
   };
 
   const box = (points: Point[]) => boxAround(points.map((p) => put(state.m, p)));
@@ -445,5 +463,5 @@ export async function walkPage({ fnArray, argsArray }: Steps, { matrix, page, fo
     ink.lines.push(...pale.lines);
     ink.arcs.push(...pale.arcs);
   }
-  return { ink, pieces, pictures };
+  return { ink, pieces, pictures, grain: grainOf() };
 }

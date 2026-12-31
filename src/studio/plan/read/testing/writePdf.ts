@@ -94,6 +94,8 @@ export type PdfStyle = {
   at?: Point;
   /** Short lines for each quarter circle instead of curves. */
   chains?: number;
+  /** Dots per inch that lines are rounded to, the way printer drivers write PDFs. */
+  dots?: number;
   hidden?: string[];
   more?: string;
 };
@@ -102,16 +104,21 @@ export type PdfStyle = {
 export const placeOnPage = ({ scale = 48, at = [200, 200] }: PdfStyle) => ([x, z]: Point): Point => [(x / scale / 0.0254) * 72 + at[0], (z / scale / 0.0254) * 72 + at[1]];
 
 export function strokesToPdf(strokes: Strokes, style: PdfStyle = {}): Uint8Array<ArrayBuffer> {
-  const { scale = 48, size = [2592, 1728], chains, hidden = [], more } = style;
+  const { scale = 48, size = [2592, 1728], chains, dots = 0, hidden = [], more } = style;
   const place = placeOnPage(style);
   const put = (p: Point): Point => [place(p)[0], size[1] - place(p)[1]];
   const points = 72 / 0.0254 / scale;
   const names = [...new Set([strokes.lines, strokes.arcs, strokes.fills, strokes.texts].flat().map(({ layer }) => layer))].sort();
   const on = (layer: string, body: string) => `/OC /L${names.indexOf(layer)} BDC ${body} EMC`;
+  const unit = dots ? 72 / dots : 1;
+  const path = (text: string) => (dots ? text.replace(/-?\d+(\.\d+)?/g, (value) => String(Math.round(Number(value) / unit))) : text);
+  const pen = (width: number) => `${say((width * points) / unit)} w`;
   const content = [
-    ...strokes.fills.map(({ outline, shade, layer }) => on(layer, `${say(shade)} g ${outline.map((p, i) => `${spot(put(p))} ${i === 0 ? "m" : "l"}`).join(" ")} h f`)),
-    ...strokes.lines.map(({ a, b, pen, layer }) => on(layer, `${say(pen * points)} w ${spot(put(a))} m ${spot(put(b))} l S`)),
-    ...strokes.arcs.map(({ center, radius, from, to, pen, layer }) => on(layer, `${say(pen * points)} w ${chains ? chainAlong(put(center), radius * points, -from, -to, Math.ceil(((to - from) / 90) * chains)) : curvesAlong(put(center), radius * points, -from, -to)} S`)),
+    `q ${unit} 0 0 ${unit} 0 0 cm`,
+    ...strokes.fills.map(({ outline, shade, layer }) => on(layer, `${say(shade)} g ${path(outline.map((p, i) => `${spot(put(p))} ${i === 0 ? "m" : "l"}`).join(" "))} h f`)),
+    ...strokes.lines.map(({ a, b, pen: width, layer }) => on(layer, `${pen(width)} ${path(`${spot(put(a))} m ${spot(put(b))} l`)} S`)),
+    ...strokes.arcs.map(({ center, radius, from, to, pen: width, layer }) => on(layer, `${pen(width)} ${path(chains ? chainAlong(put(center), radius * points, -from, -to, Math.ceil(((to - from) / 90) * chains)) : curvesAlong(put(center), radius * points, -from, -to))} S`)),
+    "Q",
     ...strokes.texts.map(({ text, at, height, turn, layer }) => {
       // Capitals of Helvetica are 0.72 of its size.
       const font = (height * points) / 0.72;

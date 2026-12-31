@@ -2,7 +2,7 @@
 import type { Point } from "../types";
 import { areasOf } from "./areas";
 import { Entity, keyOf, type Block, type DxfFile } from "./dxfGroups";
-import { plainLines, plainText, widthOf } from "./dxfText";
+import { plainLines, plainText, widthOf, wrap } from "./dxfText";
 import { arcPoints, Collector } from "./ink";
 import { aim, angleOf, FLIP, inOrder, isMirrored, put, SAME, sameAngle, scale, shift, sizeOf, times, turn, type Matrix } from "./matrix";
 import { splinePoints } from "./spline";
@@ -90,7 +90,7 @@ export function drawDxf(file: DxfFile): { ink: Collector; objects: number; linke
     }
   };
 
-  const words = (m: Matrix, lines: string[], entity: Entity, corner: Point, height: number, degrees: number, sideways: number, upright: number, layer: number, stretch = 1, spacing = 1) => {
+  const words = (m: Matrix, lines: string[], corner: Point, height: number, degrees: number, sideways: number, upright: number, layer: number, stretch = 1, spacing = 1) => {
     const frame = inOrder(m, shift(...corner), turn(degrees));
     const step = (height * 5 * spacing) / 3;
     const total = height + step * (lines.length - 1);
@@ -105,7 +105,6 @@ export function drawDxf(file: DxfFile): { ink: Collector; objects: number; linke
       if (isMirrored(frame) === isMirrored(FLIP) ? false : Math.abs(clockwise) > 90.001) clockwise += 180;
       ink.text({ text, at: middle, width: width * Math.hypot(...reading), height: height * size, turn: sameAngle(clockwise), layer });
     });
-    void entity;
   };
 
   const singleText = (entity: Entity, m: Matrix, layer: number) => {
@@ -119,13 +118,13 @@ export function drawDxf(file: DxfFile): { ink: Collector; objects: number; linke
     if ((across === 3 || across === 5) && both) {
       // Stretched between two points, which also give its direction.
       const wide = Math.hypot(second[0] - first[0], second[1] - first[1]);
-      words(frame, [text], entity, [(first[0] + second[0]) / 2, (first[1] + second[1]) / 2], height, (Math.atan2(second[1] - first[1], second[0] - first[0]) * 180) / Math.PI, 0.5, 0, layer, wide / (widthOf(text) * height));
+      words(frame, [text], [(first[0] + second[0]) / 2, (first[1] + second[1]) / 2], height, (Math.atan2(second[1] - first[1], second[0] - first[0]) * 180) / Math.PI, 0.5, 0, layer, wide / (widthOf(text) * height));
       return;
     }
     const placed = both && (across !== 0 || up !== 0);
     const sideways = across === 1 || across === 4 ? 0.5 : across === 2 ? 1 : 0;
     const upright = across === 4 || up === 2 ? 0.5 : up === 3 ? 1 : 0;
-    words(frame, [text], entity, placed ? second : first, height, entity.number(50), sideways, upright, layer, entity.number(41, 1) || 1);
+    words(frame, [text], placed ? second : first, height, entity.number(50), sideways, upright, layer, entity.number(41, 1) || 1);
   };
 
   const draw: Record<string, (entity: Entity, m: Matrix, layer: number, dashed: boolean, place: Place, name: string) => void> = {
@@ -207,15 +206,16 @@ export function drawDxf(file: DxfFile): { ink: Collector; objects: number; linke
     ATTDEF: (entity, m, layer) => (entity.number(70) & 3) === 2 && singleText(entity, m, layer),
 
     MTEXT: (entity, m, layer) => {
-      const lines = plainLines(entity.values.filter((_, i) => entity.codes[i] === 1 || entity.codes[i] === 3).join(""));
-      while (lines.length > 0 && !lines[lines.length - 1]) lines.pop();
       const height = entity.number(40);
       if (!(height > 0)) return;
+      let lines = plainLines(entity.values.filter((_, i) => entity.codes[i] === 1 || entity.codes[i] === 3).join(""));
+      while (lines.length > 0 && !lines[lines.length - 1]) lines.pop();
+      if (entity.number(41) > 0) lines = wrap(lines, entity.number(41) / height);
       const corner = Math.min(9, Math.max(1, entity.number(71, 1))) - 1;
       const direction = at(entity, 11);
       const turned = entity.codes.lastIndexOf(11) > entity.codes.lastIndexOf(50) && Math.hypot(...direction) > 0 ? (Math.atan2(direction[1], direction[0]) * 180) / Math.PI : entity.number(50);
       const mirroredSide = entity.number(230, 1) < 0;
-      words(m, lines, entity, at(entity, 10), height, mirroredSide && !entity.has(11) ? 180 - turned : turned, (corner % 3) / 2, 1 - Math.floor(corner / 3) / 2, layer, 1, entity.number(44, 1) || 1);
+      words(m, lines, at(entity, 10), height, mirroredSide && !entity.has(11) ? 180 - turned : turned, (corner % 3) / 2, 1 - Math.floor(corner / 3) / 2, layer, 1, entity.number(44, 1) || 1);
     },
 
     INSERT: (entity, m, _layer, dashed, place, name) => {
@@ -340,7 +340,7 @@ export function drawDxf(file: DxfFile): { ink: Collector; objects: number; linke
     const value = sayLength(measured, setting(277, "$DIMLUNIT", Number.parseFloat(file.header.get("$LUNITS") ?? "") || 2));
     const lines = plainLines(says ? says.replace("<>", value) : value).filter(Boolean);
     const readable = Math.abs(sameAngle((angle * 180) / Math.PI)) > 90.001 ? angle + Math.PI : angle;
-    words(m, lines, entity, middle, height, (readable * 180) / Math.PI, 0.5, 0.5, layer);
+    words(m, lines, middle, height, (readable * 180) / Math.PI, 0.5, 0.5, layer);
   }
 
   function paint(entity: Entity, place: Place) {

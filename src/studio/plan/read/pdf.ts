@@ -4,9 +4,10 @@ import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { Bounds } from "../geometry";
 import { aside } from "./aside";
+import { packLines, unpackLines } from "./pack";
 import { imageOf, LONGEST, newCanvas, type Canvas } from "./paint";
 import { boxAround, walkPage, type Font } from "./pdfWalk";
-import { joinPieces, textOf, type Piece } from "./pdfText";
+import { joinPieces, textOf } from "./pdfText";
 import { DrawingError, type Drawing, type Sheet, type SheetPage, type SheetPicture, type SheetText } from "./types";
 import type { Matrix } from "./matrix";
 
@@ -30,7 +31,7 @@ class Decoders {
 
 /** Metres on paper for a point of a PDF. pdf.js multiplies with the page's own unit, if it has one. */
 const POINT = 0.0254 / 72;
-/** How exactly a page gives its places, in points: some programs round to 1/1200 of an inch. */
+/** How exactly a page gives its places, in points; less exact when a printer driver has rounded them to dots. */
 const NEAR = 0.045;
 /** Dashes are at most 7 mm long on paper. */
 const LONGEST_DASH = 0.007 / POINT;
@@ -86,7 +87,7 @@ async function readPage(pdf: PDFDocumentProxy, number: number, name: string): Pr
   const bounds: Bounds = { left: 0, top: 0, right: viewport.width, bottom: viewport.height };
   const [steps, layers, notes] = await Promise.all([page.getOperatorList({ annotationMode: pdfjs.AnnotationMode.DISABLE }), pdf.getOptionalContentConfig(), page.getAnnotations().catch(() => [] as Note[])]);
   const fonts = page.commonObjs as { has(name: string): boolean; get(name: string): Font | null };
-  const { ink, pieces, pictures } = await walkPage(steps, {
+  const { ink, pieces, pictures, grain } = await walkPage(steps, {
     matrix,
     page: bounds,
     font: (font) => (fonts.has(font) ? fonts.get(font) : {}),
@@ -108,15 +109,18 @@ async function readPage(pdf: PDFDocumentProxy, number: number, name: string): Pr
     if (scan) return scan;
   }
 
-  const { lines, arcs } = await aside("curves", { lines: ink.lines, near: NEAR, dash: LONGEST_DASH }, { quick: ink.lines.length < 20_000 });
+  const packed = packLines(ink.lines);
+  const near = Math.max(NEAR, grain * 0.75);
+  const found = await aside("curves", { lines: packed, near, dash: LONGEST_DASH }, { quick: ink.lines.length < 20_000, give: [packed.buffer] });
+  const lines = await unpackLines(found.lines);
   const canvas = await draw(page, LONGEST / Math.max(viewport.width, viewport.height), !shx);
   const picture = canvas && { image: await imageOf(canvas), width: canvas.width, height: canvas.height };
   page.cleanup();
-  return { name, source: "pdf", bounds, lines, arcs: [...ink.arcs, ...arcs], fills: ink.fills, texts, layers: ink.layers.length > 0 ? ink.layers : [""], unit: null, paper: POINT, picture };
+  return { name, source: "pdf", bounds, lines, arcs: [...ink.arcs, ...found.arcs], fills: ink.fills, texts, layers: ink.layers.length > 0 ? ink.layers : [""], unit: null, paper: POINT, picture };
 }
 
 /** A page that is one large picture: what the picture shows, with the texts that a scanner program put behind it. */
-async function readScan(page: PDFPageProxy, name: string, texts: Piece[] | SheetText[]): Promise<Sheet | null> {
+async function readScan(page: PDFPageProxy, name: string, texts: SheetText[]): Promise<Sheet | null> {
   const viewport = page.getViewport({ scale: 1 });
   const dots = Math.min(SCAN_DOTS, 72 * Math.sqrt(MOST_PIXELS / (viewport.width * viewport.height)));
   const canvas = await draw(page, dots / 72, false);
@@ -127,7 +131,7 @@ async function readScan(page: PDFPageProxy, name: string, texts: Piece[] | Sheet
   const sheet = await aside("trace", { pixels: { width, height, data }, name, paper: 0.0254 / dots }, { give: [data.buffer] });
   const scale = width / viewport.width;
   const layer = 0;
-  const words = (texts as SheetText[]).map((text): SheetText => ({ ...text, at: [text.at[0] * scale, text.at[1] * scale], width: text.width * scale, height: text.height * scale, layer }));
+  const words = texts.map((text): SheetText => ({ ...text, at: [text.at[0] * scale, text.at[1] * scale], width: text.width * scale, height: text.height * scale, layer }));
   page.cleanup();
   return { ...sheet, texts: [...sheet.texts, ...words], picture: sheet.picture ?? picture };
 }

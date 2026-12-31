@@ -52,26 +52,26 @@ export class Collector implements Ink {
   /**
    * Part of a circle in the units of the matrix, from `start` on by `sweep`
    * degrees the way its angles count. Becomes short lines when the matrix
-   * squeezes it, or when it is dashed, which arcs can't say.
+   * squeezes it.
    */
   arc(m: Matrix, center: Point, radius: number, start: number, sweep: number, pen: number, layer: number, dashed = false) {
     if (!(radius > 0) || !Number.isFinite(start + sweep) || sweep === 0) return;
-    if (dashed || !keepsCircles(m)) {
+    if (!keepsCircles(m)) {
       this.chain(arcPoints(center, radius, start, sweep).map((p) => put(m, p)), false, pen, layer, dashed);
       return;
     }
     const middle = put(m, center);
     if (!finite([middle])) return;
     this.count();
-    const size = radius * sizeOf(m);
+    const circle = { center: middle, radius: radius * sizeOf(m), pen, layer, ...(dashed ? { dashed } : {}) };
     if (Math.abs(sweep) > 360 - 1e-6) {
-      this.arcs.push({ center: middle, radius: size, from: 0, to: 360, pen, layer });
+      this.arcs.push({ ...circle, from: 0, to: 360 });
       return;
     }
     const first = angleOf(aim(m, [Math.cos((start * Math.PI) / 180), Math.sin((start * Math.PI) / 180)]));
     const forward = sweep > 0 !== isMirrored(m);
     const from = ((((forward ? first : first - Math.abs(sweep)) % 360) + 360) % 360);
-    this.arcs.push({ center: middle, radius: size, from, to: from + Math.abs(sweep), pen, layer });
+    this.arcs.push({ ...circle, from, to: from + Math.abs(sweep) });
   }
 
   text(text: SheetText) {

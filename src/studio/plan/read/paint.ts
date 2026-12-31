@@ -4,6 +4,7 @@ import type { Sheet, SheetPicture } from "./types";
 /** Pixels on the longer side. */
 export const LONGEST = 2600;
 const INK = "#2b2b2b";
+const DASHES = [7, 5];
 /** Lines per stroke: one path with all of them takes browsers very long. */
 const AT_ONCE = 4000;
 
@@ -60,7 +61,7 @@ export function paintSheet(context: CanvasRenderingContext2D | OffscreenCanvasRe
   for (const [key, list] of pens) {
     const [width, dashed] = key.split(" ").map(Number);
     context.lineWidth = width;
-    context.setLineDash(dashed ? [7, 5] : []);
+    context.setLineDash(dashed ? DASHES : []);
     for (let i = 0; i < list.length; i += AT_ONCE) {
       context.beginPath();
       for (const { a, b } of list.slice(i, i + AT_ONCE)) {
@@ -70,13 +71,14 @@ export function paintSheet(context: CanvasRenderingContext2D | OffscreenCanvasRe
       context.stroke();
     }
   }
-  context.setLineDash([]);
-  for (const { center, radius, from, to, pen } of arcs) {
+  for (const { center, radius, from, to, pen, dashed } of arcs) {
+    context.setLineDash(dashed ? DASHES : []);
     context.lineWidth = Math.max(thin, Math.min(pen * pixels, 60));
     context.beginPath();
     context.arc(x(center[0]), y(center[1]), radius * pixels, (from * Math.PI) / 180, (to * Math.PI) / 180);
     context.stroke();
   }
+  context.setLineDash([]);
   context.fillStyle = INK;
   context.textAlign = "center";
   context.textBaseline = "middle";

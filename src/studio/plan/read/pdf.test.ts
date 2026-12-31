@@ -60,6 +60,24 @@ describe("a home that goes out as PDF", () => {
     }
   });
 
+  // Printer drivers write whole numbers of dots, and circles as short lines.
+  it.each([[1200, 45], [600, 24], [600, 10], [400, 12]])("comes back from a printer driver with %i dots per inch and %i lines for a quarter circle", async (dots, chains) => {
+    for (const home of [FLAT, VILLA, BAY]) {
+      const strokes = drawPlan(home, FULL);
+      const style = { dots, chains, at: [300, 320] as Point };
+      const drawing = await open(strokesToPdf(strokes, style));
+      const sheet = await drawing.read(0);
+      drawing.close();
+      const put = placeOnPage(style);
+      const off = 72 / dots;
+      expect(sheet.lines).toHaveLength(strokes.lines.length);
+      expect(strokes.lines.every(({ a, b }, i) => distance(sheet.lines[i].a, put(a)) < off && distance(sheet.lines[i].b, put(b)) < off)).toBe(true);
+      const missing = strokes.arcs.filter(({ center, radius, from, to }) => !sheet.arcs.some((arc) => distance(arc.center, put(center)) < off * 4 && Math.abs(arc.radius - radius / 48 / POINT) < off * 4 && Math.abs(arc.to - arc.from - to + from) < 3));
+      expect(missing).toEqual([]);
+      expect(sheet.arcs).toHaveLength(strokes.arcs.length);
+    }
+  });
+
   it("leaves out layers that are hidden", async () => {
     const strokes = drawPlan(FLAT, FULL);
     const drawing = await open(strokesToPdf(strokes, { hidden: ["A-FURN", "A-ANNO-DIMS"] }));
@@ -159,6 +177,11 @@ describe("curves on a page", () => {
 });
 
 describe("dashed lines on a page", () => {
+  it("can be round", async () => {
+    const sheet = await read({ content: `[4 2] 0 d ${curvesAlong([100, 100], 50, 0, 90)} S` });
+    expect(sheet.arcs).toEqual([expect.objectContaining({ center: close([100, 300], 1), radius: near(50, 1), dashed: true })]);
+  });
+
   it("are told by their pattern, and joined when each dash is drawn on its own", async () => {
     const dashes = (y: number, on: number[], off: number, length: number) => {
       let out = "";
@@ -173,6 +196,12 @@ describe("dashed lines on a page", () => {
     expect(sheet.lines.filter(({ dashed }) => dashed).map(({ a, b }) => [a[1], Math.round(Math.abs(b[0] - a[0]))])).toEqual([[near(350), 380], [near(300), 300], [near(250), 400]]);
     // Five equal pieces of wall between windows are too long for dashes.
     expect(sheet.lines.filter(({ dashed }) => !dashed)).toHaveLength(5);
+  });
+
+  it("are not seen in a line that is drawn in many pieces", async () => {
+    const pieces = Array.from({ length: 40 }, (_, i) => `${20 + i * 3} 50 m ${23 + i * 3} 50 l S`).join(" ");
+    const sheet = await read({ content: pieces });
+    expect(sheet.lines.filter(({ dashed }) => dashed)).toHaveLength(0);
   });
 });
 

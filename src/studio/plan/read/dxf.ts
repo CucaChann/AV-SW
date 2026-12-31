@@ -1,5 +1,6 @@
 /** Reads DXF files from CAD programs. */
 import { aside } from "./aside";
+import { unpackLines } from "./pack";
 import { pictureOf } from "./paint";
 import type { Drawing } from "./types";
 
@@ -8,7 +9,8 @@ const QUICK = 300_000;
 
 export async function openDxf(file: File): Promise<Drawing> {
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const sheet = await aside("dxf", { bytes, name: file.name }, { quick: bytes.length < QUICK, give: [bytes.buffer] });
+  const { sheet, lines } = await aside("dxf", { bytes, name: file.name }, { quick: bytes.length < QUICK, give: [bytes.buffer] });
+  sheet.lines = await unpackLines(lines);
   // Not every browser can draw in a worker.
   sheet.picture ??= await pictureOf(sheet);
   const { left, right, top, bottom } = sheet.bounds;

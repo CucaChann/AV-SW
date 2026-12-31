@@ -70,7 +70,7 @@ export class Groups {
     return false;
   }
 
-  /** The pair just read comes again. */
+  /** The group code on a line; null when the line is no whole number, so that a file out of step is noticed. */
   private number(from: number, to: number): number | null {
     let value = 0;
     let digits = 0;

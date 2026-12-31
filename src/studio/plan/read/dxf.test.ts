@@ -199,6 +199,11 @@ describe("texts in a DXF file", () => {
     expect(texts[2]).toMatchObject({ turn: near(-90), at: close([1.5, -texts[2].width / 2]) });
   });
 
+  it("breaks lines at the width of their column", () => {
+    const { texts } = read([["MTEXT", 8, "0", 10, 0, 20, 0, 40, 1, 41, 9, 71, 2, 1, "PRIMARY BEDROOM SUITE"], LINE]);
+    expect(texts.map(({ text, at }) => [text, at])).toEqual([["PRIMARY", close([0, 0.5])], ["BEDROOM", close([0, 0.5 + 5 / 3])], ["SUITE", close([0, 0.5 + 10 / 3])]]);
+  });
+
   it("reads old code pages and new files alike", () => {
     const parts: DxfParts = { header: { $ACADVER: [1, "AC1015"], $DWGCODEPAGE: [3, "ANSI_1252"] }, entities: [["TEXT", 8, "KÜCHE", 10, 0, 20, 0, 40, 1, 1, "KÜCHE"], LINE] };
     const old = Uint8Array.from(writeDxf(parts), (c) => c.charCodeAt(0));
@@ -258,10 +263,8 @@ describe("what is left out", () => {
       blocks: [{ name: "B", entities: [["LINE", 8, "0", 6, "ByBlock", 10, 0, 20, 0, 11, 1, 21, 0]] }],
       entities: [LINE, [...LINE, 6, "HIDDEN2"], ["LINE", 8, "HIDDEN-LAYER", 10, 0, 20, 1, 11, 5, 21, 1], [...LINE, 6, "WALL"], ["INSERT", 8, "0", 6, "HIDDEN2", 2, "B", 10, 0, 20, 0], ["CIRCLE", 8, "0", 6, "HIDDEN2", 10, 0, 20, 0, 40, 3]],
     });
-    expect(sheet.lines.slice(0, 5).map(({ dashed }) => dashed ?? false)).toEqual([false, true, true, false, true]);
-    // Arcs can't be dashed, so this circle comes as lines.
-    expect(sheet.arcs).toHaveLength(0);
-    expect(sheet.lines.slice(5).every(({ dashed }) => dashed)).toBe(true);
+    expect(sheet.lines.map(({ dashed }) => dashed ?? false)).toEqual([false, true, true, false, true]);
+    expect(sheet.arcs).toEqual([expect.objectContaining({ radius: 3, dashed: true })]);
   });
 
   it("lost lines far away and lines that run for miles", () => {
