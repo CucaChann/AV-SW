@@ -5,7 +5,7 @@ import { buildScene } from "../scene/build";
 import { ELEMENTS } from "../scene/elements";
 import { ceilingHeightAt, elementFrame } from "../scene/frames";
 import { addElement, defaultChoice } from "./operations";
-import { dragElement, dragFixture, elementSize, holdPiece, mountAccepts, nudgeElement, nudgeFixture, pieceRange, placeFixtureAt, planeHit, slideTo, snapCeiling, wallDistances } from "./placement";
+import { dragElement, dragFixture, elementSize, holdPiece, mountAccepts, nudgeElement, nudgeFixture, pieceRange, placeFixtureAt, planeHit, slideRun, slideTo, snapCeiling, wallDistances } from "./placement";
 import { TEMPLATES } from "./templates";
 import type { Element, StudioDocument } from "./types";
 
@@ -135,6 +135,52 @@ describe("moving a light by numbers and arrow keys", () => {
     // One that was put closer to the wall by hand doesn't jump away from it.
     const close = light([0.03 - room.width / 2, room.height, 0], [0, -1, 0]);
     expect(nudgeFixture(room, close, [0, 0, 0.0254])).toEqual([0.03 - room.width / 2, room.height, 0.0254]);
+  });
+});
+
+describe("moving linear light", () => {
+  const { room: flat } = empty();
+  const room = { ...flat, ceiling: { type: "tray" as const, border: 0.6, rise: 0.3, trough: 0.15, lip: 0.07 } };
+  const center = room.height + 0.3;
+  type Run = Parameters<typeof slideRun>[1];
+  const shift = (run: Run, delta: [number, number, number]) => {
+    const { start, end } = slideRun(room, run, delta);
+    const [a, b] = [start.map((value, i) => value - run.start[i]), end.map((value, i) => value - run.end[i])];
+    // Both ends go the same way, so it keeps its length and its direction.
+    a.forEach((value, i) => expect(value).toBeCloseTo(b[i], 9));
+    return a;
+  };
+  const close = (values: number[], wanted: number[]) => values.forEach((value, i) => expect(value).toBeCloseTo(wanted[i], 9));
+
+  it("slides along its surface", () => {
+    const onTop: Run = { start: [-0.5, center - 0.012, 0], end: [0.5, center - 0.012, 0], normal: [0, -1, 0] };
+    close(shift(onTop, [0.0254, 0, 0.1]), [0.0254, 0, 0.1]);
+    const onNorth: Run = { start: [-0.5, 1.5, 0.012 - room.depth / 2], end: [0.5, 1.5, 0.012 - room.depth / 2], normal: [0, 0, 1] };
+    close(shift(onNorth, [0.0254, 0.1, 0.3]), [0.0254, 0.1, 0]);
+  });
+
+  it("stops when one of its ends meets a wall, the floor or the top of the wall", () => {
+    const run: Run = { start: [0.2, 1.5, 0.012 - room.depth / 2], end: [1.2, 1.5, 0.012 - room.depth / 2], normal: [0, 0, 1] };
+    const [right, up] = shift(run, [99, 99, 0]);
+    expect(1.2 + right).toBeLessThan(room.width / 2);
+    expect(1.2 + right).toBeGreaterThan(room.width / 2 - 0.05);
+    expect(1.5 + up).toBeLessThan(room.height);
+    const [left, down] = shift(run, [-99, -99, 0]);
+    expect(0.2 + left).toBeGreaterThan(-room.width / 2);
+    expect(1.5 + down).toBeGreaterThan(0);
+    // One from wall to wall can only go the other way.
+    const across: Run = { start: [-room.width / 2, center - 0.012, 0], end: [room.width / 2, center - 0.012, 0], normal: [0, -1, 0] };
+    close(shift(across, [1, 0, 0.1]), [0, 0, 0.1]);
+  });
+
+  it("follows the ceiling it is on, and keeps its height under a shelf", () => {
+    const near = -room.depth / 2 + 0.65;
+    const up: Run = { start: [-0.5, center - 0.012, near], end: [0.5, center - 0.012, near], normal: [0, -1, 0] };
+    // From the raised middle to the lower border, and back.
+    close(shift(up, [0, 0, -0.1]), [0, -0.3, -0.1]);
+    close(shift({ ...up, ...slideRun(room, up, [0, 0, -0.1]) }, [0, 0, 0.1]), [0, 0.3, 0.1]);
+    const shelf: Run = { ...up, start: [-0.5, 1.8, near], end: [0.5, 1.8, near] };
+    close(shift(shelf, [0, 0, -0.1]), [0, 0, -0.1]);
   });
 });
 

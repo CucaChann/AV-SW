@@ -6,7 +6,7 @@ import { paramValue } from "../scene/elements/builder";
 import { getFurniture } from "../scene/furniture";
 import { cross, dot, normalize } from "../light/lights";
 import type { NewFixture } from "./operations";
-import type { Element, Fixture, FixtureMount, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
+import type { Element, Fixture, FixtureMount, LinearRun, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
 
 export type Ray = { origin: Vec3; direction: Vec3 };
 /** Dashed line showing what something lined up with. */
@@ -168,6 +168,30 @@ export function nudgeFixture(room: Room, { position, normal }: Pick<Fixture, "po
   const x = hold(0, EDGE - room.width / 2, room.width / 2 - EDGE);
   const z = hold(2, EDGE - room.depth / 2, room.depth / 2 - EDGE);
   return Math.abs(normal[1]) < 0.7 ? [x, hold(1, 0.05, wallHeight(room) - 0.05), z] : slideTo(room, { position, normal }, x, z);
+}
+
+/** Metres from the middle of a channel to the surface it is on. */
+export const CHANNEL_LIFT = 0.012;
+
+/** Moves linear light by `delta` along its surface. It stops when an end meets a wall, and follows the ceiling it is on. */
+export function slideRun(room: Room, { start, end, normal }: Pick<LinearRun, "start" | "end" | "normal">, delta: Vec3): { start: Vec3; end: Vec3 } {
+  const off = dot(delta, normal);
+  const step = (axis: 0 | 1 | 2, low: number, high: number) =>
+    clamp(
+      delta[axis] - normal[axis] * off,
+      Math.min(0, low + CHANNEL_LIFT - Math.min(start[axis], end[axis])),
+      Math.max(0, high - CHANNEL_LIFT - Math.max(start[axis], end[axis])),
+    );
+  const dx = step(0, -room.width / 2, room.width / 2);
+  const dz = step(2, -room.depth / 2, room.depth / 2);
+  // Judged by its middle, so it stays level where the ceiling has a step.
+  const middle = start.map((value, i) => (value + end[i]) / 2) as Vec3;
+  const dy =
+    normal[1] < -0.7 && onCeiling(room, middle)
+      ? ceilingHeightAt(room, middle[0] + dx, middle[2] + dz) - ceilingHeightAt(room, middle[0], middle[2])
+      : step(1, 0, wallHeight(room));
+  const moved = (p: Vec3): Vec3 => [p[0] + dx, p[1] + dy, p[2] + dz];
+  return { start: moved(start), end: moved(end) };
 }
 
 /** Footprint and height of an element, from its kind or its furniture model. */

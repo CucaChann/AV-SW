@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
-import { addFixtures } from "../model/operations";
+import { addFixtures, addRun } from "../model/operations";
 import { elementSize } from "../model/placement";
 import { StudioStore } from "../model/store";
 import { TEMPLATES } from "../model/templates";
@@ -31,6 +31,7 @@ function studio(document: StudioDocument) {
     meshesOf: () => [],
     setOverlay: () => {},
     pick: (x: number, y: number) => pointed && { point: [x / 100, 0.3, y / 100], normal: [0, 1, 0], owner: pointed },
+    pickLight: () => store.getState().selection,
     ray: (x: number, y: number) => ({ origin: [x / 100, 5, y / 100], direction: [0, -1, 0] }),
   };
   const tools = new StudioTools(engine as unknown as StudioEngine, store, () => catalog);
@@ -143,6 +144,49 @@ describe("arrow keys on a light", () => {
     expect(x).toBeCloseTo(sconce.position[0] + inches(1), 9);
     expect(y).toBeCloseTo(sconce.position[1] + inches(1), 9);
     expect(z).toBe(sconce.position[2]);
+  });
+});
+
+describe("linear light", () => {
+  /** A room with one run drawn on the ceiling. */
+  function drawn() {
+    const document = template("great-room");
+    const y = document.room.height - 0.012;
+    const added = addRun(document, { product: document.runs[0].product, start: [-1, y, 0.5], end: [1, y, 0.5], normal: [0, -1, 0] });
+    const { store, tools, drag } = studio(added.document);
+    store.select({ kind: "run", id: added.id });
+    return { store, tools, drag, id: added.id, y, room: document.room, run: () => store.document.runs.find((item) => item.id === added.id)! };
+  }
+
+  it("goes where the arrow keys point", () => {
+    const { tools, run, y } = drawn();
+    tools.nudge(1, 0);
+    tools.nudge(0, 1, feet(1));
+    const { start, end } = run();
+    [start, end].forEach((point, i) => {
+      expect(point[0]).toBeCloseTo([-1, 1][i] + inches(1), 9);
+      expect(point[1]).toBeCloseTo(y, 9);
+      expect(point[2]).toBeCloseTo(0.5 - feet(1), 9);
+    });
+  });
+
+  it("stays with its edge when it is on one", () => {
+    const { store, tools } = drawn();
+    const attached = store.document.runs.find((item) => item.slotId)!;
+    store.select({ kind: "run", id: attached.id });
+    const before = store.document;
+    tools.nudge(1, 0);
+    expect(store.document).toBe(before);
+  });
+
+  it("stops at the wall when it is dragged", () => {
+    const { drag, id, run, room } = drawn();
+    drag(id, [0, 0, 0.5], [0.4, 0, 1]);
+    expect(run().start[0]).toBeCloseTo(-0.6);
+    expect(run().start[2]).toBeCloseTo(1);
+    drag(id, [0, 0, 1], [99, 0, 1]);
+    expect(run().end[0]).toBeLessThan(room.width / 2);
+    expect(run().end[0] - run().start[0]).toBeCloseTo(2, 9);
   });
 });
 

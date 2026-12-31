@@ -280,6 +280,35 @@ describe("edits", () => {
     expect(copy.along + elementSize(copy, room).width / 2).toBeLessThan(room.width / 2);
   });
 
+  it("puts a copy of drawn linear light beside it, and leaves the one on an edge alone", () => {
+    const document = template("great-room");
+    const { room } = document;
+    const [attached] = document.runs;
+    const y = room.height - 0.012;
+    const drawn = edit.addRun(document, { product: attached.product, start: [-1, y, 0.5], end: [1, y, 0.5], normal: [0, -1, 0], zoneId: document.zones[1].id });
+    const source = drawn.document.runs.find((run) => run.id === drawn.id)!;
+    const copied = edit.duplicateSelection(drawn.document, { kind: "run", id: source.id });
+    const copy = copied.document.runs[copied.document.runs.length - 1];
+    expect(copied.selection).toEqual({ kind: "run", id: copy.id });
+    expect(copy.id).not.toBe(source.id);
+    expect(copy.tag).toBe(`L${document.runs.length + 2}`);
+    expect({ ...copy, id: "", tag: "", start: [], end: [] }).toEqual({ ...source, id: "", tag: "", start: [], end: [] });
+    // Two feet to the side, so that both can be seen and picked.
+    expect(copy.start[0]).toBeCloseTo(-1);
+    expect(Math.abs(copy.start[2] - 0.5)).toBeCloseTo(feet(2));
+    expect(copy.end[2]).toBeCloseTo(copy.start[2]);
+    // Next to a wall it goes to the side that has room.
+    for (const side of [-1, 1]) {
+      const z = side * (room.depth / 2 - 0.1);
+      const close = edit.updateRun(drawn.document, source.id, { start: [-1, y, z], end: [1, y, z] });
+      const { runs } = edit.duplicateSelection(close, { kind: "run", id: source.id }).document;
+      expect(runs[runs.length - 1].start[2]).toBeCloseTo(z - side * feet(2));
+    }
+    // An edge takes one light, and its length comes from the millwork.
+    const selection = { kind: "run" as const, id: attached.id };
+    expect(edit.duplicateSelection(document, selection)).toEqual({ document, selection });
+  });
+
   it("moves fixtures to another zone when theirs is removed, and keeps the last zone", () => {
     const document = template("great-room");
     const [first, second] = document.zones;

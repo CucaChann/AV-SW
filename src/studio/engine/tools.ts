@@ -5,6 +5,7 @@ import { zoneForNew } from "../layout/zoning";
 import { aimAt, aimPoint } from "../light/aiming";
 import { addElement, addFixtures, addRun, moveElement, newId, updateFixture, updateRun } from "../model/operations";
 import {
+  CHANNEL_LIFT,
   dragElement,
   dragFixture,
   elementSize,
@@ -13,6 +14,7 @@ import {
   placeFixtureAt,
   planeHit,
   settleFurniture,
+  slideRun,
   wallDistances,
   type Guide,
   type Ray,
@@ -271,8 +273,8 @@ export class StudioTools {
       case "run": {
         const point = planeHit(ray, drag.grab, drag.normal);
         if (!point) return;
-        const shift = (v: Vec3): Vec3 => [v[0] + point[0] - drag.grab[0], v[1] + point[1] - drag.grab[1], v[2] + point[2] - drag.grab[2]];
-        store.change((doc) => updateRun(doc, drag.run.id, { start: shift(drag.run.start), end: shift(drag.run.end) }), { key: `move/${drag.run.id}` });
+        const delta: Vec3 = [point[0] - drag.grab[0], point[1] - drag.grab[1], point[2] - drag.grab[2]];
+        store.change((doc) => updateRun(doc, drag.run.id, slideRun(doc.room, drag.run, delta)), { key: `move/${drag.run.id}` });
         return;
       }
       case "handle":
@@ -458,7 +460,7 @@ export class StudioTools {
       this.refresh();
       return;
     }
-    const lift = (p: Vec3): Vec3 => [p[0] + normal[0] * 0.012, p[1] + normal[1] * 0.012, p[2] + normal[2] * 0.012];
+    const lift = (p: Vec3) => p.map((value, i) => value + normal[i] * CHANNEL_LIFT) as Vec3;
     const zone = zoneForNew(store.document, this.catalog(), product);
     const { document, id } = addRun(zone.document, { product, start: lift(start), end: lift(end), normal, zoneId: zone.zoneId });
     store.change(() => document, { selection: { kind: "run", id } });
@@ -704,6 +706,12 @@ export class StudioTools {
       if (!fixture) return;
       const move = Math.abs(fixture.normal[1]) < 0.7 ? onWall : delta;
       this.store.change((doc) => updateFixture(doc, fixture.id, { position: nudgeFixture(doc.room, fixture, move) }));
+    } else {
+      const run = document.runs.find((item) => item.id === selection.id);
+      // Runs attached to millwork move with it.
+      if (!run || run.slotId) return;
+      const move = Math.abs(run.normal[1]) < 0.7 ? onWall : delta;
+      this.store.change((doc) => updateRun(doc, run.id, slideRun(doc.room, run, move)));
     }
   }
 

@@ -247,13 +247,13 @@ function RunInspector({ run }: { run: LinearRun }) {
     set({ end: start.map((value, i) => value + (end[i] - value) * scale) as Vec3 });
   };
   return (
-    <Shell kicker={run.tag} title={productTitle(catalog, run.product)}>
+    <Shell kicker={run.tag} title={productTitle(catalog, run.product)} copies={!run.slotId}>
       <ProductSection item={run} />
       <ZoneField value={run.zoneId} onChange={(zoneId) => set({ zoneId })} />
       <Section title="Length">
         {slot ? (
           <p className="st-note">
-            {owner}, {slot.label.toLowerCase()}: <b>{formatLength(length, units)}</b>. It follows the millwork.
+            {owner}, {slot.label.toLowerCase()}: <b>{formatLength(length, units)}</b>. It follows this edge, so it can't be moved or copied by itself.
           </p>
         ) : (
           <Field label="Channel length" hint={run.slotId ? "The edge this was on is gone, so the run stays where it was." : undefined}>

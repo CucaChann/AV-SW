@@ -2,9 +2,10 @@
 import { inColor } from "../catalog/colors";
 import { tiltLimit, type Catalog, type LightFamily, type LightOption } from "../catalog/types";
 import { needsFlip } from "../light/aiming";
+import { cross, normalize } from "../light/lights";
 import { ceilingHeightAt, elementFrame, roomTop } from "../scene/frames";
 import type { LightSlot } from "../scene/types";
-import { holdPiece, mountAccepts, mountFor, onCeiling, pieceRange, slideTo, TOUCHING } from "./placement";
+import { holdPiece, mountAccepts, mountFor, onCeiling, pieceRange, slideRun, slideTo, TOUCHING } from "./placement";
 import { follow, holderFinder, loadOf, type Load } from "./standing";
 import type {
   ControlType,
@@ -207,7 +208,7 @@ const COPY_STEP = 0.6096;
 /** One step to the side, or to the other side where the room ends. */
 const beside = (value: number, step: number, limit: number) => (value + step <= limit ? value + step : value - step);
 
-/** Copies a fixture or element beside the original; linear runs on it are not copied. */
+/** Copies a light or element beside the original. Linear light on an edge isn't copied: the edge takes one, and sets its length. */
 export function duplicateSelection(document: StudioDocument, selection: Selection): { document: StudioDocument; selection: Selection } {
   if (selection?.kind === "fixture") {
     const source = document.fixtures.find((item) => item.id === selection.id);
@@ -226,6 +227,18 @@ export function duplicateSelection(document: StudioDocument, selection: Selectio
     const place = source.wall ? { along: beside(source.along, COPY_STEP, range.along) } : { x: beside(source.x, COPY_STEP, range.x) };
     const added = addElement(document, { ...source, ...place });
     return { document: added.document, selection: { kind: "element", id: added.id } };
+  }
+  if (selection?.kind === "run") {
+    const source = document.runs.find((item) => item.id === selection.id);
+    if (!source || source.slotId) return { document, selection };
+    const { start, end, normal } = source;
+    const across = cross(normalize(normal), normalize([end[0] - start[0], end[1] - start[1], end[2] - start[2]]));
+    const aside = (step: number) => slideRun(document.room, source, [across[0] * step, across[1] * step, across[2] * step]);
+    const away = (place: { start: Vec3 }) => Math.hypot(place.start[0] - start[0], place.start[1] - start[1], place.start[2] - start[2]);
+    const [one, other] = [aside(COPY_STEP), aside(-COPY_STEP)];
+    // To the other side where a wall is in the way.
+    const copy: LinearRun = { ...source, id: newId("r"), tag: nextTag(document, "L"), ...(away(other) > away(one) + 1e-6 ? other : one) };
+    return { document: { ...document, runs: [...document.runs, copy] }, selection: { kind: "run", id: copy.id } };
   }
   return { document, selection };
 }
