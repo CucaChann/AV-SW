@@ -10,7 +10,8 @@ import type { SheetArc, SheetFill, SheetLine } from "../types";
 import { inkOf, percentile, type InkMap, type Pixels } from "./ink";
 import { darkerThan, grown, opened, piecesOf, strokesIn, withCorners, type Piece, type Size } from "./mask";
 import { cornersOf, loopsOf, openRings, type Edge, type Loop } from "./solids";
-import { joinedLines, onArc, partsIn, settledArcs, settledLine, type Line } from "./strokes";
+import { joinedLines, liesOn, onArc, overlaps, partsIn, settledArcs, settledLine, type Arc, type Line } from "./strokes";
+import { quartered, swingsAt } from "./swings";
 import { trailsOf } from "./thin";
 
 export const SMALL_MARKS = "Small marks";
@@ -138,7 +139,7 @@ function middleLevel(ink: Uint8Array, wide: Uint8Array, usual: number, least: nu
 function isBlot({ pixels, left, right, top, bottom }: Piece, side: number) {
   const [wide, tall] = [right - left, bottom - top];
   if (Math.max(wide, tall) >= side * 6) return false;
-  return Math.min(wide, tall) < side * 1.3 || pixels < wide * tall * 0.65 || pixels < side * side * 2.5;
+  return Math.min(wide, tall) < side * 1.6 || pixels < wide * tall * 0.65 || pixels < side * side * 2.5;
 }
 
 export function trace(pixels: Pixels): Traced {
@@ -169,12 +170,17 @@ export function trace(pixels: Pixels): Traced {
 
   // Areas darker than half, then the gray ones between them.
   const solids: Solid[] = [];
-  /** Outlines the pieces of a mask that are wanted, and takes the others out of it. */
-  const collect = (mask: Uint8Array, wanted: (piece: Piece, shade: number) => boolean) => {
+  /** Takes the pieces out of a mask that aren't wanted. */
+  const keep = (mask: Uint8Array, wanted: (piece: Piece, shade: number) => boolean) => {
     const { labels, pieces } = piecesOf(mask, map, false);
     const shades = darkness(ink, labels, pieces.length);
     const good = pieces.map((piece, k) => wanted(piece, shades[k]));
     for (let i = 0; i < labels.length; i += 1) if (labels[i] && !good[labels[i] - 1]) mask[i] = 0;
+    return mask;
+  };
+  const outline = (mask: Uint8Array) => {
+    const { labels, pieces } = piecesOf(mask, map, false);
+    const shades = darkness(ink, labels, pieces.length);
     for (const [label, loops] of loopsOf(map, mask, labels)) {
       const piece = pieces[label - 1];
       const plain = piece.pixels > (piece.right - piece.left) * (piece.bottom - piece.top) * 0.8;
@@ -182,32 +188,43 @@ export function trace(pixels: Pixels): Traced {
     }
   };
   const dark = darkerThan(ink, map, level);
-  const solid = withCorners(opened(dark, map, side), dark, map, side * side * 0.6);
-  collect(solid, (piece) => !isBlot(piece, side));
-  const beside = grown(solid, map, soft > 3 ? 2 : 1);
-  for (let i = 0; i < lighter.length; i += 1) if (beside[i]) lighter[i] = 0;
   const breadth = Math.max(side, Math.min(Math.max(most, 7), soft * 2 + 2));
-  const wide = opened(lighter, map, breadth);
-  const gray = wide.slice();
-  const blots = new Uint8Array(wide.length);
-  collect(gray, (piece, shade) => shade >= GRAY && !isBlot(piece, breadth));
+  const rim = soft > 3 ? 2 : 1;
+  const besides = (mask: Uint8Array) => lighter.map((value, i) => (value && !mask[i] ? 1 : 0));
+  const solid = keep(withCorners(opened(dark, map, side), dark, map, side * side * 0.6), (piece) => !isBlot(piece, side));
+  // Inner walls that the square just didn't fit into belong to the walls they meet.
+  const thin = keep(opened(besides(grown(solid, map, rim)), map, breadth), (piece, shade) => shade >= level && !isBlot(piece, breadth));
+  const joint = grown(thin, map, rim + 1);
+  for (let i = 0; i < solid.length; i += 1) if (joint[i] && dark[i]) solid[i] = 1;
+  outline(solid);
+  const beside = grown(solid, map, rim);
+  const wide = opened(besides(beside), map, breadth);
   // Colored corners and closets hold no lines; blots do.
-  const { labels, pieces } = piecesOf(wide, map, false);
-  for (let i = 0; i < wide.length; i += 1) if (labels[i] && (gray[i] || !isBlot(pieces[labels[i] - 1], breadth))) blots[i] = 1;
+  const colored = keep(wide, (piece) => !isBlot(piece, breadth));
+  const gray = keep(colored.slice(), (_, shade) => shade >= GRAY);
+  outline(gray);
 
   // What is left is drawn with a thin pen.
-  const covered = grown(blots, map, 1);
+  const covered = grown(colored, map, 1);
   for (let i = 0; i < strokes.length; i += 1) if (covered[i] || beside[i] || isGrain(marks.labels[i])) strokes[i] = 0;
   const rough = partsIn(trailsOf(map, strokes, map, Math.max(3, soft)));
   const reach = Math.max(3, soft * 1.2 + 2);
   const near = grown(solid, map, 4);
   const filled = solid.map((value, i) => value | gray[i]);
-  const arcs = settledArcs(map, filled, rough.arcs, reach);
-  const lines = joinedLines(rough.lines.filter((line) => !onArc(line, arcs)), Math.max(5, long * 0.002)).flatMap((line) => {
+  const tracked = settledArcs(map, filled, rough.arcs, reach);
+  // Tracks end half a pen early, so a gap is that much wider for them.
+  const drawn = joinedLines(rough.lines.filter((line) => !onArc(line, tracked)), Math.max(5, long * 0.002) + Math.min(3, pen)).flatMap((line) => {
     const settled = settledLine(map, filled, line, reach);
     if (!settled || distance(settled.a, settled.b) < Math.max(4, settled.pen * 1.5) || alongside(settled, near, map)) return [];
     return [settled];
   });
+  // What a door tells about its swing is better than a track that other lines cross.
+  const swings: Arc[] = [];
+  for (const swing of swingsAt(map, strokes, drawn.filter(({ first }) => !isSmall(first)), reach)) {
+    if (!swings.some((arc) => overlaps(arc, swing)) && !tracked.some((arc) => arc.to - arc.from > 200 && overlaps(arc, swing))) swings.push(swing);
+  }
+  const arcs = [...swings, ...tracked.filter((arc) => !swings.some((swing) => liesOn(arc, swing)))];
+  const lines = drawn.filter((line) => !onArc(line, swings));
 
   const lengths = [
     ...solids.flatMap(({ loops }) => loops.flatMap(({ edges }) => edges)),
@@ -216,7 +233,7 @@ export function trace(pixels: Pixels): Traced {
   const tilt = tiltOf(lengths);
   return {
     lines: lines.map((line): SheetLine => ({ ...straightened(line, tilt), pen: line.pen, layer: isSmall(line.first) ? 1 : 0, ...(line.dashed ? { dashed: true } : {}) })),
-    arcs: arcs.map(({ x, y, radius, from, to, pen: thickness, first }): SheetArc => ({ center: [x, y], radius, from, to, pen: thickness, layer: isSmall(first) ? 1 : 0 })),
+    arcs: arcs.map((arc) => quartered(arc, tilt)).map(({ x, y, radius, from, to, pen: thickness, first }): SheetArc => ({ center: [x, y], radius, from, to, pen: thickness, layer: isSmall(first) ? 1 : 0 })),
     fills: solids.flatMap(({ loops, shade, small }): SheetFill[] => {
       const square = ({ edges, hole }: Loop) => cornersOf({ hole, edges: edges.map((edge): Edge => squared(edge, edge.length, tilt, 0.7)) });
       const outer = loops.find(({ hole }) => !hole);

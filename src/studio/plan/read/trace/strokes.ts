@@ -177,7 +177,7 @@ export function joinedLines(lines: Rough[], gap: number): Rough[] {
 }
 
 /** What is across a stroke at one place: its middle, how much ink there is, and how dark it gets. Null where something else touches it. */
-function across(map: InkMap, x: number, y: number, nx: number, ny: number, reach: number): { off: number; amount: number; peak: number } | null {
+export function across(map: InkMap, x: number, y: number, nx: number, ny: number, reach: number): { off: number; amount: number; peak: number } | null {
   let [peak, top] = [0, 0];
   const steps = Math.round(reach * 2);
   const at = (j: number) => inkAt(map, x + (nx * j) / 2, y + (ny * j) / 2);
@@ -369,6 +369,20 @@ export function settledArcs(map: InkMap, solid: Uint8Array, rough: ReturnType<ty
     if (arc) arcs.push(arc);
   }
   return arcs;
+}
+
+/** Whether two arcs are the same swing, or one is a piece of the other. */
+export function overlaps(one: Arc, two: Arc) {
+  const slack = Math.max(2.5, one.radius * 0.05);
+  if (Math.hypot(one.x - two.x, one.y - two.y) > slack * 1.5 || Math.abs(one.radius - two.radius) > slack) return false;
+  const shared = Math.max(...[-360, 0, 360].map((turn) => Math.min(one.to, two.to + turn) - Math.max(one.from, two.from + turn)));
+  return shared > Math.min(one.to - one.from, two.to - two.from) * 0.5;
+}
+
+/** Whether an arc lies on another one for the most part, also when its own circle was found badly. */
+export function liesOn(arc: Arc, other: Arc) {
+  const places = Array.from({ length: 13 }, (_, i) => ((arc.from + ((arc.to - arc.from) * i) / 12) / DEGREES));
+  return covers(other, places.map((t) => arc.x + Math.cos(t) * arc.radius), places.map((t) => arc.y + Math.sin(t) * arc.radius));
 }
 
 /** Whether most of the points lie on an arc. */

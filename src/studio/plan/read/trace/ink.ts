@@ -3,6 +3,7 @@
  * paper around it, so uneven light, gray scans and colored rooms don't matter,
  * and white lines on a dark ground are turned around first.
  */
+import { aroundSheet } from "./table";
 
 /** Four bytes per pixel, as a canvas gives them. */
 export type Pixels = { width: number; height: number; data: Uint8ClampedArray };
@@ -61,12 +62,25 @@ function brightness({ width, height, data }: Pixels) {
   return light;
 }
 
-/** Whether most of the picture is close to its darkest parts. */
-function isDark(light: Uint8Array) {
+/**
+ * Whether light lines are drawn on a dark ground: then hardly any square of the
+ * picture is light all over. A sheet of paper on a dark table has plenty.
+ */
+function isDark(light: Uint8Array, width: number, height: number) {
   const counts = new Uint32Array(256);
   for (let i = 0; i < light.length; i += 3) counts[light[i]] += 1;
-  const [low, middle, high] = [0.003, 0.5, 0.997].map((share) => percentile(counts, share));
-  return middle < 160 && middle - low < high - middle;
+  const middle = (percentile(counts, 0.003) + percentile(counts, 0.997)) / 2;
+  let [plain, dark, all] = [0, 0, 0];
+  for (let top = 0; top + 8 <= height; top += 8) {
+    for (let left = 0; left + 8 <= width; left += 8) {
+      let above = 0;
+      for (let y = top; y < top + 8; y += 1) for (let i = y * width + left; i < y * width + left + 8; i += 1) if (light[i] > middle) above += 1;
+      all += 1;
+      if (above > 62) plain += 1;
+      else if (above < 2) dark += 1;
+    }
+  }
+  return middle < 160 && dark > all * 0.35 && plain < all * 0.22;
 }
 
 /** Highest (or lowest) value within `reach` cells, along rows and then columns. */
@@ -136,7 +150,7 @@ function paperLight(light: Uint8Array, width: number, height: number, size: numb
       smooth[row * columns + column] = sum / count;
     }
   }
-  return { paper: smooth, columns, rows };
+  return { paper: smooth, columns, rows, around: aroundSheet(near, levels, { columns, rows }) };
 }
 
 /** Evens out noise with a small soft brush. */
@@ -155,10 +169,10 @@ function smoothed(ink: Uint8Array, width: number, height: number) {
 export function inkOf(pixels: Pixels): InkMap {
   const { width, height } = pixels;
   const light = brightness(pixels);
-  const inverted = isDark(light);
+  const inverted = isDark(light, width, height);
   if (inverted) for (let i = 0; i < light.length; i += 1) light[i] = 255 - light[i];
   const size = Math.max(width, height) > 1200 ? 8 : 4;
-  const { paper, columns, rows } = paperLight(light, width, height, size);
+  const { paper, columns, rows, around } = paperLight(light, width, height, size);
 
   let ink: Uint8Array = new Uint8Array(light.length);
   const steps = new Uint32Array(256);
@@ -174,7 +188,7 @@ export function inkOf(pixels: Pixels): InkMap {
       const column = u | 0;
       const ground = line[column] + (line[column + 1] - line[column]) * (u - column);
       const value = 255 - (light[i] * 255) / ground;
-      ink[i] = value > 0 ? value : 0;
+      ink[i] = value > 0 && !around?.[Math.floor(y / size) * columns + Math.floor(x / size)] ? value : 0;
       if (x > 1 && (x + y) % 3 === 0 && value < 40) steps[Math.min(255, Math.round((Math.abs(light[i] - light[i - 2]) * 255) / ground))] += 1;
     }
   }

@@ -78,13 +78,15 @@ const asDataUrl = (blob: Blob) =>
     reader.readAsDataURL(blob);
   });
 
-/** The picture on white, as small as it can be stored without becoming hard to read. */
-function shown(canvas: HTMLCanvasElement, quality: number) {
+/** A picture as a JPEG file on white paper. The browser packs it on the side, so the page doesn't wait. */
+async function packed(canvas: HTMLCanvasElement, quality: number) {
   const { canvas: paper, context } = canvasOf(canvas.width, canvas.height);
   context.fillStyle = "#fff";
   context.fillRect(0, 0, paper.width, paper.height);
   context.drawImage(canvas, 0, 0);
-  return paper.toDataURL("image/jpeg", quality);
+  const blob = await new Promise<Blob | null>((resolve) => paper.toBlob(resolve, "image/jpeg", quality));
+  if (!blob) throw new Error("The picture can't be packed.");
+  return asDataUrl(blob);
 }
 
 export async function openPicture(file: File): Promise<Drawing> {
@@ -107,7 +109,7 @@ export async function openPicture(file: File): Promise<Drawing> {
   let preview: string;
   try {
     drawn = drawnAt(bitmap, scale);
-    preview = shown(drawnAt(bitmap, Math.min(1, PREVIEW / Math.max(width, height))).canvas, 0.8);
+    preview = await packed(drawnAt(bitmap, Math.min(1, PREVIEW / Math.max(width, height))).canvas, 0.8);
   } catch {
     throw new DrawingError(`${name} is too large for this browser. Save it at half the size and try again.`);
   } finally {
@@ -119,14 +121,19 @@ export async function openPicture(file: File): Promise<Drawing> {
     const { canvas, context } = drawn;
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
     const asIs = scale === 1 && !info.turned && file.size <= LIGHT_FILE;
-    const picture = { image: asIs ? await asDataUrl(file) : shown(canvas, 0.86), width: canvas.width, height: canvas.height };
+    const picture = { image: await (asIs ? asDataUrl(file) : packed(canvas, 0.86)), width: canvas.width, height: canvas.height };
     return traceImageAside(pixels, { name, paper: paper === null ? null : paper / scale }, picture);
+  };
+  // Kept for the next time, unless it failed.
+  const again = () => {
+    sheet = null;
+    throw new DrawingError(`The lines in ${name} can't be found. Close other tabs and try again, or save the picture smaller.`);
   };
   return {
     name,
     source: "picture",
     pages: [{ name: "Picture", aspect: width / height, preview }],
-    read: () => (sheet ??= read()),
+    read: () => (sheet ??= read().catch(again)),
     close: () => {
       sheet = null;
     },
