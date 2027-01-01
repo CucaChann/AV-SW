@@ -224,8 +224,10 @@ describe("Delta Light", () => {
 
 describe("QTL", () => {
   const rows = library.photometry.filter((row) => row.familyId.startsWith("qtl-"));
-  const families = [...new Set(rows.map((row) => row.familyId))];
-  const notesOf = (familyId: string, optionId: string) => chosen(familyId, optionId).option.orderingNotes?.map((note) => note.text) ?? [];
+  // The pendants among them aren't in the studio, so their notes are only in the library.
+  const placed = new Set(rows.filter((row) => versionsOf(row.familyId).length > 0));
+  const notesOf = (familyId: string, optionId: string) => versionsOf(familyId).find((option) => option.id === optionId)?.orderingNotes?.map((note) => note.text) ?? [];
+  const notesFor = (row: (typeof rows)[number]) => (placed.has(row) ? notesOf(row.familyId, row.id) : (row.orderingNotes?.map((note) => note.text) ?? []));
 
   it("says so when the test report measured other watts than the sheet sells", () => {
     // "All data has +/- 5% tolerance" on every sheet.
@@ -233,12 +235,14 @@ describe("QTL", () => {
       const measured = /Power: ([\d.]+) W\/ft/.exec(row.source.excerpt ?? "")?.[1];
       return measured !== undefined && Math.abs(Number(measured) / row.wattsPerFt! - 1) > 0.0501;
     });
-    expect(off).toHaveLength(7);
+    expect(off).toHaveLength(221);
     for (const row of off) {
-      expect(row.wattsPerFt, row.id).toBe(1.5);
-      const note = row.orderingNotes?.find((item) => item.text.startsWith("Sold as 1.5 W/ft, but the test report measured 1.7 W/ft"));
-      // The row cites the report, so the note cites the sheet that sells it as 1.5.
-      expect(note?.source, row.id).toMatchObject({ sourceId: expect.stringMatching(/-spec$/), excerpt: expect.stringMatching(/1\.5 ?W/) });
+      const measured = /Power: ([\d.]+) W\/ft/.exec(row.source.excerpt!)![1];
+      const note = row.orderingNotes?.find((item) => item.text.includes(`the test report measured ${measured} W/ft`));
+      // The row cites the report, so the note cites the sheet that sells it with other watts.
+      expect(note?.source, row.id).toMatchObject({ sourceId: expect.stringMatching(/-spec$/), excerpt: expect.stringMatching(/\d ?W/) });
+      const sold = /(?:Sold as|The code says) ([\d.]+)/.exec(note!.text)![1];
+      expect(Number(sold), row.id).toBe(row.wattsPerFt);
     }
   });
 
@@ -259,17 +263,50 @@ describe("QTL", () => {
   });
 
   it("lets a profile follow the strip inside it, and says what a dark finish costs in light", () => {
-    const profiles = rows.filter((row) => /^(VERS|AK1|TH1|VV1)/.test(row.orderCode!));
-    expect(profiles).toHaveLength(46);
+    // Static white only: the guide has no value for the warm dim and tunable strips, and doesn't list VERS-DROP (10)
+    // or the louvers of VERS-NANO-LOUVER (11). OPTI and the encapsulated ESSENTIALS stray further; their families say so.
+    // The suspended VERS profiles repeat these rows; the next test holds them to it.
+    const profiles = rows.filter((row) => row.colorMode === "static-white" && /^(VERS-0\d-(?!SK)|AK1|TH1|VV1|LL2|TO1|FL1|LT1|WE1)/.test(row.orderCode!));
+    expect(profiles).toHaveLength(264);
     // QTL's guide: "Bare LED Lumens x Extrusion Finish/Lens Value = Delivered Lumens", give or take 5%.
     const off = profiles.filter((row) => {
       const note = row.orderingNotes?.find((item) => item.text.startsWith("The lumens are for the satin finish"));
       const [satin, black] = /([\d.]+) ([\d.]+) (?:[\d.]+|N\/A)$/.exec(note?.source.excerpt ?? "")!.slice(1).map(Number);
-      expect(note?.text, row.id).toMatch(new RegExp(`gives? ${Math.round(100 * (1 - black / satin))}% less light$`));
+      const less = Math.round(100 * (1 - black / satin));
+      expect(note?.text, row.id).toMatch(less ? new RegExp(`gives? ${less}% less light$`) : /give the same light$/);
       const strip = row.outputByCct!.values.find((entry) => entry.cctK === row.cctK)!.value;
       return Math.abs(row.lumensPerFt! / (strip * satin) - 1) > 0.05;
     });
-    expect(off.map((row) => row.id)).toEqual(["qtl-vers-asymmetric-09-9he-asym"]);
+    // These were tested up to 11% away from the guide; their families say so.
+    expect(off.map((row) => row.id).sort()).toEqual([
+      "qtl-thin-flat-01-1-5he-df",
+      "qtl-thin-flat-01-1-5he-fr",
+      "qtl-thin-flat-01-1-5he-pr",
+      "qtl-thin-flat-01-3he-df",
+      "qtl-thin-flat-01-3he-fr",
+      "qtl-thin-flat-01-3he-pr",
+      "qtl-vers-asymmetric-09-9he-asym",
+      "qtl-vers-encapsulated-06-1-5he-cl",
+      "qtl-vers-encapsulated-06-1-5he-tl",
+      "qtl-vers-encapsulated-06-1-5w-cl",
+      "qtl-vers-encapsulated-06-1-5w-tl",
+      "qtl-vers-encapsulated-06-3he-cl",
+      "qtl-vers-encapsulated-06-3he-tl",
+      "qtl-vers-encapsulated-06-3w-cl",
+      "qtl-vers-encapsulated-06-4w-tl",
+      "qtl-vers-grazer-04-1-5he-25d",
+      "qtl-vers-grazer-04-9he-25d",
+      "qtl-vers-insert-08-1-5he-bat",
+      "qtl-vers-insert-08-9he-bat",
+      "qtl-vers-insert-08-9he-gc",
+      "qtl-vers-louver-07-1-5w-df",
+      "qtl-vers-louver-07-3w-df",
+      "qtl-vers-louver-07-4w-df",
+      "qtl-vers-louver-07-5w-df",
+      "qtl-vers-optics-05-1-5he-40d",
+      "qtl-vers-optics-05-9he-40d",
+      "qtl-vers-proud-01-9he-df",
+    ]);
 
     const at = (familyId: string, optionId: string, cctK: number) => {
       const { option } = chosen(familyId, optionId, cctK);
@@ -281,30 +318,115 @@ describe("QTL", () => {
     expect(at("qtl-thin-flat-01", "qtl-thin-flat-01-4w-fr", 2200)).toEqual([expect.closeTo((325 * 314) / 373, 6), 95.5]);
   });
 
+  it("gives the suspended VERS profiles, and LALO-FLAT with a button or a sensor, the light of the plain profile", () => {
+    // QTL tests a lens once and prints the same lumens on both sheets, so a correction belongs in both rows.
+    const light = (row: (typeof rows)[number]) => {
+      const { lumensPerFt, wattsPerFt, cctK, cctRangeK, cri, beamAngleDeg, lens, distribution, outputByCct } = row;
+      return { lumensPerFt, wattsPerFt, cctK, cctRangeK, cri, beamAngleDeg, lens, distribution, outputByCct };
+    };
+    const suspended = rows.filter((row) => row.familyId.includes("-sk-"));
+    expect(new Set(suspended.map((row) => row.familyId)).size).toBe(10);
+    const alone = suspended.filter((row) => {
+      const twin = rows.find((other) => other.id === row.id.replace("-sk-", "-"));
+      if (twin) expect(light(row), row.id).toEqual(light(twin));
+      expect(row.orderCode, row.id).toMatch(/^VERS-\d\d-SK-/);
+      return !twin;
+    });
+    // The sheet of VERS-DROP (10) prints a wrong column for 3.0 W/ft, so its polar lens has no row there.
+    expect(alone.map((row) => row.id)).toEqual(["qtl-vers-drop-sk-10-3w-pr"]);
+    for (const kind of ["-dimmer", "-occupancy"]) {
+      const built = rows.filter((row) => row.familyId === `qtl-lalo-flat${kind}-01`);
+      expect(built).toHaveLength(24);
+      for (const row of built) expect(light(row), row.id).toEqual(light(rows.find((other) => other.id === row.id.replace(kind, ""))!));
+    }
+  });
+
+  it("makes warm dim and tunable white from one strip with two whites, by the supply it is sold with", () => {
+    const twoWhites = rows.filter((row) => row.colorMode !== "static-white" && /DW-/.test(row.orderCode!));
+    expect(twoWhites.length).toBeGreaterThan(500);
+    for (const row of twoWhites) {
+      const [low, high] = row.cctRangeK!.split("-").map(Number);
+      const light = row.colorMode === "warm-dim" ? "warm dim" : "tunable white";
+      expect(notesFor(row).join(), row.id).toContain(`Needs a QTL supply made for ${light}`);
+      expect(row.orderCode, row.id).toMatch(new RegExp(`-${low / 100}/${high / 100}(-|$)`));
+      // Warm dim dims down from its upper color; QTL tested a tunable strip end by end.
+      if (row.colorMode === "warm-dim") expect(row.cctK, row.id).toBe(high);
+      else expect([low, high], row.id).toContain(row.cctK);
+    }
+    // The same profile, strip and lens: more light at the 3000 K end than at the 2700 K end.
+    const lumens = (id: string) => rows.find((row) => row.id === id)!.lumensPerFt!;
+    expect([lumens("qtl-vers-flush-02-2-5he-df-wd"), lumens("qtl-vers-flush-02-2-5he-df-tw")]).toEqual([234, 224]);
+    expect(notesOf("qtl-vers-proud-01", "qtl-vers-proud-01-4he-df-tw")).toContain("Only sold for dry places (DRY)");
+  });
+
   it("has the codes of the order tables, not the names of the tested samples", () => {
-    for (const row of rows) expect(row.orderCode, row.id).toMatch(/^(?!.*(-ST$|-ST-|°))\S+$/);
+    // LUCY is still to come: QTL has published no code for it.
+    const coded = rows.filter((row) => row.familyId !== "qtl-lucy");
+    for (const row of coded) expect(row.orderCode, row.id).toMatch(/^(?!.*(-ST$|-ST-|°))\S+$/);
     const code = (id: string) => rows.find((row) => row.id === id)!.orderCode;
     expect(code("qtl-vers-flush-02-1-5w-df")).toBe("VERS-02-SW-1.5-30-DRY-DF-N/A");
     expect(code("qtl-alta-flat-01-4w-fr")).toBe("ALTA-01-SW-4.0-30-DRY-FR");
     expect(code("qtl-arka-flat-01-1-5w-df")).toBe("AK1SW-1.5-30-DRY-STD-DF");
     expect(code("qtl-quova-standalone-9he-24deg")).toBe("QV-P-STAND-SW-9.0HE-30-DRY-ASYM-N/A");
-    for (const id of families) {
+    // The sheets of the Q-WAY handrail lights print no complete code.
+    for (const id of new Set(coded.map((row) => row.familyId).filter((family) => !family.startsWith("qtl-q-way-")))) {
       const [fullCode] = library.families.find((family) => family.id === id)!.orderingNotes!;
       expect(fullCode.text, id).toMatch(/^The full code adds .*, for example \S+$/);
       expect(fullCode.source.excerpt, id).toBe(`Sample Part Number: ${fullCode.text.split(" ").pop()}`);
     }
   });
 
+  it("warns that LUCY isn't out yet", () => {
+    const spots = rows.filter((row) => row.familyId === "qtl-lucy");
+    expect(spots.map((row) => [row.beamAngleDeg, row.lumens])).toEqual([[20, 1005], [30, 1199], [40, 1210], [50, 1165], [60, 902]]);
+    for (const row of spots) {
+      expect(row.orderCode, row.id).toBeUndefined();
+      const warnings = chosen("qtl-lucy", row.id).option.orderingNotes?.filter((note) => note.warning);
+      expect(warnings?.map((note) => note.text), row.id).toEqual([expect.stringMatching(/^QTL's site says LUCY is coming soon/)]);
+    }
+  });
+
   it("names the places a version isn't sold or allowed for", () => {
+    const closetLimit = (row: (typeof rows)[number]) => {
+      const note = notesFor(row).find((text) => text.startsWith("Not for the storage area of a clothes closet"));
+      return note && Number(/up to ([\d.]+) W\/ft there$/.exec(note)![1]);
+    };
+    const limits = new Map(rows.flatMap((row) => { const limit = closetLimit(row); return limit ? [[row.familyId, limit] as const] : []; }));
+    expect(new Set(limits.values())).toEqual(new Set([2, 4]));
     for (const row of rows) {
-      const notes = notesOf(row.familyId, row.id);
+      const notes = notesFor(row);
       if (/-9\.0HE-/.test(row.orderCode!) && row.familyId.includes("-vers-")) expect(notes, row.id).toContain("Only sold for dry places (DRY)");
-      const closet = notes.find((note) => note.includes("clothes closet"));
-      if (closet) expect(row.wattsPerFt, row.id).toBeGreaterThan(Number(/up to ([\d.]+) W\/ft/.exec(closet)![1]));
+      // Where a sheet prints the limit for closets, every version above it says so, and no other.
+      const limit = limits.get(row.familyId);
+      if (limit === undefined) continue;
+      expect(closetLimit(row), row.id).toBe(row.wattsPerFt! > limit ? limit : undefined);
+      // The sheets for two whites of these series leave closets out.
+      if (row.colorMode !== "static-white" && row.wattsPerFt! <= limit && /^(VERS|OPTI|OP1|OP2|ALTA|ATOM|POP|SLITE|KICKER|TILT)/.test(row.orderCode!)) {
+        expect(notes, row.id).toContain("Only the static white sheet rates this profile for clothes closets. Ask QTL before you put this version in the storage area of one");
+      }
     }
     expect(notesOf("qtl-alta-flat-01", "qtl-alta-flat-01-4w-df")).toContain("Not for the storage area of a clothes closet. QTL allows up to 2.0 W/ft there");
     expect(notesOf("qtl-vers-flush-02", "qtl-vers-flush-02-5w-df")).toContain("Not for the storage area of a clothes closet. QTL allows up to 4.0 W/ft there");
+    expect(notesOf("qtl-thin-flat-01", "qtl-thin-flat-01-3he-df")).toContain("Not sold for wet places (WET)");
     expect(notesOf("qtl-qcap-kurv", "qtl-qcap-kurv-3w-etl").join()).toMatch(/\(WSC\), which is only for indirect coves/);
+  });
+
+  it("says how hot a place may get where the strongest strips go", () => {
+    const limitOf = (row: (typeof rows)[number]) => {
+      const note = row.orderingNotes?.find((item) => item.text.startsWith("Only for places up to "));
+      const limit = note && /^Only for places up to (\d+) °F/.exec(note.text)![1];
+      if (limit) expect(note.source.excerpt, row.id).toMatch(new RegExp(`\\b${limit}(°F)?$`));
+      return limit && Number(limit);
+    };
+    // The sheets of QUOVA, PERI and BOOM and of OPTI's double row print no such table.
+    const strongest = rows.filter((row) => /[-/]9\.0/.test(row.orderCode ?? "") && !/^(QV-|PERI-|BOOM01-|OP1SWDR-)/.test(row.orderCode!));
+    expect(strongest).toHaveLength(86);
+    for (const row of strongest) expect([85, 95, 100, 105], row.id).toContain(limitOf(row));
+    // Encapsulated profiles reach the same heat at 5 or 6 W/ft.
+    const light = (id: string) => limitOf(rows.find((row) => row.id === id)!);
+    expect([light("qtl-embd-encapsulated-03-5w-tl"), light("qtl-vers-encapsulated-06-6he-cl"), light("qtl-vers-encapsulated-06-3w-cl")]).toEqual([95, 105, undefined]);
+    // A DALI or DMX supply drives a strip with two whites with twice the watts.
+    expect(notesOf("qtl-flur-flat-01", "qtl-flur-flat-01-4he-df-tw")).toContain("With a DALI or DMX supply it is only for places up to 100 °F");
   });
 });
 
