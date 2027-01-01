@@ -27,14 +27,28 @@ const clip = new Vector4();
 const corner = new Vector4();
 const behind = new Color();
 
+/** Writes nothing but one depth, the nearest or the farthest. */
+const depthOnly = (depth: "w" | "-w") =>
+  new ShaderMaterial({
+    vertexShader: `void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = ${depth === "w" ? "" : "-"}gl_Position.w; }`,
+    fragmentShader: "void main() { gl_FragColor = vec4(0.0); }",
+    side: DoubleSide,
+    colorWrite: false,
+    depthFunc: AlwaysDepth,
+  });
 /** Opens a picture whose depth is closed: what is drawn later shows only here. */
-const OPENING = new ShaderMaterial({
-  vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w; }",
-  fragmentShader: "void main() { gl_FragColor = vec4(0.0); }",
-  side: DoubleSide,
-  colorWrite: false,
-  depthFunc: AlwaysDepth,
-});
+const OPENING = depthOnly("w");
+const CLOSED = depthOnly("-w");
+
+const mirrorImage = (point: Vector3, n: Vector3) => {
+  const away = 2 * point.dot(n);
+  return new Matrix4().set(
+    1 - 2 * n.x * n.x, -2 * n.x * n.y, -2 * n.x * n.z, away * n.x,
+    -2 * n.y * n.x, 1 - 2 * n.y * n.y, -2 * n.y * n.z, away * n.y,
+    -2 * n.z * n.x, -2 * n.z * n.y, 1 - 2 * n.z * n.z, away * n.z,
+    0, 0, 0, 1,
+  );
+};
 
 export class PlanarReflection {
   readonly target: WebGLRenderTarget;
@@ -66,11 +80,11 @@ export class PlanarReflection {
   /**
    * Draws the reflection in the plane through `point` facing `normal`. False when the camera is behind it.
    *
-   * With `through`, the meshes of the mirror itself, everything beside them stays empty, with an alpha of 0. Seen in
-   * the plane of a floor, the daylight outside lies right behind the foot of each wall, and in a blurred copy it would
-   * run into the room.
+   * With `through`, the meshes of the mirror itself, everything beside them stays empty, with an alpha of 0, and so
+   * does what `walls` hide of them. Seen in the plane of a floor, the daylight outside and the light of the next room
+   * lie right behind the foot of each wall, and in a blurred copy they would run into the room.
    */
-  render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, point: Vector3, normal: Vector3, through?: readonly Mesh[]): boolean {
+  render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, point: Vector3, normal: Vector3, through?: readonly Mesh[], walls: readonly Mesh[] = []): boolean {
     position.setFromMatrixPosition(camera.matrixWorld);
     if (position.clone().sub(point).dot(normal) <= 0.001) return false;
     const mirrored = this.camera;
@@ -106,7 +120,7 @@ export class PlanarReflection {
 
     const previous = renderer.getRenderTarget();
     renderer.setRenderTarget(this.target);
-    if (through) this.open(renderer, through);
+    if (through) this.open(renderer, through, walls, mirrorImage(point, normal));
     else renderer.clear();
     const { autoClear } = renderer;
     renderer.autoClear = !through;
@@ -116,8 +130,8 @@ export class PlanarReflection {
     return true;
   }
 
-  /** Empties the picture and closes it for everything but what lies behind these meshes. */
-  private open(renderer: WebGLRenderer, through: readonly Mesh[]) {
+  /** Empties the picture and closes it for everything but what lies behind these meshes, as far as no wall hides them. */
+  private open(renderer: WebGLRenderer, through: readonly Mesh[], walls: readonly Mesh[], image: Matrix4) {
     const { depth } = renderer.state.buffers;
     const alpha = renderer.getClearAlpha();
     renderer.getClearColor(behind);
@@ -129,13 +143,18 @@ export class PlanarReflection {
 
     const { openings, target } = this;
     const known = openings.children as Mesh[];
-    if (known.length !== through.length || known.some(({ geometry }, i) => geometry !== through[i].geometry)) {
+    const wanted = [...through, ...walls];
+    if (known.length !== wanted.length || known.some(({ geometry }, i) => geometry !== wanted[i].geometry)) {
       openings.clear();
-      for (const { geometry } of through) {
-        const opening = new Mesh(geometry, OPENING);
-        opening.frustumCulled = false;
-        openings.add(opening);
-      }
+      wanted.forEach(({ geometry }, i) => {
+        const isWall = i >= through.length;
+        const part = new Mesh(geometry, isWall ? CLOSED : OPENING);
+        part.frustumCulled = false;
+        part.renderOrder = isWall ? 1 : 0;
+        // The image of a wall stands between the image of the eye and what the wall hides.
+        if (isWall) part.applyMatrix4(image);
+        openings.add(part);
+      });
     }
     const { autoClear } = renderer;
     const { generateMipmaps } = target.texture;

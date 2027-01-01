@@ -50,7 +50,7 @@ import { SceneBuilder } from "../scene/build";
 import { averageRoughness, getFinish } from "../scene/finishes";
 import { roomTop, wallBehind } from "../scene/frames";
 import { roomsOfParts } from "../scene/roomOf";
-import { finishOf, isIn, kindOfSurface, openSpace, shellOf, spaceAt, topOf, type Space } from "../scene/shell";
+import { finishOf, isIn, kindOfSurface, openSpace, shellOf, spaceAt, topOf, type Space, type SurfaceKind } from "../scene/shell";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import { thisComputer, type TraceOptions } from "../trace/client";
 import { UNLIT, type TraceView } from "../trace/room";
@@ -1185,12 +1185,13 @@ export class StudioEngine {
       const sees = (x: number, y: number, z: number) => !walls || !isBlocked(walls, eye.x, eye.y, eye.z, x, y, z);
       if (this.settings.floorReflection && this.floorIsPolished()) {
         this.floorMirror.setSize(width * 0.5, height * 0.5);
-        const floor = this.meshes.filter((drawn) => drawn.owner.kind === "surface" && kindOfSurface(drawn.owner.id) === "floor");
-        for (const { mesh } of floor) mesh.visible = false;
+        const surfaces = (kind: SurfaceKind) => this.meshes.filter(({ owner }) => owner.kind === "surface" && kindOfSurface(owner.id) === kind).map(({ mesh }) => mesh);
+        const floor = surfaces("floor");
+        for (const mesh of floor) mesh.visible = false;
         this.setLenses(new Vector3(eye.x, -eye.y, eye.z), 30 / this.exposure);
         pictureSize.value.set(width * 0.5, height * 0.5);
-        const drawn = this.floorMirror.render(renderer, this.scene, perspective, new Vector3(0, 0, 0), new Vector3(0, 1, 0), floor.map(({ mesh }) => mesh));
-        for (const { mesh } of floor) mesh.visible = true;
+        const drawn = this.floorMirror.render(renderer, this.scene, perspective, new Vector3(0, 0, 0), new Vector3(0, 1, 0), floor, surfaces("wall"));
+        for (const mesh of floor) mesh.visible = true;
         if (drawn) {
           shared.uMirror.value = this.floorMirror.target.texture;
           shared.uMirrorMatrix.value.copy(this.floorMirror.matrix);
