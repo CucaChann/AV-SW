@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { studioCatalog } from "../catalog";
 import { GENERIC_FAMILIES } from "../catalog/generic";
-import { createCatalog, type LightFamily, type LightOption } from "../catalog/types";
+import { chosenVersion } from "../catalog/resolve";
+import { isPlasteredIn, type BrandChoice } from "../catalog/roles";
+import { createCatalog, openingOf, type LightFamily, type LightOption } from "../catalog/types";
 import { fixtureAxes } from "../light/assemble";
 import { parseStudioDocument } from "../model/schema";
 import { TEMPLATES } from "../model/templates";
@@ -361,5 +364,51 @@ describe("light this room", () => {
     const accents = zones.find((zone) => zone.name === "Accents")!;
     expect(accents.control).toBe("phase");
     expect(new Set(fixtures.filter((item) => item.zoneId === accents.id).map((item) => item.product.optionId))).toEqual(new Set(["phase"]));
+  });
+});
+
+describe("light this room with what the makers sell", () => {
+  const full = studioCatalog();
+  const lit = (id: string, brands: BrandChoice) => {
+    const empty = template(id);
+    const scene = buildScene(empty);
+    const { document, notes } = autoLight(empty, scene, full, { brands });
+    const edges = new Map(scene.slots.map((slot) => [slot.id, slot]));
+    return {
+      document,
+      notes: notes.map(({ text }) => text),
+      lights: document.fixtures.map((light) => chosenVersion(full, light.product)!),
+      strips: document.runs.map(({ slotId, product }) => ({ ...edges.get(slotId!)!, product, ...chosenVersion(full, product)! })),
+    };
+  };
+
+  it("puts nothing on cabinets and shelves that has to be plastered into drywall", () => {
+    const { document, notes, strips } = lit("great-room", { recessed: "DMF", linear: "PureEdge Lighting" });
+    const built = strips.filter(({ ownerId }) => ownerId !== "room");
+    expect(new Set(built.map(({ kind }) => kind))).toEqual(new Set(["panel", "toe-kick", "shelf", "cove", "drapery"]));
+    expect(new Set(built.map(({ family }) => family.review))).toEqual(new Set(["generic"]));
+    expect(notes).toContain("PureEdge Lighting: the library has nothing for grazing, low glow, shelves and cove on cabinets, so placeholders are used");
+    // In the ceiling it belongs, and there is one for it.
+    const ceiling = strips.filter(({ ownerId }) => ownerId === "room");
+    expect(ceiling).toHaveLength(4);
+    for (const { family } of ceiling) expect([family.brand, isPlasteredIn(family)]).toEqual(["PureEdge Lighting", true]);
+    // The two kinds of cove share a zone, which has to dim both.
+    const cove = document.zones.find(({ name }) => name === "Cove")!;
+    for (const { controls } of strips.filter(({ kind }) => kind === "cove").map(({ family }) => family)) expect(controls).toContain(cove.control);
+  });
+
+  it.each(["DMF", "Element"])("keeps to one size of trim in a ceiling: %s", (recessed) => {
+    for (const color of ["static", "warm-dim"] as const) {
+      const { document, lights } = lit("bedroom", { recessed, linear: "QTL", color });
+      expect(document.zones.map(({ name }) => name)).toEqual(expect.arrayContaining(["Downlights", "Accents"]));
+      expect(new Set(lights.map(openingOf)).size, color).toBe(1);
+    }
+  });
+
+  it("starts warm dimming from one white in the whole room", () => {
+    for (const id of ["kitchen", "bedroom"]) {
+      const { document } = lit(id, { recessed: "DMF", linear: "QTL", color: "warm-dim" });
+      expect(new Set([...document.fixtures, ...document.runs].map(({ product }) => product.cctK)), id).toEqual(new Set([3000]));
+    }
   });
 });

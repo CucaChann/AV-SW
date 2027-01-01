@@ -9,7 +9,7 @@ import { roomOf } from "../scene/roomOf";
 import type { Space } from "../scene/shell";
 import type { LightSlot } from "../scene/types";
 import { artLights, downlightGrid, tiltRange, wallWashRow, type Spot } from "./assist";
-import { SLOT_LAYER } from "./autoLight";
+import { isOnMillwork, SLOT_LAYER } from "./autoLight";
 import { WALL_WASH_SETBACK_IN } from "./rules";
 import { spacingCriterion } from "./spacing";
 import { zoneForNew } from "./zoning";
@@ -101,11 +101,13 @@ export function productForJob(document: StudioDocument, catalog: Catalog, role: 
 
 /** Lights edges with what the room already uses in the same kind of place. */
 export function lightEdges(document: StudioDocument, catalog: Catalog, slots: LightSlot[], all: LightSlot[]): Applied {
-  const layerOf = new Map(all.map((slot) => [slot.id, SLOT_LAYER[slot.kind].layer]));
+  // What is plastered into the ceiling for a cove doesn't go on top of a cabinet.
+  const placeOf = (slot: LightSlot) => `${SLOT_LAYER[slot.kind].layer} ${isOnMillwork(slot)}`;
+  const places = new Map(all.map((slot) => [slot.id, placeOf(slot)]));
   const products = new Map<LayoutRole, ProductChoice>();
   const pick = (slot: LightSlot) => {
-    const { layer, role } = SLOT_LAYER[slot.kind];
-    const alike = document.runs.find((run) => run.slotId && layerOf.get(run.slotId) === layer);
+    const { role } = SLOT_LAYER[slot.kind];
+    const alike = document.runs.find((run) => run.slotId && places.get(run.slotId) === placeOf(slot));
     if (alike) return alike.product;
     if (!products.has(role)) products.set(role, productFor(role, catalog));
     return products.get(role)!;

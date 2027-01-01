@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "./generic";
-import { brandProduct, brandsFor, type BrandChoice, type LayoutRole } from "./roles";
+import { brandProduct, brandsFor, productFor, type BrandChoice, type LayoutRole } from "./roles";
 import { HANGING_BAR, SHELF_LIGHT } from "./testing/lines";
 import { createCatalog, type ColorMode, type LightFamily, type LightOption } from "./types";
 import { studioCatalog } from ".";
@@ -118,5 +118,71 @@ describe("what a first layout starts from", () => {
       const grazer = bundled.get(brandProduct("grazer", bundled, { linear: brand })!.familyId)!;
       expect(`${grazer.name} ${grazer.description}`, brand).toMatch(/graz/i);
     }
+  });
+
+  const COLORS = [undefined, "static", "warm-dim", "tunable", "full-color"] as const;
+  const MILLWORK = ["shelf", "counter", "path"] as const;
+
+  it("is nothing that has to be plastered into drywall on a shelf, a cabinet or a stair", () => {
+    for (const brand of brandsFor(bundled, "linear")) {
+      for (const color of COLORS) {
+        const brands = { linear: brand, color };
+        const picks = [...MILLWORK.map((role) => brandProduct(role, bundled, brands)), brandProduct("cove", bundled, brands, { onMillwork: true })];
+        for (const choice of picks) expect(bundled.get(choice?.familyId ?? "")?.description ?? "", brand).not.toMatch(/plaster-in|mud-in/i);
+      }
+    }
+    // Right for a cove in the ceiling. Everywhere else a maker that has nothing else gets a placeholder.
+    const channel = { ...SHELF_LIGHT, id: "in-drywall", brand: "Acme", description: "Plaster-in channel with a diffused lens." };
+    const own = createCatalog([...GENERIC_FAMILIES, channel]);
+    expect(brandProduct("cove", own, { linear: "Acme" })?.familyId).toBe(channel.id);
+    expect(brandProduct("cove", own, { linear: "Acme" }, { onMillwork: true })).toBeNull();
+    expect(productFor("shelf", own, { linear: "Acme" }).familyId).toBe("generic-linear");
+  });
+
+  it("starts warm dimming from the same white in every kind of light", () => {
+    const roles = { recessed: ["general", "accent", "wash"], linear: ["cove", "shelf", "counter", "path", "grazer"] } as const;
+    for (const kind of ["recessed", "linear"] as const) {
+      for (const brand of brandsFor(bundled, kind)) {
+        for (const role of roles[kind]) {
+          const choice = brandProduct(role, bundled, { [kind]: brand, color: "warm-dim" });
+          if (choice) expect(choice.cctK, `${brand}, ${role}`).toBe(3000);
+        }
+      }
+    }
+  });
+
+  it("shows colors well on art and everywhere else", () => {
+    for (const brand of brandsFor(bundled, "recessed")) {
+      for (const color of COLORS) {
+        for (const role of ["general", "accent", "wash"] as const) {
+          for (const beamDeg of role === "general" ? [25, 40, 58, 80] : [undefined]) {
+            if (!brandProduct(role, bundled, { recessed: brand, color })) continue;
+            const { line, option: chosen } = pick(role, brand, color, beamDeg);
+            expect(chosen.cri ?? 90, `${role}: ${line.name}, ${chosen.label}`).toBeGreaterThanOrEqual(90);
+          }
+        }
+      }
+    }
+  });
+
+  it("matches the trims that are there already, unless they don't suit the job", () => {
+    const inches = (size: number) => size * 0.0254;
+    const line = (id: string, size: number, versions: Partial<LightOption>[]): LightFamily => ({
+      ...family(id, "static", versions.map((change, index) => option({ id: `${id}-${index}`, ...change }))),
+      aperture: inches(size),
+    });
+    const spot = { form: "adjustable", beamDeg: 25, lumens: 750 } as const;
+    const lines = createCatalog([
+      line("down-3", 3, [{}]),
+      line("aim-4", 4, [spot]),
+      line("square-3", 3, [{ ...spot, square: true }]),
+      line("aim-3", 3, [{ ...spot, lumens: 1000 }]),
+      line("wide-3", 3, [{ ...spot, beamDeg: 60 }]),
+    ]);
+    const used = [brandProduct("general", lines, { recessed: "Acme" })!];
+    expect(brandProduct("accent", lines, { recessed: "Acme" })!.familyId).toBe("aim-4");
+    expect(brandProduct("accent", lines, { recessed: "Acme" }, { used })!.familyId).toBe("aim-3");
+    const without = createCatalog(lines.families.filter(({ id }) => id !== "aim-3"));
+    expect(brandProduct("accent", without, { recessed: "Acme" }, { used })!.familyId).toBe("aim-4");
   });
 });

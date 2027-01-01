@@ -2,9 +2,10 @@
 import type { ControlType, ProductChoice } from "../model/types";
 import { defaultChoice } from "../model/operations";
 import type { MeasuredBeam } from "../photometry/distribution";
-import { groupBy, wordList } from "../report/format";
+import { groupBy, unique, wordList } from "../report/format";
 import { isHangingLine } from "./forms";
-import { tiltLimit, type Catalog, type ColorMode, type FixtureForm, type LightFamily, type LightOption } from "./types";
+import { chosenVersion } from "./resolve";
+import { isSquare, openingOf, tiltLimit, type Catalog, type ColorMode, type FixtureForm, type LightFamily, type LightOption } from "./types";
 
 export type LayoutRole = "general" | "accent" | "wash" | "track" | "cove" | "shelf" | "counter" | "path" | "grazer";
 
@@ -30,14 +31,16 @@ type RoleSpec = {
   aims?: number;
   /** Sits under a shelf, tread or cabinet, where a wide profile shows. */
   slim?: boolean;
+  /** Sits on cabinets or a bookcase. */
+  onMillwork?: boolean;
   /** What a light made for this job says of itself, and one made for the opposite. */
   made?: RegExp;
   not?: RegExp;
   fallback: { familyId: string; beamDeg?: number; output: number; watts: number };
 };
 
-/** What a layout knows about the light it wants; `tilt` is how far it has to lean, degrees, and `used` holds the product lines already in the room. */
-export type LightTarget = { beamDeg?: number; output?: number; tilt?: number; used?: ReadonlySet<string> };
+/** What a layout knows about the light it wants; `tilt` is how far it has to lean, degrees, and `used` holds the products already in the room. */
+export type LightTarget = { beamDeg?: number; output?: number; tilt?: number; onMillwork?: boolean; used?: readonly ProductChoice[] };
 
 const recessed = (brands: BrandChoice) => brands.recessed;
 const linear = (brands: BrandChoice) => brands.linear;
@@ -87,6 +90,12 @@ const SPECIAL: ReadonlyArray<{ words: RegExp; cost: number }> = [
 /** Widest profile that still disappears under a shelf edge, metres. */
 const SLIM = 0.026;
 
+/** The white every layer of a first layout starts from, kelvin. */
+const START_CCT = 3000;
+
+/** A channel that is set into drywall and covered with compound, which wood and stone don't take. By the words of the library again. */
+export const isPlasteredIn = ({ group, description }: Pick<LightFamily, "group" | "description">) => group === "Linear" && /\b(plaster-in|mud-in)\b/i.test(description);
+
 /** Distance between two quantities on a scale where doubling always counts the same. */
 const steps = (a: number, b: number) => Math.abs(Math.log2(a / b));
 
@@ -100,6 +109,7 @@ function misfit(role: RoleSpec, family: LightFamily, option: LightOption): numbe
   // Track bars come in one length; built-in light has to follow the millwork, and doesn't hang in the open.
   if (option.pieceLength || isHangingLine(option)) return null;
   if (role.aims && tiltLimit({ family, option }).degrees < role.aims) return null;
+  if ((role.slim || role.onMillwork) && isPlasteredIn(family)) return null;
   const output = option.form === "linear" ? option.lumensPerFt : option.lumens;
   if (!output) return null;
   let value = steps(output, role.output);
@@ -121,6 +131,9 @@ function misfit(role: RoleSpec, family: LightFamily, option: LightOption): numbe
   if (option.distribution === "spot" && option.measured) value += Math.max(0, steps(across(option.measured), 2 * option.measured.sideHalf) - 0.2);
   // Static white unless asked otherwise.
   if (family.colorMode !== "static") value += 0.35;
+  // Side by side, two whites show, and so does poor color on art and skin.
+  if (family.cctOptions.length > 0 && !family.cctOptions.includes(START_CCT)) value += 0.5;
+  if (option.cri !== undefined && option.cri < 90) value += 0.5;
   return value;
 }
 
@@ -141,26 +154,41 @@ const STAND_INS: ColorMode[] = ["static", "warm-dim", "tunable", "full-color"];
 /** Closest product in the preferred brand, or null when it makes none for the job. */
 export function brandProduct(role: LayoutRole, catalog: Catalog, brands: BrandChoice, target: LightTarget = {}): ProductChoice | null {
   const own = ROLES[role];
-  const spec = { ...own, beamDeg: target.beamDeg ?? own.beamDeg, output: target.output ?? own.output, aims: own.aims && Math.max(own.aims, target.tilt ?? 0) };
+  const spec = {
+    ...own,
+    onMillwork: target.onMillwork,
+    beamDeg: target.beamDeg ?? own.beamDeg,
+    output: target.output ?? own.output,
+    aims: own.aims && Math.max(own.aims, target.tilt ?? 0),
+  };
   const brand = spec.brand(brands);
   if (!brand) return null;
   const lines = catalog.families.filter((family) => family.brand === brand && family.review !== "generic");
-  if (!brands.color) return closest(spec, lines, target);
+  const used = (target.used ?? []).flatMap((choice) => chosenVersion(catalog, choice) ?? []);
+  if (!brands.color) return closest(spec, lines, used);
   for (const color of [brands.color, ...STAND_INS]) {
-    const choice = closest(spec, lines.filter((family) => family.colorMode === color), target);
+    const choice = closest(spec, lines.filter((family) => family.colorMode === color), used);
     if (choice) return choice;
   }
   return null;
 }
 
-function closest(spec: RoleSpec, lines: LightFamily[], target: LightTarget): ProductChoice | null {
+type Version = { family: LightFamily; option: LightOption };
+
+/** Of one line, or from one maker with the same opening in the ceiling. */
+const match = (a: Version, b: Version) =>
+  (a.family.libraryId ?? a.family.id) === (b.family.libraryId ?? b.family.id) ||
+  ([a, b].every(({ family }) => family.group === "Recessed") && a.family.brand === b.family.brand && openingOf(a) === openingOf(b) && isSquare(a) === isSquare(b));
+
+function closest(spec: RoleSpec, lines: LightFamily[], used: readonly Version[]): ProductChoice | null {
   let best: { family: LightFamily; option: LightOption; value: number } | null = null;
   for (const family of lines) {
     for (const option of family.options) {
       const fit = misfit(spec, family, option);
       if (fit === null) continue;
-      // Matching trims and spares: stay with a line the room already has unless another is clearly closer.
-      const value = fit + (target.used?.size && !target.used.has(family.libraryId ?? family.id) ? 0.3 : 0);
+      // Matching trims and spares: stay with what the room already has unless another is clearly closer. In a ceiling it shows more than under a shelf.
+      const other = used.length > 0 && !used.some((version) => match(version, { family, option }));
+      const value = fit + (other ? (option.form === "linear" ? 0.3 : 0.6) : 0);
       if (!best || value < best.value) best = { family, option, value };
     }
   }
@@ -180,15 +208,23 @@ export function productFor(role: LayoutRole, catalog: Catalog, brands: BrandChoi
 
 const LIGHT_SOURCES: Record<ColorMode, string> = { static: "static white", "warm-dim": "warm dim", tunable: "tunable white", "full-color": "full color" };
 
-/** What to tell someone whose brand doesn't make the light source they asked for: which layers of light got another one. */
-export function standInNotes(layers: ReadonlyMap<string, LightFamily>, color: ColorMode | undefined): string[] {
-  if (!color) return [];
-  const others = [...layers].filter(([, family]) => family.review !== "generic" && family.colorMode !== color);
-  return groupBy(others, ([, family]) => JSON.stringify([family.brand, family.colorMode])).map((group) => {
-    const [, { brand, colorMode }] = group[0];
-    const names = wordList(group.map(([layer]) => layer.toLowerCase()));
-    return `${brand}: the library has no ${LIGHT_SOURCES[color]} for ${names}, so ${LIGHT_SOURCES[colorMode]} is used`;
-  });
+/** A layer of light in the room, and what was picked for it. */
+export type PickedLayer = { layer: string; role: LayoutRole; family: LightFamily };
+
+/** What to tell someone whose brands don't make what they asked for: which layers of light got a placeholder, or another light source. */
+export function standInNotes(layers: readonly PickedLayer[], brands: BrandChoice = {}): string[] {
+  const { color } = brands;
+  const names = (group: readonly PickedLayer[]) => wordList(unique(group.map(({ layer }) => layer.toLowerCase())));
+  const wanted = ({ role }: PickedLayer) => ROLES[role].brand(brands) ?? "";
+  const missing = layers.filter((picked) => picked.family.review === "generic" && wanted(picked));
+  const others = layers.filter(({ family }) => color && family.review !== "generic" && family.colorMode !== color);
+  return [
+    ...groupBy(missing, wanted).map((group) => `${wanted(group[0])}: the library has nothing for ${names(group)}, so placeholders are used`),
+    ...groupBy(others, ({ family }) => JSON.stringify([family.brand, family.colorMode])).map((group) => {
+      const { brand, colorMode } = group[0].family;
+      return `${brand}: the library has no ${LIGHT_SOURCES[color!]} for ${names(group)}, so ${LIGHT_SOURCES[colorMode]} is used`;
+    }),
+  ];
 }
 
 const CONTROL_ORDER: ControlType[] = ["lutron-ketra", "phase", "0-10v", "lutron-ecosystem", "dali", "dmx", "switched"];

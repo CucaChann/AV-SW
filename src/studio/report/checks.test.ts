@@ -610,6 +610,21 @@ describe("checks on linear light", () => {
     expect(brief(find(empty.room.document))).toEqual([["problem", "L1: start and end are the same point. Draw it again or remove it."]]);
   });
 
+  it("points out a channel for drywall that sits on a piece", () => {
+    const { room, zone } = runs();
+    const added = addElement(room.document, element({}));
+    room.document = added.document;
+    const slot = sceneOf(room.document).slots.find((item) => item.id === `${added.id}/top`)!;
+    room.document = addRun(room.document, { product: kurv, slot, zoneId: zone }).document;
+    // In a ceiling or a wall it is right.
+    room.run(zone, kurv, 48);
+    const own = createCatalog([{ ...KURV, description: "Plaster-in channel that recesses in drywall." }]);
+    expect(brief(titled(room.document, "Made for drywall", own))).toEqual([
+      ["check", "L1: QTL Q-CAP KURV is a channel that gets plastered into drywall. Pick another product for wood, stone or glass."],
+    ]);
+    expect(titled(room.document, "Made for drywall")).toEqual([]);
+  });
+
   it("counts lights without a mark instead of leaving a gap", () => {
     const { room, zone } = spots();
     room.fixture(zone, spot, 6, 0, { tag: "" });

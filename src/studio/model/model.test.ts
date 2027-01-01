@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
 import { extentOf } from "../catalog/bodies";
 import { GENERIC_FAMILIES } from "../catalog/generic";
-import { resolveProduct } from "../catalog/resolve";
+import { chosenVersion, resolveProduct } from "../catalog/resolve";
 import { createCatalog } from "../catalog/types";
 import { assembleLights, LayerTable } from "../light/assemble";
 import { studioReport } from "../report";
@@ -94,7 +94,15 @@ describe("products in starter rooms", () => {
 
   it.each(lit)("%s passes the studio's own checks", (_id, document) => {
     const { checks } = studioReport(document, buildScene(document), full);
-    expect(checks.filter((finding) => finding.severity === "problem").map((finding) => finding.detail)).toEqual([]);
+    expect(checks.filter(({ severity, title }) => severity === "problem" || title === "Made for drywall").map((finding) => finding.detail)).toEqual([]);
+  });
+
+  it.each(lit)("%s starts from one white and shows colors well", (_id, document) => {
+    const versions = [...document.fixtures, ...document.runs]
+      .map(({ tag, product }) => ({ tag, cctK: product.cctK, ...chosenVersion(full, product)! }))
+      .filter(({ family }) => family.review !== "generic");
+    expect(new Set(versions.map(({ cctK }) => cctK)).size).toBe(1);
+    for (const { tag, option } of versions) expect(option.cri ?? 90, tag).toBeGreaterThanOrEqual(90);
   });
 
   it("shows many makers across the rooms", () => {

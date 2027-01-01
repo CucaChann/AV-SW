@@ -241,7 +241,7 @@ function bedroom(catalog: Catalog) {
     }),
     catalog,
     2700,
-    { recessed: "DMF", linear: "PureEdge Lighting", grazer: "QTL", color: "warm-dim" },
+    { recessed: "DMF", linear: "QTL", color: "warm-dim" },
   );
   d.zone("Cove").zone("Headboard").zone("Lamps").zone("Reading").zone("Accents").zone("Low glow");
   d.onWall("headboard", "Headboard", "north", 0, { id: "headboard", params: { width: 3.9, height: 1.3, bed: 1.95 }, finishes: { fabric: "linen-natural", wood: "walnut-veneer" } });
@@ -284,7 +284,7 @@ function bedroom(catalog: Catalog) {
   d.linear("toe", "Low glow", { owner: "headboard", keys: ["nightstand-left", "nightstand-right"] });
   for (const x of [-1.38, 1.38]) d.lamp("table-lamp", "Lamps", x, 0.54, -2.34);
   for (const x of [-0.5, 0.5]) d.ceiling("accent", "Reading", x, -1.2, { at: [x, 0.7, -1.75], beamDeg: 20, lumens: 450 });
-  for (const z of [-0.45, 0.1]) d.ceiling("accent", "Accents", -2.3, z - 0.02, { at: [-3, 1.65, z * 0.6 - 0.1], beamDeg: 30, lumens: 550 });
+  for (const z of [-0.45, 0.1]) d.ceiling("accent", "Accents", -2.38, z - 0.02, { at: [-3, 1.65, z * 0.6 - 0.1], beamDeg: 40, lumens: 550 });
   d.linear("grazer", "Accents", { kinds: ["drapery"] }, { lumens: 180, watts: 2.8 });
   d.ceiling("downlight", "Reading", 2.2, 1.2, { beamDeg: 25, lumens: 500 });
 

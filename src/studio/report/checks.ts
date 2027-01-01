@@ -2,6 +2,7 @@
  * What to look at before a design goes out. Only says what the design and the
  * product data can prove: a limit nobody recorded is never reported as broken.
  */
+import { isPlasteredIn } from "../catalog/roles";
 import { tiltLimit, type Catalog } from "../catalog/types";
 import type { StudioDocument } from "../model/types";
 import type { SceneGeometry } from "../scene/types";
@@ -204,6 +205,17 @@ function runFindings(input: ReportInput, runs: RunLight[]): Finding[] {
         severity: "check",
         title: "Edge is gone",
         detail: `${names}: mounted on an edge that no longer exists. Put ${them(group)} on another edge or remove ${them(group)}.`,
+      }),
+    ),
+    ...each(
+      runs.filter(({ run, detached, product }) => run.slotId !== null && !detached && !run.slotId.startsWith("room/") && isPlasteredIn(product.family)),
+      byFamily,
+      ({ product }, names) => ({
+        topic: "drywall",
+        severity: "check",
+        title: "Made for drywall",
+        detail: `${names}: ${productName(product)} is a channel that gets plastered into drywall. Pick another product for wood, stone or glass.`,
+        unverified: product.unverified,
       }),
     ),
     ...each(

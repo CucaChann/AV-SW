@@ -121,7 +121,7 @@ export class Draft {
   private zoneIds = new Map<string, string>();
   /** Zones whose dimming type follows the products in them. */
   private openZones = new Set<string>();
-  private used = new Set<string>();
+  private used: ProductChoice[] = [];
 
   constructor(
     name: string,
@@ -226,7 +226,7 @@ export class Draft {
     const branded = job && brandProduct(job, this.catalog, this.brands, { beamDeg: spec.beamDeg, output: spec.lumens, tilt, used: this.used });
     if (branded) {
       const real = this.catalog.get(branded.familyId)!;
-      this.used.add(real.libraryId ?? real.id);
+      this.used.push(branded);
       return {
         ...inColor(real, branded, closestWhite(real, spec.cctK ?? this.cctK)),
         finish: real.finishes.find((finish) => spec.finish && finish.toLowerCase().includes(spec.finish.toLowerCase())) ?? branded.finish,

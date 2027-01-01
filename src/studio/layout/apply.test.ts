@@ -208,6 +208,19 @@ describe("lighting one piece with what the room uses", () => {
     expect(new Set(document.runs.map((run) => run.product.familyId))).toEqual(new Set([lit.runs[0].product.familyId]));
     expect(new Set(document.runs.map((run) => run.zoneId)).size).toBe(1);
   });
+
+  it("doesn't put what is plastered into the ceiling on top of a bookcase", () => {
+    const room = template("great-room");
+    const { slots } = buildScene(room);
+    const coves = slots.filter((slot) => slot.kind === "cove");
+    const inCeiling = coves.filter(({ ownerId }) => ownerId === "room");
+    const product = pick("pureedge-reveal-cove");
+    const lit = fitSlots({ ...room, runs: [] }, catalog, product, inCeiling.slice(0, 1)).document;
+    const { runs } = lightEdges(lit, catalog, coves, slots).document;
+    const used = (own: typeof coves) => new Set(runs.filter(({ slotId }) => own.some(({ id }) => id === slotId)).map((run) => run.product.familyId));
+    expect(used(inCeiling)).toEqual(new Set([product.familyId]));
+    expect(used(coves.filter((slot) => !inCeiling.includes(slot)))).toEqual(new Set(["generic-linear"]));
+  });
 });
 
 describe("where a beam lands", () => {
