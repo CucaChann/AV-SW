@@ -4,7 +4,7 @@ import type { StudioEngine } from "../../engine/studioEngine";
 import { wordList } from "../../report/format";
 import { useStudio, useStudioState } from "../context";
 import { Button, Dialog } from "../controls";
-import { roomFile, saveFile, slug } from "../files";
+import { saveFile, slug } from "../files";
 
 type Job = "blender" | "glb" | "room";
 
@@ -26,7 +26,7 @@ async function lightReady(engine: StudioEngine) {
   for (let i = 0; i < 100 && !engine.settled; i += 1) await new Promise((resolve) => window.setTimeout(resolve, 300));
 }
 
-export function ExportDialog({ onClose }: { onClose(): void }) {
+export function ExportDialog({ onSaveRoom, onClose }: { /** Gives the name of the room's file, or null when the person cancels. */ onSaveRoom(): Promise<string | null>; onClose(): void }) {
   const { engine, base, notify } = useStudio();
   const { document } = useStudioState();
   const [busy, setBusy] = useState<Job | null>(null);
@@ -48,8 +48,8 @@ export function ExportDialog({ onClose }: { onClose(): void }) {
   /** Null when the person closed the save window. */
   const make = async (job: Job): Promise<Saved | null> => {
     if (job === "room") {
-      const { name, data } = roomFile(document);
-      return (await saveFile(name, data)) ? { name, missing: [] } : null;
+      const name = await onSaveRoom();
+      return name ? { name, missing: [] } : null;
     }
     if (!engine?.plan || !engine.geometry) throw new Error("The room is still loading. Try again in a moment.");
     // The exporters are large and most visits don't need them.

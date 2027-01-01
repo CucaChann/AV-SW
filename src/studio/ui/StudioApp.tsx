@@ -359,7 +359,7 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
       {dialog === "furnish" ? <FurnishDialog onClose={close} /> : null}
       {dialog === "auto" ? <AutoLightDialog onClose={close} /> : null}
       {dialog === "schedule" ? <ReportsDialog onClose={close} /> : null}
-      {dialog === "export" ? <ExportDialog onClose={close} /> : null}
+      {dialog === "export" ? <ExportDialog onSaveRoom={() => keeper.toFile()} onClose={close} /> : null}
       {dialog === "photo" ? <PhotoDialog onClose={close} /> : null}
       {dialog === "about" ? <AboutDialog onClose={close} /> : null}
       {dialog === "plan" ? <ChangePlan store={store} onClose={close} /> : null}
