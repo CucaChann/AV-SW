@@ -314,7 +314,7 @@ function gallery(catalog: Catalog) {
   d.zone("Wall wash").zone("Art accents").zone("Stone graze").zone("Perimeter");
   d.onWall("feature-panel", "Stone wall", "north", 0, { id: "stone", params: { width: 3.4, height: 4.5, thickness: 0.05 }, finishes: { face: "stone-split" } });
   d.onFloor("plinth", "Plinth", 0, -3.45, { params: { width: 0.5, depth: 0.5, height: 0.9 }, finishes: { body: "stone-black" } });
-  d.model("sculpture-horse-bronze", "Bronze", 0, -3.45, { elevation: 0.9, rotation: 60, params: { scale: 1.4 } });
+  d.model("sculpture-horse-bronze", "Bronze", 0, -3.45, { elevation: inches(35), rotation: 60, params: { scale: 1.4 } });
   [["art-field", 1.5, 1.7], ["art-blocks", 1.5, 1.7], ["art-horizon", 1.5, 1.7]].forEach(([art, width, height], index) => {
     d.onWall("art", `Painting ${index + 1}`, "west", 2.5 - index * 2.7, { elevation: 0.8, params: { width: Number(width), height: Number(height), frame: 1 }, finishes: { art: String(art), frame: "metal-black" } });
   });

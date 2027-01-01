@@ -14,6 +14,7 @@ import * as edit from "./operations";
 import { updateRoom } from "./roomChange";
 import { parseStudioDocument, StudioFileError } from "./schema";
 import { CHANNEL_LIFT, elementSize, firstDrop, placeFixtureAt, settleFurniture } from "./placement";
+import { holderFinder } from "./standing";
 import { StudioStore } from "./store";
 import { TEMPLATES } from "./templates";
 import type { StudioDocument, Vec3 } from "./types";
@@ -57,6 +58,22 @@ describe("starter rooms", () => {
     const tags = [...document.fixtures, ...document.runs].map((entry) => entry.tag);
     expect(new Set(tags).size).toBe(tags.length);
     expect(document.views!.length).toBeGreaterThan(0);
+  });
+
+  it("have nothing in the air above what it stands on", () => {
+    for (const item of TEMPLATES) {
+      const document = item.build(catalog);
+      const holderOf = holderFinder(document);
+      for (const piece of document.elements) {
+        const holder = holderOf(piece);
+        // Other millwork reaches higher than where things stand on it.
+        if (!holder || !["model", "plinth"].includes(holder.kind)) continue;
+        const gap = piece.elevation - holder.elevation - elementSize(holder, document.room).height;
+        expect(gap, `${piece.name} in the ${item.id}`).toBeLessThan(0.001);
+        // A throw and a tray sink into what is soft.
+        expect(gap, `${piece.name} in the ${item.id}`).toBeGreaterThan(-0.011);
+      }
+    }
   });
 });
 

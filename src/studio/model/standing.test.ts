@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
 import { fixtureAxes } from "../light/assemble";
 import { addFixtures, addRun, defaultChoice, moveElement, removeSelection, standOnRugs, updateElement } from "./operations";
-import { holderFinder } from "./standing";
+import { holderFinder, loadOf } from "./standing";
 import { StudioStore } from "./store";
 import { TEMPLATES } from "./templates";
 import type { Element, FixtureMount, StudioDocument, Vec3 } from "./types";
@@ -129,6 +129,74 @@ describe("moving a piece", () => {
     const turned = ([x, y, z]: Vec3) => [z, y, -x];
     turned([0.3, 0.708, 0.1]).forEach((value, axis) => expect(moved.position[axis] - [1, 0, 0.5][axis]).toBeCloseTo(value));
     turned(fixtureAxes(light).axis).forEach((value, axis) => expect(fixtureAxes(moved).axis[axis]).toBeCloseTo(value));
+  });
+});
+
+describe("a piece in another size", () => {
+  const find = <T extends { id: string }>(items: T[], id: string) => items.find((item) => item.id === id)!;
+  const back = -template("empty").room.depth / 2;
+
+  it("has on its top what stood on its top, each with what stands on that", () => {
+    const start = roomWith({ id: "table", modelId: "dining-table-stone-oak", x: 1 }, { id: "books", modelId: "books-stack", x: 1.4, z: 0.1, elevation: 0.745 }, { id: "chair", modelId: "dining-chair-barrel", x: 1, z: 1 });
+    const { document, ids } = addFixtures(start, [{ product, mount: "floor", position: [1.42, 0.841, 0.12], normal: UP }]);
+    for (const scale of [0.6, 1.4]) {
+      const next = moveElement(document, "table", { params: { scale } });
+      const books = find(next.elements, "books");
+      expect(books.elevation).toBeCloseTo(0.745 * scale, 6);
+      expect([books.x, books.z]).toEqual([expect.closeTo(1 + 0.4 * scale, 6), expect.closeTo(0.1 * scale, 6)]);
+      const [x, y, z] = find(next.fixtures, ids[0]).position;
+      expect([x - books.x, y - books.elevation, z - books.z]).toEqual([expect.closeTo(0.02, 6), expect.closeTo(0.096, 6), expect.closeTo(0.02, 6)]);
+      expect(find(next.elements, "chair")).toBe(find(document.elements, "chair"));
+    }
+  });
+
+  it("keeps things on the face of millwork they were on", () => {
+    const table = roomWith({ id: "table", kind: "table", params: { height: 0.75 } }, { id: "vase", modelId: "vase-bottle-white", x: 0.2, elevation: 0.75 });
+    expect(find(moveElement(table, "table", { params: { height: 0.9 } }).elements, "vase").elevation).toBeCloseTo(0.9, 4);
+    // Glasses make the table higher, but not its top. In the middle there is a runner now.
+    const set = find(moveElement(table, "table", { params: { height: 0.75, set: 1 } }).elements, "vase").elevation;
+    expect(set).toBeGreaterThanOrEqual(0.75);
+    expect(set).toBeLessThan(0.76);
+
+    const shelves = roomWith({ id: "shelves", kind: "floating-shelves", wall: "north", elevation: 1, params: { count: 3, thickness: 0.05 } }, { id: "vase", modelId: "vase-bottle-white", z: back + 0.14, elevation: 1.05 });
+    const { document } = addFixtures(shelves, [{ product, mount: "ceiling", position: [0.1, 1, back + 0.14], normal: DOWN }]);
+    const thick = moveElement(document, "shelves", { params: { count: 3, thickness: 0.08 } });
+    expect(find(thick.elements, "vase").elevation).toBeCloseTo(1.08, 4);
+    expect(thick.fixtures[0].position[1]).toBeCloseTo(1, 4);
+
+    const kitchen = roomWith({ id: "kitchen", kind: "kitchen", wall: "north", params: { width: 3 } }, { id: "bowl", modelId: "fruit-bowl-pomegranates", x: 1.4, z: back + 0.3, elevation: 0.92 });
+    expect(holderFinder(kitchen)(kitchen.elements[1])?.id).toBe("kitchen");
+    const narrow = moveElement(kitchen, "kitchen", { params: { width: 2 } });
+    expect(holderFinder(narrow)(narrow.elements[1])?.id).toBe("kitchen");
+    expect(find(narrow.elements, "bowl")).toMatchObject({ x: expect.closeTo(1.4 * (2 / 3), 4), elevation: expect.closeTo(0.92, 4) });
+  });
+
+  it("changes nothing on it with its color, or when it is only dragged", () => {
+    const table = roomWith({ id: "table", kind: "table", params: { height: 0.75 } }, { id: "vase", modelId: "vase-bottle-white", x: 0.2, elevation: 0.7512 });
+    expect(find(moveElement(table, "table", { finishes: { top: "walnut" } }).elements, "vase")).toBe(table.elements[1]);
+    expect(find(moveElement(table, "table", { x: 1 }, loadOf(table, table.elements[0])).elements, "vase")).toMatchObject({ x: 1.2, elevation: 0.7512 });
+  });
+});
+
+describe("taking a piece out", () => {
+  it("takes along what stands or hangs on it, and nothing else", () => {
+    const start = roomWith(
+      { id: "table", kind: "table", params: { height: 0.75 } },
+      { id: "books", modelId: "books-stack", x: 0.2, elevation: 0.75 },
+      { id: "shelves", kind: "floating-shelves", wall: "north", elevation: 1, params: { count: 1, thickness: 0.05 } },
+      { id: "chair", modelId: "dining-chair-barrel", z: 1 },
+    );
+    const { depth } = start.room;
+    const { document, ids } = addFixtures(start, [
+      { product, mount: "floor", position: [0.22, 0.846, 0.02], normal: UP },
+      { product, mount: "ceiling", position: [0, 1, 0.14 - depth / 2], normal: DOWN },
+      { product, mount: "ceiling", position: [0, start.room.height, 0], normal: DOWN },
+      { product, mount: "wall", position: [0, 1.6, -depth / 2], normal: [0, 0, 1] },
+    ]);
+    const names = ({ elements, fixtures }: StudioDocument) => [...elements, ...fixtures].map(({ id }) => id);
+    expect(names(removeSelection(document, { kind: "element", id: "table" }))).toEqual(["shelves", "chair", ...ids.slice(1)]);
+    expect(names(removeSelection(document, { kind: "element", id: "shelves" }))).toEqual(["table", "books", "chair", ids[0], ids[2], ids[3]]);
+    expect(names(removeSelection(document, { kind: "element", id: "books" }))).toEqual(["table", "shelves", "chair", ...ids.slice(1)]);
   });
 });
 

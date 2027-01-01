@@ -262,7 +262,12 @@ function refit(document: StudioDocument, room: Room, catalog?: Catalog): StudioD
     places.set(element, next);
     return next;
   };
-  const onto = (holder: Element) => follow(elementFrame(before, holder), elementFrame(room, place(holder)));
+  const carriers = new Map<Element, ReturnType<typeof follow>>();
+  const onto = (holder: Element) => {
+    const along = carriers.get(holder) ?? follow(before, holder, room, place(holder));
+    carriers.set(holder, along);
+    return along;
+  };
 
   /** Slides a run along with the wall or ceiling it is on, then in from the walls; shortens it when it no longer fits. */
   const placeRun = (run: LinearRun): LinearRun => {

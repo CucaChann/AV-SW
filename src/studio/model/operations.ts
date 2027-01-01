@@ -14,7 +14,7 @@ import type { LightSlot } from "../scene/types";
 import { atHeight, hangLine, moveLine, settleLine } from "./hanging";
 import { newId } from "./ids";
 import { CHANNEL_LIFT, dropRange, firstDrop, fitAt, holdPiece, mountAccepts, mountFor, movedTo, onCeiling, pieceRange, slideRun } from "./placement";
-import { follow, groundUnder, holderFinder, loadOf, standsOnFloor, type Load } from "./standing";
+import { follow, groundUnder, holderFinder, loadOf, ridersOf, standsOnFloor, type Load } from "./standing";
 import type {
   ControlType,
   Element,
@@ -157,30 +157,44 @@ export function updateElement(document: StudioDocument, id: string, patch: Parti
   return { ...document, elements: document.elements.map((item) => (item.id === id ? { ...item, ...patch } : item)) };
 }
 
+/** Things in their new places. */
+function take<T extends { id: string }>(items: T[], riders: T[], place: (rider: T) => Partial<T>): T[] {
+  const placed = new Map(riders.map((rider) => [rider.id, place(rider)]));
+  return items.map((item) => (placed.has(item.id) ? { ...item, ...placed.get(item.id) } : item));
+}
+
 /**
- * Changes a piece, and when that moves or turns it, takes along what stands or
- * hangs on it. A drag hands over the load it started with, so that nothing is
- * picked up or left behind on the way.
+ * Changes a piece, and when that moves or turns it or gives it another size, takes
+ * along what stands or hangs on it. A drag hands over the load it started with, so
+ * that nothing is picked up or left behind on the way.
  */
 export function moveElement(document: StudioDocument, id: string, patch: Partial<Omit<Element, "id">>, load?: Load): StudioDocument {
+  const { room } = document;
   const piece = document.elements.find((item) => item.id === id);
   if (!piece) return document;
   const changed = updateElement(document, id, patch);
-  const from = elementFrame(document.room, load?.piece ?? piece);
-  const to = elementFrame(document.room, { ...piece, ...patch });
-  if (!load && JSON.stringify(from) === JSON.stringify(to)) return changed;
+  const next = { ...piece, ...patch };
+  if (!load && JSON.stringify(next.params) !== JSON.stringify(piece.params)) return reshape(document, piece, next);
+  const was = load?.piece ?? piece;
+  if (!load && JSON.stringify(elementFrame(room, was)) === JSON.stringify(elementFrame(room, next))) return changed;
   const { fixtures, elements, runs } = load ?? loadOf(document, piece);
-  const along = follow(from, to);
-  const take = <T extends { id: string }>(items: T[], riders: T[], place: (rider: T) => Partial<T>) => {
-    const placed = new Map(riders.map((rider) => [rider.id, place(rider)]));
-    return items.map((item) => (placed.has(item.id) ? { ...item, ...placed.get(item.id) } : item));
-  };
+  const along = follow(room, was, room, next);
   return {
     ...changed,
     fixtures: take(document.fixtures, fixtures, along.fixture),
     elements: take(changed.elements, elements, along.element),
     runs: take(document.runs, runs, along.run),
   };
+}
+
+/** Gives a piece another size or shape. What is on it keeps its place on it, together with what stands on that in turn. */
+function reshape(document: StudioDocument, piece: Element, next: Element): StudioDocument {
+  const { room } = document;
+  const { fixtures, elements, runs } = ridersOf(document, piece);
+  const along = follow(room, piece, room, next);
+  const loads = elements.map((rider) => loadOf(document, rider));
+  const carried = loads.reduce((doc, load) => moveElement(doc, load.piece.id, along.element(load.piece), load), updateElement(document, piece.id, next));
+  return { ...carried, fixtures: take(carried.fixtures, fixtures, along.fixture), runs: take(carried.runs, runs, along.run) };
 }
 
 /**
@@ -215,7 +229,7 @@ export function moveToWall(document: StudioDocument, id: string, wall: WallId): 
   return piece ? moveElement(document, id, holdPiece(document.room, { ...piece, wall })) : document;
 }
 
-/** Removes the selected thing. Linear runs mounted on a removed element go with it. */
+/** Removes the selected thing. What stands or hangs on a removed element goes with it, and so does the light in its edges. */
 export function removeSelection(document: StudioDocument, selection: Selection): StudioDocument {
   if (!selection) return document;
   switch (selection.kind) {
@@ -223,12 +237,18 @@ export function removeSelection(document: StudioDocument, selection: Selection):
       return { ...document, fixtures: document.fixtures.filter((item) => item.id !== selection.id) };
     case "run":
       return { ...document, runs: document.runs.filter((item) => item.id !== selection.id) };
-    case "element":
+    case "element": {
+      const piece = document.elements.find((item) => item.id === selection.id);
+      if (!piece) return document;
+      const { elements, fixtures, runs } = loadOf(document, piece);
+      const gone = new Set([piece, ...elements, ...fixtures, ...runs].map(({ id }) => id));
       return {
         ...document,
-        elements: document.elements.filter((item) => item.id !== selection.id),
-        runs: document.runs.filter((item) => !item.slotId?.startsWith(`${selection.id}/`)),
+        elements: document.elements.filter(({ id }) => !gone.has(id)),
+        fixtures: document.fixtures.filter(({ id }) => !gone.has(id)),
+        runs: document.runs.filter(({ id, slotId }) => !gone.has(id) && !(slotId && gone.has(slotId.split("/")[0]))),
       };
+    }
     case "surface":
       return document;
   }

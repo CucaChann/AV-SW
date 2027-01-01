@@ -113,7 +113,9 @@ describe("checks on pieces", () => {
     const table = document.elements.find((item) => item.name === "Side table")!;
     expect(told(moveElement(document, table.id, { x: 0, z: 2 }))).toEqual([]);
     const lamp = document.fixtures.find((item) => item.mount === "floor" && item.position[1] > 0.1)!;
-    expect(told(removeSelection(document, { kind: "element", id: table.id }))).toEqual([
+    // Taken out here, the table takes its lamp along. A room from before that can have one in the air.
+    expect(told(removeSelection(document, { kind: "element", id: table.id }))).toEqual([]);
+    expect(told({ ...document, elements: document.elements.filter((item) => item !== table) })).toEqual([
       ["check", "Lamp with nothing under it", `${lamp.tag}: 1'-9 3/4" above the floor, and not on a piece. Move it onto a piece or down to the floor.`],
     ]);
   });

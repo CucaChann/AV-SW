@@ -14,6 +14,7 @@ import { addElement, addFixtures, addRun, addZone, defaultChoice } from "./opera
 import { elementSize, mountFor } from "./placement";
 import { assignRooms, updateEveryRoom, updatePlan, updatePlanRoom, updateRoom, wentWithRooms } from "./roomChange";
 import { parseStudioDocument } from "./schema";
+import { holderFinder } from "./standing";
 import { TEMPLATES } from "./templates";
 import type { CeilingSpec, Fixture, Room, StudioDocument, Vec3 } from "./types";
 
@@ -171,6 +172,15 @@ describe("a floor plan that changes", () => {
     expect(cabinets.along).toBeCloseTo(0, 5);
     // One that fits keeps its size.
     expect(updatePlan(home, draftOf(home)).elements.find(({ kind }) => kind === "kitchen")!.params).toEqual({ width: south.length });
+    // What stood at the end of the counter stands on the shorter one.
+    for (const end of [1, -1]) {
+      const { origin, x, z } = elementFrame(home.room, home.elements.find(({ kind }) => kind === "kitchen")!);
+      const [side, out] = [end * (south.length / 2 - 0.2), 0.3];
+      const bowl = addElement(home, { ...piece, wall: null, kind: "model", name: "Bowl", modelId: "fruit-bowl-pomegranates", params: {}, x: origin[0] + x[0] * side + z[0] * out, z: origin[2] + x[2] * side + z[2] * out, elevation: 0.92 }).document;
+      const holds = (document: StudioDocument) => holderFinder(document)(document.elements.find(({ name }) => name === "Bowl")!)?.kind;
+      expect(holds(bowl)).toBe("kitchen");
+      expect(holds(updatePlan(bowl, draftOf(bowl, next.room.plan)))).toBe("kitchen");
+    }
   });
 
   it("keeps the looks of doors and windows, and gives new ones their own", () => {
