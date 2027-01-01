@@ -2590,8 +2590,20 @@
   }
 
   .st-hint {
+    flex-wrap: wrap;
     width: 100%;
     justify-content: space-between;
+  }
+
+  /* Two buttons leave no room beside them. */
+  .st-hint:has(.st-button + .st-button) > span {
+    flex-basis: 100%;
+    padding: 3px 0;
+  }
+
+  .st-hint .st-button + .st-button,
+  .st-hint .st-button:has(+ .st-button) {
+    flex: 1;
   }
 
   .st-offers li {

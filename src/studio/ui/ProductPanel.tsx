@@ -1,5 +1,5 @@
 /** Finding, configuring and placing lights: recessed, track and decorative in one panel, linear in another. */
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { sameVersion } from "../catalog/colors";
 import { FORMS, isHangingLine } from "../catalog/forms";
 import { holderName, withArticle } from "../catalog/lamps";
@@ -26,6 +26,13 @@ import { beamRange, brandsOf, groupsOf, lightSourceLabel, outputRange, searchLin
 
 const isLinear = ({ group }: ProductLine) => group === "Linear";
 
+/**
+ * Lines that are there at once. Each has a picture of its beam, which takes a moment to
+ * work out, so the others follow without holding up the room or what is being typed.
+ */
+const FIRST = 40;
+const NONE: ProductLine[] = [];
+
 export function ProductPanel({ linear }: { linear: boolean }) {
   const { lines, tool } = useStudio();
   const [text, setText] = useState("");
@@ -45,6 +52,7 @@ export function ProductPanel({ linear }: { linear: boolean }) {
   );
   const brands = useMemo(() => brandsOf(offered), [offered]);
   const found = useMemo(() => searchLines(offered, others, { text, brand, groups: group ? [group] : undefined }), [offered, others, text, brand, group]);
+  const shown = useDeferredValue(found, NONE) === found ? found : found.slice(0, FIRST);
   const open = choice && lines.find((line) => line.families.some((family) => family.id === choice.familyId));
 
   if (choice && open) return <ProductDetail line={open} choice={choice} onChoice={setChoice} onBack={() => setChoice(null)} linear={isLinear(open)} />;
@@ -74,7 +82,7 @@ export function ProductPanel({ linear }: { linear: boolean }) {
       </div>
       <InThisRoom linear={linear} />
       <ul className="st-products">
-        {found.map((line) => (
+        {shown.map((line) => (
           <li key={line.id}>
             <LineRow line={line} away={isLinear(line) !== linear} onOpen={() => setChoice(defaultChoice(line.families[0]))} />
           </li>
