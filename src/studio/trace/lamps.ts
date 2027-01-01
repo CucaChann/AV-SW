@@ -61,6 +61,8 @@ const LIMIT = 27;
 const BENT = 29;
 /** The way the surface around a built-in lamp faces; zeros for all others. */
 const HORIZON = 30;
+/** Half the width and half the height of a window. */
+const HALF = 33;
 
 const POINT = 0;
 const LINE = 1;
@@ -75,6 +77,8 @@ const MIRRORED = 2;
 /** Places of a ring that are looked at to find where it is mirrored. */
 const LOOKS = 12;
 const LEAST_DISTANCE_SQ = 0.0004;
+/** Closer than this, a surface is in the plane of a window, which gives it nothing. */
+const LEAST_BEFORE = 0.001;
 /** Lux that isn't worth a shadow ray. */
 const FAINT = 0.004;
 
@@ -175,7 +179,9 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
     } else if (light.kind === "area") {
       const front = normalize(light.halfU);
       put(0, ...light.center, ...light.axis, ...front, ...cross(light.axis, front));
-      put(TYPE, AREA, Math.max(Math.hypot(...light.halfU), Math.hypot(...light.halfV)), ...light.halfU, ...light.halfV);
+      const half = [Math.hypot(...light.halfU), Math.hypot(...light.halfV)];
+      put(TYPE, AREA, Math.max(...half), ...light.halfU, ...light.halfV);
+      put(HALF, ...half);
     } else if (light.kind === "ring") {
       const front = light.front ?? normalize(light.halfV);
       put(0, ...light.center, ...light.axis, ...front, ...cross(light.axis, front));
@@ -275,6 +281,8 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
   /** Whether the lamp being tried shows on the gloss and on the lacquer as a soft highlight. */
   let shines = false;
   let coated = false;
+  /** Places closer than this count as being this far, or those of a small lamp could be bright without end. */
+  let leastSquared = LEAST_DISTANCE_SQ;
 
   /**
    * Notes the light of one place on a lamp. `scale` turns candela for each lumen
@@ -286,7 +294,7 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
     let dy = AT[P + 1] - ty;
     let dz = AT[P + 2] - tz;
     if (dx * data[o + HORIZON] + dy * data[o + HORIZON + 1] + dz * data[o + HORIZON + 2] < 0) return;
-    const d2 = Math.max(LEAST_DISTANCE_SQ, dx * dx + dy * dy + dz * dz);
+    const d2 = Math.max(leastSquared, dx * dx + dy * dy + dz * dz);
     const inverse = 1 / Math.sqrt(d2);
     dx *= inverse;
     dy *= inverse;
@@ -544,28 +552,65 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
     }
   };
 
+  /**
+   * Places on a window are chosen by how much of the view from here they fill:
+   * next to one, a hand's breadth of it gives most of the light. The formulas are
+   * those of Ureña, Fajardo and King, "An Area-Preserving Parametrization for
+   * Spherical Rectangles" (2013).
+   */
   const considerWindow = (place: number, o: number, chance: number, a: number, b: number) => {
     const x = AT[P] - data[o];
     const y = AT[P + 1] - data[o + 1];
     const z = AT[P + 2] - data[o + 2];
-    if (x * data[o + AXIS] + y * data[o + AXIS + 1] + z * data[o + AXIS + 2] < 0.001) return;
+    const before = x * data[o + AXIS] + y * data[o + AXIS + 1] + z * data[o + AXIS + 2];
+    if (before < LEAST_BEFORE) return;
+    const halfU = data[o + HALF];
+    const halfV = data[o + HALF + 1];
+    /** Where the surface is across the window and up it, from its middle, and its edges from there. */
+    const across = x * data[o + FRONT] + y * data[o + FRONT + 1] + z * data[o + FRONT + 2];
+    const up = x * data[o + SIDE] + y * data[o + SIDE + 1] + z * data[o + SIDE + 2];
+    const u0 = -halfU - across;
+    const u1 = halfU - across;
+    const v0 = -halfV - up;
+    const v1 = halfV - up;
+    const squared = before * before;
+    const left = u0 / Math.sqrt(u0 * u0 + squared);
+    const right = u1 / Math.sqrt(u1 * u1 + squared);
+    const low = v0 / Math.sqrt(v0 * v0 + squared);
+    const high = v1 / Math.sqrt(v1 * v1 + squared);
+    /** The view it fills, in steradians: what the corners of its outline on a sphere have more than those of a flat one. */
+    const first = 2 * Math.PI - Math.acos(high * left) - Math.acos(-left * low);
+    const view = Math.acos(low * right) + Math.acos(-right * high) - first;
+    if (!(view > 1e-9)) return;
     // Close to a window its parts are too different to stand for each other.
     const parts = x * x + y * y + z * z < 9 * data[o + SIZE] * data[o + SIZE] ? 3 : 2;
+    const share = view / (4 * halfU * halfV * before * parts * parts);
+    leastSquared = 0;
     for (let i = 0; i < parts; i += 1) {
+      const angle = first + ((i + a) / parts) * view;
+      const slope = (high + low * Math.cos(angle)) / -Math.sin(angle);
+      const cos = Math.min(1, Math.max(-1, (slope > 0 ? 1 : -1) / Math.sqrt(slope * slope + low * low)));
+      const u = Math.min(u1, Math.max(u0, (cos * before) / Math.sqrt(1 - cos * cos)));
+      const aside = Math.sqrt(u * u + squared);
+      const from = v0 / Math.sqrt(v0 * v0 + aside * aside);
+      const to = v1 / Math.sqrt(v1 * v1 + aside * aside);
       for (let k = 0; k < parts; k += 1) {
-        const u = ((i + a) / parts) * 2 - 1;
-        const v = ((k + b) / parts) * 2 - 1;
+        const sin = from + ((k + b) / parts) * (to - from);
+        const v = Math.min(v1, Math.max(v0, (sin * aside) / Math.sqrt(1 - sin * sin)));
+        const du = u + across;
+        const dv = v + up;
         consider(
           place,
           o,
-          data[o] + data[o + DISC] * u + data[o + DISC + 3] * v,
-          data[o + 1] + data[o + DISC + 1] * u + data[o + DISC + 4] * v,
-          data[o + 2] + data[o + DISC + 2] * u + data[o + DISC + 5] * v,
-          1 / (parts * parts),
+          data[o] + data[o + FRONT] * du + data[o + SIDE] * dv,
+          data[o + 1] + data[o + FRONT + 1] * du + data[o + SIDE + 1] * dv,
+          data[o + 2] + data[o + FRONT + 2] * du + data[o + SIDE + 2] * dv,
+          share * (u * u + v * v + squared) ** 1.5,
           chance,
         );
       }
     }
+    leastSquared = LEAST_DISTANCE_SQ;
   };
 
   /** Adds what was found at a place in `tries`, `share` times. */

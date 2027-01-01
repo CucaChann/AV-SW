@@ -109,6 +109,21 @@ describe("direct light in the ray tracer", () => {
     }
   });
 
+  it("lights the lining of a window right up to the glass, without grain", () => {
+    // Left of the window, from the glass into the room, as high as the window.
+    const { room: lined, lux: none } = makeRoom([{ corners: [[-0.8, 0.8, -1.5], [-0.8, 0.8, -1.9], [-0.8, 2, -1.9], [-0.8, 2, -1.5]] }]);
+    const shine = pane.output / (1.6 * 1.2);
+    for (const away of [0.004, 0.02, 0.1, 0.3]) {
+      // What a surface at right angles to an even light gets at its edge, added up for the parts above and below.
+      const far = Math.hypot(1.6, away);
+      const exactly = (shine * (Math.atan(0.6 / away) - (away / far) * Math.atan(0.6 / far))) / Math.PI;
+      const view = lookAt([-0.2, 1.4, -1.9 + away], [-0.8, 1.4, -1.9 + away]);
+      const { lux: found, noise } = seen(lined, { ...darkness, lux: none, lamps: [lamp(pane)] }, view, 1024);
+      expect(Math.abs(found / exactly - 1), `${away} m away`).toBeLessThan(0.01);
+      expect(noise / exactly, `grain ${away} m away`).toBeLessThan(0.5);
+    }
+  });
+
   it("gives the surface around a built-in lamp none of its light", () => {
     const axis: Vec3 = [-0.6, 0.8, 0];
     const leaning = { ...base, kind: "point" as const, output: 900, position: [1, 0.008, 0.9] as Vec3, axis, front: [0.8, 0.6, 0] as Vec3, table: beamTable({ beamDeg: 60 }) };

@@ -34,6 +34,8 @@ type Depths = typeof DEPTHS;
 
 /** How deep in a wall a window ends. */
 export const WINDOW_DEPTH = -DEPTHS.outside;
+/** How deep daylight enters: right in front of the part that opens, so that the lining is lit up to the frame. */
+export const DAYLIGHT_DEPTH = -DEPTHS.sash - 0.002;
 /** How far the floor of a room goes on under a window without a sill. */
 export const FLOOR_UNDER_WINDOW = -DEPTHS.lined;
 

@@ -16,6 +16,7 @@ import { CHANNEL_LIFT } from "../model/placement";
 import type { Fixture, LightingScene, LinearRun, Room, StudioDocument, Vec3, WallId } from "../model/types";
 import { cctToRgb, hexToLinear, luminanceOf, rgbToCct, tintUnder, unitLuminance, type Rgb } from "../photometry/color";
 import { buildTable, sampleTable, tubeTable } from "../photometry/distribution";
+import { DAYLIGHT_DEPTH } from "../scene/elements/openings";
 import { faceOf, glassHeading, headingOf, headingToVector, nearestWall, wallFrame, wallNormal } from "../scene/frames";
 import { toWorld } from "../scene/meshBuilder";
 import type { LightSlot, Opening, SceneGeometry } from "../scene/types";
@@ -445,7 +446,7 @@ export function assembleLights(document: StudioDocument, scene: SceneGeometry, c
         id: `sky/${index}/${band}`,
         layer,
         output: w * h * DAYLIGHT_LUX * GLASS_TRANSMITTANCE,
-        center: toWorld(frame, [(opening.u0 + opening.u1) / 2, (opening.v0 + opening.v1) / 2, -0.1]),
+        center: toWorld(frame, [(opening.u0 + opening.u1) / 2, (opening.v0 + opening.v1) / 2, -DAYLIGHT_DEPTH]),
         halfU: [(frame.x[0] * w) / 2, (frame.x[1] * w) / 2, (frame.x[2] * w) / 2],
         halfV: [0, h / 2, 0],
         axis: frame.z,
