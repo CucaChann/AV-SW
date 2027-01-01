@@ -5,6 +5,7 @@ import { roundCorners, turned, type Frame, type MeshBuilder } from "../meshBuild
 import { frameProfile, within, type Edges, type Profile, type Side } from "../moulding";
 import type { Beyond } from "../shell";
 import { ceilingOver, choice, length, seededRandom, type ElementBuilder, type ElementDefinition } from "./builder";
+import { threshold } from "./openings";
 
 /** Everything but the bottom, where the floor is. */
 const OVERHEAD: readonly Side[] = ["right", "top", "left"];
@@ -321,7 +322,9 @@ const passageElement: ElementDefinition = {
     // The bead that keeps a plaster corner straight stands out by less than a millimetre.
     const bead: Profile = [[0, 0], [0.002, 0.0008], [0.004, 0.0008], [0.004, -depth - (next ? 0.0008 : 0)], ...(next ? ([[0.002, -depth - 0.0008], [0, -depth]] as const) : [])];
     frameProfile(lining, { x0: -x - 0.003, x1: x + 0.003, y0: 0, y1: h + 0.003 }, bead, { sides: OVERHEAD, step: 0.07, soft: 0.0008 });
-    if (!next) lining.quad([-x, 0, -depth], [x * 2, 0, 0], [0, h, 0], { step: 0.07 });
+    if (next) return;
+    lining.quad([-x, 0, -depth], [x * 2, 0, 0], [0, h, 0], { step: 0.07 });
+    threshold(b, x * 2, -depth);
   },
 };
 

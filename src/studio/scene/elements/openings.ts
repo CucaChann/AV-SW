@@ -82,12 +82,12 @@ function sill(b: ElementBuilder, w: number, z: Depths) {
   for (const end of ["start", "end"] as const) capProfile(builder, [...front, [0, 0]], lie, end, [-thick / 2, 0]);
 }
 
-/** Where a window has no sill, the floor of the room goes on up to the frame. */
-function threshold(b: ElementBuilder, w: number) {
+/** The floor of the room goes on into an opening: up to the frame of a window without a sill, or to the back of a niche. `depth` is negative, out of the room. */
+export function threshold(b: ElementBuilder, w: number, depth: number) {
   const { room, element } = b;
   // Boards run along the longer side of the room.
   const alongWall = (element.wall === "north" || element.wall === "south") === room.width > room.depth;
-  b.part("threshold", room.finishes.floor).quad([-w / 2, 0.0005, 0.002], [w, 0, 0], [0, 0, DEPTHS.lined - 0.002], { step: 0.1, turnGrain: alongWall });
+  b.part("threshold", room.finishes.floor).quad([-w / 2, 0.0005, 0.002], [w, 0, 0], [0, 0, depth - 0.002], { step: 0.1, turnGrain: alongWall });
 }
 
 /** Beads, rubber, the edge of the double glass and what of the frame is outside it. `edges` is where the frame ends. */
@@ -159,7 +159,7 @@ const windowElement: ElementDefinition = {
     lining(b, w, h, z, seededRandom(b.element.id));
     if (b.element.elevation > 0.03) sill(b, w, z);
     // The floors of a floor plan are cut to run on by themselves.
-    else if (!hasPlan(b.room)) threshold(b, w);
+    else if (!hasPlan(b.room)) threshold(b, w, DEPTHS.lined);
 
     const parts = partsFor(Math.min(w / columns, h / rows));
     const { gap, body, bar, bead } = parts;

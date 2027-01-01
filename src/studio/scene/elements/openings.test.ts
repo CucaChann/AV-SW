@@ -63,7 +63,7 @@ function variants(kind: string) {
   ] as Array<Record<string, number>>;
 }
 
-describe.each(["window", "door", "garage-door"])("%s", (kind) => {
+describe.each(["window", "door", "garage-door", "passage"])("%s", (kind) => {
   it.each(variants(kind).map((params) => [JSON.stringify(params), params] as const))("is whole and stays in its place with %s", (_name, params) => {
     const { own, element } = place(kind, params, { elevation: kind === "window" ? 0.3 : 0 });
     expect(faults(own)).toBe(0);
@@ -143,6 +143,20 @@ describe("garage doors", () => {
   it("stay within their corners", () => {
     expect(corners(place("garage-door").own)).toBeLessThan(9000);
     expect(corners(place("garage-door", { width: 6.1, height: 3.4 }).own)).toBeLessThan(16000);
+  });
+});
+
+describe("open passages", () => {
+  it("that lead nowhere are a niche with a floor, not a hole into the garden", () => {
+    const { openings, part } = place("passage", { width: 1, height: 2.1 });
+    expect(openings).toEqual([{ wall: "north", u0: -0.5, u1: 0.5, v0: 0, v1: 2.1, window: false }]);
+    const floor = part("threshold")!;
+    expect(floor.finish).toBe("oak-wide-plank");
+    const { low, high } = extent([floor]);
+    const back = extent([part("lining")!]).low[2];
+    expect([low[0], high[0]]).toEqual([-0.5, 0.5]);
+    expect(high[2]).toBeGreaterThanOrEqual(-3);
+    expect(low[2]).toBeCloseTo(back, 3);
   });
 });
 
