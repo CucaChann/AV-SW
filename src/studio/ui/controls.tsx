@@ -1,5 +1,5 @@
 /** Small building blocks shared by every panel. */
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { TEXT_LENGTH } from "../model/schema";
 import { formatLength, lengthWithin, readNumber, type UnitSystem } from "../model/units";
 import { Icon, type IconName } from "./icons";
@@ -158,6 +158,8 @@ export function CommitInput({
         onKeyDown={(event) => {
           // Ctrl+S saves the room, with what was just typed.
           if (event.key === "Enter" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s")) commit();
+          // Or the same press would go on to a button that gets the focus now.
+          if (event.key === "Enter") event.preventDefault();
           if (event.key === "Escape") {
             setText(null);
             setBad(false);
@@ -324,6 +326,16 @@ export function Menu({
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  /** The keyboard goes back to the button once the list is gone: earlier, a field in it would still take the text it is left with. */
+  const back = useRef(false);
+  const close = () => {
+    back.current = true;
+    setOpen(false);
+  };
+  useLayoutEffect(() => {
+    if (!open && back.current) root.current?.querySelector("button")?.focus();
+    back.current = false;
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
@@ -334,8 +346,7 @@ export function Menu({
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.stopPropagation();
-      setOpen(false);
-      root.current?.querySelector("button")?.focus();
+      close();
     };
     window.addEventListener("pointerdown", outside, true);
     window.addEventListener("keydown", escape, true);
@@ -351,7 +362,7 @@ export function Menu({
       </button>
       {open ? (
         <div className={`st-menu-list is-${align}${panel ? " is-panel" : ""}`} role={panel ? "dialog" : "menu"} aria-label={label}>
-          {children(() => setOpen(false))}
+          {children(close)}
         </div>
       ) : null}
     </div>
@@ -374,7 +385,8 @@ export function MenuItem({ icon, label, detail, onClick, disabled, checked }: { 
 export function Dialog({ title, children, onClose, wide, footer }: { title: string; children: ReactNode; onClose(): void; wide?: boolean; footer?: ReactNode }) {
   const root = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
+  // While it is still in the page: only then does closing it give the focus back to where it was.
+  useLayoutEffect(() => {
     const dialog = root.current!;
     dialog.showModal();
     return () => dialog.close();
