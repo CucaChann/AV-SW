@@ -69,6 +69,8 @@ const SURFACE_OFFSET = 0.002;
 const DEFAULT_CELL = 0.14;
 /** Cells this far above or below a sample's surface, as a share of the blending distance, belong to another surface. */
 const OTHER_LEVEL = 0.2;
+/** A flat surface this much deeper than another, as a share of a cell, gets cells of its own: a frame in the wall behind its casing. */
+const DEEPER = 0.25;
 
 /** Mixes five small integers into a table slot. */
 function hash5(a: number, b: number, c: number, d: number, e: number, mask: number) {
@@ -124,6 +126,11 @@ function facing(x: number, y: number, z: number) {
   return 6 + (x > 0 ? 1 : 0) + (y > 0 ? 2 : 0) + (z > 0 ? 4 : 0);
 }
 
+/** What of a mesh lies in one place of the grid and faces one way: from the lowest to the highest level, or all around a bend. */
+type Flat = { normal: [number, number, number]; low: number; high: number; bent: boolean };
+
+const levelIn = ({ normal }: Flat, samples: Float32Array, s: number) => samples[s] * normal[0] + samples[s + 1] * normal[1] + samples[s + 2] * normal[2];
+
 export function buildSurfaces(meshes: SolverMesh[]): Surfaces {
   let scale = 1;
   for (let attempt = 0; attempt < 8; attempt += 1) {
@@ -153,6 +160,8 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
   const area = new Float32Array(sampleCount);
   const sampleCell = new Uint16Array(sampleCount);
 
+  const places = new CellTable();
+  const flats: Flat[] = [];
   const table = new CellTable();
   const cellSum: number[] = [];
   const cellMesh: number[] = [];
@@ -197,6 +206,7 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
     }
 
     const size = (mesh.cellSize ?? DEFAULT_CELL) * cellScale;
+    const placeOf = new Int32Array(count);
     for (let v = 0; v < count; v += 1) {
       const s = (offset + v) * 3;
       const nx = mesh.normals[v * 3];
@@ -211,14 +221,29 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
         const toward = weight[v] > 0 ? centre[v * 3 + axis] / weight[v] - p : 0;
         samples[s + axis] = p + toward * 0.2 + mesh.normals[v * 3 + axis] * SURFACE_OFFSET;
       }
-
-      const cell = table.find(
+      const place = places.find(
         meshIndex,
         facing(nx, ny, nz),
         Math.floor(samples[s] / size),
         Math.floor(samples[s + 1] / size),
         Math.floor(samples[s + 2] / size),
       );
+      placeOf[v] = place;
+      if (place === flats.length) flats.push({ normal: [nx, ny, nz], low: Infinity, high: -Infinity, bent: false });
+      const flat = flats[place];
+      const level = levelIn(flat, samples, s);
+      flat.low = Math.min(flat.low, level);
+      flat.high = Math.max(flat.high, level);
+      flat.bent ||= nx * flat.normal[0] + ny * flat.normal[1] + nz * flat.normal[2] < 0.9999;
+    }
+
+    for (let v = 0; v < count; v += 1) {
+      const s = (offset + v) * 3;
+      const place = placeOf[v];
+      const flat = flats[place];
+      const step = size * DEEPER;
+      const depth = flat.bent || flat.high - flat.low < step ? 0 : Math.floor((flat.high - levelIn(flat, samples, s)) / step);
+      const cell = table.find(place, depth, 0, 0, 0);
       if (cell === cellMesh.length) {
         cellMesh.push(meshIndex);
         cellSizeOf.push(size);
@@ -231,9 +256,9 @@ function tryBuild(meshes: SolverMesh[], cellScale: number): Surfaces | null {
       cellSum[c] += samples[s] * w;
       cellSum[c + 1] += samples[s + 1] * w;
       cellSum[c + 2] += samples[s + 2] * w;
-      cellSum[c + 3] += nx * w;
-      cellSum[c + 4] += ny * w;
-      cellSum[c + 5] += nz * w;
+      cellSum[c + 3] += normals[s] * w;
+      cellSum[c + 4] += normals[s + 1] * w;
+      cellSum[c + 5] += normals[s + 2] * w;
       cellSum[c + 6] += w;
     }
   });

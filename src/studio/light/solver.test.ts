@@ -596,6 +596,17 @@ describe("bounced light", () => {
       expect(Math.min(...shares)).toBeGreaterThan(0.9);
     });
 
+    it("gives what lies deeper its own light, not that of the front", () => {
+      // A cabinet and its toe-kick, 6 cm further back.
+      const toeKick = patch([0, 0.02, 0.6], [0, 0, -1.2], [0, 0.08, 0], 0.08);
+      const front = patch([0.06, 0.1, 0.6], [0, 0, -1.2], [0, 0.6, 0], 0.1);
+      const under = patch([0, 0.1, -0.6], [0.06, 0, 0], [0, 0, 1.2], 0.06);
+      const shares = drawn([toeKick], [front, under]);
+      const mean = shares.reduce((sum, share) => sum + share, 0) / shares.length;
+      expect(mean).toBeGreaterThan(0.9);
+      expect(mean).toBeLessThan(1.1);
+    });
+
     it("counts a finely rounded edge by its size, not by its corners", () => {
       const turns = 24;
       const at = (turn: number): [number, number] => {
