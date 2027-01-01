@@ -60,6 +60,30 @@ export function emptyLibrary(): Library {
   };
 }
 
+/** What the schema fills in where a record says nothing. */
+const LEFT_OUT: Partial<Record<keyof Library, () => object>> = {
+  manufacturers: () => ({ brands: [] }),
+  families: () => ({ ecosystemIds: [], specs: {} }),
+  products: () => ({ lifecycle: "unknown", specs: {}, documents: [] }),
+  requirements: () => ({ satisfiedBy: [] }),
+  compatibility: () => ({ conditions: [], ruleIds: [] }),
+  alternatives: () => ({ tradeoffs: [] }),
+};
+
+/** The library in files that are known to be right, without checking them again: that takes several times as long as reading them. */
+export function trustedLibrary(files: RawLibraryFile[]): Library {
+  const library = emptyLibrary();
+  for (const { data } of files) {
+    for (const key of COLLECTIONS) {
+      const leftOut = LEFT_OUT[key];
+      for (const record of (data as Partial<Library>)[key] ?? []) {
+        (library[key] as object[]).push(leftOut ? { ...leftOut(), ...record } : record);
+      }
+    }
+  }
+  return library;
+}
+
 /** An agent's name as a word of its own, or with its version stuck to it: "GPT5", "gpt4o". */
 const AI_AGENT_NAME = new RegExp(`^(?:${AI_AGENTS.join("|")})(?:\\d.*)?$`);
 

@@ -1,5 +1,5 @@
 import type { Library } from "./schema";
-import { validateLibrary, type RawLibraryFile } from "./validate";
+import { trustedLibrary, validateLibrary, type RawLibraryFile } from "./validate";
 
 const modules = import.meta.glob("/data/library/*.json", {
   eager: true,
@@ -19,8 +19,8 @@ export function loadLibrary() {
 
 let bundled: Library | null = null;
 
-/** The bundled library, read and checked once. */
+/** The bundled library, read once. `load.test.ts` checks it, so that nobody has to wait for that at every start. */
 export function bundledLibrary(): Library {
-  bundled ??= loadLibrary().library;
+  bundled ??= trustedLibrary(libraryFiles());
   return bundled;
 }
