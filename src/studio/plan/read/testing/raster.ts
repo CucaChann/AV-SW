@@ -196,3 +196,27 @@ export function print(strokes: Strokes, paper: Paper): Print {
   for (let i = 0; i < width * height; i += 1) out.set([data[i * 3], data[i * 3 + 1], data[i * 3 + 2], 255], i * 4);
   return { pixels: { width, height, data: out }, put };
 }
+
+/** The picture that a phone takes of a sheet on a gray table by the window, when its upper and its left edge are turned away from the phone by so many degrees. */
+export function photograph({ width: wide, height: high, data }: Pixels, upper: number, left: number): Pixels {
+  const [width, height] = [wide, high].map((size) => Math.round(size * 1.16));
+  const lens = Math.hypot(width, height) * 0.6;
+  const [su, cu, sl, cl] = [upper, left].flatMap((degrees) => [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)]);
+  // Where the sheet's right side, its lower edge and its front are turned to. It is as far away as the lens is long.
+  const [right, down, front] = [[cl, 0, -sl], [-su * sl, cu, -su * cl], [sl * cu, su, cl * cu]];
+  const seen = new Uint8ClampedArray(width * height * 4).fill(255);
+  for (let i = 0; i < width * height; i += 1) {
+    const ray = [(i % width) - width / 2, Math.floor(i / width) - height / 2, lens];
+    const on = (d: number[]) => ray[0] * d[0] + ray[1] * d[1] + ray[2] * d[2];
+    const far = (lens * front[2]) / on(front);
+    const [x, y] = [on(right) * far - lens * right[2] + wide / 2, on(down) * far - lens * down[2] + high / 2];
+    const [x0, y0] = [Math.floor(x), Math.floor(y)];
+    const inside = x0 >= 0 && y0 >= 0 && x0 < wide - 1 && y0 < high - 1;
+    const at = (y0 * wide + x0) * 4;
+    for (let k = 0; k < 3; k += 1) {
+      const [above, below] = [at, at + wide * 4].map((row) => data[row + k] * (1 - x + x0) + data[row + 4 + k] * (x - x0));
+      seen[i * 4 + k] = inside ? above * (1 - y + y0) + below * (y - y0) : 80 + (40 * (i % width)) / width;
+    }
+  }
+  return { width, height, data: seen };
+}

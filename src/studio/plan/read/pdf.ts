@@ -6,7 +6,7 @@ import type { Bounds } from "../geometry";
 import { aside } from "./aside";
 import { boxAround } from "./clip";
 import { packLines, unpackLines } from "./pack";
-import { imageOf, LONGEST, newCanvas, type Canvas } from "./paint";
+import { canvasWith, imageOf, LONGEST, newCanvas, type Canvas } from "./paint";
 import { walkPage, type Font } from "./pdfWalk";
 import { joinPieces, textOf } from "./pdfText";
 import { DrawingError, type Drawing, type Sheet, type SheetPage, type SheetPicture, type SheetText } from "./types";
@@ -131,13 +131,14 @@ async function readScan(page: PDFPageProxy, name: string, texts: SheetText[]): P
   const context = canvas?.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D | null;
   if (!canvas || !context) return null;
   const { width, height, data } = context.getImageData(0, 0, canvas.width, canvas.height);
-  const picture = await shrink(canvas, LONGEST);
-  const sheet = await aside("trace", { pixels: { width, height, data }, name, paper: 0.0254 / dots }, { give: [data.buffer] });
+  const { sheet, square } = await aside("trace", { pixels: { width, height, data }, name, paper: 0.0254 / dots }, { give: [data.buffer] });
+  const picture = await shrink((square && canvasWith(square)) ?? canvas, LONGEST);
   const scale = width / viewport.width;
   const layer = 0;
   const words = texts.map((text): SheetText => ({ ...text, at: [text.at[0] * scale, text.at[1] * scale], width: text.width * scale, height: text.height * scale, layer }));
   page.cleanup();
-  return { ...sheet, texts: [...sheet.texts, ...words], picture: sheet.picture ?? picture };
+  // In a picture that was made square the words aren't in their places any more.
+  return { ...sheet, texts: square ? [] : words, picture };
 }
 
 function troubleWith(name: string, error: unknown): Error {

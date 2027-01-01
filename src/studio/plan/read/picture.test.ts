@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { findPlan } from "../detect";
+import { boundsOf } from "../geometry";
 import { placeRooms, pointsOf } from "../rooms";
 import { drawPlan, PLAIN, type Style } from "../testing/draw";
 import { HOUSES } from "../testing/houses";
 import { planOf } from "../testing/planOf";
 import type { PlanDraft } from "../types";
-import { traceImage } from "./picture";
+import { traceImage, traceScan } from "./picture";
 import { compare } from "./testing/compare";
-import { print, type Paper } from "./testing/raster";
+import { photograph, print, type Paper } from "./testing/raster";
 
 const FULL: Partial<Style> = { furniture: true, dimensions: "feet" };
 type Case = [
@@ -56,6 +57,29 @@ describe("traceImage", () => {
       expect(findPlan(traceImage(pixels, { name, paper: null }), { meters: 1 / scale }).draft.plan.rooms, `${name}, ${scale}`).toHaveLength(rooms);
     }
   }, 60_000);
+
+  it("makes a photo that was taken at an angle square, and finds every room in its true proportions", () => {
+    const shapeOf = ({ corners }: PlanDraft["plan"]) => {
+      const { left, right, top, bottom } = boundsOf(corners.map(({ x, z }) => [x, z]));
+      return (right - left) / (bottom - top);
+    };
+    const scale = 90;
+    for (const [home, walls, angles] of [["villa", "filled", [[2, 0], [9, 4]]], ["flat", "double", [[-3, 3]]]] as const) {
+      const sheet = print(drawPlan(HOUSES[home], { ...PLAIN, walls, ...FULL }), { scale, blur: 0.6, noise: 0.01, shadow: 0.3, jpeg: 85 }).pixels;
+      // On a scanner and on a screen nothing is at an angle.
+      const straight = traceScan(sheet, { name: home, paper: null });
+      expect(straight.square).toBeNull();
+      const { plan: known } = findPlan(straight.sheet, { meters: 1 / scale }).draft;
+      for (const [upper, left] of angles) {
+        const which = `${home}, ${upper} and ${left} degrees`;
+        const { sheet: found, square } = traceScan(photograph(sheet, upper, left), { name: home, paper: null });
+        expect(found.bounds, which).toEqual({ left: 0, top: 0, right: square?.width, bottom: square?.height });
+        const { plan } = findPlan(found, { meters: 1 / scale }).draft;
+        expect(plan.rooms, which).toHaveLength(known.rooms.length);
+        expect(Math.abs(shapeOf(plan) / shapeOf(known) - 1), which).toBeLessThan(0.01);
+      }
+    }
+  }, 120_000);
 
   it("describes the picture as a sheet in pixels, the same every time", () => {
     const { pixels } = print(drawPlan(HOUSES.flat, { ...PLAIN, walls: "filled" }), { scale: 45 });

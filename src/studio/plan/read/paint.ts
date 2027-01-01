@@ -1,4 +1,5 @@
 /** Draws a sheet as a picture: thin dark lines and gray areas on white. */
+import type { Pixels } from "./trace/ink";
 import type { Sheet, SheetPicture } from "./types";
 
 /** Pixels on the longer side. */
@@ -17,6 +18,17 @@ export function newCanvas(width: number, height: number): Canvas | null {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
+  return canvas;
+}
+
+/** A canvas that shows these pixels. */
+export function canvasWith({ width, height, data }: Pixels): Canvas | null {
+  const canvas = newCanvas(width, height);
+  const context = canvas?.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+  if (!canvas || !context) return null;
+  const image = context.createImageData(width, height);
+  image.data.set(data);
+  context.putImageData(image, 0, 0);
   return canvas;
 }
 

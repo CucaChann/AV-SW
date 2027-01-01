@@ -1,9 +1,10 @@
 /** Reads pictures of plans: scans, photos, screenshots. */
 import { boundsOf } from "../geometry";
+import { canvasWith, type Canvas } from "./paint";
 import { traceAside } from "./trace/client";
 import { fileInfo, paperPerPixel } from "./trace/fileInfo";
 import type { Pixels } from "./trace/ink";
-import { trace, type Traced } from "./trace/trace";
+import { traceSquare, type Found } from "./trace/square";
 import { DrawingError, type Drawing, type Sheet, type SheetPicture } from "./types";
 
 export type { Pixels } from "./trace/ink";
@@ -20,10 +21,11 @@ const LIGHT_FILE = 1_500_000;
 
 type Source = { name: string; paper: number | null };
 
-const sheetOf = ({ lines, arcs, fills }: Traced, { width, height }: Pixels, { name, paper }: Source, picture: SheetPicture | null): Sheet => ({
+/** The sheet counts in the pixels of the picture, or of the one that was made square. */
+const sheetOf = ({ traced: { lines, arcs, fills }, square }: Found, pixels: Pixels, { name, paper }: Source, picture: SheetPicture | null): Sheet => ({
   name,
   source: "picture",
-  bounds: boundsOf([[0, 0], [width, height]]),
+  bounds: boundsOf([[0, 0], [(square ?? pixels).width, (square ?? pixels).height]]),
   lines,
   arcs,
   fills,
@@ -35,15 +37,14 @@ const sheetOf = ({ lines, arcs, fills }: Traced, { width, height }: Pixels, { na
   picture,
 });
 
-/** Finds the lines and dark areas in a picture. The sheet counts in its pixels. Also for scanned pages of a PDF. */
-export function traceImage(pixels: Pixels, source: Source): Sheet {
-  return sheetOf(trace(pixels), pixels, source, null);
+/** Finds the lines and dark areas in a picture, also for scanned pages of a PDF. One that was taken at an angle comes back made square. */
+export function traceScan(pixels: Pixels, source: Source): { sheet: Sheet; square: Pixels | null } {
+  const found = traceSquare(pixels);
+  return { sheet: sheetOf(found, pixels, source, null), square: found.square };
 }
 
-/** The same on a background thread: a large picture takes seconds. */
-export async function traceImageAside(pixels: Pixels, source: Source, picture: SheetPicture | null = null): Promise<Sheet> {
-  return sheetOf(await traceAside(pixels), pixels, source, picture);
-}
+/** The same without the picture. */
+export const traceImage = (pixels: Pixels, source: Source): Sheet => traceScan(pixels, source).sheet;
 
 function canvasOf(width: number, height: number) {
   const canvas = document.createElement("canvas");
@@ -79,7 +80,7 @@ const asDataUrl = (blob: Blob) =>
   });
 
 /** A picture as a JPEG file on white paper. The browser packs it on the side, so the page doesn't wait. */
-async function packed(canvas: HTMLCanvasElement, quality: number) {
+async function packed(canvas: Canvas, quality: number) {
   const { canvas: paper, context } = canvasOf(canvas.width, canvas.height);
   context.fillStyle = "#fff";
   context.fillRect(0, 0, paper.width, paper.height);
@@ -121,9 +122,12 @@ export async function openPicture(file: File): Promise<Drawing> {
   const read = async () => {
     const { canvas, context } = drawn;
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    const asIs = scale === 1 && !info.turned && file.size <= LIGHT_FILE;
-    const picture = { image: await (asIs ? asDataUrl(file) : packed(canvas, 0.86)), width: canvas.width, height: canvas.height };
-    return traceImageAside(pixels, { name, paper: paper === null ? null : paper / scale }, picture);
+    // On a background thread: a large picture takes seconds.
+    const found = await traceAside(pixels);
+    const shown = (found.square && canvasWith(found.square)) ?? canvas;
+    const asIs = !found.square && scale === 1 && !info.turned && file.size <= LIGHT_FILE;
+    const picture = { image: await (asIs ? asDataUrl(file) : packed(shown, 0.86)), width: shown.width, height: shown.height };
+    return sheetOf(found, pixels, { name, paper: paper === null ? null : paper / scale }, picture);
   };
   // Kept for the next time, unless it failed.
   const again = () => {

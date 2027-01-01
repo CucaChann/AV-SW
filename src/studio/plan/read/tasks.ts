@@ -3,7 +3,7 @@ import { joinDashes, straightChains } from "./curves";
 import { fromZero, readDxf } from "./dxfRead";
 import { packLines, unpackLines } from "./pack";
 import { pictureOf } from "./paint";
-import { traceImage, type Pixels } from "./picture";
+import { traceScan, type Pixels } from "./picture";
 import type { Sheet, SheetArc } from "./types";
 
 type Packed = Float64Array<ArrayBuffer>;
@@ -20,8 +20,8 @@ export const TASKS = {
     const found = straightChains(joinDashes(await unpackLines(lines), dash, near), near);
     return { lines: packLines(found.lines), arcs: found.arcs };
   },
-  async trace({ pixels, name, paper }: { pixels: Pixels; name: string; paper: number | null }): Promise<Sheet> {
-    return traceImage(pixels, { name, paper });
+  async trace({ pixels, name, paper }: { pixels: Pixels; name: string; paper: number | null }): Promise<ReturnType<typeof traceScan>> {
+    return traceScan(pixels, { name, paper });
   },
 };
 
