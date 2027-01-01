@@ -17,6 +17,7 @@ import { elementsFor, floorsFor, isOpening, sizeOf } from "./fromPlan";
 import { removeZone, updateZone } from "./operations";
 import { elementSize, holdLight, holdPiece, onCeiling, TOUCHING, wallRange, type Look } from "./placement";
 import { follow, holderFinder } from "./standing";
+import { turnedWith } from "./turned";
 import type { Element, Fixture, LinearRun, Room, StudioDocument, Vec3, WallId } from "./types";
 import { bar, holdInside, wallAhead } from "./within";
 
@@ -111,8 +112,9 @@ export function updateEveryRoom(document: StudioDocument, patch: Partial<Pick<Ro
 }
 
 /** Changes the walls, rooms, doors and windows of a floor plan. Doors and windows that stay keep their looks. */
-export function updatePlan(document: StudioDocument, { plan: drawn, openings }: PlanDraft, catalog?: Catalog): StudioDocument {
+export function updatePlan(given: StudioDocument, { plan: drawn, openings }: PlanDraft, catalog?: Catalog): StudioDocument {
   const { plan } = placeRooms(drawn);
+  const document = turnedWith(given, plan);
   // Floors that were chosen stay; new rooms get what suits them.
   const bare: Room = { ...document.room, ...sizeOf(plan), plan, finishes: { ...floorsFor(plan), ...document.room.finishes } };
   const room: Room = { ...bare, finishes: keepPaint(document.room, bare) };
