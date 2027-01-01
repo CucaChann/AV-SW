@@ -7,7 +7,7 @@ import type { Quality, StudioEngine } from "../engine/studioEngine";
 import type { StudioTools, Tool } from "../engine/tools";
 import { openingsOf, startFromPlan } from "../model/fromPlan";
 import { activeScene, applyIes } from "../model/operations";
-import { updatePlan, updateRoom, wentWithRooms } from "../model/roomChange";
+import { noLongerFits, updatePlan, updateRoom, wentWithRooms } from "../model/roomChange";
 import { StudioFileError } from "../model/schema";
 import type { StudioStore } from "../model/store";
 import type { StudioDocument } from "../model/types";
@@ -382,8 +382,8 @@ function ChangePlan({ store, catalog, notify, onClose }: Pick<Studio, "store" | 
       onDone={(plan) => {
         const before = store.document;
         store.change((doc) => ({ ...updatePlan(updateRoom(doc, { height: plan.height }, catalog), plan.draft, catalog), name: plan.name }), { selection: null });
-        const gone = wentWithRooms(before, store.document);
-        if (gone) notify(gone);
+        const told = [wentWithRooms(before, store.document), noLongerFits(before, store.document)].filter(Boolean).join(" ");
+        if (told) notify(told);
         onClose();
       }}
       onCancel={onClose}

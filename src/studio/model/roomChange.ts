@@ -16,9 +16,11 @@ import { isFurniture } from "./emptyRooms";
 import { elementsFor, floorsFor, isOpening, sizeOf } from "./fromPlan";
 import { removeZone, updateZone } from "./operations";
 import { elementSize, holdLight, holdPiece, onCeiling, TOUCHING, wallRange, type Look } from "./placement";
+import { pieceUnder, setsOf, type PieceSet } from "./sets";
 import { follow, holderFinder } from "./standing";
 import { turnedWith } from "./turned";
 import type { Element, Fixture, LinearRun, Room, StudioDocument, Vec3, WallId } from "./types";
+import { heldIn, misfits, offsetOf, Surroundings, untangle } from "./untangle";
 import { bar, holdInside, wallAhead } from "./within";
 
 /** A wall farther than this from where another one was didn't take its place, metres. */
@@ -29,8 +31,17 @@ const PAST = 0.3;
 /** What hangs in the open stays at least this far below a ceiling that came down, metres. */
 const BELOW_CEILING = 0.1;
 
-/** A piece that a wall pushed along stops this far from it, clear of the baseboard. */
-const OFF_WALL = 0.02;
+/** Walls with a piece in the middle and the same on both sides of it, such as a fireplace between bookcases. */
+function evenWalls(room: Room, pieces: readonly Element[]): Set<WallId> {
+  const CLOSE = 0.06;
+  const standing = pieces.filter(({ wall, elevation }) => wall && elevation < CLOSE);
+  const even = (wall: WallId) => {
+    const row = standing.filter((piece) => piece.wall === wall);
+    const faces = (one: Element, other: Element) => one.kind === other.kind && Math.abs(one.along + other.along) < CLOSE && Math.abs(elementSize(one, room).width - elementSize(other, room).width) < CLOSE;
+    return row.length > 2 && row.some(({ along }) => Math.abs(along) < CLOSE) && row.every((piece) => row.some((other) => faces(piece, other)));
+  };
+  return new Set(standing.flatMap(({ wall }) => (wall && even(wall) ? [wall] : [])));
+}
 
 /** A piece on a wall of a floor plan that is longer than the wall is now, such as a kitchen from corner to corner, cut to its length. */
 function cutToWall(room: Room, piece: Element, length: number): Element {
@@ -49,10 +60,7 @@ function holdClear(before: Room, piece: Element, room: Room, next: Element): Ele
   const held = holdPiece(room, next);
   const was = holdPiece(before, piece);
   const moved = (["along", "elevation", "x", "z"] as const).some((key) => Math.abs(held[key] - next[key] - (was[key] - piece[key])) > 0.001);
-  if (!moved) return next;
-  if (piece.wall || piece.ceiling) return held;
-  const { width, height, depth } = elementSize(piece, room);
-  return holdPiece(room, next, { width: width + OFF_WALL * 2, height, depth: depth + OFF_WALL * 2 });
+  return moved ? heldIn(room, next) : next;
 }
 
 /** The same for a light: `next` is where it is now, in its room or along its wall. */
@@ -118,9 +126,9 @@ export function updatePlan(given: StudioDocument, { plan: drawn, openings }: Pla
   // Floors that were chosen stay; new rooms get what suits them.
   const bare: Room = { ...document.room, ...sizeOf(plan), plan, finishes: { ...floorsFor(plan), ...document.room.finishes } };
   const room: Room = { ...bare, finishes: keepPaint(document.room, bare) };
-  const before = document.elements.filter(isOpening);
-  const rest = rehouseZones(refit(clearGone({ ...document, elements: document.elements.filter((element) => !isOpening(element)) }, room), room, catalog));
-  return { ...rest, elements: [...elementsFor(room, openings, before), ...rest.elements] };
+  const opened = elementsFor(room, openings, document.elements.filter(isOpening));
+  const rest = rehouseZones(refit(clearGone({ ...document, elements: document.elements.filter((element) => !isOpening(element)) }, room), room, catalog, { was: given, openings: opened }));
+  return { ...rest, elements: [...opened, ...rest.elements] };
 }
 
 /** What is on a wall is in the room so far in front of it, metres. */
@@ -190,14 +198,39 @@ export function wentWithRooms(before: StudioDocument, after: StudioDocument): st
   return `${wordList(kinds.map(({ items, one, many }) => `${items.length} ${items.length === 1 ? one : many}`))} went with ${wordList(rooms)}. Undo brings ${all.length === 1 ? "it" : "them"} back.`;
 }
 
+/** The pieces of a home that stand or hang by themselves. */
+function ownPieces(document: StudioDocument): Element[] {
+  const holderOf = holderFinder(document);
+  return document.elements.filter((element) => !isOpening(element) && !holderOf(element));
+}
+
+const surroundingsOf = (document: StudioDocument) => new Surroundings(document.room, document.elements.filter(isOpening), ownPieces(document));
+
+/** So many pieces are named, and the others counted. */
+const NAMED = 4;
+
+/** Tells which pieces have no room any more in the walls of now; empty when all have. */
+export function noLongerFits(before: StudioDocument, after: StudioDocument): string {
+  const names = misfits(surroundingsOf(before), surroundingsOf(after), ownPieces(after)).map(({ name }) => name);
+  if (names.length === 0) return "";
+  if (names.length === 1) return `${names[0]} doesn't fit any more. Move it, make it smaller or delete it.`;
+  const more = names.length - NAMED;
+  return `These don't fit any more: ${[...names.slice(0, NAMED), ...(more > 0 ? [`${more} more`] : [])].join("; ")}. Move them, make them smaller or delete them.`;
+}
+
 /**
- * The same home in other walls. What hangs on a wall or the ceiling moves with
- * it, what stands on a piece goes where the piece goes, and everything stays
- * inside. Doors and windows of a floor plan stay where they are in their walls.
+ * The same home in other walls. What hangs on a wall or the ceiling or stands at
+ * a wall moves with it, what stands on a piece goes where the piece goes, and
+ * everything stays inside. Doors and windows of a floor plan stay where they are
+ * in their walls. With the home as it `was` and its openings now, pieces also keep
+ * out of each other's way, and of the doors.
  */
-function refit(document: StudioDocument, room: Room, catalog?: Catalog): StudioDocument {
+function refit(document: StudioDocument, room: Room, catalog?: Catalog, plan?: { was: StudioDocument; openings: readonly Element[] }): StudioDocument {
   const before = document.room;
   const holderOf = holderFinder(document);
+  /** In a floor plan, what stands or hangs by itself, and what of it belongs together. */
+  const own = plan ? document.elements.filter((element) => !holderOf(element)) : [];
+  const sets = setsOf(before, own);
 
   /** The wall that took the place of one, for something at this place on it. */
   const wallNow = (id: WallId, at: Point): Face => {
@@ -213,27 +246,42 @@ function refit(document: StudioDocument, room: Room, catalog?: Catalog): StudioD
     const [near] = [...faces.values()].filter(alike).sort((one, two) => gap(one) - gap(two));
     return near && (gap(near) < FAR || same === near) ? near : same ?? faceOf(room, nearestWall(room, ...at).wall);
   };
-  /** Where on a wall the closest point to a place is, from its middle to the right. */
-  const acrossOf = (face: Face, at: Point) => dot2(minus(at, face.a), face.right) - face.length / 2;
+  const inMiddle = evenWalls(before, own);
+  /** Where on a wall something is now, from its middle to the right: at the same place, or as far from the middle where a wall is furnished evenly to both sides. */
+  const acrossOf = (wall: WallId, face: Face, at: Point) => {
+    const [from, to] = [faceOf(before, wall), face].map((one) => dot2(minus(at, one.a), one.right) - one.length / 2);
+    return inMiddle.has(wall) ? from : to;
+  };
   const pointOn = (face: Face, across: number, off: number): Point => walk(walk(face.a, face.right, face.length / 2 + across), face.normal, off);
   /** The same place on the wall that is there now, just as far off it. */
   const alongWith = (wall: WallId, at: Point): { place: Point; face: Face } => {
     const old = faceOf(before, wall);
     const face = wallNow(wall, at);
-    return { place: pointOn(face, acrossOf(face, at), dot2(minus(at, old.a), old.normal)), face };
+    return { place: pointOn(face, acrossOf(wall, face, at), dot2(minus(at, old.a), old.normal)), face };
   };
 
+  const shifts = new Map(
+    sets.flatMap((set) => {
+      let shift: Point | null = null;
+      /** With the piece that leads the set, or with the walls that it stands against. */
+      const shiftOf = ({ leader, walls, at }: PieceSet) =>
+        leader ? offsetOf(before, room, leader, place(leader)) : walls.reduce<Point>((sum, { id, a, normal }) => walk(sum, normal, dot2(minus(wallNow(id, at).a, a), normal)), [0, 0]);
+      return set.pieces.filter(({ wall }) => !wall).map((piece) => [piece, () => (shift ??= shiftOf(set))] as const);
+    }),
+  );
   const places = new Map<Element, Element>();
   const place = (element: Element): Element => {
     const known = places.get(element);
     if (known) return known;
     const holder = holderOf(element);
     let next = holder ? { ...element, ...onto(holder).element(element) } : element;
+    const shift = shifts.get(element)?.();
+    if (shift) next = { ...element, x: element.x + shift[0], z: element.z + shift[1] };
     if (element.wall) {
       const old = faceOf(before, element.wall);
       const at = pointOn(old, element.along, 0);
       const face = wallNow(element.wall, at);
-      next = { ...element, wall: face.id, along: acrossOf(face, at) };
+      next = { ...element, wall: face.id, along: acrossOf(element.wall, face, at) };
       // In a room without a plan it keeps its length: there, people try widths one after the other.
       if (hasPlan(room) && face.length < old.length - 0.001) next = cutToWall(room, next, face.length);
     }
@@ -247,10 +295,28 @@ function refit(document: StudioDocument, room: Room, catalog?: Catalog): StudioD
     carriers.set(holder, along);
     return along;
   };
+  own.forEach(place);
+  if (plan) {
+    const [was, now] = [surroundingsOf(plan.was), new Surroundings(room, plan.openings, places.values())];
+    for (const [element, next] of untangle(was, now, before, places, sets)) places.set(element, next);
+  }
+  const pieces = new Map(document.elements.map((element) => [element.id, element]));
+  /** Pendants hang over a table or an island, and go where that goes. */
+  const loose = own.filter(({ wall, ceiling }) => !wall && !ceiling);
+  const withTable = (fixture: Fixture): Fixture => {
+    const table = fixture.mount === "pendant" && pieceUnder(before, loose, fixture.position);
+    if (!table) return fixture;
+    const [[x, y, z], [dx, dz]] = [fixture.position, offsetOf(before, room, table, place(table))];
+    return { ...fixture, position: [x + dx, y, z + dz] };
+  };
 
   /** Slides a run along with the wall or ceiling it is on, then in from the walls; shortens it when it no longer fits. */
   const placeRun = (run: LinearRun): LinearRun => {
-    if (run.slotId) return run;
+    if (run.slotId) {
+      // The edge gives it its place. The one it keeps tells which room it is in.
+      const owner = pieces.get(run.slotId.split("/")[0]);
+      return owner ? { ...run, ...onto(owner).run(run) } : run;
+    }
     const holder = holderOf(run);
     const { start, end, normal } = holder ? { ...run, ...onto(holder).run(run) } : run;
     const half: Point = [(end[0] - start[0]) / 2, (end[2] - start[2]) / 2];
@@ -284,7 +350,7 @@ function refit(document: StudioDocument, room: Room, catalog?: Catalog): StudioD
     fixtures: document.fixtures.map((fixture) => {
       const look = catalog && chosenVersion(catalog, fixture.product);
       const holder = holderOf(fixture);
-      const moved = holder ? { ...fixture, ...onto(holder).fixture(fixture) } : fixture;
+      const moved = holder ? { ...fixture, ...onto(holder).fixture(fixture) } : withTable(fixture);
       const [x, y, z] = moved.position;
       if (fixture.mount === "ceiling" || fixture.mount === "pendant") {
         const [nx, nz] = settle(before, fixture, room, moved, look);

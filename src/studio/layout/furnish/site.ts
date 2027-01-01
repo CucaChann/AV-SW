@@ -258,7 +258,7 @@ export class Site {
 }
 
 /** All feet on the rug, or all beside it. */
-const standsWell = (base: Shape, rug: Shape) => {
+export const standsWell = (base: Shape, rug: Shape) => {
   if (gapBetween(base, rug) >= BESIDE_RUG) return true;
   return base.every((p) => isWellInside(rug, p));
 };

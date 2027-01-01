@@ -65,7 +65,7 @@ describe("live reflections in glass", () => {
     const { look } = show(geometry.panes);
     const pictures = new Set<Texture>();
     for (const space of shellOf(document.room).spaces) {
-      const { position } = lookInto(space);
+      const { position } = lookInto(document, space);
       for (let turn = 0; turn < 8; turn += 1) {
         const angle = (turn / 4) * Math.PI;
         for (const { picture } of look(position, [position[0] + Math.sin(angle), position[1], position[2] + Math.cos(angle)])) pictures.add(picture);
@@ -102,7 +102,7 @@ describe("live reflections in glass", () => {
     const { look, set } = show(geometry.panes, 20);
     let drawn = 0;
     for (const space of shellOf(document.room).spaces) {
-      const { position } = lookInto(space);
+      const { position } = lookInto(document, space);
       for (let turn = 0; turn < 8; turn += 1) {
         const angle = (turn / 4) * Math.PI;
         const live = look(position, [position[0] + Math.sin(angle), position[1], position[2] + Math.cos(angle)], sees(position)).map(({ id }) => id);

@@ -1,7 +1,7 @@
 /**
  * Which pieces belong together: a bed with its nightstands, bench and rug, a table
- * with its chairs. They keep their places to each other when walls move, and what
- * stands against a wall goes with that wall.
+ * with its chairs, a shower with its glass. They keep their places to each other when
+ * walls move, and what stands against a wall goes with that wall.
  */
 import { model, onFloor, onWall, type Item, type Solid } from "../layout/furnish/pieces";
 import { gapBetween, type Shape } from "../layout/furnish/shapes";
@@ -19,8 +19,10 @@ import type { Element, Room, Vec3 } from "./types";
 const TOGETHER = 0.2;
 /** A piece this close to a wall stands against it. */
 const AGAINST = 0.12;
+/** A sheet of glass this close to the fittings of a shower closes it off. */
+const BEFORE_SHOWER = 0.4;
 /** Pieces on a wall that others are put around. */
-const LEADS = new Set(["bed", "headboard", "vanity"]);
+const LEADS = new Set(["bed", "headboard", "vanity", "shower"]);
 
 export type PieceSet = {
   pieces: Element[];
@@ -65,11 +67,13 @@ export function setsOf(room: Room, elements: readonly Element[]): PieceSet[] {
     return item ? [[element, item] as const] : [];
   }));
   const belong = (one: Element, other: Element) => {
-    // Glass stays where it was put up, whatever stands beside it.
-    if (one.kind === "glass-screen" || other.kind === "glass-screen") return false;
     if (!openSpace(room, roomOf(room, one)).includes(roomOf(room, other))) return false;
+    const has = (kind: string) => one.kind === kind || other.kind === kind;
+    // A shower has its glass and nothing else, and other glass stays where it was put up.
+    if ((has("shower") || has("glass-screen")) && !(has("shower") && has("glass-screen"))) return false;
     // What stands beside a rug has nothing to do with it.
-    return bodiesOf(items.get(other)!).some(({ shape }) => isNear(items.get(one)!, shape, isRug(one) || isRug(other) ? 0 : TOGETHER));
+    const within = has("shower") ? BEFORE_SHOWER : has("rug") ? 0 : TOGETHER;
+    return bodiesOf(items.get(other)!).some(({ shape }) => isNear(items.get(one)!, shape, within));
   };
   const sets = new Map([...items.keys()].map((element) => [element, [element]]));
   const all = [...items.keys()];
