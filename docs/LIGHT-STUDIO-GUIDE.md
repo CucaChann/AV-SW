@@ -21,8 +21,10 @@ The file stays on your computer.
 2. **How large is it?** Compare the size shown with a dimension you know, such
    as the width of the building or of the marked door. Units in DXF files are
    often wrong. *Measure it yourself*: click one wall face, then the face of the
-   wall across from it, and type the distance. *Frame the plan* when the sheet
-   shows more than one plan.
+   wall across from it, and type the distance. A number on its own is taken as feet
+   or inches, whichever is closer to what was measured; add ' or " to be sure.
+   *Frame the plan* when the sheet shows more than one plan. A home can be up to
+   656 ft (200 m) long.
 3. **Correct it.** Go through *To check* on the side. A click on a line takes you
    there; fix it, delete it, or tick it off.
 4. **Build in 3D.**
@@ -67,7 +69,8 @@ The plan can be changed later: *Room*, then *Change walls, doors and windows*.
 - Taking a room out takes its furniture and lights with it, and a message says how
   many. Undo brings them back. A room that is joined to the next one keeps
   everything.
-- *Turn* and *Fix the size* take furniture, lights and saved views along.
+- *Turn* and *Fix the size* take furniture, lights, saved views and the compass
+  along. Furniture keeps its size; only built-ins get longer or shorter.
 
 ## Furnish it
 
@@ -158,9 +161,15 @@ time and sky: *Keep this time and sky for* that scene.
 
 - *Orbit*, *Walk* and *Plan*. In a home, the first button over the picture takes
   you into any room or back to the whole floor. It reads *Whole floor*, or the name
-  of the room you are in. Walls between you and the rooms are hidden.
+  of the room you are in. Walls between you and the rooms are hidden, along with
+  what hangs on them and the lights in it. *Plan* shows every piece.
+- The room you are in gets its light first, then the others. Scenes and dimmers
+  work all the while. Brightness and white balance follow you from room to room, as
+  a camera's do.
 - *Picture* is quick. *Ray traced* adds exact reflections, soft shadows and glass
-  while the view stands still.
+  while the view stands still. It starts when the light of the whole home is ready,
+  which can take minutes in a large one. If it ever stops with a message, choose it
+  again.
 - *Light levels* shows false color with a scale. *Meter* (M) reads single points,
   and the average at table height is shown for the room. Feet and footcandles or
   meters and lux: under *More*.
