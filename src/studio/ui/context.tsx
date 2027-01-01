@@ -9,7 +9,7 @@ import { shellOf, type Space } from "../scene/shell";
 import type { ProductLine } from "./productView";
 
 export type PanelId = "lights" | "linear" | "furnish" | "room" | "controls";
-export type DialogId = "start" | "auto" | "schedule" | "export" | "photo" | "about" | "plan";
+export type DialogId = "start" | "furnish" | "auto" | "schedule" | "export" | "photo" | "about" | "plan";
 
 export type Studio = {
   store: StudioStore;

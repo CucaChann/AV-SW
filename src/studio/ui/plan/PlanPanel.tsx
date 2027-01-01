@@ -4,6 +4,7 @@ import { feet, formatAbout, formatArea, formatLength, inches, type UnitSystem } 
 import { canRemoveCorner, freeStretches, moveOpening, removeCorner, setLength, setOpening, setRoom, setWall } from "../../plan/edit";
 import { distance, dot2, minus, toward } from "../../plan/geometry";
 import { OPENINGS } from "../../plan/openings";
+import { freeName } from "../../plan/roomKind";
 import type { PlacedRoom } from "../../plan/rooms";
 import { wallEnds } from "../../plan/tidy";
 import type { OpeningKind, PlanDraft, PlanWall, Point } from "../../plan/types";
@@ -208,14 +209,6 @@ export function OpeningPart({ draft, rooms, units, onChange, onPick, onRemove, i
       </div>
     </>
   );
-}
-
-/** "Bedroom", or "Bedroom 3" when two others have that name. */
-export function freeName(name: string, taken: readonly string[]) {
-  if (!taken.includes(name)) return name;
-  let number = 2;
-  while (taken.includes(`${name} ${number}`)) number += 1;
-  return `${name} ${number}`;
 }
 
 const STEPS: Record<string, number | undefined> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };

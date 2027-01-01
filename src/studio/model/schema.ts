@@ -1,5 +1,6 @@
 /** Checks a studio document read from a file or from browser storage. */
 import { z } from "zod";
+import { ROOM_KINDS } from "../plan/roomKind";
 import { placeRooms } from "../plan/rooms";
 import type { FloorPlan } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
@@ -44,7 +45,7 @@ const storey = number.min(1.8).max(12);
 const plan = z.object({
   corners: z.array(z.object({ id, x: place, z: place })).max(5000),
   walls: z.array(z.object({ id, from: id, to: id, thickness: number.min(0).max(3), open: z.boolean().optional() })).max(5000),
-  rooms: z.array(z.object({ id, name: label, x: place, z: place, height: storey.optional(), ceiling: ceiling.optional(), shaft: z.boolean().optional() })).max(2000),
+  rooms: z.array(z.object({ id, name: label, x: place, z: place, height: storey.optional(), ceiling: ceiling.optional(), shaft: z.boolean().optional(), use: z.enum(ROOM_KINDS).optional() })).max(2000),
   // Without its drawing a plan is still whole. Only pictures inside the file: nothing is fetched because a file says so.
   underlay: z
     .object({

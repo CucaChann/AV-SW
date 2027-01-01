@@ -8,7 +8,7 @@ import { addFixtures, addRun, newId } from "../model/operations";
 import type { LightingScene, ProductChoice, StudioDocument, Zone } from "../model/types";
 import { formatAbout, METERS_PER_FOOT } from "../model/units";
 import { isBlank } from "../model/zones";
-import { roomKind, type RoomKind } from "../plan/roomKind";
+import { useOf, type RoomKind } from "../plan/roomKind";
 import { roomOf, type Placed } from "../scene/roomOf";
 import { shellOf, type Space } from "../scene/shell";
 import type { SceneGeometry, SlotKind } from "../scene/types";
@@ -91,7 +91,7 @@ export function autoLight(
   const { units } = document.view;
   const spaces = shellOf(room).spaces.filter(({ id }) => !rooms || rooms.includes(id));
   const chosen = new Set(spaces);
-  const kindOf = ({ name }: Space) => (room.plan ? roomKind(name) : "other");
+  const kindOf = (space: Space) => (room.plan ? useOf(space) : "other");
   const notes: AutoLightNote[] = [];
   const products = new Map<LayoutRole, ProductChoice>();
   const product = (role: LayoutRole) => {

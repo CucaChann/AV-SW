@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
 import { buildSurfaces } from "../light/surfaces";
 import { isOpening, startFromPlan } from "../model/fromPlan";
-import { standOnRugs } from "../model/operations";
+import { addElement, addFixtures, standOnRugs } from "../model/operations";
+import { assignRooms } from "../model/roomChange";
 import { parseStudioDocument } from "../model/schema";
 import { TEMPLATES } from "../model/templates";
 import type { Element, StudioDocument } from "../model/types";
 import { HOUSES } from "../plan/testing/houses";
 import { buildScene } from "../scene/build";
+import { ceilingHeightAt } from "../scene/frames";
 import { roomOf } from "../scene/roomOf";
 import { shellOf } from "../scene/shell";
 import { furnish } from "./furnish";
@@ -55,6 +57,41 @@ describe("furnishing a home", () => {
     has("Hall", "rug", "art");
     has("Laundry", "kitchen");
     expect(notes).toEqual([]);
+  });
+
+  it("goes by what someone said a room is for", () => {
+    const before = home("villa");
+    const study = shellOf(before.room).spaces.find(({ name }) => name === "Study")!;
+    const said = assignRooms(before, { [study.id]: "bedroom" });
+    expect(kindsIn(said, furnish(said, { rooms: [study.id] }).document, "Study")).toEqual(expect.arrayContaining(["rug"]));
+    expect(kindsIn(said, furnish(said, { rooms: [study.id] }).document, "Study").some((kind) => kind.startsWith("bed"))).toBe(true);
+  });
+
+  it("furnishes a room around the devices that are in it", () => {
+    const before = home("flat");
+    const bedroom = shellOf(before.room).spaces.find(({ name }) => name === "Bedroom 1")!;
+    const [x, z] = bedroom.middle;
+    const device = { name: "Smoke detector", kind: "smoke-detector", wall: null, along: 0, x, z, elevation: 0, rotation: 0, ceiling: true, params: {}, finishes: {} };
+    const fitted = addElement(before, device).document;
+    const { document, notes } = furnish(fitted, { rooms: [bedroom.id], coves: true });
+    expect(notes).toEqual([]);
+    expect(kindsIn(fitted, document, "Bedroom 1").length).toBeGreaterThan(3);
+    expect(document.elements.filter(({ kind }) => kind === "smoke-detector")).toHaveLength(1);
+    expect(shellOf(document.room).spaces.find(({ id }) => id === bedroom.id)!.ceiling.type).toBe("tray");
+    // With furniture in it a room is left alone.
+    expect(furnish(document, { rooms: [bedroom.id] }).notes).toEqual(["Already furnished, so left as it is: Bedroom 1"]);
+  });
+
+  it("raises a ceiling together with the lights in it", () => {
+    const catalog = studioCatalog();
+    const before = home("villa");
+    const primary = shellOf(before.room).spaces.find(({ name }) => name === "Primary bedroom")!;
+    const { product } = TEMPLATES[0].build(catalog).fixtures.find(({ mount }) => mount === "ceiling")!;
+    const [x, z] = primary.middle;
+    const lit = addFixtures(before, [{ product, mount: "ceiling", position: [x, 2.9, z], normal: [0, -1, 0] }]).document;
+    const { document } = furnish(lit, { rooms: [primary.id], coves: true });
+    expect(document.fixtures[0].position[1]).toBeCloseTo(ceilingHeightAt(document.room, x, z), 6);
+    expect(document.fixtures[0].position[1]).toBeGreaterThan(3);
   });
 
   it("gives the same result every time", () => {

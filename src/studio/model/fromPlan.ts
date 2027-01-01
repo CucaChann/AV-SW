@@ -1,7 +1,7 @@
 /** Turns a floor plan with its doors and windows into a home to light, and back for changing it. */
 import { DEFAULT_OUTDOORS, DEFAULT_SITE } from "../daylight/daylight";
 import { along, distance, dot2, inward, minus, toward } from "../plan/geometry";
-import { isWet, roomKind } from "../plan/roomKind";
+import { isWet, useOf } from "../plan/roomKind";
 import { placeRooms } from "../plan/rooms";
 import type { FloorPlan, OpeningKind, PlanDraft, PlanOpening, Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
@@ -158,13 +158,13 @@ function centred(plan: FloorPlan): FloorPlan {
   return { ...plan, corners: plan.corners.map(moved), rooms: plan.rooms.map(moved), ...(plan.underlay ? { underlay: moved(plan.underlay) } : {}) };
 }
 
-/** Floors that suit the rooms, by their names. */
+/** Floors that suit what the rooms are for. */
 export function floorsFor(plan: FloorPlan): Record<string, string> {
   return Object.fromEntries(
-    plan.rooms.flatMap(({ id, name }) => {
-      const kind = roomKind(name);
+    plan.rooms.flatMap((room) => {
+      const kind = useOf(room);
       const floor = isWet(kind) ? "limestone" : kind === "garage" ? "concrete-polished" : null;
-      return floor ? [[`floor/${id}`, floor]] : [];
+      return floor ? [[`floor/${room.id}`, floor]] : [];
     }),
   );
 }

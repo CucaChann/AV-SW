@@ -154,7 +154,7 @@ describe("floor plans", () => {
       room: {
         ...document.room,
         finishes: { ...document.room.finishes, [`walls/${plan!.rooms[0].id}`]: "paint-sage" },
-        plan: { ...plan!, rooms: plan!.rooms.map((room, i) => (i === 0 ? { ...room, height: 3.1, ceiling: { type: "tray", border: 0.6, rise: 0.3, trough: 0.1, lip: 0.05 } } : room)) },
+        plan: { ...plan!, rooms: plan!.rooms.map((room, i) => (i === 0 ? { ...room, use: "office" as const, height: 3.1, ceiling: { type: "tray", border: 0.6, rise: 0.3, trough: 0.1, lip: 0.05 } } : room)) },
       },
     };
     expect(reopened(own)).toEqual(own);

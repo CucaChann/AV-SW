@@ -1,5 +1,6 @@
 /** What becomes of everything in a home when its walls or ceilings change. */
 import { along as walk, distanceToSegment, dot2, minus } from "../plan/geometry";
+import { freeName, KIND_NAMES, roomKind, useOf, type RoomKind } from "../plan/roomKind";
 import { placeRooms } from "../plan/rooms";
 import type { PlanDraft, PlanRoom, Point } from "../plan/types";
 import { ceilingHeightAt, elementFrame, faceOf, nearestWall, roomTop, wallBehind, wallHeight } from "../scene/frames";
@@ -20,8 +21,8 @@ const PAST = 0.3;
 export function updateRoom(document: StudioDocument, patch: Partial<Room>): StudioDocument {
   const room = { ...document.room, ...patch };
   const shape = ({ width, depth, height, ceiling, plan }: Room) =>
-    JSON.stringify([width, depth, height, ceiling, plan && [plan.corners, plan.walls, plan.rooms.map(({ name: _, ...rest }) => rest)]]);
-  // Paint, baseboards and names are no reason to touch anything.
+    JSON.stringify([width, depth, height, ceiling, plan && [plan.corners, plan.walls, plan.rooms.map(({ name: _, use: _use, ...rest }) => rest)]]);
+  // Paint, baseboards, names and uses are no reason to touch anything.
   return shape(room) === shape(document.room) ? { ...document, room } : refit(document, room);
 }
 
@@ -29,7 +30,31 @@ export function updateRoom(document: StudioDocument, patch: Partial<Room>): Stud
 export function updatePlanRoom(document: StudioDocument, id: string, patch: Partial<Pick<PlanRoom, "name" | "height" | "ceiling">>): StudioDocument {
   const { plan } = document.room;
   if (!plan) return document;
-  return updateRoom(document, { plan: { ...plan, rooms: plan.rooms.map((room) => (room.id === id ? { ...room, ...patch } : room)) } });
+  const change = ({ use, ...room }: PlanRoom): PlanRoom => ({ ...room, ...(use && (patch.name ?? room.name) === room.name ? { use } : {}), ...patch });
+  return updateRoom(document, { plan: { ...plan, rooms: plan.rooms.map((room) => (room.id === id ? change(room) : room)) } });
+}
+
+/** A name that the program gave. */
+const ONLY_A_NUMBER = /^Room \d+$/;
+
+/** Says what rooms of a floor plan are for. One that is only called "Room 3" gets a name from it, and wet rooms get a floor for that. */
+export function assignRooms(document: StudioDocument, uses: Readonly<Record<string, RoomKind | undefined>>): StudioDocument {
+  const { plan, finishes } = document.room;
+  if (!plan) return document;
+  const names = plan.rooms.map(({ name }) => name);
+  const rooms = plan.rooms.map((room): PlanRoom => {
+    const wanted = uses[room.id];
+    if (!wanted || wanted === useOf(room)) return room;
+    const { use: _, ...rest } = room;
+    if (wanted === roomKind(room.name)) return rest;
+    if (!ONLY_A_NUMBER.test(room.name)) return { ...rest, use: wanted };
+    const name = freeName(KIND_NAMES[wanted], names);
+    names.push(name);
+    return { ...rest, name };
+  });
+  const next = { ...plan, rooms };
+  // Floors that were chosen stay.
+  return updateRoom(document, { plan: next, finishes: { ...floorsFor(next), ...finishes } });
 }
 
 /** One height or ceiling for every room of a home, whatever they had. */

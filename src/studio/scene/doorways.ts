@@ -1,7 +1,7 @@
 /** The floor that doors and passages need: where their leaves swing, and a clear way through. */
 import type { Element, StudioDocument } from "../model/types";
 import { along, minus, dot2 } from "../plan/geometry";
-import { roomKind } from "../plan/roomKind";
+import { useOf } from "../plan/roomKind";
 import type { Point } from "../plan/types";
 import { getElementDefinition } from "./elements";
 import { paramValue } from "./elements/builder";
@@ -43,7 +43,7 @@ const value = (element: Element, key: string) => paramValue(getElementDefinition
 /** Whether people go through it. */
 export function isWayThrough(element: Element) {
   if (!element.wall) return false;
-  if (element.kind === "door" || element.kind === "passage") return true;
+  if (element.kind === "door" || element.kind === "passage" || element.kind === "garage-door") return true;
   return element.kind === "window" && element.elevation < GLASS_DOOR.sill && value(element, "width") >= GLASS_DOOR.width && value(element, "height") >= GLASS_DOOR.height;
 }
 
@@ -83,7 +83,7 @@ export function doorwaysOf({ room, elements }: Pick<StudioDocument, "room" | "el
     const next = beyond(room, face, u0, u1)?.walls ?? [];
     const side = (own: Face, left: number, right: number, leaf: number, to: string | null): Doorway => {
       const space = spaceOf(own);
-      const reached = roomKind(space.name) === "closet" && depthAt(space, own, (left + right) / 2) < REACHED_INTO;
+      const reached = useOf(space) === "closet" && depthAt(space, own, (left + right) / 2) < REACHED_INTO;
       const at = (u: number, v: number) => along(along(own.a, own.right, own.length / 2 + u), own.normal, v);
       const deep = Math.max(CLEAR_WAY, leaf);
       const part = (beside: number, depth: number) => [at(left - beside, 0), at(right + beside, 0), at(right + beside, depth), at(left - beside, depth)];

@@ -1,6 +1,25 @@
 /** What a room is for, by its name on the plan. English and Spanish. */
 
-export type RoomKind = "living" | "kitchen" | "dining" | "bedroom" | "bath" | "closet" | "hall" | "stair" | "office" | "laundry" | "garage" | "storage" | "outdoor" | "other";
+export const ROOM_KINDS = ["living", "kitchen", "dining", "bedroom", "bath", "closet", "hall", "stair", "office", "laundry", "garage", "storage", "outdoor", "other"] as const;
+export type RoomKind = (typeof ROOM_KINDS)[number];
+
+/** A usual name for each kind. */
+export const KIND_NAMES: Readonly<Record<RoomKind, string>> = {
+  living: "Living room",
+  kitchen: "Kitchen",
+  dining: "Dining room",
+  bedroom: "Bedroom",
+  bath: "Bath",
+  closet: "Closet",
+  hall: "Hall",
+  stair: "Stairs",
+  office: "Study",
+  laundry: "Laundry",
+  garage: "Garage",
+  storage: "Storage",
+  outdoor: "Terrace",
+  other: "Room",
+};
 
 // In order: "bathroom closet" is a closet and "bedroom hall" a hall, whatever else is in the name.
 const WORDS: Array<[RoomKind, RegExp]> = [
@@ -22,6 +41,17 @@ const WORDS: Array<[RoomKind, RegExp]> = [
 export function roomKind(name: string): RoomKind {
   const text = name.toLowerCase();
   return WORDS.find(([, words]) => words.test(text))?.[0] ?? "other";
+}
+
+/** What a room is for: as someone said, else by its name. */
+export const useOf = ({ name, use }: { name: string; use?: RoomKind }): RoomKind => use ?? roomKind(name);
+
+/** "Bedroom", or "Bedroom 3" when two others have that name. */
+export function freeName(name: string, taken: readonly string[]) {
+  if (!taken.includes(name)) return name;
+  let number = 2;
+  while (taken.includes(`${name} ${number}`)) number += 1;
+  return `${name} ${number}`;
 }
 
 /** Rooms whose floors get wet. */

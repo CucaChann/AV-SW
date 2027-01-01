@@ -6,6 +6,7 @@ import { HEAT_STOPS, heatPosition } from "../engine/materials";
 import type { CameraMode } from "../engine/cameraRig";
 import { StudioEngine, type DisplayMode, type EngineStatus, type Quality } from "../engine/studioEngine";
 import { StudioTools, type Tool } from "../engine/tools";
+import { isFurniture } from "../model/emptyRooms";
 import { newId } from "../model/operations";
 import type { SavedView, StudioDocument } from "../model/types";
 import { formatIlluminance, formatLength, LUX_PER_FOOTCANDLE } from "../model/units";
@@ -306,11 +307,18 @@ function Hint() {
   if (tool.kind === "select") {
     // The inspector would cover it.
     if (document.fixtures.length + document.runs.length > 0 || selection) return null;
+    const home = hasPlan(document.room);
+    const bare = !document.elements.some(isFurniture);
     return (
       <div className="st-hint" role="status">
-        <span>No lights yet. Pick one to place, or start from a full layout.</span>
+        <span>{bare ? `Nothing in the ${home ? "home" : "room"} yet. Furnish it first, or light it as it is.` : "No lights yet. Pick one to place, or start from a full layout."}</span>
+        {bare ? (
+          <Button icon="sofa" onClick={() => openDialog("furnish")}>
+            {home ? "Furnish every room" : "Furnish this room"}
+          </Button>
+        ) : null}
         <Button icon="wand" onClick={() => openDialog("auto")}>
-          {hasPlan(document.room) ? "Light every room" : "Light this room"}
+          {home ? "Light every room" : "Light this room"}
         </Button>
       </div>
     );

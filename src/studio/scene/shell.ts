@@ -6,6 +6,7 @@
 import { WALLS, type CeilingSpec, type Element, type Room, type SurfaceId } from "../model/types";
 import { along, boundsOf, cross2, depthInside, distance, dot2, insetOutline, inward, isInside, minus, toward, type Bounds } from "../plan/geometry";
 import type { Bar, Side } from "../plan/outline";
+import type { RoomKind } from "../plan/roomKind";
 import { placeRooms, pointsOf } from "../plan/rooms";
 import type { FloorPlan, Point } from "../plan/types";
 
@@ -37,6 +38,7 @@ export type Space = {
   /** Room of the floor plan; empty for a box room, which is all there is. */
   id: string;
   name: string;
+  use?: RoomKind;
   outline: Point[];
   holes: Point[][];
   faces: Face[];
@@ -130,7 +132,7 @@ function middleOf(outline: Point[], ceiling: CeilingSpec): Point[] | null {
 function planShell(room: Room, plan: FloorPlan): Shell {
   const { rooms, outline } = placeRooms(plan);
   const spaces = rooms.filter(({ room: { shaft } }) => !shaft).map(({ room: own, area }): Space => {
-    const { id, name } = own;
+    const { id, name, use } = own;
     const height = own.height ?? room.height;
     const wanted = own.ceiling ?? room.ceiling;
     const { sides, holes } = area;
@@ -148,7 +150,7 @@ function planShell(room: Room, plan: FloorPlan): Shell {
     };
     const faces = [sides, ...holes].flatMap((loop) => facesOf(loop.map(named), id, top));
     const open = sides.filter(({ walls }) => walls.length === 0).map(({ a, b }) => ({ a, b }));
-    return { id, name, outline: outer, holes: holes.map(pointsOf), faces, open, openTo: [], height, ceiling, inner, middle: [own.x, own.z], size: area.size };
+    return { id, name, ...(use ? { use } : {}), outline: outer, holes: holes.map(pointsOf), faces, open, openTo: [], height, ceiling, inner, middle: [own.x, own.z], size: area.size };
   });
   nameApart(spaces);
   for (const space of spaces) {

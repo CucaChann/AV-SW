@@ -61,6 +61,14 @@ describe("floor in front of doors", () => {
     expect(sides(home, opening("door", wall, outward))[0].swing).toHaveLength(4);
   });
 
+  it("keeps the way through a garage door free, which swings over nothing", () => {
+    const outside = shellOf(home.room).spaces[0].faces.find((face) => !beyond(home.room, face, -0.3, 0.3))!.id;
+    const [own, ...more] = sides(home, opening("garage-door", outside, { width: 2.4, height: 2.1 }));
+    expect(more).toEqual([]);
+    expect(size(own.floor)).toEqual([2.56, CLEAR_WAY]);
+    expect(own.swing).toEqual([]);
+  });
+
   it("counts glass that reaches the floor as a door, and other windows not", () => {
     expect(isWayThrough(opening("window", wall, { width: 1.8, height: 2.05 }))).toBe(true);
     expect(isWayThrough(opening("window", wall, { width: 1.8, height: 1.4 }, 0.6))).toBe(false);

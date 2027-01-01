@@ -1951,6 +1951,29 @@
   gap: 10px;
 }
 
+/* Rooms beside what each is for. A large home has more than fit. */
+.st-uses {
+  max-height: min(46vh, 420px);
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.st-uses li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 5px 0;
+}
+
+.st-uses li > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .st-offers li {
   display: flex;
   align-items: center;

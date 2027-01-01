@@ -4,6 +4,7 @@
  * rest of the studio.
  */
 import type { CeilingSpec } from "../model/types";
+import type { RoomKind } from "./roomKind";
 
 /** A place on the floor: x and z. */
 export type Point = [number, number];
@@ -35,6 +36,8 @@ export type PlanRoom = {
   ceiling?: CeilingSpec;
   /** A shaft or another closed space that nobody enters: it isn't built or lit. */
   shaft?: boolean;
+  /** What it is for, where its name doesn't say so or says something else. */
+  use?: RoomKind;
 };
 
 /** The drawing a plan was read from, to lay under its walls. */

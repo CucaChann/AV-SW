@@ -23,6 +23,7 @@ import { Button, IconButton } from "./controls";
 import { AboutDialog } from "./dialogs/AboutDialog";
 import { AutoLightDialog } from "./dialogs/AutoLightDialog";
 import { ExportDialog } from "./dialogs/ExportDialog";
+import { FurnishDialog } from "./dialogs/FurnishDialog";
 import { PhotoDialog } from "./dialogs/PhotoDialog";
 import { ReportsDialog } from "./dialogs/ReportsDialog";
 import { UnsavedDialog } from "./dialogs/UnsavedDialog";
@@ -344,6 +345,7 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
           ) : null}
         </div>
       </div>
+      {dialog === "furnish" ? <FurnishDialog onClose={close} /> : null}
       {dialog === "auto" ? <AutoLightDialog onClose={close} /> : null}
       {dialog === "schedule" ? <ReportsDialog onClose={close} /> : null}
       {dialog === "export" ? <ExportDialog onClose={close} /> : null}

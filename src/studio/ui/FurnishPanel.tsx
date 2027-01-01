@@ -6,7 +6,7 @@ import { FURNITURE } from "../scene/furniture";
 import { roomOf } from "../scene/roomOf";
 import { hasPlan } from "../scene/shell";
 import { useRoom, useStudio, useStudioState } from "./context";
-import { Section, Select } from "./controls";
+import { Button, Section, Select } from "./controls";
 import { Icon } from "./icons";
 
 type Offer = { id: string; name: string; group: string; alsoCalled?: string; tool: Extract<Tool, { kind: "element" }> };
@@ -52,7 +52,7 @@ const OFFERS: Offer[] = [
 const GROUPS = [...new Set(OFFERS.map((offer) => offer.group))];
 
 export function FurnishPanel() {
-  const { base, tool, setTool } = useStudio();
+  const { base, tool, setTool, openDialog } = useStudio();
   const home = hasPlan(useStudioState().document.room);
   const [text, setText] = useState("");
   const [group, setGroup] = useState("");
@@ -62,6 +62,9 @@ export function FurnishPanel() {
   const placing = tool.kind === "element" ? (tool.element.modelId ?? tool.element.kind) : null;
   return (
     <div className="st-panel-body">
+      <Button wide icon="wand" onClick={() => openDialog("furnish")}>
+        {home ? "Furnish the rooms" : "Furnish this room"}
+      </Button>
       <div className="st-search">
         <Icon name="search" size={16} />
         <input type="search" value={text} placeholder="Search furniture, millwork, devices" aria-label="Search furniture, millwork and devices" onChange={(event) => setText(event.target.value)} />

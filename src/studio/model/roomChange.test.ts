@@ -8,7 +8,7 @@ import { isIn, shellOf } from "../scene/shell";
 import { openingsOf, startFromPlan } from "./fromPlan";
 import { addElement, addFixtures, addRun, defaultChoice } from "./operations";
 import { elementSize } from "./placement";
-import { updateEveryRoom, updatePlan, updatePlanRoom, updateRoom } from "./roomChange";
+import { assignRooms, updateEveryRoom, updatePlan, updatePlanRoom, updateRoom } from "./roomChange";
 import { TEMPLATES } from "./templates";
 import type { CeilingSpec, Fixture, Room, StudioDocument, Vec3 } from "./types";
 
@@ -167,5 +167,46 @@ describe("a floor plan that changes", () => {
     expect(even.room.plan!.rooms.find((room) => room.id === id)!.ceiling).toEqual({ type: "flat" });
     expect(updatePlanRoom(great, "", { height: 3 })).toBe(great);
     expect(updateEveryRoom(great, { height: 3 }).room.height).toBe(3);
+  });
+});
+
+describe("what rooms are for", () => {
+  const nameless = (names: string[]) => {
+    const { room, ...rest } = start(HOUSES.flat);
+    const plan = room.plan!;
+    const rooms = plan.rooms.map((own, i) => ({ ...own, name: names[i] ?? `Room ${i + 1}` }));
+    return { ...rest, room: { ...room, plan: { ...plan, rooms }, finishes: Object.fromEntries(Object.entries(room.finishes).filter(([key]) => !key.includes("/"))) as Room["finishes"] } };
+  };
+  const roomsOf = ({ room }: StudioDocument) => room.plan!.rooms.map(({ name, use }) => [name, use]);
+
+  it("names those that only have a number, and gives wet ones a floor for that", () => {
+    const home = nameless(["Bedroom"]);
+    const [, one, two, three] = home.room.plan!.rooms;
+    const next = assignRooms(home, { [one.id]: "bedroom", [two.id]: "bath", [three.id]: "bedroom" });
+    expect(roomsOf(next).slice(0, 5)).toEqual([["Bedroom", undefined], ["Bedroom 2", undefined], ["Bath", undefined], ["Bedroom 3", undefined], ["Room 5", undefined]]);
+    expect(next.room.finishes).toMatchObject({ [`floor/${two.id}`]: "limestone" });
+    expect(next.room.finishes).not.toHaveProperty(`floor/${one.id}`);
+    // A floor that someone chose stays.
+    const chosen = updateRoom(home, { finishes: { ...home.room.finishes, [`floor/${two.id}`]: "oak-smoked" } as Room["finishes"] });
+    expect(assignRooms(chosen, { [two.id]: "bath" }).room.finishes).toMatchObject({ [`floor/${two.id}`]: "oak-smoked" });
+  });
+
+  it("keeps real names and remembers the use, until the room gets another name", () => {
+    const home = nameless(["Owner's retreat", "Bedroom 4"]);
+    const [retreat, fourth] = home.room.plan!.rooms;
+    const next = assignRooms(home, { [retreat.id]: "bedroom", [fourth.id]: "office" });
+    expect(roomsOf(next).slice(0, 2)).toEqual([["Owner's retreat", "bedroom"], ["Bedroom 4", "office"]]);
+    expect(shellOf(next.room).spaces.find(({ id }) => id === fourth.id)!.use).toBe("office");
+    expect(roomsOf(updatePlanRoom(next, fourth.id, { height: 3 }))[1]).toEqual(["Bedroom 4", "office"]);
+    expect(roomsOf(updatePlanRoom(next, fourth.id, { name: "Guest room" }))[1]).toEqual(["Guest room", undefined]);
+    // Back to what its name says.
+    expect(roomsOf(assignRooms(next, { [fourth.id]: "bedroom" }))[1]).toEqual(["Bedroom 4", undefined]);
+  });
+
+  it("changes nothing when nothing new is said, or in a single room", () => {
+    const home = start(HOUSES.flat);
+    const bedroom = home.room.plan!.rooms.find(({ name }) => name === "Bedroom 1")!;
+    expect(assignRooms(home, { [bedroom.id]: "bedroom" }).room.plan!.rooms).toEqual(home.room.plan!.rooms);
+    expect(assignRooms(great, { "": "living" })).toBe(great);
   });
 });

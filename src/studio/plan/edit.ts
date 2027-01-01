@@ -507,6 +507,8 @@ export function setRoom(draft: PlanDraft, id: string, { name, height, shaft }: {
   const rooms = draft.plan.rooms.map((room): PlanRoom => {
     if (room.id !== id) return room;
     const next = { ...room, name: name?.trim() || room.name };
+    // A new name says what it is for now.
+    if (next.name !== room.name) delete next.use;
     if (height === null) delete next.height;
     else if (height !== undefined) next.height = height;
     if (shaft === false) delete next.shaft;

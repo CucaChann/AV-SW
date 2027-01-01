@@ -1,6 +1,8 @@
 /** "Furnish this home": fills empty rooms by what they are for, the way an interior designer would start. */
+import { isFurniture } from "../model/emptyRooms";
 import { isOpening } from "../model/fromPlan";
 import { elementSize } from "../model/placement";
+import { updateRoom } from "../model/roomChange";
 import { groundUnder } from "../model/standing";
 import type { Element, Room, StudioDocument } from "../model/types";
 import type { RoomKind } from "../plan/roomKind";
@@ -17,26 +19,28 @@ import { holesOf, Site, type Home } from "./furnish/site";
 export type FurnishOptions = {
   /** Rooms of the floor to furnish, by id; all when left out. */
   rooms?: readonly string[];
-  /** What a room is for, where its name doesn't say. */
+  /** What rooms are for, where neither their names nor the plan say. */
   kinds?: Readonly<Record<string, RoomKind>>;
   /** Raises the middle of living rooms and main bedrooms, with a trough for light around it. */
   coves?: boolean;
 };
 
-export function furnish(document: StudioDocument, options: FurnishOptions = {}): { document: StudioDocument; notes: string[] } {
+export function furnish(given: StudioDocument, options: FurnishOptions = {}): { document: StudioDocument; notes: string[] } {
   const notes: string[] = [];
-  const nameOf = (space: Space) => (space.id ? space.name : document.name);
+  const nameOf = (space: Space) => (space.id ? space.name : given.name);
   const wanted = (space: Space) => !options.rooms || options.rooms.includes(space.id);
-  const things = document.elements.filter((element) => !isOpening(element));
-  const taken = new Set(things.map((element) => roomOf(document.room, element).id));
+  const taken = new Set(given.elements.filter(isFurniture).map((element) => roomOf(given.room, element).id));
   const jobsIn = (room: Room): Job[] =>
-    shellOf(room).spaces.filter((space) => wanted(space) && !taken.has(space.id)).map((space) => ({ space, name: nameOf(space), kinds: kindsOf(nameOf(space), options.kinds?.[space.id]) }));
+    shellOf(room).spaces.filter((space) => wanted(space) && !taken.has(space.id)).map((space) => ({ space, name: nameOf(space), kinds: kindsOf(nameOf(space), options.kinds?.[space.id] ?? space.use) }));
 
-  const full = shellOf(document.room).spaces.filter((space) => wanted(space) && taken.has(space.id));
+  const full = shellOf(given.room).spaces.filter((space) => wanted(space) && taken.has(space.id));
   if (full.length > 0) notes.push(`Already furnished, so left as ${full.length > 1 ? "they are" : "it is"}: ${list(full.map(nameOf))}`);
 
-  const room = options.coves ? raised(document.room, jobsIn(document.room)) : document.room;
+  // Lights and devices that are there already go up with the ceiling.
+  const document = options.coves ? updateRoom(given, raised(given.room, jobsIn(given.room))) : given;
+  const { room } = document;
   const openings = document.elements.filter(isOpening);
+  const things = document.elements.filter((element) => !isOpening(element));
   const home: Home = { room, holes: holesOf(room, openings), doorways: doorwaysOf({ room, elements: openings }) };
   const placed = new Map<string, Item[]>();
   for (const thing of things) {
@@ -62,7 +66,7 @@ export function furnish(document: StudioDocument, options: FurnishOptions = {}):
   const known = new Set(document.elements.map(({ id }) => id));
   const many = shellOf(room).spaces.length > 1;
   const added = jobs.flatMap((job) => elementsOf(room, placed.get(job.space.id) ?? [], `furnish-${job.space.id || "room"}`, known, many ? job.name : null));
-  return { document: { ...document, room, elements: [...document.elements, ...added] }, notes: [...notes, ...notesOn(missing)] };
+  return { document: { ...document, elements: [...document.elements, ...added] }, notes: [...notes, ...notesOn(missing)] };
 }
 
 /** Gives pieces their ids, and stands them on the rug they are on together with what is on them. */
