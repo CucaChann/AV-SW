@@ -2618,6 +2618,16 @@
     padding-right: 16px;
     padding-left: 16px;
   }
+
+  /* Two rows where the words of all choices don't fit into one. */
+  .st-dialog .st-segmented {
+    flex-wrap: wrap;
+  }
+
+  .st-dialog .st-segmented button {
+    flex-grow: 1;
+    min-width: max-content;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
