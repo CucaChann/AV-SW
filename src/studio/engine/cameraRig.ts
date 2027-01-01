@@ -38,8 +38,8 @@ export class CameraRig {
   private room: Room | null = null;
   private paths: Paths | null = null;
   private aspect = 1;
-  /** The lens that was asked for, degrees; a narrow picture is shown with a wider one. */
-  private fov = this.perspective.fov;
+  /** Angle that was asked for. A tall picture is shown with a wider one. */
+  private lens = 52;
   private enabled = true;
 
   constructor(
@@ -105,9 +105,14 @@ export class CameraRig {
   setAspect(aspect: number) {
     this.aspect = aspect;
     this.perspective.aspect = aspect;
-    this.perspective.fov = lensFor(this.fov, aspect);
-    this.perspective.updateProjectionMatrix();
+    this.fitLens();
     this.fitPlan(false);
+  }
+
+  /** A tall phone screen needs a wider vertical angle to show the same width. */
+  private fitLens() {
+    this.perspective.fov = lensFor(this.lens, this.aspect);
+    this.perspective.updateProjectionMatrix();
   }
 
   /** Frames the whole room from above. `reset` also recentres it. */
@@ -153,7 +158,23 @@ export class CameraRig {
   pose(): CameraPose {
     const p = this.perspective.position;
     const t = this.mode === "walk" ? new Vector3(0, 0, -1).applyQuaternion(this.perspective.quaternion).add(p) : this.orbit.target;
-    return { position: [p.x, p.y, p.z], target: [t.x, t.y, t.z], fov: this.fov };
+    return { position: [p.x, p.y, p.z], target: [t.x, t.y, t.z], fov: this.lens };
+  }
+
+  /** Goes on from where another camera is, looking around the same way. */
+  follow(other: CameraRig) {
+    this.flight = null;
+    this.mode = other.mode;
+    this.apply(other.pose());
+    if (this.mode === "plan") {
+      this.fitPlan(true);
+      this.plan.target.copy(other.plan.target);
+      this.orthographic.position.copy(other.orthographic.position);
+      this.orthographic.zoom = other.orthographic.zoom;
+      this.orthographic.updateProjectionMatrix();
+    }
+    this.setEnabled(this.enabled);
+    this.onChange();
   }
 
   jumpTo(pose: CameraPose) {
@@ -168,10 +189,8 @@ export class CameraRig {
   }
 
   private apply({ position, target, fov }: CameraPose) {
-    this.fov = fov;
-    // A tall phone screen needs a wider vertical angle to show the same width.
-    this.perspective.fov = lensFor(fov, this.aspect);
-    this.perspective.updateProjectionMatrix();
+    this.lens = fov;
+    this.fitLens();
     this.perspective.position.set(...position);
     this.perspective.up.set(0, 1, 0);
     this.orbit.target.set(...target);

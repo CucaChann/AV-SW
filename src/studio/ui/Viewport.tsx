@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FORMS, isHangingLine } from "../catalog/forms";
 import { chosenVersion } from "../catalog/resolve";
 import { HEAT_STOPS, heatPosition } from "../engine/materials";
-import type { CameraMode, CameraPose } from "../engine/cameraRig";
+import type { CameraMode } from "../engine/cameraRig";
 import { StudioEngine, type DisplayMode, type EngineStatus, type Quality } from "../engine/studioEngine";
 import { StudioTools, type Tool } from "../engine/tools";
 import { isFurniture } from "../model/emptyRooms";
@@ -62,8 +62,6 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
   const [traced, setTraced] = useState<number | null>(null);
   const [labels, setLabels] = useState(false);
   const hud = useRef<HTMLDivElement>(null);
-  /** Where the camera was when the engine was replaced. */
-  const left = useRef<CameraPose | null>(null);
 
   useEffect(() => {
     let live: StudioEngine;
@@ -85,7 +83,6 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
     live.onContextLost = () => setFailure("lost");
     onReady(live, liveTools);
     return () => {
-      left.current = live.rig.pose();
       onReady(null, null);
       liveTools.dispose();
       live.dispose();
@@ -100,8 +97,8 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
     const before = shown.current;
     if (before?.engine === engine && before.id === document.id) return;
     shown.current = { engine, id: document.id };
-    // A new engine for the same room, for another quality, goes on from the same place and in the same way.
-    if (before?.id === document.id && left.current) return engine.showView(left.current, false);
+    // The same room in another quality, or after the picture was lost.
+    if (before?.id === document.id) return engine.rig.follow(before.engine.rig);
     engine.showView(openingView(document, engine.aspect), false);
     onCameraMode("orbit");
   }, [engine, document, catalog, interacting, onCameraMode]);

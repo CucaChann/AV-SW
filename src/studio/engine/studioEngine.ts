@@ -1309,17 +1309,13 @@ export class StudioEngine {
     pipeline.settings.smoothEdges = rays > 0;
     const film = new PhotoFilm(renderer, width, height);
     const screen = this.pipeline;
-    const pose = rig.pose();
-    const tall = width < height && this.width >= this.height;
     // Only while drawing: clicks in between still mean what is on screen.
     const look = () => {
       rig.setAspect(width / height);
-      if (tall && rig.mode !== "plan") rig.jumpTo(pose);
       rig.camera.updateMatrixWorld();
     };
     const lookAway = () => {
       rig.setAspect(this.width / this.height);
-      if (tall && rig.mode !== "plan") rig.jumpTo(pose);
       rig.camera.updateMatrixWorld();
     };
     this.photographing = true;
