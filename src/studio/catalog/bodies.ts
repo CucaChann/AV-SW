@@ -30,6 +30,8 @@ const GAPS: Partial<Record<LightOption["form"], number>> = { "wall-cylinder": 0.
 export const gapOf = ({ option }: Pick<Shape, "option">) => GAPS[option.form] ?? 0;
 
 const HEIGHTS = { surface: 0.13, "pendant-cylinder": 0.2, "pendant-shade": 0.17, "wall-cylinder": 0.18, "wall-up-down": 0.12 };
+/** A light wider than this is a disc rather than a drum, unless its maker prints how high it is. */
+const DISC = 0.25;
 /** The opening of a wide, low light doesn't grow with it. */
 const WIDEST = 0.06;
 
@@ -53,9 +55,9 @@ export function cylinderOf(version: Shape): Cylinder {
   const { family, option } = version;
   const { form } = option;
   const known = form in HEIGHTS ? HEIGHTS[form as keyof typeof HEIGHTS] : HEIGHTS.surface;
-  const height = clamp(family.size?.height ?? known, 0.008, 1.5);
   const printed = option.aperture ?? family.aperture;
   const width = form === "pendant-shade" ? family.size?.housing : family.size?.width;
+  const height = clamp(family.size?.height ?? known * Math.min(1, DISC / (width ?? DISC)), 0.008, 1.5);
   const flat = form === "surface" && height < FLAT;
   const radius = clamp(width ? width / 2 : openingOf(version) / 2 + RIM, 0.012, 0.4);
   const opening = Math.min(radius - 0.0025, printed ? printed / 2 : width ? (flat ? radius * 0.9 : Math.min(WIDEST, radius * OPEN)) : openingOf(version) / 2);

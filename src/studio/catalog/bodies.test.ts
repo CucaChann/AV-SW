@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lieOf, middleOfRow, railOf, rowOf, type Shape } from "./bodies";
+import { cylinderOf, lieOf, middleOfRow, railOf, rowOf, type Shape } from "./bodies";
 import { GENERIC_FAMILIES } from "./generic";
 import { BAR_ROW, BARE_ROW, BOX_ROW, HEAD_ROW, LAMP_ROW, LEANING_BAR, LEANING_ROW, ROWS, TRIM_ROW } from "./testing/rows";
 import type { LightFamily, PrintedRow } from "./types";
@@ -82,6 +82,22 @@ describe("where the cells of a light are", () => {
       if (row.kind !== "cells") expect(row.pitch, family.id).toBeGreaterThanOrEqual(row.across * 0.9);
       if (row.kind !== "heads") expect(row.across, family.id).toBeLessThanOrEqual(row.width);
     }
+  });
+});
+
+describe("how high a cylinder is", () => {
+  const family = GENERIC_FAMILIES.find(({ id }) => id === "generic-pendant-cylinder")!;
+  const highOf = (size: LightFamily["size"]) => cylinderOf(first({ ...family, size })).height;
+
+  it("is what the maker prints, however wide it is", () => {
+    expect(highOf({ width: 0.1, height: 0.31 })).toBe(0.31);
+    expect(highOf({ width: 0.56, height: 0.31 })).toBe(0.31);
+  });
+
+  it("is that of a disc for a wide one whose maker prints no height", () => {
+    expect(highOf({ width: 0.1 })).toBe(0.2);
+    expect(highOf({ width: 0.25 })).toBe(0.2);
+    expect(highOf({ width: 0.56 })).toBeLessThan(0.1);
   });
 });
 
