@@ -30,9 +30,36 @@ const FINISHES: Array<[RegExp, Look]> = [
   [/copper/i, { color: "#b9795a", metalness: 1, roughness: 0.28, micro: SATIN }],
   [/champagne/i, { color: "#cbbba0", metalness: 1, roughness: 0.34, micro: SATIN }],
   [/graphite|anthracite/i, { color: "#434448", metalness: 0.7, roughness: 0.42, micro: LACQUER }],
-  [/nickel|alumin|silver|chrome|steel|satin/i, { color: "#c4c3bf", metalness: 1, roughness: 0.32, micro: SATIN }],
+  [/gr[ae]y/i, { color: "#85868a", metalness: 0.1, roughness: 0.53, micro: LACQUER }],
+  [/nickel|alumin|\balu\b|silver|chrome|steel|satin|platinum|haze|specular|clear diffuse|mirror|anodi[sz]ed|natural metal/i, { color: "#c4c3bf", metalness: 1, roughness: 0.32, micro: SATIN }],
+  [/\bsand\b/i, { color: "#c9bda6", metalness: 0, roughness: 0.53, micro: LACQUER }],
+  [/espresso/i, { color: "#33261f", metalness: 0, roughness: 0.55 }],
+  [/walnut/i, { color: "#5d4331", metalness: 0, roughness: 0.55 }],
+  [/cherry/i, { color: "#7c4630", metalness: 0, roughness: 0.55 }],
+  [/maple|\boak\b|millwork/i, { color: "#c2a077", metalness: 0, roughness: 0.55 }],
 ];
 const WHITE: Look = { color: "#efeeea", metalness: 0, roughness: 0.53, micro: LACQUER };
+
+const lookOf = (finish: string) => FINISHES.find(([pattern]) => pattern.test(finish))?.[1] ?? WHITE;
+const isColor = (name: string) => /white/i.test(name) || lookOf(name) !== WHITE;
+
+/**
+ * Finishes often name two colors, each maker in its own way: "Black/White" and "Haze with white flange" are the inside
+ * around the lens and then the flange, "White-Black" and "White with black inside" the other way around. Canopies
+ * and end caps in a color of their own are left out.
+ */
+export function finishParts(finish: string): { outside: string; /** Null when the name leaves it open. */ inside: string | null } {
+  const both = (pattern: RegExp) => {
+    const [, first, second] = pattern.exec(finish) ?? [];
+    return first && second && isColor(first) && isColor(second) ? [first, second] : null;
+  };
+  const inward = both(/^(.+?)\s*\/\s*(.+)$/) ?? both(/^(.+) with (.+) flange$/i);
+  if (inward) return { outside: inward[1], inside: inward[0] };
+  const outward = both(/^(.+) with (.+) inside$/i) ?? both(/^(.+?) ?- ?(.+)$/);
+  if (outward) return { outside: outward[0], inside: outward[1] };
+  const [, reflector] = /^reflector (.+)$/i.exec(finish) ?? [];
+  return reflector ? { outside: "White", inside: reflector } : { outside: finish.split(" with ")[0], inside: null };
+}
 
 /** Parts that every lamp has in the same color, whatever its finish. */
 const PARTS = {
@@ -50,6 +77,9 @@ const REFLECTORS = {
   dark: { color: "#0c0c0c", metalness: 0, roughness: 0.62, glow: 0.008 },
   satin: { color: "#9a9995", metalness: 0.35, roughness: 0.6, glow: 0.035 },
   white: { color: "#eeece6", metalness: 0, roughness: 0.65, glow: 0.05 },
+  gold: { color: "#a98345", metalness: 0.35, roughness: 0.55, glow: 0.032 },
+  copper: { color: "#9b5f42", metalness: 0.35, roughness: 0.55, glow: 0.028 },
+  champagne: { color: "#a89679", metalness: 0.35, roughness: 0.58, glow: 0.033 },
 } as const;
 export type ReflectorName = keyof typeof REFLECTORS;
 
@@ -70,20 +100,33 @@ function material(key: string, look: Look, vertexColors = false) {
 
 /** Body material for a finish name, `shaded` for parts whose corners have shades of their own. */
 export function bodyMaterial(finish: string, shaded = false): MeshStandardMaterial {
-  const look = FINISHES.find(([pattern]) => pattern.test(finish))?.[1] ?? WHITE;
+  const look = lookOf(finishParts(finish).outside);
   return material(`${look === WHITE ? "white" : look.color}${shaded ? "-shaded" : ""}`, look, shaded);
 }
 
 export const partMaterial = (name: PartName) => material(name, PARTS[name]);
 
-export const isDark = (finish: string) => /black|bronze|graphite|anthracite/i.test(finish);
+/** Bare metal, not lacquer. */
+export const isMetal = (finish: string) => lookOf(finishParts(finish).outside).metalness === 1;
+
+/** What is around the lens. `plain` is for white and silver lights whose finish doesn't say: each kind of light has its usual reflector then. */
+export function reflectorOf(finish: string, plain: ReflectorName): ReflectorName {
+  const { outside, inside } = finishParts(finish);
+  const [, own] = INSIDES.find(([pattern]) => pattern.test(inside ?? outside)) ?? [];
+  return own ?? (inside === null ? plain : /white/i.test(inside) ? "white" : "satin");
+}
+const INSIDES: Array<[RegExp, ReflectorName]> = [
+  [/black|bronze|graphite|anthracite/i, "dark"],
+  [/gold|brass/i, "gold"],
+  [/copper/i, "copper"],
+  [/champagne/i, "champagne"],
+];
 
 /** What the parts of a fixture are called in exported rooms, by the names of their materials: the part, and what it is made of. */
 const NAMES: Array<[RegExp, string, string]> = [
   [/ceramic/, "base", "Lamp base"],
   [/cone-dark/, "reflector", "Fixture baffle"],
-  [/cone-white/, "reflector", "Fixture reflector white"],
-  [/cone/, "reflector", "Fixture reflector"],
+  [/cone-satin/, "reflector", "Fixture reflector"],
   [/cord/, "cord", "Lamp cord"],
   [/hollow/, "inside", "Fixture inside"],
   [/trimming/, "shade trim", "Shade trim"],
@@ -93,7 +136,7 @@ const NAMES: Array<[RegExp, string, string]> = [
 export function partNames(source: Material, finish: string): { part: string; material: string } {
   // Only channels have shades of their own.
   const [what, usual] = source.vertexColors ? ["Channel", "aluminum"] : ["Fixture", "white"];
-  const [, part, material] = NAMES.find(([pattern]) => pattern.test(source.name)) ?? [null, "body", `${what} ${finish.trim().toLowerCase() || usual}`];
+  const [, part, material] = NAMES.find(([pattern]) => pattern.test(source.name)) ?? (source instanceof ReflectorMaterial ? [null, "reflector", `Fixture reflector ${source.kind}`] : [null, "body", `${what} ${finishParts(finish).outside.trim().toLowerCase() || usual}`]);
   return { part, material };
 }
 
@@ -108,18 +151,23 @@ export function fixtureMaterials(): MeshStandardMaterial[] {
   return [...made.values(), ...reflectors];
 }
 
-/** Brightness from 0 to 1 along v: with it, a corner's v is the share of the glow that shows there. */
-let ramp: DataTexture | null = null;
-function glowRamp() {
+/** Brightness from 0 to 1 along v, in the color of the reflector: with it, a corner's v is the share of the glow that shows there. */
+const ramps = new Map<ReflectorName, DataTexture>();
+function glowRamp(kind: ReflectorName) {
+  let ramp = ramps.get(kind);
   if (!ramp) {
     const steps = 64;
-    ramp = new DataTexture(Uint8Array.from({ length: steps * 4 }, (_, i) => (i % 4 === 3 ? 255 : Math.round((Math.floor(i / 4) / (steps - 1)) * 255))), 1, steps);
+    const tint = ownColor(new Color(REFLECTORS[kind].color));
+    ramp = new DataTexture(Uint8Array.from({ length: steps * 4 }, (_, i) => (i % 4 === 3 ? 255 : Math.round((Math.floor(i / 4) / (steps - 1)) * 255 * tint[i % 4]))), 1, steps);
     ramp.magFilter = LinearFilter;
     ramp.minFilter = LinearFilter;
     ramp.needsUpdate = true;
+    ramps.set(kind, ramp);
   }
   return ramp;
 }
+/** A color at its brightest: what it makes of white light. */
+const ownColor = ({ r, g, b }: Color) => [r, g, b].map((value) => value / Math.max(r, g, b));
 
 /**
  * Inside of a lamp: lit by the room like everything else, and by its own lamp.
@@ -136,7 +184,7 @@ export class ReflectorMaterial extends MeshStandardMaterial {
     if (!lens) return;
     this.emissive = lens.color;
     this.emissiveIntensity = glow;
-    this.emissiveMap = glowRamp();
+    this.emissiveMap = glowRamp(kind);
     reflectors.add(this);
   }
 

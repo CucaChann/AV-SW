@@ -50,7 +50,8 @@ export type SharedUniforms = {
   uHeatGain: { value: number };
   /** Openings for recessed fixtures: x, y, z, and radius (negative = square). */
   uHoles: { value: Vector4[] };
-  uHoleTurn: { value: number[] };
+  /** How each is turned, and how much longer than wide it is to both sides. */
+  uHoleTurn: { value: Vector2[] };
   uHoleCount: { value: number };
   uMirror: { value: Texture | null };
   uMirrorMatrix: { value: Matrix4 };
@@ -69,7 +70,7 @@ export function createSharedUniforms(): SharedUniforms {
     uHeatMax: { value: 500 },
     uHeatGain: { value: 1 },
     uHoles: { value: Array.from({ length: MAX_HOLES }, () => new Vector4()) },
-    uHoleTurn: { value: Array.from({ length: MAX_HOLES }, () => 0) },
+    uHoleTurn: { value: Array.from({ length: MAX_HOLES }, () => new Vector2()) },
     uHoleCount: { value: 0 },
     uMirror: { value: null },
     uMirrorMatrix: { value: new Matrix4() },
@@ -170,7 +171,7 @@ uniform float uRoomLevel;
 uniform float uHeat;
 uniform float uHeatMax;
 uniform float uHeatGain;
-${options.holes ? `uniform vec4 uHoles[${MAX_HOLES}];\nuniform float uHoleTurn[${MAX_HOLES}];\nuniform int uHoleCount;` : ""}
+${options.holes ? `uniform vec4 uHoles[${MAX_HOLES}];\nuniform vec2 uHoleTurn[${MAX_HOLES}];\nuniform int uHoleCount;` : ""}
 ${options.mirror ? "uniform sampler2D uMirror;\nuniform float uMirrorOn;\nuniform float uMirrorLevels;\nvarying vec4 vMirror;" : ""}
 ${SUN_GLSL}
 ${heatGlsl}
@@ -190,9 +191,10 @@ ${
   vec4 hole = uHoles[i];
   vec3 away = vRoom - hole.xyz;
   if (abs(away.y) > 0.03) continue;
-  float turn = uHoleTurn[i];
-  vec2 flat2 = vec2(cos(turn) * away.x + sin(turn) * away.z, cos(turn) * away.z - sin(turn) * away.x);
-  float reach = hole.w < 0.0 ? max(abs(flat2.x), abs(flat2.y)) : length(flat2);
+  float turn = uHoleTurn[i].x;
+  // Across the way it is turned, and along it.
+  vec2 flat2 = abs(vec2(cos(turn) * away.x - sin(turn) * away.z, sin(turn) * away.x + cos(turn) * away.z));
+  float reach = hole.w < 0.0 ? max(flat2.x - uHoleTurn[i].y, flat2.y) : length(flat2);
   if (reach < abs(hole.w)) discard;
 }`
     : ""

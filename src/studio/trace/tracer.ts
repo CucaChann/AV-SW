@@ -185,18 +185,20 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
 
   /** Whether a place on the ceiling is inside an opening for a lamp. */
   const isOpening = (x: number, y: number, z: number) => {
-    for (let i = 0; i < holes.length; i += 5) {
+    for (let i = 0; i < holes.length; i += 6) {
       const dx = x - holes[i];
       const dz = z - holes[i + 2];
       const radius = Math.abs(holes[i + 3]);
+      const half = radius + holes[i + 5];
       const away = dx * dx + dz * dz;
-      if (away > radius * radius * 2 || Math.abs(y - holes[i + 1]) > 0.03) continue;
+      if (away > radius * radius + half * half || Math.abs(y - holes[i + 1]) > 0.03) continue;
       if (holes[i + 3] > 0) {
         if (away < radius * radius) return true;
       } else {
         const cos = Math.cos(holes[i + 4]);
         const sin = Math.sin(holes[i + 4]);
-        if (Math.max(Math.abs(cos * dx + sin * dz), Math.abs(cos * dz - sin * dx)) < radius) return true;
+        // Across the way it is turned, and along it.
+        if (Math.abs(cos * dx - sin * dz) < half && Math.abs(sin * dx + cos * dz) < radius) return true;
       }
     }
     return false;
@@ -542,6 +544,11 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
       share *= 1 - TURNED_AWAY + TURNED_AWAY * Math.abs(facing[0] * dx + facing[1] * dy + facing[2] * dz);
     }
     for (let k = 0; k < 3; k += 1) found[k] = (tint[k] * value + found[k]) * share;
+    // The inside of a lamp gives the light its own color: a gold reflector glows gold.
+    const m = material[object];
+    if (m < 0) return;
+    const most = Math.max(materials[m], materials[m + 1], materials[m + 2], 1e-6);
+    for (let k = 0; k < 3; k += 1) found[k] *= materials[m + k] / most;
   };
 
   /**

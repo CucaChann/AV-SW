@@ -11,8 +11,8 @@ export type FixtureVisual = {
   lensArea: number;
   /** Glows the same from every side (shades, globes) instead of following the beam. */
   diffuse: boolean;
-  /** Opening to cut in the ceiling. */
-  hole: { x: number; y: number; z: number; radius: number; square: boolean; turn: number } | null;
+  /** Opening to cut in the ceiling. `turn` is the way its front faces; `long` is how much longer it is across that, to both sides. */
+  hole: { x: number; y: number; z: number; radius: number; square: boolean; turn: number; long?: number } | null;
 };
 
 /**

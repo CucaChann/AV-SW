@@ -351,7 +351,7 @@ export class TraceModel {
       return { light, radius, lensArea: visual.lensArea, diffuse: visual.diffuse, ...(visual.diffuse ? {} : { facing: openingFaces(placed) }) };
     });
 
-    const holes = fixtures.flatMap(({ visual: { hole } }) => (hole ? [hole.x, hole.y, hole.z, hole.square ? -hole.radius : hole.radius, hole.turn] : []));
+    const holes = fixtures.flatMap(({ visual: { hole } }) => (hole ? [hole.x, hole.y, hole.z, hole.square ? -hole.radius : hole.radius, hole.turn, hole.long ?? 0] : []));
     this.room = { geometry: shapes.finish(), objects: shapes.objects, holes: Float32Array.from(holes), ...this.look(sharper) };
   }
 

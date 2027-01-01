@@ -260,7 +260,7 @@ export function buildLightsFile(input: LightsFileInput): LightsFile {
       lens: visual.lens
         ? { area: number(visual.lensArea, 6), luminance: number(lensLuminance(placed, visual), 1), even: visual.diffuse }
         : null,
-      opening: visual.hole ? { center: vector([visual.hole.x, visual.hole.y, visual.hole.z]), radius: number(visual.hole.radius) } : null,
+      opening: visual.hole ? { center: vector([visual.hole.x, visual.hole.y, visual.hole.z]), radius: number(visual.hole.radius + (visual.hole.long ?? 0)) } : null,
       assumptions: product.assumptions,
     };
   });

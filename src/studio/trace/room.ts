@@ -101,7 +101,7 @@ export const UNLIT = { lens: 0.38, shade: 0.8 };
 /** Share of its brightness that a globe or shade loses where it turns away: light has more glass or cloth to get through. */
 export const TURNED_AWAY = 0.45;
 
-/** Openings for recessed lamps: x, y, z, radius (negative for a square one) and turn, five numbers each. */
+/** Openings for recessed lamps, six numbers each: x, y, z, radius (negative for a square one), turn, and how much longer than wide it is to both sides. */
 export type TraceHoles = Float32Array;
 
 /** The world outside, wrapped around the horizon. */

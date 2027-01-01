@@ -388,9 +388,25 @@ describe("what the camera sees", () => {
   it("looks up through the opening of a recessed lamp", () => {
     const ceiling: Piece = { corners: [[-2, 2.4, -2], [2, 2.4, -2], [2, 2.4, 2], [-2, 2.4, 2]], open: true, lux: 100 };
     const cup: Piece = { corners: [[-0.2, 2.5, -0.2], [0.2, 2.5, -0.2], [0.2, 2.5, 0.2], [-0.2, 2.5, 0.2]], kind: KIND.fitting, material: { color: [0.1, 0.1, 0.1] } };
-    const { room, lux } = makeRoom([ceiling, cup], [], [0, 2.4, 0, 0.05, 0]);
-    const distance = (x: number) => seen(room, { ...darkness, lux }, lookAt([x, 0, 0], [x, 2.4, 0]), 1).distance;
-    expect(distance(0)).toBeCloseTo(2.5, 3);
-    expect(distance(0.1)).toBeCloseTo(2.4, 3);
+    const opensAt = (hole: number[], [x, z]: [number, number]) => {
+      const { room, lux } = makeRoom([ceiling, cup], [], hole);
+      const { distance } = seen(room, { ...darkness, lux }, lookAt([x, 0, z], [x, 2.4, z]), 1);
+      expect(distance).toBeCloseTo(distance > 2.45 ? 2.5 : 2.4, 3);
+      return distance > 2.45;
+    };
+    expect(opensAt([0, 2.4, 0, 0.05, 0, 0], [0, 0])).toBe(true);
+    expect(opensAt([0, 2.4, 0, 0.05, 0, 0], [0.1, 0])).toBe(false);
+    // A square one and a long one, turned: the long side runs across the way the lamp faces.
+    for (const [turn, long] of [[0, 0.06], [Math.PI / 6, 0], [Math.PI / 6, 0.06], [-2, 0.08]]) {
+      const front = [Math.sin(turn), Math.cos(turn)];
+      const at = (across: number, ahead: number): [number, number] => [front[1] * across + front[0] * ahead, -front[0] * across + front[1] * ahead];
+      const hole = [0, 2.4, 0, -0.05, turn, long];
+      for (const side of [1, -1]) {
+        expect(opensAt(hole, at(side * (0.046 + long), 0.046))).toBe(true);
+        expect(opensAt(hole, at(0.046 + long, side * 0.046))).toBe(true);
+        expect(opensAt(hole, at(side * (0.054 + long), 0))).toBe(false);
+        expect(opensAt(hole, at(0, side * 0.054))).toBe(false);
+      }
+    }
   });
 });

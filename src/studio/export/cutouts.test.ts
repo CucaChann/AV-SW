@@ -36,6 +36,21 @@ describe("openings for recessed fixtures", () => {
     }
   });
 
+  it("makes long openings that lie across the way they face", () => {
+    const before = ceiling();
+    for (const turn of [0, 0.5, Math.PI / 2, -2.2]) {
+      const item = hole({ square: true, turn, long: 0.06, radius: 0.025 });
+      const points = holeOutline(item).map(([x, z]) => [x - item.x, z - item.z]);
+      const front = [Math.sin(turn), Math.cos(turn)];
+      const ahead = points.map(([x, z]) => Math.abs(x * front[0] + z * front[1]));
+      const across = points.map(([x, z]) => Math.abs(x * front[1] - z * front[0]));
+      for (const value of ahead) expect(value).toBeCloseTo(0.025, 9);
+      for (const value of across) expect(value).toBeCloseTo(0.085, 9);
+      const removed = Math.abs(area(before)) - Math.abs(area(cutHoles(before, [item])));
+      expect(removed).toBeCloseTo(0.05 * 0.17, 6);
+    }
+  });
+
   it("cuts several openings, also in one tile", () => {
     const before = ceiling();
     const holes = [hole(), hole({ x: 0.5 }), hole({ x: -1.2, z: 0.8, radius: 0.09 }), hole({ x: 0.31, z: -0.29 })];

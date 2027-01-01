@@ -696,7 +696,7 @@ export class StudioEngine {
     const { uHoles, uHoleTurn, uHoleCount } = this.shared;
     holes.forEach((hole, i) => {
       uHoles.value[i].set(hole.x, hole.y, hole.z, hole.square ? -hole.radius : hole.radius);
-      uHoleTurn.value[i] = hole.turn;
+      uHoleTurn.value[i].set(hole.turn, hole.long ?? 0);
     });
     uHoleCount.value = holes.length;
   }

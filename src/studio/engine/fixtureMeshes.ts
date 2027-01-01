@@ -7,7 +7,7 @@ import { type PlacedFixture, type PlacedRun, TRACK_JOINT } from "../light/assemb
 import type { Vec3 } from "../model/types";
 import { buildInGround, buildPendantCylinder, buildSurface, buildWallCylinder } from "./fixtureCylinders";
 import { addPanel, buildBar, buildRing, buildWallGlobe, buildWallPanel } from "./fixtureGlass";
-import { bodyMaterial, isDark, lensMaterial, partMaterial, ReflectorMaterial, type ReflectorName } from "./fixtureMaterials";
+import { bodyMaterial, lensMaterial, partMaterial, ReflectorMaterial, type ReflectorName, reflectorOf } from "./fixtureMaterials";
 import { add, type FixtureVisual, frostedLens, gimbalShape, glowing, holderShape, orient } from "./fixtureParts";
 import { knurled, type Profile, roundedBar, roundness, screw, shape, turn } from "./fixtureShapes";
 import { buildCeilingRing, buildHoop, buildLoop, buildUprightTube } from "./fixtureTubes";
@@ -90,7 +90,7 @@ function buildRecessed(placed: PlacedFixture, group: Group): FixtureVisual {
   const r = clamp(openingOf(product) / 2, 0.005, 0.16);
   const depth = Math.max(0.035, r * 1.7);
   const lensRadius = r * 0.66;
-  const kind: ReflectorName = isDark(finish) ? "dark" : "satin";
+  const kind = reflectorOf(finish, "satin");
   // Tilted lamps lean inside the opening; washers show an angled lens.
   const lean = form === "wall-washer" ? 14 : Math.min(28, fixture.tilt);
 
@@ -189,7 +189,7 @@ function buildTrack(placed: PlacedFixture, group: Group): FixtureVisual {
   const lens = frostedLens(r * 0.85, false);
   const at = -ahead + SET_BACK;
   lens.position.y = at;
-  const reflector = new ReflectorMaterial(isDark(finish) ? "dark" : "satin", lens.material);
+  const reflector = new ReflectorMaterial(reflectorOf(finish, "satin"), lens.material);
   const inside = shape("head inside", [r, R, ahead], (b) =>
     turn(b, [[r * 0.84, at + 0.0015], [r * 0.84, at - 0.0012], [r * 0.9, at - 0.0018], [R - 0.0027, 0.001 - ahead]], { segments: roundness(R), glow: [1, 0.9, 0.5, 0.03] }),
   );
@@ -318,7 +318,7 @@ function buildStep(placed: PlacedFixture, group: Group): FixtureVisual {
         }
       }
     });
-    add(group, louver, new ReflectorMaterial(isDark(finish) ? "dark" : "white", lens.material));
+    add(group, louver, new ReflectorMaterial(reflectorOf(finish, "white"), lens.material));
   }
   group.add(lens);
   return { group, lens, lensArea: wide * strip, diffuse: false, hole: null };

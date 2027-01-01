@@ -4,7 +4,7 @@ import { bezelOf, bracketOf, CANOPY, cylinderOf, extentOf, gapOf, KNUCKLE, shade
 import { shownFinish } from "../catalog/lamps";
 import { dropOf, jointOf, STAND, type PlacedFixture } from "../light/assemble";
 import type { Vec3 } from "../model/types";
-import { bodyMaterial, isDark, lensMaterial, partMaterial, ReflectorMaterial, type ReflectorName } from "./fixtureMaterials";
+import { bodyMaterial, isMetal, lensMaterial, partMaterial, ReflectorMaterial, type ReflectorName, reflectorOf } from "./fixtureMaterials";
 import { add, type FixtureVisual, frostedLens, gimbalShape, glowing, holderShape, orient, twoLenses } from "./fixtureParts";
 import { cordShape, type Profile, roundedBar, roundness, screw, shape, turn } from "./fixtureShapes";
 
@@ -16,7 +16,7 @@ const vector = (v: readonly number[]) => new Vector3(v[0], v[1], v[2]);
 const NARROW = 22;
 
 /** Metal finishes keep a satin reflector; paint is the same color inside and out. */
-const reflectorFor = (finish: string): ReflectorName => (isDark(finish) ? "dark" : /nickel|alumin|silver|chrome|steel|satin|brass|gold|copper|champagne/i.test(finish) ? "satin" : "white");
+const reflectorFor = (finish: string) => reflectorOf(finish, isMetal(finish) ? "satin" : "white");
 
 type End = "flat" | "cable" | "stem" | "none" | "open";
 
@@ -283,7 +283,7 @@ export function buildPendantCylinder(placed: PlacedFixture, group: Group): Fixtu
   const part = addHousing(body, cylinder, { finish, beamDeg, end });
   const neck = cylinder.radius;
   add(lower, shadeShape(radius, height, neck), bodyMaterial(finish));
-  add(lower, shadeInsideShape(radius, height, neck, overlap), new ReflectorMaterial(isDark(finish) ? "dark" : "white", part.lens.material));
+  add(lower, shadeInsideShape(radius, height, neck, overlap), new ReflectorMaterial(reflectorOf(finish, "white"), part.lens.material));
   return drawn(part, group);
 }
 

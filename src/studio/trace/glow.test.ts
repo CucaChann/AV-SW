@@ -43,6 +43,23 @@ describe("things that glow in the ray tracer", () => {
     expect(on.shine[1] - plain.shine[1]).toBeCloseTo(0.1 * color[1] * luminance, 1);
   });
 
+  it("gives the glow inside a lamp the color of its reflector", () => {
+    const gold = [0.6, 0.4, 0.15] as const;
+    const inside = (own: readonly number[]) => {
+      const { room, lux } = makeRoom([{ ...wall, lamp: 0, kind: KIND.fitting, twoSided: true }]);
+      room.objects[0].material = 0;
+      room.materials.push({ ...matt, color: [own[0], own[1], own[2]] });
+      room.geometry.uvs.fill(0.1);
+      const at = (level: number) => seen(room, { ...darkness, lux, lamps: [lamp(level)] }, ahead, 4).shine;
+      const [on, off] = [at(1), at(0)];
+      return on.map((value, k) => value - off[k]);
+    };
+    // Gray and white ones pass it on as it is.
+    const plain = inside([0.3, 0.3, 0.3]);
+    inside([0.9, 0.9, 0.9]).forEach((value, k) => expect(value).toBeCloseTo(plain[k], 1));
+    inside(gold).forEach((value, k) => expect(value).toBeCloseTo((plain[k] * gold[k]) / 0.6, 1));
+  });
+
   it("dims shades and globes where they turn away", () => {
     const { room, lux } = makeRoom([{ ...wall, lamp: 0, kind: KIND.fitting, twoSided: true }]);
     room.geometry.uvs.fill(1);

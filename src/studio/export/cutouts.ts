@@ -4,7 +4,21 @@
  */
 import type { MeshData } from "../scene/meshBuilder";
 
-export type CeilingHole = { x: number; y: number; z: number; radius: number; square: boolean; turn: number };
+export type CeilingHole = {
+  x: number;
+  y: number;
+  z: number;
+  /** Half its width. */
+  radius: number;
+  square: boolean;
+  /** Which way it faces, seen from above; its long side runs across that. */
+  turn: number;
+  /** How much longer than wide a square-edged one is, to both sides. */
+  long?: number;
+};
+
+/** From the middle of a hole to its farthest edge. */
+export const reachOfHole = ({ radius, square, long = 0 }: CeilingHole) => (square ? Math.hypot(radius + long, radius) : radius);
 
 /** Position, normal and texture coordinates in one row, so they are cut together. */
 type Corner = number[];
@@ -24,11 +38,9 @@ export function holeOutline(hole: CeilingHole): Point2[] {
   }
   const cos = Math.cos(hole.turn);
   const sin = Math.sin(hole.turn);
-  const corners: Point2[] = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
-  return corners.map(([a, b]): Point2 => [
-    hole.x + (a * cos + b * sin) * hole.radius,
-    hole.z + (-a * sin + b * cos) * hole.radius,
-  ]);
+  const [x, z] = [hole.radius + (hole.long ?? 0), hole.radius];
+  const corners: Point2[] = [[x, z], [-x, z], [-x, -z], [x, -z]];
+  return corners.map(([a, b]): Point2 => [hole.x + a * cos + b * sin, hole.z - a * sin + b * cos]);
 }
 
 /** Splits a convex polygon by a line; `side` is positive on the kept half. */
@@ -53,11 +65,7 @@ function split(polygon: Corner[], side: (corner: Corner) => number): { inside: C
 /** The mesh with every hole that lies in it cut out; the same object when nothing changes. */
 export function cutHoles<T extends MeshData>(mesh: T, holes: CeilingHole[]): T {
   if (holes.length === 0) return mesh;
-  const outlines = holes.map((hole) => {
-    const points = holeOutline(hole);
-    const reach = hole.radius * (hole.square ? Math.SQRT2 : 1);
-    return { hole, points, reach };
-  });
+  const outlines = holes.map((hole) => ({ hole, points: holeOutline(hole), reach: reachOfHole(hole) }));
   const corner = (index: number): Corner => [
     ...mesh.positions.subarray(index * 3, index * 3 + 3),
     ...mesh.normals.subarray(index * 3, index * 3 + 3),
