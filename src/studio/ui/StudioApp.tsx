@@ -14,6 +14,7 @@ import type { StudioDocument } from "../model/types";
 import type { UnitSystem } from "../model/units";
 import { automaticWhiteBalance } from "../light/assemble";
 import { cctToCss } from "../photometry/color";
+import { isPlanFile } from "../plan/read";
 import { roomOf } from "../scene/roomOf";
 import { lookInto, lookOver } from "../scene/roomView";
 import { shellOf } from "../scene/shell";
@@ -112,8 +113,9 @@ export function StudioApp({ base, initial, onChange, onHome }: StudioAppProps) {
     open({ room: { ...room, view: { ...room.view, units, outdoors: { ...room.view.outdoors, time: FIRST_LOOK } } }, built: true });
   };
   return (
-    <div className="studio">
-      {keeper ? <Workspace base={base} keeper={keeper} catalog={catalog} lines={lines} poster={poster} hidden={choosing} onRooms={() => setChoosing(true)} onOpenFile={openFile} onChange={onChange} /> : null}
+    // A file dropped where nothing takes it would open in the browser instead.
+    <div className="studio" onDragOver={(event) => event.preventDefault()} onDrop={(event) => event.preventDefault()}>
+      {keeper ? <Workspace base={base} keeper={keeper} catalog={catalog} lines={lines} poster={poster} hidden={choosing || planning !== null} onRooms={() => setChoosing(true)} onOpenFile={openFile} onPlan={plan} onChange={onChange} /> : null}
       {choosing && !planning ? (
         <StartScreen base={base} catalog={catalog} {...makers} onOpen={(room, picture) => open({ room, picture })} onOpenFile={openFile} onPlan={plan} onCancel={keeper ? () => setChoosing(false) : undefined} onHome={onHome} />
       ) : null}
@@ -148,6 +150,8 @@ type WorkspaceProps = {
   onRooms(): void;
   /** Gives the reason when the file can't be opened. */
   onOpenFile(file: TextFile): string;
+  /** Starts a home from the drawing of a floor plan. */
+  onPlan(file: File): void;
   onChange?(room: StudioDocument): void;
 };
 
@@ -169,7 +173,7 @@ const SPLIT_NEWS = {
 
 const isPhone = () => window.matchMedia("(max-width: 820px)").matches;
 
-function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOpenFile, onChange }: WorkspaceProps) {
+function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOpenFile, onPlan, onChange }: WorkspaceProps) {
   const { store } = keeper;
   const { trouble, split } = useSyncExternalStore(keeper.subscribe, keeper.getState);
   const [engine, setEngine] = useState<StudioEngine | null>(null);
@@ -297,6 +301,8 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
+          const [dropped] = event.dataTransfer.files;
+          if (dropped && isPlanFile(dropped)) return onPlan(dropped);
           void readTextFiles([...event.dataTransfer.files].slice(0, 1)).then(([file]) => dropFile(file));
         }}
       >
