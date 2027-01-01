@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { furnish } from "../layout/furnish";
 import { faultsOf } from "../layout/furnish/testing/check";
-import { moveWall } from "../plan/edit";
+import { moveWall, scalePlan } from "../plan/edit";
 import { HOUSES } from "../plan/testing/houses";
 import type { PlanDraft } from "../plan/types";
 import { buildScene } from "../scene/build";
@@ -85,5 +85,12 @@ describe("furniture, when a wall of its home moves by a foot", () => {
       expect(noLongerFits(home, next)).toBe(`${names[0]} doesn't fit any more. Move it, make it smaller or delete it.`);
       expect(clips({ ...next, elements: next.elements.filter(({ name }) => !(names as readonly string[]).includes(name)) })).toEqual([]);
     }
+  });
+
+  it("names what hides a window now, unless it did before", () => {
+    const [flat, manor] = [homeOf("flat"), homeOf("manor")];
+    expect(noLongerFits(flat, withWall(flat, "w2", 1))).toContain("Kitchen cabinets, Kitchen");
+    // Its closets go by the windows from the start.
+    expect(noLongerFits(manor, updatePlan(manor, scalePlan(draftOf(manor), 0.95)))).not.toContain("Closet, Closet");
   });
 });

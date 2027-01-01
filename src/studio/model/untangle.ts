@@ -31,6 +31,8 @@ const RUG = 0.02;
 const NEAR = 0.1;
 /** In front of a window, this deep, nothing is taller than its sill. */
 const BEFORE_WINDOW = 0.6;
+/** What covers less of a window than this only covers its edge. */
+const WINDOW_EDGE = 0.1;
 /** Under a door nothing is higher. */
 const DOOR_HEAD = 2.05;
 /** So far into the floor before a door no leaf reaches, and people still get by. */
@@ -153,14 +155,21 @@ function newlyInTheWay(was: ReadonlyMap<string, number>, now: ReadonlyMap<string
 /** Where there is no other place, something may stand before a window, half on a rug, or at the very edge of the way through a door. */
 const isFirm = ([what, gap]: Reason) => !/^(window|rug) /.test(what) && !(what.startsWith("door ") && gap > -AT_EDGE);
 
+/** But it is told when it hides a window that was free until now, and not only the edge of it. */
+const hides = ([what, gap]: Reason, was: ReadonlyMap<string, number>) => what.startsWith("window ") && gap < -WINDOW_EDGE && (was.get(what) ?? 0) > -WINDOW_EDGE;
+
 /** What makes way first: loose pieces, then what is built to measure. */
 const rank = ({ wall, kind }: Element) => (!wall ? 0 : TO_MEASURE.has(kind) ? 1 : 2);
 
-/** The pieces that don't fit any more: without them nothing would stand in a wall, in a doorway or in another piece, unless it did before. */
+/** The pieces that don't fit any more: without them nothing would stand in a wall, in a doorway, before a window or in another piece, unless it did before. */
 export function misfits(was: Surroundings, now: Surroundings, pieces: readonly Element[]): Element[] {
   const isPiece = new Set(pieces.map(({ id }) => id));
   const stuck = pieces
-    .map((piece) => ({ piece, reasons: newlyInTheWay(was.gapsOf(piece.id), now.gapsOf(piece.id)).filter(isFirm).map(([what]) => what) }))
+    .map((piece) => {
+      const then = was.gapsOf(piece.id);
+      const reasons = newlyInTheWay(then, now.gapsOf(piece.id)).filter((reason) => isFirm(reason) || hides(reason, then));
+      return { piece, reasons: reasons.map(([what]) => what) };
+    })
     .filter(({ reasons }) => reasons.length > 0)
     .sort((one, two) => rank(one.piece) - rank(two.piece) || now.areaOf(one.piece.id) - now.areaOf(two.piece.id));
   const out = new Set(stuck.filter(({ reasons }) => reasons.some((what) => !isPiece.has(what))).map(({ piece }) => piece.id));
