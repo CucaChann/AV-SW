@@ -149,6 +149,7 @@ export const SPEC_REGISTRY = {
   "optics.lensOptions": { label: "Lenses, louvers and films", type: "string[]" },
   "optics.maxTiltDeg": { label: "Largest tilt", type: "number", unit: "deg" },
   "optics.rotationDeg": { label: "Rotation", type: "number", unit: "deg" },
+  "optics.cellCount": { label: "Light cells or lamps in a row", type: "number" },
   "linear.minLengthIn": {
     label: "Minimum orderable fixture length",
     type: "number",
@@ -212,6 +213,9 @@ export const SPEC_REGISTRY = {
   },
   "physical.widthIn": { label: "Visible width or trim diameter", type: "number", unit: "in" },
   "physical.heightIn": { label: "Fixture height", type: "number", unit: "in" },
+  // For a light that is longer than it is wide; `physical.widthIn` is its long side then.
+  "physical.shortSideIn": { label: "Short side", type: "number", unit: "in" },
+  "physical.headDiameterIn": { label: "Width of each lamp, for several on one plate", type: "number", unit: "in" },
   "physical.housingWidthIn": { label: "Width of the housing above a shade", type: "number", unit: "in" },
   "physical.diffuserHeightIn": { label: "Height of the glowing lower part", type: "number", unit: "in" },
   // Which one a row is for stands in its label: "750 lm Flood (40°), wide shade".

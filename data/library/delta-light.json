@@ -10884,7 +10884,25 @@
             "locator": "Product data in the page source, Length: 94 mm",
             "excerpt": "\"length\":{\"uid\":\"length\",\"name\":\"Length\",\"type\":\"selectbox\",\"value\":[\"94\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "94 mm in inches. The long side of the trim. The short side is 50 mm (1.9685 in)."
+          "notes": "94 mm in inches. The long side of the trim."
+        },
+        "physical.shortSideIn": {
+          "value": 1.9685,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-dot-com-l2-st-93032-b-b-black-black-web",
+            "locator": "Product data in the page source, Width: 50 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"50\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "50 mm in inches."
+        },
+        "optics.cellCount": {
+          "value": 2,
+          "source": {
+            "sourceId": "delta-light-dot-com-l2-st-93032-b-b-black-black-web",
+            "locator": "Product data in the page source, short description",
+            "excerpt": "DOT.COM SMALL TRIM - 2 LED LARGE"
+          }
         },
         "physical.housingHeightIn": {
           "value": 2.4409,
@@ -11032,7 +11050,25 @@
             "locator": "Product data in the page source, Length: 168 mm",
             "excerpt": "\"length\":{\"uid\":\"length\",\"name\":\"Length\",\"type\":\"selectbox\",\"value\":[\"168\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "168 mm in inches. The long side of the trim. The short side is 50 mm (1.9685 in)."
+          "notes": "168 mm in inches. The long side of the trim."
+        },
+        "physical.shortSideIn": {
+          "value": 1.9685,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-dot-com-l4-st-93032-b-b-black-black-web",
+            "locator": "Product data in the page source, Width: 50 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"50\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "50 mm in inches."
+        },
+        "optics.cellCount": {
+          "value": 4,
+          "source": {
+            "sourceId": "delta-light-dot-com-l4-st-93032-b-b-black-black-web",
+            "locator": "Product data in the page source, short description",
+            "excerpt": "DOT.COM SMALL TRIM - 4 LED LARGE"
+          }
         },
         "physical.housingHeightIn": {
           "value": 2.4409,
@@ -11199,7 +11235,25 @@
             "locator": "Product data in the page source, Length: 148 mm",
             "excerpt": "\"length\":{\"uid\":\"length\",\"name\":\"Length\",\"type\":\"selectbox\",\"value\":[\"148\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "148 mm in inches. The long side of the trim. The short side is 56 mm (2.2047 in)."
+          "notes": "148 mm in inches. The long side of the trim."
+        },
+        "physical.shortSideIn": {
+          "value": 2.2047,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-dot-com-m4-st-ok-93032-b-b-black-black-web",
+            "locator": "Product data in the page source, Width: 56 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"56\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "56 mm in inches."
+        },
+        "optics.cellCount": {
+          "value": 4,
+          "source": {
+            "sourceId": "delta-light-dot-com-m4-st-ok-93032-b-b-black-black-web",
+            "locator": "Product data in the page source, short description",
+            "excerpt": "DOT.COM SMALL TRIM - 4 LED MEDIUM - ADJUSTABLE"
+          }
         },
         "physical.housingHeightIn": {
           "value": 2.2835,
@@ -12107,7 +12161,25 @@
             "locator": "Product data in the page source, Length: 66 mm",
             "excerpt": "\"length\":{\"uid\":\"length\",\"name\":\"Length\",\"type\":\"selectbox\",\"value\":[\"66\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "66 mm in inches. The long side of the trim. The short side is 25 mm (0.9843 in)."
+          "notes": "66 mm in inches. The long side of the trim."
+        },
+        "physical.shortSideIn": {
+          "value": 0.9843,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-dot-com-s3-st-93034-b-b-black-black-web",
+            "locator": "Product data in the page source, Width: 25 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"25\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "25 mm in inches."
+        },
+        "optics.cellCount": {
+          "value": 3,
+          "source": {
+            "sourceId": "delta-light-dot-com-s3-st-93034-b-b-black-black-web",
+            "locator": "Product data in the page source, short description",
+            "excerpt": "DOT.COM SMALL TRIM - 3 LED SMALL"
+          }
         },
         "physical.housingHeightIn": {
           "value": 1.9685,
@@ -12240,7 +12312,25 @@
             "locator": "Product data in the page source, Length: 120 mm",
             "excerpt": "\"length\":{\"uid\":\"length\",\"name\":\"Length\",\"type\":\"selectbox\",\"value\":[\"120\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "120 mm in inches. The long side of the trim. The short side is 25 mm (0.9843 in)."
+          "notes": "120 mm in inches. The long side of the trim."
+        },
+        "physical.shortSideIn": {
+          "value": 0.9843,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-dot-com-s6-st-93034-b-b-black-black-web",
+            "locator": "Product data in the page source, Width: 25 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"25\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "25 mm in inches."
+        },
+        "optics.cellCount": {
+          "value": 6,
+          "source": {
+            "sourceId": "delta-light-dot-com-s6-st-93034-b-b-black-black-web",
+            "locator": "Product data in the page source, short description",
+            "excerpt": "DOT.COM SMALL TRIM - 6 LED SMALL"
+          }
         },
         "physical.housingHeightIn": {
           "value": 1.9685,
@@ -12383,7 +12473,17 @@
             "locator": "Product data in the page source, Length: 111 mm",
             "excerpt": "\"length\":{\"uid\":\"length\",\"name\":\"Length\",\"type\":\"selectbox\",\"value\":[\"111\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "111 mm in inches. The long side of the opening. The short side is 21 mm (0.8268 in)."
+          "notes": "111 mm in inches. The long side of the opening."
+        },
+        "physical.shortSideIn": {
+          "value": 0.8268,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-dot-com-m4-trimless-93032-b-black-web",
+            "locator": "Product data in the page source, Width: 21 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"21\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "21 mm in inches."
         },
         "physical.housingHeightIn": {
           "value": 2.3622,
@@ -16710,6 +16810,34 @@
           },
           "notes": "200 mm in inches. Size of the 220-240 V version. The US version has its own driver, so check the height on the US sheet. The long side of the pair; each cylinder is 90 mm (3.5433 in) across and 112 mm (4.4094 in) long, below a flat plate."
         },
+        "physical.shortSideIn": {
+          "value": 2.3622,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-obin-on-2-93036-dim8-b-black-web",
+            "locator": "Product data in the page source, Width: 60 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"60\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "60 mm in inches. This is the plate."
+        },
+        "physical.headDiameterIn": {
+          "value": 3.5433,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-obin-on-2-93036-dim8-b-black-web",
+            "locator": "Product data in the page source, Diameter: 90 mm",
+            "excerpt": "\"diameter\":{\"uid\":\"diameter\",\"name\":\"Diameter\",\"type\":\"selectbox\",\"value\":[\"90\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "90 mm in inches."
+        },
+        "optics.cellCount": {
+          "value": 2,
+          "source": {
+            "sourceId": "delta-light-obin-on-2-93036-dim8-b-black-web",
+            "locator": "Product data in the page source, LED information",
+            "excerpt": "2 x (LED array 11,6W / CRI>90 (R9: 52) / 3000K / 1524lm)"
+          }
+        },
         "physical.heightIn": {
           "value": 4.4094,
           "unit": "in",
@@ -16843,7 +16971,25 @@
             "locator": "Product data in the page source, Length: 168 mm",
             "excerpt": "\"length\":{\"uid\":\"length\",\"name\":\"Length\",\"type\":\"selectbox\",\"value\":[\"168\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "168 mm in inches. Size of the 230 V version. The US version has its own driver, so check the height on the US sheet. The long side; the short side is 50 mm (1.9685 in)."
+          "notes": "168 mm in inches. The long side. Size of the 230 V version. The US version has its own driver, so check the height on the US sheet."
+        },
+        "physical.shortSideIn": {
+          "value": 1.9685,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-dot-com-l2-on-93032-dim8-b-b-black-black-web",
+            "locator": "Product data in the page source, Width: 50 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"50\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "50 mm in inches."
+        },
+        "optics.cellCount": {
+          "value": 2,
+          "source": {
+            "sourceId": "delta-light-dot-com-l2-on-93032-dim8-b-b-black-black-web",
+            "locator": "Product data in the page source, short description",
+            "excerpt": "DOT.COM 2 LED - SURFACE MOUNTED"
+          }
         },
         "physical.heightIn": {
           "value": 2.4409,
@@ -16962,7 +17108,25 @@
             "locator": "Product data in the page source, Length: 168 mm",
             "excerpt": "\"length\":{\"uid\":\"length\",\"name\":\"Length\",\"type\":\"selectbox\",\"value\":[\"168\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "168 mm in inches. Size of the 220-240 V version. The US version has its own driver, so check the height on the US sheet. The long side; the short side is 50 mm (1.9685 in)."
+          "notes": "168 mm in inches. The long side. Size of the 220-240 V version. The US version has its own driver, so check the height on the US sheet."
+        },
+        "physical.shortSideIn": {
+          "value": 1.9685,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-dot-com-l4-on-93032-b-b-black-black-web",
+            "locator": "Product data in the page source, Width: 50 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"50\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "50 mm in inches."
+        },
+        "optics.cellCount": {
+          "value": 4,
+          "source": {
+            "sourceId": "delta-light-dot-com-l4-on-93032-b-b-black-black-web",
+            "locator": "Product data in the page source, short description",
+            "excerpt": "DOT.COM 4 LED - SURFACE MOUNTED"
+          }
         },
         "physical.heightIn": {
           "value": 4.252,
@@ -17436,7 +17600,25 @@
             "locator": "Product data in the page source, Length: 210 mm",
             "excerpt": "\"length\":{\"uid\":\"length\",\"name\":\"Length\",\"type\":\"selectbox\",\"value\":[\"210\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "210 mm in inches. The long side; it is 20 mm (0.7874 in) wide."
+          "notes": "210 mm in inches. The long side."
+        },
+        "physical.shortSideIn": {
+          "value": 0.7874,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-m-dot-com-m4-93032-dim5-b-b-black-black-1-web",
+            "locator": "Product data in the page source, Width: 20 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"20\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "20 mm in inches."
+        },
+        "optics.cellCount": {
+          "value": 4,
+          "source": {
+            "sourceId": "delta-light-m-dot-com-m4-93032-dim5-b-b-black-black-1-web",
+            "locator": "Product data in the page source, short description",
+            "excerpt": "SPLITLINE/SHIFTLINE MAGNETIC - DOT.COM MEDIUM 4 LED"
+          }
         },
         "physical.heightIn": {
           "value": 1.7717,
@@ -17710,7 +17892,17 @@
             "locator": "Product data in the page source, Height: 27 mm",
             "excerpt": "\"height\":{\"uid\":\"height\",\"name\":\"Height\",\"type\":\"selectbox\",\"value\":[\"27\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "27 mm in inches. It is 20 mm (0.7874 in) wide."
+          "notes": "27 mm in inches."
+        },
+        "physical.shortSideIn": {
+          "value": 0.7874,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-m-inform-l11-93067-mdl-b-black-1-web",
+            "locator": "Product data in the page source, Width: 20 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"20\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "20 mm in inches."
         },
         "environment.ipRatings": {
           "value": ["IP20"],
@@ -20345,7 +20537,25 @@
             "locator": "Product data in the page source, Length: 121 mm",
             "excerpt": "\"length\":{\"uid\":\"length\",\"name\":\"Length\",\"type\":\"selectbox\",\"value\":[\"121\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "121 mm in inches. The long side of the trim. The short side is 67 mm (2.6378 in)."
+          "notes": "121 mm in inches. The long side of the trim."
+        },
+        "physical.shortSideIn": {
+          "value": 2.6378,
+          "unit": "in",
+          "source": {
+            "sourceId": "delta-light-microgrid-in-2-93030-w-w-white-white-web",
+            "locator": "Product data in the page source, Width: 67 mm",
+            "excerpt": "\"width\":{\"uid\":\"width\",\"name\":\"Width\",\"type\":\"selectbox\",\"value\":[\"67\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
+          },
+          "notes": "67 mm in inches."
+        },
+        "optics.cellCount": {
+          "value": 2,
+          "source": {
+            "sourceId": "delta-light-microgrid-in-2-93030-w-w-white-white-web",
+            "locator": "Product data in the page source, LED information",
+            "excerpt": "2 x (LED array 3,9W / CRI>90 (R9: 55) / 3000K / 385lm)"
+          }
         },
         "physical.housingHeightIn": {
           "value": 2.9528,

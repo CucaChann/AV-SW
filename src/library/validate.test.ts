@@ -450,6 +450,14 @@ describe("published light output", () => {
     expect(issuesFor(file)).toEqual(wrong);
   });
 
+  it("counts the cells of a bar where its length is given", () => {
+    const file = detailedFile();
+    file.photometry[0].cellCount = 8;
+    expect(issuesFor(file)).toEqual(["cellCount goes with lengthIn; one number for the whole family is optics.cellCount"]);
+    file.photometry[0].lengthIn = 5.875;
+    expect(issuesFor(file)).toEqual([]);
+  });
+
   it("wants a length of strip for each diameter of a ring, or for none", () => {
     const file = detailedFile();
     const { specs } = file.families[0];

@@ -314,6 +314,8 @@ export const photometrySchema = z
     /** For products sold in sizes: aperture, or length of a fixed-length piece. */
     apertureIn: positive.optional(),
     lengthIn: positive.optional(),
+    /** How many light cells or small lamps a bar of that length has in a row. One number for all lengths goes in the family's optics.cellCount. */
+    cellCount: z.number().int().gt(1).optional(),
     /** The longest it is made with this output, where the family also comes longer. */
     maxLengthIn: z.strictObject({ value: positive, source: sourceRefSchema }).optional(),
     notes: text.optional(),
@@ -322,7 +324,8 @@ export const photometrySchema = z
     review: reviewSchema,
   })
   .refine((row) => !(row.lumens && row.lumensPerFt), "give lumens or lumensPerFt, not both")
-  .refine((row) => !(row.lightLoss && (row.lumens || row.lumensPerFt)), "leave lightLoss out when the row prints its own lumens");
+  .refine((row) => !(row.lightLoss && (row.lumens || row.lumensPerFt)), "leave lightLoss out when the row prints its own lumens")
+  .refine((row) => !(row.cellCount && !row.lengthIn), "cellCount goes with lengthIn; one number for the whole family is optics.cellCount");
 
 export const productSchema = z.strictObject({
   id,

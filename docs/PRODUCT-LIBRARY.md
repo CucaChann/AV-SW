@@ -101,6 +101,14 @@ the label of their row:
 "Up and down" on a wall light, and "half up and half down" on a ring, also mean
 that half of the lumens go each way. A label with "square" makes the body square.
 
+Some lights have several small light cells, or several lamps, in a row. For these
+`physical.widthIn` is the long side and `physical.shortSideIn` the short one, and
+`optics.cellCount` says how many there are. A bar for a track gives the length on
+each row (`lengthIn`), and its own `cellCount` when a longer bar has more cells.
+`optics.rotationDeg` tells lamps that turn in their frame from fixed cells, and
+`physical.headDiameterIn` stands for separate heads on one plate. Cells that
+nobody counted are drawn as close together as their size allows.
+
 Light by the foot is drawn from end to end, unless it comes in one piece. A family
 with `physical.ringDiametersIn` comes as rings, one version for each size: in the
 ceiling when its mounting is `linear-recessed`, otherwise on cables. A pendant whose
