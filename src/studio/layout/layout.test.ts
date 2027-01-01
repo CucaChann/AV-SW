@@ -369,24 +369,30 @@ describe("light this room", () => {
 
 describe("light this room with what the makers sell", () => {
   const full = studioCatalog();
-  const lit = (id: string, brands: BrandChoice) => {
+  const lit = (id: string, brands: BrandChoice, library = full) => {
     const empty = template(id);
     const scene = buildScene(empty);
-    const { document, notes } = autoLight(empty, scene, full, { brands });
+    const { document, notes } = autoLight(empty, scene, library, { brands });
     const edges = new Map(scene.slots.map((slot) => [slot.id, slot]));
     return {
       document,
       notes: notes.map(({ text }) => text),
-      lights: document.fixtures.map((light) => chosenVersion(full, light.product)!),
-      strips: document.runs.map(({ slotId, product }) => ({ ...edges.get(slotId!)!, product, ...chosenVersion(full, product)! })),
+      lights: document.fixtures.map((light) => chosenVersion(library, light.product)!),
+      strips: document.runs.map(({ slotId, product }) => ({ ...edges.get(slotId!)!, product, ...chosenVersion(library, product)! })),
     };
   };
 
   it("puts nothing on cabinets and shelves that has to be plastered into drywall", () => {
-    const { document, notes, strips } = lit("great-room", { recessed: "DMF", linear: "PureEdge Lighting" });
-    const built = strips.filter(({ ownerId }) => ownerId !== "room");
-    expect(new Set(built.map(({ kind }) => kind))).toEqual(new Set(["panel", "toe-kick", "shelf", "cove", "drapery"]));
-    expect(new Set(built.map(({ family }) => family.review))).toEqual(new Set(["generic"]));
+    const brands = { recessed: "DMF", linear: "PureEdge Lighting" };
+    const onCabinets = ({ strips }: ReturnType<typeof lit>) => strips.filter(({ ownerId }) => ownerId !== "room");
+    const all = onCabinets(lit("great-room", brands));
+    expect(new Set(all.map(({ kind }) => kind))).toEqual(new Set(["panel", "toe-kick", "shelf", "cove", "drapery"]));
+    for (const { family } of all) expect([family.brand, isPlasteredIn(family)], family.name).toEqual(["PureEdge Lighting", false]);
+
+    // Without anything else from that maker, placeholders stand in, and the notes say where.
+    const drywall = createCatalog(full.families.filter((family) => family.brand !== "PureEdge Lighting" || isPlasteredIn(family)));
+    const { document, notes, strips } = lit("great-room", brands, drywall);
+    expect(new Set(strips.filter(({ ownerId }) => ownerId !== "room").map(({ family }) => family.review))).toEqual(new Set(["generic"]));
     expect(notes).toContain("PureEdge Lighting: the library has nothing for grazing, low glow, shelves and cove on cabinets, so placeholders are used");
     // In the ceiling it belongs, and there is one for it.
     const ceiling = strips.filter(({ ownerId }) => ownerId === "room");
