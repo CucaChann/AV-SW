@@ -54,6 +54,13 @@ describe("the size of a drawing", () => {
     }
   });
 
+  it("is told at once, even with a number on the page that is as large as a town", () => {
+    const start = performance.now();
+    const [best] = guessScale(page({}, [text("12'-6\"", [300, 900], 1e5)]));
+    expect(best.meters / (POINT * 48)).toBeCloseTo(1, 2);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
   it("comes from a scale note on paper", () => {
     const [best] = guessScale(page({ dimensions: "none" }, [text("SCALE: 1/4\" = 1'-0\"", [300, 900])]));
     expect(best.meters).toBeCloseTo(POINT * 48, 8);

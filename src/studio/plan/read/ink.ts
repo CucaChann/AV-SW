@@ -20,7 +20,11 @@ export type Counts = { lines: number; arcs: number; fills: number };
 /** An area that hides what lies under it: what is on the lists before `first`, and from `last` on if that is given. */
 export type Cover = { outline: Point[]; shade: number; first: Counts; last: Counts | null };
 
-const finite = (points: Point[]) => points.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+/** Numbers from here on are no places but mistakes of the program that wrote them: a building on a map in millimeters is a tenth as far from zero. */
+const NOWHERE = 1e11;
+
+/** Whether all of them are places, which not-a-number isn't either. */
+const finite = (points: Point[]) => points.every(([x, y]) => Math.abs(x) < NOWHERE && Math.abs(y) < NOWHERE);
 
 export class Collector implements Ink {
   lines: SheetLine[] = [];
@@ -75,9 +79,10 @@ export class Collector implements Ink {
       return;
     }
     const middle = put(m, center);
-    if (!finite([middle])) return;
+    const size = radius * sizeOf(m);
+    if (!finite([middle, [size, 0]])) return;
     this.count();
-    const circle = { center: middle, radius: radius * sizeOf(m), pen, layer, ...(dashed ? { dashed } : {}) };
+    const circle = { center: middle, radius: size, pen, layer, ...(dashed ? { dashed } : {}) };
     if (Math.abs(sweep) > 360 - 1e-6) {
       this.arcs.push({ ...circle, from: 0, to: 360 });
       return;
@@ -89,7 +94,7 @@ export class Collector implements Ink {
   }
 
   text(text: SheetText) {
-    if (!text.text || !finite([text.at]) || !(text.height > 0)) return;
+    if (!text.text || !finite([text.at, [text.width, text.height]]) || !(text.height > 0)) return;
     this.count();
     this.texts.push(text);
   }

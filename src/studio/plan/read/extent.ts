@@ -4,7 +4,8 @@
  * is left out:
  * - things farther from the rest than the rest is wide, when they are less than
  *   a fiftieth of all lines and of their length;
- * - single long lines without which the drawing is less than an eighth as large.
+ * - single long lines without which the drawing is less than an eighth as large;
+ * - any number of things a thousand times as large as the smaller half of them together.
  */
 import type { Bounds } from "../geometry";
 import type { Point } from "../types";
@@ -12,6 +13,7 @@ import type { Ink } from "./ink";
 
 const FEW = 0.02;
 const LONGER = 8;
+const ABSURD = 1000;
 const BINS = 512;
 
 type Boxes = {
@@ -139,13 +141,27 @@ function dropLong(boxes: Boxes, few: number): boolean {
   return long.length > 0;
 }
 
+/** Drops what can't belong to the rest at all: broken files hold lines that end nowhere by the dozen. */
+function dropAbsurd(boxes: Boxes) {
+  const { box, kept } = boxes;
+  const sizes = Float64Array.from(kept, (_, i) => Math.max(box[i * 4 + 2] - box[i * 4], box[i * 4 + 3] - box[i * 4 + 1]));
+  const middle = sizes.slice().sort()[sizes.length >> 1];
+  const large = new Set<number>();
+  sizes.forEach((size, i) => {
+    if (size > middle) large.add(i);
+  });
+  const rest = sizeOf(extentOf(boxes, large));
+  if (rest > 0) for (const i of large) if (sizes[i] > rest * ABSURD) kept[i] = 0;
+}
+
 /** Takes lost lines out of a drawing and says how far the rest reaches; null when nothing is there. */
 export function keepMain<T extends Ink>(ink: T): Bounds | null {
   const boxes = boxesOf(ink);
   const count = boxes.kept.length;
   if (count === 0) return null;
   if (count >= 12) {
-    const all = boxes.ink.reduce((sum, value) => sum + value, 0);
+    dropAbsurd(boxes);
+    const all = boxes.ink.reduce((sum, value, i) => sum + value * boxes.kept[i], 0);
     const few = Math.max(1, Math.floor(count * FEW));
     for (let round = 0; round < 24; round += 1) {
       const longest = dropLong(boxes, Math.min(12, few));

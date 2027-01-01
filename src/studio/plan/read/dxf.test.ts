@@ -353,6 +353,16 @@ describe("what is left out", () => {
     const pair = readDxf(bytes(strokesToDxf({ ...home, lines: [...home.lines, ...home.lines.map((line) => ({ ...line, a: [line.a[0] + 90, line.a[1]] as Point, b: [line.b[0] + 90, line.b[1]] as Point }))] })), "c.dxf");
     expect(pair.lines).toHaveLength(home.lines.length * 2);
   });
+
+  it("lines to nowhere, however many a broken program wrote", () => {
+    const text = strokesToDxf(drawPlan(FLAT, PLAIN));
+    const clean = readDxf(bytes(text), "a.dxf");
+    for (const nowhere of [1e7, 1e9, 1e20, 1e308]) {
+      const wild = Array.from({ length: Math.round(clean.lines.length / 3) }, (_, i) => [0, "LINE", 8, "0", 10, i, 20, 0, 11, i % 2 ? nowhere : -nowhere, 21, i].join("\n"));
+      const messy = readDxf(bytes(text.replace("0\nENDSEC\n0\nEOF", `${wild.join("\n")}\n0\nENDSEC\n0\nEOF`)), "b.dxf");
+      expect([messy.bounds, messy.lines.length], `to ${nowhere}`).toEqual([clean.bounds, clean.lines.length]);
+    }
+  });
 });
 
 describe("files that can't be read", () => {

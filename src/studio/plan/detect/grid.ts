@@ -4,15 +4,30 @@ import type { Point } from "../types";
 
 export class Grid<T> {
   private cells = new Map<number, T[]>();
+  /** The first and the last column and row with something in them. */
+  private left = Infinity;
+  private right = -Infinity;
+  private top = Infinity;
+  private bottom = -Infinity;
 
   constructor(private readonly size: number) {}
 
-  private key(x: number, y: number) {
-    return (Math.floor(x / this.size) + 32768) * 65536 + (Math.floor(y / this.size) + 32768);
+  private place(value: number) {
+    return Math.floor(value / this.size);
+  }
+
+  private key(column: number, row: number) {
+    return (column + 32768) * 65536 + (row + 32768);
   }
 
   addAt(item: T, [x, y]: Point) {
-    const key = this.key(x, y);
+    const column = this.place(x);
+    const row = this.place(y);
+    this.left = Math.min(this.left, column);
+    this.right = Math.max(this.right, column);
+    this.top = Math.min(this.top, row);
+    this.bottom = Math.max(this.bottom, row);
+    const key = this.key(column, row);
     const cell = this.cells.get(key);
     if (!cell) this.cells.set(key, [item]);
     else if (cell[cell.length - 1] !== item) cell.push(item);
@@ -31,9 +46,11 @@ export class Grid<T> {
   near([x, y]: Point, reach: number, most = 4000): Set<T> {
     const found = new Set<T>();
     const around = reach + this.size / 2;
-    for (let i = Math.floor((x - around) / this.size); i <= Math.floor((x + around) / this.size); i += 1) {
-      for (let j = Math.floor((y - around) / this.size); j <= Math.floor((y + around) / this.size); j += 1) {
-        for (const item of this.cells.get((i + 32768) * 65536 + (j + 32768)) ?? []) {
+    const right = Math.min(this.right, this.place(x + around));
+    const bottom = Math.min(this.bottom, this.place(y + around));
+    for (let column = Math.max(this.left, this.place(x - around)); column <= right; column += 1) {
+      for (let row = Math.max(this.top, this.place(y - around)); row <= bottom; row += 1) {
+        for (const item of this.cells.get(this.key(column, row)) ?? []) {
           found.add(item);
           if (found.size >= most) return found;
         }
