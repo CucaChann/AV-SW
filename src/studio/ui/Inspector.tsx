@@ -1,5 +1,5 @@
 /** Settings of whatever is selected, floating over the picture so the view doesn't move. */
-import { useState, type ReactNode } from "react";
+import { useEffect, useReducer, useState, type ReactNode } from "react";
 import { extentOf, lineOf } from "../catalog/bodies";
 import { sameChange, sameVersion } from "../catalog/colors";
 import { canLean, FORMS, isHangingLine } from "../catalog/forms";
@@ -166,7 +166,7 @@ function AlongWall({ wall: { a, right, length }, at: [x, z], units, onMove }: { 
 }
 
 function FixtureInspector({ fixture }: { fixture: Fixture }) {
-  const { store, catalog } = useStudio();
+  const { store, catalog, tools } = useStudio();
   const { document } = useStudioState();
   const { room, view } = document;
   const { units } = view;
@@ -174,7 +174,11 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
   const product = resolveProduct(catalog, fixture.product, document.ies);
   const limit = tiltLimit(product);
   const { turns } = FORMS[product.option.form];
-  const spot = landing(room, placeFixture(fixture, product, 0));
+  const placed = placeFixture(fixture, product, 0);
+  const spot = landing(room, placed, tools?.beamHit(placed.position, placed.axis));
+  // The view takes up another room or other furniture right after this panel, so this counts once more then.
+  const [, again] = useReducer((count: number) => count + 1, 0);
+  useEffect(again, [room, document.elements]);
   const [x, y, z] = fixture.position;
   const vertical = Math.abs(fixture.normal[1]) < 0.7;
   // On an east or west wall only z is free, on a north or south wall only x. On others it moves both ways at once.
@@ -221,7 +225,7 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
       {spot ? (
         <dl className="st-facts">
           <div>
-            <dt>Beam center on the {spot.surface}</dt>
+            <dt>Beam center {spot.surface ? `on the ${spot.surface}` : "where it lands"}</dt>
             <dd>{formatIlluminance(spot.lux, units)}</dd>
           </div>
           <div>

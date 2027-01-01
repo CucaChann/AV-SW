@@ -985,11 +985,16 @@ export class StudioTools {
     return items;
   }
 
+  /** What a beam meets first. Walls and ceilings count that are out of sight from here. */
+  beamHit(position: Vec3, axis: Vec3): SurfaceHit | null {
+    const start = position.map((value, i) => value + axis[i] * 0.03) as Vec3;
+    return pickSurface(this.engine.pickables.map((mesh) => ({ ...mesh, visible: true })), start, axis);
+  }
+
   /** How far a beam travels before it lands on something. */
   private beamReach(position: Vec3, axis: Vec3) {
     const { room } = this.store.document;
-    const start = position.map((value, i) => value + axis[i] * 0.03) as Vec3;
-    const hit = pickSurface(this.engine.pickables, start, axis);
+    const hit = this.beamHit(position, axis);
     if (hit) return hit.distance + 0.03;
     const { point: end } = aimedAt(room, position, axis);
     return Math.max(0.3, Math.hypot(end[0] - position[0], end[1] - position[1], end[2] - position[2]));

@@ -574,6 +574,28 @@ describe("lights that hang, that are on a wall and that are in the floor", () =>
   });
 });
 
+describe("what a beam meets first", () => {
+  const table = { kind: "table", name: "Table", wall: null, along: 0, x: 0.4, z: -0.4, rotation: 0, elevation: 0, params: { height: 0.75 }, finishes: {} };
+  const { document, id } = addElement(template("empty"), table);
+
+  it("is the table below it, and beside that the floor", () => {
+    const { tools } = inside(document, [0.4, 1.5, 2.3], [0.4, 1, -0.4]);
+    const onTable = tools.beamHit([0.4, 1.7, -0.4], [0, -1, 0])!;
+    expect(onTable.owner).toEqual({ kind: "element", id });
+    expect(onTable.point[1]).toBeCloseTo(0.75, 3);
+    const beside = tools.beamHit([1.9, 1.7, 1.2], [0, -1, 0])!;
+    expect(beside.owner).toEqual({ kind: "surface", id: "floor" });
+    expect(beside.point[1]).toBeCloseTo(0, 3);
+  });
+
+  it("is the same from above, where the ceiling is out of sight", () => {
+    const { tools } = inside(document, [0.1, 9, 0.2], [0, 0, 0]);
+    const up = tools.beamHit([1.9, 1, 1.2], [0, 1, 0])!;
+    expect(up.owner).toEqual({ kind: "surface", id: "ceiling" });
+    expect(up.point[1]).toBeCloseTo(document.room.height, 3);
+  });
+});
+
 describe("devices on the ceiling", () => {
   it("hang where the ceiling is clicked, in line with the lights there", () => {
     const room = template("great-room");

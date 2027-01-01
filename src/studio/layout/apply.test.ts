@@ -248,6 +248,19 @@ describe("where a beam lands", () => {
     expect(square).toBeGreaterThan(result.lux);
   });
 
+  it("counts only to the table that is in the way", () => {
+    const { document } = addFixtures({ ...room, fixtures: [] }, [{ product, mount: "ceiling", position: [0, room.room.height, 0], normal: [0, -1, 0] }]);
+    const light = placeFixture(document.fixtures[0], resolveProduct(catalog, product), 0);
+    const floor = landing(room.room, light)!;
+    const table = landing(room.room, light, { point: [0, 0.75, 0], normal: [0, 1, 0], owner: { kind: "element", id: "table" } })!;
+    expect(table.surface).toBeNull();
+    expect(table.distance).toBeCloseTo(floor.distance - 0.75, 9);
+    expect(table.lux / floor.lux).toBeCloseTo((floor.distance / table.distance) ** 2, 9);
+    expect(table.width / floor.width).toBeCloseTo(table.distance / floor.distance, 9);
+    const wall = landing(room.room, light, { point: [0, 0.75, 0], normal: [0, 0, 1], owner: { kind: "surface", id: "north" } })!;
+    expect(wall.surface).toBe("wall");
+  });
+
   it("has nothing to say about light that leaves on the other side", () => {
     const resolved = resolveProduct(catalog, product);
     const up = buildTable((gamma) => Math.max(0, -Math.cos(gamma)));
