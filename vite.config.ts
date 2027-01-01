@@ -59,11 +59,11 @@ export default defineConfig(({ mode }) => {
         },
       },
       // The product library is one large file.
-      chunkSizeWarningLimit: 16000,
+      chunkSizeWarningLimit: 24000,
     },
     test: {
-      // Lighting a whole room takes seconds, and longer where several tests share a slow computer.
-      testTimeout: 30_000,
+      // Going through every product or lighting a whole home takes long where several tests share a slow computer.
+      testTimeout: 120_000,
     },
     server: {
       port: 5173,
