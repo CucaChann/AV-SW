@@ -80,6 +80,13 @@ describe("what a first layout starts from", () => {
     }
   });
 
+  it("leans as far as it has to", () => {
+    const stiff = { ...family("stiff", "static", [option({ id: "stiff", form: "adjustable", beamDeg: 25, lumens: 750 })]), maxTilt: 30 };
+    const bends = { ...family("bends", "static", [option({ id: "bends", form: "adjustable", beamDeg: 30, lumens: 900 })]), maxTilt: 40 };
+    const aims = (tilt?: number) => brandProduct("accent", createCatalog([stiff, bends]), { recessed: "Acme" }, { tilt })?.optionId;
+    expect([aims(), aims(28), aims(35), aims(50)]).toEqual(["stiff", "stiff", "bends", undefined]);
+  });
+
   it("is a rigid profile with one flat lens on a shelf", () => {
     for (const brand of ["QTL", "PureEdge Lighting"]) {
       for (const color of [undefined, "static", "warm-dim", "tunable"] as const) {

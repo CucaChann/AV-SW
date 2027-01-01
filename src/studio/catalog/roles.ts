@@ -25,8 +25,8 @@ type RoleSpec = {
   beamDeg?: number;
   /** Lumens, or lumens per foot for linear. */
   output: number;
-  /** The fixture has to aim. */
-  aims?: boolean;
+  /** The fixture has to aim, at least this many degrees off straight down. */
+  aims?: number;
   /** Sits under a shelf, tread or cabinet, where a wide profile shows. */
   slim?: boolean;
   /** What a light made for this job says of itself, and one made for the opposite. */
@@ -35,17 +35,20 @@ type RoleSpec = {
   fallback: { familyId: string; beamDeg?: number; output: number; watts: number };
 };
 
-/** What a layout knows about the light it wants; `used` holds the product lines already in the room. */
-export type LightTarget = { beamDeg?: number; output?: number; used?: ReadonlySet<string> };
+/** What a layout knows about the light it wants; `tilt` is how far it has to lean, degrees, and `used` holds the product lines already in the room. */
+export type LightTarget = { beamDeg?: number; output?: number; tilt?: number; used?: ReadonlySet<string> };
 
 const recessed = (brands: BrandChoice) => brands.recessed;
 const linear = (brands: BrandChoice) => brands.linear;
 
+/** A light that leans less than this hardly reaches a wall, degrees. */
+const AIMS = 20;
+
 const ROLES: Record<LayoutRole, RoleSpec> = {
   general: { brand: recessed, forms: ["downlight", "adjustable"], distributions: ["spot"], beamDeg: 40, output: 800, fallback: { familyId: "generic-downlight", beamDeg: 40, output: 800, watts: 10 } },
-  accent: { brand: recessed, forms: ["adjustable"], distributions: ["spot"], beamDeg: 25, output: 750, aims: true, fallback: { familyId: "generic-adjustable", beamDeg: 24, output: 750, watts: 10 } },
+  accent: { brand: recessed, forms: ["adjustable"], distributions: ["spot"], beamDeg: 25, output: 750, aims: AIMS, fallback: { familyId: "generic-adjustable", beamDeg: 24, output: 750, watts: 10 } },
   wash: { brand: recessed, forms: ["wall-washer"], distributions: ["wall-wash"], output: 750, not: /\bgraz/i, fallback: { familyId: "generic-wall-washer", output: 750, watts: 10 } },
-  track: { brand: (brands) => brands.track, forms: ["track"], distributions: ["spot"], beamDeg: 25, output: 750, aims: true, fallback: { familyId: "generic-track", beamDeg: 24, output: 700, watts: 9 } },
+  track: { brand: (brands) => brands.track, forms: ["track"], distributions: ["spot"], beamDeg: 25, output: 750, aims: AIMS, fallback: { familyId: "generic-track", beamDeg: 24, output: 700, watts: 9 } },
   cove: { brand: linear, forms: ["linear"], distributions: ["linear-diffuse"], output: 230, fallback: { familyId: "generic-linear", output: 230, watts: 2.9 } },
   shelf: { brand: linear, forms: ["linear"], distributions: ["linear-diffuse"], output: 130, slim: true, fallback: { familyId: "generic-linear", output: 130, watts: 1.6 } },
   counter: { brand: linear, forms: ["linear"], distributions: ["linear-diffuse"], output: 260, slim: true, fallback: { familyId: "generic-linear", output: 260, watts: 3.2 } },
@@ -95,7 +98,7 @@ function misfit(role: RoleSpec, family: LightFamily, option: LightOption): numbe
   if (family.lamp) return null;
   // Track bars come in one length; built-in light has to follow the millwork.
   if (option.pieceLength) return null;
-  if (role.aims && tiltLimit({ family, option }).degrees < 20) return null;
+  if (role.aims && tiltLimit({ family, option }).degrees < role.aims) return null;
   const output = option.form === "linear" ? option.lumensPerFt : option.lumens;
   if (!output) return null;
   let value = steps(output, role.output);
@@ -136,7 +139,8 @@ const STAND_INS: ColorMode[] = ["static", "warm-dim", "tunable", "full-color"];
 
 /** Closest product in the preferred brand, or null when it makes none for the job. */
 export function brandProduct(role: LayoutRole, catalog: Catalog, brands: BrandChoice, target: LightTarget = {}): ProductChoice | null {
-  const spec = { ...ROLES[role], beamDeg: target.beamDeg ?? ROLES[role].beamDeg, output: target.output ?? ROLES[role].output };
+  const own = ROLES[role];
+  const spec = { ...own, beamDeg: target.beamDeg ?? own.beamDeg, output: target.output ?? own.output, aims: own.aims && Math.max(own.aims, target.tilt ?? 0) };
   const brand = spec.brand(brands);
   if (!brand) return null;
   const lines = catalog.families.filter((family) => family.brand === brand && family.review !== "generic");

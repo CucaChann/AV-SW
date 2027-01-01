@@ -213,7 +213,8 @@ export class Draft {
     return this.add({ kind: "model", modelId, wall, along, x: 0, z: 0 }, label, { ...place, params: { ...place.params, offset } });
   }
 
-  private product(role: Role, change: Partial<RoleSpec> = {}): ProductChoice {
+  /** What to use for a job; `tilt` is how far it has to lean there, degrees. */
+  private product(role: Role, change: Partial<RoleSpec> = {}, tilt?: number): ProductChoice {
     const spec = { ...GENERIC[role], ...change };
     const special = spec.prefer && this.catalog.get(spec.prefer);
     if (special) {
@@ -222,7 +223,7 @@ export class Draft {
       return inColor(special, defaultChoice(special, option), closestWhite(special, spec.cctK ?? this.cctK));
     }
     const job = JOBS[role];
-    const branded = job && brandProduct(job, this.catalog, this.brands, { beamDeg: spec.beamDeg, output: spec.lumens, used: this.used });
+    const branded = job && brandProduct(job, this.catalog, this.brands, { beamDeg: spec.beamDeg, output: spec.lumens, tilt, used: this.used });
     if (branded) {
       const real = this.catalog.get(branded.familyId)!;
       this.used.add(real.libraryId ?? real.id);
@@ -261,11 +262,11 @@ export class Draft {
     const x = toBuildable(fromMiddleX);
     const z = toBuildable(fromMiddleZ);
     const { at, heading, drop, ...change } = options;
-    const product = this.product(role, change);
-    const versions = this.catalog.get(product.familyId)!.options;
-    const mount = mountFor(versions.find((option) => option.id === product.optionId) ?? versions[0]);
     const position: Vec3 = [x, ceilingHeightAt(this.document.room, x, z), z];
     const aim = at ? aimAt(position, [0, -1, 0], at) : { tilt: 0, heading: heading ?? 0 };
+    const product = this.product(role, change, aim.tilt);
+    const versions = this.catalog.get(product.familyId)!.options;
+    const mount = mountFor(versions.find((option) => option.id === product.optionId) ?? versions[0]);
     this.document = addFixtures(this.document, [
       {
         product,
