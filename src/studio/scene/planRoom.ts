@@ -7,6 +7,7 @@ import { rowsOf } from "./finishes";
 import { faceFrame } from "./frames";
 import { MeshBuilder, type Rect } from "./meshBuilder";
 import { capProfile, runProfile, type Lie, type Profile, type ProfilePoint } from "./moulding";
+import { collect, type Parts } from "./parts";
 import { finishOf, shellOf, topOf, type Face, type Space } from "./shell";
 import type { LightSlot, Opening, SceneMesh } from "./types";
 
@@ -36,13 +37,12 @@ function coarseness(spaces: Space[]) {
 /** Points around a room, along the two directions of a floor or ceiling that is laid over everything. */
 type Sheet = { origin: Vec3; u: Vec3; v: Vec3; at: (p: Point) => [number, number] };
 
-export function buildPlan(room: Room, openings: Opening[], { baseboard, baseboardHeight }: Trim) {
+export function buildPlan(room: Room, openings: Opening[], { baseboard, baseboardHeight }: Trim, last: Parts) {
   const { spaces, bars, bounds: rooms } = shellOf(room);
   // The floor goes on under glass doors, a little past the rooms.
   const past = FLOOR_UNDER_WINDOW + 0.01;
   const bounds = { left: rooms.left - past, right: rooms.right + past, top: rooms.top - past, bottom: rooms.bottom + past };
-  const meshes: SceneMesh[] = [];
-  const slots: LightSlot[] = [];
+  const { meshes, slots, part } = collect(last);
   const by = coarseness(spaces);
   const [w, d] = [bounds.right - bounds.left, bounds.bottom - bounds.top];
 
@@ -64,46 +64,57 @@ export function buildPlan(room: Room, openings: Opening[], { baseboard, baseboar
     const own = openings.filter(({ wall }) => faces.some((face) => face.id === wall));
     const surface = `floor/${id}`;
     const doorways = own.flatMap((opening) => doorway(faces.find((face) => face.id === opening.wall)!, opening));
-    add(surface, surface, new MeshBuilder(undefined, { seed: "floor", rows: rowsOf(finishOf(room, surface)) }).quad(floor.origin, floor.u, floor.v, { step: STEPS.floor * by, turnGrain: w > d, inside: [outline, ...holes, ...doorways].map((loop) => loop.map(floor.at)) }));
+    part(surface, doorways, () => {
+      add(surface, surface, new MeshBuilder(undefined, { seed: "floor", rows: rowsOf(finishOf(room, surface)) }).quad(floor.origin, floor.u, floor.v, { step: STEPS.floor * by, turnGrain: w > d, inside: [outline, ...holes, ...doorways].map((loop) => loop.map(floor.at)) }));
+    });
 
     for (const face of faces) {
       const { length } = face;
       const cut: Rect[] = own.filter(({ wall }) => wall === face.id).map((o) => ({ u0: o.u0 + length / 2, u1: o.u1 + length / 2, v0: o.v0, v1: o.v1 }));
       const frame = faceFrame(face);
-      const builder = new MeshBuilder(frame, { seed: face.id, rows: rowsOf(finishOf(room, face.id)) });
-      builder.quad([-length / 2, 0, 0], [length, 0, 0], [0, face.height, 0], { step: STEPS.wall * by, holes: cut });
-      add(face.id, face.id, builder, { hideBehind: face.id });
+      part(face.id, cut, () => {
+        const builder = new MeshBuilder(frame, { seed: face.id, rows: rowsOf(finishOf(room, face.id)) });
+        builder.quad([-length / 2, 0, 0], [length, 0, 0], [0, face.height, 0], { step: STEPS.wall * by, holes: cut });
+        add(face.id, face.id, builder, { hideBehind: face.id });
+      });
       if (!room.baseboard) continue;
-      const board = new MeshBuilder(frame);
-      for (const [from, to] of gapsBetween(length, cut.filter((hole) => hole.v0 < baseboardHeight))) skirt(board, baseboard, face, from, to);
-      add(`${face.id}-baseboard`, face.id, board, { finish: "lacquer-white", hideBehind: face.id });
+      const stretches = gapsBetween(length, cut.filter((hole) => hole.v0 < baseboardHeight));
+      part(`${face.id}-baseboard`, stretches, () => {
+        const board = new MeshBuilder(frame);
+        for (const [from, to] of stretches) skirt(board, baseboard, face, from, to);
+        add(`${face.id}-baseboard`, face.id, board, { finish: "lacquer-white", hideBehind: face.id });
+      });
     }
 
     const top = `ceiling/${id}`;
-    const above = (part: string, builder: MeshBuilder, options: Partial<SceneMesh> = {}) => add(part ? `${top}-${part}` : top, top, builder, { hideBehind: "ceiling", ...options });
-    if (ceiling.type === "flat" || !inner) above("", down(height, STEPS.ceiling, [outline, ...holes]));
-    else if (ceiling.type === "tray") slots.push(...tray(space, ceiling, inner, above, down));
-    else slots.push(...floating(space, ceiling, inner, above, down));
-    const header = new MeshBuilder();
-    for (const { a, b } of space.open) {
-      // Where the next room is lower, its ceiling ends in a small wall.
-      const next = spaces.find((other) => other !== space && other.open.some((side) => distance(side.a, b) < 0.05 && distance(side.b, a) < 0.05));
-      const [low, high] = [next ? topOf(next) : 0, topOf(space)];
-      if (next && high - low > 0.001) header.quad([a[0], low, a[1]], [b[0] - a[0], 0, b[1] - a[1]], [0, high - low, 0], { step: STEPS.wall * by });
-    }
-    add(`${top}-header`, faces[0]?.id ?? top, header, { hideBehind: "ceiling" });
+    const above = (name: string, builder: MeshBuilder, options: Partial<SceneMesh> = {}) => add(name ? `${top}-${name}` : top, top, builder, { hideBehind: "ceiling", ...options });
+    part(top, null, () => {
+      if (ceiling.type === "flat" || !inner) above("", down(height, STEPS.ceiling, [outline, ...holes]));
+      else if (ceiling.type === "tray") slots.push(...tray(space, ceiling, inner, above, down));
+      else slots.push(...floating(space, ceiling, inner, above, down));
+      const header = new MeshBuilder();
+      for (const { a, b } of space.open) {
+        // Where the next room is lower, its ceiling ends in a small wall.
+        const next = spaces.find((other) => other !== space && other.open.some((side) => distance(side.a, b) < 0.05 && distance(side.b, a) < 0.05));
+        const [low, high] = [next ? topOf(next) : 0, topOf(space)];
+        if (next && high - low > 0.001) header.quad([a[0], low, a[1]], [b[0] - a[0], 0, b[1] - a[1]], [0, high - low, 0], { step: STEPS.wall * by });
+      }
+      add(`${top}-header`, faces[0]?.id ?? top, header, { hideBehind: "ceiling" });
+    });
   }
 
   // What a saw would leave of the walls, for the view from above.
-  const tops = new MeshBuilder();
-  const heights = new Map<string, number>();
-  for (const { walls, height } of spaces.flatMap(({ faces }) => faces)) for (const wall of walls) heights.set(wall, Math.max(heights.get(wall) ?? 0, height));
-  for (const { wallId, corners } of bars) {
-    const y = heights.get(wallId) ?? room.height;
-    const points = corners.map(([x, z]) => tops.vertex([x, y, z], [0, 1, 0], x, z));
-    for (let i = 1; i + 1 < points.length; i += 1) tops.triangle(points[0], points[i + 1], points[i]);
-  }
-  add("wall-tops", spaces[0]?.faces[0]?.id ?? "ceiling", tops, { finish: "wall-cut", occludes: false, receives: false, plain: true });
+  part("wall-tops", null, () => {
+    const tops = new MeshBuilder();
+    const heights = new Map<string, number>();
+    for (const { walls, height } of spaces.flatMap(({ faces }) => faces)) for (const wall of walls) heights.set(wall, Math.max(heights.get(wall) ?? 0, height));
+    for (const { wallId, corners } of bars) {
+      const y = heights.get(wallId) ?? room.height;
+      const points = corners.map(([x, z]) => tops.vertex([x, y, z], [0, 1, 0], x, z));
+      for (let i = 1; i + 1 < points.length; i += 1) tops.triangle(points[0], points[i + 1], points[i]);
+    }
+    add("wall-tops", spaces[0]?.faces[0]?.id ?? "ceiling", tops, { finish: "wall-cut", occludes: false, receives: false, plain: true });
+  });
   return { meshes, slots };
 }
 

@@ -3,6 +3,7 @@ import type { Element, Room, StudioDocument } from "../model/types";
 import { ElementBuilder } from "./elements/builder";
 import { getElementDefinition } from "./elements";
 import { elementFrame, faceOf } from "./frames";
+import type { Parts } from "./parts";
 import { buildRoom } from "./room";
 import { beyond } from "./shell";
 import type { LightSlot, ModelPlacement, Opening, SceneGeometry } from "./types";
@@ -40,7 +41,7 @@ function throughBoth(room: Room, openings: Opening[]): Opening[] {
  */
 export class SceneBuilder {
   private parts = new WeakMap<Element, Built>();
-  private shell: { room: Room; openings: string; built: ReturnType<typeof buildRoom> } | null = null;
+  private shell: { room: Room; openings: string; parts: Parts; built: ReturnType<typeof buildRoom> } | null = null;
 
   build({ room, elements }: Pick<StudioDocument, "room" | "elements">): SceneGeometry {
     const scene: SceneGeometry = { meshes: [], slots: [], openings: [], panes: [], models: [] };
@@ -59,7 +60,8 @@ export class SceneBuilder {
     scene.openings = throughBoth(room, scene.openings);
     const openings = JSON.stringify(scene.openings);
     if (!this.shell || this.shell.room !== room || this.shell.openings !== openings) {
-      this.shell = { room, openings, built: buildRoom(room, scene.openings) };
+      const parts: Parts = this.shell?.room === room ? this.shell.parts : new Map();
+      this.shell = { room, openings, parts, built: buildRoom(room, scene.openings, parts) };
     }
     scene.meshes.unshift(...this.shell.built.meshes);
     scene.slots.unshift(...this.shell.built.slots);
