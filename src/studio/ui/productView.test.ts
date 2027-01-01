@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
 import { defaultChoice } from "../model/operations";
-import { beamRange, brandsOf, closestOption, filterLines, outputRange, productLines, switchFamily } from "./productView";
+import { beamRange, brandsOf, closestOption, filterLines, outputRange, productLines, startingWith, switchFamily } from "./productView";
 
 const catalog = studioCatalog();
 const lines = productLines(catalog);
@@ -34,6 +34,15 @@ describe("product browser", () => {
     expect(outputRange({ families: [] })).toBeNull();
     expect(outputRange(line("lutron-ketra-ls0-lightbar-slim"))).toMatch(/^[\d,]+ to [\d,]+ lm\/ft$/);
     expect(beamRange(line("lutron-rania-d2"))).toBe("15 to 60°");
+  });
+});
+
+describe("the order of the products", () => {
+  it("starts with the makers asked for and keeps the rest as it was", () => {
+    const line = (id: string, brand: string) => ({ ...lines[0], id, brand });
+    const given = [line("a", "CSL"), line("b", "DMF"), line("c", "WAC"), line("d", "DMF")];
+    expect(startingWith(given, ["DMF"]).map(({ id }) => id)).toEqual(["b", "d", "a", "c"]);
+    expect(startingWith(given, [])).toEqual(given);
   });
 });
 

@@ -51,6 +51,11 @@ export function brandsOf(lines: ProductLine[]): Array<{ brand: string; count: nu
     .sort((a, b) => Number(generic.has(a.brand)) - Number(generic.has(b.brand)) || a.brand.localeCompare(b.brand));
 }
 
+/** The makers someone works with lead the list; everything else keeps its order. */
+export function startingWith(lines: ProductLine[], brands: readonly string[]): ProductLine[] {
+  return [...lines.filter((line) => brands.includes(line.brand)), ...lines.filter((line) => !brands.includes(line.brand))];
+}
+
 /** Every word has to appear somewhere: brand, name, light source, beam, lens, order code or package. */
 export function filterLines(lines: ProductLine[], { text = "", brand = "", groups }: LineFilter): ProductLine[] {
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);

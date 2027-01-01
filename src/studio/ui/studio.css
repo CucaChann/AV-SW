@@ -722,6 +722,12 @@
   margin: 0 -8px;
 }
 
+/* Hundreds of lines: what is out of sight isn't laid out. */
+.st-products > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 70px;
+}
+
 .st-product {
   display: flex;
   align-items: center;

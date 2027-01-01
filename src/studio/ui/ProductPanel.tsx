@@ -16,12 +16,13 @@ import type { Citation } from "../catalog/types";
 import { roomOf } from "../scene/roomOf";
 import { hasPlan } from "../scene/shell";
 import { surfacePart } from "../scene/surfaceNames";
+import { favoriteBrands } from "./brandChoice";
 import { useGeometry, useRoom, useStudio, useStudioState } from "./context";
 import { Button, Field, IconButton, Menu, MenuItem, Section, Select } from "./controls";
 import { Icon } from "./icons";
 import { BeamMark } from "./marks";
 import { ProductFields } from "./ProductFields";
-import { beamRange, brandsOf, filterLines, groupsOf, lightSourceLabel, outputRange, type ProductLine } from "./productView";
+import { beamRange, brandsOf, filterLines, groupsOf, lightSourceLabel, outputRange, startingWith, type ProductLine } from "./productView";
 
 export function ProductPanel({ linear }: { linear: boolean }) {
   const { lines, tool } = useStudio();
@@ -32,7 +33,10 @@ export function ProductPanel({ linear }: { linear: boolean }) {
   const placing = tool.kind === "fixture" || tool.kind === "run" ? tool.product : null;
   const [choice, setChoice] = useState<ProductChoice | null>(placing);
 
-  const offered = useMemo(() => lines.filter((line) => (line.group === "Linear") === linear), [lines, linear]);
+  const offered = useMemo(() => {
+    const all = lines.filter((line) => (line.group === "Linear") === linear);
+    return startingWith(all, favoriteBrands(brandsOf(all).map((item) => item.brand)));
+  }, [lines, linear]);
   const brands = useMemo(() => brandsOf(offered), [offered]);
   const found = useMemo(() => filterLines(offered, { text, brand, groups: group ? [group] : undefined }), [offered, text, brand, group]);
   const open = choice && offered.find((line) => line.families.some((family) => family.id === choice.familyId));

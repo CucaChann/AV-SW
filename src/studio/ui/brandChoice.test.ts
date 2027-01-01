@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { studioCatalog } from "../catalog";
 import { brandsFor } from "../catalog/roles";
-import { saveBrands, savedBrands } from "./brandChoice";
+import { favoriteBrands, saveBrands, savedBrands } from "./brandChoice";
 
 const offers = { recessed: ["DMF", "Lucifer"], linear: ["PureEdge", "QTL"], grazer: ["QTL"] };
 
@@ -30,6 +30,14 @@ describe("makers for automatic layouts", () => {
     expect(savedBrands({ ...offers, recessed: ["DMF"] })).toEqual({ linear: "PureEdge", grazer: "QTL" });
     saveBrands({ recessed: "", linear: "" });
     expect(savedBrands(offers)).toEqual({});
+  });
+
+  it("lead a list of products, as far as they are in it", () => {
+    use();
+    expect(favoriteBrands(["CSL", "DMF", "WAC"])).toEqual(["DMF"]);
+    saveBrands({ recessed: "WAC", linear: "QTL" });
+    expect(favoriteBrands(["CSL", "DMF", "WAC"])).toEqual(["WAC"]);
+    expect(favoriteBrands(["CSL"])).toEqual([]);
   });
 
   it("don't depend on what else is stored, or on being able to store", () => {

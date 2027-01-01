@@ -25,6 +25,9 @@ export function savedBrands(offers: BrandOffers): BrandChoice {
   return choice;
 }
 
+/** The same makers, for a list of everything that `brands` make. */
+export const favoriteBrands = (brands: readonly string[]): string[] => Object.values(savedBrands({ recessed: brands, linear: brands, grazer: brands }));
+
 /** An empty choice, all placeholders, is remembered too. The color of the light belongs to the job, not to the person. */
 export function saveBrands({ recessed, linear, grazer }: BrandChoice) {
   try {
