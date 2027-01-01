@@ -1,5 +1,5 @@
 /** Where things land when they are placed or dragged. */
-import { barOf, extentOf, halfHeightOf, reachOf, shortestDrop } from "../catalog/bodies";
+import { barOf, depthOf, extentOf, halfHeightOf, reachOf, shortestDrop } from "../catalog/bodies";
 import { FORMS } from "../catalog/forms";
 import { tiltLimit, washTilt, type LightFamily, type LightOption } from "../catalog/types";
 import { cross, dot, normalize } from "../light/lights";
@@ -51,8 +51,31 @@ export const mountFor = ({ form }: Pick<LightOption, "form">): FixtureMount => F
 /** What a light looks like, as far as its place depends on it. */
 export type Look = { family: LightFamily; option: LightOption };
 
+/** How far a light reaches from its middle. A long one lies along its heading. */
+const bodyOf = (look: Look, heading = 0): Reach => {
+  if (!FORMS[look.option.form].turns) return ring(reachOf(look));
+  const { length, thick } = barOf(look);
+  // Headings turn the other way than pieces do.
+  return footprint(thick, length, -heading);
+};
+
 /** Room a light keeps to every side. */
-const roomFor = (look: Look | undefined) => ring(Math.max(EDGE, look ? reachOf(look) + 0.012 : 0));
+const roomFor = (look: Look | undefined, heading?: number): Reach => {
+  const body = look && bodyOf(look, heading);
+  return (direction) => Math.max(EDGE, body ? body(direction) + 0.012 : 0);
+};
+
+/** Whether all of what hangs is inside the room. A wide ring has no place in a closet. */
+function hasRoom(room: Room, [x, z]: Point, look: Look, heading = 0): boolean {
+  if (FORMS[look.option.form].builtIn) return true;
+  const spaces = openSpace(room, spaceNear(room, x, z));
+  const reach = Math.max(0, reachOf(look) - 0.002);
+  const [dx, , dz] = headingToVector(heading);
+  const rim: Point[] = FORMS[look.option.form].turns
+    ? [-1, -0.5, 0.5, 1].map((share) => [x + dx * reach * share, z + dz * reach * share])
+    : Array.from({ length: 16 }, (_, i) => [x + reach * Math.cos((i * Math.PI) / 8), z + reach * Math.sin((i * Math.PI) / 8)]);
+  return rim.every((point) => spaces.some((space) => isIn(space, point)));
+}
 
 /** Surfaces a mount can sit on, judged by which way they face. */
 export function mountAccepts(mount: FixtureMount, normal: Vec3) {
@@ -116,15 +139,17 @@ export function placeFixtureAt(
   const look = { family, option };
   if (mount === "ceiling" || mount === "pendant") {
     const onCeiling = Math.abs(hit.point[1] - ceilingHeightAt(room, hit.point[0], hit.point[2])) < 0.02;
-    const [x, z] = holdInside(room, [hit.point[0], hit.point[2]], roomFor(look));
+    const lies = FORMS[option.form].turns ? alongTheTable(document, hit.point) : undefined;
+    const [x, z] = holdInside(room, [hit.point[0], hit.point[2]], roomFor(look, lies));
     const [gridX, gridZ] = onGrid(room, x, z);
-    const snapped = onCeiling ? offTheStep(room, look, snapCeiling(document, x, z)) : { x: gridX, z: gridZ, guides: [] };
+    const snapped = onCeiling ? offTheStep(room, look, snapCeiling(document, x, z), lies) : { x: gridX, z: gridZ, guides: [] };
+    if (!hasRoom(room, [snapped.x, snapped.z], look, lies)) return null;
     const y = onCeiling ? ceilingHeightAt(room, snapped.x, snapped.z) : hit.point[1];
     const wall = nearestWall(room, snapped.x, snapped.z);
     const toWall = wallNormal(room, wall.wall);
     const start = AIMED_AT_FIRST.includes(option.form) ? Math.min(30, tiltLimit(look).degrees) : 0;
     const position: Vec3 = [snapped.x, y, snapped.z];
-    const heading = FORMS[option.form].turns ? alongTheTable(document, position) : headingOf([-toWall[0], 0, -toWall[2]]);
+    const heading = lies ?? headingOf([-toWall[0], 0, -toWall[2]]);
     return {
       product,
       mount,
@@ -163,9 +188,9 @@ function stepHeight(document: StudioDocument, { point, normal }: { point: Vec3; 
 }
 
 /** What hangs down beside a step in the ceiling would be in its edge. */
-function offTheStep<T extends { x: number; z: number }>(room: Room, look: Look | undefined, at: T): T {
+function offTheStep<T extends { x: number; z: number }>(room: Room, look: Look | undefined, at: T, heading?: number): T {
   if (!look || FORMS[look.option.form].builtIn) return at;
-  const [x, z] = offStep(room, [at.x, at.z], roomFor(look));
+  const [x, z] = offStep(room, [at.x, at.z], roomFor(look, heading));
   return x === at.x && z === at.z ? at : { ...at, x, z, guides: [] };
 }
 
@@ -230,7 +255,12 @@ export function firstDrop(document: StudioDocument, position: Vec3, look: Look, 
   const below = elements.filter((piece) => isTable(piece) && covers(room, piece, [x, z], 0));
   const table = Math.max(0, ...below.map((piece) => spanOf(room, bare(piece))[1]).filter((top) => top >= TABLE[0] && top <= TABLE[1]));
   const edge = toGrid(table > 0 ? table + OVER_TABLE : OVERHEAD);
-  return clamp(y - edge - extentOf(look).below, ...dropRange(document, position, look, heading));
+  const { above, below: under } = extentOf(look);
+  const [least, most] = dropRange(document, position, look, heading);
+  const wanted = clamp(y - edge - under, least, most);
+  // A stem that isn't cut to length starts out as the listed one that comes closest.
+  const listed = (look.option.stems?.lengths ?? []).map((length) => length + above).filter((drop) => drop >= least && drop <= most);
+  return listed.reduce((best, drop) => (Math.abs(drop - wanted) < Math.abs(best - wanted) ? drop : best), listed[0] ?? wanted);
 }
 
 /** A long light starts out along the table or the island below it, else along its room. */
@@ -261,18 +291,27 @@ const alongWall = (normal: Vec3): Point => [normal[2], -normal[0]];
 /** From the middle of a wall light to the next wall, at least. */
 const sideOf = (look?: Look) => Math.max(EDGE, look ? reachOf(look) + 0.012 : 0);
 
+/** What a light loses at a sharp corner: the next wall leans toward it and meets its front first. */
+function leanOf(room: Room, at: Point, normal: Vec3, direction: Point, look?: Look): number {
+  const next = look && wallAhead(room, at, direction);
+  if (!next) return 0;
+  const other = faceOf(room, next.wall).normal;
+  return (depthOf(look) * Math.max(0, -dot2(other, [normal[0], normal[2]]))) / Math.max(0.3, -dot2(direction, other));
+}
+
 /** Where someone drags a wall light to, but no farther than its wall goes. The pointer often leaves the room. */
-function alongItsWall(room: Room, { position, normal }: Pick<Fixture, "position" | "normal">, to: Vec3, look?: Look): Vec3 {
+function alongItsWall(room: Room, { position, normal }: Pick<Fixture, "position" | "normal">, to: Vec3, side: number, look?: Look): Vec3 {
   const from: Point = [position[0], position[2]];
   const right = alongWall(flat(normal));
   const wall = wallBehind(room, position, normal);
   const face = wall ? faceOf(room, wall) : null;
   const onTheWall = face && Math.abs(dot2(minus(from, face.a), face.normal)) < 0.02;
-  const ahead = (sign: 1 | -1) =>
-    onTheWall
-      ? Math.max(...[face.a, face.b].map((end) => dot2(minus(end, from), right) * sign))
-      : (wallAhead(room, from, [right[0] * sign, right[1] * sign])?.distance ?? Infinity);
-  const [back, on] = [ahead(-1), ahead(1)].map((room) => Math.max(0, room - sideOf(look)));
+  const ahead = (sign: 1 | -1) => {
+    const way: Point = [right[0] * sign, right[1] * sign];
+    const end = onTheWall ? Math.max(...[face.a, face.b].map((end) => dot2(minus(end, from), way))) : (wallAhead(room, from, way)?.distance ?? Infinity);
+    return end - leanOf(room, from, normal, way, look);
+  };
+  const [back, on] = [ahead(-1), ahead(1)].map((room) => Math.max(0, room - side));
   const step = clamp(dot2(minus([to[0], to[2]], from), right), -back, on);
   return [from[0] + right[0] * step, to[1], from[1] + right[1] * step];
 }
@@ -285,7 +324,10 @@ function onWall(room: Room, [x, height, z]: Vec3, normal: Vec3, look?: Look): Ve
   const side = sideOf(look);
   const { left, right: far, top: near, bottom } = boundsOf(spaceNear(room, x, z).outline);
   const from = dot2(minus([x, z], [(left + far) / 2, (near + bottom) / 2]), right);
-  const ahead = (sign: 1 | -1) => (wallAhead(room, [x, z], [right[0] * sign, right[1] * sign])?.distance ?? Infinity) - side;
+  const ahead = (sign: 1 | -1) => {
+    const way: Point = [right[0] * sign, right[1] * sign];
+    return (wallAhead(room, [x, z], way)?.distance ?? Infinity) - side - leanOf(room, [x, z], normal, way, look);
+  };
   const step = clamp(toGrid(from) - from, -ahead(-1), ahead(1));
   return [x + right[0] * step, clamp(toGrid(height), low, high), z + right[1] * step];
 }
@@ -302,6 +344,17 @@ export function slideTo(room: Room, { position, normal }: Pick<Fixture, "positio
   return [x, attached ? ceilingHeightAt(room, x, z) : position[1], z];
 }
 
+type Turned = Pick<Fixture, "position" | "normal"> & { heading?: number };
+
+/** A spot that was typed, or that a copy or a larger light needs: as asked, unless a body would be in a wall or in the edge of a tray there. */
+export function fitAt(room: Room, fixture: Turned, x: number, z: number, look?: Look): Vec3 {
+  if (look && Math.abs(fixture.normal[1]) < 0.7) return alongItsWall(room, fixture, [x, fixture.position[1], z], reachOf(look), look);
+  if (!look || FORMS[look.option.form].builtIn) return slideTo(room, fixture, x, z);
+  const [hx, hz] = holdInside(room, [x, z], bodyOf(look, fixture.heading));
+  const free = fixture.normal[1] < 0 ? offTheStep(room, look, { x: hx, z: hz, guides: [] }, fixture.heading) : { x: hx, z: hz };
+  return slideTo(room, fixture, free.x, free.z);
+}
+
 /** A new place for a light. A pendant stays as high above the floor as it was, whatever the ceiling does. */
 export function movedTo(document: StudioDocument, fixture: Fixture, position: Vec3, look: Look | undefined): Partial<Fixture> {
   return fixture.mount === "pendant" && look ? { position, drop: dropAt(document, fixture, position, look) } : { position };
@@ -311,26 +364,40 @@ export function movedTo(document: StudioDocument, fixture: Fixture, position: Ve
 export function dragFixture(document: StudioDocument, fixture: Fixture, point: Vec3, look?: Look): { patch: Partial<Fixture>; guides: Guide[] } {
   const { room } = document;
   if (fixture.normal[1] < -0.7) {
-    const [x, z] = holdInside(room, [point[0], point[2]], roomFor(look));
-    const snapped = offTheStep(room, look, snapCeiling(document, x, z, fixture.id));
+    const [x, z] = holdInside(room, [point[0], point[2]], roomFor(look, fixture.heading));
+    const snapped = offTheStep(room, look, snapCeiling(document, x, z, fixture.id), fixture.heading);
+    if (look && !hasRoom(room, [snapped.x, snapped.z], look, fixture.heading)) return { patch: {}, guides: [] };
     return { patch: movedTo(document, fixture, slideTo(room, fixture, snapped.x, snapped.z), look), guides: snapped.guides };
   }
   if (fixture.normal[1] > 0.7) {
     const [x, z] = holdInside(room, onGrid(room, point[0], point[2]), roomFor(look));
     return { patch: { position: [x, fixture.position[1], z] }, guides: [] };
   }
-  return { patch: { position: onWall(room, alongItsWall(room, fixture, point, look), fixture.normal, look) }, guides: [] };
+  return { patch: { position: onWall(room, alongItsWall(room, fixture, point, sideOf(look), look), fixture.normal, look) }, guides: [] };
 }
 
 /** Moves a light by exactly `delta` along its surface, without snapping, for the arrow keys. It stops where a drag does. */
-export function nudgeFixture(room: Room, { position, normal }: Pick<Fixture, "position" | "normal">, delta: Vec3, look?: Look): Vec3 {
+export function nudgeFixture(room: Room, { position, normal, heading }: Turned, delta: Vec3, look?: Look): Vec3 {
   const off = dot(delta, normal);
   const [x, y, z] = position;
   // One that was typed closer to a wall than that stays there.
-  const [nx, nz] = holdInside(room, [x + delta[0] - normal[0] * off, z + delta[2] - normal[2] * off], roomFor(look), [x, z]);
-  if (Math.abs(normal[1]) >= 0.7) return slideTo(room, { position, normal }, nx, nz);
+  const after = (steps: number) => holdInside(room, [x + (delta[0] - normal[0] * off) * steps, z + (delta[2] - normal[2] * off) * steps], roomFor(look, heading), [x, z]);
+  const [nx, nz] = after(1);
+  if (Math.abs(normal[1]) >= 0.7) {
+    const clear = ([cx, cz]: Point) => {
+      const free = offTheStep(room, look, { x: cx, z: cz, guides: [] }, heading);
+      return normal[1] > 0 || (free.x === cx && free.z === cz);
+    };
+    // It takes the edge of a tray in one go, and stays where it is when there is no room behind it.
+    const to = Array.from({ length: 40 }, (_, i) => after(i + 1)).find(clear) ?? [x, z];
+    return slideTo(room, { position, normal }, ...to);
+  }
   const [low, high] = wallRange(wallHeight(room, wallBehind(room, position, normal)), look);
-  return [nx, clamp(y + delta[1] - normal[1] * off, Math.min(low, y), Math.max(high, y)), nz];
+  const moved = Math.hypot(nx - x, nz - z);
+  const way: Point = [(nx - x) / (moved || 1), (nz - z) / (moved || 1)];
+  const lean = moved ? leanOf(room, [nx, nz], normal, way, look) : 0;
+  const stays = lean > 0 && (wallAhead(room, [nx, nz], way)?.distance ?? Infinity) < lean + sideOf(look);
+  return [stays ? x : nx, clamp(y + delta[1] - normal[1] * off, Math.min(low, y), Math.max(high, y)), stays ? z : nz];
 }
 
 /** Metres from the middle of a channel to the surface it is on. */

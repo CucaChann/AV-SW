@@ -261,7 +261,7 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
     aperture: row.apertureIn && inches(row.apertureIn),
     square: isSquareRow(family, form, row) || undefined,
     aims: aimsOf(form, row),
-    hangsOn: FORMS[form].mount === "pendant" ? hangsOn(family, row) : undefined,
+    ...(FORMS[form].mount === "pendant" ? hangingOf(family, row, cite) : {}),
     shade: form === "pendant-shade" ? shadeSize(family, row) : undefined,
     bothWays: shinesBothWays(form, row) || undefined,
     pieceLength: pieceLength && inches(pieceLength),
@@ -277,15 +277,33 @@ function sizeOf(family: Family): PrintedSize {
     const value = numberSpec(family, key)?.value;
     return value && inches(value);
   };
-  return { width: metres("physical.widthIn"), height: metres("physical.heightIn"), housing: metres("physical.housingWidthIn"), diffuser: metres("physical.diffuserWidthIn") };
+  return {
+    width: metres("physical.widthIn"),
+    height: metres("physical.heightIn"),
+    housing: metres("physical.housingWidthIn"),
+    diffuser: metres("physical.diffuserHeightIn"),
+    cordStem: metres("physical.cordStemIn"),
+  };
 }
 
-/** The longest cable or stem a sheet lists. */
-function longestDrop(family: Family, cite: (ref: SourceRef) => Citation): LightFamily["longestDrop"] {
+/** "12, 24 and 36 in" */
+const inchList = (values: number[]) => `${values.join(", ").replace(/, (?=[^,]*$)/, " and ")} in`;
+
+/** What a pendant hangs on and how long that can be. Many makers cut longer ones to order than they keep. */
+function hangingOf(family: Family, row: Photometry, cite: (ref: SourceRef) => Citation): Pick<LightOption, "hangsOn" | "longestDrop" | "stems"> {
+  const on = hangsOn(family, row);
+  const toOrder = numberSpec(family, on === "stem" ? "physical.longestStemIn" : "physical.longestCableIn");
   const listed = numberListSpec(family, "physical.suspensionLengthsIn");
-  if (!listed) return undefined;
-  const longest = Math.max(...listed.value);
-  return { length: inches(longest), text: `Up to ${longest} in`, citation: cite(listed.fact.source) };
+  const longest = toOrder?.value ?? (listed && Math.max(...listed.value));
+  const source = (toOrder ?? listed)?.fact.source;
+  if (!longest || !source) return { hangsOn: on };
+  const citation = cite(source);
+  return {
+    hangsOn: on,
+    longestDrop: { length: inches(longest), text: `Up to ${longest} in`, citation },
+    // Cable can be shortened on site, a stem can't.
+    ...(on === "stem" && listed && !toOrder ? { stems: { lengths: listed.value.map(inches), text: inchList(listed.value), citation } } : {}),
+  };
 }
 
 /** Fixed whites to choose from, or the white a warm-dim light starts at. Tunable light is set scene by scene. */
@@ -336,7 +354,6 @@ export function libraryLights(library: Library): LightFamily[] {
       square: (family.mounting === "pendant" && /^square\b/i.test(family.description ?? "")) || undefined,
       maxTilt: number("optics.maxTiltDeg"),
       size: groupOf(family) !== "Linear" && (width || height) ? sizeOf(family) : undefined,
-      longestDrop: longestDrop(family, cite),
       lamp: family.mounting === "lamp" || undefined,
       // Tape is so thin that sheets often leave its height out.
       profile: groupOf(family) === "Linear" && width ? { width: inches(width), height: height ? inches(height) : 0.003 } : undefined,

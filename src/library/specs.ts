@@ -211,10 +211,13 @@ export const SPEC_REGISTRY = {
   "physical.widthIn": { label: "Visible width or trim diameter", type: "number", unit: "in" },
   "physical.heightIn": { label: "Fixture height", type: "number", unit: "in" },
   "physical.housingWidthIn": { label: "Width of the housing above a shade", type: "number", unit: "in" },
-  "physical.diffuserWidthIn": { label: "Diffuser width", type: "number", unit: "in" },
+  "physical.diffuserHeightIn": { label: "Height of the glowing lower part", type: "number", unit: "in" },
   // Which one a row is for stands in its label: "750 lm Flood (40°), wide shade".
   "physical.shadeSizesIn": { label: "Shade sizes, width x height in inches", type: "string[]", accepts: isShadeSize },
   "physical.suspensionLengthsIn": { label: "Cable and stem lengths", type: "number[]", unit: "in" },
+  "physical.longestCableIn": { label: "Longest cable to order", type: "number", unit: "in" },
+  "physical.longestStemIn": { label: "Longest stem to order", type: "number", unit: "in" },
+  "physical.cordStemIn": { label: "Stem at the end of the cable", type: "number", unit: "in" },
   "physical.housingHeightIn": {
     label: "Height needed above the ceiling",
     type: "number",

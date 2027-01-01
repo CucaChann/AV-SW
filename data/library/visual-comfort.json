@@ -7020,6 +7020,15 @@
             "excerpt": "way of integrated 0° … 30° tool … free beam aiming."
           }
         },
+        "physical.widthIn": {
+          "value": 5.2,
+          "unit": "in",
+          "source": {
+            "sourceId": "visual-comfort-exo-pendant-sheet",
+            "locator": "p.1, dimension drawing (a picture, all three sizes)",
+            "excerpt": "5.2\" … 132mm"
+          }
+        },
         "physical.heightIn": {
           "value": 6.1,
           "unit": "in",

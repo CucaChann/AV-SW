@@ -10,7 +10,7 @@ import { landing } from "../layout/landing";
 import { ART_AIMING_DEG } from "../layout/rules";
 import { dropOf, placeFixture } from "../light/assemble";
 import { anchorRuns, canReplace, duplicateSelection, moveElement, moveToWall, removeSelection, replaceProduct, updateElement, updateFixture, updateRun } from "../model/operations";
-import { dropRange, elementSize, holdPiece, movedTo, pieceRange, slideTo, wallRange } from "../model/placement";
+import { dropRange, elementSize, fitAt, holdPiece, movedTo, pieceRange, wallRange } from "../model/placement";
 import { updateRoom } from "../model/roomChange";
 import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, Room, SurfaceId, Vec3, WallId } from "../model/types";
 import { formatAbout, formatIlluminance, formatLength, type UnitSystem } from "../model/units";
@@ -21,6 +21,7 @@ import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ParamSpec } from "../scene/elements/builder";
 import { getFinish } from "../scene/finishes";
 import { capitalize } from "../report/format";
+import { closestStem } from "../report/heights";
 import { ceilingHeightAt, faceOf, roomTop, wallBehind, wallHeight, wallLength } from "../scene/frames";
 import { getFurniture } from "../scene/furniture";
 import { finishOf, kindOfSurface, leadsTo, openSpace, painted, shellOf, surfacesOf, type Face } from "../scene/shell";
@@ -52,7 +53,7 @@ export function Inspector() {
 }
 
 function Shell({ kicker, title, copies, removable = true, children }: { kicker: string; title: ReactNode; copies?: boolean; removable?: boolean; children: ReactNode }) {
-  const { store } = useStudio();
+  const { store, catalog } = useStudio();
   const { selection } = useStudioState();
   return (
     <aside className="st-inspector" aria-label={`${kicker} settings`}>
@@ -66,7 +67,7 @@ function Shell({ kicker, title, copies, removable = true, children }: { kicker: 
             icon="copy"
             label="Duplicate (Ctrl+D)"
             onClick={() => {
-              const next = duplicateSelection(store.document, selection);
+              const next = duplicateSelection(store.document, selection, catalog);
               store.change(() => next.document, { selection: next.selection });
             }}
           />
@@ -182,7 +183,12 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
   const wall = vertical && !freeX && !freeZ ? wallBehind(room, fixture.position, fixture.normal) : null;
   const around = wallsAround(room, [x, z]);
   const [low, high] = wallRange(vertical ? wallHeight(room, wallBehind(room, fixture.position, fixture.normal)) : roomTop(room), product);
-  const move = (nx: number, nz: number) => set(movedTo(document, fixture, slideTo(room, fixture, nx, nz), product));
+  const move = (nx: number, nz: number) => set(movedTo(document, fixture, fitAt(room, fixture, nx, nz, product), product));
+  // A long one that turns can come over something taller.
+  const turn = (heading: number) => {
+    const turned = { ...fixture, heading };
+    set({ heading, ...(turns ? movedTo(document, turned, fitAt(room, turned, x, z, product), product) : {}) }, "heading");
+  };
   return (
     <Shell kicker={fixture.tag} title={productTitle(catalog, fixture.product)} copies>
       <ProductSection item={fixture} />
@@ -201,7 +207,7 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
             <span>
               {product.option.distribution === "wall-wash" ? "Faces" : "Turn"} <b>{Math.round(fixture.heading)}°</b>
             </span>
-            <Slider value={fixture.heading} min={0} max={360} step={5} onChange={(heading) => set({ heading: heading % 360 }, "heading")} onSettle={() => store.settle()} label="Turn" valueText={`${Math.round(fixture.heading)} degrees`} />
+            <Slider value={fixture.heading} min={0} max={360} step={5} onChange={(heading) => turn(heading % 360)} onSettle={() => store.settle()} label="Turn" valueText={`${Math.round(fixture.heading)} degrees`} />
           </div>
           {limit.degrees > 0 ? (
             <p className="st-note">
@@ -262,7 +268,9 @@ function PendantHeight({ fixture, product, onDrop }: { fixture: Fixture; product
   const drop = dropOf(fixture, product);
   const top = fixture.position[1];
   const holds = product.option.hangsOn === "stem" ? "stem" : "cable";
-  const longest = product.family.longestDrop;
+  const { longestDrop: longest, stems } = product.option;
+  const tooLong = longest && drop - above > longest.length + 0.002;
+  const closest = tooLong ? null : closestStem({ fixture, product });
   return (
     <>
       <div className="st-row">
@@ -273,9 +281,14 @@ function PendantHeight({ fixture, product, onDrop }: { fixture: Fixture; product
           <LengthInput value={drop - above} units={units} min={least - above} max={most - above} onCommit={(length) => onDrop(length + above)} />
         </Field>
       </div>
-      {longest && drop - above > longest.length + 0.002 ? (
+      {tooLong ? (
         <p className="st-note is-warning">
           The longest {holds} the maker lists is {formatLength(longest.length, units)}. Hang it higher, or ask for a longer one.
+        </p>
+      ) : null}
+      {stems ? (
+        <p className={closest === null ? "st-note" : "st-note is-warning"}>
+          Comes with stems of {stems.text}.{closest === null ? "" : ` The closest is ${formatLength(closest, units)}.`}
         </p>
       ) : null}
     </>

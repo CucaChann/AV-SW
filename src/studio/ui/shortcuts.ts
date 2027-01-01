@@ -1,5 +1,6 @@
 /** Keys for people who don't want to reach for the mouse. */
 import { useEffect } from "react";
+import type { Catalog } from "../catalog/types";
 import type { CameraMode } from "../engine/cameraRig";
 import type { StudioEngine } from "../engine/studioEngine";
 import type { StudioTools, Tool } from "../engine/tools";
@@ -9,6 +10,7 @@ import type { DialogId, PanelId } from "./context";
 
 export type ShortcutTargets = {
   store: StudioStore;
+  catalog: Catalog;
   engine: StudioEngine | null;
   tools: StudioTools | null;
   tool: Tool;
@@ -38,7 +40,7 @@ function followsEdge({ store, notify }: ShortcutTargets): boolean {
 
 /** Handles one key press; false when the key means nothing here. */
 export function press(event: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">, targets: ShortcutTargets): boolean {
-  const { store, engine, tools, tool, setTool, panel, openPanel, openDialog, cameraMode, setCameraMode, saveRoom } = targets;
+  const { store, catalog, engine, tools, tool, setTool, panel, openPanel, openDialog, cameraMode, setCameraMode, saveRoom } = targets;
   const key = event.key.toLowerCase();
   const { selection } = store.getState();
 
@@ -50,7 +52,7 @@ export function press(event: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "m
     else if (key === "s") saveRoom();
     else if (key === "d") {
       if (followsEdge(targets)) return true;
-      const next = duplicateSelection(store.document, selection);
+      const next = duplicateSelection(store.document, selection, catalog);
       store.change(() => next.document, { selection: next.selection });
     } else return false;
     return true;

@@ -3974,6 +3974,14 @@
           },
           "notes": "Rods of 12, 24 and 39 in; the cable is up to 39 in."
         },
+        "finish.options": {
+          "value": ["White", "Black"],
+          "source": {
+            "sourceId": "lutron-3663437",
+            "locator": "p. 4, Fixture ordering guide, Body Finish and footnote 4",
+            "excerpt": "Body Finish … White … W … Black … B … Ceiling interface and rod finish always match the body finish. Cable pendants always have a black cable."
+          }
+        },
         "environment.ratings": {
           "value": ["wet"],
           "source": {
@@ -4191,6 +4199,14 @@
             "excerpt": "39 in (1000 mm) Cable … CL … 12 in (300 mm) Rod … R1 … 24 in (600 mm) Rod … R2 … R3 … Cable pendant lengths may be adjusted. Rod pendant lengths are fixed. … up to 39.37 in"
           },
           "notes": "Rods of 12, 24 and 39 in; the cable is up to 39 in."
+        },
+        "finish.options": {
+          "value": ["White", "Black"],
+          "source": {
+            "sourceId": "lutron-3663439",
+            "locator": "p. 4, Fixture ordering guide, Body Finish and footnote 4",
+            "excerpt": "Body Finish … White … W … Black … B … Ceiling interface and rod finish always match the body finish. Cable pendants always have a black cable."
+          }
         },
         "environment.ratings": {
           "value": ["wet"],

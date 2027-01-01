@@ -1,5 +1,5 @@
 /** Edits to a studio document. Every function returns a new document and leaves the old one alone. */
-import { extentOf } from "../catalog/bodies";
+import { extentOf, reachOf } from "../catalog/bodies";
 import { inColor } from "../catalog/colors";
 import { firstHolder } from "../catalog/lamps";
 import { chosenVersion } from "../catalog/resolve";
@@ -11,7 +11,7 @@ import type { Point } from "../plan/types";
 import { elementFrame } from "../scene/frames";
 import type { LightSlot } from "../scene/types";
 import { newId } from "./ids";
-import { dropRange, firstDrop, holdPiece, mountAccepts, mountFor, onCeiling, pieceRange, slideRun, slideTo } from "./placement";
+import { dropRange, firstDrop, fitAt, holdPiece, mountAccepts, mountFor, movedTo, onCeiling, pieceRange, slideRun } from "./placement";
 import { follow, groundUnder, holderFinder, loadOf, standsOnFloor, type Load } from "./standing";
 import type {
   ControlType,
@@ -236,7 +236,7 @@ export function removeSelection(document: StudioDocument, selection: Selection):
 const COPY_STEP = 0.6096;
 
 /** Copies a light or element beside the original. Linear light on an edge isn't copied: the edge takes one, and sets its length. */
-export function duplicateSelection(document: StudioDocument, selection: Selection): { document: StudioDocument; selection: Selection } {
+export function duplicateSelection(document: StudioDocument, selection: Selection, catalog?: Catalog): { document: StudioDocument; selection: Selection } {
   const { room } = document;
   if (selection?.kind === "fixture") {
     const source = document.fixtures.find((item) => item.id === selection.id);
@@ -245,11 +245,14 @@ export function duplicateSelection(document: StudioDocument, selection: Selectio
     // Along its wall, or to the east.
     const [nx, , nz] = source.normal;
     const along: Point = Math.abs(source.normal[1]) > 0.7 ? [1, 0] : Math.abs(nz) > Math.abs(nx) ? [Math.abs(nz), -nx * Math.sign(nz)] : [-nz * Math.sign(nx), Math.abs(nx)];
+    const look = catalog && chosenVersion(catalog, source.product);
+    const reach = look ? reachOf(look) : 0;
+    const step = Math.max(COPY_STEP, reach * 2 + 0.1);
     const beside = (step: number): Point => [x + along[0] * step, z + along[1] * step];
-    const free = (to: Point) => distance(holdInside(room, to, ring(0.05), [x, z]), to) < 1e-6;
+    const free = (to: Point) => distance(holdInside(room, to, ring(Math.max(0.05, reach)), [x, z]), to) < 1e-6;
     // To the other side where the room ends.
-    const to = free(beside(COPY_STEP)) ? beside(COPY_STEP) : beside(-COPY_STEP);
-    const copy: Fixture = { ...source, id: newId("f"), tag: nextTag(document, "D"), position: slideTo(room, source, ...to) };
+    const to = free(beside(step)) ? beside(step) : beside(-step);
+    const copy: Fixture = { ...source, id: newId("f"), tag: nextTag(document, "D"), ...movedTo(document, source, fitAt(room, source, ...to, look), look) };
     return { document: { ...document, fixtures: [...document.fixtures, copy] }, selection: { kind: "fixture", id: copy.id } };
   }
   if (selection?.kind === "element") {
@@ -468,7 +471,11 @@ export function replaceProduct(document: StudioDocument, ids: string[], product:
       const mount = mountAs(item, next, catalog) ?? item.mount;
       // Another version of the same light hangs where it hung.
       const drop = next.familyId === item.product.familyId && mount === item.mount ? item.drop : dropAs(document, item, next, mount, catalog);
-      return { ...item, product: next, mount, drop, tilt: tiltAs(item, next, catalog) };
+      const replaced = { ...item, product: next, mount, drop, tilt: tiltAs(item, next, catalog) };
+      const [was, look] = [item.product, next].map((choice) => chosenVersion(catalog, choice));
+      if (!was || !look || reachOf(look) <= reachOf(was)) return replaced;
+      // A larger one may need more room.
+      return { ...replaced, ...movedTo(document, replaced, fitAt(document.room, item, item.position[0], item.position[2], look), look) };
     }),
     runs: document.runs.map((item) => {
       const next = wanted.get(item.id);

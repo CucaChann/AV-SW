@@ -42,7 +42,7 @@ export type Cylinder = {
   square: boolean;
   /** A flat disc that glows over nearly all of its width. */
   flat: boolean;
-  /** Half the width of the opal disc at its end, for those that have one. */
+  /** How much of the height, from below, glows instead of being metal. */
   diffuser?: number;
   /** Turns as a whole when it is aimed. The others lean inside. */
   swings: boolean;
@@ -59,7 +59,7 @@ export function cylinderOf(version: Shape): Cylinder {
   const flat = form === "surface" && height < FLAT;
   const radius = clamp(width ? width / 2 : openingOf(version) / 2 + RIM, 0.012, 0.4);
   const opening = Math.min(radius - 0.0025, printed ? printed / 2 : width ? (flat ? radius * 0.9 : Math.min(WIDEST, radius * OPEN)) : openingOf(version) / 2);
-  const diffuser = family.size?.diffuser && family.size.diffuser / 2;
+  const diffuser = family.size?.diffuser && Math.min(family.size.diffuser, height * 0.9);
   return { radius, height, opening, square: isSquare(version), flat, diffuser, swings: SWINGING.includes(form) && tiltLimit(version).degrees > LEANS };
 }
 
@@ -152,6 +152,23 @@ export function halfHeightOf(version: Shape): number {
   }
 }
 
+/** How far a light on a wall comes out of it. */
+export function depthOf(version: Shape): number {
+  switch (version.option.form) {
+    case "wall-cylinder":
+    case "wall-up-down":
+      return gapOf(version) + 2 * cylinderOf(version).radius;
+    case "wall-globe":
+      return PLATE + 2 * globeOf(version).radius;
+    case "wall-panel":
+      return panelOf(version).depth;
+    case "step":
+      return 0.02;
+    default:
+      return 0;
+  }
+}
+
 /** What a pendant takes up around the point its light comes from: up to where its cable begins, down to its lowest edge (negative when that is higher up), and to its sides. */
 export type Extent = { above: number; below: number; radius: number };
 
@@ -177,14 +194,14 @@ export function extentOf(version: Shape): Extent {
     const { length, thick } = barOf(version);
     return { above: thick + BEFORE_LENS, below: -BEFORE_LENS, radius: length / 2 };
   }
-  const { radius, height, swings, diffuser } = cylinderOf(version);
+  const { radius, height, swings } = cylinderOf(version);
   if (form === "pendant-shade") {
     const shade = shadeOf(version);
     // Its light is counted from the rim of the shade.
     return { above: shade.height - shade.overlap + height + BEFORE_LENS, below: -BEFORE_LENS, radius: Math.max(shade.radius, radius) };
   }
   const arm = height + BEFORE_LENS + (swings ? KNUCKLE : 0);
-  return { above: arm, below: -BEFORE_LENS, radius: swings ? arm : Math.max(radius, diffuser ?? 0) };
+  return { above: arm, below: -BEFORE_LENS, radius: swings ? arm : radius };
 }
 
 /** Room that a light needs to all sides, metres from its middle. */

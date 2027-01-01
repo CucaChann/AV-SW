@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import { bundledLibrary } from "../../library/load";
 import type { Family, Library, Photometry } from "../../library/schema";
 import { emptyLibrary } from "../../library/validate";
-import { defaultChoice } from "../model/operations";
-import type { DistributionTable } from "../photometry/distribution";
+import { placeFixture } from "../light/assemble";
+import { addFixtures, defaultChoice } from "../model/operations";
+import { TEMPLATES } from "../model/templates";
+import { sampleTable, type DistributionTable } from "../photometry/distribution";
+import { cylinderOf } from "./bodies";
 import { libraryLights } from "./fromLibrary";
 import { chosenFamily, resolveProduct } from "./resolve";
 import { brandsFor, productFor } from "./roles";
@@ -294,6 +297,21 @@ describe("library products in the studio", () => {
     expect(product.beamDeg).toBeNull();
     expect(product.assumptions.join()).toMatch(/No beam angle is published/);
   });
+
+  it("lets a step light without a published beam shine down to the floor", () => {
+    const light = family({ mounting: "step" });
+    const lights = libraryLights(library([light], [row({ beamAngleDeg: undefined })]));
+    const product = resolveProduct(createCatalog(lights), defaultChoice(lights[0]));
+    expect(product.option.form).toBe("step");
+    expect(product.assumptions.join()).toMatch(/shown falling to the floor/);
+    const { document } = addFixtures({ ...TEMPLATES[0].build(studioCatalog()), fixtures: [] }, [{ product: defaultChoice(lights[0]), mount: "wall", position: [0, 0.3, -2], normal: [0, 0, 1] }]);
+    const { axis, front } = placeFixture(document.fixtures[0], product, 0);
+    const toward = (angle: number) => sampleTable(product.table, angle, 0);
+    expect(axis).toEqual([0, 0, 1]);
+    expect(front[1]).toBeCloseTo(-1);
+    // 45 degrees down against 45 degrees up.
+    expect(toward(Math.PI / 4)).toBeGreaterThan(4 * sampleTable(product.table, Math.PI / 4, Math.PI));
+  });
 });
 
 /** Light in all directions from a table made for one lumen. */
@@ -333,6 +351,25 @@ describe("the bundled catalog", () => {
         expect(totalLight(product.table), option.id).toBeCloseTo(1, 1);
       }
     });
+  });
+
+  it("draws pendants at the size their sheets print", () => {
+    const inches = (value: number) => value * 0.0254;
+    const body = (id: string) => {
+      const family = catalog.get(id)!;
+      const { radius, height, diffuser = 0 } = cylinderOf({ family, option: family.options[0] });
+      return [radius * 2, height, diffuser].map((size) => Number((size / 0.0254).toFixed(2)));
+    };
+    // The lower 5.4 in of this one glow; it is no wider there.
+    expect(body("dmf-h-series-cylinder-pendant")).toEqual([3.5, 8.5, 5.4]);
+    expect(body("visual-comfort-exo-pendant")[0]).toBe(5.2);
+    // Cables are made to order, longer than the two lengths in the list.
+    const [cylinder] = catalog.get("dmf-x-series-cylinder-pendant")!.options;
+    expect(cylinder.longestDrop?.length).toBeCloseTo(inches(156));
+    expect(cylinder.stems).toBeUndefined();
+    // Rods are not.
+    const rods = catalog.families.flatMap(({ brand, options }) => (brand === "Orluna" ? options : [])).filter(({ hangsOn }) => hangsOn === "stem");
+    expect(new Set(rods.map(({ stems }) => stems?.text))).toEqual(new Set(["12, 24 and 39 in"]));
   });
 
   it("has a white or a range to choose from", () => {

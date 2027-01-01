@@ -15,6 +15,18 @@ export const lowerEdge = ({ fixture, product }: Hung) => fixture.position[1] - d
 /** Cable or stem of a pendant from the ceiling to the light, metres. */
 export const hangingLength = ({ fixture, product }: Hung) => dropOf(fixture, product) - extentOf(product).above;
 
+/** A stem this much off the listed length can still be meant by it, metres. */
+const NEAR = 0.013;
+
+/** The listed stem that comes closest to how a pendant hangs, when it isn't that one already. Null where any length can be ordered. */
+export function closestStem(hung: Hung): number | null {
+  const { stems } = hung.product.option;
+  if (!stems) return null;
+  const now = hangingLength(hung);
+  const closest = stems.lengths.reduce((best, length) => (Math.abs(length - now) < Math.abs(best - now) ? length : best));
+  return Math.abs(closest - now) <= NEAR ? null : closest;
+}
+
 /** "Hangs on 2' 4" of cable, lower edge 6' 11" above the floor". */
 export function mountingText(hung: Hung, room: Room, units: UnitSystem): string {
   const { fixture, product } = hung;

@@ -13,6 +13,7 @@ import {
 import { parseIes, type IesFile } from "../photometry/ies";
 import type { LoadedIes, ProductChoice } from "../model/types";
 import { METERS_PER_FOOT } from "../model/units";
+import { FORMS } from "./forms";
 import { asPlaced } from "./lamps";
 import type { Catalog, LightFamily, LightOption } from "./types";
 
@@ -92,8 +93,9 @@ function catalogTable(option: LightOption, beamDeg: number | undefined, lumens: 
 function oneWay(option: LightOption, beamDeg: number | undefined, lumens: number): DistributionTable {
   const { measured } = option;
   if (measured) {
-    const linear = option.form === "linear";
-    return cached(`measured:${linear}:${JSON.stringify(measured)}`, () => measuredTable(measured, linear));
+    const linear = option.form === "linear" || option.form === "pendant-bar";
+    const hangs = FORMS[option.form].mount === "pendant";
+    return cached(`measured:${linear}:${hangs}:${JSON.stringify(measured)}`, () => measuredTable(measured, linear, hangs));
   }
   switch (option.distribution) {
     case "wall-wash":
@@ -108,7 +110,8 @@ function oneWay(option: LightOption, beamDeg: number | undefined, lumens: number
     case "shade":
       return cached("shade", () => shadeTable());
     case "spot": {
-      if (!beamDeg) return cached("lambert", () => lambertTable());
+      // A step light is there for the floor in front of it.
+      if (!beamDeg) return option.form === "step" ? cached("wash", () => wallWashTable()) : cached("lambert", () => lambertTable());
       const input = { beamDeg, fieldDeg: option.fieldDeg, centerBeamCd: option.centerBeamCd, lumens };
       return cached(`spot:${JSON.stringify(input)}`, () => beamTable(input));
     }
@@ -214,7 +217,7 @@ export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: L
     } else if (option.shapeOf) {
       assumptions.push(`The shape of the light is that of a typical ${option.shapeOf}`);
     } else if (option.distribution === "spot") {
-      if (!option.beamDeg) assumptions.push("No beam angle is published, so a wide, even beam is shown; load the IES file for final numbers");
+      if (!option.beamDeg) assumptions.push(`No beam angle is published, so ${option.form === "step" ? "the light is shown falling to the floor" : "a wide, even beam is shown"}; load the IES file for final numbers`);
       else if (option.fieldDeg || (option.centerBeamCd && option.lumens)) assumptions.push("Beam rebuilt from published beam data");
       else assumptions.push("Beam rebuilt from the beam angle alone; load the IES file for final numbers");
     } else if (option.distribution === "linear-optic") {

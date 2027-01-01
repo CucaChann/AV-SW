@@ -65,9 +65,9 @@ const boxOf = (light: PlacedFixture) => {
     expect(position.array.every(Number.isFinite) && normal.array.every(Number.isFinite), light.product.option.id).toBe(true);
     box.expandByObject(object, true);
   });
-  const middle = new Box3().setFromObject(lens!, true).getCenter(new Vector3());
+  const glowing = new Box3().setFromObject(lens!, true);
   disposeVisual(group);
-  return { box, middle, size: box.getSize(new Vector3()) };
+  return { box, middle: glowing.getCenter(new Vector3()), glows: glowing.getSize(new Vector3()), size: box.getSize(new Vector3()) };
 };
 
 describe("every light in the catalog", () => {
@@ -85,8 +85,16 @@ describe("every light in the catalog", () => {
       expect(Math.hypot(...axis), id).toBeCloseTo(1, 6);
       if (fixture.mount === "pendant") {
         // High enough to walk under, or as high as something this tall can hang.
-        const { below } = extentOf(product);
-        expect(height - dropOf(fixture, product) - below, id).toBeCloseTo(Math.min(2.1, height - shortestDrop(product) - below), 1);
+        const { above, below } = extentOf(product);
+        const wanted = Math.min(2.1, height - shortestDrop(product) - below);
+        const hangs = height - dropOf(fixture, product) - below;
+        const { stems } = product.option;
+        // A stem that isn't cut to length is one of the listed ones, the closest.
+        if (stems) {
+          const edges = stems.lengths.map((length) => height - length - above - below);
+          expect(Math.min(...edges.map((edge) => Math.abs(edge - hangs))), id).toBeLessThan(0.001);
+          expect(Math.abs(hangs - wanted), id).toBeLessThan(Math.min(...edges.filter((edge) => edge > 0).map((edge) => Math.abs(edge - wanted))) + 0.02);
+        } else expect(hangs, id).toBeCloseTo(wanted, 1);
       }
     }
   });
@@ -114,12 +122,13 @@ describe("every light in the catalog", () => {
       switch (form) {
         case "surface":
         case "pendant-cylinder": {
-          const { radius, height: long, swings, diffuser = 0 } = cylinderOf(product);
+          const { radius, height: long, swings } = cylinderOf(product);
           if (printed?.width) near(radius * 2, printed.width);
-          if (printed?.diffuser) near(diffuser * 2, printed.diffuser);
+          // A lower part that glows is as wide as the rest, and as high as printed.
+          if (printed?.diffuser) near(boxOf(light).glows.y, printed.diffuser + 0.004);
           if (printed?.height) near(long, printed.height);
           if (swings || fixture.tilt > 0) break;
-          near(across, mount === "pendant" ? Math.max(radius * 2, diffuser * 2, 0.108 + 0.002) : radius * 2);
+          near(across, mount === "pendant" ? Math.max(radius * 2, 0.108 + 0.002) : radius * 2);
           if (mount === "ceiling") near(size.y, long);
           break;
         }

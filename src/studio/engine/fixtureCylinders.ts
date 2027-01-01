@@ -84,16 +84,20 @@ function insideShape({ radius: R, opening, square, lean, depth }: Recess, kind: 
   });
 }
 
-/** Opal disc that is wider than its housing, with a rounded edge and a slight belly. It glows all over, brightest below the lamp. */
-function opalDisc(group: Group, radius: number) {
-  const rows = [0, 0.35, 0.7, 0.9, 1];
-  const belly = Math.min(0.0065, radius * 0.1);
-  const edge = 0.005;
-  const line: Profile = [[radius * 0.4, edge + belly], [radius - 0.0016, edge + belly * 0.3], [radius, edge * 0.75 + belly * 0.3], [radius - 0.0006, belly * 0.32], ...rows.slice(0, -1).reverse().map((t): [number, number] => [(radius - 0.002) * t, belly * t * t * 0.3])];
-  const glow = line.map(([r]) => 1 - 0.45 * (r / radius) ** 2);
-  const lens = glowing(shape("opal disc", [radius], (b) => turn(b, line, { segments: 56, glow })), lensMaterial(), (share) => share);
+/** Brightness of the side of an opal sleeve next to that of its end, which the lamp shines at. */
+const SIDE_GLOW = [0.05, 0.075, 0.1, 0.12];
+
+/** Opal sleeve below a housing and as wide as it, closed at its end. */
+function opalSleeve(group: Group, radius: number, height: number) {
+  const R = radius - 0.0006;
+  const ease = Math.min(0.0035, radius * 0.1);
+  const end = [0, 0.35, 0.7, 1].map((t): [number, number] => [(R - ease) * t, 0]);
+  const side = SIDE_GLOW.map((_, i): [number, number] => [R, ease + (height - ease) * (i / (SIDE_GLOW.length - 1))]);
+  const line: Profile = [...end, [R - ease * 0.3, ease * 0.3], ...side];
+  const glow = [1, 0.9, 0.62, 0.34, 0.12, ...SIDE_GLOW];
+  const lens = glowing(shape("opal sleeve", [radius, height], (b) => turn(b, line, { segments: roundness(radius) + 4, glow })), lensMaterial(), (share) => share);
   group.add(lens);
-  return { lens, lensArea: Math.PI * radius ** 2, height: edge + belly };
+  return { lens, lensArea: Math.PI * R ** 2 };
 }
 
 /** An aimed lamp sits in a can of its own, which has to turn inside the opening. */
@@ -115,9 +119,8 @@ function addHousing(group: Group, cylinder: Cylinder, { finish, beamDeg, lean = 
   const kind = reflectorFor(finish);
   const { opening, square, flat, diffuser } = cylinder;
   if (diffuser) {
-    const { height, ...disc } = opalDisc(group, diffuser);
-    add(group, housingShape({ ...cylinder, height: cylinder.height - height + 0.0006 }, end), bodyMaterial(finish)).position.y = height - 0.0006;
-    return disc;
+    add(group, housingShape({ ...cylinder, height: cylinder.height - diffuser }, end), bodyMaterial(finish)).position.y = diffuser;
+    return opalSleeve(group, cylinder.radius, diffuser + 0.004);
   }
   add(group, housingShape(cylinder, end), bodyMaterial(finish));
   const round = Math.round(lean);
@@ -228,12 +231,20 @@ const stemCanopyShape = () =>
 
 const STEM = 0.0056;
 
-/** What a pendant hangs on, from its ceiling plate at the origin of `group` down to `end`. */
-function addHanger(group: Group, end: number, stem: boolean, finish: string, id: string) {
+const stemShape = (end: number, from: number) => shape("stem", [end, from], (b) => turn(b, [[STEM, end - 0.002], [STEM, from]], { segments: 18 }));
+
+/** What a pendant hangs on, from its ceiling plate at the origin of `group` down to `end`. Some cables end in a piece of stem. */
+function addHanger(group: Group, end: number, stem: boolean, finish: string, id: string, cordStem = 0) {
   add(group, stem ? stemCanopyShape() : canopyShape(), bodyMaterial(finish));
   const from = -CANOPY.height + 0.006;
-  if (stem) add(group, shape("stem", [end], (b) => turn(b, [[STEM, end - 0.002], [STEM, from]], { segments: 18 })), bodyMaterial(finish));
-  else add(group, cordShape(end - 0.004, from, id), partMaterial("cord"));
+  if (stem) {
+    add(group, stemShape(end, from), bodyMaterial(finish));
+    return;
+  }
+  // On a short cable the stem reaches up to the plate.
+  const top = Math.min(-CANOPY.height - 0.001, end + cordStem);
+  if (cordStem > 0) add(group, shape("cord stem", [end, top], (b) => turn(b, [[STEM, end - 0.002], [STEM, top - 0.001], [STEM - 0.001, top], [0.002, top]], { segments: 18 })), bodyMaterial(finish));
+  add(group, cordShape((cordStem > 0 ? top : end) - 0.004, from, id), partMaterial("cord"));
 }
 
 export function buildPendantCylinder(placed: PlacedFixture, group: Group): FixtureVisual {
@@ -248,7 +259,8 @@ export function buildPendantCylinder(placed: PlacedFixture, group: Group): Fixtu
   const top = new Group();
   orient(top, fixture.position, DOWN, vector(front));
   // The cable ends in the cap of the housing, a stem that carries a swinging light in the joint.
-  addHanger(top, joint ? joint[1] - fixture.position[1] : above - drop, stem, finish, fixture.id);
+  const cordStem = product.family.size?.cordStem;
+  addHanger(top, joint ? joint[1] - fixture.position[1] : above - drop, stem, finish, fixture.id, cordStem);
   const head = new Group();
   orient(head, joint ?? placed.position, joint ? vector(axis) : DOWN, vector(front));
   group.add(top, head);
@@ -261,7 +273,7 @@ export function buildPendantCylinder(placed: PlacedFixture, group: Group): Fixtu
     return drawn(addHousing(body, cylinder, { finish, beamDeg, end: "none" }), group);
   }
   body.position.y = above - cylinder.height;
-  const end = stem ? "stem" : "cable";
+  const end = stem || cordStem ? "stem" : "cable";
   if (form !== "pendant-shade") return drawn(addHousing(body, cylinder, { finish, beamDeg, lean: Math.min(45, fixture.tilt), end }), group);
 
   const { radius, height, overlap } = shadeOf(product);

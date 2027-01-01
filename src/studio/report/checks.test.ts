@@ -393,7 +393,7 @@ describe("checks on aim and position", () => {
   it("compares the cable of a pendant with the longest one its maker lists", () => {
     const citation = { title: "Test sheet", url: "https://example.com/sheet.pdf", locator: "p.3" };
     const [option] = TEST_SPOT.options;
-    const pendant: LightFamily = { ...TEST_SPOT, id: "test-pendant", name: "Test pendant", longestDrop: { length: inches(24), text: "Up to 24 in", citation }, options: [{ ...option, form: "pendant-cylinder", hangsOn: "stem" }] };
+    const pendant: LightFamily = { ...TEST_SPOT, id: "test-pendant", name: "Test pendant", options: [{ ...option, form: "pendant-cylinder", hangsOn: "stem", longestDrop: { length: inches(24), text: "Up to 24 in", citation } }] };
     const own = createCatalog([...catalog.families, pendant]);
     const { room, zone } = spots();
     const product = { familyId: pendant.id, optionId: option.id, cctK: 3000, finish: "White" };
@@ -404,6 +404,24 @@ describe("checks on aim and position", () => {
     expect(rest).toEqual([]);
     expect(finding).toMatchObject({ severity: "check", tags: ["D2"], citations: [citation] });
     expect(finding.detail).toBe("D2: Test brand Test pendant is listed with up to 2'-0\" of stem. Hang it higher, or ask for a longer one.");
+  });
+
+  it("finds stems in a length that the maker doesn't list", () => {
+    const citation = { title: "Test sheet", url: "https://example.com/sheet.pdf", locator: "p.3" };
+    const [option] = TEST_SPOT.options;
+    const stems = { lengths: [12, 24, 36].map(inches), text: "12, 24 and 36 in", citation };
+    const longestDrop = { length: inches(36), text: "Up to 36 in", citation };
+    const pendant: LightFamily = { ...TEST_SPOT, id: "test-pendant", name: "Test pendant", options: [{ ...option, form: "pendant-cylinder", hangsOn: "stem", stems, longestDrop }] };
+    const own = createCatalog([...catalog.families, pendant]);
+    const { room, zone } = spots();
+    const product = { familyId: pendant.id, optionId: option.id, cctK: 3000, finish: "White" };
+    const body = extentOf({ family: pendant, option: pendant.options[0] }).above;
+    // One as listed, one between two sizes, and one that is too long, which has a finding of its own.
+    [24, 30, 40].forEach((length, i) => room.fixture(zone, product, i, 0, { mount: "pendant", drop: inches(length) + body }));
+    expect(brief(titled(room.document, "Stem length isn't on the maker's list", own))).toEqual([
+      ["check", "D2: Test brand Test pendant comes with stems of 12, 24 and 36 in. Hang it on one of these, or ask for another length."],
+    ]);
+    expect(titled(room.document, "Hangs lower than the maker's longest cable", own).map(({ tags }) => tags)).toEqual([["D3"]]);
   });
 
   it("finds fixtures on the same spot", () => {

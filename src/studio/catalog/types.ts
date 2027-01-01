@@ -37,8 +37,10 @@ export type PrintedSize = {
   height?: number;
   /** Width of the housing above a shade. */
   housing?: number;
-  /** Width of an opal diffuser at the end of the housing. */
+  /** Height of a lower part that glows, as wide as the rest. */
   diffuser?: number;
+  /** Length of the stem that a cable ends in. */
+  cordStem?: number;
 };
 
 /** Where a catalog number comes from, shown next to it in the interface. */
@@ -94,6 +96,10 @@ export type LightOption = {
   bothWays?: boolean;
   /** What a pendant hangs on, as far as its name says it. */
   hangsOn?: "cable" | "stem";
+  /** The longest cable or stem it can be ordered with, metres. */
+  longestDrop?: CitedText & { length: number };
+  /** Every stem it comes with, where the maker doesn't cut them to length, metres. */
+  stems?: CitedText & { lengths: number[] };
   /** A lamp without a beam of its own shines the way the light around it does; this names that light. */
   shapeOf?: string;
   /** Whether a surface, track, pendant or wall version can be aimed; for the others the form says it. */
@@ -136,8 +142,6 @@ export type LightFamily = {
   maxTilt?: number;
   /** Body of a light that isn't hidden in the ceiling. */
   size?: PrintedSize;
-  /** Longest cable, cord or stem that the maker lists for a pendant, metres. */
-  longestDrop?: CitedText & { length: number };
   /** A lamp that screws into the light of another maker. */
   lamp?: boolean;
   /** Size of a linear profile, metres. */

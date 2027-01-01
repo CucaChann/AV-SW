@@ -195,9 +195,14 @@ function falloff(halfDeg: number, tenthDeg: number): (degrees: number) => number
   return (degrees) => Math.exp(-LN2 * (degrees / half) ** exponent);
 }
 
-/** Rebuilds a measured beam. `linear` turns it so c = 0 runs along the fixture and it leans toward c = 90. */
-export function measuredTable(beam: MeasuredBeam, linear = false): DistributionTable {
-  const [back, front] = [falloff(beam.half[0], beam.tenth[0]), falloff(beam.half[1], beam.tenth[1])];
+/**
+ * Rebuilds a measured beam. `linear` turns it so c = 0 runs along the fixture and it leans toward c = 90.
+ * What hangs and is still bright to its sides is a glowing body, which also lights the ceiling.
+ */
+export function measuredTable(beam: MeasuredBeam, linear = false, hangs = false): DistributionTable {
+  const glows = hangs && beam.peakDeg === 0 && Math.min(...beam.tenth) > 100;
+  // In a glow the beam itself ends sooner than the light does.
+  const [back, front] = [0, 1].map((way) => falloff(beam.half[way], glows ? beam.half[way] * 1.82 : beam.tenth[way]));
   const side = falloff(beam.sideHalf, beam.sideTenth);
   const round =
     !linear &&
@@ -205,29 +210,40 @@ export function measuredTable(beam: MeasuredBeam, linear = false): DistributionT
     beam.half[0] === beam.half[1] &&
     beam.half[0] === beam.sideHalf &&
     beam.tenth[0] === beam.sideTenth;
+  const turned = (c: number) => (linear ? c - Math.PI / 2 : c);
+  const beside: IntensityFunction = (gamma, c) => side(Math.asin(Math.min(1, Math.abs(Math.sin(gamma) * Math.sin(turned(c))))) / RAD);
   const shape: IntensityFunction = (gamma, c) => {
     if (gamma >= Math.PI / 2) return 0;
     const horizon = Math.min(1, (Math.PI / 2 - gamma) / (4 * RAD));
     if (round) return front(gamma / RAD) * horizon;
-    const turned = linear ? c - Math.PI / 2 : c;
-    const lean = Math.atan2(Math.sin(gamma) * Math.cos(turned), Math.cos(gamma)) / RAD - beam.peakDeg;
-    const across = Math.asin(Math.min(1, Math.abs(Math.sin(gamma) * Math.sin(turned)))) / RAD;
-    return (lean < 0 ? back(-lean) : front(lean)) * side(across) * horizon;
+    const lean = Math.atan2(Math.sin(gamma) * Math.cos(turned(c)), Math.cos(gamma)) / RAD - beam.peakDeg;
+    return (lean < 0 ? back(-lean) : front(lean)) * beside(gamma, c) * horizon;
   };
   const planes = round ? 1 : linear ? planesAcross(Math.min(beam.half[0] + beam.half[1], beam.sideHalf * 2)) : 72;
   const steps = round ? 720 : planes > 72 ? 180 : 360;
 
+  const fluxOf = (intensity: IntensityFunction, top: number) => {
+    const cells = 180;
+    let flux = 0;
+    for (let k = 0; k < planes; k += 1) {
+      for (let i = 0; i < cells; i += 1) {
+        const gamma = ((i + 0.5) / cells) * top;
+        flux += intensity(gamma, (k / planes) * 2 * Math.PI) * Math.sin(gamma) * (top / cells) * ((2 * Math.PI) / planes);
+      }
+    }
+    return flux;
+  };
+  const inBeam = fluxOf(shape, Math.PI / 2);
+  if (glows) {
+    // As much glow as the lumens ask for. It fades toward straight up, where the body is held.
+    const glow: IntensityFunction = (gamma, c) => (gamma < Math.PI / 2 ? 1 : Math.sin(gamma) ** 2) * (round ? 1 : beside(gamma, c));
+    const share = Math.min(1, Math.max(0, (1 / beam.peakCdPerLumen - inBeam) / (fluxOf(glow, Math.PI) - inBeam)));
+    return buildTable((gamma, c) => (1 - share) * shape(gamma, c) + share * glow(gamma, c), planes, steps);
+  }
+
   // What the 50% and 10% angles leave unexplained is spill: faint light far
   // outside the beam. Without it a narrow beam's center comes out too bright.
-  const cells = 180;
-  let flux = 0;
-  for (let k = 0; k < planes; k += 1) {
-    for (let i = 0; i < cells; i += 1) {
-      const gamma = ((i + 0.5) / cells) * (Math.PI / 2);
-      flux += shape(gamma, (k / planes) * 2 * Math.PI) * Math.sin(gamma) * (Math.PI / 2 / cells) * ((2 * Math.PI) / planes);
-    }
-  }
-  const missing = 1 / beam.peakCdPerLumen - flux;
+  const missing = 1 / beam.peakCdPerLumen - inBeam;
   const spill = Math.min(0.08, Math.max(0, missing / Math.PI));
   return buildTable(
     (gamma, c) => shape(gamma, c) + (gamma < Math.PI / 2 ? spill * Math.cos(gamma) : 0),

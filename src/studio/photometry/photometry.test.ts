@@ -168,6 +168,28 @@ describe("beams rebuilt from measured numbers", () => {
     // Both ends of a run look the same.
     expect(inPlane(table, 30, 0)).toBeCloseTo(inPlane(table, -30, 0), 5);
   });
+
+  it("lights the ceiling too when a glowing body hangs", () => {
+    /** Share of the lumens within so many degrees from straight down. */
+    const within = (table: DistributionTable, degrees: number) => {
+      const steps = 2000;
+      let flux = 0;
+      for (let i = 0; i < steps; i += 1) {
+        const gamma = (((i + 0.5) / steps) * degrees * Math.PI) / 180;
+        flux += sampleTable(table, gamma, 0) * Math.sin(gamma) * 2 * Math.PI * ((degrees * Math.PI) / 180 / steps);
+      }
+      return flux;
+    };
+    // A pendant with a glowing lower part. Its test report: 206 cd of 504 lm straight down, 18% within 30 degrees, 40% within 60, 70% below the horizon.
+    const glow: MeasuredBeam = { peakDeg: 0, peakCdPerLumen: 0.421, half: [19.5, 19.5], tenth: [120, 120], sideHalf: 19.5, sideTenth: 120 };
+    const hung = measuredTable(glow, false, true);
+    expect(tableLumens(hung)).toBeCloseTo(1, 3);
+    expect(Math.abs(sampleTable(hung, 0, 0) / 0.421 - 1)).toBeLessThan(0.03);
+    for (const [degrees, share] of [[30, 0.18], [60, 0.4], [90, 0.7]]) expect(Math.abs(within(hung, degrees) - share)).toBeLessThan(0.05);
+    // In a ceiling nothing goes up, and a beam stays a beam where it hangs.
+    expect(within(measuredTable(glow), 90)).toBeCloseTo(1, 2);
+    expect(measuredTable(LEANING, false, true)).toEqual(measuredTable(LEANING));
+  });
 });
 
 /** Diffuse emitter, 1000 cd straight down: exactly 1000 pi lumens. */

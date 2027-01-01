@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { cylinderOf, extentOf, shortestDrop } from "../catalog/bodies";
+import { barOf, cylinderOf, depthOf, extentOf, reachOf, shortestDrop } from "../catalog/bodies";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog, type LightOption } from "../catalog/types";
+import { depthInside } from "../plan/geometry";
+import { HOUSES } from "../plan/testing/houses";
 import { buildScene } from "../scene/build";
 import { ELEMENTS } from "../scene/elements";
 import { ceilingHeightAt, elementFrame } from "../scene/frames";
+import { shellOf } from "../scene/shell";
 import { Draft } from "./draft";
-import { addElement, defaultChoice } from "./operations";
-import { dragElement, dragFixture, dragOnCeiling, dropRange, elementSize, holdPiece, mountAccepts, nudgeElement, nudgeFixture, pieceRange, placeFixtureAt, planeHit, slideRun, slideTo, snapCeiling, wallDistances } from "./placement";
+import { startFromPlan } from "./fromPlan";
+import { addElement, addFixtures, defaultChoice, duplicateSelection, replaceProduct } from "./operations";
+import { dragElement, dragFixture, dragOnCeiling, dropRange, elementSize, fitAt, holdPiece, mountAccepts, movedTo, nudgeElement, nudgeFixture, pieceRange, placeFixtureAt, planeHit, slideRun, slideTo, snapCeiling, wallDistances } from "./placement";
 import { TEMPLATES } from "./templates";
 import type { CeilingSpec, Element, Fixture, StudioDocument } from "./types";
 import { inches } from "./units";
@@ -267,6 +271,120 @@ describe("moving a light by numbers and arrow keys", () => {
     // One that was put closer to the wall by hand doesn't jump away from it.
     const close = light([0.03 - room.width / 2, room.height, 0], [0, -1, 0]);
     expect(nudgeFixture(room, close, [0, 0, 0.0254])).toEqual([0.03 - room.width / 2, room.height, 0.0254]);
+  });
+});
+
+describe("the body of a light", () => {
+  const doc = empty();
+  const tray: StudioDocument = { ...doc, room: { ...doc.room, ceiling: { type: "tray", border: 0.6, rise: 0.3, trough: 0.15, lip: 0.07 } } };
+  const look = (id: string) => ({ family: family(id), option: family(id).options[0] });
+  /** The room with one light hung at a point of the ceiling. */
+  const hung = (from: StudioDocument, id: string, x: number, z: number) => {
+    const placed = placeFixtureAt(from, family(id), family(id).options[0], defaultChoice(family(id)), { point: [x, ceilingHeightAt(from.room, x, z), z], normal: [0, -1, 0] })!;
+    return addFixtures({ ...from, fixtures: [] }, [placed]).document;
+  };
+  const edge = (from: StudioDocument, id: string) => {
+    const { position, drop } = from.fixtures[0];
+    return position[1] - drop - extentOf(look(id)).below;
+  };
+
+  it("stays out of the wall when its place is typed", () => {
+    const from = hung(doc, "generic-pendant-ring", 0, 0);
+    const [fixture] = from.fixtures;
+    const { radius } = extentOf(look("generic-pendant-ring"));
+    const [x] = fitAt(doc.room, fixture, -doc.room.width / 2 + 0.03, 0, look("generic-pendant-ring"));
+    expect(x - radius).toBeCloseTo(-doc.room.width / 2);
+    // A recessed light has no body in the room, so it goes as close as it was told to.
+    expect(fitAt(doc.room, fixture, -doc.room.width / 2 + 0.03, 0, look("generic-downlight"))[0]).toBeCloseTo(-doc.room.width / 2 + 0.03);
+    const wall = { position: [0, 1.6, -doc.room.depth / 2], normal: [0, 0, 1] } as Fixture;
+    const beside = fitAt(doc.room, wall, doc.room.width / 2 - 0.03, 0, look("generic-wall-globe"));
+    expect(doc.room.width / 2 - beside[0]).toBeGreaterThan(0.05);
+    expect(beside[2]).toBeCloseTo(-doc.room.depth / 2);
+  });
+
+  it("crosses the edge of a tray in one step, at the height it had", () => {
+    const id = "generic-pendant-cylinder";
+    const from = hung(tray, id, 0, 0);
+    const [fixture] = from.fixtures;
+    const side = tray.room.width / 2 - 0.6;
+    const { radius } = extentOf(look(id));
+    let at = fixture;
+    for (let i = 0; i < 200 && at.position[0] < side; i += 1) {
+      const to = nudgeFixture(tray.room, at, [0.0254, 0, 0], look(id));
+      expect(to[0]).toBeGreaterThan(at.position[0]);
+      expect(Math.abs(to[0] - side)).toBeGreaterThan(radius);
+      at = { ...at, ...movedTo(from, at, to, look(id)) };
+    }
+    expect(at.position[1]).toBeCloseTo(tray.room.height);
+    expect(edge({ ...from, fixtures: [at] }, id)).toBeCloseTo(edge(from, id));
+  });
+
+  it("has its copy beside it, clear of it and of the walls", () => {
+    for (const id of ["generic-pendant-ring", "generic-pendant-bar", "generic-pendant-cylinder"]) {
+      for (const x of [0, tray.room.width / 2 - 0.9]) {
+        const from = hung(tray, id, x, 0);
+        const { document } = duplicateSelection(from, { kind: "fixture", id: from.fixtures[0].id }, catalog);
+        const [one, other] = document.fixtures;
+        const { radius } = extentOf(look(id));
+        expect(Math.abs(other.position[0] - one.position[0]), id).toBeGreaterThan(radius * 2);
+        expect(Math.abs(other.position[0]) + radius, id).toBeLessThanOrEqual(tray.room.width / 2 + 1e-6);
+        expect(edge({ ...from, fixtures: [other] }, id), id).toBeCloseTo(edge(from, id));
+      }
+    }
+  });
+
+  it("lies close beside a wall when it is long, and has no place where it doesn't fit", () => {
+    const id = "generic-pendant-bar";
+    const { length, thick } = barOf(look(id));
+    const from = hung(doc, id, 0, -doc.room.depth / 2 + 0.15);
+    const [fixture] = from.fixtures;
+    // Along the room, so its side is at the wall, not its end.
+    expect(fixture.heading).toBe(90);
+    expect(fixture.position[2] + doc.room.depth / 2).toBeLessThan(0.2);
+    expect(fixture.position[2] + doc.room.depth / 2).toBeGreaterThan(thick / 2);
+    // Turned across, its end is at the wall.
+    const across = { ...fixture, heading: 0 };
+    expect(fitAt(doc.room, across, fixture.position[0], fixture.position[2], look(id))[2]).toBeCloseTo(length / 2 - doc.room.depth / 2);
+
+    const closet: StudioDocument = { ...doc, room: { ...doc.room, width: 0.8 } };
+    const hit = { point: [0, doc.room.height, 0] as [number, number, number], normal: [0, -1, 0] as [number, number, number] };
+    const put = (id: string) => placeFixtureAt(closet, family(id), family(id).options[0], defaultChoice(family(id)), hit);
+    expect(put("generic-pendant-ring")).toBeNull();
+    expect(put("generic-pendant-cylinder")).not.toBeNull();
+    expect(put("generic-downlight")).not.toBeNull();
+  });
+
+  it("keeps its front out of the next wall where two walls meet at a sharp angle", () => {
+    const home = startFromPlan(HOUSES.bay, { name: "bay", height: 2.7 });
+    const kitchen = shellOf(home.room).spaces.find((space) => space.name === "Kitchen")!;
+    // The far end of its south wall, where a wall comes in at 45 degrees.
+    const face = kitchen.faces.find((item) => item.normal[1] < -0.9 && Math.abs(item.a[0] - 2.415) < 0.01)!;
+    const hit = { point: [face.a[0] - 0.04, 1.5, face.a[1]] as [number, number, number], normal: [0, 0, -1] as [number, number, number] };
+    for (const id of ["generic-wall-globe", "generic-wall-up-down", "generic-wall-cylinder", "generic-wall-panel"]) {
+      const kind = look(id);
+      const at = placeFixtureAt(home, family(id), family(id).options[0], defaultChoice(family(id)), hit)!;
+      const from = addFixtures(home, [at]).document;
+      const clear = ([x, , z]: [number, number, number]) => depthInside(kitchen.outline, kitchen.holes, [x + reachOf(kind), z - depthOf(kind)]);
+      expect(clear(from.fixtures[0].position), `${id} placed`).toBeGreaterThan(0);
+      const away = { ...from.fixtures[0], position: [0, 1.5, face.a[1]] as [number, number, number] };
+      const dragged = dragFixture(from, away, [3, 1.5, face.a[1]], kind).patch.position!;
+      expect(clear(dragged), `${id} dragged`).toBeGreaterThan(0);
+      let pushed = away;
+      for (let i = 0; i < 300; i += 1) pushed = { ...pushed, position: nudgeFixture(home.room, pushed, [0.0254, 0, 0], kind) };
+      expect(pushed.position[0]).toBeGreaterThan(1.5);
+      expect(clear(pushed.position), `${id} with the arrow keys`).toBeGreaterThan(-0.006);
+    }
+  });
+
+  it("makes room when a larger light takes its place", () => {
+    const from = hung(doc, "generic-pendant-cylinder", -doc.room.width / 2 + 0.2, 0.4);
+    const [fixture] = from.fixtures;
+    const swapped = replaceProduct(from, [fixture.id], defaultChoice(family("generic-pendant-ring")), catalog);
+    const [x, , z] = swapped.fixtures[0].position;
+    expect(x - extentOf(look("generic-pendant-ring")).radius).toBeCloseTo(-doc.room.width / 2);
+    expect(z).toBeCloseTo(fixture.position[2]);
+    // Back to the small one: nothing asks it to move.
+    expect(replaceProduct(swapped, [fixture.id], fixture.product, catalog).fixtures[0].position).toEqual(swapped.fixtures[0].position);
   });
 });
 

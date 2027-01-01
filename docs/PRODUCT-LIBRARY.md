@@ -77,9 +77,13 @@ Light Studio draws a light at the size its family lists. `physical.widthIn` is
 the width that shows (also the diameter of a ring and the length of a hanging
 bar) and `physical.heightIn` the height of the body. Pendants can also list
 `physical.shadeSizesIn`, `physical.housingWidthIn` (the housing above a shade),
-`physical.diffuserWidthIn` and `physical.suspensionLengthsIn` (the cables and
-stems they come with). A size that is left out is drawn as an everyday one and
-never shown as if the maker had printed it.
+`physical.diffuserHeightIn` (a lower part that glows), `physical.cordStemIn` (a
+stem at the end of the cable) and `physical.suspensionLengthsIn` (the cables and
+stems they come with). Where a maker also cuts them to length,
+`physical.longestCableIn` and `physical.longestStemIn` say how long. Without
+those two, a stem counts as one that comes only in the lengths listed. A size
+that is left out is drawn as an everyday one and never shown as if the maker had
+printed it.
 
 Most pendants and wall lights are drawn as cylinders. Others are recognized by
 the label of their row:

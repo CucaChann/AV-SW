@@ -14,7 +14,7 @@ import { theSurface } from "../scene/surfaceNames";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import { findingFor, lightNames, them, type Finding, type LightFacts } from "./findings";
 import { groupBy } from "./format";
-import { hangingLength, lowerEdge } from "./heights";
+import { closestStem, hangingLength, lowerEdge } from "./heights";
 import type { FixtureFacts, ReportInput } from "./input";
 import { productName } from "./product";
 
@@ -194,10 +194,12 @@ export function mountingFindings(input: ReportInput, lights: LightFacts[]): Find
     );
   }
 
-  const tooLow = hanging.filter((facts) => hangingLength(facts) > (facts.product.family.longestDrop?.length ?? Infinity) + SLACK / 10);
-  for (const group of groupBy(tooLow, ({ product: { family } }) => family.id)) {
+  // One line of pendants can come on a cable and on a stem.
+  const suspension = ({ product: { family, option } }: FixtureFacts) => `${family.id} ${option.hangsOn}`;
+  const tooLow = hanging.filter((facts) => hangingLength(facts) > (facts.product.option.longestDrop?.length ?? Infinity) + SLACK / 10);
+  for (const group of groupBy(tooLow, suspension)) {
     const [{ product }] = group;
-    const longest = product.family.longestDrop!;
+    const longest = product.option.longestDrop!;
     const members = group.map(asLight);
     findings.push(
       findingFor(members, {
@@ -206,6 +208,23 @@ export function mountingFindings(input: ReportInput, lights: LightFacts[]): Find
         title: "Hangs lower than the maker's longest cable",
         detail: `${lightNames(members)}: ${productName(product)} is listed with up to ${formatLength(longest.length, input.document.view.units)} of ${product.option.hangsOn ?? "cable"}. Hang ${them(members)} higher, or ask for a longer one.`,
         citations: [longest.citation],
+        unverified: product.unverified,
+      }),
+    );
+  }
+
+  const offTheList = hanging.filter((facts) => !tooLow.includes(facts) && closestStem(facts) !== null);
+  for (const group of groupBy(offTheList, suspension)) {
+    const [{ product }] = group;
+    const { stems } = product.option;
+    const members = group.map(asLight);
+    findings.push(
+      findingFor(members, {
+        topic: "stem",
+        severity: "check",
+        title: "Stem length isn't on the maker's list",
+        detail: `${lightNames(members)}: ${productName(product)} comes with stems of ${stems!.text}. Hang ${them(members)} on one of these, or ask for another length.`,
+        citations: [stems!.citation],
         unverified: product.unverified,
       }),
     );

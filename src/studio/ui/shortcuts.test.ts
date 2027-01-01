@@ -5,7 +5,8 @@ import { StudioStore } from "../model/store";
 import { TEMPLATES } from "../model/templates";
 import { fieldNeeds, press, release, type ShortcutTargets } from "./shortcuts";
 
-const room = TEMPLATES[0].build(studioCatalog());
+const catalog = studioCatalog();
+const room = TEMPLATES[0].build(catalog);
 let store: StudioStore;
 let targets: ShortcutTargets;
 const nudge = vi.fn();
@@ -19,6 +20,7 @@ beforeEach(() => {
   store = new StudioStore(room);
   targets = {
     store,
+    catalog,
     engine: { rig: { setKey } } as unknown as ShortcutTargets["engine"],
     tools: { nudge } as unknown as StudioTools,
     tool: { kind: "select" },

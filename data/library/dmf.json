@@ -4237,6 +4237,26 @@
           },
           "notes": "Cord or stem. Other lengths have to be written on the order."
         },
+        "physical.longestCableIn": {
+          "value": 156,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-cylinder-pendant-v112125",
+            "locator": "p. 1, Suspension Length",
+            "excerpt": "Custom: Up to 156\" (Cord) or 96\" (Stem)"
+          },
+          "notes": "Made to order; the shortest is 3 in."
+        },
+        "physical.longestStemIn": {
+          "value": 96,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-cylinder-pendant-v112125",
+            "locator": "p. 1, Suspension Length",
+            "excerpt": "Custom: Up to 156\" (Cord) or 96\" (Stem)"
+          },
+          "notes": "Made to order; the shortest is 3 in."
+        },
         "environment.ipRatings": {
           "value": ["IP65"],
           "source": {
@@ -4965,6 +4985,26 @@
             "excerpt": "2 24\" 4 48\" C Custom … Custom Length Cord/Stem must be specified on PO"
           },
           "notes": "Cord or stem. Other lengths have to be written on the order."
+        },
+        "physical.longestCableIn": {
+          "value": 156,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-pendant-v090226",
+            "locator": "p. 1, Suspension Length",
+            "excerpt": "Custom: Up to 156\" (Cord) or 96\" (Stem)"
+          },
+          "notes": "Made to order; the shortest is 3 in."
+        },
+        "physical.longestStemIn": {
+          "value": 96,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-pendant-v090226",
+            "locator": "p. 1, Suspension Length",
+            "excerpt": "Custom: Up to 156\" (Cord) or 96\" (Stem)"
+          },
+          "notes": "Made to order; the shortest is 3 in."
         },
         "optics.maxTiltDeg": {
           "value": 45,
@@ -8342,13 +8382,23 @@
             "excerpt": "Total Length: 8.5\""
           }
         },
-        "physical.diffuserWidthIn": {
+        "physical.diffuserHeightIn": {
           "value": 5.4,
           "unit": "in",
           "source": {
             "sourceId": "dmf-h-cylinder-pendant-v093025",
-            "locator": "p. 3, dimension drawing",
-            "excerpt": "5.4\""
+            "locator": "p. 3, dimension drawing, lower part of the light",
+            "excerpt": "5.4\" (138mm)"
+          },
+          "notes": "The lower part of the 8.5 in, as wide as the housing above it."
+        },
+        "physical.cordStemIn": {
+          "value": 8,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-h-cylinder-pendant-v093025",
+            "locator": "p. 1, Cylinder, Mount",
+            "excerpt": "Pendant (48\" cord with 8\" partial stem)"
           }
         },
         "physical.suspensionLengthsIn": {
@@ -8361,7 +8411,7 @@
             "locator": "p. 1, Cylinder, Mount",
             "excerpt": "Pendant (48\" cord with 8\" partial stem)"
           },
-          "notes": "A cord with an 8 in stem at its end."
+          "notes": "One cord, with an 8 in stem at its end (p. 3)."
         },
         "finish.options": {
           "value": ["White"],
@@ -9041,6 +9091,26 @@
             "excerpt": "C2S 24\" Cord (Pendant) C4S 48\" Cord (Pendant) CCS Custom Cord (Pendant)"
           },
           "notes": "Cord or stem. Other lengths have to be written on the order."
+        },
+        "physical.longestCableIn": {
+          "value": 156,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 2, footnote 5",
+            "excerpt": "Custom Length must be specified on PO. Minimum Length 3\", Maximum Length 156\" (Cord), 96\" (Stem)"
+          },
+          "notes": "Made to order; the shortest is 3 in."
+        },
+        "physical.longestStemIn": {
+          "value": 96,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-coastal-cylinder-v072825",
+            "locator": "p. 2, footnote 5",
+            "excerpt": "Custom Length must be specified on PO. Minimum Length 3\", Maximum Length 156\" (Cord), 96\" (Stem)"
+          },
+          "notes": "Made to order; the shortest is 3 in."
         },
         "environment.ratings": {
           "value": ["wet"],
@@ -10462,6 +10532,26 @@
           },
           "notes": "Cord or stem. Other lengths have to be written on the order."
         },
+        "physical.longestCableIn": {
+          "value": 156,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 1, Suspension Length",
+            "excerpt": "Custom: Up to 156\" (Cord) or 96\" (Stem)"
+          },
+          "notes": "Made to order; the shortest is 3 in."
+        },
+        "physical.longestStemIn": {
+          "value": 96,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-x-cylinder-shades-v082525",
+            "locator": "p. 1, Suspension Length",
+            "excerpt": "Custom: Up to 156\" (Cord) or 96\" (Stem)"
+          },
+          "notes": "Made to order; the shortest is 3 in."
+        },
         "finish.options": {
           "value": ["White", "Black"],
           "source": {
@@ -10715,6 +10805,26 @@
             "excerpt": "LENGTH 2 24\" 4 48\" C Custom"
           },
           "notes": "Cord or stem. Other lengths have to be written on the order."
+        },
+        "physical.longestCableIn": {
+          "value": 156,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 1, Suspension Length",
+            "excerpt": "Custom: Up to 156\" (Cord) or 96\" (Stem)"
+          },
+          "notes": "Made to order; the shortest is 3 in."
+        },
+        "physical.longestStemIn": {
+          "value": 96,
+          "unit": "in",
+          "source": {
+            "sourceId": "dmf-4in-cylinder-shades-v042026",
+            "locator": "p. 1, Suspension Length",
+            "excerpt": "Custom: Up to 156\" (Cord) or 96\" (Stem)"
+          },
+          "notes": "Made to order; the shortest is 3 in."
         },
         "finish.options": {
           "value": ["White", "Black"],
