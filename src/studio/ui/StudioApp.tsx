@@ -191,8 +191,11 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
   const notify = useCallback((text: string, citation?: Citation) => setMessage({ id: Date.now(), text, citation }), []);
   useEffect(() => {
     if (!message) return;
-    const timer = window.setTimeout(() => setMessage(null), messageTime(message));
-    return () => window.clearTimeout(timer);
+    // While the page is busy, as with a home that changed, nobody sees the message, and no tick comes either.
+    const TICK = 250;
+    let left = messageTime(message);
+    const timer = window.setInterval(() => (left -= TICK) <= 0 && setMessage(null), TICK);
+    return () => window.clearInterval(timer);
   }, [message]);
   useEffect(() => {
     if (split) notify(SPLIT_NEWS[split.because]);
