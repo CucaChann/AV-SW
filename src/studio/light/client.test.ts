@@ -109,6 +109,15 @@ function fakeWorkers(lives: number[]) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe("the number of workers", () => {
+  it.each([[2, 8, 1], [4, 8, 3], [16, 8, 6], [16, 4, 3]])("with %i cores and %i GB is %i", (hardwareConcurrency, deviceMemory, count) => {
+    const workers = fakeWorkers([]);
+    vi.stubGlobal("navigator", { hardwareConcurrency, deviceMemory });
+    new SolverClient().close();
+    expect(workers).toHaveLength(count);
+  });
+});
+
 describe("solver client", () => {
   it("solves a scene, then follows changes to its lights", async () => {
     const h = harness();

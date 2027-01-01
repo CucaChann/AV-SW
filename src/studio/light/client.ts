@@ -6,6 +6,7 @@
  * home is still being worked on. A change shows up in two steps: a quick solution
  * while the user drags, then a refined one.
  */
+import { thisComputer } from "../trace/client";
 import { carryLight, changeOf } from "./change";
 import { openingKey, type Light } from "./lights";
 import { LightField, RAY_BATCH } from "./solver";
@@ -528,9 +529,13 @@ export class SolverClient {
   }
 }
 
+/** Every worker has its own copy of the home, a quarter of a gigabyte for a large one: fewer of them where memory is short. */
+function workersFor({ cores, memory }: ReturnType<typeof thisComputer>, wanted = cores - 1) {
+  return Math.max(1, Math.min(memory > 4 ? 6 : 3, wanted));
+}
+
 function createPorts(requested: number | undefined, onFail: () => void): Port[] {
-  const cores = typeof navigator === "undefined" ? 2 : navigator.hardwareConcurrency || 2;
-  const count = Math.max(1, Math.min(6, requested ?? cores - 1));
+  const count = workersFor(thisComputer(), requested);
   try {
     return Array.from(
       { length: count },
