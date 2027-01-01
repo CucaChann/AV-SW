@@ -12675,15 +12675,6 @@
           }
         }
       },
-      "supply": {
-        "text": "24 V DC remote power supply, sold separately",
-        "voltageV": 24,
-        "source": {
-          "sourceId": "pureedge-solina-360-hoop-suspension-2026",
-          "locator": "p.1 Specifications, Power supplies",
-          "excerpt": "Remote 24VDC power supply required"
-        }
-      },
       "orderingNotes": [
         {
           "text": "The full code adds the diameter, the color and the finish, for example HSR-C-5W-D18-30K-SN",
