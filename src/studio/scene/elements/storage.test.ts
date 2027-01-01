@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { Element, Room, Vec3 } from "../../model/types";
 import { getFinish } from "../finishes";
 import type { MeshData } from "../meshBuilder";
+import type { SceneMesh } from "../types";
 import { ElementBuilder, LENS, paramValue } from "./builder";
 import { MILLWORK } from "./storage";
+import { flickering } from "./testElement";
 
 const ROOM: Room = {
   width: 9.6,
@@ -113,6 +115,41 @@ describe.each(MILLWORK.map((definition) => definition.kind))("%s", (kind) => {
     for (const { id, start, end, normal } of slots) {
       const middle = start.map((value, k) => value * 0.6 + end[k] * 0.4 + normal[k] * 0.001) as Vec3;
       expect(clear(meshes, middle, normal), id).toBeGreaterThan(0.045);
+    }
+  });
+});
+
+describe("at the ends of the settings", () => {
+  it.each([
+    ["bookcase", { height: 0.8 }],
+    ["bookcase", { height: 0.8, base: 1 }],
+    ["bookcase", { height: 0.8, base: 0.89, shelves: 9 }],
+    ["bookcase", { height: 0.8, base: 0, shelves: 9 }],
+    ["bookcase", { height: 1.3, base: 1, shelves: 9, decor: 0 }],
+    ["niche", { width: 4, height: 0.25, depth: 0.6, shelves: 8, decor: 0 }],
+    ["niche", { height: 0.5, shelves: 8 }],
+  ])("the shelves of a %s with %o lie clear of each other and inside it", (kind, params: Record<string, number>) => {
+    const { meshes, size } = build(kind, params);
+    expect(flickering(meshes as SceneMesh[])).toEqual([]);
+    expect(bounds(meshes)[1][1]).toBeLessThan(size.height + 0.001);
+    for (const mesh of meshes) expect(wrongTriangles(mesh), mesh.id).toBe(0);
+  });
+
+  it("a bookcase of usual height has every shelf that was asked for", () => {
+    const shelves = ({ height, base, count }: Record<string, number>) => build("bookcase", { height, base, shelves: count, bays: 1, decor: 0 }).slots.filter(({ id }) => id.includes("-shelf")).length;
+    for (const height of [2, 2.44, 3.6]) expect(shelves({ height, base: 0.6, count: 9 })).toBe(9);
+    expect(shelves({ height: 1.2, base: 0, count: 6 })).toBe(6);
+  });
+
+  it("clothes and shoes stay between the back and the front of a closet, however shallow", () => {
+    for (const depth of [0.35, 0.4, 0.45, 0.5, 0.6]) {
+      for (const id of ["e1", "e2", "e3", "e4"]) {
+        const clothes = build("closet", { depth, width: 4, bays: 6 }, id).meshes.filter((mesh) => /clothes|hangers|leather/.test(mesh.id));
+        expect(clothes.length).toBeGreaterThan(3);
+        const [low, high] = bounds(clothes);
+        expect(low[2], `${id} at ${depth}`).toBeGreaterThan(0.019);
+        expect(high[2], `${id} at ${depth}`).toBeLessThan(depth);
+      }
     }
   });
 });

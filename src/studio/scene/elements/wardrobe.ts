@@ -67,8 +67,8 @@ export function hang(b: ElementBuilder, random: () => number, outfit: Outfit, x0
     if (x + thick / 2 > x1 - 0.03) return;
     const yaw = (random() - 0.5) * 7;
     const m = b.part(`clothes-${each.finish}`, each.finish, CLOTHES).placed(turned([x, y, z], "y", yaw));
-    hanger(b, [x, y, z], yaw, each.kind === "trousers");
-    if (each.kind === "trousers") trousers(m, random, Math.min(0.62, free - 0.09), Math.min(0.17, deep / 2 - 0.05));
+    hanger(b, [x, y, z], yaw, each.kind === "trousers", deep);
+    if (each.kind === "trousers") trousers(m, random, Math.min(0.62, free - 0.09), Math.min(0.17, deep / 2 - CLEAR - 0.025));
     else garment(m, random, CUTS[each.kind], free, deep);
     const next = row[i + 1];
     x += thick / 2 + 0.008 + random() * 0.012 + (next && next !== each ? 0.012 + random() * 0.018 : 0) + (Math.max(0, slack) * 0.5) / row.length;
@@ -78,8 +78,11 @@ export function hang(b: ElementBuilder, random: () => number, outfit: Outfit, x0
 /** Shoulders hang this far under the middle of the rail. */
 const NECK = -0.066;
 
+/** Clothes hang at least this far from the back and the front of a closet; the folds in them need some of it. */
+const CLEAR = 0.035;
+
 /** Hook over the rail and the wood it is screwed into; under trousers all of the hanger shows. */
-function hanger(b: ElementBuilder, at: Vec3, yaw: number, whole: boolean) {
+function hanger(b: ElementBuilder, at: Vec3, yaw: number, whole: boolean, deep: number) {
   const frame = turned(at, "y", yaw);
   const r = RAIL + WIRE;
   const hook: Vec3[] = [[0, NECK + 0.012, 0], [0, -r - 0.009, 0]];
@@ -93,10 +96,12 @@ function hanger(b: ElementBuilder, at: Vec3, yaw: number, whole: boolean) {
     wood.tube([[0, NECK + 0.016, 0], [0, NECK - 0.012, 0]], 0.0075, { segments: 7, taper: (t) => 0.75 + t * 0.25 });
     return;
   }
-  const arms: Vec3[] = [[-0.19, -0.052], [-0.12, -0.026], [-0.04, -0.004], [0.04, -0.004], [0.12, -0.026], [0.19, -0.052]].map(([dz, dy]) => [0, NECK + dy + 0.004, dz]);
+  // Shallow closets take small ones.
+  const small = Math.min(1, (deep / 2 - CLEAR) / 0.19);
+  const arms: Vec3[] = [[-0.19, -0.052], [-0.12, -0.026], [-0.04, -0.004], [0.04, -0.004], [0.12, -0.026], [0.19, -0.052]].map(([dz, dy]) => [0, NECK + dy + 0.004, dz * small]);
   wood.tube(arms, 0.0076, { segments: 7, taper: (t) => 1 - 0.35 * Math.abs(t * 2 - 1) ** 3 });
   wood.tube([[0, NECK + 0.016, 0], [0, NECK - 0.004, 0]], 0.0075, { segments: 7 });
-  wood.tube([[0, NECK - 0.05, -0.178], [0, NECK - 0.05, 0.178]], 0.0045, { segments: 6 });
+  wood.tube([[0, NECK - 0.05, -0.178 * small], [0, NECK - 0.05, 0.178 * small]], 0.0045, { segments: 6 });
 }
 
 /** Angle around an upright shape, from its back over the left side. No corner sits right on the narrow ends, so these are never knife-edged. */
@@ -111,7 +116,9 @@ const bent = (value: number, power: number) => Math.sign(value) * Math.abs(value
 
 /** Shirt, jacket, coat or dress on a hanger, seen from its side: y down from the rail, z across the shoulders. */
 function garment(m: MeshBuilder, random: () => number, cut: Cut, free: number, deep: number) {
-  const half = Math.min(cut.half + (random() - 0.5) * 0.016, deep / 2 - 0.03);
+  // Sleeves reach past the front edge, and the hem can be wider than the shoulders.
+  const room = Math.min((deep / 2 - CLEAR) / Math.max(1, cut.flare), deep / 2 - (cut.sleeve > 0 ? 0.06 : 0.03));
+  const half = Math.min(cut.half + (random() - 0.5) * 0.016, room);
   const long = Math.min(cut.long * (0.94 + random() * 0.12), free - 0.09);
   const thick = cut.thick * (0.9 + random() * 0.24);
   const [phase, wave, sway] = [random() * 6.3, 26 + random() * 14, (random() - 0.5) * 0.012];

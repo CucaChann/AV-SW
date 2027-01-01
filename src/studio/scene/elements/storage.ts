@@ -17,6 +17,13 @@ const SHELF_AIM: Vec3 = [0, -1, -0.45];
 const SCRIBE = 0.01;
 /** Doors open from a groove under the counter: no pulls. */
 const GROOVE = 0.013;
+/** Least height from one shelf to the next. */
+const SHELF_STEP = 0.1;
+/** Least height of a bookcase above its cabinet. */
+const ABOVE_CABINET = 0.3;
+
+/** As many of the shelves that were asked for as fit. */
+const shelvesIn = (height: number, wanted: number) => Math.min(wanted, Math.floor(height / SHELF_STEP + 1e-6) - 1);
 
 const NICHE_DECOR = [
   { value: 0, label: "Empty" },
@@ -47,7 +54,7 @@ const nicheElement: ElementDefinition = {
     const w = b.p("width");
     const h = b.p("height");
     const depth = b.p("depth");
-    const shelves = b.p("shelves");
+    const shelves = shelvesIn(h, b.p("shelves"));
     const x = w / 2;
     b.recess(-x, x, 0, h);
     const inside = b.part("inside", "interior", { cellSize: 0.08 });
@@ -118,8 +125,7 @@ const bookcaseElement: ElementDefinition = {
     const h = b.p("height");
     const d = b.p("depth");
     const bays = b.p("bays");
-    const shelves = b.p("shelves");
-    const base = b.p("base") > 0.1 ? b.p("base") : 0;
+    const base = b.p("base") > 0.1 ? Math.min(b.p("base"), h - ABOVE_CABINET) : 0;
     const x = w / 2;
     const t = 0.026;
     const body = b.part("body", "body", { cellSize: 0.1 });
@@ -127,6 +133,7 @@ const bookcaseElement: ElementDefinition = {
 
     if (base > 0) baseCabinet(b, x, base, d + 0.08);
     const bottom = base > 0 ? base : 0.08;
+    const shelves = shelvesIn(h - t - bottom, b.p("shelves"));
     if (base === 0) {
       body.box([-x + 0.01, 0, 0.01], [x - 0.01, 0.055, d - 0.04], { step: 0.12, skip: ["-y", "-z"] });
       shelfBoard(body, { x0: -x, x1: x, y0: 0.055, y1: bottom, z0: 0, z1: d }, { ends: true });
@@ -285,6 +292,8 @@ const closetElement: ElementDefinition = {
     const low = 0.07 + t;
     const high = h - t;
     const front = d - 0.009;
+    // Near the front, with room for their heels.
+    const forShoes = Math.max(0.17, Math.min(d * 0.62, d - 0.2));
     body.box([-x + 0.01, 0, 0.01], [x - 0.01, 0.07, d - 0.05], { step: 0.15, skip: ["-y", "-z"] });
     shelfBoard(body, { x0: -x, x1: x, y0: 0.07, y1: low, z0: 0, z1: d }, { ends: true, step: 0.09, under: 0.4 });
     shelfBoard(body, { x0: -x, x1: x, y0: high, y1: h, z0: 0, z1: d }, { ends: true, step: 0.2, under: 0.12, uv: [0.4, 0.3] });
@@ -317,7 +326,7 @@ const closetElement: ElementDefinition = {
           rail(b, x0, x1, topShelf - 0.07, d / 2);
           if (!styled) break;
           hang(b, random, LONG[Math.floor(bay / 3) % LONG.length], x0, x1, topShelf - 0.07, d / 2, Math.min(1.35, topShelf - low - 0.32), d);
-          shoes(b, random, inner.x0, inner.x1, low, Math.min(d * 0.62, d - 0.2), 0.92);
+          shoes(b, random, inner.x0, inner.x1, low, forShoes, 0.92);
           break;
         }
         case 1: {
@@ -343,7 +352,7 @@ const closetElement: ElementDefinition = {
           if (!styled) break;
           hang(b, random, SHORT[Math.floor(bay / 3) % SHORT.length], x0, x1, topShelf - 0.07, d / 2, topShelf - 0.07 - middle - t, d);
           hang(b, random, LOWER[Math.floor(bay / 3) % LOWER.length], x0, x1, middle - 0.07, d / 2, middle - 0.07 - low, d);
-          if (middle - low > 0.85) shoes(b, random, inner.x0, inner.x1, low, Math.min(d * 0.62, d - 0.2), 0.7);
+          if (middle - low > 0.85) shoes(b, random, inner.x0, inner.x1, low, forShoes, 0.7);
         }
       }
     }
