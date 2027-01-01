@@ -275,6 +275,25 @@ function shifted(draft: PlanDraft, ids: ReadonlySet<string>, by: Point): PlanDra
     return false;
   };
 
+  /**
+   * Where a wall gets thinner, it goes on from a corner of its own, a little beside
+   * the other one. A step closes what opens between the two.
+   */
+  const closeUp = (id: string, p: Point, to: Point, mover: Line, crossing: Line[]) => {
+    const m = mover.wall.to === id ? mover.d : minus([0, 0], mover.d);
+    for (const { wall, a, b, d } of staying) {
+      const reach = (wall.thickness + mover.wall.thickness) / 2;
+      for (const [q, end, away] of [[a, wall.from, d], [b, wall.to, minus([0, 0], d)]] as Array<[Point, string, Point]>) {
+        const goesOn = end !== id && Math.abs(dot2(d, n)) <= ALONGSIDE && dot2(away, m) > 0 && distance(p, q) < reach;
+        if (!goesOn || Math.abs(dot2(minus(to, q), n)) < reach) continue;
+        // A wall across may have grown along with the one that moved.
+        if (crossing.some((line) => distanceToSegment(to, line.wall.from === id ? line.b : line.a, q) < line.wall.thickness / 2)) continue;
+        const { thickness, open } = mover.wall;
+        steps.push({ id: newId("wall"), from: end, to: id, thickness, ...(open ? { open } : {}) });
+      }
+    }
+  };
+
   for (const corner of plan.corners) {
     const p: Point = [corner.x, corner.z];
     const others = staying.filter((line) => endsAt(line, corner.id));
@@ -309,6 +328,7 @@ function shifted(draft: PlanDraft, ids: ReadonlySet<string>, by: Point): PlanDra
       if (meetApart(corner.id, p, mine[0], crossing)) continue;
       places.set(corner.id, to);
       extend(corner.id);
+      closeUp(corner.id, p, to, mine[0], crossing);
       continue;
     }
     const step = { id: newId("corner"), x: round(to[0]), z: round(to[1]) };

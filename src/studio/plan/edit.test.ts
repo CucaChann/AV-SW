@@ -81,6 +81,15 @@ describe("walls", () => {
     for (const draft of [out, inside]) expect(draft.plan.rooms).toHaveLength(2);
   });
 
+  it("makes a step to a wall that goes on a little beside it, as where a wall gets thinner", () => {
+    for (const draft of Object.values(HOUSES).map((house) => settle(emptyDraft(), house))) {
+      for (const { id } of draft.plan.walls) for (const by of [0.3, -0.3]) expect([id, by, ...roomNames(moveWall(draft, id, by))]).toEqual([id, by, ...roomNames(draft)]);
+    }
+    // While the two still touch, nothing is needed.
+    const court = settle(emptyDraft(), HOUSES.court);
+    expect([0.1, 0.3].map((by) => moveWall(court, "w0", by).plan.walls.length - court.plan.walls.length)).toEqual([0, 1]);
+  });
+
   it("moves a corner and keeps what ends on its walls there", () => {
     const draft = draftOf(PAIR, [opening("a", "w0", 2), opening("b", "w4", 1.5)]);
     const [, right] = ends(draft, "w0");
