@@ -4,7 +4,7 @@ import type { Catalog, Citation } from "../catalog/types";
 import type { StudioEngine } from "../engine/studioEngine";
 import type { StudioTools, Tool } from "../engine/tools";
 import type { StudioStore } from "../model/store";
-import { buildScene } from "../scene/build";
+import { SceneBuilder } from "../scene/build";
 import { shellOf, type Space } from "../scene/shell";
 import type { ProductLine } from "./productView";
 
@@ -57,9 +57,12 @@ export function useRoom(): Space {
   return spaces.find(({ id }) => id === roomId) ?? spaces.reduce((most, space) => (space.size > most.size ? space : most));
 }
 
+/** One for all panels, so that moving a chair doesn't build the whole home again. */
+const builder = new SceneBuilder();
+
 /** Room geometry for panels that list light slots; rebuilt only when the room or its millwork changes. */
 export function useGeometry() {
   const { document } = useStudioState();
   // Built from the parts it depends on, so moving a light doesn't rebuild the room.
-  return useMemo(() => buildScene(document), [document.room, document.elements]);
+  return useMemo(() => builder.build(document), [document.room, document.elements]);
 }

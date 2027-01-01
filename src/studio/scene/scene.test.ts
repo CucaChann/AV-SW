@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Element, Room, WallId } from "../model/types";
 import { buildBvh, closestHit, HIT } from "../light/bvh";
 import { buildSurfaces } from "../light/surfaces";
-import { buildScene } from "./build";
+import { buildScene, SceneBuilder } from "./build";
 import { ELEMENTS, getElementDefinition } from "./elements";
 import { paramValue, type ElementDefinition } from "./elements/builder";
 import { getFinish } from "./finishes";
@@ -300,6 +300,17 @@ describe("scene", () => {
     };
     expect(area(solid) - area(cut)).toBeCloseTo(3, 2);
     expect(cut.openings[0]).toMatchObject({ wall: "north", window: true, v0: 0.5, v1: 2 });
+  });
+
+  it("builds only the piece again that changed", () => {
+    const builder = new SceneBuilder();
+    const [table, bed] = ["table", "bed"].map((kind, i) => element(kind, { id: kind, wall: null, x: i * 3 - 2 }));
+    const shell = room();
+    const before = builder.build({ room: shell, elements: [table, bed] });
+    const after = builder.build({ room: shell, elements: [{ ...table, x: table.x + 0.1 }, bed] });
+    const owners = (meshes: typeof after.meshes) => [...new Set(meshes.map(({ owner }) => owner.id))].sort();
+    expect(owners(after.meshes)).toEqual(expect.arrayContaining(["bed", "floor", "table"]));
+    expect(owners(after.meshes.filter((mesh) => !before.meshes.includes(mesh)))).toEqual(["table"]);
   });
 
   it("keeps elements it doesn't know out of the picture", () => {
