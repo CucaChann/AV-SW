@@ -101,6 +101,14 @@ the label of their row:
 "Up and down" on a wall light, and "half up and half down" on a ring, also mean
 that half of the lumens go each way. A label with "square" makes the body square.
 
+Light by the foot is drawn from end to end, unless it comes in one piece. A family
+with `physical.ringDiametersIn` comes as rings, one version for each size: in the
+ceiling when its mounting is `linear-recessed`, otherwise on cables. A pendant whose
+description says "hangs upright" does that, as a ring or as a straight tube. The
+lumens of a size are those of a foot times the feet of light in it. So are the
+watts, unless the sheet sizes its power supplies by the feet of strip in each ring.
+Those go in `linear.ringStripLengthsFt`, one for each diameter.
+
 ### Ordering, dimming and placing a version
 
 A sheet says more about a light than its numbers. The fields below are optional.
@@ -312,7 +320,8 @@ row that rules out its own light source.
 - **Locators** start with the page. What was read from a drawing or a picture
   says "(read by eye)" and has no excerpt.
 - **Light sold by the foot** has no `supply`, even when it hangs. An ordering note
-  says that its power supply is bought separately.
+  says that its power supply is bought separately. Rings and upright tubes are
+  counted by the piece, so they have one where it isn't part of them.
 - **Words count.** An automatic layout starts with plain lights. It keeps those for
   later whose name, description or label says, for example, "remodel", "pinhole",
   "half-recessed", "for sloped ceilings", "flexible", "mud-in", "plaster-in" or

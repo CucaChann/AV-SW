@@ -180,6 +180,13 @@ export function tubeOf({ family, option }: Shape) {
   return { radius, half: clamp((option.span ?? 0.6) / 2, radius * 3, 2.5) };
 }
 
+/** A ring of light in the ceiling: from its middle to its outer edge and to the middle of its lens, and how wide that lens is. */
+export function ceilingRingOf({ family, option }: Shape) {
+  const width = clamp(family.size?.width ?? 0.014, 0.004, 0.08);
+  const outer = clamp((option.span ?? 0.6) / 2, width * 2, 4);
+  return { outer, middle: outer - width / 2, lens: Math.min(width, family.aperture ?? width) };
+}
+
 /** What hangs level and is long, or is from above: a bar, or a ring that hangs upright. */
 export function barOf(version: Shape) {
   const { family, option } = version;
@@ -277,10 +284,14 @@ export function reachOf(version: Shape): number {
   if (form === "wall-globe") return globeOf(version).radius;
   if (form === "wall-panel") return panelOf(version).width / 2;
   if (form === "step") return plateOf(version).width / 2;
+  if (form === "ceiling-ring") return ceilingRingOf(version).outer;
   if (form === "wall-cylinder") return Math.max(cylinderOf(version).radius, bracketOf(version).width / 2);
   if (form === "downlight" || form === "adjustable" || form === "wall-washer") return openingOf(version) / 2 + 0.014;
   return DRAWN[form]?.reach ?? extentOf(version).radius;
 }
+
+/** Half the width of the circle that shows where a light is: around its opening, or around all of a ring. */
+export const outlineOf = (version: Shape) => (version.option.form === "ceiling-ring" ? ceilingRingOf(version).outer : openingOf(version) / 2);
 
 /** Plate on the ceiling that a cable or a stem comes out of. */
 export const CANOPY = { radius: 0.054, height: 0.036 };

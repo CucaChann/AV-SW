@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { resolveProduct } from "../catalog/resolve";
 import { HANGING_BAR, HANGING_TUBE, SHELF_LIGHT } from "../catalog/testing/lines";
-import { HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
+import { CEILING_RING, HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
 import { createCatalog, type LightFamily } from "../catalog/types";
 import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
 import { BANDS, bandShare, throughGlass, windowLight, type Sky } from "../daylight/sky";
@@ -175,6 +175,22 @@ describe("lights that shine more than one way", () => {
       if (light.kind !== "line") throw new Error(`A tube is a line, not a ${light.kind}`);
       close(light.axis, [0, -1, 0]);
     });
+  });
+
+  it("shines down from all around a ring in the ceiling", () => {
+    const products = createCatalog([CEILING_RING]);
+    const document = addFixtures({ ...room, fixtures: [], runs: [], elements: [] }, [{ product: defaultChoice(CEILING_RING), mount: "ceiling", position: [0.2, 2.7, 0.1], normal: [0, -1, 0] }]).document;
+    const [light] = assembleLights(document, buildScene(document), products, new LayerTable()).lights;
+    if (light.kind !== "ring") throw new Error(`A ring is a ring, not a ${light.kind}`);
+    close(light.center, [0.2, 2.692, 0.1]);
+    close(light.axis, [0, -1, 0]);
+    expect(Math.hypot(...light.halfU)).toBeCloseTo(0.493, 6);
+    // Two metres below its middle every piece of it is as far away and as far aside.
+    const lux = new Float32Array(1);
+    const below = { samples: Float32Array.of(0.2, 0.692, 0.1), normals: Float32Array.of(0, 1, 0) };
+    directLight(buildBvh(new Float32Array(0), new Uint32Array(0)), below, light, 0, 1, lux);
+    const away = Math.hypot(2, 0.493);
+    expect(lux[0] * Math.PI * (away / 2) ** 2 * away ** 2).toBeCloseTo(1, 2);
   });
 
   it("leads the cord of a lamp to a wall of its own room, or along it where the outlet has no place", () => {

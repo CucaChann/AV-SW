@@ -110,6 +110,8 @@ and Nora. [PRODUCT-LIBRARY.md](PRODUCT-LIBRARY.md) says what each of them covers
   start about 3 ft above a table, else about 7 ft above the floor. Change that
   with *Lower edge above floor* or the *Height* handle. Long ones turn with
   *Turn*. Glowing rings and upright tubes come in the sizes their maker sells.
+- *Rings in the ceiling* are placed with one click, too. Their size is the first
+  thing to choose. They stay clear of walls and of the edges of a tray.
 - *Wall lights* go where you click. *Step lights* go low on a wall or on the side
   of a stair, *in-ground lights* into the floor.
 - *Screw-in lamps* such as Ketra's: choose the lamp and what it *Goes into*. Or
@@ -136,8 +138,9 @@ time and sky: *Keep this time and sky for* that scene.
 
 ## Look at it
 
-- *Orbit*, *Walk* and *Plan*. In a home, *Rooms* takes you into any room or back
-  to the whole floor. Walls between you and the rooms are hidden.
+- *Orbit*, *Walk* and *Plan*. In a home, the first button over the picture takes
+  you into any room or back to the whole floor. It reads *Whole floor*, or the name
+  of the room you are in. Walls between you and the rooms are hidden.
 - *Picture* is quick. *Ray traced* adds exact reflections, soft shadows and glass
   while the view stands still.
 - *Light levels* shows false color with a scale. *Meter* (M) reads single points,

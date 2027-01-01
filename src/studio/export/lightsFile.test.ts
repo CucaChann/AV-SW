@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
+import { CEILING_RING, HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
 import { createCatalog, type LightFamily } from "../catalog/types";
 import { CUT_TONE, exposureFor } from "../engine/exposure";
 import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
@@ -154,6 +154,14 @@ describe("lights.json details", () => {
       expect(Math.hypot(x, z)).toBeCloseTo(Math.hypot(ring.places![0][0], ring.places![0][2]), 4);
     }
     for (const axis of [0, 2]) expect(ring.places!.reduce((sum, place) => sum + place[axis], 0)).toBeCloseTo(0, 3);
+  });
+
+  it("lets the lens of a ring in the ceiling shine by itself", () => {
+    const document = addFixtures(bareRoom(), [{ product: defaultChoice(CEILING_RING), mount: "ceiling", position: [0, 2.7, 0], normal: [0, -1, 0] }]).document;
+    const [{ luminance, places, strip, opening, lumens }] = buildLightsFile(kitInput(document, createCatalog([CEILING_RING]))).fixtures;
+    expect([places, strip, opening]).toEqual([undefined, undefined, null]);
+    // A frosted lens sends pi times its luminance from every square metre, and this one is 14 mm wide around a circle of 986 mm.
+    expect((luminance! * Math.PI * Math.PI * 0.986 * 0.014) / lumens).toBeCloseTo(1, 2);
   });
 
   it("gives a tube with an IES file lamps along it, because the file says where it shines", () => {

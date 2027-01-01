@@ -29,6 +29,7 @@ export const FORM_NAMES: Record<FixtureForm, string> = {
   downlight: "Downlight",
   adjustable: "Adjustable accent",
   "wall-washer": "Wall washer",
+  "ceiling-ring": "Ring in the ceiling",
   surface: "Surface cylinder",
   track: "Track head",
   "pendant-cone": "Pendant",

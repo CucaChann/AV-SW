@@ -73,9 +73,12 @@ const roomFor = (look: Look | undefined, heading?: number): Reach => {
   return (direction) => Math.max(EDGE, body ? body(direction) + 0.012 : 0);
 };
 
-/** Whether all of what hangs is inside the room. A wide ring has no place in a closet. */
+/** Nothing of it is in the way: it fits wherever its opening does. */
+const isOnlyAnOpening = ({ option }: Look) => FORMS[option.form].builtIn && !FORMS[option.form].wide;
+
+/** Whether all of what hangs, or of a ring in the ceiling, is inside the room. A wide one has no place in a closet. */
 function hasRoom(room: Room, [x, z]: Point, look: Look, heading = 0): boolean {
-  if (FORMS[look.option.form].builtIn) return true;
+  if (isOnlyAnOpening(look)) return true;
   const spaces = openSpace(room, spaceNear(room, x, z));
   const reach = Math.max(0, reachOf(look) - 0.002);
   const [dx, , dz] = headingToVector(heading);
@@ -201,7 +204,7 @@ function stepHeight(document: StudioDocument, { point, normal }: { point: Vec3; 
 
 /** What hangs down beside a step in the ceiling would be in its edge. */
 function offTheStep<T extends { x: number; z: number }>(room: Room, look: Look | undefined, at: T, heading?: number): T {
-  if (!look || FORMS[look.option.form].builtIn) return at;
+  if (!look || isOnlyAnOpening(look)) return at;
   const [x, z] = offStep(room, [at.x, at.z], roomFor(look, heading));
   return x === at.x && z === at.z ? at : { ...at, x, z, guides: [] };
 }
@@ -388,7 +391,7 @@ function clearOf(room: Room, { normal, heading }: Turned, at: Point, reach: Reac
 /** A spot that was typed, or that a copy or a larger light needs: as asked, unless a body would be in a wall or in the edge of a tray there. */
 export function fitAt(room: Room, fixture: Turned, x: number, z: number, look?: Look): Vec3 {
   if (look && Math.abs(fixture.normal[1]) < 0.7) return alongItsWall(room, fixture, [x, fixture.position[1], z], reachOf(look), look);
-  if (!look || FORMS[look.option.form].builtIn) return slideTo(room, fixture, x, z);
+  if (!look || isOnlyAnOpening(look)) return slideTo(room, fixture, x, z);
   return slideTo(room, fixture, ...clearOf(room, fixture, [x, z], bodyOf(look, fixture.heading), look));
 }
 

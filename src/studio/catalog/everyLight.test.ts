@@ -19,7 +19,9 @@ import { isLinear, type FixtureForm, type LightFamily } from "./types";
 
 /** Every light the app offers, in an empty room: placed by a click, lit, drawn, listed and exported. */
 const catalog = studioCatalog();
-const room: StudioDocument = { ...TEMPLATES.find(({ id }) => id === "empty")!.build(catalog), fixtures: [], runs: [], elements: [] };
+const empty = TEMPLATES.find(({ id }) => id === "empty")!.build(catalog);
+/** Wide enough for the largest ring. */
+const room: StudioDocument = { ...empty, fixtures: [], runs: [], elements: [], room: { ...empty.room, width: 7, depth: 6.5 } };
 const { width, depth, height } = room.room;
 
 const CLICKS: Record<Fixture["mount"], { point: Vec3; normal: Vec3 }> = {
@@ -161,6 +163,13 @@ describe("every light in the catalog", () => {
           near(across, ringOf(product).radius * 2);
           if (printed?.width) near(across, printed.width);
           break;
+        case "ceiling-ring": {
+          near(across, product.option.span!);
+          // Level with the drywall, as far as that can be shown without a slot in it.
+          expect(box.min.y, id).toBeGreaterThan(height - 0.0025);
+          expect(box.max.y, id).toBeLessThan(height);
+          break;
+        }
         case "pendant-hoop":
         case "pendant-loop": {
           // As wide as it is called, with the clasps and the plate on the ceiling.

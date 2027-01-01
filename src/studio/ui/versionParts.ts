@@ -20,7 +20,7 @@ const LONG = 7;
 
 /** Words that say by themselves what they are about. */
 const KINDS: ReadonlyArray<[name: string, pattern: RegExp]> = [
-  ["Size", /^[\d.]+ (?:in|mm)\b/],
+  ["Size", /^[\d.]+ (?:in|ft|mm)\b/],
   ["Output", /^[\d,]+ lm\b|^(?:low|medium|high|max) output$/i],
   ["Power", /^(?:[A-Z]{2} )?[\d.]+(?:HE)? ?W\b/],
   ["Aiming", /^(?:fixed|adjustable)$/i],

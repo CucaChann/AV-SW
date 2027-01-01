@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { barOf, cylinderOf, depthOf, extentOf, reachOf, shortestDrop, TRACK } from "../catalog/bodies";
 import { GENERIC_FAMILIES } from "../catalog/generic";
-import { HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
+import { CEILING_RING, HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
 import { createCatalog, type LightOption } from "../catalog/types";
 import { depthInside } from "../plan/geometry";
 import { HOUSES } from "../plan/testing/houses";
@@ -17,7 +17,7 @@ import { TEMPLATES } from "./templates";
 import type { CeilingSpec, Element, Fixture, StudioDocument } from "./types";
 import { inches } from "./units";
 
-const catalog = createCatalog([...GENERIC_FAMILIES, HOOP, LOOP, UPRIGHT]);
+const catalog = createCatalog([...GENERIC_FAMILIES, CEILING_RING, HOOP, LOOP, UPRIGHT]);
 const empty = (): StudioDocument => TEMPLATES.find((item) => item.id === "empty")!.build(catalog);
 const family = (id: string) => catalog.get(id)!;
 
@@ -353,6 +353,26 @@ describe("the body of a light", () => {
     expect(put("generic-pendant-ring")).toBeNull();
     expect(put("generic-pendant-cylinder")).not.toBeNull();
     expect(put("generic-downlight")).not.toBeNull();
+  });
+
+  it("gives a ring in the ceiling a place for all of it, unlike a small opening", () => {
+    const at = (from: StudioDocument, x: number, id = "ceiling-ring") =>
+      placeFixtureAt(from, family(id), family(id).options[0], defaultChoice(family(id)), { point: [x, ceilingHeightAt(from.room, x, 0), 0], normal: [0, -1, 0] });
+    const side = doc.room.width / 2;
+    // A metre across, so its middle stays half a metre from the wall, rounded to the half inch.
+    const placed = at(doc, side - 0.1)!;
+    expect(side - placed.position[0]).toBeGreaterThanOrEqual(0.5);
+    expect(side - placed.position[0]).toBeLessThan(0.52);
+    expect(placed.position[1]).toBeCloseTo(doc.room.height);
+    expect(at({ ...doc, room: { ...doc.room, width: 0.8 } }, 0)).toBeNull();
+    // On one level of a tray, never across its edge.
+    for (const x of [0, side - 0.6 - 0.2, side - 0.6 + 0.1]) {
+      const { position } = at(tray, x)!;
+      expect(Math.abs(Math.abs(position[0]) - (side - 0.6)), `${x}`).toBeGreaterThanOrEqual(0.5);
+      for (const edge of [-0.499, 0.499]) expect(ceilingHeightAt(tray.room, position[0] + edge, position[2]), `${x}`).toBeCloseTo(position[1]);
+    }
+    const [fixture] = addFixtures({ ...doc, fixtures: [] }, [placed]).document.fixtures;
+    expect(fitAt(doc.room, fixture, 0.03 - side, 0, look("ceiling-ring"))[0]).toBeCloseTo(0.5 - side, 2);
   });
 
   it("keeps a glowing ring or tube clear of the wall, one that hangs upright with its flat side to it", () => {

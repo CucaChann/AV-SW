@@ -191,6 +191,10 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
         }
       }
     }
+    const [strips, rings] = ["linear.ringStripLengthsFt", "physical.ringDiametersIn"].map((key) => specs[key]?.value);
+    if (Array.isArray(strips) && strips.length !== (Array.isArray(rings) ? rings.length : 0)) {
+      report(at, "linear.ringStripLengthsFt needs one length for each of physical.ringDiametersIn");
+    }
   };
 
   const checkReview = (at: string, review: Review, refs: SourceRef[]) => {

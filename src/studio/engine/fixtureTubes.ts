@@ -1,13 +1,13 @@
-/** Pendants that are one glowing tube: a ring that hangs level, a ring that hangs upright, and a straight tube that does. */
+/** Pendants that are one glowing tube: a ring that hangs level, a ring that hangs upright, and a straight tube that does. And the ring that is set into a ceiling. */
 import { type Group, Vector3 } from "three";
-import { CANOPY, tubeOf } from "../catalog/bodies";
+import { CANOPY, ceilingRingOf, tubeOf } from "../catalog/bodies";
 import { shownFinish } from "../catalog/lamps";
 import { dropOf, type PlacedFixture, TUBE_END } from "../light/assemble";
 import type { Vec3 } from "../model/types";
 import type { Frame, MeshBuilder } from "../scene/meshBuilder";
 import { canopyShape } from "./fixtureCylinders";
 import { CABLES, gripProfile, ringCanopyShape } from "./fixtureGlass";
-import { bodyMaterial, partMaterial, shadeMaterial } from "./fixtureMaterials";
+import { bodyMaterial, lensMaterial, partMaterial, shadeMaterial } from "./fixtureMaterials";
 import { add, type FixtureVisual, glowing, orient } from "./fixtureParts";
 import { type Profile, shape, turn } from "./fixtureShapes";
 
@@ -134,4 +134,24 @@ export function buildUprightTube(placed: PlacedFixture, group: Group): FixtureVi
   const lens = glowing(shape("upright tube", [half, r], (b) => turn(b, profile, { segments: 30, glow })), shadeMaterial(), tubeGlow);
   group.add(lens);
   return { group, lens, lensArea: 2 * Math.PI * r * shine, diffuse: true, hole: null };
+}
+
+/** A frosted lens level with the drywall, between two thin edges of its channel that the plaster runs up to. */
+export function buildCeilingRing(placed: PlacedFixture, group: Group): FixtureVisual {
+  const { fixture, product } = placed;
+  const { middle, lens: width } = ceilingRingOf(product);
+  orient(group, fixture.position, new Vector3(...fixture.normal).normalize(), new Vector3(...placed.front));
+  const [inner, outer] = [middle - width / 2, middle + width / 2];
+  const segments = Math.min(220, Math.round(64 + middle * 84));
+  // The ceiling has no slot for it, so all of it lies on top, as thin as it can be. Its edges are level with the lens, or they would shade it.
+  const [edge, deep] = [0.0008, 0.0015];
+  const sides = shape("ceiling ring edges", [inner, outer], (b) => {
+    turn(b, [[inner - edge, -0.0001], [inner - edge, 0.0003 - deep], [inner - edge + 0.0003, -deep], [inner, -deep]], { segments });
+    turn(b, [[outer, -deep], [outer + edge - 0.0003, -deep], [outer + edge, 0.0003 - deep], [outer + edge, -0.0001]], { segments });
+  });
+  add(group, sides, bodyMaterial(shownFinish(fixture.product) || "white"));
+  const glass = shape("ceiling ring lens", [inner, outer], (b) => turn(b, [[inner, -deep], [middle, -deep], [outer, -deep]], { segments, glow: [1, 1, 1] }));
+  const lens = glowing(glass, lensMaterial(), () => 1);
+  group.add(lens);
+  return { group, lens, lensArea: Math.PI * (outer ** 2 - inner ** 2), diffuse: true, hole: null };
 }

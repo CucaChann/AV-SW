@@ -450,6 +450,22 @@ describe("published light output", () => {
     expect(issuesFor(file)).toEqual(wrong);
   });
 
+  it("wants a length of strip for each diameter of a ring, or for none", () => {
+    const file = detailedFile();
+    const { specs } = file.families[0];
+    const withSpecs = (more: object) => {
+      file.families[0].specs = { ...(specs as object), ...more };
+      return issuesFor(file);
+    };
+    const rings = { "physical.ringDiametersIn": { value: [24, 36], unit: "in", source: cited } };
+    const strips = (value: number[]) => ({ "linear.ringStripLengthsFt": { value, unit: "ft", source: cited } });
+    const wrong = ["linear.ringStripLengthsFt needs one length for each of physical.ringDiametersIn"];
+    expect(withSpecs(rings)).toEqual([]);
+    expect(withSpecs({ ...rings, ...strips([7, 10]) })).toEqual([]);
+    expect(withSpecs({ ...rings, ...strips([7]) })).toEqual(wrong);
+    expect(withSpecs(strips([7]))).toEqual(wrong);
+  });
+
   it("won't rule out what the row itself is", () => {
     const file = detailedFile();
     file.photometry[0].notOfferedIn = { colorModes: ["static-white"], cctK: [3000], source: cited };

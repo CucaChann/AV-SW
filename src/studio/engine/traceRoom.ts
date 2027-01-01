@@ -341,7 +341,10 @@ export class TraceModel {
       }
       if (light.kind === "ring") {
         const width = visual.lensArea / (2 * Math.PI * Math.hypot(...light.halfU));
-        return { light, radius: width / (isTube(placed.product.option) ? 2 * Math.PI : 4), lensArea: visual.lensArea, diffuse: visual.diffuse };
+        const { option } = placed.product;
+        // Half of what is seen of it: a tube glows all around, a ring that hangs on both of its flat sides, one in the ceiling on the lower.
+        const sides = isTube(option) ? Math.PI : option.form === "ceiling-ring" ? 1 : 2;
+        return { light, radius: width / sides / 2, lensArea: visual.lensArea, diffuse: visual.diffuse };
       }
       // Half the width of a disc, or of a globe or shade as it is seen from the side.
       const radius = Math.sqrt(visual.lensArea) * (visual.diffuse ? 0.3 : 0.564);

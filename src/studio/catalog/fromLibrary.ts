@@ -159,27 +159,31 @@ function shadeSize(family: Family, { label }: Photometry) {
   return undefined;
 }
 
-/** A glowing tube that hangs as one piece: bent into a ring, or upright. Nobody draws it from end to end. */
-function tubeForm(family: Family): "pendant-hoop" | "pendant-loop" | "pendant-tube" | null {
-  if (family.category !== "lighting.linear" || family.mounting !== "pendant") return null;
+/** Light by the foot that comes as one piece: bent into a ring, or as a tube that hangs upright. Nobody draws it from end to end. */
+function wholeForm(family: Family): "ceiling-ring" | "pendant-hoop" | "pendant-loop" | "pendant-tube" | null {
+  if (family.category !== "lighting.linear") return null;
+  const ring = numberListSpec(family, "physical.ringDiametersIn") !== null;
+  if (family.mounting === "linear-recessed") return ring ? "ceiling-ring" : null;
+  if (family.mounting !== "pendant") return null;
   const upright = /\bhangs upright\b/i.test(family.description ?? "");
-  if (numberListSpec(family, "physical.ringDiametersIn")) return upright ? "pendant-loop" : "pendant-hoop";
+  if (ring) return upright ? "pendant-loop" : "pendant-hoop";
   return upright ? "pendant-tube" : null;
 }
 
-const isRun = (family: Family) => family.category === "lighting.linear" && tubeForm(family) === null;
+const isRun = (family: Family) => family.category === "lighting.linear" && wholeForm(family) === null;
 
 const formOf = (family: Family, row: Photometry): FixtureForm =>
-  tubeForm(family) ?? (isRun(family) || !family.mounting ? "linear" : MOUNTED[family.mounting].form(row));
+  wholeForm(family) ?? (isRun(family) || !family.mounting ? "linear" : MOUNTED[family.mounting].form(row));
 
-/** A size that a tube comes in, inches, and how many feet of tube that is. */
-type Size = { inches: number; feet: number };
+/** A size that a tube or a ring comes in, inches, and how many feet of light that is. `strip` is how many the sheet counts for its load. */
+type Size = { inches: number; feet: number; strip?: number };
 
 /** Every diameter a ring is made in, or the lengths of an upright tube in whole feet. */
 function sizesOf(family: Family, row: Photometry): Size[] {
   const rings = numberListSpec(family, "physical.ringDiametersIn");
   // The printed width is from outside to outside, the tube is measured along its middle.
-  if (rings) return rings.value.map((inches) => ({ inches, feet: (Math.PI * (inches - (numberSpec(family, "physical.widthIn")?.value ?? 0))) / 12 }));
+  const strips = numberListSpec(family, "linear.ringStripLengthsFt");
+  if (rings) return rings.value.map((inches, i) => ({ inches, feet: (Math.PI * (inches - (numberSpec(family, "physical.widthIn")?.value ?? 0))) / 12, strip: strips?.value[i] }));
   const [least = 12, most = 12, step = 1] = ["linear.minLengthIn", "linear.maxLengthIn", "linear.lengthIncrementIn"].map((key) => numberSpec(family, key)?.value);
   const longest = Math.min(most, row.maxLengthIn?.value ?? most);
   return Array.from({ length: Math.floor(longest / 12) }, (_, i) => ({ inches: (i + 1) * 12, feet: i + 1 })).filter(({ inches }) => inches >= least && (inches - least) % step === 0);
@@ -245,8 +249,12 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
   }
   if (size) {
     lumens = lumensPerFt && Math.round(lumensPerFt * size.feet);
-    watts = wattsPerFt && Math.round(wattsPerFt * size.feet * 10) / 10;
-    assumptions.push(`Lumens and watts are the sheet's for a foot of tube, times ${tidy(size.feet)} ft of it`);
+    watts = wattsPerFt && Math.round(wattsPerFt * (size.strip ?? size.feet) * 10) / 10;
+    assumptions.push(
+      size.strip
+        ? `Lumens are the sheet's for a foot of light, times ${tidy(size.feet)} ft around the ring. Watts are for the ${size.strip} ft of strip that the sheet counts for this size`
+        : `Lumens and watts are the sheet's for a foot of tube, times ${tidy(size.feet)} ft of it`,
+    );
   }
 
   const citedText = ({ text, source }: { text: string; source: SourceRef }): CitedText => ({ text, citation: cite(source) });
@@ -263,7 +271,8 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
 
   return {
     id: size ? `${row.id}:${size.inches}` : row.id,
-    label: size ? `${size.inches} in, ${label}` : label,
+    // Ceilings are measured in feet.
+    label: size ? `${form === "ceiling-ring" ? `${tidy(size.inches / 12)} ft` : `${size.inches} in`}, ${label}` : label,
     distribution: spreadOf(form, row),
     form,
     beamDeg: row.beamAngleDeg,
@@ -391,7 +400,7 @@ export function libraryLights(library: Library): LightFamily[] {
       controls: controlTypes((version.led === "tunable-white" ? methods("dimming.tunableMethods") : undefined) ?? methods("dimming.methods") ?? []),
       finishes: textListSpec(family, "finish.options")?.value ?? [],
       ratings: textListSpec(family, "environment.ratings")?.value,
-      options: tubeForm(family)
+      options: wholeForm(family)
         ? version.rows.flatMap((row) => sizesOf(family, row).map((size) => optionOf(library, family, version, row, cite, size)))
         : version.rows.map((row) => optionOf(library, family, version, row, cite)),
       review: isVerified(family) && version.rows.every(isVerified) ? "verified" : "proposed",

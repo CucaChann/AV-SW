@@ -5,7 +5,7 @@
  * split by color temperature when a zone mixes products. Moving a dimmer then
  * only changes how layers are added up, so scenes switch instantly.
  */
-import { barOf, BEFORE_LENS, cylinderOf, gapOf, globeOf, headOf, KNUCKLE, panelOf, PLATE, ringOf, seatOf, SET_BACK, shortestDrop, tubeOf } from "../catalog/bodies";
+import { barOf, BEFORE_LENS, ceilingRingOf, cylinderOf, gapOf, globeOf, headOf, KNUCKLE, panelOf, PLATE, ringOf, seatOf, SET_BACK, shortestDrop, tubeOf } from "../catalog/bodies";
 import { canLean, FORMS, isHangingLine, isTube } from "../catalog/forms";
 import type { Catalog, ColorMode } from "../catalog/types";
 import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
@@ -224,6 +224,7 @@ function lightPlace(fixture: Fixture, product: ResolvedProduct, axis: Vec3): Vec
     case "downlight":
     case "adjustable":
     case "wall-washer":
+    case "ceiling-ring":
     case "step":
     case "in-ground":
     case "linear":
@@ -246,6 +247,8 @@ export function placeFixture(fixture: Fixture, product: ResolvedProduct, layer: 
       const { radius, band } = ringOf(product);
       return { ...placed, ring: ring(cross(axis, front), radius - band / 2) };
     }
+    case "ceiling-ring":
+      return { ...placed, ring: ring(cross(axis, front), ceilingRingOf(product).middle) };
     case "pendant-hoop":
     case "pendant-loop": {
       const { radius, half } = tubeOf(product);

@@ -22,7 +22,7 @@ import { luminanceOf, type Rgb } from "../photometry/color";
 import { lightList } from "../report/format";
 import { ceilingHeightAt } from "../scene/frames";
 import { shellOf } from "../scene/shell";
-import { hungTubeLuminance, isDiffuse, lampPlaces, lensLuminance, runLumens, sceneLighting, tubeLuminance, type SceneLighting, type SurfaceLight } from "./lighting";
+import { evenLuminance, isDiffuse, lampPlaces, lensLuminance, runLumens, sceneLighting, tubeLuminance, type SceneLighting, type SurfaceLight } from "./lighting";
 import { exportIesFiles, productLabel, type IesSet } from "./sceneFiles";
 
 export type ExportCamera = {
@@ -214,7 +214,7 @@ const stripOf = ([a, b]: [Vec3, Vec3], area: number) => {
 };
 /** What Blender needs to know of a light that doesn't come from one place. */
 function spreadOut(placed: PlacedFixture, visual: FixtureVisual): Pick<FixtureEntry, "luminance" | "places" | "strip"> {
-  const luminance = hungTubeLuminance(placed, visual);
+  const luminance = evenLuminance(placed, visual);
   if (luminance !== null) return { luminance: number(luminance, 2) };
   if (placed.ring || isTube(placed.product.option)) return { places: lampPlaces(placed).map(vector) };
   return placed.ends ? { strip: stripOf(placed.ends, visual.lensArea) } : {};
@@ -477,6 +477,7 @@ function lampRadius({ fixture, product }: PlacedFixture, room: Room) {
       return 0.06;
     case "picture":
       return 0.01;
+    case "ceiling-ring":
     case "step":
     case "in-ground":
     case "wall-panel":

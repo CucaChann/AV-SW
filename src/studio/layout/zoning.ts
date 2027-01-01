@@ -14,6 +14,7 @@ const FORM_ZONE: Record<LightOption["form"], string> = {
   downlight: "Downlights",
   adjustable: "Accents",
   "wall-washer": "Wall wash",
+  "ceiling-ring": "Ceiling rings",
   surface: "Surface lights",
   track: "Track",
   "pendant-cone": "Pendants",

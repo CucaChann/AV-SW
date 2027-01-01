@@ -17,12 +17,15 @@ export type FormFacts = {
   tilts?: { always: boolean; unprinted: number };
   /** Long enough for its direction to matter. */
   turns?: boolean;
+  /** Built in, but so wide that it needs its own place between the walls and on one level of the ceiling. */
+  wide?: boolean;
 };
 
 export const FORMS: Record<FixtureForm, FormFacts> = {
   downlight: { mount: "ceiling", place: "the ceiling", sits: "Recessed in the ceiling", inGroups: true, builtIn: true },
   adjustable: { mount: "ceiling", place: "the ceiling", sits: "Recessed in the ceiling", inGroups: true, builtIn: true, tilts: { always: true, unprinted: 30 } },
   "wall-washer": { mount: "ceiling", place: "the ceiling", sits: "Recessed in the ceiling", inGroups: true, builtIn: true },
+  "ceiling-ring": { mount: "ceiling", place: "the ceiling", sits: "Recessed in the ceiling", inGroups: false, builtIn: true, wide: true },
   surface: { mount: "ceiling", place: "the ceiling", sits: "On the ceiling", inGroups: true, builtIn: false, tilts: { always: false, unprinted: 45 } },
   track: { mount: "ceiling", place: "the ceiling", sits: "On track", inGroups: true, builtIn: false, tilts: { always: true, unprinted: 90 } },
   "pendant-cone": { mount: "pendant", place: "the ceiling, or what it hangs over,", sits: "Hangs", inGroups: false, builtIn: false },
@@ -50,6 +53,9 @@ export const FORMS: Record<FixtureForm, FormFacts> = {
 
 /** A pendant that is a glowing tube. It shines to all sides along its whole length. */
 export const isTube = ({ form }: { form: FixtureForm }) => form === "pendant-hoop" || form === "pendant-loop" || form === "pendant-tube";
+
+/** What glows evenly all over, so that its shape alone says where its light goes: a tube, or the frosted ring of a lens in the ceiling. */
+export const glowsEvenly = (option: { form: FixtureForm }) => isTube(option) || option.form === "ceiling-ring";
 
 export const isPendant = ({ form }: { form: FixtureForm }) => FORMS[form].mount === "pendant";
 

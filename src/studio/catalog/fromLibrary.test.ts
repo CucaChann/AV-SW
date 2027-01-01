@@ -319,6 +319,25 @@ describe("library products in the studio", () => {
     });
   });
 
+  it("makes one light of a ring that is plastered into the ceiling, with the load its sheet counts", () => {
+    const specs = { "physical.widthIn": spec(0.55), "physical.ringDiametersIn": spec([30, 216]), "linear.ringStripLengthsFt": spec([8, 57]) };
+    const ring = (change: Partial<Family>) =>
+      libraryLights(
+        library([family({ category: "lighting.linear", mounting: "linear-recessed", specs, ...change })], [row({ label: "Diffused lens, 5 W/ft", distribution: "linear-diffuse", beamAngleDeg: undefined, lumens: undefined, lumensPerFt: 300, wattsPerFt: 5 })]),
+      )[0];
+    const { group, options, profile, flush } = ring({});
+    expect([group, profile, flush]).toEqual(["Recessed", undefined, undefined]);
+    expect(options.map(({ id, label, form }) => [id, label, form])).toEqual([
+      ["acme-d2-25:30", "2.5 ft, Diffused lens, 5 W/ft", "ceiling-ring"],
+      ["acme-d2-25:216", "18 ft, Diffused lens, 5 W/ft", "ceiling-ring"],
+    ]);
+    // Its light is what fits around the ring. Its load is for the 8 ft of strip that the sheet sizes the supply for.
+    expect(options[0]).toMatchObject({ lumens: Math.round((300 * Math.PI * 29.45) / 12), watts: 40, distribution: "linear-diffuse" });
+    expect(options[0].assumptions!.join()).toMatch(/times 7\.71 ft around the ring\. Watts are for the 8 ft of strip/);
+    // Straight ones stay lines, level with the drywall.
+    expect(ring({ specs: { "physical.widthIn": spec(0.55) } })).toMatchObject({ group: "Linear", flush: true, options: [{ form: "linear" }] });
+  });
+
   it("aims a track light unless the sheet says it is fixed", () => {
     const [light] = libraryLights(library([family({ mounting: "track" })], [row(), row({ id: "fixed", aiming: "fixed" }), row({ id: "aimed", aiming: "adjustable" })]));
     expect(light.options.map((option) => tiltLimit({ family: light, option }))).toEqual([

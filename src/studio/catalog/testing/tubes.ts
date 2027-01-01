@@ -1,4 +1,4 @@
-/** Pendants for tests that are one glowing tube, a metre across or long. */
+/** Lights for tests that are one glowing tube, or a ring in the ceiling, a metre across or long. */
 import type { FixtureForm, LightFamily } from "../types";
 
 const tube = (form: FixtureForm, span = 1): LightFamily => ({
@@ -23,3 +23,10 @@ export const HOOP = tube("pendant-hoop");
 export const LOOP = tube("pendant-loop");
 /** A straight tube that hangs upright. */
 export const UPRIGHT = tube("pendant-tube");
+/** A ring of frosted lens that is plastered into the ceiling. */
+export const CEILING_RING: LightFamily = {
+  ...tube("ceiling-ring"),
+  group: "Recessed",
+  size: { width: 0.014 },
+  options: [{ id: "o", label: "Version", distribution: "linear-diffuse", form: "ceiling-ring", lumens: 2000, watts: 30, span: 1 }],
+};

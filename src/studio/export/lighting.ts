@@ -14,7 +14,7 @@ import {
 } from "../light/assemble";
 import type { LayerMix } from "../light/solver";
 import type { HideGroup } from "../engine/cutaway";
-import { isTube } from "../catalog/forms";
+import { glowsEvenly } from "../catalog/forms";
 import type { LightingScene, Room, StudioDocument, Vec3 } from "../model/types";
 import { sampleTable, type DistributionTable } from "../photometry/distribution";
 import type { Rgb } from "../photometry/color";
@@ -99,9 +99,9 @@ export function tubeLuminance(placed: PlacedRun, { lens, glowWidth }: Pick<RunVi
   return (runLumens(placed) / (Math.PI * glowWidth * placed.litLength)) * glowPeak(lens);
 }
 
-/** The same for a pendant that is a tube. With an IES file it shines as the file says, from lamps. */
-export const hungTubeLuminance = (placed: PlacedFixture, visual: Pick<FixtureVisual, "lens" | "lensArea">): number | null =>
-  isTube(placed.product.option) && !placed.product.measured && placed.product.lumens > 0 ? lensLuminance(placed, visual) : null;
+/** The same for a pendant that is a tube, and for a ring in the ceiling. With an IES file they shine as the file says, from lamps. */
+export const evenLuminance = (placed: PlacedFixture, visual: Pick<FixtureVisual, "lens" | "lensArea">): number | null =>
+  glowsEvenly(placed.product.option) && !placed.product.measured && placed.product.lumens > 0 ? lensLuminance(placed, visual) : null;
 
 /**
  * Where the lamps of a fixture go that stand in for its light, each with the

@@ -11,6 +11,7 @@ export type FixtureForm =
   | "downlight"
   | "adjustable"
   | "wall-washer"
+  | "ceiling-ring"
   | "surface"
   | "track"
   | "pendant-cone"

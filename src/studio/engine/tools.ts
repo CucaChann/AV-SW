@@ -1,7 +1,7 @@
 /** What the pointer does in the 3D view: select, move, aim, place and measure. */
-import { extentOf, lineOf } from "../catalog/bodies";
+import { extentOf, lineOf, outlineOf } from "../catalog/bodies";
 import { FORMS, isHangingLine } from "../catalog/forms";
-import { openingOf, tiltLimit, type Catalog } from "../catalog/types";
+import { tiltLimit, type Catalog } from "../catalog/types";
 import { resolveProduct } from "../catalog/resolve";
 import { zoneForNew } from "../layout/zoning";
 import { aimedAt, aimFixture } from "../light/aiming";
@@ -798,7 +798,7 @@ export class StudioTools {
       const placed = this.fixtureAt(tool.product, x, y);
       if (placed) {
         const resolved = resolveProduct(this.catalog(), tool.product, document.ies);
-        const radius = Math.max(0.04, openingOf(resolved) / 2 + 0.02);
+        const radius = Math.max(0.04, outlineOf(resolved) + 0.02);
         this.preview.push({ kind: "ring", center: placed.position, normal: placed.normal, radius, color: ACCENT, width: 3 });
         if (placed.drop) {
           // Where it will hang, and how high that is.
@@ -965,7 +965,7 @@ export class StudioTools {
     if (!placed) return [];
     const { fixture, product, position, axis } = placed;
     const hangs = fixture.mount === "pendant";
-    const radius = hangs ? extentOf(product).radius + 0.02 : Math.max(0.045, openingOf(product) / 2 + 0.025);
+    const radius = hangs ? extentOf(product).radius + 0.02 : Math.max(0.045, outlineOf(product) + 0.025);
     const items: OverlayItem[] = placed.ends
       ? [{ kind: "line", points: placed.ends, color, width: selected ? 5 : 3 }]
       : [{ kind: "ring", center: position, normal: placed.ring ? normalize(cross(...placed.ring)) : openingFaces(placed), radius, color, width: selected ? 3 : 2 }];
