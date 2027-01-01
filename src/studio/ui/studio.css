@@ -2405,7 +2405,8 @@
 }
 
 .st-card i {
-  display: block;
+  display: grid;
+  place-items: center;
   aspect-ratio: 16 / 10;
   margin-bottom: 7px;
   border-radius: 10px;

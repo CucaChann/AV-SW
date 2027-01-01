@@ -93,7 +93,7 @@ export function StartScreen({ base, catalog, brands, products, onOpen, onOpenFil
               {kept.map((item) => (
                 <li key={item.id}>
                   <button type="button" className="st-card" onClick={() => openKept(item)}>
-                    <i style={item.picture ? { backgroundImage: `url("${item.picture}")` } : undefined} />
+                    <i style={item.picture ? { backgroundImage: `url("${item.picture}")` } : undefined}>{item.picture ? null : <Lamp />}</i>
                     <b>{item.name}</b>
                     <small>{ago(item.savedAt)}</small>
                   </button>
