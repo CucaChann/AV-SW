@@ -132,7 +132,8 @@ describe("every light in the catalog", () => {
       if (row) {
         // As long as the sheet says, or as the version is, with its light in the middle of what glows.
         near(row.length, product.option.span ?? printed!.width!);
-        if (printed?.height) near(row.height, printed.height);
+        // What a recessed light has above the ceiling isn't drawn.
+        if (printed?.height) near(row.height, builtIn ? 0 : printed.height);
         const wide = row.kind === "heads" ? Math.max(row.width, row.across) : row.width;
         // Plaster covers the edge around a trimless one.
         const edge = row.bare ? 0.007 : 0;

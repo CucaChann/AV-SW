@@ -29,10 +29,10 @@ const FINISHES: Array<[RegExp, Look]> = [
   [/brass|gold/i, { color: "#cdb07a", metalness: 1, roughness: 0.27, micro: SATIN }],
   [/copper/i, { color: "#b9795a", metalness: 1, roughness: 0.28, micro: SATIN }],
   [/champagne/i, { color: "#cbbba0", metalness: 1, roughness: 0.34, micro: SATIN }],
-  [/graphite|anthracite/i, { color: "#434448", metalness: 0.7, roughness: 0.42, micro: LACQUER }],
+  [/graphite|anthracite|gun ?metal/i, { color: "#434448", metalness: 0.7, roughness: 0.42, micro: LACQUER }],
   [/gr[ae]y/i, { color: "#85868a", metalness: 0.1, roughness: 0.53, micro: LACQUER }],
   [/nickel|alumin|\balu\b|silver|chrome|steel|satin|platinum|haze|specular|clear diffuse|mirror|anodi[sz]ed|natural metal/i, { color: "#c4c3bf", metalness: 1, roughness: 0.32, micro: SATIN }],
-  [/\bsand\b/i, { color: "#c9bda6", metalness: 0, roughness: 0.53, micro: LACQUER }],
+  [/\bsand\b|\bbeige\b/i, { color: "#c9bda6", metalness: 0, roughness: 0.53, micro: LACQUER }],
   [/espresso/i, { color: "#33261f", metalness: 0, roughness: 0.55 }],
   [/walnut/i, { color: "#5d4331", metalness: 0, roughness: 0.55 }],
   [/cherry/i, { color: "#7c4630", metalness: 0, roughness: 0.55 }],
@@ -119,7 +119,7 @@ export function reflectorOf(finish: string, plain: ReflectorName): ReflectorName
   return own ?? (inside === null ? plain : /white/i.test(inside) ? "white" : "satin");
 }
 const INSIDES: Array<[RegExp, ReflectorName]> = [
-  [/black|bronze|graphite|anthracite/i, "dark"],
+  [/black|bronze|graphite|anthracite|gun ?metal/i, "dark"],
   [/gold|brass/i, "gold"],
   [/copper/i, "copper"],
   [/champagne/i, "champagne"],
