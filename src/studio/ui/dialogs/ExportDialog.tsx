@@ -66,7 +66,7 @@ export function ExportDialog({ onSaveRoom, onClose }: { /** Gives the name of th
       }
     }
     const { clientWidth, clientHeight } = engine.canvas;
-    const { file, missing } = await buildBlenderKit({ ...input, camera: { ...engine.rig.pose(), aspect: clientWidth / clientHeight }, exposure: engine.currentExposure });
+    const { file, missing } = await buildBlenderKit({ ...input, camera: { ...engine.rig.pose(), fov: engine.rig.perspective.fov, aspect: clientWidth / clientHeight }, exposure: engine.currentExposure });
     const name = `${slug(document.name)}-blender.zip`;
     return (await saveFile(name, new Blob([file], { type: "application/zip" }))) ? { name, missing } : null;
   };

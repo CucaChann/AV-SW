@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FORMS, isHangingLine } from "../catalog/forms";
 import { chosenVersion } from "../catalog/resolve";
 import { HEAT_STOPS, heatPosition } from "../engine/materials";
-import type { CameraMode } from "../engine/cameraRig";
+import type { CameraMode, CameraPose } from "../engine/cameraRig";
 import { StudioEngine, type DisplayMode, type EngineStatus, type Quality } from "../engine/studioEngine";
 import { StudioTools, type Tool } from "../engine/tools";
 import { isFurniture } from "../model/emptyRooms";
@@ -61,6 +61,8 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
   /** How much of the ray-traced picture is done. */
   const [traced, setTraced] = useState<number | null>(null);
   const [labels, setLabels] = useState(false);
+  /** Where the camera was when the engine was replaced. */
+  const left = useRef<CameraPose | null>(null);
 
   useEffect(() => {
     let live: StudioEngine;
@@ -82,6 +84,7 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
     live.onContextLost = () => setFailure("lost");
     onReady(live, liveTools);
     return () => {
+      left.current = live.rig.pose();
       onReady(null, null);
       liveTools.dispose();
       live.dispose();
@@ -93,11 +96,13 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
   useEffect(() => {
     if (!engine) return;
     engine.update(document, catalog, interacting);
-    if (shown.current?.engine !== engine || shown.current.id !== document.id) {
-      shown.current = { engine, id: document.id };
-      engine.showView(openingView(document, engine.aspect), false);
-      onCameraMode("orbit");
-    }
+    const before = shown.current;
+    if (before?.engine === engine && before.id === document.id) return;
+    shown.current = { engine, id: document.id };
+    // A new engine for the same room, for another quality, goes on from the same place and in the same way.
+    if (before?.id === document.id && left.current) return engine.showView(left.current, false);
+    engine.showView(openingView(document, engine.aspect), false);
+    onCameraMode("orbit");
   }, [engine, document, catalog, interacting, onCameraMode]);
   useEffect(() => tools?.setLabels(labels), [tools, labels]);
   useEffect(() => engine?.setMode(cameraMode), [engine, cameraMode]);

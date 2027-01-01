@@ -38,6 +38,8 @@ export class CameraRig {
   private room: Room | null = null;
   private paths: Paths | null = null;
   private aspect = 1;
+  /** The lens that was asked for, degrees; a narrow picture is shown with a wider one. */
+  private fov = this.perspective.fov;
   private enabled = true;
 
   constructor(
@@ -103,6 +105,7 @@ export class CameraRig {
   setAspect(aspect: number) {
     this.aspect = aspect;
     this.perspective.aspect = aspect;
+    this.perspective.fov = lensFor(this.fov, aspect);
     this.perspective.updateProjectionMatrix();
     this.fitPlan(false);
   }
@@ -150,7 +153,7 @@ export class CameraRig {
   pose(): CameraPose {
     const p = this.perspective.position;
     const t = this.mode === "walk" ? new Vector3(0, 0, -1).applyQuaternion(this.perspective.quaternion).add(p) : this.orbit.target;
-    return { position: [p.x, p.y, p.z], target: [t.x, t.y, t.z], fov: this.perspective.fov };
+    return { position: [p.x, p.y, p.z], target: [t.x, t.y, t.z], fov: this.fov };
   }
 
   jumpTo(pose: CameraPose) {
@@ -165,6 +168,7 @@ export class CameraRig {
   }
 
   private apply({ position, target, fov }: CameraPose) {
+    this.fov = fov;
     // A tall phone screen needs a wider vertical angle to show the same width.
     this.perspective.fov = lensFor(fov, this.aspect);
     this.perspective.updateProjectionMatrix();
