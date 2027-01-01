@@ -1,0 +1,5590 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "csl-eco-3in",
+      "kind": "spec-sheet",
+      "title": "ECO 3 in LED downlight ED3 and ED3L spec sheet",
+      "publisher": "csl",
+      "url": "https://www.lightology.com/img/prod/pdf/ECO%203%20Spec%20Sheet_110426.pdf",
+      "documentRevision": "Spec-00272, V-10.0, revised 09/11/26",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "csl-eco-3in-2025",
+      "kind": "spec-sheet",
+      "title": "ECO 3 in LED downlight ED3 and ED3L spec sheet, edition of March 2025",
+      "publisher": "csl",
+      "url": "https://www.lightology.com/img/prod/pdf/ECO%203_Spec_Sheet-070325.pdf",
+      "documentRevision": "Spec-00272, V-10.0, revised 03/14/25",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "csl-forme-dlt3",
+      "kind": "spec-sheet",
+      "title": "Forme 3 in LED downlight DLT3 spec sheet",
+      "publisher": "csl",
+      "url": "https://www.lightology.com/img/prod/pdf/FORME_DLT3_Spec_Sheet_112426.pdf",
+      "documentRevision": "Spec-00292, V-1.0, revised 03/30/26",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "csl-forme-clt3",
+      "kind": "spec-sheet",
+      "title": "Forme 3 in LED cylinder CLT3 spec sheet",
+      "publisher": "csl",
+      "url": "https://www.lightology.com/img/prod/pdf/FORME%20CLT%203%20Spec%20Sheet_1125-052026.pdf",
+      "documentRevision": "Spec-00291, V-1.0, revised 11/18/25",
+      "notes": "Read by Claude in December 2026."
+    }
+  ],
+  "families": [
+    {
+      "id": "csl-eco-3in-adjustable",
+      "manufacturerId": "csl",
+      "name": "ECO 3 in Adjustable",
+      "brand": "CSL",
+      "category": "lighting.downlight",
+      "description": "Adjustable downlight in a shallow housing only 2 1/2 in high, round or square, trimmed or trimless, with four beams and a warm dim version of CRI 98.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": [
+            "static-white",
+            "warm-dim"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, Warm Dim"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": [
+            "1800-3000"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, warm dim",
+            "excerpt": "1800K-3000K"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [
+            2700,
+            3000,
+            3500,
+            4000
+          ],
+          "unit": "K",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, Warm Dim"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, LED light engine, Color quality",
+            "excerpt": "90+ CRI, 2-Step SDCM"
+          },
+          "notes": "98 in warm dim."
+        },
+        "led.criOptions": {
+          "value": [
+            90,
+            98
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrices, CRI",
+            "excerpt": "90 CRI … 98 CRI"
+          },
+          "notes": "98 is warm dim."
+        },
+        "led.outputOptions": {
+          "value": [
+            "19.9 W",
+            "11.4 W",
+            "19.4 W warm dim"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Delivered lumens matrix",
+            "excerpt": "ED3 SAIC (19.9W) … ED3L (11.4W) … ED3 SAIC (19.4W)"
+          }
+        },
+        "dimming.methods": {
+          "value": [
+            "forward-phase",
+            "reverse-phase",
+            "0-10v"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Power supply, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1%"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [
+            1
+          ],
+          "unit": "%",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Power supply, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1%"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 2.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 6, drawing of ED3-RAST (read by eye)"
+          },
+          "notes": "Of the round trim, which is 4 5/16 in across. The square one opens 2 1/16 in and is 4 3/8 in wide; the trimless ones open 2 5/8 in."
+        },
+        "optics.beamOptions": {
+          "value": [
+            "10°",
+            "30°",
+            "50°",
+            "80°"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Silent Vu optics technology, Optics",
+            "excerpt": "50° Installed, 10°, 30°, 80° available"
+          }
+        },
+        "optics.lensOptions": {
+          "value": [
+            "Clear",
+            "Solite",
+            "Frosted",
+            "Linear spread",
+            "Hex louver"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Silent Vu optics technology, Media",
+            "excerpt": "Clear, Solite, Frosted, Linear Spread, Hex Louver"
+          }
+        },
+        "optics.maxTiltDeg": {
+          "value": 45,
+          "unit": "deg",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Silent Vu optics technology, Adjustable",
+            "excerpt": "0° to 45° tilt (Adjustable housings only)"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 2.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 5, ED3SAIC, ED3LSAIC",
+            "excerpt": "Minimum plenum height 2½\""
+          },
+          "notes": "The SAIC housing, 12 5/8 x 8 5/8 in."
+        },
+        "environment.ratings": {
+          "value": [
+            "damp",
+            "wet"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Listing; p. 3, Trim order matrix, footnote 3",
+            "excerpt": "UL Listed for Damp Location (All Styles) … UL Listed for Wet Location (Wet Location Trim Style) … WR (Wet Location Regressed) style only available for order in A (Adjustable) and in flanged trim options."
+          },
+          "notes": "Wet locations only with the wet location trim (WR). It comes adjustable and with a flange only, and fits the fixed housings too."
+        },
+        "certification.listings": {
+          "value": [
+            "cULus",
+            "CCEA",
+            "Title 24 JA8",
+            "ASTM E283"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Listing",
+            "excerpt": "cULus Listed … CCEA Approved (SAIC Models) … CA Title 24-JA8 Compliant (SAIC, NIC & RIC Models) … ASTM E283 Certified Airtight"
+          },
+          "notes": "Warm dim in the SAIC housing meets JA8 only with the 10°, 30° or 50° optic."
+        },
+        "finish.options": {
+          "value": [
+            "White",
+            "Black",
+            "Champagne",
+            "Champagne with white flange",
+            "Black with white flange",
+            "Silver with white flange"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Trim colors; p. 3",
+            "excerpt": "White … Champagne w/White Flange … Black w/White Flange … Silver w/White Flange"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120/277 V AC, 50/60 Hz",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Power supply, Input voltage",
+            "excerpt": "120/277V 50/60Hz"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order a housing with its light and a trim apart, for example ED3SAIC-309050-21S and ED3-RASTWT; adjustable trims fit the SAIC housing only",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix; p. 3, trims; p. 6",
+            "excerpt": "Example: ED3SAIC-309050-21S … TRIM ORDER MATRIX … adjustable SAIC models only"
+          }
+        },
+        {
+          "text": "The digits 27 in the code are the color: 27, 30, 35 or 40; the 19.9 W light ends in -21S, the 11.4 W one, ED3L, in -12S",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrices",
+            "excerpt": "Example: ED3SAIC-309050-21S … Example: ED3LSAIC-309050-12S"
+          }
+        },
+        {
+          "text": "Trimless takes a kit with its mud plate, for example ED3-KRASTWT, instead of the trim",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 3, Trimless mud kit",
+            "excerpt": "TRIMLESS MUD KIT (REFLECTOR + MUD PLATE) … Example: ED3-KRFSTWT"
+          }
+        },
+        {
+          "text": "The SAIC housing may touch insulation and is airtight; spray foam up to R6.8 for the static whites only",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Listing and Housing; p. 2",
+            "excerpt": "Shallow Plenum Adjustable IC … ASTM E283 Certified Airtight … SAIC models are UL Spray Foam (max R6.8) Compatible Luminaires at … 40°C Ambient (Static White CCTs Only)"
+          }
+        },
+        {
+          "text": "The SAIC housing takes ceilings 5/8 to 2 in thick. From 11/16 to 1 1/4 in add the thick ceiling adapter ED3-TC1, from 1 5/16 to 2 in ED3-TC2",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Housing; p. 4, Trim accessories",
+            "excerpt": "5/8\"-2\" ceiling thickness SAIC, 1/2\"-2\" ceiling thickness NC and RM … Thick Ceiling Adapter for ceilings 11/16\" to 1-1/4\" … Thick Ceiling Adapter for ceilings 1-5/16\" to 2\""
+          }
+        },
+        {
+          "text": "Dims by phase (TRIAC or ELV) at 120 V only; at 277 V use 0-10 V",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, footnote",
+            "excerpt": "TRIAC, ELV dimming for 120V only."
+          }
+        },
+        {
+          "text": "The hex louver ED3-HEX needs the media holder ED3-MHLDR, which fits the SAIC housing only, and goes without a second lens. Two lenses at once need the holder too",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 4, Accessories, Optical media, footnotes",
+            "excerpt": "MHLDR required when using a Hex Louver. … MHLDR Required when ordering 2 optical media and only compatible with SAIC & LSAIC. … Cannot be used with a second media."
+          }
+        },
+        {
+          "text": "Warm dim at 19.4 W meets California's Title 24 JA8 only with the 10°, 30° or 50° optic, not with the 80° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, footnote 2",
+            "excerpt": "Wattage Code -21 Title 24 JA-8 compliant only with 10°, 30° or 50° optic installed."
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "pp. 1-3, 5-7, 11-12"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The table of outputs names no trim; the test reports on pp. 11-12 were made in the SAIC housing with the round standard white trim, at 2700 K. The candela is printed for those only. The 11.4 W and the warm dim lights have no report. The warm dim output is printed for the whole range, without the color it was measured at, so those rows name no color temperature. The 10° optic is entered only where its report gives a candela: its real beam is about twice as wide as its name, and without a candela it would be drawn far too bright. Its other outputs are on p. 1. Openings and trims were read from the drawings by eye. The sheet prints 11/16 in on p. 4 and 1-1/16 in on p. 9 for the thinnest ceiling of the adapter ED3-TC1. CSL's own site and its beam files could not be reached, so the beams are drawn from the printed angle and, where printed, the candela."
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight",
+      "manufacturerId": "csl",
+      "name": "ECO 3 in Downlight",
+      "brand": "CSL",
+      "category": "lighting.downlight",
+      "description": "Fixed downlight, round or square, trimmed or trimless, with four beams and warm dim versions of CRI 98, in a shallow housing or for new construction and remodeling.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": [
+            "static-white",
+            "warm-dim"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, Warm Dim"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": [
+            "1800-3000"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, warm dim",
+            "excerpt": "1800K-3000K"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [
+            2700,
+            3000,
+            3500,
+            4000
+          ],
+          "unit": "K",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, Warm Dim"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, LED light engine, Color quality",
+            "excerpt": "90+ CRI, 2-Step SDCM"
+          },
+          "notes": "98 in warm dim."
+        },
+        "led.criOptions": {
+          "value": [
+            90,
+            98
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrices, CRI",
+            "excerpt": "90 CRI … 98 CRI"
+          },
+          "notes": "98 is warm dim."
+        },
+        "led.outputOptions": {
+          "value": [
+            "19.9 W",
+            "11.4 W",
+            "19.4 W warm dim",
+            "13.4 W warm dim"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Delivered lumens matrix",
+            "excerpt": "ED3 SAIC (19.9W) … ED3L (11.4W) … ED3 SAIC (19.4W) … ED3 NIC, RIC (13.4W)"
+          }
+        },
+        "dimming.methods": {
+          "value": [
+            "forward-phase",
+            "reverse-phase",
+            "0-10v"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Power supply, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1%"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [
+            1
+          ],
+          "unit": "%",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Power supply, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1%"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 2.375,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 6, drawing of ED3-RFST (read by eye)"
+          },
+          "notes": "Of the round trim, which is 4 5/16 in across. The square one opens 2 1/16 in and is 4 3/8 in wide; the trimless ones open 2 3/8 in."
+        },
+        "optics.beamOptions": {
+          "value": [
+            "10°",
+            "30°",
+            "50°",
+            "80°"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Silent Vu optics technology, Optics",
+            "excerpt": "50° Installed, 10°, 30°, 80° available"
+          }
+        },
+        "optics.lensOptions": {
+          "value": [
+            "Clear",
+            "Solite",
+            "Frosted",
+            "Linear spread",
+            "Hex louver"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Silent Vu optics technology, Media",
+            "excerpt": "Clear, Solite, Frosted, Linear Spread, Hex Louver"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 2.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 5, ED3SAIC, ED3LSAIC",
+            "excerpt": "Minimum plenum height 2½\""
+          },
+          "notes": "The SAIC housing, 12 5/8 x 8 5/8 in. The NIC and RIC lights are 4 1/8 in high and need 3 1/2 in above the ceiling."
+        },
+        "environment.ratings": {
+          "value": [
+            "damp",
+            "wet"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Listing; p. 3, Trim order matrix, footnote 3",
+            "excerpt": "UL Listed for Damp Location (All Styles) … UL Listed for Wet Location (Wet Location Trim Style) … WR (Wet Location Regressed) style only available for order in A (Adjustable) and in flanged trim options."
+          },
+          "notes": "Wet locations only with the wet location trim (WR). It comes adjustable and with a flange only, and fits the fixed housings too."
+        },
+        "certification.listings": {
+          "value": [
+            "cULus",
+            "CCEA",
+            "Title 24 JA8",
+            "ASTM E283"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Listing",
+            "excerpt": "cULus Listed … CCEA Approved (SAIC Models) … CA Title 24-JA8 Compliant (SAIC, NIC & RIC Models) … ASTM E283 Certified Airtight"
+          },
+          "notes": "CCEA, for Chicago, only in the SAIC housing. JA8 not for the 19.9 W lights ED3NC and ED3RM. Warm dim in the SAIC housing meets JA8 only with the 10°, 30° or 50° optic."
+        },
+        "finish.options": {
+          "value": [
+            "White",
+            "Black",
+            "Champagne",
+            "Champagne with white flange",
+            "Black with white flange",
+            "Silver with white flange"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Trim colors; p. 3",
+            "excerpt": "White … Champagne w/White Flange … Black w/White Flange … Silver w/White Flange"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120/277 V AC, 50/60 Hz",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Power supply, Input voltage",
+            "excerpt": "120/277V 50/60Hz"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order a housing with its light and a trim apart, for example ED3SAIC-309050-21S and ED3-RFSTWT",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix; p. 8, trim finishes",
+            "excerpt": "Example: ED3SAIC-309050-21S … ED3-RFSTWT"
+          }
+        },
+        {
+          "text": "The digits 27 in the code are the color: 27, 30, 35 or 40; the 19.9 W light ends in -21S, the 11.4 W one, ED3L, in -12S",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrices",
+            "excerpt": "Example: ED3SAIC-309050-21S … Example: ED3LSAIC-309050-12S"
+          }
+        },
+        {
+          "text": "Trimless takes a kit with its mud plate, for example ED3-KRFSTWT for the SAIC housing, instead of the trim. For the other versions it comes round only, in the style RM",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 3, Trimless mud kit and its footnote",
+            "excerpt": "TRIMLESS MUD KIT (REFLECTOR + MUD PLATE) … Example: ED3-KRFSTWT … NC (Fixed), RM (Remodel) housing types only … S (Square) and A (Adjustable) not available for RM Reflector Style."
+          }
+        },
+        {
+          "text": "For fixed light the 11.4 W and the 13.4 W warm dim lights also come without the shallow housing: NIC for new construction, RIC for remodeling",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrices, Installation type",
+            "excerpt": "NIC New Construction Fixed IC … RIC Remodel Fixed IC"
+          }
+        },
+        {
+          "text": "The 19.9 W light for new construction or remodeling, ED3NC or ED3RM, isn't marked IC: keep insulation away from it or take the SAIC housing",
+          "warning": true,
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Installation type; p. 1, Listing",
+            "excerpt": "NC New Construction Fixed … RM Remodel Fixed … IC Rated and Non IC Rated Available"
+          }
+        },
+        {
+          "text": "The SAIC housing may touch insulation and is airtight; spray foam up to R6.8 for the static whites only",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Listing and Housing; p. 2",
+            "excerpt": "Shallow Plenum Adjustable IC … ASTM E283 Certified Airtight … SAIC models are UL Spray Foam (max R6.8) Compatible Luminaires at … 40°C Ambient (Static White CCTs Only)"
+          }
+        },
+        {
+          "text": "The SAIC housing takes ceilings 5/8 to 2 in thick. From 11/16 to 1 1/4 in add the thick ceiling adapter ED3-TC1, from 1 5/16 to 2 in ED3-TC2. The NC and RM versions take 1/2 to 2 in",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Housing; p. 4, Trim accessories",
+            "excerpt": "5/8\"-2\" ceiling thickness SAIC, 1/2\"-2\" ceiling thickness NC and RM … Thick Ceiling Adapter for ceilings 11/16\" to 1-1/4\" … Thick Ceiling Adapter for ceilings 1-5/16\" to 2\""
+          }
+        },
+        {
+          "text": "Dims by phase (TRIAC or ELV) at 120 V only; at 277 V use 0-10 V",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, footnote",
+            "excerpt": "TRIAC, ELV dimming for 120V only."
+          }
+        },
+        {
+          "text": "The hex louver ED3-HEX needs the media holder ED3-MHLDR, which fits the SAIC housing only, and goes without a second lens. Two lenses at once need the holder too",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 4, Accessories, Optical media, footnotes",
+            "excerpt": "MHLDR required when using a Hex Louver. … MHLDR Required when ordering 2 optical media and only compatible with SAIC & LSAIC. … Cannot be used with a second media."
+          }
+        },
+        {
+          "text": "Warm dim at 19.4 W meets California's Title 24 JA8 only with the 10°, 30° or 50° optic, not with the 80° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, footnote 2",
+            "excerpt": "Wattage Code -21 Title 24 JA-8 compliant only with 10°, 30° or 50° optic installed."
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "pp. 1-3, 5-8, 11-12"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The table of outputs names no trim; the test reports on pp. 11-12 were made in the SAIC housing with the round standard white trim, at 2700 K. The candela is printed for those only. The 11.4 W and the warm dim lights have no report. The warm dim output is printed for the whole range, without the color it was measured at, so those rows name no color temperature. The 10° optic is entered only where its report gives a candela: its real beam is about twice as wide as its name, and without a candela it would be drawn far too bright. Its other outputs are on p. 1. Openings and trims were read from the drawings by eye. The sheet prints 11/16 in on p. 4 and 1-1/16 in on p. 9 for the thinnest ceiling of the adapter ED3-TC1. CSL's own site and its beam files could not be reached, so the beams are drawn from the printed angle and, where printed, the candela."
+      }
+    },
+    {
+      "id": "csl-eco-3in-wall-wash",
+      "manufacturerId": "csl",
+      "name": "ECO 3 in Wall Wash",
+      "brand": "CSL",
+      "category": "lighting.downlight",
+      "description": "Downlight with a reflector that washes the wall beside it, round or square, in four outputs.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": [
+            "static-white",
+            "warm-dim"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, Warm Dim"
+          }
+        },
+        "led.warmDimRangesK": {
+          "value": [
+            "1800-3000"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, warm dim",
+            "excerpt": "1800K-3000K"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [
+            2700,
+            3000,
+            3500,
+            4000
+          ],
+          "unit": "K",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, Warm Dim"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, LED light engine, Color quality",
+            "excerpt": "90+ CRI, 2-Step SDCM"
+          },
+          "notes": "98 in warm dim."
+        },
+        "led.criOptions": {
+          "value": [
+            90,
+            98
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrices, CRI",
+            "excerpt": "90 CRI … 98 CRI"
+          },
+          "notes": "98 is warm dim."
+        },
+        "led.outputOptions": {
+          "value": [
+            "19.9 W",
+            "11.4 W",
+            "19.4 W warm dim",
+            "13.4 W warm dim"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Delivered lumens matrix",
+            "excerpt": "ED3 SAIC (19.9W) … ED3L (11.4W) … ED3 SAIC (19.4W) … ED3 NIC, RIC (13.4W)"
+          }
+        },
+        "dimming.methods": {
+          "value": [
+            "forward-phase",
+            "reverse-phase",
+            "0-10v"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Power supply, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1%"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [
+            1
+          ],
+          "unit": "%",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Power supply, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1%"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 2.125,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 6, drawing of ED3-RFWW2 (read by eye)"
+          },
+          "notes": "Of the round trim, which is 4 5/16 in across. The square one opens 1 11/16 x 1 15/16 in and is 4 3/8 in wide."
+        },
+        "physical.housingHeightIn": {
+          "value": 2.5,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 5, ED3SAIC, ED3LSAIC",
+            "excerpt": "Minimum plenum height 2½\""
+          },
+          "notes": "The SAIC housing, 12 5/8 x 8 5/8 in. The NIC and RIC lights are 4 1/8 in high and need 3 1/2 in above the ceiling."
+        },
+        "environment.ratings": {
+          "value": [
+            "damp"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Listing",
+            "excerpt": "UL Listed for Damp Location (All Styles) … UL Listed for Wet Location (Wet Location Trim Style)"
+          },
+          "notes": "Wet locations need the wet location trim (WR), which doesn't wash a wall."
+        },
+        "certification.listings": {
+          "value": [
+            "cULus",
+            "CCEA",
+            "Title 24 JA8",
+            "ASTM E283"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Listing",
+            "excerpt": "cULus Listed … CCEA Approved (SAIC Models) … CA Title 24-JA8 Compliant (SAIC, NIC & RIC Models) … ASTM E283 Certified Airtight"
+          },
+          "notes": "CCEA, for Chicago, only in the SAIC housing. JA8 not for the 19.9 W lights ED3NC and ED3RM. Warm dim in the SAIC housing meets JA8 only with the 10°, 30° or 50° optic."
+        },
+        "finish.options": {
+          "value": [
+            "White",
+            "Black",
+            "Champagne"
+          ],
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Trim colors; p. 3",
+            "excerpt": "White … Champagne w/White Flange … Black w/White Flange … Silver w/White Flange"
+          },
+          "notes": "The colors with a white flange come in the standard and wet location trims only."
+        },
+        "electrical.inputVoltage": {
+          "value": "120/277 V AC, 50/60 Hz",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Power supply, Input voltage",
+            "excerpt": "120/277V 50/60Hz"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order a housing with its light and the wall wash trim apart, for example ED3SAIC-309050-21S and ED3-RFWW2 with its color",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix; pp. 3 and 6, trims",
+            "excerpt": "Example: ED3SAIC-309050-21S … ED3-RFWW2"
+          }
+        },
+        {
+          "text": "The wall wash trim is fixed and comes with a flange only, not trimless",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 3, Trim order matrix, footnote 1",
+            "excerpt": "DF (Dead Front) and WW2 (Wall Wash) styles only available in F (Fixed) and in flanged trim."
+          }
+        },
+        {
+          "text": "The light comes with the 50° optic. By the sheet of March 2025 the wall wash trim ships with the 80° one, which CSL recommends for it; the newer sheet doesn't say. Ask CSL whether to order ED3-80-OPTIC too (warm dim: ED3-80-OPTIC-WD)",
+          "source": {
+            "sourceId": "csl-eco-3in-2025",
+            "locator": "p. 2, order matrix, Optic; p. 3, footnote to the trims; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … WW (Wall Wash) style trim ships with recommended 80° optic … ED3-80-OPTIC … ED3-80-OPTIC-WD"
+          }
+        },
+        {
+          "text": "The digits 27 in the code are the color: 27, 30, 35 or 40; the 19.9 W light ends in -21S, the 11.4 W one, ED3L, in -12S",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrices",
+            "excerpt": "Example: ED3SAIC-309050-21S … Example: ED3LSAIC-309050-12S"
+          }
+        },
+        {
+          "text": "The 11.4 W and the 13.4 W warm dim lights also come without the shallow housing: NIC for new construction, RIC for remodeling",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrices, Installation type",
+            "excerpt": "NIC New Construction Fixed IC … RIC Remodel Fixed IC"
+          }
+        },
+        {
+          "text": "The 19.9 W light for new construction or remodeling, ED3NC or ED3RM, isn't marked IC: keep insulation away from it or take the SAIC housing",
+          "warning": true,
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Installation type; p. 1, Listing",
+            "excerpt": "NC New Construction Fixed … RM Remodel Fixed … IC Rated and Non IC Rated Available"
+          }
+        },
+        {
+          "text": "The SAIC housing may touch insulation and is airtight; spray foam up to R6.8 for the static whites only",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Listing and Housing; p. 2",
+            "excerpt": "Shallow Plenum Adjustable IC … ASTM E283 Certified Airtight … SAIC models are UL Spray Foam (max R6.8) Compatible Luminaires at … 40°C Ambient (Static White CCTs Only)"
+          }
+        },
+        {
+          "text": "The SAIC housing takes ceilings 5/8 to 2 in thick. From 11/16 to 1 1/4 in add the thick ceiling adapter ED3-TC1, from 1 5/16 to 2 in ED3-TC2. The NC and RM versions take 1/2 to 2 in",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 1, Housing; p. 4, Trim accessories",
+            "excerpt": "5/8\"-2\" ceiling thickness SAIC, 1/2\"-2\" ceiling thickness NC and RM … Thick Ceiling Adapter for ceilings 11/16\" to 1-1/4\" … Thick Ceiling Adapter for ceilings 1-5/16\" to 2\""
+          }
+        },
+        {
+          "text": "Dims by phase (TRIAC or ELV) at 120 V only; at 277 V use 0-10 V",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, footnote",
+            "excerpt": "TRIAC, ELV dimming for 120V only."
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "pp. 1-3, 6-7"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The columns WW-R and WW-S of the table of outputs are read as the round and the square wall wash trim. The sheet prints no beam, no candela and no distance to the wall for them. The warm dim output is printed for the whole range, without the color it was measured at, so those rows name no color temperature. Older sheets say the trim ships with the 80° optic; this one doesn't. The codes of the fixed trims are read from the drawings on pp. 6-7. CSL's own site and its beam files could not be reached."
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight",
+      "manufacturerId": "csl",
+      "name": "Forme 3 in Downlight",
+      "brand": "CSL",
+      "category": "lighting.downlight",
+      "description": "Fixed downlight for remodeling, round or square, with four beams and two outputs, in a light, a driver and a trim ordered apart.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": [
+            "static-white"
+          ],
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [
+            2700,
+            3000,
+            3500
+          ],
+          "unit": "K",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, LED light engine, Color quality",
+            "excerpt": "90+ CRI, 2-Step SDCM"
+          }
+        },
+        "led.outputOptions": {
+          "value": [
+            "9.9 W",
+            "6.1 W"
+          ],
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, Delivered lumens matrix",
+            "excerpt": "DLT3 (9.9W) … DLT3 (6.1W)"
+          }
+        },
+        "dimming.methods": {
+          "value": [
+            "forward-phase",
+            "reverse-phase",
+            "0-10v"
+          ],
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, Single-power supply, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1%"
+          },
+          "notes": "0-10 V only with the 12 W driver DRV-DLT3RIC-12S."
+        },
+        "dimming.minLevelsPct": {
+          "value": [
+            1,
+            5
+          ],
+          "unit": "%",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, both power supplies, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1% … TRIAC & ELV dims to 5%"
+          },
+          "notes": "1 with the 12 W driver, 5 with the switchable one."
+        },
+        "optics.beamOptions": {
+          "value": [
+            "10°",
+            "30°",
+            "50°",
+            "80°"
+          ],
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, Silent Vu optics technology, Optics",
+            "excerpt": "50° Installed, 10°, 30°, 80° available"
+          }
+        },
+        "optics.lensOptions": {
+          "value": [
+            "Clear",
+            "Solite",
+            "Frosted",
+            "Linear spread",
+            "Hex louver"
+          ],
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, Silent Vu optics technology, Media",
+            "excerpt": "Clear, Solite, Frosted, Linear Spread, Hex Louver"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 2.375,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 7, drawing of DLT3-RFST (read by eye)"
+          },
+          "notes": "Of the round trim, which is 4 5/16 in across. The square one opens 2 1/16 in and is 4 3/8 in wide."
+        },
+        "physical.housingHeightIn": {
+          "value": 2.8125,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 4, drawing of the light (read by eye)"
+          },
+          "notes": "It needs 2 1/2 in above a ceiling 5/8 in thick. The driver box beside it is 5 1/8 x 2 7/16 x 2 3/16 in, the 12 W one 2 5/16 in high."
+        },
+        "environment.ratings": {
+          "value": [
+            "damp",
+            "wet"
+          ],
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, Listing",
+            "excerpt": "UL Listed for Damp Location (All Trim Styles) … UL Listed for Wet Location (Wet Location Trim Style)"
+          },
+          "notes": "Wet locations only with the wet location trim ED3-RAWR or ED3-SAWR."
+        },
+        "certification.listings": {
+          "value": [
+            "UL",
+            "Title 24 JA8",
+            "ASTM E283"
+          ],
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, Listing; Housing",
+            "excerpt": "UL Listed for Damp Location (All Trim Styles) … CA Title 24-JA8 Compliant … ASTM E283 Air Tight compliant"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "White",
+            "Black",
+            "Champagne",
+            "Champagne with white flange",
+            "Black with white flange",
+            "Silver with white flange"
+          ],
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, Standard and Premium trim options",
+            "excerpt": "White or Black … White, Black, or Champagne … Champagne, Black, or Silver with White Flange"
+          },
+          "notes": "Champagne and the white flanges are premium trims with codes that start with ED3-."
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V AC, 50/60 Hz",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, Switchable-power supply, Input voltage",
+            "excerpt": "120V 50/60Hz"
+          },
+          "notes": "120/277 V with the 12 W driver DRV-DLT3RIC-12S."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order three parts: the light, for example DLT3RIC-309050, a driver and a trim, for example DLT3-RFSTWT",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "pp. 2-3, order matrices",
+            "excerpt": "Example: DLT3RIC-309050 … Example: DRV-DLT3RIC-150-250 … Example: DLT3-RFSTWT"
+          }
+        },
+        {
+          "text": "The driver DRV-DLT3RIC-150-250 switches between both outputs, on 120 V; DRV-DLT3RIC-12S gives the higher one, on 120 or 277 V, and dims by 0-10 V too",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, Driver assembly options",
+            "excerpt": "Switchable-Power 8W/12W … Single-Power 12W … 1%-100% 0-10V, TRIAC, ELV"
+          }
+        },
+        {
+          "text": "The digits 27 in the code are the color: 27, 30 or 35",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, light module order matrix",
+            "excerpt": "Example: DLT3RIC-309050"
+          }
+        },
+        {
+          "text": "Trimless comes round only and needs two parts instead of the trim: the mud plate ED3-R-RMTL and the reflector, for example ED3-R-RMTL-WT. They also close an existing 6 in hole",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 3, Premium 3\" trimless and 6\" conversion kit",
+            "excerpt": "Example: ED3-R-RMTL and ED3-R-RMTL-WT … Can be used to convert existing 6” hole into a trimless 3” fixture. … Must order both part numbers for a complete trimless kit install."
+          }
+        },
+        {
+          "text": "Made for remodeling; for new construction add the pan DTL3-PAN",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, Housing; p. 3, Accessories",
+            "excerpt": "Standard Remodeler … DTL3-PAN"
+          }
+        },
+        {
+          "text": "May touch insulation and is airtight",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, Listing; Housing",
+            "excerpt": "IC Rated @ 40º Ambient … ASTM E283 Air Tight compliant"
+          }
+        },
+        {
+          "text": "Ceiling 1/2 to 2 in thick, trimless 5/8 to 2 in",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, Housing",
+            "excerpt": "1/2\" - 2\" ceiling thickness; For Trimless, ceiling thickness 5/8\"-2\""
+          }
+        },
+        {
+          "text": "Dims by phase (TRIAC or ELV) at 120 V only",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, Driver assembly options",
+            "excerpt": "TRIAC, ELV dimming for 120V only"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "pp. 1-5, 7, 10-11"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The test reports on pp. 10-11 were made with the round standard white trim, at 2700 K and the higher output; the candela is printed for those only. The 10° optic is entered only where its report gives a candela: its real beam is about twice as wide as its name, and without a candela it would be drawn far too bright. Its other outputs are on p. 1. The sheet offers a wall wash trim but prints no output for it. The codes of the pan and the smash plate are printed as DTL3, not DLT3. Sizes were read from the drawings by eye. CSL's own site and its beam files could not be reached, so the beams are drawn from the printed angle and, where printed, the candela."
+      }
+    },
+    {
+      "id": "csl-forme-3in-cylinder-pendant",
+      "manufacturerId": "csl",
+      "name": "Forme 3 in Cylinder Pendant",
+      "brand": "CSL",
+      "category": "lighting.fixture",
+      "description": "Slim cylinder of 3 in on a cord or a stem, with its driver inside and four beams.",
+      "mounting": "pendant",
+      "specs": {
+        "led.inputPowerW": {
+          "value": 13.8,
+          "unit": "W",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Delivered lumens matrix",
+            "excerpt": "CLT3 (13.8W)"
+          }
+        },
+        "led.colorModes": {
+          "value": [
+            "static-white"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [
+            2700,
+            3000,
+            3500
+          ],
+          "unit": "K",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, LED light engine, Color quality",
+            "excerpt": "90+ CRI, 2-Step SDCM"
+          }
+        },
+        "dimming.methods": {
+          "value": [
+            "forward-phase",
+            "reverse-phase",
+            "0-10v"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Power supply, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1%"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [
+            1
+          ],
+          "unit": "%",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Power supply, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": [
+            "10°",
+            "30°",
+            "50°",
+            "80°"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Silent Vu optics technology, Optics",
+            "excerpt": "50° Installed, 10°, 30°, 80° available"
+          }
+        },
+        "optics.lensOptions": {
+          "value": [
+            "Clear",
+            "Solite",
+            "Frosted",
+            "Linear spread",
+            "Hex louver"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Silent Vu optics technology, Media",
+            "excerpt": "Clear, Solite, Frosted, Linear Spread, Hex Louver"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 1.5625,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 3, drawing, view from below (read by eye)"
+          },
+          "notes": "Diameter of the inner opening."
+        },
+        "physical.widthIn": {
+          "value": 3,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 3, drawing, view from below (read by eye)"
+          },
+          "notes": "Diameter."
+        },
+        "physical.heightIn": {
+          "value": 8.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 3, drawing, 3\" Cord Mount (read by eye)"
+          },
+          "notes": "Without the cord and the canopy, which is 5 in across and 1/3 in high."
+        },
+        "environment.ratings": {
+          "value": [
+            "damp"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Listing",
+            "excerpt": "UL Listed for Damp Location"
+          }
+        },
+        "certification.listings": {
+          "value": [
+            "UL",
+            "Title 24 JA8"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Listing",
+            "excerpt": "UL Listed for Damp Location … CA Title 24-JA8 Compliant"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "Semi gloss white",
+            "Matte black"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Standard finish",
+            "excerpt": "WT (Semi Gloss White) … MB (Matte Black)"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120/277 V AC, 50/60 Hz",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Power supply, Input voltage",
+            "excerpt": "120/277V 50/60Hz"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The full code adds the finish and the driver, for example CLT3CD-14-309050-WT-S",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, Example",
+            "excerpt": "Example: CLT3CD-14-309050-WT-S"
+          }
+        },
+        {
+          "text": "The digits 27 in the code are the color: 27, 30 or 35",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, CCT & CRI",
+            "excerpt": "-2790 2700K 90CRI … -3090 3000K 90CRI … -3590 3500K 90CRI"
+          }
+        },
+        {
+          "text": "It comes on a cord; for a stem add CLT3-STM-1200 with its finish, 36 in long and cut to length on site, for ceilings sloped up to 35°",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Mounting; p. 2, Stem adaptor kits",
+            "excerpt": "36\" Stem Adaptor Kit Available (Field Cuttable) … Max ceiling slope 35º … CLT3-STM-1200-WT"
+          }
+        },
+        {
+          "text": "The driver is inside the cylinder; the 5 in canopy goes on a 4 in round junction box",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Power supply; Mounting",
+            "excerpt": "Driver is inside the Cylinder body, not in the Canopy. … Canopy mounts to a 4\" round junction box"
+          }
+        },
+        {
+          "text": "Dims by phase (TRIAC or ELV) at 120 V only; at 277 V use 0-10 V",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, Standard driver",
+            "excerpt": "TRIAC, ELV dimming for … 120V onliy."
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-clt3",
+        "locator": "pp. 1-5"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The order matrix prints a cord of 10 ft, the drawing up to 102 in. One table of outputs and one set of test reports stand for all mountings. Sizes were read from the drawings by eye. CSL's own site and its beam files could not be reached, so the beams are drawn from the printed angle and, where printed, the candela."
+      }
+    },
+    {
+      "id": "csl-forme-3in-cylinder-ceiling",
+      "manufacturerId": "csl",
+      "name": "Forme 3 in Cylinder Ceiling",
+      "brand": "CSL",
+      "category": "lighting.fixture",
+      "description": "Slim cylinder of 3 in on the ceiling, with its driver inside and four beams.",
+      "mounting": "surface-ceiling",
+      "specs": {
+        "led.inputPowerW": {
+          "value": 13.8,
+          "unit": "W",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Delivered lumens matrix",
+            "excerpt": "CLT3 (13.8W)"
+          }
+        },
+        "led.colorModes": {
+          "value": [
+            "static-white"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K"
+          }
+        },
+        "led.cctOptionsK": {
+          "value": [
+            2700,
+            3000,
+            3500
+          ],
+          "unit": "K",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, LED light engine, CCT",
+            "excerpt": "2700K, 3000K, 3500K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, LED light engine, Color quality",
+            "excerpt": "90+ CRI, 2-Step SDCM"
+          }
+        },
+        "dimming.methods": {
+          "value": [
+            "forward-phase",
+            "reverse-phase",
+            "0-10v"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Power supply, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1%"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [
+            1
+          ],
+          "unit": "%",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Power supply, Dimming",
+            "excerpt": "TRIAC, ELV and 0-10V, dims to 1%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": [
+            "10°",
+            "30°",
+            "50°",
+            "80°"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Silent Vu optics technology, Optics",
+            "excerpt": "50° Installed, 10°, 30°, 80° available"
+          }
+        },
+        "optics.lensOptions": {
+          "value": [
+            "Clear",
+            "Solite",
+            "Frosted",
+            "Linear spread",
+            "Hex louver"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Silent Vu optics technology, Media",
+            "excerpt": "Clear, Solite, Frosted, Linear Spread, Hex Louver"
+          }
+        },
+        "optics.apertureIn": {
+          "value": 1.5625,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 3, drawing, view from below (read by eye)"
+          },
+          "notes": "Diameter of the inner opening."
+        },
+        "physical.widthIn": {
+          "value": 3,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 3, drawing, view from below (read by eye)"
+          },
+          "notes": "Diameter."
+        },
+        "physical.heightIn": {
+          "value": 7.5625,
+          "unit": "in",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 3, drawing, 3\" Flush Mount (read by eye)"
+          },
+          "notes": "Below the canopy, which is 5 in across and 1/3 in high."
+        },
+        "environment.ratings": {
+          "value": [
+            "damp"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Listing",
+            "excerpt": "UL Listed for Damp Location"
+          }
+        },
+        "certification.listings": {
+          "value": [
+            "UL",
+            "Title 24 JA8"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Listing",
+            "excerpt": "UL Listed for Damp Location … CA Title 24-JA8 Compliant"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "Semi gloss white",
+            "Matte black"
+          ],
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Standard finish",
+            "excerpt": "WT (Semi Gloss White) … MB (Matte Black)"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120/277 V AC, 50/60 Hz",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Power supply, Input voltage",
+            "excerpt": "120/277V 50/60Hz"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The full code adds the finish and the driver, for example CLT3FM-14-309050-WT-S. The sheet's own example, with CD, is the one on a cord",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, Hanging options and Example",
+            "excerpt": "Example: CLT3CD-14-309050-WT-S … FM Flush Mount"
+          }
+        },
+        {
+          "text": "The digits 27 in the code are the color: 27, 30 or 35",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, CCT & CRI",
+            "excerpt": "-2790 2700K 90CRI … -3090 3000K 90CRI … -3590 3500K 90CRI"
+          }
+        },
+        {
+          "text": "The driver is inside the cylinder; the 5 in canopy goes on a 4 in round junction box",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 1, Power supply; Mounting",
+            "excerpt": "Driver is inside the Cylinder body, not in the Canopy. … Canopy mounts to a 4\" round junction box"
+          }
+        },
+        {
+          "text": "Dims by phase (TRIAC or ELV) at 120 V only; at 277 V use 0-10 V",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, Standard driver",
+            "excerpt": "TRIAC, ELV dimming for … 120V onliy."
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-clt3",
+        "locator": "pp. 1-5"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "One table of outputs and one set of test reports stand for all mountings. Sizes were read from the drawings by eye. CSL's own site and its beam files could not be reached, so the beams are drawn from the printed angle and, where printed, the candela."
+      }
+    }
+  ],
+  "photometry": [
+    {
+      "id": "csl-eco-3in-adjustable-10deg-19-9w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "10° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 10,
+      "lumens": 2013,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 15465,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Nominal beam. In the test report its circle is 2.1 ft wide at 6 ft, twice what 10° would give.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 2013,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2143,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2205,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2258,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 10°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-10-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-10-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 10°; report on p. 11",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 15465 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-30deg-19-9w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "30° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 2104,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 8340,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 2104,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2240,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2304,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2360,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 30°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 30°; report on p. 11",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 8340 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-50deg-19-9w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "50° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1921,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 2815,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1921,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2044,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2103,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2154,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 50°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 50°; report on p. 12",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 2815 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-80deg-19-9w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "80° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 1357,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 1119,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Nominal beam. In the test report its circle is 5.5 ft wide at 4 ft, as from about 69°.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1357,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1445,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1486,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1522,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 80°",
+          "excerpt": "ED3 SAIC (19.9W) … 1357 lm 1383 1215 … 1445 lm 1472 1293 … 1486 lm 1514 1330 … 1522 lm 1551 1363"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 80°; report on p. 12",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 1119 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-30deg-11-4w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "30° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 1337,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1337,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1423,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1464,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1499,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 30°",
+          "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm … 3000K (90CRI) 1362 lm 1423 lm 1299 lm … 3500K (90CRI) 1401 lm 1464 lm 1336 lm … 4000K (90CRI) 1435 lm 1499 lm 1368 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 30°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-50deg-11-4w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "50° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1220,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1220,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1299,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1336,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1368,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 50°",
+          "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm … 3000K (90CRI) 1362 lm 1423 lm 1299 lm … 3500K (90CRI) 1401 lm 1464 lm 1336 lm … 4000K (90CRI) 1435 lm 1499 lm 1368 lm"
+        }
+      },
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 50°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-80deg-11-4w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "80° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 862,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "notes": "Nominal beam.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 862,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 918,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 944,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 967,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 80°",
+          "excerpt": "ED3L (11.4W) … 862 lm 878 772 … 918 lm 935 822 … 944 lm 962 845 … 967 lm 985 866"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 80°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-30deg-19-4w-wd",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Warm dim, 30° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 1352,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC-WD"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 30°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-50deg-19-4w-wd",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Warm dim, 50° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 1220,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 50°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-80deg-19-4w-wd",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Warm dim, 80° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 871,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "notes": "Nominal beam.",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC-WD"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 80°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-square-10deg-19-9w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Square, 10° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 10,
+      "lumens": 2013,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 15465,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Nominal beam. In the test report its circle is 2.1 ft wide at 6 ft, twice what 10° would give. Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 2013,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2143,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2205,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2258,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 10°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-10-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-10-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 10°; report on p. 11",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 15465 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-square-30deg-19-9w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Square, 30° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 2104,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 8340,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 2104,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2240,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2304,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2360,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 30°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 30°; report on p. 11",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 8340 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-square-50deg-19-9w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Square, 50° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1921,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 2815,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1921,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2044,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2103,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2154,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 50°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 50°; report on p. 12",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 2815 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-square-80deg-19-9w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Square, 80° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 1357,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 1119,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Nominal beam. In the test report its circle is 5.5 ft wide at 4 ft, as from about 69°. Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1357,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1445,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1486,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1522,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 80°",
+          "excerpt": "ED3 SAIC (19.9W) … 1357 lm 1383 1215 … 1445 lm 1472 1293 … 1486 lm 1514 1330 … 1522 lm 1551 1363"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 80°; report on p. 12",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 1119 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-square-30deg-11-4w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Square, 30° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 1337,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "notes": "The sheet prints one output for round and square trims.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1337,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1423,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1464,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1499,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 30°",
+          "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm … 3000K (90CRI) 1362 lm 1423 lm 1299 lm … 3500K (90CRI) 1401 lm 1464 lm 1336 lm … 4000K (90CRI) 1435 lm 1499 lm 1368 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 30°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-square-50deg-11-4w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Square, 50° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1220,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "notes": "The sheet prints one output for round and square trims.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1220,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1299,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1336,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1368,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 50°",
+          "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm … 3000K (90CRI) 1362 lm 1423 lm 1299 lm … 3500K (90CRI) 1401 lm 1464 lm 1336 lm … 4000K (90CRI) 1435 lm 1499 lm 1368 lm"
+        }
+      },
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 50°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-square-80deg-11-4w",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Square, 80° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 862,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "notes": "Nominal beam. The sheet prints one output for round and square trims.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 862,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 918,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 944,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 967,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 80°",
+          "excerpt": "ED3L (11.4W) … 862 lm 878 772 … 918 lm 935 822 … 944 lm 962 845 … 967 lm 985 866"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 80°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-square-30deg-19-4w-wd",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Square, warm dim, 30° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 1352,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "notes": "The sheet prints one output for round and square trims.",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC-WD"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 30°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-square-50deg-19-4w-wd",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Square, warm dim, 50° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 1220,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "notes": "The sheet prints one output for round and square trims.",
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 50°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-adjustable-square-80deg-19-4w-wd",
+      "familyId": "csl-eco-3in-adjustable",
+      "label": "Square, warm dim, 80° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 871,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "notes": "Nominal beam. The sheet prints one output for round and square trims.",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC-WD"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 80°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-10deg-19-9w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "10° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 10,
+      "lumens": 2013,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 15465,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Nominal beam. In the test report its circle is 2.1 ft wide at 6 ft, twice what 10° would give.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 2013,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2143,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2205,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2258,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 10°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-10-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-10-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 10°; report on p. 11",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 15465 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-30deg-19-9w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "30° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 2104,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 8340,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 2104,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2240,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2304,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2360,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 30°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 30°; report on p. 11",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 8340 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-50deg-19-9w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "50° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1921,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 2815,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1921,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2044,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2103,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2154,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 50°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 50°; report on p. 12",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 2815 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-80deg-19-9w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "80° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 1357,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 1119,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Nominal beam. In the test report its circle is 5.5 ft wide at 4 ft, as from about 69°.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1357,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1445,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1486,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1522,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 80°",
+          "excerpt": "ED3 SAIC (19.9W) … 1357 lm 1383 1215 … 1445 lm 1472 1293 … 1486 lm 1514 1330 … 1522 lm 1551 1363"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 80°; report on p. 12",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 1119 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-30deg-11-4w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "30° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 1337,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1337,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1423,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1464,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1499,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 30°",
+          "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm … 3000K (90CRI) 1362 lm 1423 lm 1299 lm … 3500K (90CRI) 1401 lm 1464 lm 1336 lm … 4000K (90CRI) 1435 lm 1499 lm 1368 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 30°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-50deg-11-4w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "50° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1220,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1220,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1299,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1336,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1368,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 50°",
+          "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm … 3000K (90CRI) 1362 lm 1423 lm 1299 lm … 3500K (90CRI) 1401 lm 1464 lm 1336 lm … 4000K (90CRI) 1435 lm 1499 lm 1368 lm"
+        }
+      },
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 50°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-80deg-11-4w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "80° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 862,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "notes": "Nominal beam.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 862,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 918,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 944,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 967,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 80°",
+          "excerpt": "ED3L (11.4W) … 862 lm 878 772 … 918 lm 935 822 … 944 lm 962 845 … 967 lm 985 866"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 80°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-30deg-19-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Warm dim, 30° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 1352,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC-WD"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 30°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-50deg-19-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Warm dim, 50° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 1220,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 50°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-80deg-19-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Warm dim, 80° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 871,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "notes": "Nominal beam.",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC-WD"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 80°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-30deg-13-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Warm dim, 30° beam, 13.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 938,
+      "inputPowerW": 13.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3NIC-WD9850-15S",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC-WD"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 NIC, RIC (13.4W), column 30°",
+        "excerpt": "ED3 NIC, RIC (13.4W) … Warm Dim (98 CRI, R9>90) 868 lm 938 lm 846 lm 604 lm 646 564"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-50deg-13-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Warm dim, 50° beam, 13.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 846,
+      "inputPowerW": 13.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3NIC-WD9850-15S",
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 NIC, RIC (13.4W), column 50°",
+        "excerpt": "ED3 NIC, RIC (13.4W) … Warm Dim (98 CRI, R9>90) 868 lm 938 lm 846 lm 604 lm 646 564"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-80deg-13-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Warm dim, 80° beam, 13.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 604,
+      "inputPowerW": 13.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3NIC-WD9850-15S",
+      "notes": "Nominal beam.",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC-WD"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 NIC, RIC (13.4W), column 80°",
+        "excerpt": "ED3 NIC, RIC (13.4W) … Warm Dim (98 CRI, R9>90) 868 lm 938 lm 846 lm 604 lm 646 564"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-10deg-19-9w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, 10° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 10,
+      "lumens": 2013,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 15465,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Nominal beam. In the test report its circle is 2.1 ft wide at 6 ft, twice what 10° would give. Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 2013,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2143,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2205,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2258,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 10°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-10-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-10-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 10°; report on p. 11",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 15465 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-30deg-19-9w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, 30° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 2104,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 8340,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 2104,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2240,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2304,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2360,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 30°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 30°; report on p. 11",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 8340 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-50deg-19-9w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, 50° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1921,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 2815,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1921,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 2044,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 2103,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 2154,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 50°",
+          "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm … 3000K (90CRI) 2143 lm 2240 lm 2044 lm … 3500K (90CRI) 2205 lm 2304 lm 2103 lm … 4000K (90CRI) 2258 lm 2360 lm 2154 lm"
+        }
+      },
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 50°; report on p. 12",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 2815 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-80deg-19-9w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, 80° beam, 19.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 1357,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "centerBeamCd": 1119,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "notes": "Nominal beam. In the test report its circle is 5.5 ft wide at 4 ft, as from about 69°. Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1357,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1445,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1486,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1522,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 80°",
+          "excerpt": "ED3 SAIC (19.9W) … 1357 lm 1383 1215 … 1445 lm 1472 1293 … 1486 lm 1514 1330 … 1522 lm 1551 1363"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column 80°; report on p. 12",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm … Maximum Candela: 1119 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-30deg-11-4w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, 30° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 1337,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "notes": "The sheet prints one output for round and square trims.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1337,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1423,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1464,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1499,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 30°",
+          "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm … 3000K (90CRI) 1362 lm 1423 lm 1299 lm … 3500K (90CRI) 1401 lm 1464 lm 1336 lm … 4000K (90CRI) 1435 lm 1499 lm 1368 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 30°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-50deg-11-4w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, 50° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1220,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "notes": "The sheet prints one output for round and square trims.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1220,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1299,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1336,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1368,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 50°",
+          "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm … 3000K (90CRI) 1362 lm 1423 lm 1299 lm … 3500K (90CRI) 1401 lm 1464 lm 1336 lm … 4000K (90CRI) 1435 lm 1499 lm 1368 lm"
+        }
+      },
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 50°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-80deg-11-4w",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, 80° beam, 11.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 862,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "notes": "Nominal beam. The sheet prints one output for round and square trims.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 862,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 918,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 944,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 967,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 80°",
+          "excerpt": "ED3L (11.4W) … 862 lm 878 772 … 918 lm 935 822 … 944 lm 962 845 … 967 lm 985 866"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column 80°",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-30deg-19-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, warm dim, 30° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 1352,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "notes": "The sheet prints one output for round and square trims.",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC-WD"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 30°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-50deg-19-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, warm dim, 50° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 1220,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "notes": "The sheet prints one output for round and square trims.",
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 50°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-80deg-19-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, warm dim, 80° beam, 19.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 871,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "notes": "Nominal beam. The sheet prints one output for round and square trims.",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC-WD"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column 80°",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-30deg-13-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, warm dim, 30° beam, 13.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 30,
+      "lumens": 938,
+      "inputPowerW": 13.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3NIC-WD9850-15S",
+      "notes": "The sheet prints one output for round and square trims.",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-30-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC-WD"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 NIC, RIC (13.4W), column 30°",
+        "excerpt": "ED3 NIC, RIC (13.4W) … Warm Dim (98 CRI, R9>90) 868 lm 938 lm 846 lm 604 lm 646 564"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-50deg-13-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, warm dim, 50° beam, 13.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 50,
+      "lumens": 846,
+      "inputPowerW": 13.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3NIC-WD9850-15S",
+      "notes": "The sheet prints one output for round and square trims.",
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 NIC, RIC (13.4W), column 50°",
+        "excerpt": "ED3 NIC, RIC (13.4W) … Warm Dim (98 CRI, R9>90) 868 lm 938 lm 846 lm 604 lm 646 564"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-downlight-square-80deg-13-4w-wd",
+      "familyId": "csl-eco-3in-downlight",
+      "label": "Square, warm dim, 80° beam, 13.4 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "beamAngleDeg": 80,
+      "lumens": 604,
+      "inputPowerW": 13.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3NIC-WD9850-15S",
+      "notes": "Nominal beam. The sheet prints one output for round and square trims.",
+      "orderingNotes": [
+        {
+          "text": "Order the optic too: ED3-80-OPTIC-WD. The light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-eco-3in",
+            "locator": "p. 2, order matrix, Optic; p. 4, Additional optics",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC-WD"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 NIC, RIC (13.4W), column 80°",
+        "excerpt": "ED3 NIC, RIC (13.4W) … Warm Dim (98 CRI, R9>90) 868 lm 938 lm 846 lm 604 lm 646 564"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-wall-wash-round-19-9w",
+      "familyId": "csl-eco-3in-wall-wash",
+      "label": "Wall wash, 19.9 W",
+      "distribution": "wall-wash",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 1383,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1383,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1472,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1514,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1551,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column WW-R",
+          "excerpt": "ED3 SAIC (19.9W) … 1357 lm 1383 1215 … 1445 lm 1472 1293 … 1486 lm 1514 1330 … 1522 lm 1551 1363"
+        }
+      },
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column WW-R",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm 1383 1215"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-wall-wash-round-11-4w",
+      "familyId": "csl-eco-3in-wall-wash",
+      "label": "Wall wash, 11.4 W",
+      "distribution": "wall-wash",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 878,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 878,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 935,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 962,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 985,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column WW-R",
+          "excerpt": "ED3L (11.4W) … 862 lm 878 772 … 918 lm 935 822 … 944 lm 962 845 … 967 lm 985 866"
+        }
+      },
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column WW-R",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm 878 772"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-wall-wash-round-19-4w-wd",
+      "familyId": "csl-eco-3in-wall-wash",
+      "label": "Wall wash, warm dim, 19.4 W",
+      "distribution": "wall-wash",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "lumens": 932,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column WW-R",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-wall-wash-round-13-4w-wd",
+      "familyId": "csl-eco-3in-wall-wash",
+      "label": "Wall wash, warm dim, 13.4 W",
+      "distribution": "wall-wash",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "lumens": 646,
+      "inputPowerW": 13.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3NIC-WD9850-15S",
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 NIC, RIC (13.4W), column WW-R",
+        "excerpt": "ED3 NIC, RIC (13.4W) … Warm Dim (98 CRI, R9>90) 868 lm 938 lm 846 lm 604 lm 646 564"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-wall-wash-square-19-9w",
+      "familyId": "csl-eco-3in-wall-wash",
+      "label": "Square wall wash, 19.9 W",
+      "distribution": "wall-wash",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 1215,
+      "inputPowerW": 19.9,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3SAIC-279050-21S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1215,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1293,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1330,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 1363,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column WW-S",
+          "excerpt": "ED3 SAIC (19.9W) … 1357 lm 1383 1215 … 1445 lm 1472 1293 … 1486 lm 1514 1330 … 1522 lm 1551 1363"
+        }
+      },
+      "apertureIn": 1.6875,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.9W), column WW-S",
+        "excerpt": "ED3 SAIC (19.9W) … 2700K (90CRI) 2013 lm 2104 lm 1921 lm 1357 lm 1383 1215"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-wall-wash-square-11-4w",
+      "familyId": "csl-eco-3in-wall-wash",
+      "label": "Square wall wash, 11.4 W",
+      "distribution": "wall-wash",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 772,
+      "inputPowerW": 11.4,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "ED3LSAIC-279050-12S",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 772,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 822,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 845,
+            "cri": 90
+          },
+          {
+            "cctK": 4000,
+            "value": 866,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-eco-3in",
+          "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column WW-S",
+          "excerpt": "ED3L (11.4W) … 862 lm 878 772 … 918 lm 935 822 … 944 lm 962 845 … 967 lm 985 866"
+        }
+      },
+      "apertureIn": 1.6875,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3L (11.4W), column WW-S",
+        "excerpt": "ED3L (11.4W) … 2700K (90CRI) 1279 lm 1337 lm 1220 lm 862 lm 878 772"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-wall-wash-square-19-4w-wd",
+      "familyId": "csl-eco-3in-wall-wash",
+      "label": "Square wall wash, warm dim, 19.4 W",
+      "distribution": "wall-wash",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "lumens": 813,
+      "inputPowerW": 19.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3SAIC-WD9850-21S",
+      "apertureIn": 1.6875,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 SAIC (19.4W), column WW-S",
+        "excerpt": "ED3 SAIC (19.4W) … Warm Dim (98 CRI, R9>90) 1251 lm 1352 lm 1220 lm 871 lm 932 813"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-eco-3in-wall-wash-square-13-4w-wd",
+      "familyId": "csl-eco-3in-wall-wash",
+      "label": "Square wall wash, warm dim, 13.4 W",
+      "distribution": "wall-wash",
+      "aiming": "fixed",
+      "colorMode": "warm-dim",
+      "lumens": 564,
+      "inputPowerW": 13.4,
+      "cctRangeK": "1800-3000",
+      "cri": 98,
+      "packageCode": "ED3NIC-WD9850-15S",
+      "apertureIn": 1.6875,
+      "source": {
+        "sourceId": "csl-eco-3in",
+        "locator": "p. 1, Delivered lumens matrix, ED3 NIC, RIC (13.4W), column WW-S",
+        "excerpt": "ED3 NIC, RIC (13.4W) … Warm Dim (98 CRI, R9>90) 868 lm 938 lm 846 lm 604 lm 646 564"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-10deg-9-9w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "10° beam, 9.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 10,
+      "lumens": 1010,
+      "inputPowerW": 9.9,
+      "cctK": 2700,
+      "centerBeamCd": 7259,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "notes": "Nominal beam. In the test report its circle is 2.1 ft wide at 6 ft, twice what 10° would give.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1010,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1076,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1107,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 10°",
+          "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … 3000K (90CRI) 1076 lm 1104 lm 1017 lm 766 lm … 3500K (90CRI) 1107 lm 1136 lm 1046 lm 788 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic ED3-10-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, order matrix, Optic; p. 3, Accessories",
+            "excerpt": "50° Flood Installed … ED3-10-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 10°; report on p. 10",
+        "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … Maximum Candela: 7259 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-30deg-9-9w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "30° beam, 9.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 1037,
+      "inputPowerW": 9.9,
+      "cctK": 2700,
+      "centerBeamCd": 4220,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1037,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1104,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1136,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 30°",
+          "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … 3000K (90CRI) 1076 lm 1104 lm 1017 lm 766 lm … 3500K (90CRI) 1107 lm 1136 lm 1046 lm 788 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic ED3-30-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, order matrix, Optic; p. 3, Accessories",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 30°; report on p. 10",
+        "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … Maximum Candela: 4220 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-50deg-9-9w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "50° beam, 9.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 955,
+      "inputPowerW": 9.9,
+      "cctK": 2700,
+      "centerBeamCd": 1502,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 955,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1017,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1046,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 50°",
+          "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … 3000K (90CRI) 1076 lm 1104 lm 1017 lm 766 lm … 3500K (90CRI) 1107 lm 1136 lm 1046 lm 788 lm"
+        }
+      },
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 50°; report on p. 11",
+        "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … Maximum Candela: 1502 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-80deg-9-9w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "80° beam, 9.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 719,
+      "inputPowerW": 9.9,
+      "cctK": 2700,
+      "centerBeamCd": 501,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "notes": "Nominal beam. In the test report its circle is 6.4 ft wide at 4 ft, as from about 77°.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 719,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 766,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 788,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 80°",
+          "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … 3000K (90CRI) 1076 lm 1104 lm 1017 lm 766 lm … 3500K (90CRI) 1107 lm 1136 lm 1046 lm 788 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic ED3-80-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, order matrix, Optic; p. 3, Accessories",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 80°; report on p. 11",
+        "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … Maximum Candela: 501 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-30deg-6-1w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "30° beam, 6.1 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 658,
+      "inputPowerW": 6.1,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "dimmingMethods": {
+        "value": [
+          "forward-phase",
+          "reverse-phase"
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Switchable-power supply (8W/12W), Dimming",
+          "excerpt": "TRIAC & ELV dims to 5%"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 658,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 700,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 720,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 30°",
+          "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm … 3000K (90CRI) 682 lm 700 lm 645 lm 486 lm … 3500K (90CRI) 702 lm 720 lm 664 lm 500 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic ED3-30-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, order matrix, Optic; p. 3, Accessories",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        },
+        {
+          "text": "Needs the switchable driver DRV-DLT3RIC-150-250, set to low",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, LED light engine; p. 2, Driver assembly options",
+            "excerpt": "Switchable-Power 8W/12W, Single-Power 12W … DRV-DLT3RIC-150-250"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 30°",
+        "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-50deg-6-1w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "50° beam, 6.1 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 606,
+      "inputPowerW": 6.1,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "dimmingMethods": {
+        "value": [
+          "forward-phase",
+          "reverse-phase"
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Switchable-power supply (8W/12W), Dimming",
+          "excerpt": "TRIAC & ELV dims to 5%"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 606,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 645,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 664,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 50°",
+          "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm … 3000K (90CRI) 682 lm 700 lm 645 lm 486 lm … 3500K (90CRI) 702 lm 720 lm 664 lm 500 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Needs the switchable driver DRV-DLT3RIC-150-250, set to low",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, LED light engine; p. 2, Driver assembly options",
+            "excerpt": "Switchable-Power 8W/12W, Single-Power 12W … DRV-DLT3RIC-150-250"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 50°",
+        "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-80deg-6-1w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "80° beam, 6.1 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 456,
+      "inputPowerW": 6.1,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "notes": "Nominal beam.",
+      "dimmingMethods": {
+        "value": [
+          "forward-phase",
+          "reverse-phase"
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Switchable-power supply (8W/12W), Dimming",
+          "excerpt": "TRIAC & ELV dims to 5%"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 456,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 486,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 500,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 80°",
+          "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm … 3000K (90CRI) 682 lm 700 lm 645 lm 486 lm … 3500K (90CRI) 702 lm 720 lm 664 lm 500 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic ED3-80-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, order matrix, Optic; p. 3, Accessories",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        },
+        {
+          "text": "Needs the switchable driver DRV-DLT3RIC-150-250, set to low",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, LED light engine; p. 2, Driver assembly options",
+            "excerpt": "Switchable-Power 8W/12W, Single-Power 12W … DRV-DLT3RIC-150-250"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 80°",
+        "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-square-10deg-9-9w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "Square, 10° beam, 9.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 10,
+      "lumens": 1010,
+      "inputPowerW": 9.9,
+      "cctK": 2700,
+      "centerBeamCd": 7259,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "notes": "Nominal beam. In the test report its circle is 2.1 ft wide at 6 ft, twice what 10° would give. Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1010,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1076,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1107,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 10°",
+          "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … 3000K (90CRI) 1076 lm 1104 lm 1017 lm 766 lm … 3500K (90CRI) 1107 lm 1136 lm 1046 lm 788 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic ED3-10-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, order matrix, Optic; p. 3, Accessories",
+            "excerpt": "50° Flood Installed … ED3-10-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 10°; report on p. 10",
+        "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … Maximum Candela: 7259 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-square-30deg-9-9w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "Square, 30° beam, 9.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 1037,
+      "inputPowerW": 9.9,
+      "cctK": 2700,
+      "centerBeamCd": 4220,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "notes": "Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1037,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1104,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1136,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 30°",
+          "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … 3000K (90CRI) 1076 lm 1104 lm 1017 lm 766 lm … 3500K (90CRI) 1107 lm 1136 lm 1046 lm 788 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic ED3-30-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, order matrix, Optic; p. 3, Accessories",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 30°; report on p. 10",
+        "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … Maximum Candela: 4220 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-square-50deg-9-9w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "Square, 50° beam, 9.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 955,
+      "inputPowerW": 9.9,
+      "cctK": 2700,
+      "centerBeamCd": 1502,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "notes": "Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 955,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1017,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1046,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 50°",
+          "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … 3000K (90CRI) 1076 lm 1104 lm 1017 lm 766 lm … 3500K (90CRI) 1107 lm 1136 lm 1046 lm 788 lm"
+        }
+      },
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 50°; report on p. 11",
+        "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … Maximum Candela: 1502 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-square-80deg-9-9w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "Square, 80° beam, 9.9 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 719,
+      "inputPowerW": 9.9,
+      "cctK": 2700,
+      "centerBeamCd": 501,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "notes": "Nominal beam. In the test report its circle is 6.4 ft wide at 4 ft, as from about 77°. Lumens and candela were measured with the round trim; the sheet prints no others for the square one.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 719,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 766,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 788,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 80°",
+          "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … 3000K (90CRI) 1076 lm 1104 lm 1017 lm 766 lm … 3500K (90CRI) 1107 lm 1136 lm 1046 lm 788 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic ED3-80-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, order matrix, Optic; p. 3, Accessories",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (9.9W), column 80°; report on p. 11",
+        "excerpt": "DLT3 (9.9W) … 2700K (90CRI) 1010 lm 1037 lm 955 lm 719 lm … Maximum Candela: 501 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-square-30deg-6-1w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "Square, 30° beam, 6.1 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 658,
+      "inputPowerW": 6.1,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "notes": "The sheet prints one output for round and square trims.",
+      "dimmingMethods": {
+        "value": [
+          "forward-phase",
+          "reverse-phase"
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Switchable-power supply (8W/12W), Dimming",
+          "excerpt": "TRIAC & ELV dims to 5%"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 658,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 700,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 720,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 30°",
+          "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm … 3000K (90CRI) 682 lm 700 lm 645 lm 486 lm … 3500K (90CRI) 702 lm 720 lm 664 lm 500 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic ED3-30-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, order matrix, Optic; p. 3, Accessories",
+            "excerpt": "50° Flood Installed … ED3-30-OPTIC"
+          }
+        },
+        {
+          "text": "Needs the switchable driver DRV-DLT3RIC-150-250, set to low",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, LED light engine; p. 2, Driver assembly options",
+            "excerpt": "Switchable-Power 8W/12W, Single-Power 12W … DRV-DLT3RIC-150-250"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 30°",
+        "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-square-50deg-6-1w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "Square, 50° beam, 6.1 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 606,
+      "inputPowerW": 6.1,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "notes": "The sheet prints one output for round and square trims.",
+      "dimmingMethods": {
+        "value": [
+          "forward-phase",
+          "reverse-phase"
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Switchable-power supply (8W/12W), Dimming",
+          "excerpt": "TRIAC & ELV dims to 5%"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 606,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 645,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 664,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 50°",
+          "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm … 3000K (90CRI) 682 lm 700 lm 645 lm 486 lm … 3500K (90CRI) 702 lm 720 lm 664 lm 500 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Needs the switchable driver DRV-DLT3RIC-150-250, set to low",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, LED light engine; p. 2, Driver assembly options",
+            "excerpt": "Switchable-Power 8W/12W, Single-Power 12W … DRV-DLT3RIC-150-250"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 50°",
+        "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-downlight-square-80deg-6-1w",
+      "familyId": "csl-forme-3in-downlight",
+      "label": "Square, 80° beam, 6.1 W",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 456,
+      "inputPowerW": 6.1,
+      "cctK": 2700,
+      "cri": 90,
+      "packageCode": "DLT3RIC-279050",
+      "notes": "Nominal beam. The sheet prints one output for round and square trims.",
+      "dimmingMethods": {
+        "value": [
+          "forward-phase",
+          "reverse-phase"
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Switchable-power supply (8W/12W), Dimming",
+          "excerpt": "TRIAC & ELV dims to 5%"
+        }
+      },
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 456,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 486,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 500,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-dlt3",
+          "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 80°",
+          "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm … 3000K (90CRI) 682 lm 700 lm 645 lm 486 lm … 3500K (90CRI) 702 lm 720 lm 664 lm 500 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic ED3-80-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 2, order matrix, Optic; p. 3, Accessories",
+            "excerpt": "50° Flood Installed … ED3-80-OPTIC"
+          }
+        },
+        {
+          "text": "Needs the switchable driver DRV-DLT3RIC-150-250, set to low",
+          "source": {
+            "sourceId": "csl-forme-dlt3",
+            "locator": "p. 1, LED light engine; p. 2, Driver assembly options",
+            "excerpt": "Switchable-Power 8W/12W, Single-Power 12W … DRV-DLT3RIC-150-250"
+          }
+        }
+      ],
+      "apertureIn": 2.0625,
+      "source": {
+        "sourceId": "csl-forme-dlt3",
+        "locator": "p. 1, Delivered lumens matrix, DLT3 (6.1W), column 80°",
+        "excerpt": "DLT3 (6.1W) … 2700K (90CRI) 641 lm 658 lm 606 lm 456 lm"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-cylinder-pendant-10deg",
+      "familyId": "csl-forme-3in-cylinder-pendant",
+      "label": "10° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 10,
+      "lumens": 1236,
+      "inputPowerW": 13.8,
+      "cctK": 2700,
+      "centerBeamCd": 7949,
+      "cri": 90,
+      "packageCode": "CLT3CD-14-279050",
+      "notes": "Nominal beam. In the test report its circle is 2.1 ft wide at 6 ft, twice what 10° would give.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1236,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1313,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1350,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-clt3",
+          "locator": "p. 1, Delivered lumens matrix, column 10°",
+          "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … 3000K (90CRI) 1313 lm 1358 lm 1265 lm 1131 lm … 3500K (90CRI) 1350 lm 1396 lm 1300 lm 1163 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic C2-10-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, Optic; Accessories",
+            "excerpt": "50° Flood Installed … C2-10-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-clt3",
+        "locator": "p. 1, Delivered lumens matrix, column 10°; report on p. 4",
+        "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … Maximum Candela: 7949 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-cylinder-pendant-30deg",
+      "familyId": "csl-forme-3in-cylinder-pendant",
+      "label": "30° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 1279,
+      "inputPowerW": 13.8,
+      "cctK": 2700,
+      "centerBeamCd": 5347,
+      "cri": 90,
+      "packageCode": "CLT3CD-14-279050",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1279,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1358,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1396,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-clt3",
+          "locator": "p. 1, Delivered lumens matrix, column 30°",
+          "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … 3000K (90CRI) 1313 lm 1358 lm 1265 lm 1131 lm … 3500K (90CRI) 1350 lm 1396 lm 1300 lm 1163 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic C2-30-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, Optic; Accessories",
+            "excerpt": "50° Flood Installed … C2-30-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-clt3",
+        "locator": "p. 1, Delivered lumens matrix, column 30°; report on p. 4",
+        "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … Maximum Candela: 5347 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-cylinder-pendant-50deg",
+      "familyId": "csl-forme-3in-cylinder-pendant",
+      "label": "50° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1191,
+      "inputPowerW": 13.8,
+      "cctK": 2700,
+      "centerBeamCd": 1974,
+      "cri": 90,
+      "packageCode": "CLT3CD-14-279050",
+      "notes": "Nominal beam. In the test report its circle is 4.8 ft wide at 6 ft, as from about 44°.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1191,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1265,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1300,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-clt3",
+          "locator": "p. 1, Delivered lumens matrix, column 50°",
+          "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … 3000K (90CRI) 1313 lm 1358 lm 1265 lm 1131 lm … 3500K (90CRI) 1350 lm 1396 lm 1300 lm 1163 lm"
+        }
+      },
+      "source": {
+        "sourceId": "csl-forme-clt3",
+        "locator": "p. 1, Delivered lumens matrix, column 50°; report on p. 5",
+        "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … Maximum Candela: 1974 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-cylinder-pendant-80deg",
+      "familyId": "csl-forme-3in-cylinder-pendant",
+      "label": "80° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 1065,
+      "inputPowerW": 13.8,
+      "cctK": 2700,
+      "centerBeamCd": 841,
+      "cri": 90,
+      "packageCode": "CLT3CD-14-279050",
+      "notes": "Nominal beam. In the test report its circle is 6.2 ft wide at 4 ft, as from about 76°.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1065,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1131,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1163,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-clt3",
+          "locator": "p. 1, Delivered lumens matrix, column 80°",
+          "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … 3000K (90CRI) 1313 lm 1358 lm 1265 lm 1131 lm … 3500K (90CRI) 1350 lm 1396 lm 1300 lm 1163 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic C2-80-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, Optic; Accessories",
+            "excerpt": "50° Flood Installed … C2-80-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-clt3",
+        "locator": "p. 1, Delivered lumens matrix, column 80°; report on p. 5",
+        "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … Maximum Candela: 841 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-cylinder-ceiling-10deg",
+      "familyId": "csl-forme-3in-cylinder-ceiling",
+      "label": "10° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 10,
+      "lumens": 1236,
+      "inputPowerW": 13.8,
+      "cctK": 2700,
+      "centerBeamCd": 7949,
+      "cri": 90,
+      "packageCode": "CLT3FM-14-279050",
+      "notes": "Nominal beam. In the test report its circle is 2.1 ft wide at 6 ft, twice what 10° would give.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1236,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1313,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1350,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-clt3",
+          "locator": "p. 1, Delivered lumens matrix, column 10°",
+          "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … 3000K (90CRI) 1313 lm 1358 lm 1265 lm 1131 lm … 3500K (90CRI) 1350 lm 1396 lm 1300 lm 1163 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic C2-10-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, Optic; Accessories",
+            "excerpt": "50° Flood Installed … C2-10-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-clt3",
+        "locator": "p. 1, Delivered lumens matrix, column 10°; report on p. 4",
+        "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … Maximum Candela: 7949 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-cylinder-ceiling-30deg",
+      "familyId": "csl-forme-3in-cylinder-ceiling",
+      "label": "30° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 1279,
+      "inputPowerW": 13.8,
+      "cctK": 2700,
+      "centerBeamCd": 5347,
+      "cri": 90,
+      "packageCode": "CLT3FM-14-279050",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1279,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1358,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1396,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-clt3",
+          "locator": "p. 1, Delivered lumens matrix, column 30°",
+          "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … 3000K (90CRI) 1313 lm 1358 lm 1265 lm 1131 lm … 3500K (90CRI) 1350 lm 1396 lm 1300 lm 1163 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic C2-30-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, Optic; Accessories",
+            "excerpt": "50° Flood Installed … C2-30-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-clt3",
+        "locator": "p. 1, Delivered lumens matrix, column 30°; report on p. 4",
+        "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … Maximum Candela: 5347 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-cylinder-ceiling-50deg",
+      "familyId": "csl-forme-3in-cylinder-ceiling",
+      "label": "50° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 50,
+      "lumens": 1191,
+      "inputPowerW": 13.8,
+      "cctK": 2700,
+      "centerBeamCd": 1974,
+      "cri": 90,
+      "packageCode": "CLT3FM-14-279050",
+      "notes": "Nominal beam. In the test report its circle is 4.8 ft wide at 6 ft, as from about 44°.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1191,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1265,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1300,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-clt3",
+          "locator": "p. 1, Delivered lumens matrix, column 50°",
+          "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … 3000K (90CRI) 1313 lm 1358 lm 1265 lm 1131 lm … 3500K (90CRI) 1350 lm 1396 lm 1300 lm 1163 lm"
+        }
+      },
+      "source": {
+        "sourceId": "csl-forme-clt3",
+        "locator": "p. 1, Delivered lumens matrix, column 50°; report on p. 5",
+        "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … Maximum Candela: 1974 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "csl-forme-3in-cylinder-ceiling-80deg",
+      "familyId": "csl-forme-3in-cylinder-ceiling",
+      "label": "80° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 80,
+      "lumens": 1065,
+      "inputPowerW": 13.8,
+      "cctK": 2700,
+      "centerBeamCd": 841,
+      "cri": 90,
+      "packageCode": "CLT3FM-14-279050",
+      "notes": "Nominal beam. In the test report its circle is 6.2 ft wide at 4 ft, as from about 76°.",
+      "outputByCct": {
+        "unit": "lm",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 1065,
+            "cri": 90
+          },
+          {
+            "cctK": 3000,
+            "value": 1131,
+            "cri": 90
+          },
+          {
+            "cctK": 3500,
+            "value": 1163,
+            "cri": 90
+          }
+        ],
+        "source": {
+          "sourceId": "csl-forme-clt3",
+          "locator": "p. 1, Delivered lumens matrix, column 80°",
+          "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … 3000K (90CRI) 1313 lm 1358 lm 1265 lm 1131 lm … 3500K (90CRI) 1350 lm 1396 lm 1300 lm 1163 lm"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the optic C2-80-OPTIC too: the light comes with the 50° one",
+          "source": {
+            "sourceId": "csl-forme-clt3",
+            "locator": "p. 2, order matrix, Optic; Accessories",
+            "excerpt": "50° Flood Installed … C2-80-OPTIC"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "csl-forme-clt3",
+        "locator": "p. 1, Delivered lumens matrix, column 80°; report on p. 5",
+        "excerpt": "CLT3 (13.8W) … 2700K (90CRI) 1236 lm 1279 lm 1191 lm 1065 lm … Maximum Candela: 841 Candela"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    }
+  ]
+}

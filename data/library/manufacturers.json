@@ -54,6 +54,24 @@
       "name": "Visual Comfort & Co.",
       "brands": ["Element", "Entra", "Reflections", "Verse", "Visual Comfort"],
       "website": "https://www.visualcomfort.com"
+    },
+    {
+      "id": "wac",
+      "name": "WAC Lighting",
+      "brands": ["WAC"],
+      "website": "https://www.waclighting.com"
+    },
+    {
+      "id": "csl",
+      "name": "Creative Systems Lighting",
+      "brands": ["CSL"],
+      "website": "https://www.csllighting.com"
+    },
+    {
+      "id": "nora",
+      "name": "Nora Lighting",
+      "brands": ["Nora"],
+      "website": "https://www.noralighting.com"
     }
   ]
 }

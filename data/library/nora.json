@@ -1,0 +1,3745 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "nora-nhioicd-28",
+      "kind": "spec-sheet",
+      "title": "2 in Iolite IC new construction housing NHIOICD-28 spec sheet",
+      "publisher": "nora",
+      "url": "https://www.lightology.com/img/prod/pdf/NHIOICD-28_spec_121223.pdf",
+      "documentRevision": "032323",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "nora-nhrioic-28",
+      "kind": "spec-sheet",
+      "title": "2 in Iolite IC remodel housing NHRIOIC-28 spec sheet",
+      "publisher": "nora",
+      "url": "https://www.lightology.com/img/prod/pdf/NHRIOIC-28_spec_121223.pdf",
+      "documentRevision": "120722",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "nora-nhioicd-48",
+      "kind": "spec-sheet",
+      "title": "4 in Iolite IC new construction housing NHIOICD-48 spec sheet",
+      "publisher": "nora",
+      "url": "https://www.lightology.com/img/prod/pdf/NHIOICD-48_spec_072325.pdf",
+      "documentRevision": "021725",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "nora-niob-2rc",
+      "kind": "spec-sheet",
+      "title": "2 in Iolite round adjustable cone reflector NIOB-2RC spec sheet",
+      "publisher": "nora",
+      "url": "https://www.lightology.com/img/prod/pdf/NIOB-2RC_spec_090326.pdf",
+      "documentRevision": "072426",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "nora-niob-2sc",
+      "kind": "spec-sheet",
+      "title": "2 in Iolite square adjustable cone reflector NIOB-2SC spec sheet",
+      "publisher": "nora",
+      "url": "https://www.lightology.com/img/prod/pdf/NIOB-2SC_spec_121223.pdf",
+      "documentRevision": "083023",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "nora-nio-4rndc",
+      "kind": "spec-sheet",
+      "title": "4 in Iolite round reflector with round aperture NIO-4RNDC spec sheet",
+      "publisher": "nora",
+      "url": "https://www.lightology.com/img/prod/pdf/NIO-4RNDC_spec_051523.pdf",
+      "documentRevision": "032423",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "nora-nio-4rg",
+      "kind": "spec-sheet",
+      "title": "4 in Iolite reflectors NIO-4 spec sheet, with tests of NIO-4RG",
+      "publisher": "nora",
+      "url": "https://www.lightology.com/img/prod/pdf/nora_675561_mfg_spec_082318.pdf",
+      "documentRevision": "082218",
+      "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "nora-niob-1rng",
+      "kind": "spec-sheet",
+      "title": "1 in Iolite BWF reflectors NIOB-1 spec sheet, with tests of NIOB-1RNG",
+      "publisher": "nora",
+      "url": "https://www.lightology.com/img/prod/pdf/nora_675942_mfg_spec_081718.pdf",
+      "documentRevision": "081018",
+      "notes": "Read by Claude in December 2026."
+    }
+  ],
+  "families": [
+    {
+      "id": "nora-iolite-2in-adjustable",
+      "manufacturerId": "nora",
+      "name": "Iolite 2 in Adjustable",
+      "brand": "Nora",
+      "category": "lighting.downlight",
+      "description": "Adjustable downlight with a recessed cone in a 2 in round trim, with outputs from 1000 to 2500 lm and three optics in the box.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": [
+            "static-white"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Features",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K @ 90+ CRI"
+          },
+          "notes": "Warm dim, called Comfort Dim, is sold too, but the sheet prints no output for it."
+        },
+        "led.cctOptionsK": {
+          "value": [
+            2700,
+            3000,
+            3500,
+            4000,
+            5000
+          ],
+          "unit": "K",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Features",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K @ 90+ CRI"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Features",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K @ 90+ CRI"
+          }
+        },
+        "led.outputOptions": {
+          "value": [
+            "800 lm",
+            "1000 lm",
+            "1500 lm",
+            "2000 lm",
+            "2500 lm"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Features",
+            "excerpt": "800lm, 1000lm, 1500lm, 2000lm or 2500lm LED packages"
+          },
+          "notes": "The names of the light engines; what comes out of the trim is in the tests. 800 lm comes in 5000 K only, while supplies last, and as Comfort Dim; 2700 to 4000 K need the 1000 lm light or a stronger one."
+        },
+        "dimming.methods": {
+          "value": [
+            "forward-phase",
+            "reverse-phase",
+            "0-10v",
+            "lutron-ecosystem"
+          ],
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Electrical, Dimming",
+            "excerpt": "Triac / ELV … 0-10V … EcoSystem"
+          },
+          "notes": "Of the housing for 800 and 1000 lm; the sheets of the stronger housings weren't found."
+        },
+        "optics.beamOptions": {
+          "value": [
+            "Spot",
+            "Narrow flood",
+            "Flood"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Features",
+            "excerpt": "Flood optic, narrow flood and spot optics (included)"
+          },
+          "notes": "All three are in the box."
+        },
+        "optics.apertureIn": {
+          "value": 2.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Product images & dimensions"
+          },
+          "notes": "The opening, read from the drawing. The trim is 3 5/8 in across."
+        },
+        "optics.maxTiltDeg": {
+          "value": 30,
+          "unit": "deg",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Adjustability",
+            "excerpt": "New Construction: 30° (800-1000lm) / 25° (1500-2500lm)"
+          },
+          "notes": "25 with 1500 lm and more; 15 in the remodel housing."
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 3.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, drawing, Ceiling Cut-Out",
+            "excerpt": "3-1/4\""
+          },
+          "notes": "Of the housing for 800 and 1000 lm."
+        },
+        "physical.housingHeightIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, drawing (read by eye)"
+          },
+          "notes": "Of the new construction housing for 800 and 1000 lm, 12 x 7 5/8 in. The remodel housing is 4 7/8 in high."
+        },
+        "environment.ratings": {
+          "value": [
+            "damp"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Labels and listings",
+            "excerpt": "cULus Listed for Damp Locations"
+          }
+        },
+        "certification.listings": {
+          "value": [
+            "cULus",
+            "Title 24 JA8-2025"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Labels and listings",
+            "excerpt": "cULus Listed for Damp Locations … Certified to the high efficacy requirements of California Title 24 JA8-2025"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "Black",
+            "Black with warm white flange",
+            "Bronze",
+            "Specular clear with bright white flange",
+            "Haze with warm white flange",
+            "Haze with bright white flange",
+            "Bright white",
+            "Natural metal",
+            "Warm white"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Product images (BB, BW, BZ, CMPW, HW, HZMPW, MPW, NN, WW); order table, Finish",
+            "excerpt": "CMPW = Specular Clear Reflector / Bright White Flange … HZMPW = Haze Reflector / Bright White Flange … MPW = Bright White Reflector / Bright White Flange … WW = Warm White Reflector / Warm White Flange"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120-277 V AC",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Electrical, Input voltage",
+            "excerpt": "120-277V … 120V"
+          },
+          "notes": "With the driver LE4; LE3 takes 120 V only."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The trim's code goes: model, color (27X to 50X), finish, then /10 for 1000 lm or /HL for 1500 lm and more",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, order table",
+            "excerpt": "NIOB-2RC27X = 2700K … /10 = 1000lm / 14W … /HL = 1500-2500lm"
+          }
+        },
+        {
+          "text": "One code for all three beams: the spot, narrow flood and flood optics come with the light and are swapped on site",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Optics",
+            "excerpt": "Three field changeable optics (spot, narrow flood and flood) are included with each LED module … Three field changeable TIR optics (spot, narrow flood and flood) are included with each LED module"
+          }
+        },
+        {
+          "text": "Without /10 or /HL it is the 800 lm light. That one comes only in 5000 K, while supplies last, and as Comfort Dim (CDX), which turns warmer as it dims. Comfort Dim also comes with /HL; for 1000 lm the text doesn't name it, so ask Nora first",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, order table, Lumens and its footnote (the ruled groups read by eye); Electrical, Comfort Dim",
+            "excerpt": "(blank) = 800lm / 14W … 5000K LED modules in 800lm are while supplies last … Available in 800lm or HL (1500lm-2500lm)."
+          }
+        },
+        {
+          "text": "Order the trim with its light and the housing with its driver apart, for example NIOB-2RC30XWW/10 and NHIOICD-28LE3",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Example; Compatible trims",
+            "excerpt": "Example: NHIOICD-28LE3"
+          }
+        },
+        {
+          "text": "The housing for 1000 lm is NHIOICD-28; the driver in its code sets the dimming: LE3 phase at 120 V, LE4 phase or 0-10 V at 120-277 V, LUPEQ Lutron EcoSystem down to 0.1% (ask the factory)",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Electrical; Driver / Dimming",
+            "excerpt": "LE3 = 120V input; Triac / ELV dimming … LE4 = 120-277V input; Triac / ELV / 0-10V dimming … 0.1% EcoSystem with Soft-On, Fade-to-Black"
+          }
+        },
+        {
+          "text": "The housing may touch insulation, but not spray foam, and is airtight",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Clearance; Air flow restriction",
+            "excerpt": "in direct contact with insulation … contact rated. Not to be used in direct contact with spray … ASTM-283 Air-Tight requirements"
+          }
+        },
+        {
+          "text": "The housing for 1000 lm fits a ceiling 1/2 in thick; up to 2 in, add the collar NIO-2EXTC2",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Specification, Housing",
+            "excerpt": "in 1/2\" ceiling thickness, an extension collar (NIO-2EXTC2) is … available for ceiling thickness up to 2\""
+          }
+        },
+        {
+          "text": "For 1500 lm and more the housing is another one (NHIOICD-215, NHIOICD-220 and NHIOICD-225). Ask Nora for its sheet: the trim's sheet doesn't print its dimming, cutout or ceiling thickness",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Electrical, Dimming; Compatible housings",
+            "excerpt": "Specified by housing … NHIOICD-215 … NHIOICD-225"
+          }
+        },
+        {
+          "text": "For an existing ceiling 1/4 to 5/8 in thick take the remodel housing NHRIOIC-28LE4, for 1000 lm at most",
+          "source": {
+            "sourceId": "nora-nhrioic-28",
+            "locator": "p. 1, Specification, Mounting; Example",
+            "excerpt": "secure remodel housing from 1/4\" (min) to 5/8\" (max) thick … Example: NHRIOIC-28LE4"
+          }
+        },
+        {
+          "text": "The remodel housing is for surroundings up to 25 °C (77 °F) only",
+          "source": {
+            "sourceId": "nora-nhrioic-28",
+            "locator": "p. 1, Electrical data, Operating temperature",
+            "excerpt": "Operating Temperature 25°C max."
+          }
+        },
+        {
+          "text": "Tilts to 30° with 1000 lm, to 25° with more, and to 15° in the remodel housing",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Adjustability",
+            "excerpt": "New Construction: 30° (800-1000lm) / 25° (1500-2500lm) … Remodel: 15° (800-1000lm)"
+          }
+        },
+        {
+          "text": "Takes one hex louver, which cuts the light by about half, and one collar or snoot. The louver doesn't go with the optics of 1500 lm and more",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Accessories, Optics; p. 2, Hex cell louver",
+            "excerpt": "(1) hex louver and (1) translucent deco collar or opaque snoot … 1500-2500lm: Three field changeable TIR optics … Hex cell louver is not compatible with … TIR optics."
+          }
+        },
+        {
+          "text": "To plaster it in flush there is the mud ring NIO-FMMR-2R, for the new construction housing for 1000 lm only",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 2, Flush mount mud ring",
+            "excerpt": "NIO-FMMR-2R … Requires and only for use with NHIOICD-28 or … NHIOICDCP-28 new construction housings and"
+          }
+        },
+        {
+          "text": "Frosted optics and the premium optics, such as the 10° one, don't go with the /HL lights of 1500 lm and more. The premium ones don't go with Comfort Dim either",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 2, Optics",
+            "excerpt": "Note: Frosted optics and Premium TIR optics are not compatible with /HL LED modules. … Not compatible with /HL, Comfort Dim"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "pp. 1-7"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Lumens, beam, watts and candela are from the tests on pp. 4-7, made with the warm white reflector; the candela is the one at 0°. The tests of 1000 lm are at 3000 K, the others at 4000 K. The tests of 800 lm have no rows: they are of a light in 3000 K, and the order table now offers 800 lm in 5000 K only, while supplies last, and as Comfort Dim. The shop sells no other 800 lm light either. The sheet prints one test number for the 800 and the 1000 lm spot. A 10° optic, frosted and other optics are sold apart, without output here. No beam files of Nora were at hand, so the beams are drawn from the angle and candela of the printed tests."
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable",
+      "manufacturerId": "nora",
+      "name": "Iolite 2 in Square Adjustable",
+      "brand": "Nora",
+      "category": "lighting.downlight",
+      "description": "Adjustable downlight with a recessed cone in a 2 in square trim, with outputs from 1000 to 2500 lm and three optics in the box.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": [
+            "static-white"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Features",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K @ 90+ CRI"
+          },
+          "notes": "Warm dim, called Comfort Dim, is sold too, but the sheet prints no output for it."
+        },
+        "led.cctOptionsK": {
+          "value": [
+            2700,
+            3000,
+            3500,
+            4000,
+            5000
+          ],
+          "unit": "K",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Features",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K @ 90+ CRI"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Features",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K @ 90+ CRI"
+          }
+        },
+        "led.outputOptions": {
+          "value": [
+            "800 lm",
+            "1000 lm",
+            "1500 lm",
+            "2000 lm",
+            "2500 lm"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Features",
+            "excerpt": "800lm, 1000lm, 1500lm, 2000lm or 2500lm LED packages"
+          },
+          "notes": "The names of the light engines; what comes out of the trim is in the tests. 800 lm comes in 5000 K only, while supplies last, and as Comfort Dim; 2700 to 4000 K need the 1000 lm light or a stronger one."
+        },
+        "dimming.methods": {
+          "value": [
+            "forward-phase",
+            "reverse-phase",
+            "0-10v",
+            "lutron-ecosystem"
+          ],
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Electrical, Dimming",
+            "excerpt": "Triac / ELV … 0-10V … EcoSystem"
+          },
+          "notes": "Of the housing for 800 and 1000 lm; the sheets of the stronger housings weren't found."
+        },
+        "optics.beamOptions": {
+          "value": [
+            "Spot",
+            "Narrow flood",
+            "Flood"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Features",
+            "excerpt": "Flood optic, narrow flood and spot optics (included)"
+          },
+          "notes": "All three are in the box."
+        },
+        "optics.apertureIn": {
+          "value": 2.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Product images & dimensions"
+          },
+          "notes": "The opening, read from the drawing. The trim is 3 5/8 in square."
+        },
+        "optics.maxTiltDeg": {
+          "value": 15,
+          "unit": "deg",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Adjustability",
+            "excerpt": "New Construction: 15° (800-2500lm)"
+          },
+          "notes": "10 in the remodel housing."
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 3.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, drawing, Ceiling Cut-Out",
+            "excerpt": "3-1/4\""
+          },
+          "notes": "Of the housing for 800 and 1000 lm."
+        },
+        "physical.housingHeightIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, drawing (read by eye)"
+          },
+          "notes": "Of the new construction housing for 800 and 1000 lm, 12 x 7 5/8 in. The remodel housing is 4 7/8 in high."
+        },
+        "environment.ratings": {
+          "value": [
+            "damp"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Labels and listings",
+            "excerpt": "cULus Listed for Damp Locations"
+          }
+        },
+        "certification.listings": {
+          "value": [
+            "cULus",
+            "Energy Star",
+            "Title 24 JA8-2022"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Labels and listings",
+            "excerpt": "cULus Listed for Damp Locations … ENERGY STAR certified … Certified to the high efficacy requirements of California Title 24 JA8-2022"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "Black",
+            "Black with white flange",
+            "Bronze",
+            "Specular clear with matte white flange",
+            "Haze with white flange",
+            "Haze with matte white flange",
+            "Matte white",
+            "Natural metal",
+            "White"
+          ],
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, order table, Finish; Product images",
+            "excerpt": "BB … BW … BZ … CMPW … HW … HZMPW … MPW … NN … WW"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120-277 V AC",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Electrical, Input voltage",
+            "excerpt": "120-277V … 120V"
+          },
+          "notes": "With the driver LE4; LE3 takes 120 V only."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The trim's code goes: model, color (27X to 50X), finish, then /10 for 1000 lm or /HL for 1500 lm and more",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, order table",
+            "excerpt": "27X = 2700K … /10 = 1000lm / 14W … /HL = 1500-2500lm"
+          }
+        },
+        {
+          "text": "One code for all three beams: the spot, narrow flood and flood optics come with the light and are swapped on site",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Optics",
+            "excerpt": "Three field changeable optics (spot, narrow flood and flood) are included with each LED module … Three field changeable TIR optics (spot, narrow flood and flood) are included with each LED module"
+          }
+        },
+        {
+          "text": "Without /10 or /HL it is the 800 lm light. That one comes only in 5000 K, while supplies last, and as Comfort Dim (CDX), which turns warmer as it dims",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, order table, Lumens and its footnote (the ruled groups read by eye)",
+            "excerpt": "(blank) = 800lm / 14W … 5000K LED modules in 800lm are while supplies last"
+          }
+        },
+        {
+          "text": "Order the trim with its light and the housing with its driver apart, for example NIOB-2SC30XWW/10 and NHIOICD-28LE3",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Example; Compatible trims",
+            "excerpt": "Example: NHIOICD-28LE3"
+          }
+        },
+        {
+          "text": "The housing for 1000 lm is NHIOICD-28; the driver in its code sets the dimming: LE3 phase at 120 V, LE4 phase or 0-10 V at 120-277 V, LUPEQ Lutron EcoSystem down to 0.1% (ask the factory)",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Electrical; Driver / Dimming",
+            "excerpt": "LE3 = 120V input; Triac / ELV dimming … LE4 = 120-277V input; Triac / ELV / 0-10V dimming … 0.1% EcoSystem with Soft-On, Fade-to-Black"
+          }
+        },
+        {
+          "text": "The housing may touch insulation, but not spray foam, and is airtight",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Clearance; Air flow restriction",
+            "excerpt": "in direct contact with insulation … contact rated. Not to be used in direct contact with spray … ASTM-283 Air-Tight requirements"
+          }
+        },
+        {
+          "text": "The housing for 1000 lm fits a ceiling 1/2 in thick; up to 2 in, add the collar NIO-2EXTC2",
+          "source": {
+            "sourceId": "nora-nhioicd-28",
+            "locator": "p. 1, Specification, Housing",
+            "excerpt": "in 1/2\" ceiling thickness, an extension collar (NIO-2EXTC2) is … available for ceiling thickness up to 2\""
+          }
+        },
+        {
+          "text": "For 1500 lm and more the housing is another one (NHIOICD-215, NHIOICD-220 and NHIOICD-225). Ask Nora for its sheet: the trim's sheet doesn't print its dimming, cutout or ceiling thickness",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Electrical, Dimming; Compatible housings",
+            "excerpt": "Specified by housing … NHIOICD-215 … NHIOICD-225"
+          }
+        },
+        {
+          "text": "For an existing ceiling 1/4 to 5/8 in thick take the remodel housing NHRIOIC-28LE4, for 1000 lm at most",
+          "source": {
+            "sourceId": "nora-nhrioic-28",
+            "locator": "p. 1, Specification, Mounting; Example",
+            "excerpt": "secure remodel housing from 1/4\" (min) to 5/8\" (max) thick … Example: NHRIOIC-28LE4"
+          }
+        },
+        {
+          "text": "The remodel housing is for surroundings up to 25 °C (77 °F) only",
+          "source": {
+            "sourceId": "nora-nhrioic-28",
+            "locator": "p. 1, Electrical data, Operating temperature",
+            "excerpt": "Operating Temperature 25°C max."
+          }
+        },
+        {
+          "text": "Takes one hex louver, which cuts the light by about 20% (the newer sheet of the round trim says 50%), and one collar or snoot. The louver doesn't go with the optics of 1500 lm and more",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Accessories, Optics; p. 2, Hex cell louver",
+            "excerpt": "(1) hex louver and (1) translucent deco collar or opaque snoot … 1500-2500lm: Three field changeable TIR optics … Hex cell louver is not compatible with … TIR optics."
+          }
+        },
+        {
+          "text": "To plaster it in flush there is the mud ring NIO-FMMR-2S, for the new construction housing for 1000 lm only",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 2, Flush mount mud ring",
+            "excerpt": "NIO-FMMR-2S … Only for … use with NHIOICD-28 or NHIOICDCP-28 new"
+          }
+        },
+        {
+          "text": "Frosted optics and the premium optics, such as the 10° one, don't go with the /HL lights of 1500 lm and more. The premium ones don't go with Comfort Dim either",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 2, Optics",
+            "excerpt": "Note: Frosted filter-optics and Premium TIR optics are not compatible with /HL LED modules. … Not compatible with /HL, Comfort Dim"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "pp. 1-7"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Lumens, beam, watts and candela are from the tests on pp. 4-7. They carry the square trim's part numbers, but the numbers and the test numbers are those of the round trim's sheet, so they were probably made with the round one. The candela is the one at 0°. The tests of 1000 lm are at 3000 K, the others at 4000 K. The tests of 800 lm have no rows: they are of a light in 3000 K, and the order table now offers 800 lm in 5000 K only, while supplies last, and as Comfort Dim. The shop sells no other 800 lm light either. No beam files of Nora were at hand, so the beams are drawn from the angle and candela of the printed tests."
+      }
+    },
+    {
+      "id": "nora-iolite-4in-downlight",
+      "manufacturerId": "nora",
+      "name": "Iolite 4 in Downlight",
+      "brand": "Nora",
+      "category": "lighting.downlight",
+      "description": "Fixed downlight with a deep cone that hides the light, in a 4 in round trim, for wet rooms too, with three optics in the box.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": [
+            "static-white"
+          ],
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Features",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K @ 90+ CRI"
+          },
+          "notes": "Warm dim, called Comfort Dim, is sold too, but the sheet prints no output for it."
+        },
+        "led.cctOptionsK": {
+          "value": [
+            2700,
+            3000,
+            3500,
+            4000,
+            5000
+          ],
+          "unit": "K",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Features",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K @ 90+ CRI"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Features",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K @ 90+ CRI"
+          }
+        },
+        "led.outputOptions": {
+          "value": [
+            "800 lm",
+            "1000 lm",
+            "1500 lm",
+            "2000 lm",
+            "2500 lm"
+          ],
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Features",
+            "excerpt": "800lm, 1000lm, 1500lm, 2000lm or 2500lm LED packages"
+          },
+          "notes": "The names of the light engines; what comes out of the trim is in the tests. 800 lm comes in 5000 K only, while supplies last, and as Comfort Dim; 2700 to 4000 K need the 1000 lm light or a stronger one."
+        },
+        "dimming.methods": {
+          "value": [
+            "forward-phase",
+            "reverse-phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dali-2"
+          ],
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Electrical, Dimming",
+            "excerpt": "Triac / ELV … 0-10V … EcoSystem … DALI 2"
+          },
+          "notes": "Of the housing for 800 and 1000 lm; the sheets of the stronger housings weren't found."
+        },
+        "optics.beamOptions": {
+          "value": [
+            "Spot",
+            "Narrow flood",
+            "Flood"
+          ],
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Features",
+            "excerpt": "Flood optic, narrow flood and spot optics (included)"
+          },
+          "notes": "All three are in the box."
+        },
+        "optics.apertureIn": {
+          "value": 3.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Product images & dimensions"
+          },
+          "notes": "The opening, read from the drawing. The trim is 4 7/8 in across."
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 4.3125,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, drawing, Ceiling Cut-Out",
+            "excerpt": "4-5/16\""
+          },
+          "notes": "Of the housing for 800 and 1000 lm."
+        },
+        "physical.housingHeightIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, drawing (read by eye)"
+          },
+          "notes": "Of the new construction housing for 800 and 1000 lm, 12 1/8 x 7 11/16 in."
+        },
+        "environment.ratings": {
+          "value": [
+            "wet"
+          ],
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Labels and listings",
+            "excerpt": "cULus Listed for Wet Locations"
+          }
+        },
+        "certification.listings": {
+          "value": [
+            "cULus",
+            "Energy Star",
+            "Title 24 JA8-2022"
+          ],
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Labels and listings",
+            "excerpt": "cULus Listed for Wet Locations … ENERGY STAR certified … Certified to the high efficacy requirements of California Title 24 JA8-2022"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "Black",
+            "Black with white flange",
+            "Bronze",
+            "Champagne haze with matte white flange",
+            "Specular clear with matte white flange",
+            "Haze with white flange",
+            "Haze with matte white flange",
+            "Matte white",
+            "Natural metal",
+            "White"
+          ],
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, order table, Finish; Product images",
+            "excerpt": "BB … BW … BZ … CHMPW … CMPW … HW … HZMPW … MPW … NN … WW"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120-277 V AC",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Electrical, Input voltage",
+            "excerpt": "120-277V … 120V"
+          },
+          "notes": "With the driver LE4; LE3 takes 120 V only."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The trim's code goes: model, color (27X to 50X), finish, then /10 for 1000 lm or /HL for 1500 lm and more",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, order table",
+            "excerpt": "27X = 2700K … /10 = 1000lm / 14W … /HL = 1500-2500lm"
+          }
+        },
+        {
+          "text": "One code for all three beams: the spot, narrow flood and flood optics come with the light and are swapped on site",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Optics",
+            "excerpt": "Three field changeable optics (spot, narrow flood and flood) are included with each LED module … Three field changeable TIR optics (spot, narrow flood and flood) are included with each LED module"
+          }
+        },
+        {
+          "text": "Without /10 or /HL it is the 800 lm light. That one comes only in 5000 K, while supplies last, and as Comfort Dim (CDX), which turns warmer as it dims",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, order table, Lumens and its footnote (the ruled groups read by eye)",
+            "excerpt": "(blank) = 800lm / 14W … 5000K LED modules in 800lm are while supplies last"
+          }
+        },
+        {
+          "text": "Order the trim with its light and the housing with its driver apart, for example NIO-4RNDC30XWW/10 and NHIOICD-48LE3",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Example; Compatible trims",
+            "excerpt": "Example: NHIOICD-48LE3"
+          }
+        },
+        {
+          "text": "The housing for 1000 lm is NHIOICD-48; the driver in its code sets the dimming: LE3 phase at 120 V, LE4 phase or 0-10 V at 120-277 V, LUPEQ Lutron EcoSystem down to 0.1% (ask the factory), DAL DALI-2",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Electrical; Driver / Dimming",
+            "excerpt": "LE3 = 120V input; Triac / ELV dimming … LE4 = 120-277V input; Triac / ELV / 0-10V dimming … 0.1% EcoSystem with Soft-On, Fade-to-Black … DAL = 120-277V input; DALI 1% dimming"
+          }
+        },
+        {
+          "text": "The housing may touch insulation, but not spray foam, and is airtight",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Clearance; Air flow restriction",
+            "excerpt": "in direct contact with insulation … contact rated. Not to be used in direct contact with spray … ASTM-283 Air-Tight requirements"
+          }
+        },
+        {
+          "text": "The housing for 1000 lm fits a ceiling 1/2 in thick; up to 2 in, add the collar NIO-4EXTC2",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Specification, Housing",
+            "excerpt": "in 1/2\" ceiling thickness, an extension collar (NIO-4EXTC2) is … available for ceiling thickness up to 2\""
+          }
+        },
+        {
+          "text": "For 1500 lm and more the housing is another one (NHIOICD-415, NHIOICD-420 and NHIOICD-425). Ask Nora for its sheet: the trim's sheet doesn't print its dimming, cutout or ceiling thickness",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Electrical, Dimming; Compatible housings",
+            "excerpt": "Specified by housing … NHIOICD-415 … NHIOICD-425"
+          }
+        },
+        {
+          "text": "For an existing ceiling there is the remodel housing NHRIOIC-48, for 1000 lm at most. It is 6 1/4 in high and, by Nora's sheet of 2018, needs a hole of 4 1/4 in and a ceiling 1/4 to 5/8 in thick",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Compatible housings",
+            "excerpt": "NHRIOIC-48 ICAT Remodel 800-1000lm / 14W"
+          }
+        },
+        {
+          "text": "For a wood ceiling up to 2 in thick there is the collar NIO-4WCC2, for the housing for 1000 lm",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Optional accessories",
+            "excerpt": "NIO-4WCC2 = Wood Ceiling Collar up to 2\""
+          }
+        },
+        {
+          "text": "Takes one hex louver, which cuts the light by about 20%, and one collar or snoot",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Accessories; p. 2, Hex cell louver",
+            "excerpt": "(1) hex louver and (1) translucent deco collar or opaque snoot … about 20%."
+          }
+        },
+        {
+          "text": "To plaster it in flush there is the mud ring NIO-FMMR-4R, for the new construction housing for 1000 lm only",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 2, Flush mount mud ring",
+            "excerpt": "NIO-FMMR-4R … Only for … use with NHIOICD-48 or NHIOICDCP-48 new"
+          }
+        },
+        {
+          "text": "Frosted optics and the premium optics, such as the 10° one, don't go with the /HL lights of 1500 lm and more. The premium ones don't go with Comfort Dim either",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 2, Optics",
+            "excerpt": "Note: Frosted and Premium TIR optics are not compatible with /HL LED modules. … Not compatible with /HL or Comfort Dim"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-nio-4rndc",
+        "locator": "pp. 1-5"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "Lumens, beam, watts and candela are from the tests on pp. 3-5; the candela is the one at 0°. The 1000 lm tests were made with the black reflector, the others with the white one. The sheet prints no test for 800 and 2500 lm. Square, adjustable, wall wash and trimless versions exist; their sheets print no tests of their own or weren't found. No beam files of Nora were at hand, so the beams are drawn from the angle and candela of the printed tests."
+      }
+    },
+    {
+      "id": "nora-iolite-4in-gimbal",
+      "manufacturerId": "nora",
+      "name": "Iolite 4 in Gimbal",
+      "brand": "Nora",
+      "category": "lighting.downlight",
+      "description": "Adjustable downlight whose light turns in a flat round gimbal at the ceiling, with three optics in the box.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": [
+            "static-white"
+          ],
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, Electrical, Color temperature",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K"
+          },
+          "notes": "Warm dim, called Comfort Dim, is sold too, but the sheet prints no output for it."
+        },
+        "led.cctOptionsK": {
+          "value": [
+            2700,
+            3000,
+            3500,
+            4000,
+            5000
+          ],
+          "unit": "K",
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, Electrical, Color temperature",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, Electrical, CRI",
+            "excerpt": "CRI: 90+"
+          }
+        },
+        "led.outputOptions": {
+          "value": [
+            "800 lm",
+            "1000 lm"
+          ],
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, order table, Lumens",
+            "excerpt": "(blank) = 800lm … /10 = 1000lm"
+          },
+          "notes": "The names of the light engines; what comes out of the trim is in the tests. The shop sells the 800 lm light as Comfort Dim only."
+        },
+        "dimming.methods": {
+          "value": [
+            "forward-phase",
+            "reverse-phase",
+            "0-10v",
+            "lutron-ecosystem",
+            "dali-2"
+          ],
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Electrical, Dimming",
+            "excerpt": "Triac / ELV … 0-10V … EcoSystem … DALI 2"
+          },
+          "notes": "Of the new construction housing."
+        },
+        "optics.beamOptions": {
+          "value": [
+            "25°",
+            "38°",
+            "60°"
+          ],
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, Features",
+            "excerpt": "60° (Flood) optic installed, 38° (Narrow flood) and … 25° (Spot) optics included"
+          },
+          "notes": "All three are in the box."
+        },
+        "optics.maxTiltDeg": {
+          "value": 45,
+          "unit": "deg",
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, Reflectors",
+            "excerpt": "NIO-4RG / NIO-4SG: Adjustable surface gimbals adjusts … up to 40º (Remodel) or 45º (New Construction)"
+          },
+          "notes": "40 in the remodel housing."
+        },
+        "optics.apertureIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, title",
+            "excerpt": "4\" Iolite Reflectors (New Construction and Remodel)"
+          },
+          "notes": "The nominal size; the sheet prints no size of the opening."
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 4.3125,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, drawing, Ceiling Cut-Out",
+            "excerpt": "4-5/16\""
+          },
+          "notes": "Of the new construction housing."
+        },
+        "physical.housingHeightIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, drawing (read by eye)"
+          },
+          "notes": "Of the new construction housing, 12 1/8 x 7 11/16 in."
+        },
+        "environment.ratings": {
+          "value": [
+            "damp"
+          ],
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Labels and listings; Compatible trims (the drops read by eye)",
+            "excerpt": "cULus Listed for Damp Locations … (Wet Locations when used with compatible trim)"
+          },
+          "notes": "The trim's own sheet of 2018 says wet. The housing sheet of 2025 marks the trims for wet locations with a drop, and this one has none, so take it as damp only."
+        },
+        "certification.listings": {
+          "value": [
+            "cULus",
+            "Energy Star",
+            "Title 24 (2016)"
+          ],
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, Listings",
+            "excerpt": "cULus Listed for Wet Location … ENERGY STAR® certified … Can be used to comply with 2016 Title 24"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "Black",
+            "Bronze",
+            "Matte white",
+            "Natural metal",
+            "White"
+          ],
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, Product images, NIO-4RG",
+            "excerpt": "BB, BZ, MPW, NN, WW"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120-277 V AC",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Electrical, Input voltage",
+            "excerpt": "120-277V … 120V"
+          },
+          "notes": "With the driver LE4; LE3 takes 120 V only."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The trim's code goes: NIO-4RG, color (27X to 50X), finish, then /10 for 1000 lm",
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, order table",
+            "excerpt": "27X = 2700K … 50X = 5000K … /10 = 1000lm"
+          }
+        },
+        {
+          "text": "One code for all three beams: the 60° optic is installed, the 38° and the 25° one come with it",
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, Features",
+            "excerpt": "60° (Flood) optic installed, 38° (Narrow flood) and … 25° (Spot) optics included"
+          }
+        },
+        {
+          "text": "Always add /10. A code without it is the 800 lm light, which Nora's newer sheets of other 4 in trims offer only in 5000 K, while supplies last, and as Comfort Dim (CDX)",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, order table, Lumens and its footnote (the ruled groups read by eye)",
+            "excerpt": "(blank) = 800lm / 14W … 5000K LED modules in 800lm are while supplies last"
+          }
+        },
+        {
+          "text": "Order the trim with its light and the housing with its driver apart, for example NIO-4RG30XWW/10 and NHIOICD-48LE3",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Example; Compatible trims",
+            "excerpt": "Example: NHIOICD-48LE3"
+          }
+        },
+        {
+          "text": "The driver in the housing's code sets the dimming: LE3 phase at 120 V, LE4 phase or 0-10 V at 120-277 V, LUPEQ Lutron EcoSystem down to 0.1% (ask the factory), DAL DALI-2",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Electrical; Driver / Dimming",
+            "excerpt": "LE3 = 120V input; Triac / ELV dimming … LE4 = 120-277V input; Triac / ELV / 0-10V dimming … 0.1% EcoSystem with Soft-On, Fade-to-Black … DAL = 120-277V input; DALI 1% dimming"
+          }
+        },
+        {
+          "text": "The housing may touch insulation, but not spray foam, and is airtight",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Clearance; Air flow restriction",
+            "excerpt": "in direct contact with insulation … contact rated. Not to be used in direct contact with spray … ASTM-283 Air-Tight requirements"
+          }
+        },
+        {
+          "text": "The housing fits a ceiling 1/2 in thick; up to 2 in, add the collar NIO-4EXTC2",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Specification, Housing",
+            "excerpt": "in 1/2\" ceiling thickness, an extension collar (NIO-4EXTC2) is … available for ceiling thickness up to 2\""
+          }
+        },
+        {
+          "text": "For an existing ceiling ask Nora first: the trim's sheet of 2018 allows 1000 lm in the new construction housing only, a newer sheet lists the remodel housing NHRIOIC-48 for 800 and 1000 lm. It tilts to 40° there",
+          "source": {
+            "sourceId": "nora-nio-4rg",
+            "locator": "p. 1, Electrical; Reflectors",
+            "excerpt": "800lm / 14W (New Construction or Remodel Housing) … 1000lm / 14W (New Construction Housing only) … up to 40º (Remodel) or 45º (New Construction)"
+          }
+        },
+        {
+          "text": "For a wood ceiling up to 2 in thick there is the collar NIO-4WCC2",
+          "source": {
+            "sourceId": "nora-nhioicd-48",
+            "locator": "p. 1, Optional accessories",
+            "excerpt": "NIO-4WCC2 = Wood Ceiling Collar up to 2\""
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-nio-4rg",
+        "locator": "pp. 1, 5-6"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The sheet is of August 2018; the housing sheet of February 2025 still lists the trim NIO-4RG. Lumens, watts and candela are from the tests on p. 6, made with the white reflector at 3000 K; the candela is the one at 0°. The tests name the optic, not its angle; the angles are those of the optics on p. 1. No table for other whites is printed. The code of the tested parts, such as NIO-4RG3025WW, names one optic; today's codes with an X hold all three. The tests print a beam 5 ft 5 in, 7 ft 10 in and 12 ft 6 in wide at 12 ft, about 25°, 36° and 55°. The 800 lm tests on p. 5 have no rows: they are of a light in 3000 K, which the shop no longer sells; its codes for 2700 to 5000 K all end in /10. The sheet of 2018 calls the trim fit for wet locations, the housing sheet of 2025 doesn't. No beam files of Nora were at hand, so the beams are drawn from the angle and candela of the printed tests."
+      }
+    },
+    {
+      "id": "nora-iolite-1in-downlight",
+      "manufacturerId": "nora",
+      "name": "Iolite 1 in Downlight",
+      "brand": "Nora",
+      "category": "lighting.downlight",
+      "description": "Very small fixed downlight with a sharp edge, round or square, for wet rooms too, with three optics in the box.",
+      "mounting": "recessed-ceiling",
+      "specs": {
+        "led.colorModes": {
+          "value": [
+            "static-white"
+          ],
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, Electrical, Color temperature",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K"
+          },
+          "notes": "Warm dim, called Comfort Dim, is sold too, but the sheet prints no output for it."
+        },
+        "led.cctOptionsK": {
+          "value": [
+            2700,
+            3000,
+            3500,
+            4000,
+            5000
+          ],
+          "unit": "K",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, Electrical, Color temperature",
+            "excerpt": "2700K, 3000K, 3500K, 4000K, 5000K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, Electrical, CRI",
+            "excerpt": "CRI: 90+"
+          }
+        },
+        "led.outputOptions": {
+          "value": [
+            "600 lm"
+          ],
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, Electrical, Lumens / Wattage",
+            "excerpt": "600lm / 9W (LE3) or 11W (LE4)"
+          },
+          "notes": "The name of the light engine; what comes out of the trim is in the tests."
+        },
+        "dimming.methods": {
+          "value": [
+            "forward-phase",
+            "reverse-phase",
+            "0-10v"
+          ],
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 1, Electrical, Dimming",
+            "excerpt": "Dimming: Triac / ELV or 0-10V Dimming"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [
+            5
+          ],
+          "unit": "%",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 1, Features",
+            "excerpt": "Dimming down to 5%"
+          }
+        },
+        "optics.beamOptions": {
+          "value": [
+            "20°",
+            "40°",
+            "60°"
+          ],
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, Field changeable optics",
+            "excerpt": "60º (installed), 40º and 20º optics (included)"
+          },
+          "notes": "All three are in the box."
+        },
+        "optics.apertureIn": {
+          "value": 1.375,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, drawing of NIOB-1RNG",
+            "excerpt": "1-3/8\""
+          },
+          "notes": "The trim is 2 3/4 in across, round or square."
+        },
+        "physical.cutoutDiameterIn": {
+          "value": 2.375,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 1, drawing",
+            "excerpt": "2-3/8\" Ceiling Cut-Out"
+          }
+        },
+        "physical.housingHeightIn": {
+          "value": 4.875,
+          "unit": "in",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 1, drawing of NHRIOIC-16",
+            "excerpt": "4-7/8\""
+          },
+          "notes": "Of the remodel housing, which is 10 in long. The sheet of the new construction housing wasn't at hand."
+        },
+        "environment.ratings": {
+          "value": [
+            "wet"
+          ],
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, Listings",
+            "excerpt": "cULus Listed for Wet Location"
+          }
+        },
+        "certification.listings": {
+          "value": [
+            "cULus",
+            "Energy Star",
+            "Title 24 (2016)"
+          ],
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, Listings",
+            "excerpt": "cULus Listed for Wet Location … ENERGY STAR certified … Can be used to comply with 2016 Title 24"
+          }
+        },
+        "finish.options": {
+          "value": [
+            "Black",
+            "Black with white flange",
+            "Bronze",
+            "Haze with white flange",
+            "Matte white",
+            "Natural metal",
+            "White"
+          ],
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, Product images, NIOB-1RNG",
+            "excerpt": "BB, BW, BZ, HW, MPW, NN, WW"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "120-277 V AC",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 1, Driver / Dimming / Wattage",
+            "excerpt": "LE4 = 120-277V Input; 120V Triac/ELV/0-10V or 277V 0-10V dimming"
+          },
+          "notes": "With the driver LE4."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Order the trim with its light and the housing with its driver apart, for example NIOB-1RNG27XWW and NHRIOIC-16LE4 for remodeling; for new construction NHIOICD-16",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 1 and p. 2, Examples and Compatible housings",
+            "excerpt": "Example: NHRIOIC-16LE4 … Example: NIOB-1RNG27XWW … NHIOICD-16"
+          }
+        },
+        {
+          "text": "Takes 9 W with the driver LE3 and 11 W with LE4, the only one of the remodel housing",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 1, Driver / Dimming / Wattage; p. 2, Electrical, Lumens / Wattage",
+            "excerpt": "600lm / 9W (LE3) or 11W (LE4) … LE4 = 120-277V Input; 120V Triac/ELV/0-10V or 277V 0-10V dimming / 11W"
+          }
+        },
+        {
+          "text": "The code goes: NIOB-1RNG for round or NIOB-1SNG for square, color (27X to 50X), finish",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, order table",
+            "excerpt": "NIOB-1RNG = Round Straight Regress … NIOB-1SNG = Square Straight Regress … 27X = 2700K"
+          }
+        },
+        {
+          "text": "One code for all three beams: the 60° optic is installed, the 40° and the 20° one come with it",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, Field changeable optics",
+            "excerpt": "Each reflector comes with a … 60º (installed), 40º and 20º optics (included)"
+          }
+        },
+        {
+          "text": "The housing may touch insulation, but not spray foam, and is airtight",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 1, Clearance; Features",
+            "excerpt": "contact rated. Not to be used in direct contact with … ASTM E283 for Air-Tight"
+          }
+        },
+        {
+          "text": "The remodel housing fits ceilings 1/4 to 5/8 in thick; the new construction one up to 2 in with the collar NIO-1EXTC2",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 1, Specification, Mounting; p. 3, Ceiling extension collar",
+            "excerpt": "secure remodel housing from 1/4\" (min) to 5/8\" … (max) thick ceiling … NIO-1EXTC2 … install in ceiling thicknesses up to 2\"."
+          }
+        },
+        {
+          "text": "In new construction the remodel housing can sit in the flat frame NHIOFK-1, so its junction box is reached from below",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 1, Specification, Housing; New construction flat frame",
+            "excerpt": "New … construction flat frame available to allow access to … junction box from below the ceiling, must specify … NHIOFK-1."
+          }
+        },
+        {
+          "text": "Takes one hex louver, which cuts the light by about 20%, and one collar or snoot",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 2, Accessories; p. 3, Hex cell louver",
+            "excerpt": "louver and (1) translucent deco collar or opaque snoot … output by about 20%"
+          }
+        },
+        {
+          "text": "To plaster it in flush there is the mud ring NIO-FMMR-1R, square NIO-FMMR-1S, for the new construction housing only",
+          "source": {
+            "sourceId": "nora-niob-1rng",
+            "locator": "p. 3, Flush mount mud ring",
+            "excerpt": "NIO-FMMR-1R … NIO-FMMR-1S … finishing. Requires and only for use … with NHIOICD-16 new construction"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-1rng",
+        "locator": "pp. 1-2, 4"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31",
+        "notes": "The sheet is of August 2018 and still the one behind the shop's pages. Lumens, watts and candela are from the tests on p. 4, made with the round white trim NIOB-1RNG at 3000 K; the candela is the one at 0°. The tests name the optic, not its angle; the angles are those of the optics on p. 2, 20°, 40° and 60°, while the tested part numbers say 25, 38 and 60. The tests print a beam 5 ft, 8 ft 4 in and 11 ft 7 in wide at 12 ft, so the spot is a little wider and the flood a little narrower than named. The bullnose, pinhole and slot versions have no tests of their own. No table for other whites is printed. No beam files of Nora were at hand, so the beams are drawn from the angle and candela of the printed tests."
+      }
+    }
+  ],
+  "photometry": [
+    {
+      "id": "nora-iolite-2in-adjustable-1000lm-spot",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "1000 lm spot, 28° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 28,
+      "lumens": 1253,
+      "inputPowerW": 13.2,
+      "cctK": 3000,
+      "centerBeamCd": 2964,
+      "cri": 90,
+      "packageCode": "NIOB-2RC30XWW/10",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.98
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.09
+          },
+          {
+            "cctK": 4000,
+            "value": 1.19
+          },
+          {
+            "cctK": 5000,
+            "value": 1.16
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 4, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.98), 3000K (1.00), 3500K (1.09), 4000K (1.19), 5000K (1.16)"
+        }
+      },
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 4, Photometrics, 1000 lumens, test NTR11264, Spot",
+        "excerpt": "Test Number: NTR11264 … Part Number: NIOB-2RC30XWW/10 … Beam Spread: 28° Spot … Lumens: 1253lm … Wattage: 13.2W … CCT / CRI: 3000K / 90 CRI … 0-30 881 70.4 0 2964"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-adjustable-1000lm-narrow-flood",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "1000 lm narrow flood, 36° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 36,
+      "lumens": 1206,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "centerBeamCd": 2119,
+      "cri": 90,
+      "packageCode": "NIOB-2RC30XWW/10",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.98
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.09
+          },
+          {
+            "cctK": 4000,
+            "value": 1.19
+          },
+          {
+            "cctK": 5000,
+            "value": 1.16
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 4, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.98), 3000K (1.00), 3500K (1.09), 4000K (1.19), 5000K (1.16)"
+        }
+      },
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 4, Photometrics, 1000 lumens, test NTR11272, Narrow Flood",
+        "excerpt": "Test Number: NTR11272 … Part Number: NIOB-2RC30XWW/10 … Beam Spread: 36° Narrow Flood … Lumens: 1206lm … Wattage: 13W … CCT / CRI: 3000K / 90 CRI … 0-30 840 69.6 0 2119"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-adjustable-1000lm-flood",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "1000 lm flood, 47° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 47,
+      "lumens": 1246,
+      "inputPowerW": 13.2,
+      "cctK": 3000,
+      "centerBeamCd": 1635,
+      "cri": 90,
+      "packageCode": "NIOB-2RC30XWW/10",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.98
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.09
+          },
+          {
+            "cctK": 4000,
+            "value": 1.19
+          },
+          {
+            "cctK": 5000,
+            "value": 1.16
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 4, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.98), 3000K (1.00), 3500K (1.09), 4000K (1.19), 5000K (1.16)"
+        }
+      },
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 4, Photometrics, 1000 lumens, test NTR11274, Flood",
+        "excerpt": "Test Number: NTR11274 … Part Number: NIOB-2RC30XWW/10 … Beam Spread: 47° Flood … Lumens: 1246lm … Wattage: 13.2W … CCT / CRI: 3000K / 90 CRI … 0-30 793 63.7 0 1635"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-adjustable-1500lm-spot",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "1500 lm spot, 39° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 39,
+      "lumens": 1709,
+      "inputPowerW": 19.51,
+      "cctK": 4000,
+      "centerBeamCd": 2962,
+      "cri": 90,
+      "packageCode": "NIOB-2RC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.83
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 1.0
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.06
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 5, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.83), 3000K (0.89), 3500K (1.00), 4000K (1.00), 5000K (1.06)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-215, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-215 ICAT New Construction 1500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 5, Photometrics, 1500 lumens, test NTR1270, Spot",
+        "excerpt": "Test Number: NTR1270 … Part Number: NIOB-2RC40XWW/HL … Beam Spread: 39° Spot … Lumens: 1709lm … Wattage: 19.51W … CCT / CRI: 4000K / 90 CRI … 0-30 1255 73.4 0 2962"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-adjustable-1500lm-narrow-flood",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "1500 lm narrow flood, 49° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 49,
+      "lumens": 1833,
+      "inputPowerW": 19.34,
+      "cctK": 4000,
+      "centerBeamCd": 2405,
+      "cri": 90,
+      "packageCode": "NIOB-2RC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.83
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 1.0
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.06
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 5, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.83), 3000K (0.89), 3500K (1.00), 4000K (1.00), 5000K (1.06)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-215, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-215 ICAT New Construction 1500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 5, Photometrics, 1500 lumens, test NTR1253, Narrow Flood",
+        "excerpt": "Test Number: NTR1253 … Part Number: NIOB-2RC40XWW/HL … Beam Spread: 49° Narrow Flood … Lumens: 1833lm … Wattage: 19.34W … CCT / CRI: 4000K / 90 CRI … 0-30 1308 71.4 0 2405"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-adjustable-1500lm-flood",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "1500 lm flood, 61° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 61,
+      "lumens": 1570,
+      "inputPowerW": 19.46,
+      "cctK": 4000,
+      "centerBeamCd": 1460,
+      "cri": 90,
+      "packageCode": "NIOB-2RC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.83
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 1.0
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.06
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 5, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.83), 3000K (0.89), 3500K (1.00), 4000K (1.00), 5000K (1.06)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-215, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-215 ICAT New Construction 1500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 5, Photometrics, 1500 lumens, test NTR1276, Flood",
+        "excerpt": "Test Number: NTR1276 … Part Number: NIOB-2RC40XWW/HL … Beam Spread: 61° Flood … Lumens: 1570lm … Wattage: 19.46W … CCT / CRI: 4000K / 90 CRI … 0-30 915 58.3 0 1460"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-adjustable-2000lm-spot",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "2000 lm spot, 39° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 39,
+      "lumens": 1988,
+      "inputPowerW": 24.16,
+      "cctK": 4000,
+      "centerBeamCd": 3432,
+      "cri": 90,
+      "packageCode": "NIOB-2RC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.84
+          },
+          {
+            "cctK": 3000,
+            "value": 0.87
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.07
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 6, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.84), 3000K (0.87), 3500K (0.99), 4000K (1.00), 5000K (1.07)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-220, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-220 ICAT New Construction 2000lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 6, Photometrics, 2000 lumens, test NTR1271, Spot",
+        "excerpt": "Test Number: NTR1271 … Part Number: NIOB-2RC40XWW/HL … Beam Spread: 39° Spot … Lumens: 1988lm … Wattage: 24.16W … CCT / CRI: 4000K / 90 CRI … 0-30 1458 73.3 0 3432"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-adjustable-2000lm-narrow-flood",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "2000 lm narrow flood, 49° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 49,
+      "lumens": 2133,
+      "inputPowerW": 23.34,
+      "cctK": 4000,
+      "centerBeamCd": 2801,
+      "cri": 90,
+      "packageCode": "NIOB-2RC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.84
+          },
+          {
+            "cctK": 3000,
+            "value": 0.87
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.07
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 6, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.84), 3000K (0.87), 3500K (0.99), 4000K (1.00), 5000K (1.07)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-220, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-220 ICAT New Construction 2000lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 6, Photometrics, 2000 lumens, test NTR1254, Narrow Flood",
+        "excerpt": "Test Number: NTR1254 … Part Number: NIOB-2RC40XWW/HL … Beam Spread: 49° Narrow Flood … Lumens: 2133lm … Wattage: 23.34W … CCT / CRI: 4000K / 90 CRI … 0-30 1523 71.4 0 2801"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-adjustable-2000lm-flood",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "2000 lm flood, 61° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 61,
+      "lumens": 1781,
+      "inputPowerW": 23.98,
+      "cctK": 4000,
+      "centerBeamCd": 1655,
+      "cri": 90,
+      "packageCode": "NIOB-2RC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.84
+          },
+          {
+            "cctK": 3000,
+            "value": 0.87
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.07
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 6, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.84), 3000K (0.87), 3500K (0.99), 4000K (1.00), 5000K (1.07)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-220, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-220 ICAT New Construction 2000lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 6, Photometrics, 2000 lumens, test NTR1277, Flood",
+        "excerpt": "Test Number: NTR1277 … Part Number: NIOB-2RC40XWW/HL … Beam Spread: 61° Flood … Lumens: 1781lm … Wattage: 23.98W … CCT / CRI: 4000K / 90 CRI … 0-30 1037 58.2 0 1655"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-adjustable-2500lm-spot",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "2500 lm spot, 39° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 39,
+      "lumens": 2199,
+      "inputPowerW": 28.37,
+      "cctK": 4000,
+      "centerBeamCd": 3789,
+      "cri": 90,
+      "packageCode": "NIOB-2RC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.82
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.05
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 7, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.82), 3000K (0.89), 3500K (0.99), 4000K (1.00), 5000K (1.05)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-225, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-225 ICAT New Construction 2500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 7, Photometrics, 2500 lumens, test NTR1272, Spot",
+        "excerpt": "Test Number: NTR1272 … Part Number: NIOB-2RC40XWW/HL … Beam Spread: 39° Spot … Lumens: 2199lm … Wattage: 28.37W … CCT / CRI: 4000K / 90 CRI … 0-30 1611 73.20 0 3789"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-adjustable-2500lm-narrow-flood",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "2500 lm narrow flood, 49° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 49,
+      "lumens": 2389,
+      "inputPowerW": 27.85,
+      "cctK": 4000,
+      "centerBeamCd": 3139,
+      "cri": 90,
+      "packageCode": "NIOB-2RC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.82
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.05
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 7, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.82), 3000K (0.89), 3500K (0.99), 4000K (1.00), 5000K (1.05)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-225, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-225 ICAT New Construction 2500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 7, Photometrics, 2500 lumens, test NTR1255, Narrow Flood",
+        "excerpt": "Test Number: NTR1255 … Part Number: NIOB-2RC40XWW/HL … Beam Spread: 49° Narrow Flood … Lumens: 2389lm … Wattage: 27.85W … CCT / CRI: 4000K / 90 CRI … 0-30 1707 71.4 0 3139"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-adjustable-2500lm-flood",
+      "familyId": "nora-iolite-2in-adjustable",
+      "label": "2500 lm flood, 61° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 61,
+      "lumens": 2021,
+      "inputPowerW": 28.26,
+      "cctK": 4000,
+      "centerBeamCd": 1877,
+      "cri": 90,
+      "packageCode": "NIOB-2RC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.82
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.05
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2rc",
+          "locator": "p. 7, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.82), 3000K (0.89), 3500K (0.99), 4000K (1.00), 5000K (1.05)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-225, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2rc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-225 ICAT New Construction 2500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2rc",
+        "locator": "p. 7, Photometrics, 2500 lumens, test NTR1278, Flood",
+        "excerpt": "Test Number: NTR1278 … Part Number: NIOB-2RC40XWW/HL … Beam Spread: 61° Flood … Lumens: 2021lm … Wattage: 28.26W … CCT / CRI: 4000K / 90 CRI … 0-30 1176 58.2 0 1877"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-1000lm-spot",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 1000 lm spot, 28° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 28,
+      "lumens": 1253,
+      "inputPowerW": 13.2,
+      "cctK": 3000,
+      "centerBeamCd": 2964,
+      "cri": 90,
+      "packageCode": "NIOB-2SC30XWW/10",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.98
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.09
+          },
+          {
+            "cctK": 4000,
+            "value": 1.19
+          },
+          {
+            "cctK": 5000,
+            "value": 1.16
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 4, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.98), 3000K (1.00), 3500K (1.09), 4000K (1.19), 5000K (1.16)"
+        }
+      },
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 4, Photometrics, 1000 lumens, test NTR11264, Spot",
+        "excerpt": "Test Number: NTR11264 … Part Number: NIOB-2SC30XWW/10 … Beam Spread: 28° Spot … Lumens: 1253lm … Wattage: 13.2W … CCT / CRI: 3000K / 90 CRI … 0-30 881 70.4 0 2964"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-1000lm-narrow-flood",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 1000 lm narrow flood, 36° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 36,
+      "lumens": 1206,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "centerBeamCd": 2119,
+      "cri": 90,
+      "packageCode": "NIOB-2SC30XWW/10",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.98
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.09
+          },
+          {
+            "cctK": 4000,
+            "value": 1.19
+          },
+          {
+            "cctK": 5000,
+            "value": 1.16
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 4, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.98), 3000K (1.00), 3500K (1.09), 4000K (1.19), 5000K (1.16)"
+        }
+      },
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 4, Photometrics, 1000 lumens, test NTR11272, Narrow Flood",
+        "excerpt": "Test Number: NTR11272 … Part Number: NIOB-2SC30XWW/10 … Beam Spread: 36° Narrow Flood … Lumens: 1206lm … Wattage: 13W … CCT / CRI: 3000K / 90 CRI … 0-30 840 69.6 0 2119"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-1000lm-flood",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 1000 lm flood, 47° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 47,
+      "lumens": 1246,
+      "inputPowerW": 13.2,
+      "cctK": 3000,
+      "centerBeamCd": 1635,
+      "cri": 90,
+      "packageCode": "NIOB-2SC30XWW/10",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.98
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.09
+          },
+          {
+            "cctK": 4000,
+            "value": 1.19
+          },
+          {
+            "cctK": 5000,
+            "value": 1.16
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 4, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.98), 3000K (1.00), 3500K (1.09), 4000K (1.19), 5000K (1.16)"
+        }
+      },
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 4, Photometrics, 1000 lumens, test NTR11274, Flood",
+        "excerpt": "Test Number: NTR11274 … Part Number: NIOB-2SC30XWW/10 … Beam Spread: 47° Flood … Lumens: 1246lm … Wattage: 13.2W … CCT / CRI: 3000K / 90 CRI … 0-30 793 63.7 0 1635"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-1500lm-spot",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 1500 lm spot, 39° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 39,
+      "lumens": 1709,
+      "inputPowerW": 19.51,
+      "cctK": 4000,
+      "centerBeamCd": 2962,
+      "cri": 90,
+      "packageCode": "NIOB-2SC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.83
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 1.0
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.06
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 5, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.83), 3000K (0.89), 3500K (1.00), 4000K (1.00), 5000K (1.06)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-215, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-215 ICAT New Construction 1500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 5, Photometrics, 1500 lumens, test NTR1270, Spot",
+        "excerpt": "Test Number: NTR1270 … Part Number: NIOB-2SC40XWW/HL … Beam Spread: 39° Spot … Lumens: 1709lm … Wattage: 19.51W … CCT / CRI: 4000K / 90 CRI … 0-30 1255 73.4 0 2962"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-1500lm-narrow-flood",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 1500 lm narrow flood, 49° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 49,
+      "lumens": 1833,
+      "inputPowerW": 19.34,
+      "cctK": 4000,
+      "centerBeamCd": 2405,
+      "cri": 90,
+      "packageCode": "NIOB-2SC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.83
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 1.0
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.06
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 5, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.83), 3000K (0.89), 3500K (1.00), 4000K (1.00), 5000K (1.06)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-215, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-215 ICAT New Construction 1500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 5, Photometrics, 1500 lumens, test NTR1253, Narrow Flood",
+        "excerpt": "Test Number: NTR1253 … Part Number: NIOB-2SC40XWW/HL … Beam Spread: 49° Narrow Flood … Lumens: 1833lm … Wattage: 19.34W … CCT / CRI: 4000K / 90 CRI … 0-30 1308 71.4 0 2405"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-1500lm-flood",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 1500 lm flood, 61° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 61,
+      "lumens": 1570,
+      "inputPowerW": 19.46,
+      "cctK": 4000,
+      "centerBeamCd": 1460,
+      "cri": 90,
+      "packageCode": "NIOB-2SC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.83
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 1.0
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.06
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 5, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.83), 3000K (0.89), 3500K (1.00), 4000K (1.00), 5000K (1.06)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-215, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-215 ICAT New Construction 1500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 5, Photometrics, 1500 lumens, test NTR1276, Flood",
+        "excerpt": "Test Number: NTR1276 … Part Number: NIOB-2SC40XWW/HL … Beam Spread: 61° Flood … Lumens: 1570lm … Wattage: 19.46W … CCT / CRI: 4000K / 90 CRI … 0-30 915 58.3 0 1460"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-2000lm-spot",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 2000 lm spot, 39° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 39,
+      "lumens": 1988,
+      "inputPowerW": 24.16,
+      "cctK": 4000,
+      "centerBeamCd": 3432,
+      "cri": 90,
+      "packageCode": "NIOB-2SC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.84
+          },
+          {
+            "cctK": 3000,
+            "value": 0.87
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.07
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 6, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.84), 3000K (0.87), 3500K (0.99), 4000K (1.00), 5000K (1.07)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-220, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-220 ICAT New Construction 2000lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 6, Photometrics, 2000 lumens, test NTR1271, Spot",
+        "excerpt": "Test Number: NTR1271 … Part Number: NIOB-2SC40XWW/HL … Beam Spread: 39° Spot … Lumens: 1988lm … Wattage: 24.16W … CCT / CRI: 4000K / 90 CRI … 0-30 1458 73.3 0 3432"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-2000lm-narrow-flood",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 2000 lm narrow flood, 49° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 49,
+      "lumens": 2133,
+      "inputPowerW": 23.34,
+      "cctK": 4000,
+      "centerBeamCd": 2801,
+      "cri": 90,
+      "packageCode": "NIOB-2SC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.84
+          },
+          {
+            "cctK": 3000,
+            "value": 0.87
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.07
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 6, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.84), 3000K (0.87), 3500K (0.99), 4000K (1.00), 5000K (1.07)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-220, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-220 ICAT New Construction 2000lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 6, Photometrics, 2000 lumens, test NTR1254, Narrow Flood",
+        "excerpt": "Test Number: NTR1254 … Part Number: NIOB-2SC40XWW/HL … Beam Spread: 49° Narrow Flood … Lumens: 2133lm … Wattage: 23.34W … CCT / CRI: 4000K / 90 CRI … 0-30 1523 71.4 0 2801"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-2000lm-flood",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 2000 lm flood, 61° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 61,
+      "lumens": 1781,
+      "inputPowerW": 23.98,
+      "cctK": 4000,
+      "centerBeamCd": 1655,
+      "cri": 90,
+      "packageCode": "NIOB-2SC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.84
+          },
+          {
+            "cctK": 3000,
+            "value": 0.87
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.07
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 6, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.84), 3000K (0.87), 3500K (0.99), 4000K (1.00), 5000K (1.07)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-220, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-220 ICAT New Construction 2000lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 6, Photometrics, 2000 lumens, test NTR1277, Flood",
+        "excerpt": "Test Number: NTR1277 … Part Number: NIOB-2SC40XWW/HL … Beam Spread: 61° Flood … Lumens: 1781lm … Wattage: 23.98W … CCT / CRI: 4000K / 90 CRI … 0-30 1037 58.2 0 1655"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-2500lm-spot",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 2500 lm spot, 39° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 39,
+      "lumens": 2199,
+      "inputPowerW": 28.37,
+      "cctK": 4000,
+      "centerBeamCd": 3789,
+      "cri": 90,
+      "packageCode": "NIOB-2SC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.82
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.05
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 7, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.82), 3000K (0.89), 3500K (0.99), 4000K (1.00), 5000K (1.05)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-225, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-225 ICAT New Construction 2500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 7, Photometrics, 2500 lumens, test NTR1272, Spot",
+        "excerpt": "Test Number: NTR1272 … Part Number: NIOB-2SC40XWW/HL … Beam Spread: 39° Spot … Lumens: 2199lm … Wattage: 28.37W … CCT / CRI: 4000K / 90 CRI … 0-30 1611 73.20 0 3789"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-2500lm-narrow-flood",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 2500 lm narrow flood, 49° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 49,
+      "lumens": 2389,
+      "inputPowerW": 27.85,
+      "cctK": 4000,
+      "centerBeamCd": 3139,
+      "cri": 90,
+      "packageCode": "NIOB-2SC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.82
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.05
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 7, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.82), 3000K (0.89), 3500K (0.99), 4000K (1.00), 5000K (1.05)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-225, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-225 ICAT New Construction 2500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 7, Photometrics, 2500 lumens, test NTR1255, Narrow Flood",
+        "excerpt": "Test Number: NTR1255 … Part Number: NIOB-2SC40XWW/HL … Beam Spread: 49° Narrow Flood … Lumens: 2389lm … Wattage: 27.85W … CCT / CRI: 4000K / 90 CRI … 0-30 1707 71.4 0 3139"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-2in-square-adjustable-2500lm-flood",
+      "familyId": "nora-iolite-2in-square-adjustable",
+      "label": "Square, 2500 lm flood, 61° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 61,
+      "lumens": 2021,
+      "inputPowerW": 28.26,
+      "cctK": 4000,
+      "centerBeamCd": 1877,
+      "cri": 90,
+      "packageCode": "NIOB-2SC40XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.82
+          },
+          {
+            "cctK": 3000,
+            "value": 0.89
+          },
+          {
+            "cctK": 3500,
+            "value": 0.99
+          },
+          {
+            "cctK": 4000,
+            "value": 1.0
+          },
+          {
+            "cctK": 5000,
+            "value": 1.05
+          }
+        ],
+        "source": {
+          "sourceId": "nora-niob-2sc",
+          "locator": "p. 7, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.82), 3000K (0.89), 3500K (0.99), 4000K (1.00), 5000K (1.05)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-225, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-niob-2sc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-225 ICAT New Construction 2500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-niob-2sc",
+        "locator": "p. 7, Photometrics, 2500 lumens, test NTR1278, Flood",
+        "excerpt": "Test Number: NTR1278 … Part Number: NIOB-2SC40XWW/HL … Beam Spread: 61° Flood … Lumens: 2021lm … Wattage: 28.26W … CCT / CRI: 4000K / 90 CRI … 0-30 1176 58.2 0 1877"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-downlight-1000lm-spot",
+      "familyId": "nora-iolite-4in-downlight",
+      "label": "1000 lm spot, 27° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 27,
+      "lumens": 1089,
+      "inputPowerW": 13.53,
+      "cctK": 3000,
+      "centerBeamCd": 3027,
+      "cri": 90,
+      "packageCode": "NIO-4RNDC30XBW/10",
+      "notes": "Measured with the black reflector.",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.98
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.09
+          },
+          {
+            "cctK": 4000,
+            "value": 1.19
+          },
+          {
+            "cctK": 5000,
+            "value": 1.16
+          }
+        ],
+        "source": {
+          "sourceId": "nora-nio-4rndc",
+          "locator": "p. 3, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.98), 3000K (1.00), 3500K (1.09), 4000K (1.19), 5000K (1.16)"
+        }
+      },
+      "source": {
+        "sourceId": "nora-nio-4rndc",
+        "locator": "p. 3, Photometrics, 1000 lumens, test NTR11291, Spot",
+        "excerpt": "Test Number: NTR11291 … Part Number: NIO-4RNDC30XBW/10 … Beam Spread: 27° Spot … Lumens: 1089lm … Wattage: 13.53W … CCT / CRI: 3000K / 90 CRI … 0-30 884 81.1 0 3027"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-downlight-1000lm-narrow-flood",
+      "familyId": "nora-iolite-4in-downlight",
+      "label": "1000 lm narrow flood, 41° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 41,
+      "lumens": 1059,
+      "inputPowerW": 13.42,
+      "cctK": 3000,
+      "centerBeamCd": 1893,
+      "cri": 90,
+      "packageCode": "NIO-4RNDC30XBW/10",
+      "notes": "Measured with the black reflector.",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.98
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.09
+          },
+          {
+            "cctK": 4000,
+            "value": 1.19
+          },
+          {
+            "cctK": 5000,
+            "value": 1.16
+          }
+        ],
+        "source": {
+          "sourceId": "nora-nio-4rndc",
+          "locator": "p. 3, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.98), 3000K (1.00), 3500K (1.09), 4000K (1.19), 5000K (1.16)"
+        }
+      },
+      "source": {
+        "sourceId": "nora-nio-4rndc",
+        "locator": "p. 3, Photometrics, 1000 lumens, test NTR11230, Narrow Flood",
+        "excerpt": "Test Number: NTR11230 … Part Number: NIO-4RNDC30XBW/10 … Beam Spread: 41° Narrow Flood … Lumens: 1059lm … Wattage: 13.42W … CCT / CRI: 3000K / 90 CRI … 0-30 851 80.4 0 1893"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-downlight-1000lm-flood",
+      "familyId": "nora-iolite-4in-downlight",
+      "label": "1000 lm flood, 60° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 1042,
+      "inputPowerW": 13.5,
+      "cctK": 3000,
+      "centerBeamCd": 1225,
+      "cri": 90,
+      "packageCode": "NIO-4RNDC30XBW/10",
+      "notes": "Measured with the black reflector.",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.98
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.09
+          },
+          {
+            "cctK": 4000,
+            "value": 1.19
+          },
+          {
+            "cctK": 5000,
+            "value": 1.16
+          }
+        ],
+        "source": {
+          "sourceId": "nora-nio-4rndc",
+          "locator": "p. 3, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.98), 3000K (1.00), 3500K (1.09), 4000K (1.19), 5000K (1.16)"
+        }
+      },
+      "source": {
+        "sourceId": "nora-nio-4rndc",
+        "locator": "p. 3, Photometrics, 1000 lumens, test NTR11232, Flood",
+        "excerpt": "Test Number: NTR11232 … Part Number: NIO-4RNDC30XBW/10 … Beam Spread: 60° Flood … Lumens: 1042lm … Wattage: 13.5W … CCT / CRI: 3000K / 90 CRI … 0-30 744 71.4 0 1225"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-downlight-1500lm-spot",
+      "familyId": "nora-iolite-4in-downlight",
+      "label": "1500 lm spot, 42° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 42,
+      "lumens": 1744,
+      "inputPowerW": 19.4,
+      "cctK": 3000,
+      "centerBeamCd": 2824,
+      "cri": 90,
+      "packageCode": "NIO-4RNDC30XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.92
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.1
+          },
+          {
+            "cctK": 4000,
+            "value": 1.12
+          },
+          {
+            "cctK": 5000,
+            "value": 1.18
+          }
+        ],
+        "source": {
+          "sourceId": "nora-nio-4rndc",
+          "locator": "p. 4, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.92), 3000K (1.00), 3500K (1.1), 4000K (1.12), 5000K (1.18)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-415, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-415 ICAT New Construction 1500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-nio-4rndc",
+        "locator": "p. 4, Photometrics, 1500 lumens, test NTR1659R1, Spot",
+        "excerpt": "Test Number: NTR1659R1 … Part Number: NIO-4RNDC30XWW/HL … Beam Spread: 42° Spot … Lumens: 1744lm … Wattage: 19.4W … CCT / CRI: 3000K / 90 CRI … 0-30 1318 75.5 0 2824"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-downlight-1500lm-narrow-flood",
+      "familyId": "nora-iolite-4in-downlight",
+      "label": "1500 lm narrow flood, 54° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 54,
+      "lumens": 1915,
+      "inputPowerW": 19.4,
+      "cctK": 3000,
+      "centerBeamCd": 2400,
+      "cri": 90,
+      "packageCode": "NIO-4RNDC30XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.92
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.1
+          },
+          {
+            "cctK": 4000,
+            "value": 1.12
+          },
+          {
+            "cctK": 5000,
+            "value": 1.18
+          }
+        ],
+        "source": {
+          "sourceId": "nora-nio-4rndc",
+          "locator": "p. 4, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.92), 3000K (1.00), 3500K (1.1), 4000K (1.12), 5000K (1.18)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-415, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-415 ICAT New Construction 1500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-nio-4rndc",
+        "locator": "p. 4, Photometrics, 1500 lumens, test NTR1661R1, Narrow Flood",
+        "excerpt": "Test Number: NTR1661R1 … Part Number: NIO-4RNDC30XWW/HL … Beam Spread: 54° Narrow Flood … Lumens: 1915lm … Wattage: 19.4W … CCT / CRI: 3000K / 90 CRI … 0-30 1422 74.3 0 2400"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-downlight-1500lm-flood",
+      "familyId": "nora-iolite-4in-downlight",
+      "label": "1500 lm flood, 66° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 66,
+      "lumens": 1591,
+      "inputPowerW": 19.26,
+      "cctK": 3000,
+      "centerBeamCd": 1417,
+      "cri": 90,
+      "packageCode": "NIO-4RNDC30XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.92
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.1
+          },
+          {
+            "cctK": 4000,
+            "value": 1.12
+          },
+          {
+            "cctK": 5000,
+            "value": 1.18
+          }
+        ],
+        "source": {
+          "sourceId": "nora-nio-4rndc",
+          "locator": "p. 4, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.92), 3000K (1.00), 3500K (1.1), 4000K (1.12), 5000K (1.18)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-415, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-415 ICAT New Construction 1500lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-nio-4rndc",
+        "locator": "p. 4, Photometrics, 1500 lumens, test NTR1663R1, Flood",
+        "excerpt": "Test Number: NTR1663R1 … Part Number: NIO-4RNDC30XWW/HL … Beam Spread: 66° Flood … Lumens: 1591lm … Wattage: 19.26W … CCT / CRI: 3000K / 90 CRI … 0-30 1016 63.9 0 1417"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-downlight-2000lm-spot",
+      "familyId": "nora-iolite-4in-downlight",
+      "label": "2000 lm spot, 43° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 43,
+      "lumens": 2047,
+      "inputPowerW": 23.38,
+      "cctK": 3000,
+      "centerBeamCd": 3301,
+      "cri": 90,
+      "packageCode": "NIO-4RNDC30XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.94
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.13
+          },
+          {
+            "cctK": 4000,
+            "value": 1.13
+          },
+          {
+            "cctK": 5000,
+            "value": 1.2
+          }
+        ],
+        "source": {
+          "sourceId": "nora-nio-4rndc",
+          "locator": "p. 5, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.94), 3000K (1.00), 3500K (1.13), 4000K (1.13), 5000K (1.2)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-420, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-420 ICAT New Construction 2000lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-nio-4rndc",
+        "locator": "p. 5, Photometrics, 2000 lumens, test NTR1660R1, Spot",
+        "excerpt": "Test Number: NTR1660R1 … Part Number: NIO-4RNDC30XWW/HL … Beam Spread: 43° Spot … Lumens: 2047lm … Wattage: 23.38W … CCT / CRI: 3000K / 90 CRI … 0-30 1545 75.5 0 3301"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-downlight-2000lm-narrow-flood",
+      "familyId": "nora-iolite-4in-downlight",
+      "label": "2000 lm narrow flood, 54° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 54,
+      "lumens": 2249,
+      "inputPowerW": 23.4,
+      "cctK": 3000,
+      "centerBeamCd": 2827,
+      "cri": 90,
+      "packageCode": "NIO-4RNDC30XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.94
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.13
+          },
+          {
+            "cctK": 4000,
+            "value": 1.13
+          },
+          {
+            "cctK": 5000,
+            "value": 1.2
+          }
+        ],
+        "source": {
+          "sourceId": "nora-nio-4rndc",
+          "locator": "p. 5, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.94), 3000K (1.00), 3500K (1.13), 4000K (1.13), 5000K (1.2)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-420, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-420 ICAT New Construction 2000lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-nio-4rndc",
+        "locator": "p. 5, Photometrics, 2000 lumens, test NTR1662R1, Narrow Flood",
+        "excerpt": "Test Number: NTR1662R1 … Part Number: NIO-4RNDC30XWW/HL … Beam Spread: 54° Narrow Flood … Lumens: 2249lm … Wattage: 23.4W … CCT / CRI: 3000K / 90 CRI … 0-30 1671 74.3 0 2827"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-downlight-2000lm-flood",
+      "familyId": "nora-iolite-4in-downlight",
+      "label": "2000 lm flood, 66° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 66,
+      "lumens": 1878,
+      "inputPowerW": 23.43,
+      "cctK": 3000,
+      "centerBeamCd": 1672,
+      "cri": 90,
+      "packageCode": "NIO-4RNDC30XWW/HL",
+      "outputByCct": {
+        "unit": "factor",
+        "values": [
+          {
+            "cctK": 2700,
+            "value": 0.94
+          },
+          {
+            "cctK": 3000,
+            "value": 1.0
+          },
+          {
+            "cctK": 3500,
+            "value": 1.13
+          },
+          {
+            "cctK": 4000,
+            "value": 1.13
+          },
+          {
+            "cctK": 5000,
+            "value": 1.2
+          }
+        ],
+        "source": {
+          "sourceId": "nora-nio-4rndc",
+          "locator": "p. 5, Lumen output multipliers, under the tests",
+          "excerpt": "2700K (0.94), 3000K (1.00), 3500K (1.13), 4000K (1.13), 5000K (1.2)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Takes the housing NHIOICD-420, which sets this output; the same light gives other outputs in other housings",
+          "source": {
+            "sourceId": "nora-nio-4rndc",
+            "locator": "p. 1, Compatible housings; Lumens / Wattage",
+            "excerpt": "NHIOICD-420 ICAT New Construction 2000lm … /HL = 1500-2500lm … (varies by housing)"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "nora-nio-4rndc",
+        "locator": "p. 5, Photometrics, 2000 lumens, test NTR1664R1, Flood",
+        "excerpt": "Test Number: NTR1664R1 … Part Number: NIO-4RNDC30XWW/HL … Beam Spread: 66° Flood … Lumens: 1878lm … Wattage: 23.43W … CCT / CRI: 3000K / 90 CRI … 0-30 1199 63.9 0 1672"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-gimbal-1000lm-spot",
+      "familyId": "nora-iolite-4in-gimbal",
+      "label": "1000 lm spot, 25° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 25,
+      "lumens": 1111,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "centerBeamCd": 2822,
+      "cri": 90,
+      "packageCode": "NIO-4RG30XWW/10",
+      "source": {
+        "sourceId": "nora-nio-4rg",
+        "locator": "p. 6, Photometrics, test NTR11236",
+        "excerpt": "Test Number: NTR11236 … Part Number: NIO-4RG3025WW/10 … Beam Spread: Spot … Lumens: 1111lm … Wattage: 13W … CCT / CRI: 3000K / 90 CRI … 0-30 795 71.6 0 2822"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-gimbal-1000lm-narrow-flood",
+      "familyId": "nora-iolite-4in-gimbal",
+      "label": "1000 lm narrow flood, 38° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 38,
+      "lumens": 1098,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "centerBeamCd": 1928,
+      "cri": 90,
+      "packageCode": "NIO-4RG30XWW/10",
+      "source": {
+        "sourceId": "nora-nio-4rg",
+        "locator": "p. 6, Photometrics, test NTR11237",
+        "excerpt": "Test Number: NTR11237 … Part Number: NIO-4RG3038WW/10 … Beam Spread: Narrow Flood … Lumens: 1098lm … Wattage: 13W … CCT / CRI: 3000K / 90 CRI … 0-30 766 69.7 0 1928"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-4in-gimbal-1000lm-flood",
+      "familyId": "nora-iolite-4in-gimbal",
+      "label": "1000 lm flood, 60° beam",
+      "distribution": "spot",
+      "aiming": "adjustable",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 1084,
+      "inputPowerW": 13,
+      "cctK": 3000,
+      "centerBeamCd": 1237,
+      "cri": 90,
+      "packageCode": "NIO-4RG30XWW/10",
+      "notes": "Nominal beam. In the test its circle is 12 ft 6 in wide at 12 ft, as from about 55°.",
+      "source": {
+        "sourceId": "nora-nio-4rg",
+        "locator": "p. 6, Photometrics, test NTR11238",
+        "excerpt": "Test Number: NTR11238 … Part Number: NIO-4RG3060WW/10 … Beam Spread: Flood … Lumens: 1084lm … Wattage: 13W … CCT / CRI: 3000K / 90 CRI … 0-30 701 64.7 0 1237"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-1in-downlight-spot",
+      "familyId": "nora-iolite-1in-downlight",
+      "label": "Spot, 20° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 556,
+      "inputPowerW": 9.2,
+      "cctK": 3000,
+      "centerBeamCd": 1738,
+      "cri": 90,
+      "packageCode": "NIOB-1RNG30XWW",
+      "notes": "Nominal beam. In the test its circle is 5 ft wide at 12 ft, as from about 24°.",
+      "source": {
+        "sourceId": "nora-niob-1rng",
+        "locator": "p. 4, Photometrics, test NTR11253",
+        "excerpt": "Test Number: NTR11253 … Part Number: NIOB-1RNG3025WW … Beam Spread: Spot … Lumens: 556lm … Wattage: 9.2W … CCT / CRI: 3000K / 90 CRI … 0-30 418 75.2 0 1738"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-1in-downlight-narrow-flood",
+      "familyId": "nora-iolite-1in-downlight",
+      "label": "Narrow flood, 40° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 532,
+      "inputPowerW": 9.2,
+      "cctK": 3000,
+      "centerBeamCd": 910,
+      "cri": 90,
+      "packageCode": "NIOB-1RNG30XWW",
+      "source": {
+        "sourceId": "nora-niob-1rng",
+        "locator": "p. 4, Photometrics, test NTR11252",
+        "excerpt": "Test Number: NTR11252 … Part Number: NIOB-1RNG3038WW … Beam Spread: Narrow Flood … Lumens: 532lm … Wattage: 9.2W … CCT / CRI: 3000K / 90 CRI … 0-30 378 71 0 910"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-1in-downlight-flood",
+      "familyId": "nora-iolite-1in-downlight",
+      "label": "Flood, 60° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 539,
+      "inputPowerW": 9.2,
+      "cctK": 3000,
+      "centerBeamCd": 660,
+      "cri": 90,
+      "packageCode": "NIOB-1RNG30XWW",
+      "notes": "Nominal beam. In the test its circle is 11 ft 7 in wide at 12 ft, as from about 52°.",
+      "source": {
+        "sourceId": "nora-niob-1rng",
+        "locator": "p. 4, Photometrics, test NTR11251",
+        "excerpt": "Test Number: NTR11251 … Part Number: NIOB-1RNG3060WW … Beam Spread: Flood … Lumens: 539lm … Wattage: 9.2W … CCT / CRI: 3000K / 90 CRI … 0-30 363 67.3 0 660"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-1in-downlight-square-spot",
+      "familyId": "nora-iolite-1in-downlight",
+      "label": "Square, spot, 20° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 20,
+      "lumens": 556,
+      "inputPowerW": 9.2,
+      "cctK": 3000,
+      "centerBeamCd": 1738,
+      "cri": 90,
+      "packageCode": "NIOB-1SNG30XWW",
+      "notes": "Nominal beam. In the test its circle is 5 ft wide at 12 ft, as from about 24°. Measured with the round trim; the sheet prints no test of the square one.",
+      "source": {
+        "sourceId": "nora-niob-1rng",
+        "locator": "p. 4, Photometrics, test NTR11253",
+        "excerpt": "Test Number: NTR11253 … Part Number: NIOB-1RNG3025WW … Beam Spread: Spot … Lumens: 556lm … Wattage: 9.2W … CCT / CRI: 3000K / 90 CRI … 0-30 418 75.2 0 1738"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-1in-downlight-square-narrow-flood",
+      "familyId": "nora-iolite-1in-downlight",
+      "label": "Square, narrow flood, 40° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 40,
+      "lumens": 532,
+      "inputPowerW": 9.2,
+      "cctK": 3000,
+      "centerBeamCd": 910,
+      "cri": 90,
+      "packageCode": "NIOB-1SNG30XWW",
+      "notes": "Measured with the round trim; the sheet prints no test of the square one.",
+      "source": {
+        "sourceId": "nora-niob-1rng",
+        "locator": "p. 4, Photometrics, test NTR11252",
+        "excerpt": "Test Number: NTR11252 … Part Number: NIOB-1RNG3038WW … Beam Spread: Narrow Flood … Lumens: 532lm … Wattage: 9.2W … CCT / CRI: 3000K / 90 CRI … 0-30 378 71 0 910"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "nora-iolite-1in-downlight-square-flood",
+      "familyId": "nora-iolite-1in-downlight",
+      "label": "Square, flood, 60° beam",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 60,
+      "lumens": 539,
+      "inputPowerW": 9.2,
+      "cctK": 3000,
+      "centerBeamCd": 660,
+      "cri": 90,
+      "packageCode": "NIOB-1SNG30XWW",
+      "notes": "Nominal beam. In the test its circle is 11 ft 7 in wide at 12 ft, as from about 52°. Measured with the round trim; the sheet prints no test of the square one.",
+      "source": {
+        "sourceId": "nora-niob-1rng",
+        "locator": "p. 4, Photometrics, test NTR11251",
+        "excerpt": "Test Number: NTR11251 … Part Number: NIOB-1RNG3060WW … Beam Spread: Flood … Lumens: 539lm … Wattage: 9.2W … CCT / CRI: 3000K / 90 CRI … 0-30 363 67.3 0 660"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2026-12-31"
+      }
+    }
+  ]
+}
