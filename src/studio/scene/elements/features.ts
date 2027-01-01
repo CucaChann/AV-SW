@@ -334,7 +334,8 @@ const fireplaceElement: ElementDefinition = {
     const y1 = Math.min(y0 + b.p("openingHeight"), h - 0.2);
     const open: Edges = { x0: -ow, x1: ow, y0, y1 };
     const face = b.part("surround", "surround", { cellSize: 0.12 });
-    const step = 0.05;
+    // As fine as the walls.
+    const step = 0.055;
     const pieces = piecesOf(b.finish("surround"));
     const ease = pieces?.ease ?? 0.002;
     // The stone above stands on the hearth, on corners of its own: those below lie in the dark.

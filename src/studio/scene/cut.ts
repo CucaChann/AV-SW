@@ -7,6 +7,30 @@ type Edge = readonly [x0: number, y0: number, x1: number, y1: number];
 
 const NOTHING = 1e-6;
 
+/** Both ends of a piece at one height. */
+type Side = { y: number; left: number; right: number };
+
+/** How much one line leans more than another, as the sideways distance between them where they end. */
+const bend = (a: Side, b: Side, c: Side, side: "left" | "right") => c[side] - b[side] - ((b[side] - a[side]) * (c.y - b.y)) / (b.y - a.y);
+
+/** Whether a piece can go on to another height and stay convex. */
+function goesOn(piece: Side[], from: Side, to: Side) {
+  const [before, last] = piece.slice(-2);
+  const meets = Math.abs(last.y - from.y) < NOTHING && Math.abs(last.left - from.left) < NOTHING && Math.abs(last.right - from.right) < NOTHING;
+  return meets && bend(before, last, to, "left") > -NOTHING && bend(before, last, to, "right") < NOTHING;
+}
+
+/** The corners of a piece counter-clockwise, without those on a straight line between two others. */
+function around(piece: Side[]): Array<[number, number]> {
+  const isCorner = (i: number, side: "left" | "right") => i === 0 || i === piece.length - 1 || Math.abs(bend(piece[i - 1], piece[i], piece[i + 1], side)) > NOTHING;
+  const up = (side: "left" | "right") => piece.flatMap((at, i): Array<[number, number]> => (isCorner(i, side) ? [[at[side], at.y]] : []));
+  const corners = [...up("right"), ...up("left").reverse()];
+  return corners.filter(([x, y], i) => {
+    const [px, py] = corners[(i + corners.length - 1) % corners.length];
+    return Math.abs(x - px) > NOTHING || Math.abs(y - py) > NOTHING;
+  });
+}
+
 export class Outline {
   private readonly edges: Edge[];
   readonly left: number;
@@ -82,7 +106,7 @@ export class Outline {
       for (const x of [x0, x1]) if (Math.min(ax, bx) < x && Math.max(ax, bx) > x) heights.push(ay + ((by - ay) * (x - ax)) / (bx - ax));
     }
     const steps = heights.filter((y) => y >= y0 && y <= y1).sort((a, b) => a - b).filter((y, i, all) => i === 0 || y - all[i - 1] > NOTHING);
-    const pieces: Array<Array<[number, number]>> = [];
+    const pieces: Side[][] = [];
     const held = (x: number) => Math.min(x1, Math.max(x0, x));
     for (let k = 0; k + 1 < steps.length; k += 1) {
       const [low, high] = [steps[k], steps[k + 1]];
@@ -92,15 +116,17 @@ export class Outline {
       crossing.sort((a, b) => at(a, middle) - at(b, middle));
       for (let i = 0; i + 1 < crossing.length; i += 2) {
         const [left, right] = [crossing[i], crossing[i + 1]];
-        const corners: Array<[number, number]> = [[held(at(left, low)), low], [held(at(right, low)), low], [held(at(right, high)), high], [held(at(left, high)), high]];
-        const piece = corners.filter(([x, y], c) => {
-          const [px, py] = corners[(c + 3) % 4];
-          return Math.abs(x - px) > NOTHING || Math.abs(y - py) > NOTHING;
-        });
-        if (piece.length > 2) pieces.push(piece);
+        const [bottom, top]: Side[] = [
+          { y: low, left: held(at(left, low)), right: held(at(right, low)) },
+          { y: high, left: held(at(left, high)), right: held(at(right, high)) },
+        ];
+        // What goes on above another piece becomes one with it. Else there would be corners on the sides of this rectangle that the next one doesn't have.
+        const below = pieces.find((piece) => goesOn(piece, bottom, top));
+        if (below) below.push(top);
+        else pieces.push([bottom, top]);
       }
     }
-    return pieces;
+    return pieces.map(around).filter((corners) => corners.length > 2);
   }
 
   private crossings(y: number, edges = this.edges) {

@@ -105,7 +105,21 @@ export type Stuff = {
 /** Corners of a flat grid: `columns` along u in each of `rows` along v. */
 type Grid = { first: number; columns: number; rows: number };
 
+/** How a board or stone joins the rows beside it. */
+type Joined = {
+  /** Whether rows run along the quad's own u. */
+  alongU: boolean;
+  /** Lines of its grid, metres from its start: along the row, and across it, where they are the same in the whole row. */
+  lines: number[];
+  across: number[];
+  /** Corners that the rows beside it have on the edges they share with it. */
+  before: number[];
+  after: number[];
+};
+
 const DEFAULT_STEP = 0.06;
+/** Closer than this two corners are one, metres. */
+const SAME_PLACE = 1e-6;
 /** Above this radius an edge is round to the eye, below it one slanted strip will do. */
 const ROUND_FROM = 0.0025;
 /** Rows whose widths differ by less than this can swap boards. */
@@ -183,7 +197,28 @@ export class MeshBuilder {
     const base = options.uv?.[crossU ? 0 : 1] ?? 0;
     const outline = options.inside && new Outline(options.inside);
     const count = joints.length;
+    const step = options.step ?? DEFAULT_STEP;
     const spanOf = (list: number[], i: number) => (i + 1 < list.length ? list[i + 1] : list[0] + 1) - list[i];
+    const laid: Array<Array<{ from: number; to: number; begin: number; end: number; place: [number, number]; pace: [number, number]; lines: number[]; across: number[] }>> = [];
+    /** Edges of holes and walls that run along or across the rows through a part of them. */
+    const edgesIn = (from: number, to: number, begin: number, end: number) => {
+      const [x0, y0, x1, y1] = crossU ? [from, begin, to, end] : [begin, from, end, to];
+      const through = outline?.linesThrough(x0, y0, x1, y1);
+      const holes = (options.holes ?? []).filter((hole) => hole.u1 > x0 && hole.u0 < x1 && hole.v1 > y0 && hole.v0 < y1);
+      const [us, vs] = [[...holes.flatMap((hole) => [hole.u0, hole.u1]), ...(through?.xs ?? [])], [...holes.flatMap((hole) => [hole.v0, hole.v1]), ...(through?.ys ?? [])]];
+      return crossU ? { along: vs, across: us } : { along: us, across: vs };
+    };
+    /**
+     * Lines across a piece, metres from the start of the surface. Most are the
+     * same in every row: where pieces share no corners, pixels between them stay empty.
+     */
+    const linesIn = (from: number, to: number, begin: number, end: number) => {
+      const fixed = [begin, ...edgesIn(from, to, begin, end).along.filter((s) => s > begin + 1e-4 && s < end - 1e-4), end];
+      if (Number.isFinite(step))
+        for (let k = Math.ceil(begin / step), { length: known } = fixed; k * step < end; k += 1)
+          if (fixed.slice(0, known).every((s) => Math.abs(k * step - s) > step / 4)) fixed.push(k * step);
+      return inLine(fixed);
+    };
     // One row before the start, as the quad can begin in the middle of it.
     for (let k = Math.floor(base / tile) * count - 1; ; k += 1) {
       const row = ((k % count) + count) % count;
@@ -199,6 +234,9 @@ export class MeshBuilder {
         Math.abs(spanOf(joints, source) / wide - 1) < SAME_WIDTH ? ends[source].map((_end, piece) => ({ source, piece })) : [],
       );
       const deal = dealer(stock, random);
+      const pieces: (typeof laid)[number] = [];
+      laid.push(pieces);
+      const across = gridLines(to - from, step, edgesIn(from, to, 0, length).across.map((s) => s - from));
       let at = Number.NaN;
       while (!(at >= length - 1e-5)) {
         const { source, piece } = deal();
@@ -213,28 +251,43 @@ export class MeshBuilder {
           const inPiece = turned ? long - (begin - at) : begin - at;
           const place: [number, number] = [joints[source] * tile + inRow, ends[source][piece] * tile + inPiece];
           const pace: [number, number] = turned ? [-fit, -1] : [fit, 1];
-          const corner = origin.map((value, axis) => value + (side[axis] * from) / width + (along[axis] * begin) / length) as Vec3;
-          const sideways = side.map((value) => (value * (to - from)) / width) as Vec3;
-          const onward = along.map((value) => (value * (end - begin)) / length) as Vec3;
-          const [du, dv] = crossU ? [from, begin] : [begin, from];
-          const [lengthU, lengthV] = crossU ? [to - from, end - begin] : [end - begin, to - from];
           at += long;
-          if (outline && !outline.touches(du, dv, du + lengthU, dv + lengthV)) continue;
-          this.sheet(corner, crossU ? sideways : onward, crossU ? onward : sideways, {
+          const box = crossU ? ([from, begin, to, end] as const) : ([begin, from, end, to] as const);
+          if (!outline || outline.touches(...box)) pieces.push({ from, to, begin, end, place, pace, lines: linesIn(from, to, begin, end), across });
+        } else at += long;
+      }
+    }
+    laid.forEach((pieces, k) => {
+      for (const { from, to, begin, end, place, pace, lines, across: wide } of pieces) {
+        const corner = origin.map((value, axis) => value + (side[axis] * from) / width + (along[axis] * begin) / length) as Vec3;
+        const sideways = side.map((value) => (value * (to - from)) / width) as Vec3;
+        const onward = along.map((value) => (value * (end - begin)) / length) as Vec3;
+        const [du, dv] = crossU ? [from, begin] : [begin, from];
+        /** Corners of another row that this piece has none at. */
+        const extra = (row: typeof pieces = []) => {
+          const beside = row.filter((other) => other.end > begin && other.begin < end).flatMap((other) => other.lines);
+          return inLine(beside.filter((s) => s > begin && s < end && lines.every((own) => Math.abs(own - s) > SAME_PLACE))).map((s) => s - begin);
+        };
+        this.sheet(
+          corner,
+          crossU ? sideways : onward,
+          crossU ? onward : sideways,
+          {
             ...options,
             uv: crossU ? place : [place[1], place[0]],
             uvStep: crossU ? pace : [pace[1], pace[0]],
             holes: options.holes?.map((hole) => ({ u0: hole.u0 - du, u1: hole.u1 - du, v0: hole.v0 - dv, v1: hole.v1 - dv })),
             inside: options.inside?.map((loop) => loop.map(([x, y]): [number, number] => [x - du, y - dv])),
-          });
-        } else at += long;
+          },
+          { alongU: !crossU, lines: lines.map((s) => s - begin), across: wide, before: extra(laid[k - 1]), after: extra(laid[k + 1]) },
+        );
       }
-    }
+    });
     return this;
   }
 
   /** The grid of a quad; tells where its corners are. */
-  private sheet(origin: Vec3, u: Vec3, v: Vec3, options: QuadOptions): Grid {
+  private sheet(origin: Vec3, u: Vec3, v: Vec3, options: QuadOptions, joined?: Joined): Grid {
     const lengthU = Math.hypot(...u);
     const lengthV = Math.hypot(...v);
     const step = options.step ?? DEFAULT_STEP;
@@ -246,8 +299,8 @@ export class MeshBuilder {
     const normal: Vec3 = [nx / nl, ny / nl, nz / nl];
     const outline = options.inside && new Outline(options.inside);
     const through = outline?.linesThrough(0, 0, lengthU, lengthV) ?? { xs: [], ys: [] };
-    const linesU = gridLines(lengthU, step, [...holes.flatMap((h) => [h.u0, h.u1]), ...through.xs]);
-    const linesV = gridLines(lengthV, step, [...holes.flatMap((h) => [h.v0, h.v1]), ...through.ys]);
+    const linesU = joined ? (joined.alongU ? joined.lines : joined.across) : gridLines(lengthU, step, [...holes.flatMap((h) => [h.u0, h.u1]), ...through.xs]);
+    const linesV = joined ? (joined.alongU ? joined.across : joined.lines) : gridLines(lengthV, step, [...holes.flatMap((h) => [h.v0, h.v1]), ...through.ys]);
     const [baseU, baseV] = options.uv ?? [0, 0];
     const [stepU, stepV] = options.uvStep ?? [1, 1];
 
@@ -274,6 +327,30 @@ export class MeshBuilder {
       if (index === undefined) places.set(key, (index = place(linesU[i], linesV[j])));
       return index;
     };
+    /** Corners of the next row between two points, where both are on the edge shared with it. */
+    const shared = ([x0, y0]: readonly [number, number], [x1, y1]: readonly [number, number]): Array<[number, number]> => {
+      if (!joined) return [];
+      const [from, to, side, otherSide, wide] = joined.alongU ? [x0, x1, y0, y1, lengthV] : [y0, y1, x0, x1, lengthU];
+      const on = (edge: number) => Math.abs(side - edge) < SAME_PLACE && Math.abs(otherSide - edge) < SAME_PLACE;
+      const found = (on(0) ? joined.before : on(wide) ? joined.after : []).filter((s) => s > Math.min(from, to) + SAME_PLACE && s < Math.max(from, to) - SAME_PLACE);
+      if (from > to) found.reverse();
+      return found.map((s) => (joined.alongU ? [s, side] : [side, s]));
+    };
+    /** Draws a convex piece that has corners of the next row on its edges, in triangles from one point to all of them. Without any it has to be drawn otherwise. */
+    const join = (piece: ReadonlyArray<readonly [number, number]>, indexOf: (p: readonly [number, number]) => number) => {
+      const extra = joined ? piece.map((p, i) => shared(p, piece[(i + 1) % piece.length])) : [];
+      if (!extra.some(({ length }) => length > 0)) return false;
+      const own = piece.map(indexOf);
+      const ring = own.flatMap((index, i) => [index, ...extra[i].map(([x, y]) => place(x, y))]);
+      // From a corner between two plain edges, else from the middle.
+      const plain = own.find((_, i) => extra[i].length === 0 && extra[(i + piece.length - 1) % piece.length].length === 0);
+      const from = plain ?? place(piece.reduce((sum, [x]) => sum + x, 0) / piece.length, piece.reduce((sum, [, y]) => sum + y, 0) / piece.length);
+      ring.forEach((index, i) => {
+        const next = ring[(i + 1) % ring.length];
+        if (index !== from && next !== from) this.indices.push(from, index, next);
+      });
+      return true;
+    };
     const cells = outline?.sort(linesU, linesV);
     for (let j = 0; j + 1 < linesV.length; j += 1) {
       const midV = (linesV[j] + linesV[j + 1]) / 2;
@@ -282,16 +359,22 @@ export class MeshBuilder {
         if (holes.some((h) => midU > h.u0 && midU < h.u1 && midV > h.v0 && midV < h.v1)) continue;
         const cell = j * (row - 1) + i;
         if (outline && cells?.cut[cell] === 1) {
+          const indexOf = ([x, y]: readonly [number, number]) => {
+            const [atU, atV] = [linesU.indexOf(x, i), linesV.indexOf(y, j)];
+            return atU >= 0 && atU <= i + 1 && atV >= 0 && atV <= j + 1 ? corner(atU, atV) : place(x, y);
+          };
           for (const piece of outline.cutOut(linesU[i], linesV[j], linesU[i + 1], linesV[j + 1])) {
-            const [a, ...others] = piece.map(([x, y]) => {
-              const [atU, atV] = [linesU.indexOf(x, i), linesV.indexOf(y, j)];
-              return atU >= 0 && atU <= i + 1 && atV >= 0 && atV <= j + 1 ? corner(atU, atV) : place(x, y);
-            });
+            if (join(piece, indexOf)) continue;
+            const [a, ...others] = piece.map(indexOf);
             for (let k = 0; k + 1 < others.length; k += 1) this.indices.push(a, others[k], others[k + 1]);
           }
           continue;
         }
         if (cells && cells.inside[cell] === 0) continue;
+        if (joined && (joined.alongU ? j === 0 || j + 2 === linesV.length : i === 0 || i + 2 === linesU.length)) {
+          const [x0, x1, y0, y1] = [linesU[i], linesU[i + 1], linesV[j], linesV[j + 1]];
+          if (join([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], ([x, y]) => corner(x === x0 ? i : i + 1, y === y0 ? j : j + 1))) continue;
+        }
         const [a, b, c, d] = [corner(i, j), corner(i + 1, j), corner(i, j + 1), corner(i + 1, j + 1)];
         // Alternate the diagonal so gradients don't show a direction.
         if ((i + j) % 2 === 0) this.indices.push(a, b, d, a, d, c);
@@ -836,6 +919,9 @@ function dealer<T>(stock: T[], random: () => number): () => T {
     return last;
   };
 }
+
+/** In order, each place once. */
+const inLine = (places: number[]) => places.sort((a, b) => a - b).filter((s, i, all) => i === 0 || s - all[i - 1] > SAME_PLACE);
 
 /** Evenly spaced lines from 0 to `length`, plus exact lines at `extra` (hole edges). */
 export function gridLines(length: number, step: number, extra: number[] = []) {

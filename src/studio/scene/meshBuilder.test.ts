@@ -137,6 +137,22 @@ describe("floors and stonework laid piece by piece", () => {
     }
   });
 
+  it.each(laid)("leaves no gaps between the pieces of %s: none has a corner where its neighbor has only an edge", (id) => {
+    const bay: Array<[number, number]> = [[0.1, 0.1], [3.1, 0.1], [3.1, 1.7], [2.2, 2.8], [0.1, 2.8]];
+    for (const options of [{}, { turnGrain: true }, { step: Infinity }, { holes: [{ u0: 0.7, u1: 1.9, v0: 0.5, v1: 1.6 }] }, { inside: [bay] }]) {
+      const all = triangles(floor(rowsOf(id)!, 3.3, 2.9, { step: 0.2, ...options }));
+      const corners = [...new Map(all.flat().map(({ p }) => [p.map((value) => value.toFixed(5)).join(), p])).values()];
+      const between = (a: Vec3, b: Vec3) =>
+        corners.filter((p) => {
+          const [along, to] = [minus(b, a), minus(p, a)];
+          const length = Math.hypot(...along);
+          const share = (to[0] * along[0] + to[2] * along[2]) / length;
+          return share > 2e-5 && share < length - 2e-5 && Math.abs(to[0] * along[2] - to[2] * along[0]) / length < 1e-5;
+        });
+      expect(all.flatMap((three) => three.flatMap(({ p }, i) => between(p, three[(i + 1) % 3].p)))).toEqual([]);
+    }
+  });
+
   it.each(laid)("never shows a joint of %s in the middle of a piece", (id) => {
     const rows = rowsOf(id)!;
     const { tile, joints, ends } = rows;
