@@ -1,16 +1,21 @@
 /** What becomes of everything in a home when its walls or ceilings change. */
-import { along as walk, distanceToSegment, dot2, minus } from "../plan/geometry";
+import { along as walk, distanceToSegment, dot2, minus, toward } from "../plan/geometry";
 import { freeName, KIND_NAMES, roomKind, useOf, type RoomKind } from "../plan/roomKind";
 import { placeRooms } from "../plan/rooms";
 import type { PlanDraft, PlanRoom, Point } from "../plan/types";
 import { ceilingHeightAt, elementFrame, faceOf, nearestWall, roomTop, wallBehind, wallHeight } from "../scene/frames";
 import { ceilingSlots } from "../scene/planRoom";
-import { hasPlan, shellOf, type Face } from "../scene/shell";
+import { roomOf } from "../scene/roomOf";
+import { hasPlan, isIn, shellOf, type Face } from "../scene/shell";
 import { getElementDefinition } from "../scene/elements";
+import type { LightSlot } from "../scene/types";
+import { wordList } from "../report/format";
+import { isFurniture } from "./emptyRooms";
 import { elementsFor, floorsFor, isOpening, sizeOf } from "./fromPlan";
+import { removeZone, updateZone } from "./operations";
 import { elementSize, holdPiece, onCeiling, TOUCHING } from "./placement";
 import { follow, holderFinder } from "./standing";
-import type { Element, LinearRun, Room, StudioDocument, Vec3, WallId } from "./types";
+import type { Element, Fixture, LinearRun, Room, StudioDocument, Vec3, WallId } from "./types";
 import { bar, holdInside, ring, wallAhead } from "./within";
 
 /** A wall farther than this from where another one was didn't take its place, metres. */
@@ -101,8 +106,98 @@ export function updatePlan(document: StudioDocument, { plan: drawn, openings }: 
   // Floors that were chosen stay; new rooms get what suits them.
   const room: Room = { ...document.room, ...sizeOf(plan), plan, finishes: { ...floorsFor(plan), ...document.room.finishes } };
   const before = document.elements.filter(isOpening);
-  const rest = refit({ ...document, elements: document.elements.filter((element) => !isOpening(element)) }, room);
+  const rest = rehouseZones(refit(clearGone({ ...document, elements: document.elements.filter((element) => !isOpening(element)) }, room), room));
   return { ...rest, elements: [...elementsFor(room, openings, before), ...rest.elements] };
+}
+
+/** What is on a wall is in the room so far in front of it, metres. */
+const IN_FRONT = 0.1;
+
+/** Where something is on the plan, clear of the wall it is on. */
+function spotOf(room: Room, item: Element | Fixture | LinearRun): Point {
+  if ("kind" in item) {
+    const { origin, z } = elementFrame(room, item);
+    return walk([origin[0], origin[2]], [z[0], z[2]], item.wall ? IN_FRONT : 0);
+  }
+  const [from, to] = "mount" in item ? [item.position, item.position] : [item.start, item.end];
+  return walk([(from[0] + to[0]) / 2, (from[2] + to[2]) / 2], [item.normal[0], item.normal[2]], IN_FRONT);
+}
+
+/** The edge of a ceiling that runs along the same wall as another one did. */
+function edgeNow(edges: readonly LightSlot[], was: LightSlot): LightSlot | undefined {
+  const ends = ({ start, end }: LightSlot): [Point, Point] => [[start[0], start[2]], [end[0], end[2]]];
+  const [a, b] = ends(was);
+  const middle: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const [near] = edges
+    .map((edge) => {
+      const [c, d] = ends(edge);
+      return { edge, gap: dot2(toward(c, d), toward(a, b)) > 0.99 ? distanceToSegment(c, d, middle) : Infinity };
+    })
+    .sort((one, two) => one.gap - two.gap);
+  return near && near.gap < FAR ? near.edge : undefined;
+}
+
+/**
+ * The home without what was in rooms that are gone: nobody means to have it in
+ * the next room. Where another room took the place of one, as when the wall
+ * between two goes, everything stays, also the light along its ceiling.
+ */
+function clearGone(document: StudioDocument, room: Room): StudioDocument {
+  const before = document.room;
+  if (!hasPlan(before) || !hasPlan(room)) return document;
+  const { spaces } = shellOf(room);
+  const gone = shellOf(before).spaces.filter(({ id }) => !spaces.some((space) => space.id === id));
+  if (gone.length === 0) return document;
+  const holderOf = holderFinder(document);
+  const stays = (item: Element | Fixture | LinearRun): boolean => {
+    const holder = holderOf(item);
+    return holder ? stays(holder) : !gone.includes(roomOf(before, item)) || spaces.some((space) => isIn(space, spotOf(before, item)));
+  };
+  const elements = document.elements.filter(stays);
+  const leaving = new Set(document.elements.filter((element) => !elements.includes(element)).map(({ id }) => id));
+  const [edgesGone, edges] = [gone, spaces].map((some) => some.flatMap(ceilingSlots));
+  const taken = new Set(document.runs.map(({ slotId }) => slotId));
+  const runs = document.runs.flatMap((run): LinearRun[] => {
+    if (!run.slotId) return stays(run) ? [run] : [];
+    const edge = edgesGone.find(({ id }) => id === run.slotId);
+    if (!edge) return leaving.has(run.slotId.split("/")[0]) ? [] : [run];
+    const next = edgeNow(edges, edge);
+    if (!next || taken.has(next.id)) return [];
+    taken.add(next.id);
+    return [{ ...run, slotId: next.id }];
+  });
+  return { ...document, elements, fixtures: document.fixtures.filter(stays), runs };
+}
+
+/** Gives the zones of rooms that are gone to the room that most of their lights are in now. Without lights they go too. */
+function rehouseZones(document: StudioDocument): StudioDocument {
+  const { room, zones, fixtures, runs } = document;
+  if (!hasPlan(room)) return document;
+  const homeless = zones.filter(({ roomId }) => roomId && shellOf(room).spaces.every(({ id }) => id !== roomId));
+  return homeless.reduce((next, { id, name }) => {
+    const rooms = [...fixtures, ...runs].filter(({ zoneId }) => zoneId === id).map((light) => roomOf(room, light).id);
+    if (rooms.length === 0) return next.zones.length > 1 ? removeZone(next, id) : updateZone(next, id, { name: "Zone 1", roomId: undefined });
+    const count = (one: string) => rooms.filter((other) => other === one).length;
+    const roomId = rooms.reduce((most, one) => (count(one) > count(most) ? one : most));
+    return updateZone(next, id, { roomId, name: freeName(name, next.zones.filter((zone) => zone.roomId === roomId).map((zone) => zone.name)) });
+  }, document);
+}
+
+/** Tells what went with rooms that are gone; empty when nothing did. */
+export function wentWithRooms(before: StudioDocument, after: StudioDocument): string {
+  const left = new Set([...after.fixtures, ...after.runs, ...after.elements].map(({ id }) => id));
+  const now = shellOf(after.room).spaces;
+  const gone = shellOf(before.room).spaces.filter(({ id }) => !now.some((space) => space.id === id));
+  const lost = (items: ReadonlyArray<Element | Fixture | LinearRun>) => items.filter((item) => !left.has(item.id) && gone.includes(roomOf(before.room, item)));
+  const kinds = [
+    { items: lost(before.fixtures), one: "light", many: "lights" },
+    { items: lost(before.runs), one: "linear run", many: "linear runs" },
+    { items: lost(before.elements.filter(isFurniture)), one: "piece of furniture", many: "pieces of furniture" },
+  ].filter(({ items }) => items.length > 0);
+  const all = kinds.flatMap(({ items }) => items);
+  if (all.length === 0) return "";
+  const rooms = gone.filter((space) => all.some((item) => roomOf(before.room, item) === space)).map(({ name }) => name);
+  return `${wordList(kinds.map(({ items, one, many }) => `${items.length} ${items.length === 1 ? one : many}`))} went with ${wordList(rooms)}. Undo brings ${all.length === 1 ? "it" : "them"} back.`;
 }
 
 /**

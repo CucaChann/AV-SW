@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
 import { HOUSES } from "../plan/testing/houses";
+import { removeWall, setRoom } from "../plan/edit";
 import type { FloorPlan, PlanDraft } from "../plan/types";
 import { buildScene } from "../scene/build";
 import { ceilingHeightAt, elementFrame, faceOf } from "../scene/frames";
+import { roomOf } from "../scene/roomOf";
 import { isIn, shellOf } from "../scene/shell";
-import { openingsOf, startFromPlan } from "./fromPlan";
-import { addElement, addFixtures, addRun, defaultChoice } from "./operations";
+import { isOpening, openingsOf, startFromPlan } from "./fromPlan";
+import { addElement, addFixtures, addRun, addZone, defaultChoice } from "./operations";
 import { elementSize } from "./placement";
-import { assignRooms, updateEveryRoom, updatePlan, updatePlanRoom, updateRoom } from "./roomChange";
+import { assignRooms, updateEveryRoom, updatePlan, updatePlanRoom, updateRoom, wentWithRooms } from "./roomChange";
+import { parseStudioDocument } from "./schema";
 import { TEMPLATES } from "./templates";
 import type { CeilingSpec, Fixture, Room, StudioDocument, Vec3 } from "./types";
 
@@ -184,6 +187,92 @@ describe("a floor plan that changes", () => {
     expect(even.room.plan!.rooms.find((room) => room.id === id)!.ceiling).toEqual({ type: "flat" });
     expect(updatePlanRoom(great, "", { height: 3 })).toBe(great);
     expect(updateEveryRoom(great, { height: 3 }).room.height).toBe(3);
+  });
+});
+
+describe("a room that goes", () => {
+  /** Three rooms with coves, each with a downlight, a lamp on a sideboard, a picture with a light on the wall beside it, and light in its cove. */
+  const home = (() => {
+    let home = updateRoom(start(HOUSES.bay), { ceiling: cove });
+    const { slots } = buildScene(home);
+    const lamp = defaultChoice(catalog.get("generic-table-lamp")!);
+    for (const space of shellOf(home.room).spaces) {
+      const [x, z] = space.middle;
+      const wall = [...space.faces].sort((one, two) => two.length - one.length)[0];
+      const [nx, nz] = wall.normal;
+      const piece = { along: 0, x, z, rotation: 0, elevation: 0, params: {}, finishes: {} };
+      const zoned = ["Downlights", "Cove"].map((name) => {
+        const added = addZone(home, name, "phase", space.id);
+        home = added.document;
+        return added.id;
+      });
+      const board = addElement(home, { ...piece, kind: "model", modelId: "sideboard-slatted-walnut", name: `Sideboard, ${space.name}`, wall: null }).document;
+      const top = elementSize(board.elements[board.elements.length - 1], home.room).height;
+      home = addElement(board, { ...piece, kind: "art", name: `Picture, ${space.name}`, wall: wall.id, elevation: 1.2, along: 0.5 }).document;
+      home = addFixtures(home, [
+        { product, mount: "ceiling", position: [x + 0.5, ceilingHeightAt(home.room, x + 0.5, z), z], normal: [0, -1, 0], zoneId: zoned[0] },
+        { product: lamp, mount: "floor", position: [x, top, z], normal: [0, 1, 0], zoneId: zoned[0] },
+        { product, mount: "wall", position: [(wall.a[0] + wall.b[0]) / 2 - wall.right[0], 1.7, (wall.a[1] + wall.b[1]) / 2 - wall.right[1]], normal: [nx, 0, nz], zoneId: zoned[0] },
+      ]).document;
+      for (const slot of slots.filter(({ id }) => id.startsWith(`room/ceiling-${space.id}/`))) home = addRun(home, { product: strip, slot, zoneId: zoned[1] }).document;
+    }
+    return home;
+  })();
+  const bedroom = spaceOf(home.room, "Bedroom");
+  const inside = (document: StudioDocument, id: string) => [...document.fixtures, ...document.runs, ...document.elements].filter((item) => !("kind" in item && isOpening(item)) && roomOf(document.room, item).id === id);
+  const own = new Set(inside(home, bedroom.id).map(({ id }) => id));
+  const without = (wall: string) => updatePlan(home, removeWall(draftOf(home), wall));
+  const places = (document: StudioDocument) => document.fixtures.map(({ id, position }) => [id, ...position.map((value) => Math.round(value * 1e4) / 1e4)]);
+
+  it("takes along what was in it, and the zones that were only for it", () => {
+    expect(own.size).toBe(5 + 4);
+    // The one outer wall that only the bedroom has.
+    const next = without("w0");
+    expect(shellOf(next.room).spaces.map(({ name }) => name)).toEqual(["Kitchen", "Living room"]);
+    expect([...next.fixtures, ...next.runs, ...next.elements].filter(({ id }) => own.has(id))).toEqual([]);
+    // Everything else is where it was.
+    expect(places(next)).toEqual(places(home).filter(([id]) => !own.has(id as string)));
+    expect(next.elements.filter((item) => !isOpening(item))).toHaveLength(4);
+    expect(next.zones.map(({ roomId }) => roomId)).not.toContain(bedroom.id);
+    expect(next.zones).toHaveLength(home.zones.length - 2);
+    for (const { zones } of next.scenes) expect(Object.keys(zones).sort()).toEqual(next.zones.map(({ id }) => id).sort());
+    expect(() => parseStudioDocument(JSON.parse(JSON.stringify(next)))).not.toThrow();
+    expect(wentWithRooms(home, next)).toBe("3 lights, 4 linear runs and 2 pieces of furniture went with Bedroom. Undo brings them back.");
+  });
+
+  it("does the same when it becomes a closed space", () => {
+    const next = updatePlan(home, setRoom(draftOf(home), bedroom.id, { shaft: true }));
+    expect([...next.fixtures, ...next.runs, ...next.elements].filter(({ id }) => own.has(id))).toEqual([]);
+    expect(next.fixtures).toHaveLength(home.fixtures.length - 3);
+  });
+
+  it("leaves everything where it is when the next room takes its place, and hands over the zones", () => {
+    const next = without("w9");
+    const [living] = shellOf(next.room).spaces.filter(({ name }) => name === "Living room");
+    expect(shellOf(next.room).spaces).toHaveLength(2);
+    const loose = (document: StudioDocument) => places(document).filter(([id]) => home.fixtures.find((item) => item.id === id)!.mount !== "wall");
+    expect(loose(next).map(([id, x, , z]) => [id, x, z])).toEqual(loose(home).map(([id, x, , z]) => [id, x, z]));
+    expect(next.elements.filter((item) => !isOpening(item))).toHaveLength(6);
+    expect(next.zones.filter(({ roomId }) => roomId === living.id).map(({ name }) => name).sort()).toEqual(["Cove", "Cove 2", "Downlights", "Downlights 2"]);
+    // The cove of what is one room now has light along every side.
+    const { slots } = buildScene(next);
+    const lit = next.runs.map(({ slotId }) => slotId);
+    expect(new Set(lit).size).toBe(lit.length);
+    expect(slots.filter(({ id }) => id.startsWith(`room/ceiling-${living.id}/`)).filter(({ id }) => !lit.includes(id))).toEqual([]);
+  });
+
+  it("leaves a home without lights one empty zone to start with", () => {
+    const only = { ...home, fixtures: home.fixtures.filter(({ id }) => own.has(id)), runs: [], zones: home.zones.filter(({ roomId }) => roomId === bedroom.id) };
+    const next = updatePlan(only, removeWall(draftOf(only), "w0"));
+    expect(next.fixtures).toEqual([]);
+    expect(next.zones.map(({ name, roomId }) => [name, roomId])).toEqual([["Zone 1", undefined]]);
+    expect(wentWithRooms(only, next)).toBe("3 lights and 2 pieces of furniture went with Bedroom. Undo brings them back.");
+  });
+
+  it("says nothing when nothing went", () => {
+    expect(wentWithRooms(home, updatePlan(home, draftOf(home)))).toBe("");
+    const empty = start(HOUSES.bay);
+    expect(wentWithRooms(empty, updatePlan(empty, removeWall(draftOf(empty), "w0")))).toBe("");
   });
 });
 

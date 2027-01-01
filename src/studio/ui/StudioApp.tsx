@@ -7,7 +7,7 @@ import type { Quality, StudioEngine } from "../engine/studioEngine";
 import type { StudioTools, Tool } from "../engine/tools";
 import { openingsOf, startFromPlan } from "../model/fromPlan";
 import { activeScene, applyIes } from "../model/operations";
-import { updatePlan, updateRoom } from "../model/roomChange";
+import { updatePlan, updateRoom, wentWithRooms } from "../model/roomChange";
 import { StudioFileError } from "../model/schema";
 import type { StudioStore } from "../model/store";
 import type { StudioDocument } from "../model/types";
@@ -362,13 +362,13 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
       {dialog === "export" ? <ExportDialog onSaveRoom={() => keeper.toFile()} onClose={close} /> : null}
       {dialog === "photo" ? <PhotoDialog onClose={close} /> : null}
       {dialog === "about" ? <AboutDialog onClose={close} /> : null}
-      {dialog === "plan" ? <ChangePlan store={store} onClose={close} /> : null}
+      {dialog === "plan" ? <ChangePlan store={store} notify={notify} onClose={close} /> : null}
     </StudioContext.Provider>
   );
 }
 
 /** The floor plan of the home that is open, to move walls, doors and windows. Lights and furniture follow. */
-function ChangePlan({ store, onClose }: { store: StudioStore; onClose(): void }) {
+function ChangePlan({ store, notify, onClose }: { store: StudioStore; notify(text: string): void; onClose(): void }) {
   const [{ name, room, view, elements }] = useState(() => store.document);
   const [draft] = useState(() => ({ plan: room.plan ?? { corners: [], walls: [], rooms: [] }, openings: openingsOf({ room, elements }) }));
   return (
@@ -380,7 +380,10 @@ function ChangePlan({ store, onClose }: { store: StudioStore; onClose(): void })
       onUnits={(units) => store.adjust((doc) => ({ ...doc, view: { ...doc.view, units } }))}
       doneLabel="Update the home"
       onDone={(plan) => {
+        const before = store.document;
         store.change((doc) => ({ ...updatePlan(updateRoom(doc, { height: plan.height }), plan.draft), name: plan.name }), { selection: null });
+        const gone = wentWithRooms(before, store.document);
+        if (gone) notify(gone);
         onClose();
       }}
       onCancel={onClose}
