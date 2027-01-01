@@ -2000,6 +2000,94 @@
       "publisher": "modular",
       "url": "https://www.supermodular.com/en-us/products/smart-lotis-asy-recessed-1.9-1x-microprismatic-glass-led-1800-3000k-wd-flood-wet-location-de-champagne-brushed--p-215421",
       "notes": "Read by Claude in December 2026."
+    },
+    {
+      "id": "modular-minude-sp-1-8-2700k-white-web",
+      "kind": "manufacturer-web",
+      "title": "Minude Suspended 1.8 1x LED 2700K Medium Damp Location DE White Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/minude-suspended-1.8-1x-led-2700k-medium-damp-location-de-white-structure--p-111770",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "modular-minude-sp-1-8-3000k-bronze-web",
+      "kind": "manufacturer-web",
+      "title": "Minude Suspended 1.8 1x LED 3000K Medium Damp Location DE Bronze Brushed Anodised",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/minude-suspended-1.8-1x-led-3000k-medium-damp-location-de-bronze-brushed-anodised--p-111780",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "modular-smart-lotis-1-9-2700k-damp-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Lotis Recessed 1.9 1x Microprismatic Glass LED 2700K Medium Damp Location DE Champagne Brushed",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-lotis-recessed-1.9-1x-microprismatic-glass-led-2700k-medium-damp-location-de-champagne-brushed--p-215341",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "modular-smart-cake-1-9-2700k-damp-web",
+      "kind": "manufacturer-web",
+      "title": "Smart Cake Recessed 1.9 1x Microprismatic Glass LED 2700K Medium Damp Location DE Champagne Brushed",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/smart-cake-recessed-1.9-1x-microprismatic-glass-led-2700k-medium-damp-location-de-champagne-brushed--p-215348",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "modular-placebo-sp-down-2-4-2700k-web",
+      "kind": "manufacturer-web",
+      "title": "Placebo Suspended Down 2.4 1x LED 2700K Damp Location DE Silver Bronze Brushed Anodised",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/placebo-suspended-down-2.4-1x-led-2700k-damp-location-de-silver-bronze-brushed-anodised--p-109914",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "modular-placebo-sp-up-2-4-3500k-web",
+      "kind": "manufacturer-web",
+      "title": "Placebo Suspended Up 2.4 1x LED 3500K Damp Location DE Silver Bronze Brushed Anodised",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/placebo-suspended-up-2.4-1x-led-3500k-damp-location-de-silver-bronze-brushed-anodised--p-109944",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "modular-placebo-sp-up-2-4-3000k-di-web",
+      "kind": "manufacturer-web",
+      "title": "Placebo Suspended Up 2.4 1x LED 3000K Damp Location 0-10V and phase (LE + TE) DI Black Brushed Anodised",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/placebo-suspended-up-2.4-1x-led-3000k-damp-location-0-10v-and-phase-le--te-di-black-brushed-anodised--p-112550",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "modular-placebo-t48-sp-down-2-4-3000k-web",
+      "kind": "manufacturer-web",
+      "title": "Placebo Track 48V Suspended Down 2.4 1x LED 3000K Dry Location 0-10V Dim to 1% Champagne Brushed Anodised",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/placebo-track-48v-suspended-down-2.4-1x-led-3000k-dry-location-0-10v-dim-to-1-champagne-brushed-anodised--p-111150",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "modular-placebo-t48-sp-up-2-4-3000k-web",
+      "kind": "manufacturer-web",
+      "title": "Placebo Track 48V Suspended Up 2.4 1x LED 3000K Dry Location DALI Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/placebo-track-48v-suspended-up-2.4-1x-led-3000k-dry-location-dali-black-structure--p-111180",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "modular-shellby-7-2-2700k-web",
+      "kind": "manufacturer-web",
+      "title": "Shellby Recessed 7.2 1x LED 2700K Wet Location DE Black Structure",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/products/shellby-recessed-7.2-1x-led-2700k-wet-location-de-black-structure--p-218940",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "modular-shellby-story-web",
+      "kind": "manufacturer-web",
+      "title": "Shellby (product story)",
+      "publisher": "modular",
+      "url": "https://www.supermodular.com/en-us/product-stories/shellby/",
+      "notes": "Read by Claude in January 2027."
     }
   ],
   "families": [
@@ -2384,7 +2472,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Rows are the champagne brushed finish; black brushed is within 4 lm of it. The 3.2 pages do not print a cut-out, tilt range or dimensions. Dimming depends on the driver chosen."
+        "notes": "Rows are the champagne brushed finish; black brushed is within 4 lm of it. The 3.2 pages do not print a cut-out, tilt range or dimensions. Dimming depends on the driver chosen. The White Structure versions print more light (US_13330109, 2700K Medium: 682 lm), but their pages print no beam angle, so they have no row."
       }
     },
     {
@@ -3881,7 +3969,7 @@
           }
         },
         "finish.options": {
-          "value": ["Black Structure"],
+          "value": ["Black Structure", "White Structure", "Bronze Brushed Anodised"],
           "source": {
             "sourceId": "modular-minude-sp-1-8-3000k-medium-web",
             "locator": "Page header (Black Structure). The brushed anodised finishes and Black Chrome have their own pages and other lumens",
@@ -3942,7 +4030,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Rows are the Black Structure finish. The printed cut-out is the hole for its recessed canopy. The length of the cable and the size of the light are not printed on the pages."
+        "notes": "Rows are the Black Structure finish, and White Structure at 2700K and Bronze Brushed Anodised at 3000K, which print lumens of their own. The printed cut-out is the hole for its recessed canopy. The length of the cable and the size of the light are not printed on the pages."
       }
     },
     {
@@ -5397,7 +5485,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Rows are the Champagne Brushed finish."
+        "notes": "Rows are the Champagne Brushed finish. The White Structure versions print more light (US_13310109, 2700K Medium: 682 lm), but their pages print no beam angle, so they have no row."
       }
     },
     {
@@ -5503,7 +5591,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Rows are the Champagne Brushed finish."
+        "notes": "Rows are the Champagne Brushed finish. The White Structure versions print more light (US_13320109, 2700K Medium: 546 lm), but their pages print no beam angle, so they have no row."
       }
     },
     {
@@ -6017,6 +6105,14 @@
       },
       "orderingNotes": [
         {
+          "text": "US_12863315 is a version for damp locations with the same light at 2700K. The rows are the wet-location version",
+          "source": {
+            "sourceId": "modular-smart-lotis-1-9-2700k-damp-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_12863315 Ordering code SMART-L-R-1.9-1X-MG-27M-DP-DE-CHBR Microprismatic Glass LED 2700K Medium Damp Location DE Champagne Brushed 500mA 8.8Vf 4.4W 301lm 69lm/W CRI90"
+          }
+        },
+        {
           "text": "The watts are for the LED alone. The driver adds its own loss",
           "source": {
             "sourceId": "modular-smart-lotis-1-9-3000k-medium-web",
@@ -6120,6 +6216,14 @@
         }
       },
       "orderingNotes": [
+        {
+          "text": "US_12873315 is a version for damp locations with the same light at 2700K. The rows are the wet-location version",
+          "source": {
+            "sourceId": "modular-smart-cake-1-9-2700k-damp-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_12873315 Ordering code SMART-C-R-1.9-1X-MG-27M-DP-DE-CHBR Microprismatic Glass LED 2700K Medium Damp Location DE Champagne Brushed 500mA 8.8Vf 4.4W 202lm 46lm/W CRI90"
+          }
+        },
         {
           "text": "The watts are for the LED alone. The driver adds its own loss",
           "source": {
@@ -6364,6 +6468,332 @@
         "proposedOn": "2026-12-31",
         "notes": "Rows are the Champagne Brushed finish."
       }
+    },
+    {
+      "id": "modular-placebo-suspended-2-4",
+      "manufacturerId": "modular",
+      "name": "Placebo Suspended 2.4 (US)",
+      "category": "lighting.fixture",
+      "description": "Pendant with a matte white glass, a ball or a tube, that hangs below its body (Down) or stands on top of it (Up). US damp-location version.",
+      "mounting": "pendant",
+      "productPage": "https://www.supermodular.com/en-us/products/placebo--f-109759/",
+      "photometricFiles": [
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/99582/IES-US-126221XX-SURF-PLACEBO-DOWN-2700K-01.zip?rendition=original&v=OC8yLzIwMjIgNTozMzoxMSBQTTM2NjA3",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/99587/IES-US-126226XX-SURF-PLACEBO-UP-3500K-01.zip?rendition=original&v=OC8yLzIwMjIgNTozMzoxNiBQTTE5ODU4",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/99574/IES-US-126203XX-SURF-PLACEBO-UP-3000K-01.zip?rendition=original&v=OC8yLzIwMjIgNTozMzowNCBQTTE5ODA2"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700, 3000, 3500],
+          "unit": "K",
+          "source": {
+            "sourceId": "modular-placebo-sp-up-2-4-3000k-di-web",
+            "locator": "Page header of this version; every color has its own page",
+            "excerpt": "LED 3000K Damp Location 0-10V and phase (LE + TE) DI Black Brushed Anodised"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white"],
+          "source": {
+            "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+            "locator": "Specifications",
+            "excerpt": "CCT 2700K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+            "locator": "Page header",
+            "excerpt": "LED 2700K Damp Location DE Silver Bronze Brushed Anodised 350mA 18Vf 6.3W 608lm 96lm/W CRI90"
+          }
+        },
+        "finish.options": {
+          "value": ["Silver Bronze Brushed Anodised", "Black Brushed Anodised"],
+          "source": {
+            "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+            "locator": "Page header (Silver Bronze Brushed Anodised). Black Brushed Anodised is in the header of the page that its row cites; more finishes have their own pages",
+            "excerpt": "LED 2700K Damp Location DE Silver Bronze Brushed Anodised"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp"],
+          "source": {
+            "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+            "locator": "Specifications",
+            "excerpt": "Location Rating Damp Location"
+          }
+        },
+        "physical.weightLb": {
+          "value": 0.705,
+          "unit": "lb",
+          "source": {
+            "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+            "locator": "Specifications, net weight of the version without a driver",
+            "excerpt": "Net Weight (lb) 0.705"
+          },
+          "notes": "The version with the driver inside (DI) weighs 1.213 lb."
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Metal shades are optional and separate: Beanie, Douli and Sombrero",
+          "source": {
+            "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+            "locator": "Decorative Accessories",
+            "excerpt": "Decorative Accessories Placebo Beanie Shade US_12628017 Shade Beanie Placebo Champagne Brushed … Placebo Douli Shade … Placebo Sombrero Shade"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+        "locator": "Page header and specifications list",
+        "excerpt": "LED 2700K Damp Location DE Silver Bronze Brushed Anodised 350mA 18Vf 6.3W 608lm 96lm/W CRI90"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2027-01-01",
+        "notes": "The pages print one lumen value for the light and don't say with which glass it was measured. Of the US pages, the ones read are Down in 2700K and Up in 3500K without a driver, and Up in 3000K with the driver inside. The length of the cable isn't printed, and the glass sizes stand only in the names of the glasses, without a unit, so no size is entered."
+      }
+    },
+    {
+      "id": "modular-placebo-track-48v-suspended-2-4",
+      "manufacturerId": "modular",
+      "name": "Placebo Track 48V Suspended 2.4 (US)",
+      "category": "lighting.fixture",
+      "description": "Pendant that hangs from the Pista 48 V track, with a matte white glass, a ball or a tube, below its body (Down) or on top of it (Up). US version with 0-10V dimming to 1% or DALI.",
+      "mounting": "pendant",
+      "productPage": "https://www.supermodular.com/en-us/products/placebo--f-109759/",
+      "photometricFiles": [
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/99916/IES-US-135403XX-SURF-PLACEBO-DOWN-TUBE-1-8-LED-3000K-01.zip?rendition=original&v=OC8yLzIwMjIgNTozODowMyBQTTM2OTk0",
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/99915/IES-US-135402XX-SURF-PLACEBO-UP-TUBE-1-8-LED-3000K-01.zip?rendition=original&v=OC8yLzIwMjIgNTozODowMiBQTTE5OTA3"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [3000],
+          "unit": "K",
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Page header of this version; every color has its own page",
+            "excerpt": "LED 3000K Dry Location 0-10V Dim to 1% Champagne Brushed Anodised"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white"],
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Specifications",
+            "excerpt": "CCT 3000K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Page header",
+            "excerpt": "LED 3000K Dry Location 0-10V Dim to 1% Champagne Brushed Anodised 7.1W 625lm 88lm/W CRI90"
+          }
+        },
+        "finish.options": {
+          "value": ["Champagne Brushed Anodised", "Black Structure"],
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Page header (Champagne Brushed Anodised). Black Structure is in the header of the page that its row cites; more finishes have their own pages",
+            "excerpt": "LED 3000K Dry Location 0-10V Dim to 1% Champagne Brushed Anodised"
+          }
+        },
+        "environment.ratings": {
+          "value": ["dry"],
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Specifications",
+            "excerpt": "Location Rating Dry Location"
+          }
+        },
+        "dimming.methods": {
+          "value": ["0-10v", "dali-2"],
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Specifications of the 0-10V version",
+            "excerpt": "Dimming Protocol 0-10v/1%"
+          },
+          "notes": "The DALI-2 version is a separate article: Dimming Protocol Dali DALI Standard DALI-2."
+        },
+        "dimming.minLevelsPct": {
+          "value": [1],
+          "unit": "%",
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Specifications of the 0-10V version",
+            "excerpt": "Dimming Protocol 0-10v/1%"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "48 V",
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Specifications (DC, from the track)",
+            "excerpt": "Input Voltage 48vdc"
+          }
+        },
+        "physical.weightLb": {
+          "value": 0.789,
+          "unit": "lb",
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Specifications, net weight",
+            "excerpt": "Net Weight (lb) 0.789"
+          }
+        }
+      },
+      "supply": {
+        "text": "48 V DC power supply for the track",
+        "voltageV": 48,
+        "source": {
+          "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage 48vdc"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "Fits Modular's Pista 48 V track; the track and its supply are ordered separately. White lights have a white track adapter, all others a black one",
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Specifications",
+            "excerpt": "White Pista 48V luminaires have a white track adapter. All other Pista 48V luminaires have a black track adapter. Deviation from this is only possible on request."
+          }
+        },
+        {
+          "text": "It cannot go in the upper side of a suspended up-and-down track",
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Specifications",
+            "excerpt": "This Track 48V luminaire can not be used in the upper part of a Pista Track 48V Profile Suspended Up/Down."
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+        "locator": "Page header and specifications list",
+        "excerpt": "LED 3000K Dry Location 0-10V Dim to 1% Champagne Brushed Anodised 7.1W 625lm 88lm/W CRI90"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2027-01-01",
+        "notes": "It hangs from a 48 V track, not from a canopy of its own. The pages print one lumen value and don't say with which glass it was measured. Other colors have their own pages, which weren't read. The length of the cable isn't printed, and the glass sizes stand only in the names of the glasses, without a unit, so no size is entered."
+      }
+    },
+    {
+      "id": "modular-shellby-recessed-7-2",
+      "manufacturerId": "modular",
+      "name": "Shellby Recessed 7.2 (US)",
+      "category": "lighting.downlight",
+      "description": "Deep recessed light with a glowing glass ball set off-center in it, for soft, wide light. US wet-location version, run from a separate constant-current driver.",
+      "mounting": "recessed-ceiling",
+      "productPage": "https://www.supermodular.com/en-us/products/shellby--f-218934/",
+      "photometricFiles": [
+        "https://mdlr-prd-pltn-ods-web-assets.azureedge.net/modular/asset/170701/IES-US-12180032-REC-SHELLBY-01.zip?rendition=original&v=Ny8xMC8yMDI0IDc6NDE6MTggQU0zMDEzOQ%3D%3D"
+      ],
+      "specs": {
+        "led.cctOptionsK": {
+          "value": [2700],
+          "unit": "K",
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Page header of this version; every color has its own page",
+            "excerpt": "LED 2700K Wet Location DE Black Structure"
+          }
+        },
+        "led.colorModes": {
+          "value": ["static-white"],
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Specifications",
+            "excerpt": "CCT 2700K"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Page header",
+            "excerpt": "LED 2700K Wet Location DE Black Structure 500mA 16.9Vf 8.5W 225lm 26lm/W CRI90"
+          }
+        },
+        "finish.options": {
+          "value": ["Black Structure"],
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Page header (Black Structure). Other finishes have their own pages",
+            "excerpt": "LED 2700K Wet Location DE Black Structure"
+          }
+        },
+        "environment.ratings": {
+          "value": ["wet"],
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Specifications",
+            "excerpt": "Location Rating Wet Location"
+          }
+        },
+        "physical.weightLb": {
+          "value": 1.482,
+          "unit": "lb",
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Specifications, net weight",
+            "excerpt": "Net Weight (lb) 1.482"
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["Glass ball"],
+          "source": {
+            "sourceId": "modular-shellby-story-web",
+            "locator": "Text under \"One or many playful spheres of light\"",
+            "excerpt": "The glass ball looks as if it’s floating."
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The watts are for the LED alone. The driver adds its own loss",
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Specifications",
+            "excerpt": "LED Connected Load (W) 5.7 8.5 12.4"
+          }
+        },
+        {
+          "text": "The driver is ordered separately. Dimming depends on the driver you choose; the page doesn't name one",
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Specifications",
+            "excerpt": "Input Voltage Constant current driver required"
+          }
+        },
+        {
+          "text": "For a new ceiling there is a frame: US_13661200. A metal skin for the inside is optional",
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Installation Accessories; Decorative Accessories",
+            "excerpt": "New Construction Frame US_13661200 New Construction Frame 7.0 … Shellby Skin US_12183041 Skin Shellby Champagne Anodised"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-shellby-7-2-2700k-web",
+        "locator": "Page header and specifications list",
+        "excerpt": "LED 2700K Wet Location DE Black Structure 500mA 16.9Vf 8.5W 225lm 26lm/W CRI90"
+      },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2027-01-01",
+        "notes": "The page prints no beam angle. It prints the CIE flux code 48, 81, 97, 100, 23, which describes soft, wide light, so the rows are entered as a wide light without a beam. The glass ball is described in the maker's product story. Neither a size nor a cut-out is printed, and the 2700K version in black is the only US page read."
+      }
     }
   ],
   "photometry": [
@@ -6583,6 +7013,7 @@
       "orderCode": "13461232",
       "lengthIn": 11.89,
       "cellCount": 8,
+      "notes": "Eight spots: the energy labels in the downloads of this page are named PistaLinearSpot8x.",
       "source": {
         "sourceId": "modular-pista-linear-spots-302-medium-web",
         "locator": "Page header under article number 13461232; Specifications 'Measured Beam Angle (°) 27.1' and 'Adjustability Not applicable'; name of the 3D file among the downloads",
@@ -6606,6 +7037,7 @@
       "orderCode": "13461332",
       "lengthIn": 11.89,
       "cellCount": 8,
+      "notes": "Eight spots: the energy labels in the downloads of this page are named PistaLinearSpot8x.",
       "source": {
         "sourceId": "modular-pista-linear-spots-302-flood-web",
         "locator": "Page header under article number 13461332; Specifications 'Measured Beam Angle (°) 38.5' and 'Adjustability Not applicable'; name of the 3D file among the downloads",
@@ -6629,6 +7061,7 @@
       "orderCode": "13460232",
       "lengthIn": 16.89,
       "cellCount": 16,
+      "notes": "Sixteen spots: the energy labels in the downloads of this page are named PistaLinearSpot16x.",
       "source": {
         "sourceId": "modular-pista-linear-spots-429-medium-web",
         "locator": "Page header under article number 13460232; Specifications 'Measured Beam Angle (°) 27.9' and 'Adjustability Not applicable'; name of the 3D file among the downloads",
@@ -6652,6 +7085,7 @@
       "orderCode": "13460332",
       "lengthIn": 16.89,
       "cellCount": 16,
+      "notes": "Sixteen spots: the energy labels in the downloads of this page are named PistaLinearSpot16x.",
       "source": {
         "sourceId": "modular-pista-linear-spots-429-flood-web",
         "locator": "Page header under article number 13460332; Specifications 'Measured Beam Angle (°) 39.2' and 'Adjustability Not applicable'; name of the 3D file among the downloads",
@@ -11154,6 +11588,166 @@
         "excerpt": "Driver Current (mA) 350 500 Luminous flux per lamp (lm) 464 625 LED Connected Load (W) 5.7 8.5"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-minude-suspended-1-8-2700k-medium-white-500ma",
+      "familyId": "modular-minude-suspended-1-8",
+      "label": "White, Medium 30°, 8.5W (500 mA), 2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 598,
+      "inputPowerW": 8.5,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "US_11465009",
+      "notes": "US ordering code MINUD-SP-1.8-1X-27M-DP-DE-WHS. The White Structure version gives more light than the black one.",
+      "supply": {
+        "text": "Constant-current driver, 500 mA, 15.2 to 18.6 V",
+        "source": {
+          "sourceId": "modular-minude-sp-1-8-2700k-white-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 14.8 15.2 Max. LED Fwd Voltage (Vf) 18 18.6"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_11465009 is the White Structure version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-minude-sp-1-8-2700k-white-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_11465009 Ordering code MINUD-SP-1.8-1X-27M-DP-DE-WHS LED 2700K Medium Damp Location DE White Structure"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-minude-sp-1-8-2700k-white-web",
+        "locator": "Page header under article number US_11465009; Specifications 'Measured Beam Angle (°) 30'",
+        "excerpt": "LED 2700K Medium Damp Location DE White Structure 500mA 16.9Vf 8.5W 598lm 70lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "modular-minude-suspended-1-8-2700k-medium-white-350ma",
+      "familyId": "modular-minude-suspended-1-8",
+      "label": "White, Medium 30°, 5.7W (350 mA), 2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 444,
+      "inputPowerW": 5.7,
+      "cctK": 2700,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "US_11465009",
+      "notes": "Same light on a 350 mA driver. The White Structure version gives more light than the black one.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 14.8 to 18 V",
+        "source": {
+          "sourceId": "modular-minude-sp-1-8-2700k-white-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 14.8 15.2 Max. LED Fwd Voltage (Vf) 18 18.6"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_11465009 is the White Structure version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-minude-sp-1-8-2700k-white-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_11465009 Ordering code MINUD-SP-1.8-1X-27M-DP-DE-WHS LED 2700K Medium Damp Location DE White Structure"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-minude-sp-1-8-2700k-white-web",
+        "locator": "Specifications under article number US_11465009, column 350 mA; 'Measured Beam Angle (°) 30'",
+        "excerpt": "Driver Current (mA) 350 500 Luminous flux per lamp (lm) 444 598 LED Connected Load (W) 5.7 8.5"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "modular-minude-suspended-1-8-3000k-medium-bronze-500ma",
+      "familyId": "modular-minude-suspended-1-8",
+      "label": "Bronze, Medium 30°, 8.5W (500 mA), 3000K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 607,
+      "inputPowerW": 8.5,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "US_11465182",
+      "notes": "US ordering code MINUD-SP-1.8-1X-30M-DP-DE-BRBA. The Bronze Brushed Anodised version gives more light than the black one.",
+      "supply": {
+        "text": "Constant-current driver, 500 mA, 15.2 to 18.6 V",
+        "source": {
+          "sourceId": "modular-minude-sp-1-8-3000k-bronze-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 14.8 15.2 Max. LED Fwd Voltage (Vf) 18 18.6"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_11465182 is the Bronze Brushed Anodised version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-minude-sp-1-8-3000k-bronze-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_11465182 Ordering code MINUD-SP-1.8-1X-30M-DP-DE-BRBA LED 3000K Medium Damp Location DE Bronze Brushed Anodised"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-minude-sp-1-8-3000k-bronze-web",
+        "locator": "Page header under article number US_11465182; Specifications 'Measured Beam Angle (°) 30'",
+        "excerpt": "LED 3000K Medium Damp Location DE Bronze Brushed Anodised 500mA 16.9Vf 8.5W 607lm 71lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "modular-minude-suspended-1-8-3000k-medium-bronze-350ma",
+      "familyId": "modular-minude-suspended-1-8",
+      "label": "Bronze, Medium 30°, 5.7W (350 mA), 3000K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "beamAngleDeg": 30,
+      "lumens": 450,
+      "inputPowerW": 5.7,
+      "cctK": 3000,
+      "cri": 90,
+      "lens": "Medium",
+      "orderCode": "US_11465182",
+      "notes": "Same light on a 350 mA driver. The Bronze Brushed Anodised version gives more light than the black one.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 14.8 to 18 V",
+        "source": {
+          "sourceId": "modular-minude-sp-1-8-3000k-bronze-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required Driver Current (mA) 350 500 … Min. LED Fwd Voltage (Vf) 14.8 15.2 Max. LED Fwd Voltage (Vf) 18 18.6"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_11465182 is the Bronze Brushed Anodised version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-minude-sp-1-8-3000k-bronze-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_11465182 Ordering code MINUD-SP-1.8-1X-30M-DP-DE-BRBA LED 3000K Medium Damp Location DE Bronze Brushed Anodised"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-minude-sp-1-8-3000k-bronze-web",
+        "locator": "Specifications under article number US_11465182, column 350 mA; 'Measured Beam Angle (°) 30'",
+        "excerpt": "Driver Current (mA) 350 500 Luminous flux per lamp (lm) 450 607 LED Connected Load (W) 5.7 8.5"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
     },
     {
       "id": "modular-extruded-stripped-suspended-1-8-11-8-2700k-flood-500ma",
@@ -17173,6 +17767,374 @@
         "excerpt": "Microprismatic Glass LED 1800-3000K WD Flood Wet Location DE Champagne Brushed 250mA 17Vf 4W 159lm 39lm/W CRI95"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "modular-placebo-suspended-2-4-down-2700k",
+      "familyId": "modular-placebo-suspended-2-4",
+      "label": "Down, glass ball below, 6.3W (350 mA), 2700K",
+      "distribution": "omni",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 608,
+      "inputPowerW": 6.3,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "US_12622184",
+      "notes": "US ordering code PLACE-SP-D-2.4-1X-27-DP-DE-SBBA. The page prints one lumen value and doesn't say with which glass it was measured. DE means that the driver is not included.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 16.5 to 18 V",
+        "source": {
+          "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required Driver Current (mA) 350 … Min. LED Fwd Voltage (Vf) 16.5 Max. LED Fwd Voltage (Vf) 18"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "A glass is required and separate: ball 3.5 (US_12626038) or 6.1 (US_12626238), tube 1.8 (US_12624038) or 5.1 (US_12624238)",
+          "source": {
+            "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+            "locator": "Optical Accessories",
+            "excerpt": "Required Placebo Glass Ball Down US_12626038 Glass Ball Down 3.5 Placebo White Matt US_12626238 Glass Ball Down 6.1 Placebo White Matt Placebo Glass Tube Down US_12624038 Glass Tube Down 1.8 … US_12624238 Glass Tube Down 5.1"
+          }
+        },
+        {
+          "text": "US_12622184 is the Silver Bronze Brushed Anodised version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_12622184 Ordering code PLACE-SP-D-2.4-1X-27-DP-DE-SBBA LED 2700K Damp Location DE Silver Bronze Brushed Anodised"
+          }
+        },
+        {
+          "text": "The driver is ordered separately. Dimming depends on the driver you choose; the page doesn't name one. The watts are for the LED alone",
+          "source": {
+            "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+            "locator": "Specifications",
+            "excerpt": "Input Voltage Constant current driver required … LED Connected Load (W) 6.3"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-placebo-sp-down-2-4-2700k-web",
+        "locator": "Page header under article number US_12622184",
+        "excerpt": "LED 2700K Damp Location DE Silver Bronze Brushed Anodised 350mA 18Vf 6.3W 608lm 96lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "modular-placebo-suspended-2-4-up-3500k",
+      "familyId": "modular-placebo-suspended-2-4",
+      "label": "Up, glass ball on top, 6.3W (350 mA), 3500K",
+      "distribution": "omni",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 665,
+      "inputPowerW": 6.3,
+      "cctK": 3500,
+      "cri": 90,
+      "orderCode": "US_12622684",
+      "notes": "US ordering code PLACE-SP-U-2.4-1X-35-DP-DE-SBBA. The page prints one lumen value and doesn't say with which glass it was measured. DE means that the driver is not included.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 16.5 to 18 V",
+        "source": {
+          "sourceId": "modular-placebo-sp-up-2-4-3500k-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required Driver Current (mA) 350 … Min. LED Fwd Voltage (Vf) 16.5 Max. LED Fwd Voltage (Vf) 18"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "A glass is required and separate: ball 3.5 (US_12625038) or 6.1 (US_12625238), tube 1.8 (US_12623038) or 5.1 (US_12623238)",
+          "source": {
+            "sourceId": "modular-placebo-sp-up-2-4-3500k-web",
+            "locator": "Optical Accessories",
+            "excerpt": "Required Placebo Glass Ball Up US_12625038 Glass Ball Up 3.5 Placebo White Matt US_12625238 Glass Ball Up 6.1 Placebo White Matt Placebo Glass Tube Up US_12623038 Glass Tube Up 1.8 … US_12623238 Glass Tube Up 5.1"
+          }
+        },
+        {
+          "text": "US_12622684 is the Silver Bronze Brushed Anodised version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-placebo-sp-up-2-4-3500k-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_12622684 Ordering code PLACE-SP-U-2.4-1X-35-DP-DE-SBBA LED 3500K Damp Location DE Silver Bronze Brushed Anodised"
+          }
+        },
+        {
+          "text": "The driver is ordered separately. Dimming depends on the driver you choose; the page doesn't name one. The watts are for the LED alone",
+          "source": {
+            "sourceId": "modular-placebo-sp-up-2-4-3500k-web",
+            "locator": "Specifications",
+            "excerpt": "Input Voltage Constant current driver required … LED Connected Load (W) 6.3"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-placebo-sp-up-2-4-3500k-web",
+        "locator": "Page header under article number US_12622684",
+        "excerpt": "LED 3500K Damp Location DE Silver Bronze Brushed Anodised 350mA 18Vf 6.3W 665lm 106lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "modular-placebo-suspended-2-4-up-3000k-di",
+      "familyId": "modular-placebo-suspended-2-4",
+      "label": "Up, glass ball on top, driver inside, 8.2W, 3000K",
+      "distribution": "omni",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 625,
+      "inputPowerW": 8.2,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "US_12620381",
+      "notes": "US ordering code PLACE-SP-U-2.4-1X-30-DP-010P-DI-BLBA. The page prints one lumen value and doesn't say with which glass it was measured.",
+      "dimmingMethods": {
+        "value": ["0-10v", "forward-phase", "reverse-phase"],
+        "source": {
+          "sourceId": "modular-placebo-sp-up-2-4-3000k-di-web",
+          "locator": "Specifications: 0-10V, leading edge and trailing edge",
+          "excerpt": "Dimming Protocol 0-10v and phase (le + te)"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "A glass is required and separate: ball 3.5 (US_12625038) or 6.1 (US_12625238), tube 1.8 (US_12623038) or 5.1 (US_12623238)",
+          "source": {
+            "sourceId": "modular-placebo-sp-up-2-4-3000k-di-web",
+            "locator": "Optical Accessories",
+            "excerpt": "Required Placebo Glass Ball Up US_12625038 Glass Ball Up 3.5 Placebo White Matt US_12625238 Glass Ball Up 6.1 Placebo White Matt Placebo Glass Tube Up US_12623038 Glass Tube Up 1.8 … US_12623238 Glass Tube Up 5.1"
+          }
+        },
+        {
+          "text": "US_12620381 is the Black Brushed Anodised version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-placebo-sp-up-2-4-3000k-di-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_12620381 Ordering code PLACE-SP-U-2.4-1X-30-DP-010P-DI-BLBA LED 3000K Damp Location 0-10V and phase (LE + TE) DI Black Brushed Anodised"
+          }
+        },
+        {
+          "text": "The driver is inside and takes 120 to 277 V",
+          "source": {
+            "sourceId": "modular-placebo-sp-up-2-4-3000k-di-web",
+            "locator": "Specifications",
+            "excerpt": "Input Voltage 120-277v universal"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-placebo-sp-up-2-4-3000k-di-web",
+        "locator": "Page header under article number US_12620381",
+        "excerpt": "LED 3000K Damp Location 0-10V and phase (LE + TE) DI Black Brushed Anodised 8.2W 625lm 76lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "modular-placebo-track-48v-suspended-2-4-down-3000k",
+      "familyId": "modular-placebo-track-48v-suspended-2-4",
+      "label": "Down, glass ball below, 7.1W, 3000K, 0-10V",
+      "distribution": "omni",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 625,
+      "inputPowerW": 7.1,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "US_13540341",
+      "notes": "US ordering code PLACE-T48-SP-D-2.4-1X-30-DY-0101-CHBA. The page prints one lumen value and doesn't say with which glass it was measured.",
+      "dimmingMethods": {
+        "value": ["0-10v"],
+        "source": {
+          "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+          "locator": "Specifications",
+          "excerpt": "Dimming Protocol 0-10v/1%"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "A glass is required and separate: ball 3.5 (US_12626038) or 6.1 (US_12626238), tube 1.8 (US_12624038) or 5.1 (US_12624238)",
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Optical Accessories",
+            "excerpt": "Required Placebo Glass Ball Down US_12626038 Glass Ball Down 3.5 Placebo White Matt US_12626238 Glass Ball Down 6.1 Placebo White Matt Placebo Glass Tube Down US_12624038 Glass Tube Down 1.8 … US_12624238 Glass Tube Down 5.1"
+          }
+        },
+        {
+          "text": "US_13540341 is the Champagne Brushed Anodised version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_13540341 Ordering code PLACE-T48-SP-D-2.4-1X-30-DY-0101-CHBA LED 3000K Dry Location 0-10V Dim to 1% Champagne Brushed Anodised"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-placebo-t48-sp-down-2-4-3000k-web",
+        "locator": "Page header under article number US_13540341",
+        "excerpt": "LED 3000K Dry Location 0-10V Dim to 1% Champagne Brushed Anodised 7.1W 625lm 88lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "modular-placebo-track-48v-suspended-2-4-up-3000k",
+      "familyId": "modular-placebo-track-48v-suspended-2-4",
+      "label": "Up, glass ball on top, 7.1W, 3000K, DALI",
+      "distribution": "omni",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 625,
+      "inputPowerW": 7.1,
+      "cctK": 3000,
+      "cri": 90,
+      "orderCode": "US_13540832",
+      "notes": "US ordering code PLACE-T48-SP-U-2.4-1X-30-DY-D-BLS. The page prints one lumen value and doesn't say with which glass it was measured.",
+      "dimmingMethods": {
+        "value": ["dali-2"],
+        "source": {
+          "sourceId": "modular-placebo-t48-sp-up-2-4-3000k-web",
+          "locator": "Specifications",
+          "excerpt": "Dimming Protocol Dali DALI Standard DALI-2"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "A glass is required and separate: ball 3.5 (US_12625038) or 6.1 (US_12625238), tube 1.8 (US_12623038) or 5.1 (US_12623238)",
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-up-2-4-3000k-web",
+            "locator": "Optical Accessories",
+            "excerpt": "Required Placebo Glass Ball Up US_12625038 Glass Ball Up 3.5 Placebo White Matt US_12625238 Glass Ball Up 6.1 Placebo White Matt Placebo Glass Tube Up US_12623038 Glass Tube Up 1.8 … US_12623238 Glass Tube Up 5.1"
+          }
+        },
+        {
+          "text": "US_13540832 is the Black Structure version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-placebo-t48-sp-up-2-4-3000k-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_13540832 Ordering code PLACE-T48-SP-U-2.4-1X-30-DY-D-BLS LED 3000K Dry Location DALI Black Structure"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-placebo-t48-sp-up-2-4-3000k-web",
+        "locator": "Page header under article number US_13540832",
+        "excerpt": "LED 3000K Dry Location DALI Black Structure 7.1W 625lm 88lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "modular-shellby-recessed-7-2-2700k-500ma",
+      "familyId": "modular-shellby-recessed-7-2",
+      "label": "Soft wide light, 8.5W (500 mA), 2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 225,
+      "inputPowerW": 8.5,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "US_12180032",
+      "notes": "US ordering code SHELLBY-R-7.2-1X-27-WT-DE-BLS. No beam angle is printed.",
+      "supply": {
+        "text": "Constant-current driver, 500 mA, 15.2 to 18.6 V",
+        "source": {
+          "sourceId": "modular-shellby-7-2-2700k-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required Driver Current (mA) 350 500 700 … Min. LED Fwd Voltage (Vf) 14.8 15.2 15.9 Max. LED Fwd Voltage (Vf) 18 18.6 19.5"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_12180032 is the Black Structure version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_12180032 Ordering code SHELLBY-R-7.2-1X-27-WT-DE-BLS LED 2700K Wet Location DE Black Structure"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-shellby-7-2-2700k-web",
+        "locator": "Page header under article number US_12180032",
+        "excerpt": "LED 2700K Wet Location DE Black Structure 500mA 16.9Vf 8.5W 225lm 26lm/W CRI90"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "modular-shellby-recessed-7-2-2700k-350ma",
+      "familyId": "modular-shellby-recessed-7-2",
+      "label": "Soft wide light, 5.7W (350 mA), 2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 167,
+      "inputPowerW": 5.7,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "US_12180032",
+      "notes": "Same light on a 350 mA driver. No beam angle is printed.",
+      "supply": {
+        "text": "Constant-current driver, 350 mA, 14.8 to 18 V",
+        "source": {
+          "sourceId": "modular-shellby-7-2-2700k-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required Driver Current (mA) 350 500 700 … Min. LED Fwd Voltage (Vf) 14.8 15.2 15.9 Max. LED Fwd Voltage (Vf) 18 18.6 19.5"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_12180032 is the Black Structure version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_12180032 Ordering code SHELLBY-R-7.2-1X-27-WT-DE-BLS LED 2700K Wet Location DE Black Structure"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-shellby-7-2-2700k-web",
+        "locator": "Specifications under article number US_12180032, column 350 mA",
+        "excerpt": "Driver Current (mA) 350 500 700 Luminous flux per lamp (lm) 167 225 292 LED Connected Load (W) 5.7 8.5 12.4"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "modular-shellby-recessed-7-2-2700k-700ma",
+      "familyId": "modular-shellby-recessed-7-2",
+      "label": "Soft wide light, 12.4W (700 mA), 2700K",
+      "distribution": "spot",
+      "aiming": "fixed",
+      "colorMode": "static-white",
+      "lumens": 292,
+      "inputPowerW": 12.4,
+      "cctK": 2700,
+      "cri": 90,
+      "orderCode": "US_12180032",
+      "notes": "Same light on a 700 mA driver. No beam angle is printed.",
+      "supply": {
+        "text": "Constant-current driver, 700 mA, 15.9 to 19.5 V",
+        "source": {
+          "sourceId": "modular-shellby-7-2-2700k-web",
+          "locator": "Specifications",
+          "excerpt": "Input Voltage Constant current driver required Driver Current (mA) 350 500 700 … Min. LED Fwd Voltage (Vf) 14.8 15.2 15.9 Max. LED Fwd Voltage (Vf) 18 18.6 19.5"
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "US_12180032 is the Black Structure version. Other finishes have their own number",
+          "source": {
+            "sourceId": "modular-shellby-7-2-2700k-web",
+            "locator": "Page header",
+            "excerpt": "Article number US_12180032 Ordering code SHELLBY-R-7.2-1X-27-WT-DE-BLS LED 2700K Wet Location DE Black Structure"
+          }
+        }
+      ],
+      "source": {
+        "sourceId": "modular-shellby-7-2-2700k-web",
+        "locator": "Specifications under article number US_12180032, column 700 mA",
+        "excerpt": "Driver Current (mA) 350 500 700 Luminous flux per lamp (lm) 167 225 292 LED Connected Load (W) 5.7 8.5 12.4"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
     }
   ]
 }
