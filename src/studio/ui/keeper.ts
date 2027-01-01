@@ -27,8 +27,8 @@ export class RoomKeeper {
 
   /** Where the room is kept. Not the document's own id once another tab's work has taken that one. */
   private id: string;
-  /** The document as it was last opened or kept. */
-  private kept: StudioDocument;
+  /** The document as it was last opened or kept; null for work that is nowhere yet. */
+  private kept: StudioDocument | null;
   /** When the kept copy that this tab knows was written. */
   private seen: number | undefined;
   /** The document as it was last saved to a file. */
@@ -91,6 +91,12 @@ export class RoomKeeper {
     };
   }
 
+  /** Keeps the open room before anything is changed in it. A starter room can be had again, a home from a floor plan is work. */
+  keepNow() {
+    this.kept = null;
+    this.save();
+  }
+
   /** Keeps what changed since the last time, and notices what another tab did meanwhile. */
   readonly save = () => {
     // Keeping a room tells everyone who watches the list, this keeper too.
@@ -106,11 +112,11 @@ export class RoomKeeper {
     if (entry && entry.savedAt !== this.seen) {
       const other = keptRoom(id);
       if (other && sameWork(other, document)) this.seen = entry.savedAt;
-      else if (sameWork(this.kept, document)) return this.set("changed-elsewhere");
+      else if (this.kept && sameWork(this.kept, document)) return this.set("changed-elsewhere");
       else id = newId("room");
     }
     // A starter room someone only looked at isn't theirs yet.
-    if (document === this.kept || (!canUndo && !entry)) return this.set(null);
+    if (document === this.kept || (this.kept && !canUndo && !entry)) return this.set(null);
     this.keeping = true;
     const done = keepRoom({ ...document, id });
     this.keeping = false;

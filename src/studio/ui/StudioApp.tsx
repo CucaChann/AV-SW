@@ -59,6 +59,8 @@ type Opening = {
   room: StudioDocument;
   /** It comes from outside this browser. */
   fromFile?: boolean;
+  /** Made from a floor plan just now, so it is kept nowhere yet. */
+  built?: boolean;
   /** Stands in until the first light is calculated. */
   picture?: string;
 };
@@ -83,11 +85,15 @@ export function StudioApp({ base, initial, onChange, onHome }: StudioAppProps) {
     return { products: real.length, brands: brandsOf(real).length };
   }, [lines]);
 
-  const show = ({ room, fromFile, picture }: Opening) => {
-    setPoster(picture);
+  const show = ({ room, fromFile, built, picture }: Opening) => {
+    const next = keeper ?? new RoomKeeper(room, fromFile);
     if (keeper) keeper.open(room, fromFile);
-    else setKeeper(new RoomKeeper(room, fromFile));
+    if (built) next.keepNow();
+    setKeeper(next);
+    setPoster(picture);
     setWaiting(null);
+    // Not before the room opens: whoever decides against it comes back to the plan.
+    setPlanning(null);
     setChoosing(false);
   };
   const open = (next: Opening) => (keeper?.unsaved() ? setWaiting(next) : show(next));
@@ -103,8 +109,7 @@ export function StudioApp({ base, initial, onChange, onHome }: StudioAppProps) {
   /** In daylight at first: a home without lamps is dark at night. */
   const build = ({ draft, name, height }: FinishedPlan) => {
     const room = startFromPlan(draft, { name, height });
-    setPlanning(null);
-    open({ room: { ...room, view: { ...room.view, units, outdoors: { ...room.view.outdoors, time: FIRST_LOOK } } } });
+    open({ room: { ...room, view: { ...room.view, units, outdoors: { ...room.view.outdoors, time: FIRST_LOOK } } }, built: true });
   };
   return (
     <div className="studio">

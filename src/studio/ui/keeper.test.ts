@@ -1,8 +1,10 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { createCatalog } from "../catalog/types";
+import { startFromPlan } from "../model/fromPlan";
 import { TEMPLATES } from "../model/templates";
 import type { StudioDocument } from "../model/types";
+import { HOUSES } from "../plan/testing/houses";
 import { forgetRoom, keepPicture, keepRoom, keptRoom, keptRooms, readRoom } from "./files";
 import { RoomKeeper, sameWork } from "./keeper";
 
@@ -113,6 +115,55 @@ describe("the open room", () => {
     pause();
     pause();
     expect(heard).toEqual(["Library", "Kitchen"]);
+  });
+});
+
+describe("a home from a floor plan", () => {
+  /** What the program does after "Build in 3D", over the room that was open or as the first one. */
+  function built(keeper?: RoomKeeper) {
+    const home = startFromPlan(HOUSES.flat, { name: "Lake house", height: 2.7 });
+    keeper?.open(home);
+    const now = keeper ?? open(home);
+    now.keepNow();
+    return now;
+  }
+  const changeTime = ({ store }: RoomKeeper) => store.adjust((room) => ({ ...room, view: { ...room.view, outdoors: { ...room.view.outdoors, time: 1200 } } }));
+
+  it("is kept at once: the plan is work, also when nothing is changed after it", () => {
+    const keeper = built();
+    expect(kept()).toEqual(["Lake house"]);
+    expect(asksBeforeClosing()).toBe(false);
+    changeTime(keeper);
+    window.dispatchEvent(new Event("pagehide"));
+    expect(keptRoom(keeper.store.document.id)?.view.outdoors?.time).toBe(1200);
+    keeper.open(build("Den"));
+    pause();
+    expect(kept()).toEqual(["Lake house"]);
+  });
+
+  it("is kept at once in place of a room that was open", () => {
+    const keeper = open(build("Den"));
+    rename(keeper, "Library");
+    built(keeper);
+    expect(shown(keeper)).toBe("Lake house");
+    expect(kept()).toEqual(["Lake house", "Library"]);
+  });
+
+  it("isn't lost without a word where the browser can't keep it", async () => {
+    space = 0;
+    const keeper = built();
+    expect(keeper.getState().trouble).toBe("unsaved");
+    changeTime(keeper);
+    pause();
+    expect(asksBeforeClosing()).toBe(true);
+    expect(keeper.unsaved()).toBe(true);
+    vi.stubGlobal("studioSaveFile", async () => true);
+    expect(await keeper.toFile()).toBe("lake-house.studio.json");
+    expect(keeper.unsaved()).toBe(false);
+    space = Infinity;
+    changeTime(keeper);
+    pause();
+    expect(kept()).toEqual(["Lake house"]);
   });
 });
 
