@@ -5,8 +5,8 @@ import { dot2, isInside, minus } from "../plan/geometry";
 import { faceOf, wallBehind } from "../scene/frames";
 import { shellOf, spaceAt } from "../scene/shell";
 
-/** What goes together: a wall with all that hangs on it, or everything overhead. */
-export type HideGroup = WallId | "ceiling";
+/** What goes together: a wall with all that hangs on it, everything overhead, or the outer walls that belong to the view from a window. */
+export type HideGroup = WallId | "ceiling" | "facade";
 
 export type Cutaway = {
   /** The camera isn't in any room. */
@@ -16,7 +16,7 @@ export type Cutaway = {
 
 const NOTHING_HIDDEN: Cutaway = { outside: false, hides: () => false };
 /** From straight above every wall is only a line, which covers nothing. */
-const PLAN_VIEW: Cutaway = { outside: true, hides: (group) => group === "ceiling" };
+const PLAN_VIEW: Cutaway = { outside: true, hides: (group) => group === "ceiling" || group === "facade" };
 /** A light that was drawn by hand is on a wall when it is no farther from it than this, metres. */
 const ON_WALL = 0.05;
 
@@ -28,7 +28,7 @@ export function cutawayFrom(room: Room, [x, y, z]: Vec3, planView = false): Cuta
   const overhead = space?.height ?? Math.min(...spaces.map(({ height }) => height));
   const above = y > overhead;
   if (!above && (space || around.some((loop) => isInside(loop, [x, z])))) return NOTHING_HIDDEN;
-  const known = new Map<HideGroup, boolean>([["ceiling", above]]);
+  const known = new Map<HideGroup, boolean>([["ceiling", above], ["facade", true]]);
   return {
     outside: true,
     hides(group) {

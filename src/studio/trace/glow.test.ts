@@ -60,6 +60,20 @@ describe("things that glow in the ray tracer", () => {
     inside(gold).forEach((value, k) => expect(value).toBeCloseTo((plain[k] * gold[k]) / 0.6, 1));
   });
 
+  it("shows an even tone from the front, and from behind what is past it", () => {
+    const tone: Piece = { corners: across(0.5), lamp: -2, kind: KIND.fitting, lux: 300 };
+    const [a, b, c, d] = tone.corners;
+    const look = (pieces: Piece[]) => {
+      const { room, lux } = makeRoom(pieces);
+      const { distance, shine, matt: light } = seen(room, { ...darkness, lux }, ahead, 4);
+      return { distance, shine, light };
+    };
+    const front = look([wall, tone]);
+    expect(front.distance).toBeCloseTo(0.5, 4);
+    expect(front.shine[1]).toBeCloseTo((300 / Math.PI) * UNLIT.lens, 2);
+    expect(look([wall, { ...tone, corners: [b, a, d, c] }])).toEqual(look([wall]));
+  });
+
   it("dims shades and globes where they turn away", () => {
     const { room, lux } = makeRoom([{ ...wall, lamp: 0, kind: KIND.fitting, twoSided: true }]);
     room.geometry.uvs.fill(1);

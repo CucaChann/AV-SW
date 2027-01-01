@@ -122,24 +122,46 @@ function seenByNight(color: Rgb, dark: number): Rgb {
   return [0, 1, 2].map((k) => color[k] * kept + light * NIGHT_EYE[k] * (1 - kept)) as Rgb;
 }
 
-/** `step` 2 or 4 makes a picture of half or a quarter of the size, for while the time is being changed. */
-export function composeOutdoors(garden: GardenMaps, sky: Sky, step: 1 | 2 | 4 = 1): OutdoorPicture {
-  const width = GARDEN_WIDTH / step;
-  const height = GARDEN_HEIGHT / step;
-  const pixels = new Uint8ClampedArray(width * height * 4);
+/** How the eye takes in the outdoors at a moment. */
+function eyeAt(sky: Sky) {
   const skylight = luminanceOf(sky.skylight);
   const lamps = sky.gardenLamps ? 1 - smooth(Math.log(LAMPS_FULL), Math.log(LAMPS_FROM), Math.log(Math.max(1e-6, skylight))) : 0;
   const dark = 1 - smooth(-1, 1.9, Math.log10(Math.max(1e-6, skylight)));
-  const stars = (1 - smooth(Math.log(0.015), Math.log(0.4), Math.log(Math.max(1e-6, skylight)))) * (1 - sky.cover) ** 2;
   // White is well above the average; by night it is the garden's lamps. By day the garden counts too:
   // under white clouds it would be as dark as in the evening, though it is far brighter than any room.
   const typical = middling(sky);
   const green = (LIGHTEST * TYPICAL * luminanceOf(sky.daylight)) / Math.PI;
   const counts = GARDEN_COUNTS * smooth(Math.log(50), Math.log(3000), Math.log(Math.max(1e-6, skylight)));
   const white = 1.8 * typical ** (1 - counts) * green ** counts + 0.35 * LAMP_WHITE * lamps;
-  const starlight = stars * Math.min(STAR_WHITE, 0.55 * white);
   // The eye makes up for darkness: next to lamps, faint things are lifted against bright ones.
   const lift = 1 - 0.38 * lamps * (1 - smooth(-1, 3, Math.log10(Math.max(1e-6, skylight))));
+  return { skylight, lamps, dark, white, lift };
+}
+
+/** Share of white that something is shown with. Bright parts are rolled off together, so that a sunset stays orange. */
+function shownWith(peak: number, lift: number) {
+  const lifted = lift < 1 ? peak ** lift : peak;
+  return lifted < 0.65 ? lifted : 1 - 0.35 * Math.exp((0.65 - lifted) / 0.35);
+}
+
+/** Tells how a matt surface with this much light on it, lux, would look in the picture outdoors, whose white is 1. */
+export function outdoorTones(sky: Sky) {
+  const { dark, white, lift } = eyeAt(sky);
+  return (color: Rgb, lux: Rgb): Rgb => {
+    const seen = seenByNight(color.map((share, k) => (share * lux[k]) / Math.PI) as Rgb, dark);
+    const peak = Math.max(...seen) / white;
+    return peak > 0 ? (seen.map((value) => (value * shownWith(peak, lift)) / (peak * white)) as Rgb) : [0, 0, 0];
+  };
+}
+
+/** `step` 2 or 4 makes a picture of half or a quarter of the size, for while the time is being changed. */
+export function composeOutdoors(garden: GardenMaps, sky: Sky, step: 1 | 2 | 4 = 1): OutdoorPicture {
+  const width = GARDEN_WIDTH / step;
+  const height = GARDEN_HEIGHT / step;
+  const pixels = new Uint8ClampedArray(width * height * 4);
+  const { skylight, lamps, dark, white, lift } = eyeAt(sky);
+  const stars = (1 - smooth(Math.log(0.015), Math.log(0.4), Math.log(Math.max(1e-6, skylight)))) * (1 - sky.cover) ** 2;
+  const starlight = stars * Math.min(STAR_WHITE, 0.55 * white);
 
   const sunny = sky.beam !== null && sky.beam.lux > 1e-4;
   const sunMap = sunny ? garden.sun : null;
@@ -234,12 +256,9 @@ export function composeOutdoors(garden: GardenMaps, sky: Sky, step: 1 | 2 | 4 = 
           found[k] += value * covered;
         }
       }
-      // Bright parts are rolled off together, so that a sunset stays orange.
       const peak = Math.max(found[0], found[1], found[2]) / white;
       if (peak > 0) {
-        const lifted = lift < 1 ? peak ** lift : peak;
-        const shown = lifted < 0.65 ? lifted : 1 - 0.35 * Math.exp((0.65 - lifted) / 0.35);
-        const gain = (shown / (peak * white)) * 4096;
+        const gain = (shownWith(peak, lift) / (peak * white)) * 4096;
         pixels[target + x * 4] = BYTES[Math.floor(found[0] * gain)];
         pixels[target + x * 4 + 1] = BYTES[Math.floor(found[1] * gain)];
         pixels[target + x * 4 + 2] = BYTES[Math.floor(found[2] * gain)];

@@ -42,11 +42,12 @@ import type { LayerMix } from "../light/solver";
 import type { SolverMesh } from "../light/surfaces";
 import { isBlocked } from "../light/walls";
 import { activeScene } from "../model/operations";
-import type { SavedView, StudioDocument, Vec3, WallId } from "../model/types";
+import type { Room, SavedView, StudioDocument, Vec3, WallId } from "../model/types";
 import { luminanceOf, type Rgb } from "../photometry/color";
 import { sampleTable } from "../photometry/distribution";
 import { boundsOf } from "../plan/geometry";
 import { SceneBuilder } from "../scene/build";
+import { facadeOf } from "../scene/facade";
 import { averageRoughness, getFinish } from "../scene/finishes";
 import { roomTop, wallBehind } from "../scene/frames";
 import { roomsOfParts } from "../scene/roomOf";
@@ -58,6 +59,7 @@ import { CameraRig, viewKey, type CameraMode, type CameraPose } from "./cameraRi
 import { cutawayFrom, wallOfRun, type HideGroup } from "./cutaway";
 import { coarseTextures, DetailPictures, FineLayers } from "./detail";
 import { ExteriorView } from "./exterior";
+import { tonedMaterial } from "./facade";
 import { buildFixture, buildRun, disposeVisual, dressFixtures, fixtureMaterials, type FixtureVisual, type RunVisual } from "./fixtureMeshes";
 import { FurnitureLibrary, placePart } from "./furniture";
 import { pictureSize } from "./glowLine";
@@ -137,7 +139,7 @@ export type PhotoOptions = {
 };
 
 type Drawn = Pickable & {
-  /** Shown in one even tone. */
+  /** Shown in an even tone, whatever lights the room. */
   plain?: boolean;
   mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
   light: BufferAttribute;
@@ -240,6 +242,9 @@ export class StudioEngine {
   private lightDirty = false;
   /** Walls cut through for the view from above, which look the same in any light. */
   private readonly cut = new MeshStandardMaterial({ color: "black", roughness: 1, envMapIntensity: 0, emissive: "#fff6ea" });
+  /** The outer walls that windows of a home look at, and what they were made for. */
+  private facade: { room: Room; made: string; drawn: Drawn | null } | null = null;
+  private readonly toned = tonedMaterial(UNLIT.lens / Math.PI);
   private exposure = 0;
   private exposureTarget = 0.02;
   private brightness = TYPICAL_LUMINANCE;
@@ -284,7 +289,7 @@ export class StudioEngine {
   private sharpened = "";
   /** What the ray tracer has been told so far. */
   private tracedRoom = -1;
-  private tracedLight = -1;
+  private tracedLight = "";
   private tracedSharper = "";
   /** What the ray-traced picture shows, when it may begin, and when it was first seen. */
   private traceState = "";
@@ -448,12 +453,12 @@ export class StudioEngine {
   }
 
   /** The view outside. While the time is being dragged it is a coarser one, sharpened as soon as that stops. */
-  private showSky({ sky }: Daylight, quick: boolean, smooth: boolean) {
+  private showSky(daylight: Daylight, quick: boolean, smooth: boolean) {
     window.clearTimeout(this.exteriorTimer);
-    this.exterior.set(sky, { quick, smooth });
+    this.exterior.set(daylight, { quick, smooth });
     if (!quick) return;
     this.exteriorTimer = window.setTimeout(() => {
-      this.exterior.set(sky);
+      this.exterior.set(daylight);
       this.lightVersion += 1;
       this.refreshRoomPicture();
     }, 250);
@@ -538,6 +543,8 @@ export class StudioEngine {
         next.push(drawn);
       });
     }
+    const facade = this.drawFacade();
+    if (facade) next.push(facade);
 
     const kept = new Set(next);
     const old = new Map(this.meshes.map((drawn) => [drawn.id, drawn]));
@@ -606,6 +613,38 @@ export class StudioEngine {
     drawn.hideBehind = source.hideBehind;
     drawn.plain = source.plain;
     return drawn;
+  }
+
+  /** They belong to the view outside: they take no light from the rooms, and give them none. */
+  private drawFacade(): Drawn | null {
+    const { room, elements } = this.document!;
+    const { openings } = this.geometry!;
+    const made = JSON.stringify([openings, elements.filter(({ kind }) => kind === "garage-door")]);
+    if (this.facade?.room === room && this.facade.made === made) return this.facade.drawn;
+    const shape = facadeOf({ room, elements }, openings);
+    this.exterior.setFacade(shape);
+    let drawn: Drawn | null = null;
+    if (shape) {
+      const geometry = new BufferGeometry();
+      geometry.setAttribute("position", new BufferAttribute(shape.positions, 3));
+      geometry.setAttribute("normal", new BufferAttribute(shape.normals, 3));
+      geometry.setIndex(new BufferAttribute(shape.indices, 1));
+      drawn = this.createDrawn("facade", { kind: "surface", id: "facade" }, null, geometry, this.toned, { ...shape, reflectance: [0, 0, 0], occludes: false, receives: false });
+      geometry.setAttribute("color", drawn.light);
+      Object.assign(drawn, { plain: true, hideBehind: "facade" });
+    }
+    this.facade = { room, made, drawn };
+    return drawn;
+  }
+
+  /** Their brightness follows that of the view outside. `flat` is for false colors, which have no outdoors. */
+  private paintFacade(flat?: number) {
+    const light = this.facade?.drawn?.light;
+    if (!light) return;
+    const scale = Math.PI / UNLIT.lens;
+    if (flat === undefined) this.exterior.paintFacade(light.array as Float32Array, this.exposure, scale);
+    else light.array.fill(flat * scale);
+    light.needsUpdate = true;
   }
 
   private createDrawn(
@@ -949,6 +988,7 @@ export class StudioEngine {
     for (const { mesh } of this.meshes) mesh.visible = true;
     for (const { visual } of this.placedLights()) visual.group.visible = true;
     this.exterior.mesh.visible = true;
+    this.paintFacade();
     this.panes.setVisible(() => false);
     this.shared.uMirrorOn.value = 0;
     const heat = this.shared.uHeat.value;
@@ -1116,7 +1156,7 @@ export class StudioEngine {
     const names = [...sharper.keys()].join(" ");
     if (traced.broken || this.tracedRoom !== this.roomVersion) {
       this.tracedRoom = this.roomVersion;
-      this.tracedLight = -1;
+      this.tracedLight = "";
       traced.setRoom(
         {
           meshes: this.meshes.map((drawn) => ({ ...drawn, open: drawn.owner.kind === "surface" && kindOfSurface(drawn.owner.id) === "ceiling" })),
@@ -1131,10 +1171,13 @@ export class StudioEngine {
       traced.setSharper(sharper);
     }
     this.tracedSharper = names;
-    if (this.tracedLight !== this.lightVersion) {
-      this.tracedLight = this.lightVersion;
+    // The even tones go with the exposure, which also changes from room to room.
+    const version = `${this.lightVersion} ${this.exposure.toPrecision(7)}`;
+    if (this.tracedLight !== version) {
+      this.tracedLight = version;
       // To the ray tracer they are lamps that are off, in just enough light for this tone.
       for (const { plain, light } of this.meshes) if (plain) light.array.fill((CUT_TONE * Math.PI) / (this.exposure * UNLIT.lens));
+      this.paintFacade();
       traced.setLight((model) => model.light(this.plan!.lights, this.mix, this.around, this.exterior.surroundings(), this.unlit));
     }
     return traced;
@@ -1173,6 +1216,7 @@ export class StudioEngine {
     this.exterior.setExposure(this.exposure);
     this.placeSun();
     const backdrop = lux ? 0.012 : 0.028 / this.exposure;
+    this.paintFacade(lux ? backdrop : undefined);
     renderer.setClearColor(new Color(backdrop, backdrop * 1.04, backdrop * 1.12), 1);
 
     const lens = 90 / this.exposure;
@@ -1185,7 +1229,7 @@ export class StudioEngine {
       const sees = (x: number, y: number, z: number) => !walls || !isBlocked(walls, eye.x, eye.y, eye.z, x, y, z);
       if (this.settings.floorReflection && this.floorIsPolished()) {
         this.floorMirror.setSize(width * 0.5, height * 0.5);
-        const surfaces = (kind: SurfaceKind) => this.meshes.filter(({ owner }) => owner.kind === "surface" && kindOfSurface(owner.id) === kind).map(({ mesh }) => mesh);
+        const surfaces = (kind: SurfaceKind) => this.meshes.filter(({ owner, plain }) => !plain && owner.kind === "surface" && kindOfSurface(owner.id) === kind).map(({ mesh }) => mesh);
         const floor = surfaces("floor");
         for (const mesh of floor) mesh.visible = false;
         this.setLenses(new Vector3(eye.x, -eye.y, eye.z), 30 / this.exposure);

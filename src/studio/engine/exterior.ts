@@ -1,9 +1,12 @@
-/** What shows through the windows: a soft, out-of-focus garden under the sky of the moment. */
+/** What shows through the windows: a soft, out-of-focus garden under the sky of the moment, and the outer walls of the home itself. */
 import { BackSide, CircleGeometry, DataTexture, LinearFilter, Mesh, MeshBasicMaterial, RGBAFormat, ShaderMaterial, SphereGeometry, SRGBColorSpace } from "three";
+import type { Daylight } from "../daylight/daylight";
 import type { Sky } from "../daylight/sky";
 import type { Rgb } from "../photometry/color";
+import type { Facade } from "../scene/facade";
 import type { TraceOutside } from "../trace/room";
 import { traceTexture } from "../trace/textures";
+import { FacadeLook } from "./facade";
 import { createGarden, DEGREE, GARDEN_WIDTH, HORIZON, type GardenMaps } from "./garden";
 import { columnAt, composeOutdoors, type OutdoorPicture } from "./outdoors";
 
@@ -46,10 +49,11 @@ export class ExteriorView {
     uWhiteBefore: { value: 1 },
     uShare: { value: 1 },
   };
-  private sky: Sky | null = null;
+  private daylight: Daylight | null = null;
   private picture: OutdoorPicture | null = null;
   private before: OutdoorPicture | null = null;
   private outside: TraceOutside | null = null;
+  private readonly facade = new FacadeLook();
 
   constructor() {
     garden ??= createGarden();
@@ -93,11 +97,12 @@ void main() {
    * `quick` makes a coarser picture for while the time is being changed; call again
    * without it when that has settled. With `smooth` the old view stays until `fade` takes it away.
    */
-  set(sky: Sky, { quick = false, smooth = false } = {}) {
+  set(daylight: Daylight, { quick = false, smooth = false } = {}) {
     const { uniforms } = this;
-    if (this.sky === sky && (quick || this.picture?.width === GARDEN_WIDTH)) return;
-    const sharper = this.sky === sky;
-    this.sky = sky;
+    const { sky } = daylight;
+    if (this.daylight === daylight && (quick || this.picture?.width === GARDEN_WIDTH)) return;
+    const sharper = this.daylight === daylight;
+    this.daylight = daylight;
     this.outside = null;
     if (smooth && this.picture) {
       uniforms.uBefore.value?.dispose();
@@ -108,6 +113,7 @@ void main() {
     } else if (!sharper) {
       uniforms.uShare.value = 1;
     }
+    if (!sharper) this.facade.show(daylight, smooth);
     this.picture = composeOutdoors(garden!, sky, quick ? 4 : 1);
     const { width, height, pixels } = this.picture;
     const old = uniforms.uNow.value;
@@ -136,6 +142,17 @@ void main() {
     this.before = null;
   }
 
+  /** The outer walls that the windows of the home look at. */
+  setFacade(shape: Facade | null) {
+    this.facade.build(shape);
+  }
+
+  /** Puts the brightness of every corner of them, cd/m2, as shown next to a room at this exposure, into `out`, times `scale`. */
+  paintFacade(out: Float32Array, exposure: number, scale: number) {
+    const share = this.uniforms.uShare.value;
+    this.facade.paint(out, this.brightness(exposure) * share * scale, brightnessOf(this.before, exposure) * (1 - share) * scale);
+  }
+
   /** The sun as a disc of its own, or else the moon: they are far brighter than a picture can be. */
   private placeSun({ beam, moon, cover }: Sky) {
     this.sun.visible = false;
@@ -162,7 +179,7 @@ void main() {
     const white = this.brightness(exposure);
     uniforms.uWhite.value = white;
     uniforms.uWhiteBefore.value = brightnessOf(this.before, exposure);
-    const { beam, moon } = this.sky ?? {};
+    const { beam, moon } = this.daylight?.sky ?? {};
     if (beam && !beam.moon) this.sun.material.color.setRGB(...beam.color).multiplyScalar(white * SUN_SHOWN * uniforms.uShare.value);
     else if (moon) this.sun.material.color.setRGB(1, 0.98, 0.9).multiplyScalar(white * MOON_SHOWN * uniforms.uShare.value);
   }

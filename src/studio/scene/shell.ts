@@ -59,6 +59,8 @@ export type Space = {
 export type Shell = {
   spaces: Space[];
   faces: ReadonlyMap<string, Face>;
+  /** The walls as seen from outdoors, or from a shaft or courtyard: these normals point away from the rooms. None in a box room. */
+  outer: Face[];
   /** The walls as solid bodies, for a view from above. None in a box room. */
   bars: Bar[];
   /** Around the building, outside its walls. */
@@ -104,9 +106,10 @@ function facesOf(sides: Array<{ a: Point; b: Point; id: string | null; walls: st
   });
 }
 
-const shellFrom = (spaces: Space[], bars: Bar[], around: Point[][]): Shell => ({
+const shellFrom = (spaces: Space[], bars: Bar[], around: Point[][], outer: Face[] = []): Shell => ({
   spaces,
   around,
+  outer,
   faces: new Map(spaces.flatMap(({ faces }) => faces.map((face) => [face.id, face]))),
   bars,
   bounds: boundsOf(spaces.flatMap(({ outline }) => outline)),
@@ -161,7 +164,19 @@ function planShell(room: Room, plan: FloorPlan): Shell {
     });
     space.openTo = spaces.filter((other) => other !== space && beyond.some((at) => isIn(other, at))).map((other) => other.id);
   }
-  return shellFrom(spaces, outline.bars, outline.outside.map((loop) => pointsOf(loop).reverse()));
+  const heights = wallHeights(spaces);
+  const shafts = rooms.filter(({ room: { shaft } }) => shaft).flatMap(({ area }) => [area.sides, ...area.holes]);
+  const outer = [...outline.outside, ...shafts]
+    .flatMap((loop, i) => facesOf(loop.map(({ a, b, walls }, k) => ({ a, b, walls, id: walls.length > 0 ? `outside/${i}/${k}` : null })), "", 0))
+    .map((face) => ({ ...face, height: Math.max(0, ...face.walls.map((wall) => heights.get(wall) ?? 0)) || topOf(room) }));
+  return shellFrom(spaces, outline.bars, outline.outside.map((loop) => pointsOf(loop).reverse()), outer);
+}
+
+/** How high each wall of a floor plan is in the tallest room it stands in. */
+export function wallHeights(spaces: readonly Space[]) {
+  const heights = new Map<string, number>();
+  for (const { walls, height } of spaces.flatMap(({ faces }) => faces)) for (const wall of walls) heights.set(wall, Math.max(heights.get(wall) ?? 0, height));
+  return heights;
 }
 
 /** Of two closets one is "Closet" and the other "Closet 2": lists and schedules name rooms by nothing else. */
@@ -219,20 +234,24 @@ export type Beyond = {
 /** Two walls back to back may have this much between them and still be crossed by one door. */
 const CAVITY = 0.12;
 
+/** The stretch of another wall behind a stretch of this one, if they stand back to back: metres from its middle to the right. */
+export function behindWall({ walls }: FloorPlan, face: Face, u0: number, u1: number, other: Face): { depth: number; face: Face; u0: number; u1: number } | null {
+  if (dot2(other.normal, face.normal) > -0.999) return null;
+  const thickness = (ids: readonly string[]) => Math.max(0, ...walls.filter(({ id }) => ids.includes(id)).map((wall) => wall.thickness));
+  const depth = dot2(minus(face.a, other.a), face.normal);
+  if (depth < 0.01 || depth > thickness(face.walls) + thickness(other.walls) + CAVITY) return null;
+  const at = (u: number) => along(face.a, face.right, face.length / 2 + u);
+  // Seen from the other side, left and right change places.
+  const [from, to] = [at(u1), at(u0)].map((p) => dot2(minus(p, other.a), other.right) - other.length / 2);
+  const [left, right] = [Math.max(from, -other.length / 2), Math.min(to, other.length / 2)];
+  return right - left > 0.01 ? { depth, face: other, u0: left, u1: right } : null;
+}
+
 /** The room on the other side of a stretch of wall, or null where that is outdoors or a shaft. */
 export function beyond(room: Room, face: Face, u0: number, u1: number): Beyond | null {
-  if (!room.plan) return null;
-  const thickness = (walls: readonly string[]) => Math.max(0, ...room.plan!.walls.filter(({ id }) => walls.includes(id)).map((wall) => wall.thickness));
-  const at = (u: number) => along(face.a, face.right, face.length / 2 + u);
-  const found = [...shellOf(room).faces.values()].flatMap((other) => {
-    if (dot2(other.normal, face.normal) > -0.999) return [];
-    const depth = dot2(minus(face.a, other.a), face.normal);
-    if (depth < 0.01 || depth > thickness(face.walls) + thickness(other.walls) + CAVITY) return [];
-    // Seen from the other side, left and right change places.
-    const [from, to] = [at(u1), at(u0)].map((p) => dot2(minus(p, other.a), other.right) - other.length / 2);
-    const [left, right] = [Math.max(from, -other.length / 2), Math.min(to, other.length / 2)];
-    return right - left > 0.01 ? [{ depth, face: other, u0: left, u1: right }] : [];
-  });
+  const { plan } = room;
+  if (!plan) return null;
+  const found = [...shellOf(room).faces.values()].flatMap((other) => behindWall(plan, face, u0, u1, other) ?? []);
   const depth = Math.min(...found.map((item) => item.depth));
   const walls = found.filter((item) => item.depth < depth + 0.01).map(({ depth: _, ...wall }) => wall);
   return walls.length > 0 ? { depth, walls } : null;

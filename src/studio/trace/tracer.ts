@@ -126,7 +126,7 @@ export function createTracer(room: TraceRoom, rays: Rays): Tracer {
   const thin = Uint8Array.from(room.objects, (o) => (o.thin ? 1 : 0));
   const open = Uint8Array.from(room.objects, (o) => (o.open ? 1 : 0));
   /** Things with only one side: from behind, the camera doesn't see them. */
-  const oneSided = Uint8Array.from(room.objects, (o) => (o.twoSided || o.thin || o.glass || o.lamp !== undefined ? 0 : 1));
+  const oneSided = Uint8Array.from(room.objects, (o) => (o.twoSided || o.thin || o.glass || (o.lamp ?? -2) !== -2 ? 0 : 1));
   const reflectance = Float64Array.from(room.objects.flatMap((o) => o.reflectance));
 
   const { flat, density, bounds, round } = measure(room, material, materials);

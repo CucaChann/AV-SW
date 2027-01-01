@@ -32,6 +32,8 @@ const SMALL = { cellSize: 0.3, occludes: false } as const;
 const DEPTHS = { outside: -0.2, frame: -0.14, sash: -0.13, glass: -0.17, lined: -0.151 };
 type Depths = typeof DEPTHS;
 
+/** How deep in a wall a window ends. */
+export const WINDOW_DEPTH = -DEPTHS.outside;
 /** How far the floor of a room goes on under a window without a sill. */
 export const FLOOR_UNDER_WINDOW = -DEPTHS.lined;
 

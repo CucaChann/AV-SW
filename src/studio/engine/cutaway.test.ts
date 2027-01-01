@@ -58,6 +58,12 @@ describe("what is left out of a view from outside", () => {
     for (const [x, z] of [[8, 6], [3, 2], [-4, 20]]) expect(groups.filter(cutawayFrom(flat, [x, 20, z], true).hides)).toEqual(["ceiling"]);
   });
 
+  it("has the outer walls only from inside, where a window may look at them", () => {
+    expect(cutawayFrom(flat, [3, 1.6, 2]).hides("facade")).toBe(false);
+    for (const eye of [[5, 9, 14], [3, 12, 2], [-4, 1.6, 3]] as Vec3[]) expect(cutawayFrom(flat, eye).hides("facade"), `${eye}`).toBe(true);
+    expect(cutawayFrom(flat, [8, 20, 6], true).hides("facade")).toBe(true);
+  });
+
   it("goes by the height of the room below", () => {
     const tall: Room = { ...flat, plan: { ...FLAT.plan, rooms: FLAT.plan.rooms.map((room) => (room.id === "r0" ? { ...room, height: 4 } : room)) } };
     expect(cutawayFrom(tall, [3, 3.5, 2]).outside).toBe(false);

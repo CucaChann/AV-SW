@@ -8,7 +8,7 @@ import { faceFrame } from "./frames";
 import { MeshBuilder, type Rect } from "./meshBuilder";
 import { capProfile, runProfile, type Lie, type Profile, type ProfilePoint } from "./moulding";
 import { collect, type Parts } from "./parts";
-import { finishOf, shellOf, topOf, type Face, type Space } from "./shell";
+import { finishOf, shellOf, topOf, wallHeights, type Face, type Space } from "./shell";
 import type { LightSlot, Opening, SceneMesh } from "./types";
 
 /** Light is resolved at this grid size in rooms of a usual home, metres. Large homes get a coarser one. */
@@ -106,8 +106,7 @@ export function buildPlan(room: Room, openings: Opening[], { baseboard, baseboar
   // What a saw would leave of the walls, for the view from above.
   part("wall-tops", null, () => {
     const tops = new MeshBuilder();
-    const heights = new Map<string, number>();
-    for (const { walls, height } of spaces.flatMap(({ faces }) => faces)) for (const wall of walls) heights.set(wall, Math.max(heights.get(wall) ?? 0, height));
+    const heights = wallHeights(spaces);
     for (const { wallId, corners } of bars) {
       const y = heights.get(wallId) ?? room.height;
       const points = corners.map(([x, z]) => tops.vertex([x, y, z], [0, 1, 0], x, z));
