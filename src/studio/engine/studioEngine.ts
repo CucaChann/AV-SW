@@ -50,7 +50,7 @@ import { averageRoughness, getFinish } from "../scene/finishes";
 import { roomTop, wallBehind } from "../scene/frames";
 import { finishOf, isIn, kindOfSurface, shellOf, spaceAt, topOf, type Space } from "../scene/shell";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
-import type { TraceOptions } from "../trace/client";
+import { thisComputer, type TraceOptions } from "../trace/client";
 import { UNLIT, type TraceView } from "../trace/room";
 import { CameraRig, viewKey, type CameraMode, type CameraPose } from "./cameraRig";
 import { cutawayFrom, wallOfRun, type HideGroup } from "./cutaway";
@@ -161,7 +161,7 @@ const FADE_IN = 260;
 /** A photo waits this long at most for light that is still being worked out, milliseconds. */
 const LONGEST_WAIT = 180_000;
 /** Sharper textures in ray-traced pictures. Every thread needs its own copy, 15 MB each, so small computers do without. */
-const TRACED_LAYERS = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) > 4 ? 3 : 0;
+const TRACED_LAYERS = thisComputer().memory > 4 ? 3 : 0;
 /** Rays for every pixel until the ray-traced picture on screen is finished. */
 const TRACED_RAYS = 96;
 
@@ -1161,7 +1161,7 @@ export class StudioEngine {
     const traced = (this.traced ??= new TracedRoom(this.renderer, this.tracerOptions));
     const sharper = this.fine.sharpest(TRACED_LAYERS);
     const names = [...sharper.keys()].join(" ");
-    if (this.tracedRoom !== this.roomVersion) {
+    if (traced.broken || this.tracedRoom !== this.roomVersion) {
       this.tracedRoom = this.roomVersion;
       this.tracedLight = -1;
       traced.setRoom(

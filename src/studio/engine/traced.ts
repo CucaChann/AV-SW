@@ -96,6 +96,11 @@ export class TracedRoom {
     this.client = new TraceClient(options);
   }
 
+  /** It failed, and needs the room again. */
+  get broken() {
+    return this.client.broken;
+  }
+
   setRoom(source: TraceSource, sharper: Sharper) {
     this.stop();
     this.model = new TraceModel(source, this.textures, sharper);

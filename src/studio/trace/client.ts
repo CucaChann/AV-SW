@@ -1,9 +1,10 @@
 /**
  * Runs the ray tracer on background threads.
  *
- * Every thread has its own copy of the room. A picture is cut into tiles that
- * go to whichever thread is free, again and again with more samples, so that a
- * complete picture is there early and gets cleaner from then on.
+ * Every thread has its own copy of the room, so a large home gets fewer of
+ * them. A picture is cut into tiles that go to whichever thread is free, again
+ * and again with more samples, so that a complete picture is there early and
+ * gets cleaner from then on.
  */
 import type { RayTree } from "../rays/tree";
 import { TraceCore, type TraceRequest, type TraceResult } from "./core";
@@ -17,6 +18,8 @@ type Port = {
 };
 
 class WorkerPort implements Port {
+  /** Why it will never answer again. */
+  private failure: Error | null = null;
   private next = 1;
   private waiting = new Map<number, { resolve(value: TraceResult): void; reject(reason: Error): void }>();
 
@@ -33,12 +36,14 @@ class WorkerPort implements Port {
   }
 
   private fail(message: string) {
-    for (const entry of this.waiting.values()) entry.reject(new Error(message));
+    this.failure = new Error(message);
+    for (const entry of this.waiting.values()) entry.reject(this.failure);
     this.waiting.clear();
   }
 
   send(request: TraceRequest) {
     return new Promise<TraceResult>((resolve, reject) => {
+      if (this.failure) throw this.failure;
       const id = this.next;
       this.next += 1;
       this.waiting.set(id, { resolve, reject });
@@ -123,8 +128,44 @@ export function roundsOf(total: number): Array<[number, number]> {
   return rounds;
 }
 
+type Computer = {
+  cores: number;
+  /** GB. */
+  memory: number;
+};
+
+/** What the browser tells about this computer. Some keep the memory to themselves: then a tablet counts as a small one. */
+export function thisComputer(): Computer {
+  const here = typeof navigator === "undefined" ? null : (navigator as Navigator & { deviceMemory?: number });
+  return { cores: here?.hardwareConcurrency || 2, memory: here?.deviceMemory ?? ((here?.maxTouchPoints ?? 0) > 1 ? 4 : 8) };
+}
+
+/** Bytes for each triangle beside its corners: the sorted boxes around it, and what the tracer measures on it. */
+const TRIANGLE_BYTES = 90;
+/** A thread without a room, bytes. */
+const THREAD_BYTES = 20e6;
+/** Most threads that are of use, and the share of the memory that all of them together may fill. */
+const MOST_THREADS = 8;
+const MEMORY_SHARE = 0.2;
+
+/** What one thread keeps of a room: shapes, the light on their corners, and every picture. */
+export function roomBytes({ geometry, textures }: TraceRoom) {
+  const { positions, normals, uvs, indices, kinds, objects } = geometry;
+  const arrays = [positions, normals, uvs, indices, kinds, objects, ...textures.map(({ data }) => data)];
+  return arrays.reduce((sum, { byteLength }) => sum + byteLength, positions.byteLength + (indices.length / 3) * TRIANGLE_BYTES);
+}
+
+/** How many threads can have a room of this size each. */
+export function threadsFor(bytes: number, { cores, memory }: Computer, wanted = cores - 1) {
+  return Math.max(1, Math.min(MOST_THREADS, wanted, Math.floor((memory * 1e9 * MEMORY_SHARE) / (bytes + THREAD_BYTES))));
+}
+
 export class TraceClient {
-  private threads: Thread[];
+  /** A thread has stopped, or ran out of memory. New ones come with the next room. */
+  broken = false;
+  private threads: Thread[] = [];
+  private wanted: number | undefined;
+  private local: boolean;
   /** Counts up with every new room, light or picture; answers to older questions are dropped. */
   private turn = 0;
   /** Turns in which the newest room and light arrived; older ones needn't be handed out any more. */
@@ -136,13 +177,36 @@ export class TraceClient {
   private done = 0;
   private spent = 0;
 
-  constructor(options: TraceOptions = {}) {
-    const ports = options.local ? [new LocalPort()] : createPorts(options.workers);
-    this.threads = ports.map((port) => ({ port, ready: Promise.resolve(), textures: new Set() }));
+  constructor({ workers, local = false }: TraceOptions = {}) {
+    this.wanted = workers;
+    this.local = local;
   }
 
   get threadCount() {
     return this.threads.length;
+  }
+
+  /** Has the threads for a room. After a failure all of them are new, and only half as many. */
+  private hire(room: TraceRoom) {
+    if (this.broken) {
+      this.wanted = Math.max(1, this.threads.length >> 1);
+      this.dismiss(0);
+      this.broken = false;
+    }
+    const count = this.local ? 1 : threadsFor(roomBytes(room), thisComputer(), this.wanted);
+    this.dismiss(count);
+    while (this.threads.length < count) {
+      const port = this.local ? new LocalPort() : startWorker();
+      if (port) this.threads.push({ port, ready: Promise.resolve(), textures: new Set() });
+      else if (this.threads.length > 0) return;
+      // Some embedded pages forbid workers; slower, but it still works.
+      else this.local = true;
+    }
+  }
+
+  /** Lets go of the threads past the first `count`. */
+  private dismiss(count: number) {
+    for (const { port } of this.threads.splice(count)) port.close();
   }
 
   /** Samples per second here, as far as known. */
@@ -189,6 +253,7 @@ export class TraceClient {
 
   setRoom(room: TraceRoom) {
     this.stop();
+    this.hire(room);
     const { turn } = this;
     this.latestRoom = turn;
     const { textures, missing } = this.numbered(room.textures);
@@ -283,27 +348,28 @@ export class TraceClient {
         }
       }
     };
-    // Two tiles on their way for each thread, so none has to wait for the page.
-    await Promise.all(this.threads.flatMap((thread) => [serve(thread), serve(thread)]));
+    try {
+      // Two tiles on their way for each thread, so none has to wait for the page.
+      await Promise.all(this.threads.flatMap((thread) => [serve(thread), serve(thread)]));
+    } catch (error) {
+      // Threads that were let go meanwhile don't answer either.
+      if (turn !== this.turn) return false;
+      this.broken = true;
+      throw error;
+    }
     return turn === this.turn;
   }
 
   close() {
     this.stop();
-    for (const { port } of this.threads) port.close();
+    this.dismiss(0);
   }
 }
 
-/** Fewer threads where memory is short, because each one holds the whole room. */
-function createPorts(requested?: number): Port[] {
-  const here = typeof navigator === "undefined" ? null : (navigator as Navigator & { deviceMemory?: number });
-  const cores = here?.hardwareConcurrency || 2;
-  const most = (here?.deviceMemory ?? 8) <= 4 ? 3 : 8;
-  const count = Math.max(1, Math.min(most, requested ?? cores - 1));
+function startWorker(): Port | null {
   try {
-    return Array.from({ length: count }, () => new WorkerPort(new Worker(new URL("./worker.ts", import.meta.url), { type: "module" })));
+    return new WorkerPort(new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }));
   } catch {
-    // Some embedded pages forbid workers; slower, but it still works.
-    return [new LocalPort()];
+    return null;
   }
 }
