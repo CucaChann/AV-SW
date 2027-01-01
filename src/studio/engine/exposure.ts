@@ -27,6 +27,12 @@ export class SunlitAreas {
     this.squares += area * luminance * luminance;
   }
 
+  /** With the patches of another room. */
+  join({ sum, squares }: SunlitAreas) {
+    this.sum += sum;
+    this.squares += squares;
+  }
+
   /** Luminance of the patch. The brightest parts count most, so an edge that the sun only grazes doesn't thin it out. */
   get luminance() {
     return this.sum > 0 ? this.squares / this.sum : 0;

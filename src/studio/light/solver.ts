@@ -11,6 +11,7 @@
  */
 import type { Rgb } from "../photometry/color";
 import { HIT } from "./bvh";
+import { isTouched, samplesNow, type Change } from "./change";
 import { directLight, type Light, type Receivers, type Vec3 } from "./lights";
 import { NO_CELL, type Surfaces } from "./surfaces";
 import { closestHit, isBlocked } from "./walls";
@@ -292,7 +293,7 @@ export type LayerSolution = {
 
 /** The same with only the samples that its lights reach: in a home that is one room out of many. */
 export type PackedLayer = LayerSolution & {
-  /** Which samples `direct` and `toward` are about, in order. */
+  /** Which samples `direct` and `toward` are about. */
   index: Uint32Array;
 };
 
@@ -430,6 +431,14 @@ export class LightSolver {
 
   removeLight(id: string) {
     this.contributions.delete(id);
+  }
+
+  /** Takes over the lights of the room as it was that the change doesn't touch. Returns their ids. */
+  keepLights(last: LightSolver, { same, boxes }: Change): string[] {
+    const now = samplesNow(last.surfaces, this.surfaces, same);
+    const kept = [...last.contributions.values()].filter(({ light, index }) => !isTouched(light, last.surfaces.samples, index, boxes));
+    for (const item of kept) this.contributions.set(item.light.id, { ...item, index: item.index.map((i) => now[i]) });
+    return kept.map(({ light }) => light.id);
   }
 
   solveLight(light: Light) {
@@ -771,8 +780,8 @@ export class LightField {
     return [...this.layers.keys()];
   }
 
-  /** The samples that a layer's lights shine straight on, with the lux at full output, or null while that isn't known. */
-  directOf(layer: number): Pick<PackedLayer, "index" | "direct"> | null {
+  /** A layer's light at full output, or null while that isn't known. */
+  layer(layer: number): PackedLayer | null {
     return this.layers.get(layer) ?? null;
   }
 

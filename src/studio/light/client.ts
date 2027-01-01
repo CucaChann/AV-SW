@@ -1,13 +1,15 @@
 /**
  * Runs the light solver on background threads and keeps a `LightField` current.
  *
- * One worker coordinates: it holds the traced rays and every light's
- * contribution. All workers trace rays and direct light. A change shows up in
- * two steps: a quick solution while the user drags, then a refined one.
+ * All workers trace rays and direct light, and each solves the layers it is home
+ * to. What the camera sees comes first, and new light shows while the rest of a
+ * home is still being worked on. A change shows up in two steps: a quick solution
+ * while the user drags, then a refined one.
  */
+import { carryLight, changeOf } from "./change";
 import { openingKey, type Light } from "./lights";
 import { LightField, RAY_BATCH } from "./solver";
-import type { SolverMesh, Surfaces } from "./surfaces";
+import { buffersOf, type SolverMesh, type Surfaces } from "./surfaces";
 import { SolverCore, type SolverRequest, type SolverResponses } from "./workerCore";
 
 type Port = {
@@ -92,6 +94,12 @@ export type SolverOptions = {
 };
 
 const DRAFT_RAYS = 64;
+/** With more layers than this, solving them again for a few more rays takes longer than it is worth. */
+const FEW_LAYERS = 15;
+/** New light is passed on about this often, in milliseconds. So is the same light with less grain, which is hard to tell apart. */
+const SHOW_EVERY = { new: 500, finer: 3000 };
+/** Jobs that each worker has at a time, so that none waits while the page is busy drawing. */
+const AHEAD = 2;
 
 /** `Promise.all` that also waits when one part fails, so nothing of it is still running when the next step starts. */
 async function all<T>(parts: Array<Promise<T>>): Promise<T[]> {
@@ -130,6 +138,29 @@ function shapeOf(light: Light) {
 
 type Scene = { meshes: SolverMesh[]; tag: unknown };
 
+/** Lights whose direct light is calculated together. */
+type Job = {
+  lights: Light[];
+  /** They were in the picture already, and the person is changing them. */
+  moved: boolean;
+  /** Runs of samples that no worker has started on, and how many aren't finished. */
+  runs: Array<[from: number, to: number]>;
+  left: number;
+  /** Lux per sample of each light. */
+  dense: Float32Array[] | null;
+  done: boolean;
+};
+
+/** The item with the lowest number. */
+function lowest<T>(items: T[], numberOf: (item: T) => number): T | undefined {
+  let [best, least]: [T | undefined, number] = [undefined, Infinity];
+  for (const item of items) {
+    const number = numberOf(item);
+    if (best === undefined || number < least) [best, least] = [item, number];
+  }
+  return best;
+}
+
 export class SolverClient {
   private ports: Port[];
   private surfaces: Surfaces | null = null;
@@ -138,10 +169,15 @@ export class SolverClient {
   private scene: Scene | null = null;
   /** The scene, while it still has to be built. */
   private wantedMeshes: Scene | null = null;
+  /** What the workers have. */
+  private built: SolverMesh[] | null = null;
   private wanted: Light[] = [];
   private have = new Map<string, { shape: string; output: number; layer: number }>();
   private solvedLayers = new Set<number>();
   private staleLayers = new Set<number>();
+  /** Solved, and not passed on yet. */
+  private newLayers = new Set<number>();
+  private passedOn = 0;
   private rays = 0;
   private readonly targetRays: number;
   private running = false;
@@ -156,6 +192,8 @@ export class SolverClient {
   /** The field holds new light; `shown` is false when it is only for a scene that isn't on. */
   onUpdate: (field: LightField, shown: boolean) => void = () => {};
   onStatus: (status: SolverStatus) => void = () => {};
+  /** Lights with a low number are calculated first. Those below 1 are all in the first picture. */
+  urgency: (light: Light) => number = () => 0;
 
   constructor(options: SolverOptions = {}) {
     this.targetRays = options.rays ?? 256;
@@ -185,11 +223,14 @@ export class SolverClient {
    */
   async probe(points: Float32Array, normals: Float32Array, rays = Math.round(Math.min(4096, Math.max(192, (120000 * 3) / points.length)))) {
     if (!this.surfaces) return null;
-    const port = this.ports[0];
+    const { ports } = this;
     try {
-      return new Map((await port.send({ type: "probe", points, normals, lights: this.wanted, rays })) as SolverResponses["probe"]);
+      const parts = await all(
+        ports.map((port, home) => port.send({ type: "probe", points, normals, lights: this.wanted.filter(({ layer }) => this.homeOf(layer) === home), rays }) as Promise<SolverResponses["probe"]>),
+      );
+      return new Map(parts.flat());
     } catch (error) {
-      if (port.failed) return null;
+      if (ports.some((port) => port.failed)) return null;
       throw error;
     }
   }
@@ -201,6 +242,11 @@ export class SolverClient {
 
   private ask(port: number, request: SolverRequest, transfer?: ArrayBuffer[]) {
     return this.ports[port].send(request, transfer);
+  }
+
+  /** The worker that keeps a layer and its lights. */
+  private homeOf(layer: number) {
+    return layer % this.ports.length;
   }
 
   private wake() {
@@ -222,6 +268,7 @@ export class SolverClient {
     this.ports = this.ports.filter((port) => !port.failed);
     if (this.ports.length === 0) this.ports = [new LocalPort()];
     this.surfaces = null;
+    this.built = null;
   }
 
   private async run() {
@@ -243,15 +290,16 @@ export class SolverClient {
         if (this.rays < this.targetRays) {
           this.status(true);
           // Bigger helpings once the first picture is up.
-          await this.trace(this.rays < DRAFT_RAYS ? 1 : 3);
+          await this.trace(this.solvedLayers.size > FEW_LAYERS ? Infinity : this.rays < DRAFT_RAYS ? 1 : 3);
           for (const layer of this.solvedLayers) this.staleLayers.add(layer);
           if (this.dirty) continue;
         }
         if (this.staleLayers.size > 0) {
-          await this.solveStale(false);
+          await this.calculate([], this.staleLayers);
           continue;
         }
         // The picture is finished. Now what other scenes will need.
+        this.passOn(true);
         if (!told) this.status(false);
         told = true;
         if (await this.updateLights(true)) continue;
@@ -275,24 +323,37 @@ export class SolverClient {
 
   private status(busy: boolean) {
     this.done = !busy;
-    this.onStatus({ progress: Math.min(1, this.rays / this.targetRays), busy, error: this.error });
+    const lights = this.wanted.filter(({ later }) => !later);
+    const known = lights.length > 0 ? lights.filter(({ id }) => this.have.has(id)).length / lights.length : 1;
+    this.onStatus({ progress: (known + Math.min(1, this.rays / this.targetRays)) / 2, busy, error: this.error });
   }
 
   private async rebuild(scene: Scene) {
     this.onStatus({ progress: 0, busy: true, error: this.error });
-    const surfaces = (await this.ask(0, { type: "build", meshes: scene.meshes })) as SolverResponses["build"];
+    const { surfaces, copies } = (await this.ask(0, { type: "build", meshes: scene.meshes, copies: this.ports.length - 1 })) as SolverResponses["build"];
     // Something newer arrived while this one was being prepared.
     if (this.wantedMeshes !== scene) return;
-    await all(this.ports.slice(1).map((port) => port.send({ type: "adopt", surfaces })));
+    const change = this.built && changeOf(this.built, scene.meshes);
+    const adopted = this.ports.map((port, index) => {
+      const copy = index > 0 ? copies[index - 1] : null;
+      return port.send({ type: "adopt", surfaces: copy, change }, copy ? buffersOf(copy) : []) as Promise<SolverResponses["adopt"]>;
+    });
+    const kept = new Set((await all(adopted)).flat());
     if (this.wantedMeshes === scene) this.wantedMeshes = null;
     this.error = null;
-    this.surfaces = surfaces;
     this.rays = 0;
-    this.have.clear();
+    for (const id of [...this.have.keys()]) if (!kept.has(id)) this.have.delete(id);
     this.solvedLayers.clear();
-    this.staleLayers.clear();
-    this.field = new LightField(surfaces.sampleCount, surfaces.cellCount, surfaces.blendCell, surfaces.blendWeight);
-    this.onScene(surfaces, this.field, scene.tag);
+    this.newLayers.clear();
+    this.staleLayers = new Set([...this.have.values()].map(({ layer }) => layer));
+    const field = new LightField(surfaces.sampleCount, surfaces.cellCount, surfaces.blendCell, surfaces.blendWeight);
+    // Until it is calculated, every zone gives the light that it gave before.
+    const layers = new Set(this.wanted.map(({ layer }) => layer));
+    if (this.built && this.surfaces && this.field) carryLight({ meshes: this.built, surfaces: this.surfaces, field: this.field }, { meshes: scene.meshes, surfaces, field }, layers);
+    this.built = scene.meshes;
+    this.surfaces = surfaces;
+    this.field = field;
+    this.onScene(surfaces, field, scene.tag);
   }
 
   private async trace(batches: number) {
@@ -314,9 +375,9 @@ export class SolverClient {
         batch.set(part, offset);
         offset += part.length;
       }
-      await this.ask(0, { type: "add-rays", batch }, [batch.buffer]);
+      await all(this.ports.map((port) => port.send({ type: "add-rays", batch })));
       this.rays += RAY_BATCH;
-      if (this.wantedMeshes) return;
+      if (this.wantedMeshes || this.dirty) return;
     }
   }
 
@@ -324,12 +385,14 @@ export class SolverClient {
   private async updateLights(later: boolean) {
     const lights = this.wanted;
     const interactive = this.interactive;
+    /** Layers with a light that was in the picture already and isn't the same any more. */
+    const moved = new Set<number>();
     const present = new Set(lights.map((light) => light.id));
     for (const [id, entry] of this.have) {
       if (present.has(id)) continue;
-      this.staleLayers.add(entry.layer);
+      moved.add(entry.layer);
       this.have.delete(id);
-      await this.ask(0, { type: "remove-light", id });
+      await this.ask(this.homeOf(entry.layer), { type: "remove-light", id });
     }
 
     const changed: Light[] = [];
@@ -337,95 +400,131 @@ export class SolverClient {
       const shape = shapeOf(light);
       const entry = this.have.get(light.id);
       if (light.later && !later && entry?.shape !== shape) continue;
-      if (entry && entry.shape === shape) {
+      if (entry && entry.shape === shape && this.homeOf(entry.layer) === this.homeOf(light.layer)) {
         if (entry.output !== light.output || entry.layer !== light.layer) {
-          this.staleLayers.add(entry.layer);
-          this.staleLayers.add(light.layer);
+          moved.add(entry.layer);
+          moved.add(light.layer);
           this.have.set(light.id, { shape, output: light.output, layer: light.layer });
-          await this.ask(0, { type: "rescale", id: light.id, output: light.output, layer: light.layer });
+          await this.ask(this.homeOf(light.layer), { type: "rescale", id: light.id, output: light.output, layer: light.layer });
         }
         continue;
       }
-      if (entry) this.staleLayers.add(entry.layer);
+      if (entry) {
+        moved.add(entry.layer);
+        moved.add(light.layer);
+      }
       changed.push(light);
     }
 
-    await this.solveDirect(changed, later);
     const used = new Set(lights.map((light) => light.layer));
-    for (const layer of [...this.solvedLayers]) {
+    for (const layer of this.field?.layerIds ?? []) {
       if (used.has(layer)) continue;
       this.solvedLayers.delete(layer);
-      this.staleLayers.delete(layer);
       this.field?.removeLayer(layer);
-      await this.ask(0, { type: "drop-layer", layer });
+      await this.ask(this.homeOf(layer), { type: "drop-layer", layer });
     }
+    for (const layer of [...moved, ...changed.map(({ layer }) => layer)]) this.staleLayers.add(layer);
     for (const layer of [...this.staleLayers]) if (!used.has(layer)) this.staleLayers.delete(layer);
-    if (this.staleLayers.size > 0) {
-      const layers = [...this.staleLayers];
-      await this.solveStale(interactive);
-      // Quick results are shown now and redone properly once the dragging stops.
-      if (interactive) for (const layer of layers) this.staleLayers.add(layer);
-      if (interactive && !this.dirty) this.interactive = false;
-      return true;
-    }
-    return false;
+    // Those that are only waiting for more rays can wait a little longer.
+    const due = [...this.staleLayers].filter((layer) => moved.has(layer) || !this.solvedLayers.has(layer) || changed.some((light) => light.layer === layer));
+    if (due.length === 0) return false;
+    await this.calculate(changed, due, moved, interactive);
+    // Quick results are shown now and redone properly once the dragging stops.
+    if (interactive) for (const layer of due) this.staleLayers.add(layer);
+    if (interactive && !this.dirty) this.interactive = false;
+    return true;
   }
 
-  /** With `patient` it stops as soon as something more urgent comes up. */
-  private async solveDirect(lights: Light[], patient: boolean) {
-    if (lights.length === 0) return;
-    const { sampleCount } = this.surfaces!;
+  /**
+   * Calculates what these lights shine on, and every due layer as soon as that is known for all of its lights.
+   * It stops when there is something newer to do, except for layers that `moved`: they have to follow the hand.
+   */
+  private async calculate(lights: Light[], due: Iterable<number>, moved = new Set<number>(), draft = false) {
+    const layers = new Set(due);
+    const jobs = this.jobsFor(lights);
+    const stopped = (isMoved: boolean) => this.wantedMeshes !== null || (this.dirty && !isMoved);
+    const work = async (port: Port, home: number) => {
+      for (;;) {
+        const urgency = new Map<number, number>();
+        for (const light of this.wanted) urgency.set(light.layer, Math.min(urgency.get(light.layer) ?? Infinity, this.urgency(light)));
+        const urgencyOf = (layer: number) => (moved.has(layer) ? -1 : (urgency.get(layer) ?? Infinity));
+        const waiting = new Set(jobs.filter(({ done }) => !done).flatMap((job) => job.lights.map(({ layer }) => layer)));
+        const layer = lowest([...layers].filter((one) => this.homeOf(one) === home && !waiting.has(one)), urgencyOf);
+        if (layer !== undefined && !stopped(moved.has(layer))) {
+          layers.delete(layer);
+          await this.solve(layer, draft);
+          continue;
+        }
+        const job = lowest(jobs.filter(({ runs }) => runs.length > 0), (one) => (one.moved ? -1 : Math.min(...one.lights.map((light) => urgencyOf(light.layer)))));
+        if (!job || stopped(job.moved)) return;
+        await this.shine(port, job);
+      }
+    };
+    // The last lights of a layer may be ready after its worker ran out of work, so they all look twice.
+    for (let round = 0; round < 2; round += 1) await all(Array.from({ length: AHEAD }, () => this.ports.map(work)).flat());
+    if (draft || !this.dirty) this.passOn(true);
+  }
+
+  private jobsFor(lights: Light[]): Job[] {
     const openings = new Map<string, Light[]>();
-    for (const light of lights) {
-      const key = openingKey(light);
-      const group = openings.get(key);
-      if (group) group.push(light);
-      else openings.set(key, [light]);
-    }
+    for (const light of lights) openings.set(openingKey(light), [...(openings.get(openingKey(light)) ?? []), light]);
     // A few lights are split across workers; many lights go one per worker.
     const parts = openings.size >= this.ports.length ? 1 : this.ports.length;
-    const chunk = Math.ceil(sampleCount / parts);
-    const jobs = [...openings.values()].map((group) => ({ group, dense: group.map(() => new Float32Array(sampleCount)), left: parts }));
-    const queue = jobs.flatMap((job) =>
-      Array.from({ length: parts }, (_, k) => ({ job, from: Math.min(sampleCount, k * chunk), to: Math.min(sampleCount, (k + 1) * chunk) })),
-    );
-    let next = 0;
-    await all(
-      this.ports.map(async (port) => {
-        while (next < queue.length && !this.wantedMeshes && !(patient && this.dirty)) {
-          const { job, from, to } = queue[next];
-          next += 1;
-          if (from < to) {
-            const values = (await port.send({ type: "direct", lights: job.group, from, to })) as Float32Array;
-            job.dense.forEach((dense, k) => dense.set(values.subarray(k * (to - from), (k + 1) * (to - from)), from));
-          }
-          job.left -= 1;
-          if (job.left > 0) continue;
-          for (const [k, light] of job.group.entries()) {
-            const dense = job.dense[k];
-            await this.ask(0, { type: "set-light", light, dense }, [dense.buffer]);
-            this.have.set(light.id, { shape: shapeOf(light), output: light.output, layer: light.layer });
-            this.staleLayers.add(light.layer);
-          }
-        }
-      }),
-    );
+    const { sampleCount } = this.surfaces!;
+    const cut = (part: number) => Math.round((sampleCount * part) / parts);
+    return [...openings.values()].map((group) => ({
+      lights: group,
+      moved: group.some(({ id }) => this.have.has(id)),
+      runs: Array.from({ length: parts }, (_, part) => [cut(part), cut(part + 1)]),
+      left: parts,
+      dense: null,
+      done: false,
+    }));
   }
 
-  private async solveStale(draft: boolean) {
-    const layers = [...this.staleLayers];
-    this.staleLayers.clear();
-    for (const layer of layers) {
-      const solution = (await this.ask(0, {
-        type: "solve",
-        layer,
-        ...(draft ? { maxRays: DRAFT_RAYS, maxBounces: 4 } : {}),
-      })) as SolverResponses["solve"];
-      if (this.wantedMeshes || !this.field) return;
-      this.field.setLayer(layer, solution);
-      this.solvedLayers.add(layer);
+  /** Does the next run of a job. After the last one the result goes to where the layers of its lights live. */
+  private async shine(port: Port, job: Job) {
+    const { sampleCount } = this.surfaces!;
+    const [from, to] = job.runs.shift()!;
+    const values = (await port.send({ type: "direct", lights: job.lights, from, to })) as Float32Array;
+    job.dense ??= job.lights.map(() => new Float32Array(sampleCount));
+    job.dense.forEach((dense, k) => dense.set(values.subarray(k * (to - from), (k + 1) * (to - from)), from));
+    job.left -= 1;
+    if (job.left > 0) return;
+    for (const [k, light] of job.lights.entries()) {
+      const known = this.have.get(light.id);
+      if (known && this.homeOf(known.layer) !== this.homeOf(light.layer)) await this.ask(this.homeOf(known.layer), { type: "remove-light", id: light.id });
+      await this.ask(this.homeOf(light.layer), { type: "set-light", light, dense: job.dense[k] }, [job.dense[k].buffer as ArrayBuffer]);
+      this.have.set(light.id, { shape: shapeOf(light), output: light.output, layer: light.layer });
     }
-    if (this.field && layers.length > 0) this.onUpdate(this.field, this.wanted.some((light) => !light.later && layers.includes(light.layer)));
+    job.done = true;
+  }
+
+  private async solve(layer: number, draft: boolean) {
+    this.staleLayers.delete(layer);
+    const solution = (await this.ask(this.homeOf(layer), {
+      type: "solve",
+      layer,
+      ...(draft ? { maxRays: DRAFT_RAYS, maxBounces: 4 } : {}),
+    })) as SolverResponses["solve"];
+    if (this.wantedMeshes || !this.field) return;
+    const wait = this.solvedLayers.has(layer) && !draft ? SHOW_EVERY.finer : SHOW_EVERY.new;
+    this.field.setLayer(layer, solution);
+    this.solvedLayers.add(layer);
+    this.newLayers.add(layer);
+    if (performance.now() - this.passedOn > wait) this.passOn(false);
+  }
+
+  /** Shows what is new. Unless it has to be `now`, that waits until all of the light is there where the camera is. */
+  private passOn(now: boolean) {
+    const { field, newLayers } = this;
+    if (!field || newLayers.size === 0) return;
+    if (!now && this.wanted.some((light) => !light.later && this.urgency(light) < 1 && !field.layer(light.layer))) return;
+    const shown = this.wanted.some((light) => !light.later && newLayers.has(light.layer));
+    newLayers.clear();
+    if (!this.done) this.status(true);
+    this.onUpdate(field, shown);
+    this.passedOn = performance.now();
   }
 }
 

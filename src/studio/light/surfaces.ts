@@ -11,6 +11,8 @@ import { NET_RUN, type Net } from "./lights";
 import type { Walls } from "./walls";
 
 export type SolverMesh = {
+  /** Tells it from the others, and by which it is known again after a change. */
+  name?: string;
   /** World-space metres. */
   positions: Float32Array;
   normals: Float32Array;
@@ -55,6 +57,10 @@ export type Surfaces = {
   /** Cells at the three corners of each occluding triangle (original order), or NO_CELL. */
   cornerCell: Uint16Array;
 };
+
+/** All that another thread can take over instead of copying it. */
+export const buffersOf = ({ bvh, net, ...own }: Surfaces): ArrayBuffer[] =>
+  [own, net, bvh].flatMap((part) => Object.values(part)).flatMap((value) => (ArrayBuffer.isView(value) ? [value.buffer as ArrayBuffer] : []));
 
 export const NO_CELL = 65535;
 /** Highest cell count; leaves room for the NO_CELL marker in 16 bits. */

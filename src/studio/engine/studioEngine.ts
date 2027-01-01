@@ -38,8 +38,8 @@ import {
 } from "../light/assemble";
 import { SolverClient, type SolverOptions, type SolverStatus } from "../light/client";
 import { cross, type SunLight } from "../light/lights";
-import type { LayerMix, LightField } from "../light/solver";
-import type { SolverMesh, Surfaces } from "../light/surfaces";
+import type { LayerMix } from "../light/solver";
+import type { SolverMesh } from "../light/surfaces";
 import { isBlocked } from "../light/walls";
 import { activeScene } from "../model/operations";
 import type { SavedView, StudioDocument, Vec3, WallId } from "../model/types";
@@ -49,7 +49,8 @@ import { boundsOf } from "../plan/geometry";
 import { SceneBuilder } from "../scene/build";
 import { averageRoughness, getFinish } from "../scene/finishes";
 import { roomTop, wallBehind } from "../scene/frames";
-import { finishOf, isIn, kindOfSurface, shellOf, spaceAt, topOf, type Space } from "../scene/shell";
+import { roomsOfParts } from "../scene/roomOf";
+import { finishOf, isIn, kindOfSurface, openSpace, shellOf, spaceAt, topOf, type Space } from "../scene/shell";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import { thisComputer, type TraceOptions } from "../trace/client";
 import { UNLIT, type TraceView } from "../trace/room";
@@ -62,18 +63,19 @@ import { FurnitureLibrary, placePart } from "./furniture";
 import { pictureSize } from "./glowLine";
 import { isFire } from "./linearMeshes";
 import { createSharedUniforms, MaterialLibrary, MAX_HOLES } from "./materials";
-import { averageOf, closestSamples } from "./nearby";
 import { Overlay, type OverlayItem } from "./overlay";
-import { CUT_TONE, DARKEST_ROOM, exposureFor, focusOn, SunlitAreas, sunRelief, TYPICAL_LUMINANCE } from "./exposure";
+import { CUT_TONE, DARKEST_ROOM, exposureFor, focusOn, TYPICAL_LUMINANCE } from "./exposure";
 import { frameShot, PhotoFilm, shotAt } from "./photo";
 import { PaneSet } from "./panes";
 import { pickSurface, type Pickable, type SurfaceHit } from "./picking";
 import { Pipeline } from "./pipeline";
 import { PlanarReflection } from "./reflection";
+import { RoomLight, type Seen } from "./roomLight";
 import { overlapEdges } from "./seams";
 import { placeSunWindows, SunPicture } from "./sunlight";
 import { TracedRoom } from "./traced";
 import { frameOf } from "./traceRoom";
+import { urgencyOf } from "./urgency";
 
 export type Quality = "high" | "balanced" | "fast";
 
@@ -179,7 +181,7 @@ export class StudioEngine {
   plan: LightPlan | null = null;
   geometry: SceneGeometry | null = null;
   document: StudioDocument | null = null;
-  /** Average light on the surfaces per layer, for the automatic white balance here and in exports. */
+  /** Average light per layer on the surfaces that the camera sees, for the automatic white balance here and in exports. */
   averages = new Map<number, Rgb>();
 
   onStatus: (status: EngineStatus) => void = () => {};
@@ -227,17 +229,12 @@ export class StudioEngine {
   private loading = 0;
   private modelTimer = 0;
 
-  private field: LightField | null = null;
-  private solved: Drawn[] = [];
-  private surfaces: Surfaces | null = null;
-  private lux = new Float32Array(0);
-  private toward = new Float32Array(0);
-  /** Share of each sample in the room's average brightness. */
-  private weights = new Float32Array(0);
+  private readonly light = new RoomLight<Drawn>();
+  /** The rooms that the picture is exposed for. */
+  private seen: Seen = null;
   private meanLux = 80;
-  /** Light where each fixture is, by the id of its lamp, and the surface points it comes from. */
+  /** Light where each fixture is, by the id of its lamp. */
   private around = new Map<string, Rgb>();
-  private near = new Map<string, { at: string; points: Uint32Array }>();
   private mix = new Map<number, LayerMix>();
   private fade: { from: Map<number, LayerMix>; to: Map<number, LayerMix>; elapsed: number } | null = null;
   private lightDirty = false;
@@ -339,9 +336,19 @@ export class StudioEngine {
     this.scene.matrixWorldAutoUpdate = true;
 
     this.solver = new SolverClient(options.solver);
-    this.solver.onScene = (surfaces, field, tag) => this.adoptField(surfaces, field, tag as Drawn[]);
-    this.solver.onUpdate = (field, shown) => {
-      this.averages = field.averages(this.weights);
+    this.solver.urgency = (light) => {
+      const isOn = ((this.fade?.to ?? this.mix).get(light.layer)?.level ?? 0) > 0;
+      return urgencyOf(this.document!.room, light, isOn, this.seen, this.seen ? this.rig.camera.position.toArray() : this.rig.pose().target);
+    };
+    this.solver.onScene = (surfaces, field, tag) => {
+      const spaceOf = roomsOfParts(this.document!.room, this.document!.elements);
+      this.light.adopt(surfaces, field, tag as Drawn[], ({ owner }) => spaceOf(owner));
+      // It starts with the light of the room as it was.
+      this.lightDirty = true;
+      this.invalidate();
+    };
+    this.solver.onUpdate = (_, shown) => {
+      this.averages = this.light.averages(this.seen);
       // Worked out ahead for another scene: nothing to see yet.
       if (!shown) return;
       const mix = this.targetMix();
@@ -349,15 +356,23 @@ export class StudioEngine {
       else this.mix = mix;
       this.lightDirty = true;
       this.lightVersion += 1;
-      if (!this.ready) this.ready = true;
+      if (!this.ready) this.refreshRoomPicture();
+      else if (this.roomPasses === 0) {
+        // That takes a while, so it waits for the rest of the light.
+        this.roomPasses = 2;
+        this.roomDue = Infinity;
+      }
+      this.ready = true;
       this.report();
-      this.refreshRoomPicture();
       this.invalidate();
     };
     this.solver.onStatus = (status) => {
       this.status = status;
       // Taking away the last lamp of a zone finishes without new light, so updates alone don't tell.
-      if (!status.busy) this.lightCount += 1;
+      if (!status.busy) {
+        this.lightCount += 1;
+        if (this.roomPasses > 0) this.waitForRoom(0);
+      }
       this.report();
       // Ray tracing waits for the final light.
       if (this.mode === "traced") this.invalidate();
@@ -528,7 +543,7 @@ export class StudioEngine {
     const old = new Map(this.meshes.map((drawn) => [drawn.id, drawn]));
     for (const drawn of next) {
       if (this.meshes.includes(drawn)) continue;
-      this.borrowLight(drawn, old.get(drawn.id));
+      this.light.lend(drawn, old.get(drawn.id));
       this.scene.add(drawn.mesh);
     }
     for (const drawn of this.meshes) {
@@ -612,26 +627,7 @@ export class StudioEngine {
     const mesh = new Mesh(geometry, material);
     mesh.name = id;
     mesh.matrixAutoUpdate = false;
-    return { id, owner, finish, mesh, light, toward, sun, solver, shared, positions: solver.positions, normals: solver.normals, indices: solver.indices, visible: true };
-  }
-
-  /** Something plausible until the solver answers: the light it had before, or the room's average. */
-  private borrowLight(drawn: Drawn, before: Drawn | undefined) {
-    const { light, toward, sun } = drawn;
-    if (before && before.light.array.length === light.array.length) {
-      (light.array as Float32Array).set(before.light.array as Float32Array);
-      (toward.array as Float32Array).set(before.toward.array as Float32Array);
-      (sun.array as Float32Array).set(before.sun.array as Float32Array);
-      return;
-    }
-    const average = [0, 0, 0];
-    if (before && before.light.count > 0) {
-      const { array } = before.light;
-      for (let i = 0; i < array.length; i += 1) average[i % 3] += array[i] / before.light.count;
-    } else {
-      average.fill(this.ready ? this.meanLux * 0.6 : 20);
-    }
-    for (let i = 0; i < light.array.length; i += 1) light.array[i] = average[i % 3];
+    return { id, owner, finish, mesh, light, toward, sun, solver: { ...solver, name: id }, shared, positions: solver.positions, normals: solver.normals, indices: solver.indices, visible: true };
   }
 
   private fetchModel(id: string) {
@@ -708,90 +704,42 @@ export class StudioEngine {
 
   // ---------------------------------------------------------------- light
 
-  private adoptField(surfaces: Surfaces, field: LightField, meshes: Drawn[]) {
-    this.surfaces = surfaces;
-    this.field = field;
-    this.solved = meshes;
-    this.lux = new Float32Array(surfaces.sampleCount * 3);
-    this.toward = new Float32Array(surfaces.sampleCount * 3);
-    this.weights = new Float32Array(surfaces.sampleCount);
-    let total = 0;
-    meshes.forEach((drawn, index) => {
-      const offset = surfaces.meshOffset[index];
-      if (offset < 0) return;
-      const reflectance = lumaOf(...drawn.solver.reflectance);
-      for (let i = 0; i < drawn.positions.length / 3; i += 1) {
-        this.weights[offset + i] = surfaces.area[offset + i] * Math.sqrt(reflectance);
-        total += surfaces.area[offset + i];
-      }
-    });
-    for (let i = 0; i < this.weights.length; i += 1) this.weights[i] /= total;
-    this.near.clear();
-    if (this.unlit) this.lightDirty = true;
-  }
-
   private composeLight() {
-    const { field, surfaces, lux, toward, weights, plan } = this;
+    const { light, plan } = this;
     this.lightDirty = false;
     if (this.unlit && (this.photoDisplay ?? this.mode) !== "lux") {
       this.layWorkLight();
       return;
     }
-    if (!field || !surfaces || !plan) return;
+    if (!plan || !light.walls) return;
     // Until the first lamp is solved, or daylight in a room without lamps, surfaces keep the light they have.
     const lamps = plan.layers.filter(fromLamps);
     const awaited = lamps.length > 0 ? lamps : plan.layers.filter(({ zoneId }) => zoneId === null);
-    const solved = field.layerIds;
-    if (awaited.length > 0 && !awaited.some(({ index }) => solved.includes(index))) return;
-    field.compose(this.mix, lux, toward);
-    const current = this.currentSun();
-    const sun = current?.sun;
-    const straight = sun ? field.directOf(sun.layer) : null;
-    const sunlit = new SunlitAreas();
-    let next = 0;
-    this.solved.forEach((drawn, index) => {
-      const offset = surfaces.meshOffset[index];
-      if (offset < 0) return;
-      const from = offset * 3;
-      const to = from + drawn.light.array.length;
-      (drawn.light.array as Float32Array).set(lux.subarray(from, to));
-      (drawn.toward.array as Float32Array).set(toward.subarray(from, to));
-      drawn.light.needsUpdate = true;
-      drawn.toward.needsUpdate = true;
-      // In shares of the sun's full light, which the shader knows in color.
-      const own = (drawn.sun.array as Float32Array).fill(0);
-      if (straight) {
-        const reflected = (lumaOf(...drawn.solver.reflectance) * current!.mix.level) / Math.PI;
-        for (; straight.index[next] < offset + own.length; next += 1) {
-          const i = straight.index[next];
-          own[i - offset] = straight.direct[next] / sun!.output;
-          sunlit.add(surfaces.area[i], straight.direct[next] * reflected);
-        }
-      }
-      drawn.sun.needsUpdate = true;
-    });
-
-    // Average of square roots: a few bright scallops don't darken the picture.
-    let soft = 0;
-    let mean = 0;
-    let area = 0;
-    for (let i = 0; i < weights.length; i += 1) {
-      const value = lumaOf(lux[i * 3], lux[i * 3 + 1], lux[i * 3 + 2]);
-      soft += Math.sqrt(value) * weights[i];
-      mean += value * surfaces.area[i];
-      area += surfaces.area[i];
-    }
-    this.meanLux = mean / Math.max(area, 1e-6);
-    this.shared.uMeanLux.value = this.meanLux;
-    this.lightFixtures((id, at) => {
-      const key = at.join();
-      let near = this.near.get(id);
-      if (near?.at !== key) this.near.set(id, (near = { at: key, points: closestSamples(surfaces.samples, at) }));
-      return averageOf(lux, near.points);
-    });
-    const brightness = Math.max(DARKEST_ROOM, soft ** 2 / Math.PI);
-    this.setBrightness(brightness, sunRelief(sunlit, brightness, area));
+    if (awaited.length > 0 && !awaited.some(({ index }) => light.knows(index))) return;
+    light.compose(this.mix, this.currentSun(), this.meshes);
+    this.lightFixtures((id, at) => light.around(id, at));
+    this.meter();
     this.onLight();
+  }
+
+  /** Measures how bright the rooms are that the camera sees. */
+  private meter() {
+    const found = this.light.brightness(this.seen);
+    if (!found) return;
+    this.meanLux = found.lux;
+    this.shared.uMeanLux.value = found.lux;
+    this.setBrightness(Math.max(DARKEST_ROOM, found.luminance), found.sunStops);
+  }
+
+  /** Goes by the light of other rooms from now on. */
+  private lookInto(seen: Seen) {
+    this.seen = seen;
+    if (!this.plan || !this.light.walls || this.unlit) return;
+    const before = this.whiteBalance;
+    this.averages = this.light.averages(seen);
+    // Nobody sees a smaller step than this, in millionths per kelvin.
+    if (Math.abs(1e6 / this.whiteBalance - 1e6 / before) > 5) this.setMix(true);
+    this.meter();
   }
 
   private lightFixtures(light: (id: string, at: Vec3) => Rgb) {
@@ -966,6 +914,8 @@ export class StudioEngine {
       this.onRoom(within);
     }
     const space = inside ?? spaces.find(({ id }) => id === this.space?.id) ?? spaces.reduce((most, one) => (one.size > most.size ? one : most));
+    const seen = this.cutaway(this.rig.camera.position).outside ? null : openSpace(room, space).map(({ id }) => id);
+    if (String(seen) !== String(this.seen && [...this.seen])) this.lookInto(seen && new Set(seen));
     if (space.id === this.space?.id && !again) return;
     const other = this.space !== null && space.id !== this.space.id;
     this.space = space;
@@ -1231,7 +1181,7 @@ export class StudioEngine {
     this.panes.useRoomPicture();
     if (!lux && rig.mode !== "plan" && !this.outside) {
       const { perspective } = rig;
-      const walls = this.surfaces?.bvh;
+      const { walls } = this.light;
       const sees = (x: number, y: number, z: number) => !walls || !isBlocked(walls, eye.x, eye.y, eye.z, x, y, z);
       if (this.settings.floorReflection && this.floorIsPolished()) {
         this.floorMirror.setSize(width * 0.5, height * 0.5);

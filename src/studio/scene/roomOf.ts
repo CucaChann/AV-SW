@@ -1,7 +1,7 @@
 /** Which room of a floor something is in, and what it sees of it. */
 import type { Element, Fixture, LinearRun, Room, Vec3 } from "../model/types";
 import { finishOf, shellOf, spaceNear, type Space } from "./shell";
-import type { LightSlot } from "./types";
+import type { LightSlot, MeshOwner } from "./types";
 
 export type Placed = Pick<Fixture, "position"> | Pick<LinearRun | LightSlot, "start" | "end"> | Pick<Element, "wall" | "x" | "z">;
 
@@ -14,6 +14,13 @@ export function roomOf(room: Room, item: Placed): Space {
   const { spaces, faces } = shellOf(room);
   const face = item.wall ? faces.get(item.wall) : undefined;
   return (face && spaces.find(({ id }) => id === face.spaceId)) ?? spaceNear(room, item.x, item.z);
+}
+
+/** Tells the room of each part of a scene by its owner; empty when that is gone. */
+export function roomsOfParts(room: Room, elements: readonly Element[]) {
+  const { faces } = shellOf(room);
+  const rooms = new Map(elements.map((element) => [element.id, roomOf(room, element).id]));
+  return ({ kind, id }: MeshOwner) => (kind === "element" ? (rooms.get(id) ?? "") : (faces.get(id)?.spaceId ?? id.replace(/^(floor|ceiling)\/?/, "")));
 }
 
 const seen = new WeakMap<Space, Room>();
