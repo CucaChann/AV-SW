@@ -1,5 +1,8 @@
 /** What becomes of everything in a home when its walls or ceilings change. */
-import { along as walk, distanceToSegment, dot2, minus, toward } from "../plan/geometry";
+import { shortestDrop } from "../catalog/bodies";
+import { chosenVersion } from "../catalog/resolve";
+import type { Catalog } from "../catalog/types";
+import { along as walk, distance, distanceToSegment, dot2, minus, toward } from "../plan/geometry";
 import { freeName, KIND_NAMES, roomKind, useOf, type RoomKind } from "../plan/roomKind";
 import { placeRooms } from "../plan/rooms";
 import type { PlanDraft, PlanRoom, Point } from "../plan/types";
@@ -13,10 +16,10 @@ import { wordList } from "../report/format";
 import { isFurniture } from "./emptyRooms";
 import { elementsFor, floorsFor, isOpening, sizeOf } from "./fromPlan";
 import { removeZone, updateZone } from "./operations";
-import { elementSize, holdPiece, onCeiling, TOUCHING } from "./placement";
+import { elementSize, holdLight, holdPiece, onCeiling, TOUCHING, wallRange, type Look } from "./placement";
 import { follow, holderFinder } from "./standing";
 import type { Element, Fixture, LinearRun, Room, StudioDocument, Vec3, WallId } from "./types";
-import { bar, holdInside, ring, wallAhead } from "./within";
+import { bar, holdInside, wallAhead } from "./within";
 
 /** A wall farther than this from where another one was didn't take its place, metres. */
 const FAR = 1.5;
@@ -52,21 +55,29 @@ function holdClear(before: Room, piece: Element, room: Room, next: Element): Ele
   return holdPiece(room, next, { width: width + OFF_WALL * 2, height, depth: depth + OFF_WALL * 2 });
 }
 
-/** Changes the size, the ceiling or the looks of the room. */
-export function updateRoom(document: StudioDocument, patch: Partial<Room>): StudioDocument {
+/** The same for a light: `next` is where it is now, in its room or along its wall. */
+function settle(before: Room, fixture: Fixture, room: Room, next: Fixture, look?: Look): Point {
+  const at = ({ position }: Fixture): Point => [position[0], position[2]];
+  const held = holdLight(room, next, look);
+  const was = holdLight(before, fixture, look);
+  return distance(minus(held, at(next)), minus(was, at(fixture))) < 0.001 ? at(next) : held;
+}
+
+/** Changes the size, the ceiling or the looks of the room. With the catalog, lights keep their own size clear of the walls. */
+export function updateRoom(document: StudioDocument, patch: Partial<Room>, catalog?: Catalog): StudioDocument {
   const room = { ...document.room, ...patch };
   const shape = ({ width, depth, height, ceiling, plan }: Room) =>
     JSON.stringify([width, depth, height, ceiling, plan && [plan.corners, plan.walls, plan.rooms.map(({ name: _, use: _use, ...rest }) => rest)]]);
   // Paint, baseboards, names and uses are no reason to touch anything.
-  return shape(room) === shape(document.room) ? { ...document, room } : refit(document, room);
+  return shape(room) === shape(document.room) ? { ...document, room } : refit(document, room, catalog);
 }
 
 /** Changes the name, the height or the ceiling of one room of a floor plan. */
-export function updatePlanRoom(document: StudioDocument, id: string, patch: Partial<Pick<PlanRoom, "name" | "height" | "ceiling">>): StudioDocument {
+export function updatePlanRoom(document: StudioDocument, id: string, patch: Partial<Pick<PlanRoom, "name" | "height" | "ceiling">>, catalog?: Catalog): StudioDocument {
   const { plan } = document.room;
   if (!plan) return document;
   const change = ({ use, ...room }: PlanRoom): PlanRoom => ({ ...room, ...(use && (patch.name ?? room.name) === room.name ? { use } : {}), ...patch });
-  return updateRoom(document, { plan: { ...plan, rooms: plan.rooms.map((room) => (room.id === id ? change(room) : room)) } });
+  return updateRoom(document, { plan: { ...plan, rooms: plan.rooms.map((room) => (room.id === id ? change(room) : room)) } }, catalog);
 }
 
 /** A name that the program gave. */
@@ -93,20 +104,20 @@ export function assignRooms(document: StudioDocument, uses: Readonly<Record<stri
 }
 
 /** One height or ceiling for every room of a home, whatever they had. */
-export function updateEveryRoom(document: StudioDocument, patch: Partial<Pick<Room, "height" | "ceiling">>): StudioDocument {
+export function updateEveryRoom(document: StudioDocument, patch: Partial<Pick<Room, "height" | "ceiling">>, catalog?: Catalog): StudioDocument {
   const { plan } = document.room;
   const own = new Set(Object.keys(patch));
   const rooms = plan?.rooms.map((room) => Object.fromEntries(Object.entries(room).filter(([key]) => !own.has(key))) as PlanRoom);
-  return updateRoom(document, { ...patch, ...(plan && rooms ? { plan: { ...plan, rooms } } : {}) });
+  return updateRoom(document, { ...patch, ...(plan && rooms ? { plan: { ...plan, rooms } } : {}) }, catalog);
 }
 
 /** Changes the walls, rooms, doors and windows of a floor plan. Doors and windows that stay keep their looks. */
-export function updatePlan(document: StudioDocument, { plan: drawn, openings }: PlanDraft): StudioDocument {
+export function updatePlan(document: StudioDocument, { plan: drawn, openings }: PlanDraft, catalog?: Catalog): StudioDocument {
   const { plan } = placeRooms(drawn);
   // Floors that were chosen stay; new rooms get what suits them.
   const room: Room = { ...document.room, ...sizeOf(plan), plan, finishes: { ...floorsFor(plan), ...document.room.finishes } };
   const before = document.elements.filter(isOpening);
-  const rest = rehouseZones(refit(clearGone({ ...document, elements: document.elements.filter((element) => !isOpening(element)) }, room), room));
+  const rest = rehouseZones(refit(clearGone({ ...document, elements: document.elements.filter((element) => !isOpening(element)) }, room), room, catalog));
   return { ...rest, elements: [...elementsFor(room, openings, before), ...rest.elements] };
 }
 
@@ -205,7 +216,7 @@ export function wentWithRooms(before: StudioDocument, after: StudioDocument): st
  * it, what stands on a piece goes where the piece goes, and everything stays
  * inside. Doors and windows of a floor plan stay where they are in their walls.
  */
-function refit(document: StudioDocument, room: Room): StudioDocument {
+function refit(document: StudioDocument, room: Room, catalog?: Catalog): StudioDocument {
   const before = document.room;
   const holderOf = holderFinder(document);
 
@@ -291,28 +302,31 @@ function refit(document: StudioDocument, room: Room): StudioDocument {
     ...document,
     room,
     fixtures: document.fixtures.map((fixture) => {
+      const look = catalog && chosenVersion(catalog, fixture.product);
       const holder = holderOf(fixture);
       const moved = holder ? { ...fixture, ...onto(holder).fixture(fixture) } : fixture;
       const [x, y, z] = moved.position;
       if (fixture.mount === "ceiling" || fixture.mount === "pendant") {
-        const [nx, nz] = holdInside(room, [x, z], ring(0.05));
+        const [nx, nz] = settle(before, fixture, room, moved, look);
         const top = ceilingHeightAt(room, nx, nz);
         // One under a cabinet or a shelf stays at that height.
         const to = onCeiling(before, fixture.position) ? top : Math.min(y, top);
         // The cable of a pendant takes up the difference, so its light stays where it was.
-        const drop = fixture.mount === "pendant" ? Math.max(Math.min(fixture.drop, 0.1), fixture.drop + to - y) : fixture.drop;
+        const least = look ? shortestDrop(look) : 0.1;
+        const drop = fixture.mount === "pendant" ? Math.max(Math.min(fixture.drop, least), fixture.drop + to - y) : fixture.drop;
         return { ...moved, drop, position: [nx, to, nz] };
       }
       if (fixture.mount === "wall") {
         // Lights on a mirror or a chimney breast keep their distance from the wall behind it.
         const wall = holder ? null : wallBehind(before, moved.position, moved.normal);
         const { place: at, face } = wall ? alongWith(wall, [x, z]) : { place: [x, z] as Point, face: null };
-        const [nx, nz] = holdInside(room, at, ring(0.05), at);
         const top = face ? wallHeight(room, face.id) : wallHeight(room, wallBehind(room, moved.position, moved.normal));
         const normal: Vec3 = face ? [face.normal[0], 0, face.normal[1]] : moved.normal;
-        return { ...moved, normal, position: [nx, Math.min(y, top - 0.1), nz] };
+        const next: Fixture = { ...moved, normal, position: [at[0], Math.min(y, top - 0.1, wallRange(top, look)[1]), at[1]] };
+        const [nx, nz] = settle(before, fixture, room, next, look);
+        return { ...next, position: [nx, next.position[1], nz] };
       }
-      const [nx, nz] = holdInside(room, [x, z], ring(0.1));
+      const [nx, nz] = settle(before, fixture, room, moved, look);
       return { ...moved, position: [nx, y, nz] };
     }),
     elements: document.elements.map(place),

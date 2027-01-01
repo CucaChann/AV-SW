@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
+import { extentOf, halfHeightOf, reachOf, shortestDrop } from "../catalog/bodies";
+import { FORMS } from "../catalog/forms";
 import { HOUSES } from "../plan/testing/houses";
 import { removeWall, setRoom } from "../plan/edit";
 import type { FloorPlan, PlanDraft } from "../plan/types";
@@ -9,7 +11,7 @@ import { roomOf } from "../scene/roomOf";
 import { isIn, shellOf } from "../scene/shell";
 import { isOpening, openingsOf, startFromPlan } from "./fromPlan";
 import { addElement, addFixtures, addRun, addZone, defaultChoice } from "./operations";
-import { elementSize } from "./placement";
+import { elementSize, mountFor } from "./placement";
 import { assignRooms, updateEveryRoom, updatePlan, updatePlanRoom, updateRoom, wentWithRooms } from "./roomChange";
 import { parseStudioDocument } from "./schema";
 import { TEMPLATES } from "./templates";
@@ -61,6 +63,56 @@ describe("a ceiling that moves", () => {
       const [after] = updateRoom(document, { height: height + change }).fixtures;
       expect(after.position[1]).toBeCloseTo(before.position[1] + change, 6);
       expect(light(after)).toBeCloseTo(light(before), 6);
+    }
+  });
+});
+
+describe("a room that gets smaller or lower", () => {
+  const empty: StudioDocument = { ...great, elements: [], fixtures: [], runs: [], room: { ...great.room, width: 6.1, depth: 4.9, height: 2.75, ceiling: { ...cove, type: "flat" } } };
+  const { width, depth, height } = empty.room;
+  // One of every kind, and the widest pendant of a maker.
+  const looks = [
+    ...catalog.families.filter(({ id, options }) => id.startsWith("generic-") && options[0].form !== "linear").map((family) => ({ family, option: family.options[0] })),
+    ...catalog.families.flatMap((family) => family.options.filter(({ shade }) => shade).map((option) => ({ family, option }))).sort((one, two) => reachOf(two) - reachOf(one)).slice(0, 1),
+  ];
+  const facing: Record<Fixture["mount"], Vec3> = { ceiling: [0, -1, 0], pendant: [0, -1, 0], floor: [0, 1, 0], wall: [0, 0, 1] };
+  /** A light near the east wall: on the ceiling, on the floor, or high up on the north wall. A long one points at the east wall. */
+  const beside = (look: (typeof looks)[number], off: number) => {
+    const mount = mountFor(look.option);
+    const y = { ceiling: height, pendant: height, floor: 0, wall: height - halfHeightOf(look) - 0.02 }[mount];
+    const position: Vec3 = [width / 2 - off, y, mount === "wall" ? -depth / 2 : 1.6];
+    return addFixtures(empty, [{ product: defaultChoice(look.family, look.option), mount, position, normal: facing[mount], heading: 90, drop: shortestDrop(look) + 0.2 }]).document;
+  };
+
+  it("keeps every light clear of the walls by its own size", () => {
+    expect(looks.length).toBeGreaterThan(18);
+    for (const look of looks) {
+      const name = `${look.family.name}, ${look.option.label}`;
+      const from = beside(look, 1);
+      const [{ position }] = updateRoom(from, { width: width - 1.9 }, catalog).fixtures;
+      expect((width - 1.9) / 2 - position[0], name).toBeGreaterThanOrEqual(reachOf(look) - 1e-6);
+      expect(position[2], name).toBe(from.fixtures[0].position[2]);
+    }
+  });
+
+  it("keeps what is high on a wall, and what hangs, under a ceiling that comes down", () => {
+    for (const look of looks) {
+      const name = `${look.family.name}, ${look.option.label}`;
+      const from = beside(look, 1);
+      const [{ position, drop, mount }] = updateRoom(from, { height: height - 0.5 }, catalog).fixtures;
+      if (mount === "wall") expect(height - 0.5 - position[1], name).toBeGreaterThanOrEqual(halfHeightOf(look));
+      if (mount === "pendant") expect(drop, name).toBeGreaterThanOrEqual(extentOf(look).above);
+    }
+  });
+
+  it("leaves a light alone that somebody put closer to a wall, unless that wall moves", () => {
+    for (const look of looks.filter(({ option }) => !FORMS[option.form].turns)) {
+      const close = beside(look, 0.04);
+      const [from] = close.fixtures;
+      for (const change of [{ height: height + 0.3 }, { depth: depth + 1 }]) {
+        const [{ position }] = updateRoom(close, change, catalog).fixtures;
+        expect(position[0], `${look.family.name}, ${JSON.stringify(change)}`).toBe(from.position[0]);
+      }
     }
   });
 });

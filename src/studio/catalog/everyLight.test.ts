@@ -11,7 +11,7 @@ import type { Fixture, ProductChoice, StudioDocument, Vec3 } from "../model/type
 import { fixtureSchedule } from "../report";
 import { buildScene } from "../scene/build";
 import { studioCatalog } from ".";
-import { barOf, bezelOf, cylinderOf, extentOf, globeOf, headOf, panelOf, plateOf, ringOf, shadeOf, shortestDrop, tubeOf } from "./bodies";
+import { barOf, bezelOf, cylinderOf, depthOf, extentOf, globeOf, halfHeightOf, headOf, panelOf, plateOf, reachOf, ringOf, shadeOf, shortestDrop, tubeOf } from "./bodies";
 import { FORMS } from "./forms";
 import { holdersFor } from "./lamps";
 import { resolveProduct } from "./resolve";
@@ -107,7 +107,14 @@ describe("every light in the catalog", () => {
       const { builtIn, mount } = FORMS[form];
       // Nothing goes through what it is mounted on. Recessed lights do, that is what recessed means.
       if (mount === "pendant" || (mount === "ceiling" && !builtIn)) expect(box.max.y, id).toBeLessThan(height + 0.0005);
-      if (mount === "wall") expect(box.min.z, id).toBeGreaterThan(-depth / 2 - 0.0005);
+      if (mount === "wall") {
+        expect(box.min.z, id).toBeGreaterThan(-depth / 2 - 0.0005);
+        // No larger than the sizes that keep it out of corners and ceilings. Those leave a centimeter for knobs.
+        const [px, py] = fixture.position;
+        expect(Math.max(box.max.x - px, px - box.min.x), id).toBeLessThan(reachOf(product) + 0.004);
+        expect(Math.max(box.max.y - py, py - box.min.y), id).toBeLessThan(halfHeightOf(product) + 0.004);
+        expect(box.max.z + depth / 2, id).toBeLessThan(depthOf(product) + 0.004);
+      }
       if (mount === "floor") expect(box.min.y, id).toBeGreaterThan(-0.0005);
       const out = new Vector3(...position).sub(middle);
       if (!AROUND_ITS_LIGHT.includes(form)) {

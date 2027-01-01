@@ -362,13 +362,13 @@ function Workspace({ base, keeper, catalog, lines, poster, hidden, onRooms, onOp
       {dialog === "export" ? <ExportDialog onSaveRoom={() => keeper.toFile()} onClose={close} /> : null}
       {dialog === "photo" ? <PhotoDialog onClose={close} /> : null}
       {dialog === "about" ? <AboutDialog onClose={close} /> : null}
-      {dialog === "plan" ? <ChangePlan store={store} notify={notify} onClose={close} /> : null}
+      {dialog === "plan" ? <ChangePlan store={store} catalog={catalog} notify={notify} onClose={close} /> : null}
     </StudioContext.Provider>
   );
 }
 
 /** The floor plan of the home that is open, to move walls, doors and windows. Lights and furniture follow. */
-function ChangePlan({ store, notify, onClose }: { store: StudioStore; notify(text: string): void; onClose(): void }) {
+function ChangePlan({ store, catalog, notify, onClose }: Pick<Studio, "store" | "catalog" | "notify"> & { onClose(): void }) {
   const [{ name, room, view, elements }] = useState(() => store.document);
   const [draft] = useState(() => ({ plan: room.plan ?? { corners: [], walls: [], rooms: [] }, openings: openingsOf({ room, elements }) }));
   return (
@@ -381,7 +381,7 @@ function ChangePlan({ store, notify, onClose }: { store: StudioStore; notify(tex
       doneLabel="Update the home"
       onDone={(plan) => {
         const before = store.document;
-        store.change((doc) => ({ ...updatePlan(updateRoom(doc, { height: plan.height }), plan.draft), name: plan.name }), { selection: null });
+        store.change((doc) => ({ ...updatePlan(updateRoom(doc, { height: plan.height }, catalog), plan.draft, catalog), name: plan.name }), { selection: null });
         const gone = wentWithRooms(before, store.document);
         if (gone) notify(gone);
         onClose();

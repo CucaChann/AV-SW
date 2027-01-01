@@ -1,6 +1,6 @@
 /** Trims, lenses, shades and channels: what fixtures look like in the room. */
 import { type BufferGeometry, Group, type Material, Mesh, MeshBasicMaterial, Vector3 } from "three";
-import { headOf, plateOf, SET_BACK } from "../catalog/bodies";
+import { headOf, plateOf, SET_BACK, TRACK } from "../catalog/bodies";
 import { shownFinish } from "../catalog/lamps";
 import { type FixtureForm, isSquare, openingOf } from "../catalog/types";
 import { type PlacedFixture, type PlacedRun, TRACK_JOINT } from "../light/assemble";
@@ -116,8 +116,6 @@ function buildRecessed(placed: PlacedFixture, group: Group): FixtureVisual {
         : null,
   };
 }
-
-const TRACK = { width: 0.032, height: 0.019, length: 0.36 };
 
 /** Piece of track along x: two rails with a slot between them, an end cap, and the box where the power comes in. */
 const trackShape = () =>

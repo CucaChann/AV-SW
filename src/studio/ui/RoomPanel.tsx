@@ -73,7 +73,7 @@ export function RoomPanel() {
 
 /** The room of a home the camera is in or that was picked, then what all rooms share. */
 function HomePanel() {
-  const { store, openDialog, workOn } = useStudio();
+  const { store, catalog, openDialog, workOn } = useStudio();
   const { document } = useStudioState();
   const here = useRoom();
   const { room, view } = document;
@@ -81,8 +81,8 @@ function HomePanel() {
   const { spaces } = shellOf(room);
   const own = room.plan?.rooms.find(({ id }) => id === here.id);
   const paint = (surfaces: SurfaceId[], finish: string) => store.change((doc) => updateRoom(doc, { finishes: painted(doc.room, surfaces, finish) }));
-  const change = (patch: Parameters<typeof updatePlanRoom>[2]) => store.change((doc) => updatePlanRoom(doc, here.id, patch));
-  const all = (patch: Parameters<typeof updateEveryRoom>[1]) => store.change((doc) => updateEveryRoom(doc, patch));
+  const change = (patch: Parameters<typeof updatePlanRoom>[2]) => store.change((doc) => updatePlanRoom(doc, here.id, patch, catalog));
+  const all = (patch: Parameters<typeof updateEveryRoom>[1]) => store.change((doc) => updateEveryRoom(doc, patch, catalog));
   const walls = here.faces.map(({ id }) => id);
   const mixed = (surfaces: SurfaceId[]) => new Set(surfaces.map((id) => finishOf(room, id))).size > 1;
   const { left, right, top, bottom } = boundsOf(here.outline);
@@ -145,11 +145,11 @@ function HomePanel() {
 }
 
 function OneRoomPanel() {
-  const { store } = useStudio();
+  const { store, catalog } = useStudio();
   const { document } = useStudioState();
   const { room, view } = document;
   const { units } = view;
-  const change = (patch: Partial<Room>) => store.change((doc) => updateRoom(doc, patch));
+  const change = (patch: Partial<Room>) => store.change((doc) => updateRoom(doc, patch, catalog));
   const paint = (surfaces: SurfaceId[], finish: string) => change({ finishes: { ...room.finishes, ...Object.fromEntries(surfaces.map((id) => [id, finish])) } });
   const { ceiling } = room;
   const oneWallFinish = WALLS.every((wall) => room.finishes[wall] === room.finishes.north);

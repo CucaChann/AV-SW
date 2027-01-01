@@ -66,6 +66,9 @@ export function cylinderOf(version: Shape): Cylinder {
 /** Lights that can hang on a joint. */
 const SWINGING: ReadonlyArray<LightOption["form"]> = ["surface", "pendant-cylinder"];
 
+/** Piece of track that each head is shown on. */
+export const TRACK = { width: 0.032, height: 0.019, length: 0.36 };
+
 /** From the front edge of a track head back to its lens, so that it doesn't glare. */
 export const SET_BACK = 0.02;
 
@@ -164,6 +167,12 @@ export function barOf(version: Shape) {
   return { length: clamp(family.size?.width ?? 1.2, 0.2, 4), thick: clamp(family.size?.height ?? 0.03, 0.01, 0.2) };
 }
 
+/** A sconce and a picture light are drawn at one size, like the lamps: to their sides, half their height, and out of the wall. */
+const DRAWN: Partial<Record<LightOption["form"], { reach: number; half: number; depth: number }>> = {
+  sconce: { reach: 0.07, half: 0.13, depth: 0.18 },
+  picture: { reach: 0.2125, half: 0.035, depth: 0.184 },
+};
+
 /** Half of the height that a light on a wall takes. */
 export function halfHeightOf(version: Shape): number {
   switch (version.option.form) {
@@ -174,8 +183,10 @@ export function halfHeightOf(version: Shape): number {
       return globeOf(version).radius;
     case "wall-panel":
       return panelOf(version).height / 2;
+    case "step":
+      return plateOf(version).height / 2;
     default:
-      return 0;
+      return DRAWN[version.option.form]?.half ?? 0;
   }
 }
 
@@ -192,7 +203,7 @@ export function depthOf(version: Shape): number {
     case "step":
       return 0.02;
     default:
-      return 0;
+      return DRAWN[version.option.form]?.depth ?? 0;
   }
 }
 
@@ -242,8 +253,9 @@ export function reachOf(version: Shape): number {
   if (form === "in-ground") return bezelOf(version).radius;
   if (form === "wall-globe") return globeOf(version).radius;
   if (form === "wall-panel") return panelOf(version).width / 2;
+  if (form === "step") return plateOf(version).width / 2;
   if (form === "downlight" || form === "adjustable" || form === "wall-washer") return openingOf(version) / 2 + 0.014;
-  return extentOf(version).radius;
+  return DRAWN[form]?.reach ?? extentOf(version).radius;
 }
 
 /** Plate on the ceiling that a cable or a stem comes out of. */

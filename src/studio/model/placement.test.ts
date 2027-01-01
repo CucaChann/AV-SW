@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barOf, cylinderOf, depthOf, extentOf, reachOf, shortestDrop } from "../catalog/bodies";
+import { barOf, cylinderOf, depthOf, extentOf, reachOf, shortestDrop, TRACK } from "../catalog/bodies";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
 import { createCatalog, type LightOption } from "../catalog/types";
@@ -404,6 +404,22 @@ describe("the body of a light", () => {
     expect(z).toBeCloseTo(fixture.position[2]);
     // Back to the small one: nothing asks it to move.
     expect(replaceProduct(swapped, [fixture.id], fixture.product, catalog).fixtures[0].position).toEqual(swapped.fixtures[0].position);
+  });
+
+  it("makes room in a corner too, on a wall and for a piece of track", () => {
+    const { width, depth, height } = doc.room;
+    const put = (id: string, point: [number, number, number], normal: [number, number, number]) => addFixtures(doc, [placeFixtureAt(doc, family(id), family(id).options[0], defaultChoice(family(id)), { point, normal })!]).document;
+    const corner = put("generic-wall-cylinder", [width / 2, 1.5, -depth / 2], [0, 0, 1]);
+    expect(width / 2 - corner.fixtures[0].position[0]).toBeLessThan(0.1);
+    const wider = replaceProduct(corner, [corner.fixtures[0].id], defaultChoice(family("generic-picture")), catalog).fixtures[0];
+    expect(width / 2 - wider.position[0]).toBeCloseTo(reachOf(look("generic-picture")));
+    // A head in the corner faces the nearest wall, and its track runs along that wall without going into the other.
+    for (const point of [[width / 2 - 0.02, height, depth / 2 - 0.05], [0.05 - width / 2, height, 0.02 - depth / 2]] as Array<[number, number, number]>) {
+      const [{ position, heading }] = put("generic-track", point, [0, -1, 0]).fixtures;
+      const [along, across] = heading % 180 === 0 ? [width / 2 - Math.abs(position[0]), depth / 2 - Math.abs(position[2])] : [depth / 2 - Math.abs(position[2]), width / 2 - Math.abs(position[0])];
+      expect(along).toBeGreaterThan(TRACK.length / 2);
+      expect(across).toBeLessThan(0.12);
+    }
   });
 });
 

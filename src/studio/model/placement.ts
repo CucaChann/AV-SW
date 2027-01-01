@@ -1,5 +1,5 @@
 /** Where things land when they are placed or dragged. */
-import { barOf, depthOf, extentOf, halfHeightOf, reachOf, shortestDrop } from "../catalog/bodies";
+import { barOf, depthOf, extentOf, halfHeightOf, reachOf, shortestDrop, TRACK } from "../catalog/bodies";
 import { FORMS } from "../catalog/forms";
 import { tiltLimit, washTilt, type LightFamily, type LightOption } from "../catalog/types";
 import { cross, dot, normalize } from "../light/lights";
@@ -52,9 +52,16 @@ export const mountFor = ({ form }: Pick<LightOption, "form">): FixtureMount => F
 /** What a light looks like, as far as its place depends on it. */
 export type Look = { family: LightFamily; option: LightOption };
 
-/** How far a light reaches from its middle. A long one lies along its heading. */
+/** How far a light reaches from its middle. A long one lies along its heading, and a track head has its piece of track across it. */
 const bodyOf = (look: Look, heading = 0): Reach => {
-  if (!FORMS[look.option.form].turns) return ring(reachOf(look));
+  const around = ring(reachOf(look));
+  if (look.option.form === "track") {
+    const [x, , z] = headingToVector(heading);
+    const { width, length } = TRACK;
+    const track = Math.abs(x) > Math.abs(z) ? footprint(width, length) : footprint(length, width);
+    return (direction) => Math.max(around(direction), track(direction));
+  }
+  if (!FORMS[look.option.form].turns) return around;
   const { length, thick } = barOf(look);
   // Headings turn the other way than pieces do.
   return footprint(thick, length, -heading);
@@ -126,6 +133,12 @@ function onGrid(room: Room, x: number, z: number): Point {
 /** Recessed lights and track heads start out aimed at the nearest wall. What hangs in the open starts straight down. */
 const AIMED_AT_FIRST: ReadonlyArray<LightOption["form"]> = ["adjustable", "track"];
 
+/** Heading from a place to the nearest wall. */
+function towardWall(room: Room, x: number, z: number) {
+  const [nx, , nz] = wallNormal(room, nearestWall(room, x, z).wall);
+  return headingOf([-nx, 0, -nz]);
+}
+
 /** New fixture for a point someone clicked, or null when it can't mount there. */
 export function placeFixtureAt(
   document: StudioDocument,
@@ -140,17 +153,16 @@ export function placeFixtureAt(
   const look = { family, option };
   if (mount === "ceiling" || mount === "pendant") {
     const onCeiling = Math.abs(hit.point[1] - ceilingHeightAt(room, hit.point[0], hit.point[2])) < 0.02;
-    const lies = FORMS[option.form].turns ? alongTheTable(document, hit.point) : undefined;
+    const { turns } = FORMS[option.form];
+    const lies = turns ? alongTheTable(document, hit.point) : towardWall(room, hit.point[0], hit.point[2]);
     const [x, z] = holdInside(room, [hit.point[0], hit.point[2]], roomFor(look, lies));
     const [gridX, gridZ] = onGrid(room, x, z);
     const snapped = onCeiling ? offTheStep(room, look, snapCeiling(document, x, z), lies) : { x: gridX, z: gridZ, guides: [] };
     if (!hasRoom(room, [snapped.x, snapped.z], look, lies)) return null;
     const y = onCeiling ? ceilingHeightAt(room, snapped.x, snapped.z) : hit.point[1];
-    const wall = nearestWall(room, snapped.x, snapped.z);
-    const toWall = wallNormal(room, wall.wall);
     const start = AIMED_AT_FIRST.includes(option.form) ? Math.min(30, tiltLimit(look).degrees) : 0;
     const position: Vec3 = [snapped.x, y, snapped.z];
-    const heading = lies ?? headingOf([-toWall[0], 0, -toWall[2]]);
+    const heading = turns ? lies : towardWall(room, snapped.x, snapped.z);
     return {
       product,
       mount,
@@ -167,9 +179,8 @@ export function placeFixtureAt(
     // Not in a table, and not in a rug.
     if (inFloor && hit.point[1] > 0.004) return null;
     const [x, z] = holdInside(room, onGrid(room, hit.point[0], hit.point[2]), roomFor(look));
-    const [nx, , nz] = wallNormal(room, nearestWall(room, x, z).wall);
     const place = { product, mount, position: [x, hit.point[1], z] as Vec3, normal: [0, 1, 0] as Vec3, guides: [] };
-    return inFloor ? { ...place, inFloor, heading: headingOf([-nx, 0, -nz]) } : place;
+    return inFloor ? { ...place, inFloor, heading: towardWall(room, x, z) } : place;
   }
   const point: Vec3 = option.form === "step" ? [hit.point[0], stepHeight(document, hit), hit.point[2]] : hit.point;
   return { product, mount, position: onWall(room, point, hit.normal, look), normal: flat(hit.normal), guides: [] };
@@ -331,8 +342,9 @@ function alongItsWall(room: Room, { position, normal }: Pick<Fixture, "position"
     const end = onTheWall ? Math.max(...[face.a, face.b].map((end) => dot2(minus(end, from), way))) : (wallAhead(room, from, way)?.distance ?? Infinity);
     return end - leanOf(room, from, normal, way, look);
   };
-  const [back, on] = [ahead(-1), ahead(1)].map((room) => Math.max(0, room - side));
-  const step = clamp(dot2(minus([to[0], to[2]], from), right), -back, on);
+  const [back, on] = [ahead(-1) - side, ahead(1) - side];
+  // Where the wall is too short for it, in the middle.
+  const step = back + on < 0 ? (on - back) / 2 : clamp(dot2(minus([to[0], to[2]], from), right), -back, on);
   return [from[0] + right[0] * step, to[1], from[1] + right[1] * step];
 }
 
@@ -366,13 +378,29 @@ export function slideTo(room: Room, { position, normal }: Pick<Fixture, "positio
 
 type Turned = Pick<Fixture, "position" | "normal"> & { heading?: number };
 
+/** The closest place with that much room around a light, clear of the edge of a tray. */
+function clearOf(room: Room, { normal, heading }: Turned, at: Point, reach: Reach, look?: Look): Point {
+  const [x, z] = holdInside(room, at, reach);
+  const free = normal[1] < 0 ? offTheStep(room, look, { x, z, guides: [] }, heading) : { x, z };
+  return [free.x, free.z];
+}
+
 /** A spot that was typed, or that a copy or a larger light needs: as asked, unless a body would be in a wall or in the edge of a tray there. */
 export function fitAt(room: Room, fixture: Turned, x: number, z: number, look?: Look): Vec3 {
   if (look && Math.abs(fixture.normal[1]) < 0.7) return alongItsWall(room, fixture, [x, fixture.position[1], z], reachOf(look), look);
   if (!look || FORMS[look.option.form].builtIn) return slideTo(room, fixture, x, z);
-  const [hx, hz] = holdInside(room, [x, z], bodyOf(look, fixture.heading));
-  const free = fixture.normal[1] < 0 ? offTheStep(room, look, { x: hx, z: hz, guides: [] }, fixture.heading) : { x: hx, z: hz };
-  return slideTo(room, fixture, free.x, free.z);
+  return slideTo(room, fixture, ...clearOf(room, fixture, [x, z], bodyOf(look, fixture.heading), look));
+}
+
+/** Where a light has to go for the room that it keeps to every side, when walls or ceilings came closer. */
+export function holdLight(room: Room, fixture: Turned, look?: Look): Point {
+  const { position, normal, heading } = fixture;
+  const at: Point = [position[0], position[2]];
+  if (Math.abs(normal[1]) >= 0.7) return clearOf(room, fixture, at, roomFor(look, heading), look);
+  // First onto its wall, where nothing is pulled off a corner, and then along it.
+  const [x, z] = holdInside(room, at, ring(EDGE), at);
+  const [hx, , hz] = alongItsWall(room, { position: [x, position[1], z], normal }, [x, position[1], z], sideOf(look), look);
+  return [hx, hz];
 }
 
 /** A new place for a light. A pendant stays as high above the floor as it was, whatever the ceiling does. */
