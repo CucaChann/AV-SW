@@ -3,15 +3,17 @@
  * Another room size or a wider bookcase can do that, and from inside the room it
  * doesn't show: the walls hide what sticks out, while the light on it is still ordered.
  */
-import { elementSize, widthOnWall } from "../model/placement";
+import { elementSize } from "../model/placement";
 import { holderFinder } from "../model/standing";
-import type { Element, Room } from "../model/types";
+import type { Element, Room, WallId } from "../model/types";
 import { formatLength, inches } from "../model/units";
-import { cross2, depthInside, dot2, minus } from "../plan/geometry";
+import { depthInside, distanceToSegment } from "../plan/geometry";
 import type { Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
-import { ceilingHeightAt, faceOf, floorFrame, wallHeight, wallLength } from "../scene/frames";
+import { paramValue } from "../scene/elements/builder";
+import { ceilingHeightAt, elementFrame, floorFrame, wallHeight, wallLength } from "../scene/frames";
 import { getFurniture } from "../scene/furniture";
+import { toWorld } from "../scene/meshBuilder";
 import { openSpace, spaceNear, type Face } from "../scene/shell";
 import { theSurface } from "../scene/surfaceNames";
 import type { SceneGeometry } from "../scene/types";
@@ -24,59 +26,67 @@ const SLACK = inches(1);
 /** Lamps up to this height stand on the floor or a rug. */
 const OFF_FLOOR = 0.05;
 
-/** Whether the way from one place to another goes through a wall. */
-function passes(from: Point, to: Point, { a, b }: Face): boolean {
-  const [way, wall] = [minus(to, from), minus(b, a)];
-  return cross2(way, minus(a, from)) * cross2(way, minus(b, from)) <= 0 && cross2(wall, minus(from, a)) * cross2(wall, minus(to, a)) <= 0;
+/** What a piece takes up from its middle to each side, metres; seen from its front, `left` and `right` as in `along`. */
+type Footprint = { left: number; right: number; back: number; front: number };
+
+const evenly = (width: number, depth: number): Footprint => ({ left: width / 2, right: width / 2, back: depth / 2, front: depth / 2 });
+
+/**
+ * As it is built, which can be less than its size says: a tub has its filler on
+ * one side only. The casing of a door or a window doesn't count, it is cut
+ * narrower where the next wall is in its way.
+ */
+function footprintOf(room: Room, scene: SceneGeometry, element: Element, { width, depth }: { width: number; depth: number }): Footprint {
+  const definition = getElementDefinition(element.kind);
+  if (definition?.group === "Openings") return evenly(paramValue(definition, element, "width"), depth);
+  const { origin, x: right, z: front } = elementFrame(room, element);
+  const own: Footprint = { left: -Infinity, right: -Infinity, back: -Infinity, front: -Infinity };
+  for (const { owner, positions } of scene.meshes) {
+    if (owner.kind !== "element" || owner.id !== element.id) continue;
+    for (let i = 0; i < positions.length; i += 3) {
+      const [dx, dz] = [positions[i] - origin[0], positions[i + 2] - origin[2]];
+      const [across, out] = [dx * right[0] + dz * right[2], dx * front[0] + dz * front[2]];
+      own.left = Math.max(own.left, -across);
+      own.right = Math.max(own.right, across);
+      own.back = Math.max(own.back, -out);
+      own.front = Math.max(own.front, out);
+    }
+  }
+  // Furniture models aren't among the meshes.
+  return own.left === -Infinity ? evenly(width, depth) : own;
 }
 
 /** What a piece reaches past, and by how much. */
-function overshoots(room: Room, { wall, along, x, z, rotation }: Element, { width, depth }: { width: number; depth: number }) {
+function overshoots(room: Room, { wall, along, x, z, rotation }: Element, { left, right, back, front }: Footprint) {
   if (wall) {
-    const half = (width - wallLength(room, wall)) / 2;
+    const end = wallLength(room, wall) / 2;
     return [
-      { past: `the left corner of ${theSurface(room, wall)}`, by: half - along },
-      { past: `the right corner of ${theSurface(room, wall)}`, by: half + along },
+      { past: `the left corner of ${theSurface(room, wall)}`, by: left - along - end },
+      { past: `the right corner of ${theSurface(room, wall)}`, by: right + along - end },
     ].filter(({ by }) => by > SLACK);
   }
   // A turned piece may be round, so its corners prove nothing: this goes by the oval that fits its footprint.
-  const { x: right, z: front } = floorFrame(x, 0, z, rotation);
+  const frame = floorFrame(x, 0, z, rotation);
+  const [halfWidth, halfDepth] = [(left + right) / 2, (back + front) / 2];
   const spaces = openSpace(room, spaceNear(room, x, z));
-  const out = spaces
-    .flatMap(({ faces }) => faces)
-    .flatMap((face) => {
-      const { id, a, normal } = face;
-      const across = (right[0] * normal[0] + right[2] * normal[1]) * (width / 2);
-      const deep = (front[0] * normal[0] + front[2] * normal[1]) * (depth / 2);
-      const reach = Math.hypot(across, deep);
-      if (reach === 0) return [];
-      /** The point of the oval that is farthest toward this wall, or past it. */
-      const [w, d] = [(across / reach) * (width / 2), (deep / reach) * (depth / 2)];
-      const farthest: Point = [x - right[0] * w - front[0] * d, z - right[2] * w - front[2] * d];
-      const by = -dot2(minus(farthest, a), normal);
-      // Behind the plane of a wall can still be in the room when that has more than four corners.
-      const isOut = by > SLACK && spaces.every((space) => depthInside(space.outline, [], farthest) < -SLACK / 2);
-      return isOut ? [{ past: theSurface(room, id), by, through: passes([x, z], farthest, face) }] : [];
-    });
-  // Another wall that is farther on that way has nothing to do with it.
-  return out.some(({ through }) => through) ? out.filter(({ through }) => through) : out;
-}
-
-/**
- * Whether any part of it really is past a wall. A size reaches as far to one side
- * as to the other, and a toilet with its paper holder or a tub with its filler doesn't.
- */
-function standsOut(room: Room, { meshes }: SceneGeometry, { id, wall, x, z }: Element): boolean {
-  const own = meshes.filter(({ owner }) => owner.kind === "element" && owner.id === id);
-  // Loaded furniture is as large as its size says.
-  if (own.length === 0) return true;
-  const spaces = openSpace(room, spaceNear(room, x, z));
-  const isOut = (p: Point) => {
-    if (!wall) return spaces.every(({ outline }) => depthInside(outline, [], p) < -SLACK);
-    const { a, right, length } = faceOf(room, wall);
-    return Math.abs(dot2(minus(p, a), right) - length / 2) > length / 2 + SLACK;
-  };
-  return own.some(({ positions }) => positions.some((_, i) => i % 3 === 0 && isOut([positions[i], positions[i + 2]])));
+  const faces = spaces.flatMap((space) => space.faces);
+  const past = new Map<WallId, number>();
+  for (const { normal } of faces) {
+    const across = (frame.x[0] * normal[0] + frame.x[2] * normal[1]) * halfWidth;
+    const deep = (frame.z[0] * normal[0] + frame.z[2] * normal[1]) * halfDepth;
+    const reach = Math.hypot(across, deep);
+    if (reach === 0) continue;
+    /** The point of the oval that is farthest toward this wall, or past it. */
+    const [px, , pz] = toWorld(frame, [(right - left) / 2 - (across / reach) * halfWidth, 0, (front - back) / 2 - (deep / reach) * halfDepth]);
+    const farthest: Point = [px, pz];
+    // Behind the plane of a wall can still be in the room when that has more than four corners.
+    if (spaces.some(({ outline }) => depthInside(outline, [], farthest) > -SLACK)) continue;
+    // Other walls can face the same way. The nearest is the one it goes through.
+    const away = ({ a, b }: Face) => distanceToSegment(a, b, farthest);
+    const nearest = faces.reduce((best, face) => (away(face) < away(best) ? face : best));
+    past.set(nearest.id, Math.max(past.get(nearest.id) ?? 0, away(nearest)));
+  }
+  return [...past].map(([id, by]) => ({ past: theSurface(room, id), by }));
 }
 
 function misfits({ document: { room, elements, runs, view }, scene }: ReportInput): Finding[] {
@@ -99,20 +109,22 @@ function misfits({ document: { room, elements, runs, view }, scene }: ReportInpu
     });
 
     const found: Finding[] = [];
-    const width = widthOnWall(element, size);
-    const over = overshoots(room, element, { ...size, width });
-    const fits = over.length === 0 || !standsOut(room, scene, element);
-    if (!fits && wall && width > wallLength(room, wall) + SLACK) {
+    const wider = ({ left, right }: Footprint) => wall !== null && left + right > wallLength(room, wall) + SLACK;
+    // Most pieces fit by their size. The meshes of the others say whether they really don't.
+    let own = evenly(size.width, size.depth);
+    if (wider(own) || overshoots(room, element, own).length > 0) own = footprintOf(room, scene, element, size);
+    const over = overshoots(room, element, own);
+    if (wall && wider(own)) {
       const lights = runs.filter((run) => run.slotId?.startsWith(`${element.id}/`)).map((run) => run.tag);
       found.push(
         problem(
           "too-wide",
           "Wider than its wall",
-          `${length(width)} wide, on a wall of ${length(wallLength(room, wall))}. Make it narrower.` +
+          `${length(own.left + own.right)} wide, on a wall of ${length(wallLength(room, wall))}. Make it narrower.` +
             (lights.length > 0 ? ` The linear light on it (${tagList(lights)}) is measured at this width too.` : ""),
         ),
       );
-    } else if (!fits) {
+    } else if (over.length > 0) {
       found.push(problem("past-wall", "Reaches past the wall", `${over.map(({ past, by }) => `${length(by)} past ${past}`).join(", ")}. Move it into the room, or make it smaller.`));
     }
 

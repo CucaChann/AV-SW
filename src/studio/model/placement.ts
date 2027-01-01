@@ -529,7 +529,7 @@ function hangs({ kind, modelId, elevation }: Element) {
 }
 
 /** What of a piece has to fit on its wall. Of a door that is only the opening: where one is right at a corner, its casing ends at the next wall. */
-export function widthOnWall(piece: Element, { width }: Pick<ElementSize, "width">): number {
+function widthOnWall(piece: Element, { width }: Pick<ElementSize, "width">): number {
   const definition = getElementDefinition(piece.kind);
   return definition && isOpening(piece) ? paramValue(definition, piece, "width") : width;
 }

@@ -3,12 +3,16 @@ import { furnish } from "../layout/furnish";
 import { madeUpHome } from "../layout/furnish/testing/homes";
 import { startFromPlan } from "../model/fromPlan";
 import { addElement, moveElement, removeSelection, updateElement } from "../model/operations";
+import { elementSize } from "../model/placement";
 import { updateRoom } from "../model/roomChange";
 import { TEMPLATES } from "../model/templates";
 import type { Element, StudioDocument } from "../model/types";
-import { feet } from "../model/units";
+import { feet, formatLength } from "../model/units";
+import { distanceToSegment } from "../plan/geometry";
 import { HOUSES } from "../plan/testing/houses";
 import { faceOf } from "../scene/frames";
+import { shellOf } from "../scene/shell";
+import { theSurface } from "../scene/surfaceNames";
 import { checks } from "./checks";
 import { catalog, emptyRoom, sceneOf } from "./testRoom";
 
@@ -67,11 +71,11 @@ describe("checks on pieces", () => {
     // The paper holder is on the right of the toilet, and its left side is free.
     const toilet = { kind: "toilet", name: "Toilet", wall: "north" };
     expect(told(withPiece({ ...toilet, along: 0.42 - 5 }))).toEqual([]);
-    expect(told(withPiece({ ...toilet, along: 5 - 0.42 }))).toEqual([["problem", "Reaches past the wall", 'Toilet: 2 3/8" past the right corner of the north wall. Move it into the room, or make it smaller.']]);
+    expect(told(withPiece({ ...toilet, along: 5 - 0.42 }))).toEqual([["problem", "Reaches past the wall", 'Toilet: 1 9/16" past the right corner of the north wall. Move it into the room, or make it smaller.']]);
     // A tub close to the wall with its filler on the side of the room, and turned the other way.
     const tub = { kind: "tub", name: "Bathtub", z: 0.42 - 2.5 };
     expect(told(withPiece({ ...tub, rotation: 180 }))).toEqual([]);
-    expect(told(withPiece(tub))).toEqual([["problem", "Reaches past the wall", 'Bathtub: 5 1/16" past the north wall. Move it into the room, or make it smaller.']]);
+    expect(told(withPiece(tub))).toEqual([["problem", "Reaches past the wall", 'Bathtub: 4 15/16" past the north wall. Move it into the room, or make it smaller.']]);
   });
 
   it("points out furniture through a wall, going by its real shape when it is turned", () => {
@@ -92,6 +96,44 @@ describe("checks on pieces", () => {
     expect(told(addElement({ ...flat, elements: [] }, table).document)).toEqual([
       ["problem", "Reaches past the wall", 'Table: 7 7/8" past the east wall 1 of Living room. Move it into the room, or make it smaller.'],
     ]);
+  });
+
+  it("goes by what is built on each side, not by the same room all around", () => {
+    // Its rim is 2 cm from the wall, with the filler in the room, and then the other way around.
+    const tub = { kind: "tub", name: "Tub", z: -2.08, params: { depth: 0.8 } };
+    expect(told(withPiece({ ...tub, rotation: 180 }))).toEqual([]);
+    expect(told(withPiece(tub))).toEqual([["problem", "Reaches past the wall", "Tub: 5 3/16\" past the north wall. Move it into the room, or make it smaller."]]);
+    // The paper hangs to the right of a toilet.
+    const toilet = { kind: "toilet", name: "Toilet", wall: "north" };
+    expect(told(withPiece({ ...toilet, along: -4.75 }))).toEqual([]);
+    expect(told(withPiece({ ...toilet, along: 4.75 })).map(([, , detail]) => detail)).toEqual(["Toilet: 8 1/4\" past the right corner of the north wall. Move it into the room, or make it smaller."]);
+  });
+
+  it("has nothing against a door or a window right in a corner, whose casing is cut to fit", () => {
+    for (const kind of ["door", "window", "passage", "garage-door"]) {
+      const opening = { kind, name: "Opening", wall: "east", params: { width: 2.4 } };
+      expect(told(withPiece({ ...opening, along: 1.3 })), kind).toEqual([]);
+      expect(told(withPiece({ ...opening, along: 1.4 })).map(([, , detail]) => detail), kind).toEqual(["Opening: 3 15/16\" past the right corner of the east wall. Move it into the room, or make it smaller."]);
+    }
+    const narrow = { kind: "door", name: "Door", wall: "east", params: { width: 1.8 } };
+    const document = withPiece(narrow);
+    expect(told({ ...document, room: { ...document.room, depth: 1.82 } })).toEqual([]);
+  });
+
+  it("names the wall a piece goes through, and no other that faces the same way", () => {
+    const blankHome = { ...startFromPlan(HOUSES.villa, { name: "Home", height: 2.9 }), elements: [], fixtures: [], runs: [] };
+    const { spaces } = shellOf(blankHome.room);
+    const faces = spaces.flatMap((space) => space.faces).filter(({ length }) => length > 2);
+    expect(faces.length).toBeGreaterThan(20);
+    const table = { kind: "model", modelId: "dining-table-marble-round", name: "Table" };
+    const radius = elementSize({ ...blank, ...table, id: "table" }, blankHome.room).width / 2;
+    for (const { id, a, b, normal } of faces) {
+      // Its middle is as far from this wall as half its radius, and far enough from the others.
+      const [x, z] = [(a[0] + b[0]) / 2 + (normal[0] * radius) / 2, (a[1] + b[1]) / 2 + (normal[1] * radius) / 2];
+      if (spaces.flatMap((space) => space.faces).some((other) => other.id !== id && distanceToSegment(other.a, other.b, [x, z]) < radius + 0.02)) continue;
+      const details = told(addElement(blankHome, { ...blank, ...table, x, z }).document).map(([, , detail]) => detail);
+      expect(details, id).toEqual([`Table: ${formatLength(radius / 2, "imperial")} past ${theSurface(blankHome.room, id)}. Move it into the room, or make it smaller.`]);
+    }
   });
 
   it("points out what is higher than the ceiling, except a stair", () => {
