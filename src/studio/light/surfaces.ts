@@ -6,8 +6,9 @@
  *   bounced light with each other;
  * - a smooth interpolation from cells back to samples.
  */
-import { buildBvh, type Bvh } from "./bvh";
+import { buildBvh } from "./bvh";
 import { NET_RUN, type Net } from "./lights";
+import type { Walls } from "./walls";
 
 export type SolverMesh = {
   /** World-space metres. */
@@ -50,7 +51,7 @@ export type Surfaces = {
   blendCell: Uint16Array;
   blendWeight: Float32Array;
 
-  bvh: Bvh;
+  bvh: Walls;
   /** Cells at the three corners of each occluding triangle (original order), or NO_CELL. */
   cornerCell: Uint16Array;
 };

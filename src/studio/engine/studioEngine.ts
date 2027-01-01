@@ -36,11 +36,11 @@ import {
   type PlacedRun,
   withSun,
 } from "../light/assemble";
-import { isBlocked } from "../light/bvh";
 import { SolverClient, type SolverOptions, type SolverStatus } from "../light/client";
 import { cross, type SunLight } from "../light/lights";
 import type { LayerMix, LightField } from "../light/solver";
 import type { SolverMesh, Surfaces } from "../light/surfaces";
+import { isBlocked } from "../light/walls";
 import { activeScene } from "../model/operations";
 import type { SavedView, StudioDocument, Vec3, WallId } from "../model/types";
 import { luminanceOf, type Rgb } from "../photometry/color";
@@ -748,6 +748,7 @@ export class StudioEngine {
     const sun = current?.sun;
     const straight = sun ? field.directOf(sun.layer) : null;
     const sunlit = new SunlitAreas();
+    let next = 0;
     this.solved.forEach((drawn, index) => {
       const offset = surfaces.meshOffset[index];
       if (offset < 0) return;
@@ -758,14 +759,15 @@ export class StudioEngine {
       drawn.light.needsUpdate = true;
       drawn.toward.needsUpdate = true;
       // In shares of the sun's full light, which the shader knows in color.
-      const own = drawn.sun.array as Float32Array;
+      const own = (drawn.sun.array as Float32Array).fill(0);
       if (straight) {
         const reflected = (lumaOf(...drawn.solver.reflectance) * current!.mix.level) / Math.PI;
-        for (let i = 0; i < own.length; i += 1) {
-          own[i] = straight[offset + i] / sun!.output;
-          if (own[i] > 0) sunlit.add(surfaces.area[offset + i], straight[offset + i] * reflected);
+        for (; straight.index[next] < offset + own.length; next += 1) {
+          const i = straight.index[next];
+          own[i - offset] = straight.direct[next] / sun!.output;
+          sunlit.add(surfaces.area[i], straight.direct[next] * reflected);
         }
-      } else own.fill(0);
+      }
       drawn.sun.needsUpdate = true;
     });
 

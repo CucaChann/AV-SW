@@ -52,6 +52,9 @@ export function join(parts: SolverMesh[]): SolverMesh {
   return { ...parts[0], positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices) };
 }
 
+/** The same mesh somewhere else. */
+export const moved = (mesh: SolverMesh, by: Vec3): SolverMesh => ({ ...mesh, positions: mesh.positions.map((value, i) => value + by[i % 3]) });
+
 /** Closed box room, floor at y = 0, centred on x and z, all faces looking inward. */
 export function boxRoom(width: number, height: number, depth: number, step: number, reflectance: number): SolverMesh[] {
   const x = width / 2;

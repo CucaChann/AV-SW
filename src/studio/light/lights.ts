@@ -1,6 +1,6 @@
 /** Light sources as the solver sees them, and the direct light each one gives. */
-import { isBlocked, type Bvh } from "./bvh";
 import { sampleTable, type DistributionTable } from "../photometry/distribution";
+import { isBlocked, type Walls } from "./walls";
 
 export type Vec3 = [number, number, number];
 
@@ -159,7 +159,7 @@ export function perpendicular(axis: Vec3, hint: Vec3): Vec3 {
 export const openingKey = (light: Light) => (light.kind === "area" ? [...light.center, ...light.halfU, ...light.halfV, ...light.axis].map((value) => value.toFixed(4)).join() : light.id);
 
 /** The same as `directLight` for lights of one opening: their results follow each other in `out`. */
-export function directLights(bvh: Bvh, receivers: Receivers, lights: Light[], from: number, to: number, out: Float32Array) {
+export function directLights(bvh: Walls, receivers: Receivers, lights: Light[], from: number, to: number, out: Float32Array) {
   if (lights.length > 1 && lights.every(isArea)) {
     out.fill(0, 0, (to - from) * lights.length);
     areaDirect(bvh, receivers, lights, from, to, out);
@@ -177,7 +177,7 @@ const thresholdOf = (light: Light) => 0.01 / Math.max(1e-6, light.output);
  * Lux at receivers `from`..`to` from one light at an output of 1 (1 lumen, or
  * 1 lux of sun). Written into `out` starting at index 0.
  */
-export function directLight(bvh: Bvh, receivers: Receivers, light: Light, from: number, to: number, out: Float32Array) {
+export function directLight(bvh: Walls, receivers: Receivers, light: Light, from: number, to: number, out: Float32Array) {
   out.fill(0, 0, to - from);
   const threshold = thresholdOf(light);
   switch (light.kind) {
@@ -194,7 +194,7 @@ export function directLight(bvh: Bvh, receivers: Receivers, light: Light, from: 
   }
 }
 
-function pointDirect(bvh: Bvh, receivers: Receivers, light: PointLight, from: number, to: number, out: Float32Array, threshold: number) {
+function pointDirect(bvh: Walls, receivers: Receivers, light: PointLight, from: number, to: number, out: Float32Array, threshold: number) {
   const { samples, net } = receivers;
   const [lx, ly, lz] = light.position;
   const luxAt = pointLux(receivers, light, threshold);
@@ -283,7 +283,7 @@ const EDGE_BLUR = 2.2;
 const EDGE_RAYS = [3, 6, 2, 7, 1, 4, 0, 5].map((row, column) => [(column + 0.5) / 8 - 0.5, (row + 0.5) / 8 - 0.5]);
 
 /** Share of the surface around a point that a light reaches. One ray for each point would give shadows the outline of the triangles. */
-function openShare(bvh: Bvh, { samples, normals, area }: Receivers, i: number, open: (x: number, y: number, z: number) => boolean) {
+function openShare(bvh: Walls, { samples, normals, area }: Receivers, i: number, open: (x: number, y: number, z: number) => boolean) {
   const o = i * 3;
   const [x, y, z] = [samples[o], samples[o + 1], samples[o + 2]];
   const normal: Vec3 = [normals[o], normals[o + 1], normals[o + 2]];
@@ -310,7 +310,7 @@ const MAX_PIECES = 96;
 const CLOSE_LOOK_LUX = 8;
 
 function lineDirect(
-  bvh: Bvh,
+  bvh: Walls,
   { samples, normals, twoSided }: Receivers,
   light: LineLight,
   from: number,
@@ -399,7 +399,7 @@ function ringPieces({ center, halfU, halfV, axis, front }: RingLight, count: num
 }
 
 function ringDirect(
-  bvh: Bvh,
+  bvh: Walls,
   { samples, normals, twoSided }: Receivers,
   light: RingLight,
   from: number,
@@ -513,7 +513,7 @@ const LEAST_PANES = 3;
 const MOST_PANES = 8;
 const CLOSE_PANES = 14;
 
-function areaDirect(bvh: Bvh, { samples, normals, twoSided }: Receivers, lights: AreaLight[], from: number, to: number, out: Float32Array) {
+function areaDirect(bvh: Walls, { samples, normals, twoSided }: Receivers, lights: AreaLight[], from: number, to: number, out: Float32Array) {
   const [{ center, halfU, halfV, axis }] = lights;
   const [cx, cy, cz] = center;
   const [ux, uy, uz] = halfU;
@@ -594,7 +594,7 @@ const SUN_RAYS = 4;
 const SUN_BLUR = 2.2;
 
 function sunDirect(
-  bvh: Bvh,
+  bvh: Walls,
   { samples, normals, twoSided, area }: Receivers,
   light: SunLight,
   from: number,

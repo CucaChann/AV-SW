@@ -31,7 +31,7 @@ export function buildRayTree(positions: Float32Array, indices: Uint32Array, kind
 }
 
 /** Lifts grandchildren until every box holds up to four. */
-function widen({ bounds, nodes, triangles, order }: Bvh, kinds?: Uint16Array): RayTree {
+export function widen({ bounds, nodes, triangles, order }: Bvh, kinds?: Uint16Array): RayTree {
   const isLeaf = (node: number) => nodes[node * 2 + 1] >= 0;
   const area = (node: number) => {
     const o = node * 6;

@@ -1,7 +1,8 @@
 /** What a solver worker does. Also runs on the main thread where workers aren't available. */
 import { directLights, type Light } from "./lights";
-import { LightSolver, RAY_BATCH, traceRays, type LayerSolution } from "./solver";
+import { LightSolver, packed, RAY_BATCH, traceRays, type PackedLayer } from "./solver";
 import { buildSurfaces, type SolverMesh, type Surfaces } from "./surfaces";
+import { inKernel } from "./walls";
 
 export type SolverRequest =
   | { type: "build"; meshes: SolverMesh[] }
@@ -27,9 +28,12 @@ export type SolverResponses = {
   rescale: null;
   "remove-light": null;
   "drop-layer": null;
-  solve: LayerSolution;
+  solve: PackedLayer;
   probe: Array<[number, Float32Array]>;
 };
+
+/** With rays from the kernel: nearly all of the time goes into them. */
+const solverFor = (surfaces: Surfaces) => new LightSolver({ ...surfaces, bvh: inKernel(surfaces.bvh) });
 
 export class SolverCore {
   private solver: LightSolver | null = null;
@@ -44,11 +48,11 @@ export class SolverCore {
     switch (request.type) {
       case "build": {
         const surfaces = buildSurfaces(request.meshes);
-        this.solver = new LightSolver(surfaces);
+        this.solver = solverFor(surfaces);
         return { result: surfaces, transfer: [] };
       }
       case "adopt":
-        this.solver = new LightSolver(request.surfaces);
+        this.solver = solverFor(request.surfaces);
         return { result: null, transfer: [] };
       case "trace": {
         const { surfaces } = this.active;
@@ -78,10 +82,8 @@ export class SolverCore {
         this.active.dropLayer(request.layer);
         return { result: null, transfer: [] };
       case "solve": {
-        const solution = this.active.solveLayer(request.layer, { maxRays: request.maxRays, maxBounces: request.maxBounces });
-        // The solver keeps `direct` for probes, so the page gets its own copy.
-        const copy = { direct: solution.direct.slice(), toward: solution.toward.slice(), bounced: solution.bounced };
-        return { result: copy, transfer: [copy.direct.buffer, copy.toward.buffer, copy.bounced.buffer as ArrayBuffer] };
+        const layer = packed(this.active.solveLayer(request.layer, { maxRays: request.maxRays, maxBounces: request.maxBounces }));
+        return { result: layer, transfer: [layer.index, layer.direct, layer.toward, layer.bounced].map(({ buffer }) => buffer as ArrayBuffer) };
       }
       case "probe":
         return {

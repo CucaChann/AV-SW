@@ -10,9 +10,10 @@
  * and color changes are a weighted sum, done by `LightField.compose`.
  */
 import type { Rgb } from "../photometry/color";
-import { closestHit, HIT, isBlocked } from "./bvh";
+import { HIT } from "./bvh";
 import { directLight, type Light, type Receivers, type Vec3 } from "./lights";
 import { NO_CELL, type Surfaces } from "./surfaces";
+import { closestHit, isBlocked } from "./walls";
 
 /** Rays per cell are traced in batches of this size. */
 export const RAY_BATCH = 32;
@@ -289,6 +290,37 @@ export type LayerSolution = {
   bounced: Float32Array;
 };
 
+/** The same with only the samples that its lights reach: in a home that is one room out of many. */
+export type PackedLayer = LayerSolution & {
+  /** Which samples `direct` and `toward` are about, in order. */
+  index: Uint32Array;
+};
+
+/** Which of these values aren't zero. */
+function placesOf(values: Float32Array): Uint32Array {
+  let used = 0;
+  for (let i = 0; i < values.length; i += 1) if (values[i] > 0) used += 1;
+  const index = new Uint32Array(used);
+  let k = 0;
+  for (let i = 0; i < values.length; i += 1) {
+    if (values[i] > 0) {
+      index[k] = i;
+      k += 1;
+    }
+  }
+  return index;
+}
+
+export function packed({ direct, toward, bounced }: LayerSolution): PackedLayer {
+  const index = placesOf(direct);
+  const few = new Float32Array(index.length * 3);
+  for (let k = 0; k < index.length; k += 1) for (let axis = 0; axis < 3; axis += 1) few[k * 3 + axis] = toward[index[k] * 3 + axis];
+  return { index, direct: Float32Array.from(index, (i) => direct[i]), toward: few, bounced };
+}
+
+/** What is kept of a solved layer: lux on each cell, straight from the lights and, as RGB, from other surfaces. */
+type Solved = { cellDirect: Float32Array; bounced: Float32Array };
+
 type Contribution = { light: Light; index: Uint32Array; value: Float32Array; scale: number; layer: number };
 
 /** Point a surface sample "sees" the light at. */
@@ -342,7 +374,7 @@ export class LightSolver {
   rays = 0;
   private hits: Uint16Array[] = [];
   private contributions = new Map<string, Contribution>();
-  private layers = new Map<number, LayerSolution>();
+  private layers = new Map<number, Solved>();
   private focus = new Map<number, Focus>();
   private smoothing: { looks: number; start: Uint32Array; cell: Uint16Array; weight: Float32Array } | null = null;
 
@@ -382,18 +414,8 @@ export class LightSolver {
 
   /** Stores one light's direct light (lux per sample at an output of 1). */
   setContribution(light: Light, dense: Float32Array) {
-    let used = 0;
-    for (let i = 0; i < dense.length; i += 1) if (dense[i] > 0) used += 1;
-    const index = new Uint32Array(used);
-    const value = new Float32Array(used);
-    let k = 0;
-    for (let i = 0; i < dense.length; i += 1) {
-      if (dense[i] > 0) {
-        index[k] = i;
-        value[k] = dense[i];
-        k += 1;
-      }
-    }
+    const index = placesOf(dense);
+    const value = Float32Array.from(index, (i) => dense[i]);
     this.contributions.set(light.id, { light, index, value, scale: light.output, layer: light.layer });
   }
 
@@ -460,7 +482,7 @@ export class LightSolver {
     // While something is being dragged there is no time for this.
     const focus = this.focusOf(layer, cellDirect, options.maxRays !== undefined);
     const bounced = this.bounce(cellDirect, focus, previous, options.maxRays ?? Infinity, options.maxBounces ?? 12);
-    this.layers.set(layer, { direct, toward, bounced });
+    this.layers.set(layer, { cellDirect, bounced });
     return { direct, toward, bounced: this.smooth(bounced) };
   }
 
@@ -692,12 +714,8 @@ export class LightSolver {
         values[i * 3 + 2] += lux;
       }
     }
-    for (const [layer, solution] of this.layers) {
+    for (const [layer, { cellDirect, bounced }] of this.layers) {
       const values = forLayer(layer);
-      const cellDirect = new Float32Array(surfaces.cellCount);
-      for (let i = 0; i < surfaces.sampleCount; i += 1) {
-        cellDirect[surfaces.sampleCell[i]] += solution.direct[i] * (surfaces.area[i] + 1e-9);
-      }
       const focus = this.focus.get(layer);
       const aimed = new Float32Array(count * 3);
       if (focus) aim(surfaces, focus, points, normals, 0, count, aimed);
@@ -707,11 +725,11 @@ export class LightSolver {
         for (let r = 0; r < rays; r += 1) {
           const h = hits[i * rays + r];
           if (h === NO_CELL) continue;
-          let lux = cellDirect[h] / surfaces.cellArea[h];
+          let lux = cellDirect[h];
           if (focus && focus.chance[h] > 0) lux *= foundByChance(surfaces, focus, points, normals, i, h);
           for (let k = 0; k < 3; k += 1) {
             values[i * 3 + k] +=
-              (surfaces.cellReflectance[h * 3 + k] * (lux + solution.bounced[h * 3 + k])) / rays;
+              (surfaces.cellReflectance[h * 3 + k] * (lux + bounced[h * 3 + k])) / rays;
           }
         }
       }
@@ -729,7 +747,7 @@ export type LayerMix = {
 
 /** Combines solved layers into the light each vertex shows. Runs on the main thread. */
 export class LightField {
-  private layers = new Map<number, LayerSolution>();
+  private layers = new Map<number, PackedLayer>();
   private cells: Float32Array;
 
   constructor(
@@ -741,8 +759,8 @@ export class LightField {
     this.cells = new Float32Array(cellCount * 3);
   }
 
-  setLayer(layer: number, solution: LayerSolution) {
-    this.layers.set(layer, solution);
+  setLayer(layer: number, solution: LayerSolution | PackedLayer) {
+    this.layers.set(layer, "index" in solution ? solution : packed(solution));
   }
 
   removeLayer(layer: number) {
@@ -753,9 +771,9 @@ export class LightField {
     return [...this.layers.keys()];
   }
 
-  /** Lux per sample straight from a layer's lights at full output, or null while that isn't known. */
-  directOf(layer: number): Float32Array | null {
-    return this.layers.get(layer)?.direct ?? null;
+  /** The samples that a layer's lights shine straight on, with the lux at full output, or null while that isn't known. */
+  directOf(layer: number): Pick<PackedLayer, "index" | "direct"> | null {
+    return this.layers.get(layer) ?? null;
   }
 
   /**
@@ -768,9 +786,9 @@ export class LightField {
     const share = new Float32Array(cellCount);
     for (let k = 0; k < sampleCount * 4; k += 1) share[blendCell[k]] += blendWeight[k] * weights[k >> 2];
     const result = new Map<number, Rgb>();
-    for (const [layer, { direct, bounced }] of this.layers) {
+    for (const [layer, { index, direct, bounced }] of this.layers) {
       let lamps = 0;
-      for (let i = 0; i < sampleCount; i += 1) lamps += direct[i] * weights[i];
+      for (let k = 0; k < index.length; k += 1) lamps += direct[k] * weights[index[k]];
       const rgb: Rgb = [lamps, lamps, lamps];
       for (let c = 0; c < cellCount; c += 1) {
         rgb[0] += bounced[c * 3] * share[c];
@@ -789,15 +807,12 @@ export class LightField {
   compose(mix: Map<number, LayerMix>, out: Float32Array, toward?: Float32Array) {
     const { sampleCount, cellCount, cells, blendCell, blendWeight } = this;
     cells.fill(0);
-    const active: Array<{ direct: Float32Array; toward: Float32Array; level: number; r: number; g: number; b: number }> = [];
-    for (const [layer, solution] of this.layers) {
-      const settings = mix.get(layer);
-      if (!settings || settings.level <= 0) continue;
-      const r = settings.color[0] * settings.level;
-      const g = settings.color[1] * settings.level;
-      const b = settings.color[2] * settings.level;
-      active.push({ direct: solution.direct, toward: solution.toward, level: settings.level, r, g, b });
-      const { bounced } = solution;
+    toward?.fill(0);
+    const active = [...this.layers].flatMap(([layer, solution]) => {
+      const { level, color } = mix.get(layer) ?? { level: 0, color: [0, 0, 0] };
+      return level > 0 ? [{ ...solution, level, r: color[0] * level, g: color[1] * level, b: color[2] * level }] : [];
+    });
+    for (const { bounced, r, g, b } of active) {
       for (let c = 0; c < cellCount; c += 1) {
         cells[c * 3] += bounced[c * 3] * r;
         cells[c * 3 + 1] += bounced[c * 3 + 1] * g;
@@ -808,9 +823,6 @@ export class LightField {
       let r = 0;
       let g = 0;
       let b = 0;
-      let x = 0;
-      let y = 0;
-      let z = 0;
       for (let k = i * 4; k < i * 4 + 4; k += 1) {
         const w = blendWeight[k];
         if (w === 0) continue;
@@ -819,24 +831,20 @@ export class LightField {
         g += cells[c + 1] * w;
         b += cells[c + 2] * w;
       }
-      for (let a = 0; a < active.length; a += 1) {
-        const item = active[a];
-        const lux = item.direct[i];
-        if (lux === 0) continue;
-        r += lux * item.r;
-        g += lux * item.g;
-        b += lux * item.b;
-        x += item.toward[i * 3] * item.level;
-        y += item.toward[i * 3 + 1] * item.level;
-        z += item.toward[i * 3 + 2] * item.level;
-      }
       out[i * 3] = r;
       out[i * 3 + 1] = g;
       out[i * 3 + 2] = b;
-      if (toward) {
-        toward[i * 3] = x;
-        toward[i * 3 + 1] = y;
-        toward[i * 3 + 2] = z;
+    }
+    for (const { index, direct, toward: from, level, r, g, b } of active) {
+      for (let k = 0; k < index.length; k += 1) {
+        const o = index[k] * 3;
+        out[o] += direct[k] * r;
+        out[o + 1] += direct[k] * g;
+        out[o + 2] += direct[k] * b;
+        if (!toward) continue;
+        toward[o] += from[k * 3] * level;
+        toward[o + 1] += from[k * 3 + 1] * level;
+        toward[o + 2] += from[k * 3 + 2] * level;
       }
     }
   }

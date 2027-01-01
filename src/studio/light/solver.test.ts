@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { beamTable, buildTable, hungTubeTable, lambertTable, omniTable, tubeTable } from "../photometry/distribution";
 import { buildBvh, closestHit, HIT, isBlocked } from "./bvh";
 import { directLight, normalize, type Light, type LineLight, type PointLight, type RingLight, type Vec3 } from "./lights";
-import { LightField, lightPoint, LightSolver, RAY_BATCH } from "./solver";
+import { LightField, lightPoint, LightSolver, packed, RAY_BATCH } from "./solver";
 import { buildSurfaces, type SolverMesh } from "./surfaces";
-import { boxRoom, join, patch } from "./testScene";
+import { boxRoom, join, moved, patch } from "./testScene";
 
 const downlight = (extra: Partial<PointLight> = {}): PointLight => ({
   id: "a",
@@ -634,6 +634,22 @@ describe("bounced light", () => {
     const second = mix(0, 1);
     for (let i = 0; i < both.length; i += 37) expect(both[i]).toBeCloseTo(first[i] * 0.5 + second[i], 2);
     expect(mix(0, 0).every((value) => value === 0)).toBe(true);
+  });
+
+  it("takes up room for the places that a light reaches, not for the whole home", () => {
+    /** Bytes of light straight from one lamp in each room of a row, every one a zone of its own. */
+    const bytesIn = (rooms: number) => {
+      const solver = new LightSolver(buildSurfaces(Array.from({ length: rooms }, (_, i) => boxRoom(3, 3, 3, 0.5, 0.5).map((side) => moved(side, [i * 4, 0, 0]))).flat()));
+      solver.traceBatch();
+      const layers = Array.from({ length: rooms }, (_, layer) => {
+        solver.solveLight(downlight({ id: String(layer), layer, position: [layer * 4, 2.7, 0] }));
+        return packed(solver.solveLayer(layer));
+      });
+      // Nothing per sample stays behind in the solver.
+      for (const values of Object.values(solver.layerSolution(0)!)) expect(values.length).toBeLessThanOrEqual(solver.surfaces.cellCount * 3);
+      return layers.reduce((sum, { index, direct, toward }) => sum + index.byteLength + direct.byteLength + toward.byteLength, 0);
+    };
+    expect(bytesIn(8) / bytesIn(2)).toBeCloseTo(4, 1);
   });
 
   it("averages each layer over the surfaces without composing a picture", () => {
