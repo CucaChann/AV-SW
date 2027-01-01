@@ -112,8 +112,9 @@ tall closets and bookcases. Washing a wall with light is a step of its own: clic
 the wall, or choose *Lay out a group* at a product.
 
 The brands are Lutron's (Ketra, Rania, Lumaris, Orluna, Finiré), DMF, QTL, Lucifer,
-PureEdge, Visual Comfort's (Element, Entra, Verse), Delta Light, Modular, WAC, CSL
-and Nora. [PRODUCT-LIBRARY.md](PRODUCT-LIBRARY.md) says what each of them covers.
+PureEdge, Visual Comfort's (Element, Entra, Essence, Reflections, Verse), Delta Light,
+Modular, WAC, CSL and Nora. [PRODUCT-LIBRARY.md](PRODUCT-LIBRARY.md) says what each
+of them covers and what is still missing.
 
 **By hand.**
 
