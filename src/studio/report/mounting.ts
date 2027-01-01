@@ -93,7 +93,7 @@ function outsideRoom(room: Room, [x, y, z]: Vec3, top: number) {
 type OffSurface = { surface: "ceiling" | "wall"; hidden: boolean; where: string };
 
 /** How far a fixture is from its surface; null when it is where it should be or nobody can tell. */
-function offSurface({ document: { room, view } }: ReportInput, { fixture }: FixtureFacts, found: Surfaces): OffSurface | null {
+function offSurface({ document: { room, view }, scene }: ReportInput, { fixture }: FixtureFacts, found: Surfaces): OffSurface | null {
   const { position, normal, mount } = fixture;
   if (mount === "ceiling" || mount === "pendant") {
     const [x, y, z] = position;
@@ -108,8 +108,13 @@ function offSurface({ document: { room, view } }: ReportInput, { fixture }: Fixt
   if (mount === "wall") {
     const wall = wallBehind(room, position, normal);
     if (!wall) return null;
-    const { origin, z: inward } = wallFrame(room, wall);
-    const gap = dot([position[0] - origin[0], position[1] - origin[1], position[2] - origin[2]], inward);
+    const { origin, x: right, z: inward } = wallFrame(room, wall);
+    const from: Vec3 = [position[0] - origin[0], position[1] - origin[1], position[2] - origin[2]];
+    const [u, gap] = [dot(from, right), dot(from, inward)];
+    // In a window or a door there is no wall to be on.
+    if (Math.abs(gap) <= SLACK && scene.openings.some((hole) => hole.wall === wall && u > hole.u0 && u < hole.u1 && from[1] > hole.v0 && from[1] < hole.v1)) {
+      return { surface: "wall", hidden: false, where: `over an opening in ${theSurface(room, wall)}` };
+    }
     if (Math.abs(gap) <= SLACK || found.onElement(position)) return null;
     return { surface: "wall", hidden: false, where: `${formatLength(Math.abs(gap), view.units)} in front of ${theSurface(room, wall)}` };
   }

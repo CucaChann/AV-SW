@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import { extentOf } from "../catalog/bodies";
 import { HANGING_BAR } from "../catalog/testing/lines";
 import { createCatalog, type LightFamily } from "../catalog/types";
+import { startFromPlan } from "../model/fromPlan";
 import { addElement, addIes, addRun, defaultChoice } from "../model/operations";
 import { updateRoom } from "../model/roomChange";
 import type { Element, StudioDocument, Vec3 } from "../model/types";
 import { inches } from "../model/units";
+import { HOUSES } from "../plan/testing/houses";
+import { wallFrame } from "../scene/frames";
 import { checks } from "./checks";
 import type { Finding } from "./findings";
 import { catalog, choose, emptyRoom, KURV, sceneOf, TEST_BAR, TEST_SPOT, TestRoom } from "./testRoom";
@@ -348,6 +351,33 @@ describe("checks on aim and position", () => {
       ["check", 'D2: 4" in front of the north wall. Move it back onto the wall.'],
       ["check", 'D3: 4" in front of the west wall. Move it back onto the wall.'],
     ]);
+  });
+
+  it("finds wall lights that hang in a window, a door or a passage", () => {
+    const { room, zone } = spots();
+    const wall = (along: number, height: number) => room.fixture(zone, spot, 0, 0, { mount: "wall", position: [along, height, -2.5], normal: [0, 0, 1] });
+    for (const [kind, along] of [["window", -2.5], ["door", 0], ["passage", 2.5]] as const) {
+      room.document = addElement(room.document, element({ kind, name: kind, along, elevation: kind === "window" ? 1 : 0 })).document;
+      wall(along, 1.8);
+    }
+    // There is a wall beside them and under the window.
+    for (const [along, height] of [[-1.2, 1.8], [1.2, 1.8], [-2.5, 0.5]]) wall(along, height);
+    expect(brief(titled(room.document, "Not on the wall"))).toEqual([
+      ["check", "D1 to D3: over an opening in the north wall. Move them back onto the wall."],
+    ]);
+  });
+
+  it("knows the doors of a home from both of their rooms", () => {
+    const room = new TestRoom();
+    room.document = { ...startFromPlan(HOUSES.bay, { name: "Home", height: 2.9 }), fixtures: [], zones: [] };
+    const zone = room.zone("Art", "0-10v");
+    const doors = sceneOf(room.document).openings.filter(({ window, depth }) => !window && depth);
+    for (const { wall, u0, u1 } of doors) {
+      const { origin, z } = wallFrame(room.document.room, wall, (u0 + u1) / 2);
+      room.fixture(zone, spot, 0, 0, { mount: "wall", position: [origin[0], 1.5, origin[2]], normal: z });
+    }
+    expect(doors.length).toBeGreaterThan(3);
+    expect(titled(room.document, "Not on the wall").flatMap(({ tags }) => tags)).toHaveLength(doors.length);
   });
 
   it("leaves lights on millwork alone", () => {
