@@ -1,5 +1,6 @@
 /** Sets the size of a drawing: the best guess and why, other guesses, or a distance that is measured by hand. */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LONGEST } from "../../model/fromPlan";
 import { formatAbout, formatLength, parseLength, type UnitSystem } from "../../model/units";
 import type { Found, ScaleGuess } from "../../plan/detect";
 import { distance, type Bounds } from "../../plan/geometry";
@@ -40,6 +41,16 @@ type Ruler = { a: Point; b: Point; /** What it really is; null until it was type
 const SURE = 0.8;
 /** The plan is looked for a moment after the size was changed. */
 const WAIT = 200;
+/** A sheet shows no more than this around the longest home, metres. */
+const WIDEST_SHEET = LONGEST * 10;
+
+/** What two areas have in common. */
+const shared = (one: Bounds, two: Bounds): Bounds => ({
+  left: Math.max(one.left, two.left),
+  right: Math.min(one.right, two.right),
+  top: Math.max(one.top, two.top),
+  bottom: Math.min(one.bottom, two.bottom),
+});
 
 /** Looks for the walls at a size, to show what it means; the answer is used again when it is chosen. */
 function useFound(sheet: Sheet, meters: number | null, within: Bounds | null) {
@@ -74,12 +85,19 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
 
   const measured = ruler?.meters ? ruler.meters / distance(ruler.a, ruler.b) : null;
   const meters = choice === "measured" ? measured : (guesses[choice]?.meters ?? null);
-  const { found, busy } = useFound(sheet, meters, frame);
-  const building = useMemo(() => (found ? buildingOn(found) : null), [found]);
   // Both stay while another size is tried, so that the sizes can be compared.
   const known = useRef<{ building: Bounds; door: Door | null } | null>(null);
+  const longest = ({ left, right, top, bottom }: Bounds) => Math.max(right - left, bottom - top) * (meters ?? 0);
+  const around = frame ?? sheet.bounds;
+  const before = known.current ? longest(shared(known.current.building, around)) > LONGEST : false;
+  const crowded = longest(around) > WIDEST_SHEET;
+  // On something as large as a town, walls are looked for in vain, and for minutes.
+  const { found, busy } = useFound(sheet, before || crowded ? null : meters, frame);
+  const building = useMemo(() => (found ? buildingOn(found) : null), [found]);
   if (found && building && known.current?.building !== building) known.current = { building, door: doorIn(found) ?? known.current?.door ?? null };
-  const area = building ?? known.current?.building ?? frame ?? sheet.bounds;
+  const area = building ?? known.current?.building ?? around;
+  const tooLong = before || (building !== null && longest(building) > LONGEST);
+  const tooLarge = tooLong || crowded;
   const drawn = useMemo(() => doorOf(sheet, building ?? frame ?? undefined), [sheet, building, frame]);
   const door = known.current?.door ?? drawn;
   const walls = useMemo(() => {
@@ -179,7 +197,7 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
         </h1>
         <small>{sheet.name}</small>
         <span className="st-spacer" />
-        <Button primary disabled={meters === null} onClick={() => meters !== null && onUse({ meters, within: frame, found }, { choice, ruler, frame })}>
+        <Button primary disabled={meters === null || tooLarge} onClick={() => meters !== null && onUse({ meters, within: frame, found }, { choice, ruler, frame })}>
           Use this size
         </Button>
       </header>
@@ -311,10 +329,12 @@ export function SizeStep({ sheet, guesses, choices, units, onUnits, onUse, onBac
               ) : null}
             </dl>
           ) : null}
-          {building && !odd && door ? <p className="st-note pl-result">The walls that were found are orange. If the building or the door has the wrong size, choose another one or measure.</p> : null}
+          {tooLong ? <p className="st-note pl-result is-warning">A home can be {formatAbout(LONGEST, units, true)} long at most, so this size can't be right. Choose another one or measure.</p> : null}
+          {crowded && !tooLong ? <p className="st-note pl-result is-warning">At this size the drawing is too large to find a home in it. Choose another one or measure. If it is right, frame the plan.</p> : null}
+          {building && !odd && !tooLarge && door ? <p className="st-note pl-result">The walls that were found are orange. If the building or the door has the wrong size, choose another one or measure.</p> : null}
           {building && !door ? <p className="st-note pl-result is-warning">No doors were found. Check that this page is the plan, and that the building has the right size.</p> : null}
-          {odd ? <p className="st-note pl-result is-warning">Doors are usually between {units === "imperial" ? `2'-0" and 4'-0"` : "60 and 120 cm"} wide, so this size is probably wrong.</p> : null}
-          {meters !== null && !busy && !building ? <p className="st-note pl-result is-warning">No walls were found at this size. Try another one, or go on and draw them over the drawing.</p> : null}
+          {odd && !tooLarge ? <p className="st-note pl-result is-warning">Doors are usually between {units === "imperial" ? `2'-0" and 4'-0"` : "60 and 120 cm"} wide, so this size is probably wrong.</p> : null}
+          {meters !== null && !busy && !building && !tooLarge ? <p className="st-note pl-result is-warning">No walls were found at this size. Try another one, or go on and draw them over the drawing.</p> : null}
           {busy && !odd ? (
             <p className="st-note pl-result" role="status">
               Looking for walls at this size…

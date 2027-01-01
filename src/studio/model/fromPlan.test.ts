@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { removeAll, scalePlan, setRoom } from "../plan/edit";
 import { distance } from "../plan/geometry";
 import { HOUSES } from "../plan/testing/houses";
 import type { PlanDraft } from "../plan/types";
 import { buildScene } from "../scene/build";
 import { shellOf } from "../scene/shell";
-import { openingsOf, startFromPlan } from "./fromPlan";
+import { cantBuild, openingsOf, startFromPlan, tooLarge } from "./fromPlan";
+import { parseStudioDocument } from "./schema";
 
 const homes = Object.entries(HOUSES);
 const start = (draft: PlanDraft) => startFromPlan(draft, { name: "Home", height: 2.8 });
@@ -105,5 +107,33 @@ describe("a home from a floor plan", () => {
       expect(Math.abs(left + right)).toBeLessThan(0.35);
       expect(Math.abs(top + bottom)).toBeLessThan(0.35);
     }
+  });
+});
+
+describe("a plan that can't become a home", () => {
+  const opens = (draft: PlanDraft) => {
+    try {
+      return parseStudioDocument(JSON.parse(JSON.stringify(start(draft)))).room.width > 0;
+    } catch {
+      return false;
+    }
+  };
+
+  it.each(homes)("is every one that couldn't be opened again, and no other: the %s", (_, draft) => {
+    for (const factor of [0.05, 0.1, 1, 4, 8, 10, 12, 14, 30]) {
+      const sized = scalePlan(draft, factor);
+      expect(cantBuild(sized, "imperial") === null, `${factor} times as large`).toBe(opens(sized));
+    }
+  });
+
+  it("says what is wrong with it", () => {
+    const shafts = HOUSES.flat.plan.rooms.reduce((draft, { id }) => setRoom(draft, id, { shaft: true }), HOUSES.flat);
+    expect(opens(shafts)).toBe(false);
+    expect(cantBuild(shafts, "imperial")).toMatch(/^Every room is marked as a shaft/);
+    const open = removeAll(HOUSES.flat, new Set(HOUSES.flat.plan.walls.map(({ id }) => id)));
+    expect(cantBuild(open, "imperial")).toMatch(/^Draw walls all the way around/);
+    // 18 m, measured by 708 feet where it is 708 inches.
+    expect(tooLarge(scalePlan(HOUSES.manor, 12).plan, "imperial")).toBe(`At this size the plan is 708'-8" long, and a home can be 656'-2" at most`);
+    expect(tooLarge(scalePlan(HOUSES.villa, 8).plan, "metric")).toBe("At this size there is a wall 4.00 m thick, and 3.00 m is the most");
   });
 });

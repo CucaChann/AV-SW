@@ -30,6 +30,18 @@ describe("typing a length", () => {
     }
   });
 
+  it("reads it as what comes closer to what was measured", () => {
+    const about = (text: string, meters: number, units: "imperial" | "metric" = "imperial") => lengthWithin(text, units, 0.05, 300, meters);
+    // A wall 59 ft long, written in inches or in feet.
+    expect(about("708", 18)).toBeCloseTo(inches(708), 6);
+    expect(about("59", 18)).toBeCloseTo(feet(59), 6);
+    expect(about("59", 1.6)).toBeCloseTo(inches(59), 6);
+    expect(about("18000", 17.4, "metric")).toBeCloseTo(18, 6);
+    expect(about("18", 17.4, "metric")).toBeCloseTo(18, 6);
+    // With its unit it means that one.
+    expect(about("708'", 18)).toBeCloseTo(feet(708), 6);
+  });
+
   it("refuses what doesn't fit instead of cutting it", () => {
     for (const text of ["-3", "40", "1'", "25ft", "8 m", "wide", ""]) expect(lengthWithin(text, "imperial", ...roomHeight), text).toBeNull();
     expect(lengthWithin("29", "metric", ...roomHeight)).toBeNull();

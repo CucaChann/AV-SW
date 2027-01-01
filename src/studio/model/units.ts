@@ -109,12 +109,16 @@ export function readNumber(text: string): number | null {
   return text.trim() && Number.isFinite(number) ? number : null;
 }
 
-/** Reads a length for a field with limits; null when it is no length or outside them. */
-export function lengthWithin(text: string, units: UnitSystem, min: number, max: number): number | null {
+/**
+ * Reads a length for a field with limits; null when it is no length or outside
+ * them. When it is `about` so long, a bare number means the unit that comes closer.
+ */
+export function lengthWithin(text: string, units: UnitSystem, min: number, max: number, about = Infinity): number | null {
   // People can only type the limits as they are printed, a little rounded.
   const printed = (limit: number) => parseLength(formatLength(limit, units), units) ?? limit;
   const [low, high] = [Math.min(min, printed(min)), Math.max(max, printed(max))];
   const fits = (meters: number) => meters >= low && meters <= high;
-  const meters = parseLength(text, units, fits);
+  const likely = about * Math.sqrt(units === "imperial" ? 12 : 1000);
+  const meters = parseLength(text, units, (meant) => fits(meant) && meant < likely);
   return meters !== null && fits(meters) ? Math.min(max, Math.max(min, meters)) : null;
 }

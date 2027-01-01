@@ -8,7 +8,7 @@ import { getElementDefinition } from "../scene/elements";
 import { beyond, shellOf, type Face } from "../scene/shell";
 import { newId } from "./ids";
 import type { Element, Room, StudioDocument } from "./types";
-import { inches } from "./units";
+import { formatAbout, inches, type UnitSystem } from "./units";
 
 /** Room to leave between the top of an opening and the ceiling, metres. */
 const OVER = 0.03;
@@ -148,6 +148,27 @@ const outside = ({ share, ends }: { share: number; ends: Ends }) => Math.max(0, 
 export function sizeOf(plan: FloorPlan): Pick<Room, "width" | "depth"> {
   const reach = (values: number[]) => Math.max(0.5, ...values.map(Math.abs)) * 2;
   return { width: reach(plan.corners.map(({ x }) => x)), depth: reach(plan.corners.map(({ z }) => z)) };
+}
+
+/** Longer homes and thicker walls than these, in metres, can't be opened again once they are saved. */
+export const LONGEST = 200;
+export const THICKEST = 3;
+
+/** Why a plan is too large for a home, in words; null when it isn't. */
+export function tooLarge({ corners, walls }: FloorPlan, units: UnitSystem): string | null {
+  const reach = (values: number[]) => Math.max(0, ...values) - Math.min(...values);
+  const long = corners.length === 0 ? 0 : Math.max(reach(corners.map(({ x }) => x)), reach(corners.map(({ z }) => z)));
+  const thick = Math.max(0, ...walls.map(({ thickness }) => thickness));
+  if (long > LONGEST) return `At this size the plan is ${formatAbout(long, units)} long, and a home can be ${formatAbout(LONGEST, units, true)} at most`;
+  if (thick > THICKEST) return `At this size there is a wall ${formatAbout(thick, units)} thick, and ${formatAbout(THICKEST, units, true)} is the most`;
+  return null;
+}
+
+/** Why a plan can't become a home, in words; null when it can. */
+export function cantBuild({ plan }: PlanDraft, units: UnitSystem): string | null {
+  if (plan.rooms.length === 0) return "Draw walls all the way around a room first";
+  if (plan.rooms.every(({ shaft }) => shaft)) return "Every room is marked as a shaft or closed space. Turn that off for one of them first";
+  return tooLarge(plan, units);
 }
 
 /** The plan with its middle at x = z = 0. */

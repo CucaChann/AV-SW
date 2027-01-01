@@ -5,14 +5,14 @@ import { placeRooms } from "../plan/rooms";
 import type { FloorPlan } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
 import { hasPlan, shellOf } from "../scene/shell";
-import { sizeOf } from "./fromPlan";
+import { LONGEST, sizeOf, THICKEST } from "./fromPlan";
 import type { Element, Room, StudioDocument } from "./types";
 import { upgraded } from "./upgrade";
 
 /** Longest name or note, in characters. Text fields stop there. */
 export const TEXT_LENGTH = 4000;
 /** Farthest place, in metres from the middle of the room. */
-const FAR = 100;
+const FAR = LONGEST / 2;
 
 const id = z.string().min(1).max(200);
 // A long text is no reason to lose the room. It is cut, but never through the middle of a character.
@@ -44,7 +44,7 @@ const storey = number.min(1.8).max(12);
 
 const plan = z.object({
   corners: z.array(z.object({ id, x: place, z: place })).max(5000),
-  walls: z.array(z.object({ id, from: id, to: id, thickness: number.min(0).max(3), open: z.boolean().optional() })).max(5000),
+  walls: z.array(z.object({ id, from: id, to: id, thickness: number.min(0).max(THICKEST), open: z.boolean().optional() })).max(5000),
   rooms: z.array(z.object({ id, name: label, x: place, z: place, height: storey.optional(), ceiling: ceiling.optional(), shaft: z.boolean().optional(), use: z.enum(ROOM_KINDS).optional() })).max(2000),
   // Without its drawing a plan is still whole. Only pictures inside the file: nothing is fetched because a file says so.
   underlay: z

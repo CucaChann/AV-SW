@@ -393,7 +393,7 @@ export function FloorPart({ rooms, units, onUnits, ceiling, onCeiling, checks, o
 }
 
 /** Shows a measured distance, and lets the plan be made larger or smaller with it. */
-export function MeasurePart({ measured, units, onSize, onClose }: { measured: number | null; units: UnitSystem; onSize(meters: number): void; onClose(): void }) {
+export function MeasurePart({ measured, units, onSize, onClose }: { measured: number | null; units: UnitSystem; /** Says why not when the plan can't have that size. */ onSize(meters: number): string | void; onClose(): void }) {
   return (
     <>
       <Head title="Measure" detail={measured === null ? `${click()} two places` : formatAbout(measured, units)} onClose={onClose} />
@@ -403,7 +403,7 @@ export function MeasurePart({ measured, units, onSize, onClose }: { measured: nu
         ) : (
           <>
             <Field label="Real distance" hint="Type another distance here only if the whole plan has the wrong size. Everything becomes larger or smaller with it.">
-              <LengthInput key={measured} value={measured} units={units} min={0.05} max={300} label="Real distance" onCommit={onSize} />
+              <LengthInput key={measured} value={measured} units={units} min={0.05} max={300} about={measured} label="Real distance" onCommit={onSize} />
             </Field>
           </>
         )}

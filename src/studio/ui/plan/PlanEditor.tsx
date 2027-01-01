@@ -1,5 +1,6 @@
 /** Corrects a plan: what was found in a drawing, or one that is drawn on an empty sheet. */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { cantBuild, tooLarge } from "../../model/fromPlan";
 import { newId } from "../../model/operations";
 import { formatAbout, formatLength, METERS_PER_FOOT, METERS_PER_INCH, parseLength, type UnitSystem } from "../../model/units";
 import { addOpening, addWall, freeStretches, loose, moveCorner, moveOpening, moveWall, removeAll, removeCorner, removeOpening, removeWall, resizeOpening, roomsOf, scalePlan, settle, SHORTEST_WALL, splitWall, THICKNESS, turnPlan } from "../../plan/edit";
@@ -689,7 +690,11 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
     // The first walls get a thickness that is usual there.
     if (now.plan.walls.length === 0) setThickness(THICKNESSES[next][0]);
   };
-  const finish = () => (now.plan.rooms.length > 0 ? onDone({ draft: now, name, height: ceiling }) : setMessage("Draw walls all the way around a room first"));
+  const finish = () => {
+    const no = cantBuild(now, units);
+    if (no) setMessage(no);
+    else onDone({ draft: now, name, height: ceiling });
+  };
   // A long list of rooms isn't made anew for every move of the pointer.
   const floor = useMemo(
     () => (
@@ -863,6 +868,8 @@ export function PlanEditor({ draft: given, name: givenName = "Floor plan", heigh
             onClose={() => setTool("select")}
             onSize={(meters) => {
               const next = ruler ? scalePlan(now, meters / distance(...ruler)) : now;
+              const no = tooLarge(next.plan, units);
+              if (no) return no;
               commit(next);
               setTool("select");
               setMessage(`The plan is now measured by ${formatLength(meters, units)}`);

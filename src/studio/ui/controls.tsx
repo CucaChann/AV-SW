@@ -190,6 +190,7 @@ export function LengthInput({
   units,
   min = 0,
   max = 100,
+  about,
   onCommit,
   label,
 }: {
@@ -197,7 +198,10 @@ export function LengthInput({
   units: UnitSystem;
   min?: number;
   max?: number;
-  onCommit(meters: number): void;
+  /** Roughly how long it is, where the new length can't be far from that: tells feet from inches in a bare number. */
+  about?: number;
+  /** Return the reason in words to refuse a length. */
+  onCommit(meters: number): string | void;
   label?: string;
 }) {
   // A small room can leave less space than a setting asks for.
@@ -208,9 +212,8 @@ export function LengthInput({
       label={label}
       help={LENGTH_HELP[units]}
       onCommit={(text) => {
-        const meters = lengthWithin(text, units, low, max);
-        if (meters === null) return limits(formatLength(low, units), formatLength(max, units));
-        onCommit(meters);
+        const meters = lengthWithin(text, units, low, max, about);
+        return meters === null ? limits(formatLength(low, units), formatLength(max, units)) : onCommit(meters);
       }}
     />
   );
