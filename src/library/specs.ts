@@ -217,6 +217,7 @@ export const SPEC_REGISTRY = {
   "physical.suspensionLengthsIn": { label: "Cable and stem lengths", type: "number[]", unit: "in" },
   "physical.longestCableIn": { label: "Longest cable to order", type: "number", unit: "in" },
   "physical.longestStemIn": { label: "Longest stem to order", type: "number", unit: "in" },
+  "physical.ringDiametersIn": { label: "Ring diameters, from outside to outside", type: "number[]", unit: "in" },
   "physical.cordStemIn": { label: "Stem at the end of the cable", type: "number", unit: "in" },
   "physical.housingHeightIn": {
     label: "Height needed above the ceiling",

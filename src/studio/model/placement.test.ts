@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { barOf, cylinderOf, depthOf, extentOf, reachOf, shortestDrop } from "../catalog/bodies";
 import { GENERIC_FAMILIES } from "../catalog/generic";
+import { HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
 import { createCatalog, type LightOption } from "../catalog/types";
 import { depthInside } from "../plan/geometry";
 import { HOUSES } from "../plan/testing/houses";
@@ -16,7 +17,7 @@ import { TEMPLATES } from "./templates";
 import type { CeilingSpec, Element, Fixture, StudioDocument } from "./types";
 import { inches } from "./units";
 
-const catalog = createCatalog(GENERIC_FAMILIES);
+const catalog = createCatalog([...GENERIC_FAMILIES, HOOP, LOOP, UPRIGHT]);
 const empty = (): StudioDocument => TEMPLATES.find((item) => item.id === "empty")!.build(catalog);
 const family = (id: string) => catalog.get(id)!;
 
@@ -352,6 +353,24 @@ describe("the body of a light", () => {
     expect(put("generic-pendant-ring")).toBeNull();
     expect(put("generic-pendant-cylinder")).not.toBeNull();
     expect(put("generic-downlight")).not.toBeNull();
+  });
+
+  it("keeps a glowing ring or tube clear of the wall, one that hangs upright with its flat side to it", () => {
+    const back = -doc.room.depth / 2;
+    const gap = (id: string) => hung(doc, id, 0, back + 0.05).fixtures[0].position[2] - back;
+    expect(gap("pendant-hoop")).toBeGreaterThanOrEqual(0.5);
+    expect(gap("pendant-hoop")).toBeLessThan(0.53);
+    for (const id of ["pendant-loop", "pendant-tube"]) {
+      expect(gap(id), id).toBeGreaterThan(0.015);
+      expect(gap(id), id).toBeLessThan(0.1);
+    }
+    expect(hung(doc, "pendant-loop", 0, back + 0.05).fixtures[0].heading).toBe(90);
+    // Its edge is a metre below its top, so it hangs as low as it has to and no lower.
+    for (const id of ["pendant-loop", "pendant-tube"]) {
+      const from = hung(doc, id, 0, 0);
+      const { position, drop } = from.fixtures[0];
+      expect(position[1] - drop - 0.5, id).toBeCloseTo(Math.min(2.1, doc.room.height - shortestDrop(look(id)) - 0.5), 1);
+    }
   });
 
   it("keeps its front out of the next wall where two walls meet at a sharp angle", () => {

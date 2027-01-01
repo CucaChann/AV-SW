@@ -19,10 +19,9 @@ const SUNK = 0.0003;
 /** How far the edges reach down beside it. */
 const LIP = 0.0012;
 /** Where the three cables of a ring are, as angles. */
-const CABLES = [0.5, 0.5 + (Math.PI * 2) / 3, 0.5 + (Math.PI * 4) / 3];
-/** Half the width of its ceiling plate, and from the middle of that to each cable. */
-const WIDE = 0.085;
-const GRIP = WIDE * 0.7;
+export const CABLES = [0.5, 0.5 + (Math.PI * 2) / 3, 0.5 + (Math.PI * 4) / 3];
+/** Its ceiling plate: half its width, how high it is, and from its middle to each cable. */
+const PLATE_ABOVE = { wide: 0.085, high: 0.024, grip: 0.0595 };
 
 /** Metal band of a ring with its middle at y = 0, open above and below for the light. */
 const bandShape = (R: number, band: number, height: number, segments: number) =>
@@ -42,14 +41,14 @@ const bandShape = (R: number, band: number, height: number, segments: number) =>
   });
 
 /** Plate on the ceiling with three grips for the cables, below y = 0. */
-const ringCanopyShape = () =>
-  shape("ring canopy", [], (b) => {
-    turn(b, [[0, -0.024], [WIDE - 0.004, -0.024], [WIDE - 0.0012, -0.0232], [WIDE, -0.021], [WIDE, -0.0022], [WIDE - 0.001, -0.0014], [WIDE - 0.006, -0.0014], [WIDE - 0.006, -0.0001]], { segments: 44 });
+export const ringCanopyShape = ({ wide, high, grip: out } = PLATE_ABOVE) =>
+  shape("ring canopy", [wide, high, out], (b) => {
+    turn(b, [[0, -high], [wide - 0.004, -high], [wide - 0.0012, 0.0008 - high], [wide, 0.003 - high], [wide, -0.0022], [wide - 0.001, -0.0014], [wide - 0.006, -0.0014], [wide - 0.006, -0.0001]], { segments: 44 });
     for (const at of CABLES) {
-      const grip = b.placed({ origin: [Math.cos(at) * GRIP, 0, Math.sin(at) * GRIP], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] });
-      turn(grip, [[0.0014, -0.0318], [0.0036, -0.031], [0.0042, -0.0298], [0.0042, -0.0238]], { segments: 14 });
+      const grip = b.placed({ origin: [Math.cos(at) * out, -high, Math.sin(at) * out], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] });
+      turn(grip, [[0.0014, -0.0078], [0.0036, -0.007], [0.0042, -0.0058], [0.0042, 0.0002]], { segments: 14 });
     }
-    screw(b, [0, -0.024, 0], "y", -1, 0.0032, 0.0011);
+    screw(b, [0, -high, 0], "y", -1, 0.0032, 0.0011);
   });
 
 export function buildRing(placed: PlacedFixture, group: Group): FixtureVisual {
@@ -66,7 +65,7 @@ export function buildRing(placed: PlacedFixture, group: Group): FixtureVisual {
       const [c, s] = [Math.cos(at), Math.sin(at)];
       const low = R - band / 2;
       // One of them brings the current and is a little thicker.
-      b.tube([[c * low, height / 2 + 0.0105, s * low], [c * GRIP, drop - 0.031, s * GRIP]], i === 0 ? 0.0015 : 0.0009, { segments: 6, caps: false });
+      b.tube([[c * low, height / 2 + 0.0105, s * low], [c * PLATE_ABOVE.grip, drop - PLATE_ABOVE.high - 0.007, s * PLATE_ABOVE.grip]], i === 0 ? 0.0015 : 0.0009, { segments: 6, caps: false });
     }
   });
   add(group, cables, partMaterial("steel"));

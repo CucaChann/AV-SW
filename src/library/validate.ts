@@ -1,4 +1,4 @@
-import { cctFactors } from "./query";
+import { cctFactors, numberSpec } from "./query";
 import {
   AI_AGENTS,
   libraryFileSchema,
@@ -255,7 +255,7 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
     const family = families.get(row.familyId);
     if (!family) report(row.id, `unknown family "${row.familyId}"`);
     else if (!family.mounting) report(row.id, `family "${family.id}" needs a mounting`);
-    const refs = [row, row.measured, row.dimmingMethods, row.notOfferedIn].flatMap((fact) => fact?.source ?? []).concat(usageRefs(row));
+    const refs = [row, row.measured, row.dimmingMethods, row.notOfferedIn, row.maxLengthIn].flatMap((fact) => fact?.source ?? []).concat(usageRefs(row));
     checkSourceRefs(row.id, refs);
     checkReview(row.id, row.review, refs);
     const ranges = ["led.warmDimRangesK", "led.tunableRangesK"].flatMap((key) => {
@@ -285,6 +285,10 @@ function checkIntegrity(library: Library, fileOf: Map<string, string>) {
     if (wallWash && row.distribution !== "wall-wash") report(row.id, "wallWash belongs to wall-wash rows");
     if (notOfferedIn?.colorModes?.includes(colorMode)) report(row.id, `notOfferedIn rules out the row's own "${colorMode}"`);
     if (row.cctK && notOfferedIn?.cctK?.includes(row.cctK)) report(row.id, `notOfferedIn rules out the row's own ${row.cctK} K`);
+    const longest = family && numberSpec(family, "linear.maxLengthIn")?.value;
+    if (row.maxLengthIn && !(longest && row.maxLengthIn.value < longest)) {
+      report(row.id, "maxLengthIn is for a row that isn't made as long as the family's linear.maxLengthIn");
+    }
   }
 
   // A default that fits none of its rows does nothing, which is easy to miss.

@@ -18,8 +18,9 @@ import {
 } from "three";
 import { describe, expect, it } from "vitest";
 import { HANGING_BAR, HANGING_TUBE } from "../catalog/testing/lines";
+import { HOOP } from "../catalog/testing/tubes";
 import { createCatalog } from "../catalog/types";
-import { activeScene, addRun, defaultChoice } from "../model/operations";
+import { activeScene, addFixtures, addRun, defaultChoice } from "../model/operations";
 import type { Vec3 } from "../model/types";
 import type { Rgb } from "../photometry/color";
 import { getFinish, TEXTURE_DATA } from "../scene/finishes";
@@ -28,7 +29,7 @@ import { buildExportScene, spotCone } from "./exportScene";
 import { runLumens, sceneLighting } from "./lighting";
 import { buildLightsFile } from "./lightsFile";
 import { sharedFaces } from "./overlaps";
-import { bareRoom, choice, home, kitInput, NIGHT, template, withFixture } from "./testRoom";
+import { bareRoom, catalog, choice, home, kitInput, NIGHT, template, withFixture } from "./testRoom";
 
 const all = (root: Object3D) => {
   const objects: Object3D[] = [];
@@ -256,6 +257,28 @@ describe("lights in the 3D file", () => {
     for (const { z } of places) expect(z).toBeCloseTo(0, 5);
     expect(places.reduce((sum, { x }) => sum + x, 0)).toBeCloseTo(0, 5);
     expect(places[places.length - 1].x - places[0].x).toBeGreaterThan(0.6);
+  });
+
+  it("lights a ring from all around it, and a flat one that shines both ways with a cone each way", async () => {
+    const products = createCatalog([HOOP, catalog.get("generic-pendant-ring")!]);
+    for (const [family, kinds] of [[HOOP, 1], [products.get("generic-pendant-ring")!, 2]] as const) {
+      const document = addFixtures(bareRoom(1), [{ product: defaultChoice(family), mount: "pendant", position: [0.3, 2.7, 0], normal: [0, -1, 0], drop: 1 }]).document;
+      const { scene } = await buildExportScene(kitInput(document, products));
+      scene.updateMatrixWorld(true);
+      const lights = all(scene).filter((object): object is Light => object instanceof Light);
+      expect(lights.every((light) => (kinds === 1 ? light instanceof PointLight : light instanceof SpotLight)), family.id).toBe(true);
+      const places = lights.map((light) => light.getWorldPosition(new Vector3()));
+      const around = new Set(places.map(({ x, z }) => `${x.toFixed(4)} ${z.toFixed(4)}`));
+      expect(around.size, family.id).toBeGreaterThanOrEqual(6);
+      expect(lights.length, family.id).toBe(around.size * kinds);
+      for (const { x, y, z } of places) {
+        expect(y).toBeCloseTo(1.7, 4);
+        expect(Math.hypot(x - 0.3, z)).toBeGreaterThan(0.35);
+      }
+      const total = lights.reduce((sum, light) => sum + Number(light.userData.studio_lumens), 0);
+      expect(total / family.options[0].lumens!, family.id).toBeCloseTo(1, 2);
+      expect(new Set(lights.map(({ name }) => name)).size).toBe(lights.length);
+    }
   });
 
   it("makes cones that hold exactly the lumens of the beam", () => {

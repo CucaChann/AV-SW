@@ -31,6 +31,10 @@ export const FORMS: Record<FixtureForm, FormFacts> = {
   "pendant-shade": { mount: "pendant", place: "the ceiling, or what it hangs over,", sits: "Hangs", inGroups: false, builtIn: false },
   "pendant-ring": { mount: "pendant", place: "the ceiling, or what it hangs over,", sits: "Hangs", inGroups: false, builtIn: false },
   "pendant-bar": { mount: "pendant", place: "the ceiling, or what it hangs over,", sits: "Hangs", inGroups: false, builtIn: false, turns: true },
+  // Glowing tubes: a ring that hangs level, one that hangs upright, and a straight one that does.
+  "pendant-hoop": { mount: "pendant", place: "the ceiling, or what it hangs over,", sits: "Hangs", inGroups: false, builtIn: false },
+  "pendant-loop": { mount: "pendant", place: "the ceiling, or what it hangs over,", sits: "Hangs", inGroups: false, builtIn: false, turns: true },
+  "pendant-tube": { mount: "pendant", place: "the ceiling, or what it hangs over,", sits: "Hangs", inGroups: false, builtIn: false },
   sconce: { mount: "wall", place: "a wall", sits: "On the wall", inGroups: false, builtIn: false },
   "wall-cylinder": { mount: "wall", place: "a wall", sits: "On the wall", inGroups: false, builtIn: false, tilts: { always: false, unprinted: 30 } },
   "wall-up-down": { mount: "wall", place: "a wall", sits: "On the wall", inGroups: false, builtIn: false },
@@ -43,6 +47,9 @@ export const FORMS: Record<FixtureForm, FormFacts> = {
   "floor-lamp": { mount: "floor", place: "the floor", sits: "Stands", inGroups: false, builtIn: false },
   linear: { mount: "ceiling", place: "the ceiling", sits: "On the ceiling", inGroups: true, builtIn: true },
 };
+
+/** A pendant that is a glowing tube. It shines to all sides along its whole length. */
+export const isTube = ({ form }: { form: FixtureForm }) => form === "pendant-hoop" || form === "pendant-loop" || form === "pendant-tube";
 
 export const isPendant = ({ form }: { form: FixtureForm }) => FORMS[form].mount === "pendant";
 

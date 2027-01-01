@@ -11,7 +11,7 @@ import type { Fixture, ProductChoice, StudioDocument, Vec3 } from "../model/type
 import { fixtureSchedule } from "../report";
 import { buildScene } from "../scene/build";
 import { studioCatalog } from ".";
-import { barOf, bezelOf, cylinderOf, extentOf, globeOf, headOf, panelOf, plateOf, ringOf, shadeOf, shortestDrop } from "./bodies";
+import { barOf, bezelOf, cylinderOf, extentOf, globeOf, headOf, panelOf, plateOf, ringOf, shadeOf, shortestDrop, tubeOf } from "./bodies";
 import { FORMS } from "./forms";
 import { holdersFor } from "./lamps";
 import { resolveProduct } from "./resolve";
@@ -53,7 +53,7 @@ const everyone = lights.flatMap((family) => choicesOf(family).map(placed));
 const of = (family: LightFamily) => everyone.filter(({ fixture }) => fixture.product.familyId === family.id);
 
 /** Their light comes from the middle of what glows. */
-const AROUND_ITS_LIGHT: FixtureForm[] = ["table-lamp", "floor-lamp", "pendant-globe", "pendant-ring", "sconce", "wall-globe", "wall-up-down"];
+const AROUND_ITS_LIGHT: FixtureForm[] = ["table-lamp", "floor-lamp", "pendant-globe", "pendant-ring", "pendant-hoop", "pendant-loop", "pendant-tube", "sconce", "wall-globe", "wall-up-down"];
 
 const boxOf = (light: PlacedFixture) => {
   const { group, lens } = buildFixture(light);
@@ -154,6 +154,22 @@ describe("every light in the catalog", () => {
           near(across, ringOf(product).radius * 2);
           if (printed?.width) near(across, printed.width);
           break;
+        case "pendant-hoop":
+        case "pendant-loop": {
+          // As wide as it is called, with the clasps and the plate on the ceiling.
+          const { span } = product.option;
+          expect(across, id).toBeGreaterThan(span! - 0.003);
+          expect(across, id).toBeLessThan(span! + 0.004);
+          near(tubeOf(product).radius * 2, printed!.width!);
+          break;
+        }
+        case "pendant-tube": {
+          const { min, max } = boxOf(light).box;
+          near(max.x - min.x, 0.108);
+          near(height - dropOf(fixture, product) + product.option.span! / 2 - min.y, product.option.span!);
+          near(tubeOf(product).radius * 2, printed!.width!);
+          break;
+        }
         case "pendant-bar": {
           const { length } = barOf(product);
           near(across, length);

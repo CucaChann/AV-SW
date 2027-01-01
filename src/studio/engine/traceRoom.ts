@@ -14,6 +14,7 @@ import {
   type PerspectiveCamera,
   type Texture,
 } from "three";
+import { isTube } from "../catalog/forms";
 import { openingFaces, type LightPlan, type PlacedFixture, type PlacedRun } from "../light/assemble";
 import type { Light } from "../light/lights";
 import type { LayerMix } from "../light/solver";
@@ -331,10 +332,16 @@ export class TraceModel {
       const fixture = fixtures.find(({ placed: { fixture: { id } } }) => light.id === `fixture/${id}`);
       if (!fixture) return { light, radius: 0, lensArea: 0, diffuse: false };
       const { placed, visual } = fixture;
-      if (placed.ends) {
-        const [[ax, ay, az], [bx, by, bz]] = placed.ends;
+      if (light.kind === "line") {
+        const [[ax, ay, az], [bx, by, bz]] = [light.start, light.end];
         const width = visual.lensArea / Math.hypot(bx - ax, by - ay, bz - az);
+        // All around a tube is pi times as much as is seen of it.
+        if (visual.diffuse) return { light, radius: width / (2 * Math.PI), lensArea: visual.lensArea, diffuse: true };
         return { light, radius: width / 2, lensArea: width, diffuse: false };
+      }
+      if (light.kind === "ring") {
+        const width = visual.lensArea / (2 * Math.PI * Math.hypot(...light.halfU));
+        return { light, radius: width / (isTube(placed.product.option) ? 2 * Math.PI : 4), lensArea: visual.lensArea, diffuse: visual.diffuse };
       }
       // Half the width of a disc, or of a globe or shade as it is seen from the side.
       const radius = Math.sqrt(visual.lensArea) * (visual.diffuse ? 0.3 : 0.564);

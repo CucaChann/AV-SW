@@ -305,6 +305,31 @@ export function tubeTable(): DistributionTable {
   return buildTable((gamma, c) => Math.sqrt(Math.max(0, 1 - (Math.sin(gamma) * Math.cos(c)) ** 2)), 72, 180);
 }
 
+/**
+ * A glowing tube that hangs as one piece, from far away: its axis is straight
+ * down. A level ring is the same all around. One that hangs upright has its
+ * front along its plane, and sends the least that way.
+ */
+export function hungTubeTable(form: "hoop" | "loop" | "tube"): DistributionTable {
+  if (form === "tube") return buildTable((gamma) => Math.sin(gamma));
+  const pieces = 48;
+  return buildTable(
+    (gamma, c) => {
+      const [down, front, side] = [Math.cos(gamma), Math.sin(gamma) * Math.cos(c), Math.sin(gamma) * Math.sin(c)];
+      let sum = 0;
+      for (let k = 0; k < pieces; k += 1) {
+        const angle = ((k + 0.5) / pieces) * 2 * Math.PI;
+        // A piece of tube shines with the sine of the angle to the way it runs.
+        const along = Math.cos(angle) * front + Math.sin(angle) * (form === "hoop" ? side : down);
+        sum += Math.sqrt(Math.max(0, 1 - along * along));
+      }
+      return sum;
+    },
+    form === "hoop" ? 1 : 24,
+    90,
+  );
+}
+
 const bothWays = new WeakMap<DistributionTable, DistributionTable>();
 
 /** The same beam up and down, half of the lumens each way. One table for each beam, so that lights with the same one share it. */

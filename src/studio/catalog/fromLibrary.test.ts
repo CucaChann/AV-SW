@@ -271,6 +271,54 @@ describe("library products in the studio", () => {
     expect(version("wall", "Wall light, 7W", omni, "A smooth cylinder")).toMatchObject({ form: "wall-up-down", distribution: "omni", bothWays: undefined, square: undefined });
   });
 
+  describe("with a glowing tube that hangs as one piece", () => {
+    const tube = (description: string, specs: Family["specs"], rows: Array<Partial<Photometry>> = [{}]) =>
+      libraryLights(
+        library(
+          [family({ category: "lighting.linear", mounting: "pendant", description, specs: { "physical.widthIn": spec(1.2), ...specs } })],
+          rows.map((change, i) => row({ id: `tube-${i}`, label: "Diffused tube, 7 W/ft", distribution: "omni", beamAngleDeg: undefined, lumens: undefined, lumensPerFt: 1000, wattsPerFt: 7, ...change })),
+        ),
+      )[0];
+
+    it("makes a light of every size of a ring, with the light of the tube in it", () => {
+      const light = tube("Glowing ring that hangs level", { "physical.ringDiametersIn": spec([18, 36]) }, [{}, { label: "Woven tube, 7 W/ft", lumensPerFt: 900 }]);
+      expect(light.group).toBe("Pendants");
+      expect(light.options.map(({ id, label, form }) => [id, label, form])).toEqual([
+        ["tube-0:18", "18 in, Diffused tube, 7 W/ft", "pendant-hoop"],
+        ["tube-0:36", "36 in, Diffused tube, 7 W/ft", "pendant-hoop"],
+        ["tube-1:18", "18 in, Woven tube, 7 W/ft", "pendant-hoop"],
+        ["tube-1:36", "36 in, Woven tube, 7 W/ft", "pendant-hoop"],
+      ]);
+      const [, wide] = light.options;
+      // 36 in across from outside to outside, so the middle of the tube runs around 34.8 in.
+      const feet = (Math.PI * 34.8) / 12;
+      expect(wide).toMatchObject({ lumens: Math.round(1000 * feet), watts: Math.round(70 * feet) / 10, distribution: "omni" });
+      expect([wide.lumensPerFt, wide.wattsPerFt]).toEqual([undefined, undefined]);
+      expect(wide.span).toBeCloseTo(0.9144);
+      const { lumens, assumptions, table } = resolveProduct(createCatalog([light]), { ...defaultChoice(light), optionId: wide.id });
+      expect(lumens).toBe(Math.round(1000 * feet));
+      expect(assumptions.join()).toMatch(/times 9\.11 ft of it/);
+      expect(totalLight(table)).toBeCloseTo(1, 2);
+    });
+
+    it("hangs a ring upright where its description says so", () => {
+      expect(tube("Glowing ring that hangs upright from one cable", { "physical.ringDiametersIn": spec([24]) }).options[0]).toMatchObject({ form: "pendant-loop", label: "24 in, Diffused tube, 7 W/ft" });
+    });
+
+    it("offers an upright tube in the whole feet it is made in, and no longer than its output allows", () => {
+      const lengths = { "linear.minLengthIn": spec(18), "linear.maxLengthIn": spec(96), "linear.lengthIncrementIn": spec(2) };
+      const { options } = tube("Slim glowing tube that hangs upright from one cable", lengths, [{}, { lumensPerFt: 500, wattsPerFt: 3, maxLengthIn: { value: 48, source } }]);
+      expect(options.every(({ form }) => form === "pendant-tube")).toBe(true);
+      expect(options.map(({ id }) => id)).toEqual([...[24, 36, 48, 60, 72, 84, 96].map((inches) => `tube-0:${inches}`), ...[24, 36, 48].map((inches) => `tube-1:${inches}`)]);
+      expect(options[0]).toMatchObject({ lumens: 2000, watts: 14 });
+      expect(options[6].span).toBeCloseTo(2.4384);
+    });
+
+    it("leaves one that is drawn from end to end a line of light", () => {
+      expect(tube("Glowing tube on cables", { "physical.longestCableIn": spec(96) }).options[0]).toMatchObject({ form: "linear", lumensPerFt: 1000 });
+    });
+  });
+
   it("aims a track light unless the sheet says it is fixed", () => {
     const [light] = libraryLights(library([family({ mounting: "track" })], [row(), row({ id: "fixed", aiming: "fixed" }), row({ id: "aimed", aiming: "adjustable" })]));
     expect(light.options.map((option) => tiltLimit({ family: light, option }))).toEqual([

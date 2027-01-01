@@ -5,8 +5,8 @@
  * split by color temperature when a zone mixes products. Moving a dimmer then
  * only changes how layers are added up, so scenes switch instantly.
  */
-import { barOf, BEFORE_LENS, cylinderOf, gapOf, globeOf, headOf, KNUCKLE, panelOf, PLATE, SET_BACK, shortestDrop } from "../catalog/bodies";
-import { FORMS, isHangingLine } from "../catalog/forms";
+import { barOf, BEFORE_LENS, cylinderOf, gapOf, globeOf, headOf, KNUCKLE, panelOf, PLATE, ringOf, SET_BACK, shortestDrop, tubeOf } from "../catalog/bodies";
+import { FORMS, isHangingLine, isTube } from "../catalog/forms";
 import type { Catalog, ColorMode } from "../catalog/types";
 import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
 import { daylightOf, type Daylight } from "../daylight/daylight";
@@ -14,7 +14,7 @@ import { BANDS, bandShare, throughGlass, type Band } from "../daylight/sky";
 import { atHeight, cablesOf, lowEnough, type Cable } from "../model/hanging";
 import type { Fixture, LightingScene, LinearRun, Room, StudioDocument, Vec3, WallId } from "../model/types";
 import { cctToRgb, hexToLinear, luminanceOf, rgbToCct, tintUnder, unitLuminance, type Rgb } from "../photometry/color";
-import { buildTable, sampleTable } from "../photometry/distribution";
+import { buildTable, sampleTable, tubeTable } from "../photometry/distribution";
 import { faceOf, glassHeading, headingOf, headingToVector, nearestWall, wallFrame, wallNormal } from "../scene/frames";
 import { toWorld } from "../scene/meshBuilder";
 import type { LightSlot, Opening, SceneGeometry } from "../scene/types";
@@ -29,8 +29,10 @@ export type PlacedFixture = {
   axis: Vec3;
   front: Vec3;
   layer: number;
-  /** Ends of the glowing part of a bar; `position` is its middle. */
+  /** Ends of the glowing part of a bar or an upright tube; `position` is its middle. */
   ends?: [Vec3, Vec3];
+  /** For a light that comes from all around a ring: two of its radii at a right angle. `position` is its middle. */
+  ring?: [Vec3, Vec3];
   /** For lamps that stand: the way their cord leaves on the floor, east and south. */
   cord?: [number, number];
 };
@@ -191,6 +193,9 @@ function lightPlace(fixture: Fixture, product: ResolvedProduct, axis: Vec3): Vec
     case "pendant-shade":
     case "pendant-ring":
     case "pendant-bar":
+    case "pendant-hoop":
+    case "pendant-loop":
+    case "pendant-tube":
       return away(p, DOWN, dropOf(fixture, product));
     case "table-lamp":
     case "floor-lamp":
@@ -228,13 +233,46 @@ function lightPlace(fixture: Fixture, product: ResolvedProduct, axis: Vec3): Vec
 export function placeFixture(fixture: Fixture, product: ResolvedProduct, layer: number): PlacedFixture {
   const { axis, front } = lightAxes(fixture, product);
   const position = lightPlace(fixture, product, axis);
-  if (product.option.form !== "pendant-bar") return { fixture, product, position, axis, front, layer };
-  const half = barOf(product).length / 2 - BAR_END;
-  return { fixture, product, position, axis, front, layer, ends: [away(position, front, -half), away(position, front, half)] };
+  const placed: PlacedFixture = { fixture, product, position, axis, front, layer };
+  const ends = (along: Vec3, half: number): [Vec3, Vec3] => [away(position, along, -half), away(position, along, half)];
+  const ring = (other: Vec3, radius: number): [Vec3, Vec3] => [away([0, 0, 0], front, radius), away([0, 0, 0], other, radius)];
+  switch (product.option.form) {
+    case "pendant-bar":
+      return { ...placed, ends: ends(front, barOf(product).length / 2 - BAR_END) };
+    case "pendant-tube":
+      return { ...placed, ends: ends(axis, tubeOf(product).half - TUBE_END) };
+    case "pendant-ring": {
+      const { radius, band } = ringOf(product);
+      return { ...placed, ring: ring(cross(axis, front), radius - band / 2) };
+    }
+    case "pendant-hoop":
+    case "pendant-loop": {
+      const { radius, half } = tubeOf(product);
+      return { ...placed, ring: ring(product.option.form === "pendant-hoop" ? cross(axis, front) : axis, half - radius) };
+    }
+    default:
+      return placed;
+  }
 }
 
 /** At each end of a bar without light, metres. */
 export const BAR_END = 0.03;
+/** At each end of a tube that hangs upright is a metal cap this high, metres. */
+export const TUBE_END = 0.04;
+
+/** How every piece of a glowing tube shines. */
+const TUBE = tubeTable();
+
+/** The light of a fixture for the solver, from where it really comes: a point, along a line, or all around a ring. */
+function lightOf({ fixture, product, position, axis, front, ends, ring, layer }: PlacedFixture): Light {
+  const light = { id: `fixture/${fixture.id}`, layer, output: product.lumens };
+  // A loaded file was measured on the whole light as it hangs, a tube from the catalog shines the same at every place.
+  const tube = isTube(product.option) && !product.measured;
+  const table = tube ? TUBE : product.table;
+  if (ends) return { ...light, kind: "line", start: ends[0], end: ends[1], axis: tube ? front : axis, table };
+  if (ring) return { ...light, kind: "ring", center: position, halfU: ring[0], halfV: ring[1], axis: tube ? normalize(cross(...ring)) : axis, front: tube ? null : front, table };
+  return { ...light, kind: "point", position, axis, front, table };
+}
 
 /** The way the opening of a light faces. It is not where the light goes when a lamp leans inside. */
 export function openingFaces({ fixture, product, axis }: Pick<PlacedFixture, "fixture" | "product" | "axis">): Vec3 {
@@ -338,11 +376,7 @@ export function assembleLights(document: StudioDocument, scene: SceneGeometry, c
     const product = resolveProduct(catalog, fixture.product, document.ies);
     const placed = placeFixture(fixture, product, layerFor(fixture.zoneId, product, product.lumens));
     if (FORMS[product.option.form].sits === "Stands") placed.cord = cordOf(document.room, fixture);
-    if (product.lumens > 0) {
-      const { position, axis, front, ends, layer } = placed;
-      const light = { id: `fixture/${fixture.id}`, layer, output: product.lumens, axis, table: product.table };
-      lights.push(ends ? { ...light, kind: "line", start: ends[0], end: ends[1] } : { ...light, kind: "point", position, front });
-    }
+    if (product.lumens > 0) lights.push(lightOf(placed));
     return placed;
   });
 

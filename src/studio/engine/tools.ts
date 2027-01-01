@@ -6,7 +6,7 @@ import { resolveProduct } from "../catalog/resolve";
 import { zoneForNew } from "../layout/zoning";
 import { aimedAt, aimFixture } from "../light/aiming";
 import { dropOf, openingFaces } from "../light/assemble";
-import { normalize } from "../light/lights";
+import { cross, normalize } from "../light/lights";
 import { atHeight, cablesOf, hangLine, hangRange, lineFrom, lineTo, moveLine, settleLine, type Line } from "../model/hanging";
 import { addElement, addFixtures, addRun, moveElement, newId, updateFixture, updateRun } from "../model/operations";
 import {
@@ -806,10 +806,13 @@ export class StudioTools {
           this.preview.push({ kind: "line", points: [placed.position, low], color: ACCENT, width: 2 });
           const { radius: half } = extentOf(resolved);
           const [ux, , uz] = headingToVector(placed.heading ?? 0);
+          const { form } = resolved.option;
           this.preview.push(
-            FORMS[resolved.option.form].turns
-              ? { kind: "line", points: [-half, half].map((by): Vec3 => [px + ux * by, edge, pz + uz * by]), color: ACCENT, width: 4 }
-              : { kind: "ring", center: low, normal: placed.normal, radius: half, color: ACCENT, width: 3 },
+            form === "pendant-loop"
+              ? { kind: "ring", center: [px, edge + half, pz], normal: [-uz, 0, ux], radius: half, color: ACCENT, width: 3 }
+              : FORMS[form].turns
+                ? { kind: "line", points: [-half, half].map((by): Vec3 => [px + ux * by, edge, pz + uz * by]), color: ACCENT, width: 4 }
+                : { kind: "ring", center: low, normal: placed.normal, radius: half, color: ACCENT, width: 3 },
           );
           this.preview.push({ kind: "label", id: "height", position: low, text: `${formatLength(edge, document.view.units)} up`, tone: "accent" });
         }
@@ -963,7 +966,7 @@ export class StudioTools {
     const radius = hangs ? extentOf(product).radius + 0.02 : Math.max(0.045, openingOf(product) / 2 + 0.025);
     const items: OverlayItem[] = placed.ends
       ? [{ kind: "line", points: placed.ends, color, width: selected ? 5 : 3 }]
-      : [{ kind: "ring", center: position, normal: openingFaces(placed), radius, color, width: selected ? 3 : 2 }];
+      : [{ kind: "ring", center: position, normal: placed.ring ? normalize(cross(...placed.ring)) : openingFaces(placed), radius, color, width: selected ? 3 : 2 }];
     if (!selected) return items;
     const reach = this.beamReach(position, axis);
     if (product.beamDeg !== null) items.push({ kind: "beam", apex: position, axis, angle: product.beamDeg, length: reach, color });

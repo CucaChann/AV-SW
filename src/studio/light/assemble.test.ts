@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { resolveProduct } from "../catalog/resolve";
 import { HANGING_BAR, HANGING_TUBE, SHELF_LIGHT } from "../catalog/testing/lines";
+import { HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
 import { createCatalog, type LightFamily } from "../catalog/types";
 import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
 import { BANDS, bandShare, throughGlass, windowLight, type Sky } from "../daylight/sky";
@@ -104,6 +105,76 @@ describe("lights that shine more than one way", () => {
     close(light.end, [0.77, 1.7, 0.1]);
     expect(light.output).toBe(2400);
     close(fixtures[0].position, [0.2, 1.7, 0.1]);
+  });
+
+  describe("as one glowing tube", () => {
+    const products = createCatalog([...GENERIC_FAMILIES, HOOP, LOOP, UPRIGHT]);
+    const sourceOf = (familyId: string, file?: string) => {
+      const product = { ...defaultChoice(products.get(familyId)!), ...(file ? { iesId: "file" } : {}) };
+      const added = addFixtures({ ...room, fixtures: [] }, [{ product, mount: "pendant", position: [0.2, 2.7, 0.1], normal: [0, -1, 0], drop: 1, heading: 90 }]).document;
+      const document: StudioDocument = { ...added, ies: file ? [{ id: "file", name: "test.ies", text: file }] : [] };
+      const { lights, fixtures } = assembleLights(document, buildScene(document), products, new LayerTable());
+      return { light: lights.find(({ id }) => id === `fixture/${fixtures[0].fixture.id}`)!, placed: fixtures[0] };
+    };
+    const ringOf = (familyId: string, file?: string) => {
+      const { light } = sourceOf(familyId, file);
+      if (light.kind !== "ring") throw new Error(`${familyId} is a ring, not a ${light.kind}`);
+      return light;
+    };
+    /** A file of a light that shines down only. */
+    const spot = iesText((degrees) => Math.max(0, Math.cos((degrees * Math.PI) / 180)) ** 8 * 1000);
+
+    it("shines from all around a ring, level or upright, along the middle of its tube", () => {
+      const hoop = ringOf("pendant-hoop");
+      close(hoop.center, [0.2, 1.7, 0.1]);
+      for (const half of [hoop.halfU, hoop.halfV]) {
+        expect(Math.hypot(...half)).toBeCloseTo(0.485, 6);
+        expect(half[1]).toBeCloseTo(0, 6);
+      }
+      const loop = ringOf("pendant-loop");
+      // It hangs along the room, as its heading says.
+      close(loop.halfU, [0.485, 0, 0]);
+      close(loop.halfV, [0, -0.485, 0]);
+      for (const ring of [hoop, loop]) {
+        expect(ring.output).toBe(2000);
+        // Every piece of it shines around the tube, so it has no side of its own.
+        expect(ring.front).toBeNull();
+        expect(Math.abs(ring.axis[0] * ring.halfU[0] + ring.axis[1] * ring.halfU[1] + ring.axis[2] * ring.halfU[2])).toBeLessThan(1e-9);
+      }
+    });
+
+    it("shines along an upright tube, between the caps at its ends", () => {
+      const { light } = sourceOf("pendant-tube");
+      if (light.kind !== "line") throw new Error(`A tube is a line, not a ${light.kind}`);
+      const [low, high] = [light.start, light.end].sort((a, b) => a[1] - b[1]);
+      close(low, [0.2, 1.7 - 0.5 + 0.04, 0.1]);
+      close(high, [0.2, 1.7 + 0.5 - 0.04, 0.1]);
+      expect(light.output).toBe(2000);
+    });
+
+    it("shines around a flat ring as its beam says, up and down", () => {
+      const ring = ringOf("generic-pendant-ring");
+      close(ring.center, [0.2, 1.7, 0.1]);
+      close(ring.axis, [0, -1, 0]);
+      expect(ring.front).not.toBeNull();
+      expect(Math.hypot(...ring.halfU)).toBeGreaterThan(0.4);
+      expect(Math.hypot(...ring.halfU)).toBeLessThan(0.45);
+      expect(tableLumens(ring.table)).toBeCloseTo(1, 6);
+      expect(sampleTable(ring.table, Math.PI, 0)).toBeCloseTo(sampleTable(ring.table, 0, 0), 6);
+    });
+
+    it("shines as a loaded file says, which was measured on the whole light as it hangs", () => {
+      for (const id of ["pendant-hoop", "pendant-loop"]) {
+        const ring = ringOf(id, spot);
+        close(ring.axis, [0, -1, 0]);
+        expect(ring.front, id).not.toBeNull();
+        expect(sampleTable(ring.table, 0, 0), id).toBeGreaterThan(0.5);
+        expect(sampleTable(ring.table, Math.PI / 2, 0), id).toBeCloseTo(0, 3);
+      }
+      const { light } = sourceOf("pendant-tube", spot);
+      if (light.kind !== "line") throw new Error(`A tube is a line, not a ${light.kind}`);
+      close(light.axis, [0, -1, 0]);
+    });
   });
 
   it("leads the cord of a lamp to a wall of its own room, or along it where the outlet has no place", () => {

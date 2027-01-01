@@ -1,5 +1,7 @@
 import { Box3, type BufferGeometry, Mesh, type MeshBasicMaterial, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
+import { extentOf } from "../catalog/bodies";
+import { isTube } from "../catalog/forms";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { HANGING_BAR, HANGING_TUBE } from "../catalog/testing/lines";
 import { createCatalog, type FixtureForm, type LightFamily, type LightOption, type PrintedSize } from "../catalog/types";
@@ -40,6 +42,8 @@ function light(form: FixtureForm, option: Partial<LightOption> = {}, place: Plac
 /** The same light at the size a sheet prints. */
 const sized = (placed: PlacedFixture, size: PrintedSize): PlacedFixture => ({ ...placed, product: { ...placed.product, family: { ...placed.product.family, size } } });
 
+/** A glowing tube 1.2 in thick. */
+const TUBE: PrintedSize = { width: 0.03048, height: 0.03048 };
 const ON_WALL: Place = { position: [0, 1.6, -2], normal: [0, 0, 1], front: [0, 0, 1] };
 const STANDING: Place = { position: [-1, 0.5, -1.4], normal: [0, 1, 0] };
 const LIGHTS: Array<[string, PlacedFixture]> = [
@@ -72,6 +76,11 @@ const LIGHTS: Array<[string, PlacedFixture]> = [
   ["bar", light("pendant-bar")],
   ["bar close to the ceiling", light("pendant-bar", {}, { drop: 0.09, finish: "Black" })],
   ["long, thin bar", sized(light("pendant-bar", {}, { finish: "Brass" }), { width: 3.33, height: 0.02 })],
+  ...(["pendant-hoop", "pendant-loop", "pendant-tube"] as const).flatMap((form): Array<[string, PlacedFixture]> => [
+    [form, sized(light(form, { span: 0.9144 }, { heading: 35, finish: "Brass" }), TUBE)],
+    [`small ${form} close to the ceiling`, sized(light(form, { span: 0.4572 }, { drop: 0.3, finish: "Black" }), TUBE)],
+    [`large ${form}`, sized(light(form, { span: 1.8288 }, { drop: 1.1, finish: "White" }), TUBE)],
+  ]),
   ["small globe", sized(light("pendant-globe"), { width: 0.147 })],
   ["round up-and-down light", light("wall-up-down", { bothWays: true }, ON_WALL)],
   ["square up-and-down light", sized(light("wall-up-down", { bothWays: true, square: true, beamDeg: 20 }, { ...ON_WALL, finish: "Black" }), { width: 0.13, height: 0.105 })],
@@ -158,7 +167,8 @@ describe("fixtures", () => {
       const { color } = visual.lens!.geometry.attributes;
       let most = 0;
       for (let i = 0; i < color.count; i += 1) most = Math.max(most, color.getX(i));
-      if (visual.diffuse) expect(most).toBeGreaterThan(1);
+      // A tube is as bright as its lumens make it along its whole length, and darker only at its ends.
+      if (visual.diffuse && !isTube(placed.product.option)) expect(most).toBeGreaterThan(1);
       else expect(most).toBe(1);
       if (placed.product.option.form !== "table-lamp") continue;
       // Over the cloth alone, in rows from rim to rim, without the bulb inside.
@@ -184,6 +194,44 @@ describe("fixtures", () => {
     a[0].mesh.geometry.addEventListener("dispose", () => (freed += 1));
     disposeVisual(buildFixture(light("downlight")).group);
     expect(freed).toBe(0);
+  });
+
+  it("draws rings and upright tubes as large as they are sold, in one piece with their cables, glowing with their lumens", () => {
+    for (const [name, placed] of LIGHTS.filter(([, { product: { option } }]) => isTube(option))) {
+      const visual = buildFixture(placed);
+      const parts = partsOf(visual);
+      const box = new Box3();
+      visual.group.traverse((object) => object instanceof Mesh && box.expandByObject(object, true));
+      const [x, y, z] = placed.position;
+      const span = placed.product.option.span!;
+      const { below, radius } = extentOf(placed.product);
+      const form = placed.product.option.form;
+      const wide = Math.max(box.max.x - x, x - box.min.x, box.max.z - z, z - box.min.z);
+      // Its canopy can be wider than a tube, and its clasps are a little thicker.
+      if (form === "pendant-hoop") expect(wide, name).toBeCloseTo(span / 2, 2);
+      if (form === "pendant-tube") expect(wide, name).toBeCloseTo(0.054, 2);
+      if (form === "pendant-loop") {
+        const [fx, , fz] = placed.front;
+        const out = Math.max(...parts.filter(({ mesh }) => mesh === visual.lens).flatMap(({ triangles, corner }) => triangles.flat().map((i) => Math.abs((corner(i).x - x) * fx + (corner(i).z - z) * fz))));
+        expect(out, name).toBeCloseTo(span / 2, 2);
+      }
+      expect(radius, name).toBeLessThanOrEqual(span / 2);
+      expect(y - box.min.y, name).toBeCloseTo(below, 2);
+      // Up to the ceiling, and not through it.
+      expect(box.max.y, name).toBeLessThanOrEqual(placed.fixture.position[1] + 1e-6);
+      expect(box.max.y, name).toBeGreaterThan(placed.fixture.position[1] - 0.001);
+      const [lens] = parts.filter(({ mesh }) => mesh === visual.lens);
+      const { color } = visual.lens!.geometry.attributes;
+      let glow = 0;
+      for (const [a, b, c] of lens.triangles) {
+        const area = lens.corner(b).sub(lens.corner(a)).cross(lens.corner(c).sub(lens.corner(a))).length() / 2;
+        glow += (area / 3) * (color.getX(a) + color.getX(b) + color.getX(c));
+      }
+      // Clasps hide a little of a ring.
+      const hidden = form === "pendant-tube" ? 0 : (form === "pendant-hoop" ? 3 : 1) * 0.038 * Math.PI * TUBE.width!;
+      expect(Math.abs(visual.lensArea / (glow - hidden) - 1), name).toBeLessThan(0.015);
+      disposeVisual(visual.group);
+    }
   });
 
   it("leaves only a thin rim around a trimless light", () => {

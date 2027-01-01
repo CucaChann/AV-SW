@@ -10,6 +10,7 @@ import { addPanel, buildBar, buildRing, buildWallGlobe, buildWallPanel } from ".
 import { bodyMaterial, isDark, lensMaterial, partMaterial, ReflectorMaterial, type ReflectorName } from "./fixtureMaterials";
 import { add, type FixtureVisual, frostedLens, gimbalShape, glowing, holderShape, orient } from "./fixtureParts";
 import { knurled, type Profile, roundedBar, roundness, screw, shape, turn } from "./fixtureShapes";
+import { buildHoop, buildLoop, buildUprightTube } from "./fixtureTubes";
 import { GlowLineMaterial } from "./glowLine";
 import { buildLamp, buildPendant, buildSconce } from "./hungFixtures";
 import { buildLine, type RunVisual } from "./linearMeshes";
@@ -348,6 +349,12 @@ export function buildFixture(placed: PlacedFixture): FixtureVisual {
       return buildRing(placed, group);
     case "pendant-bar":
       return buildBar(placed, group);
+    case "pendant-hoop":
+      return buildHoop(placed, group);
+    case "pendant-loop":
+      return buildLoop(placed, group);
+    case "pendant-tube":
+      return buildUprightTube(placed, group);
     case "wall-cylinder":
     case "wall-up-down":
       return buildWallCylinder(placed, group);

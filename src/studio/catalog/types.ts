@@ -19,6 +19,9 @@ export type FixtureForm =
   | "pendant-shade"
   | "pendant-ring"
   | "pendant-bar"
+  | "pendant-hoop"
+  | "pendant-loop"
+  | "pendant-tube"
   | "sconce"
   | "wall-cylinder"
   | "wall-up-down"
@@ -90,6 +93,8 @@ export type LightOption = {
   /** Trim opening in metres, where it differs within the family. */
   aperture?: number;
   square?: boolean;
+  /** Width of a glowing ring from outside to outside, or length of a glowing tube that hangs upright, metres. */
+  span?: number;
   /** The metal shade around the end of a pendant. */
   shade?: { width: number; height: number };
   /** Shines the same way up as down; the lumens are for both together. */

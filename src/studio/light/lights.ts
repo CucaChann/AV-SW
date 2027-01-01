@@ -33,6 +33,21 @@ export type LineLight = LightBase & {
   table: DistributionTable;
 };
 
+/** A ring that shines from all around, or a glowing tube bent into one. */
+export type RingLight = LightBase & {
+  kind: "ring";
+  center: Vec3;
+  /** Two of its radii, at a right angle to each other. */
+  halfU: Vec3;
+  halfV: Vec3;
+  /** Unit direction the table counts from. For a bent tube it is at a right angle to the plane of the ring. */
+  axis: Vec3;
+  /** Unit vector for c = 0; null for a bent tube, where that is the way it runs at each place. */
+  front: Vec3 | null;
+  /** How every piece of it shines. */
+  table: DistributionTable;
+};
+
 export type AreaLight = LightBase & {
   kind: "area";
   center: Vec3;
@@ -90,7 +105,7 @@ export function sunThroughGlass({ axis, panes }: SunLight, x: number, y: number,
   return glass;
 }
 
-export type Light = PointLight | LineLight | AreaLight | SunLight;
+export type Light = PointLight | LineLight | RingLight | AreaLight | SunLight;
 
 /** Share of light that thin two-sided surfaces (leaves, drapery) pass from behind. */
 export const TRANSLUCENCY = 0.45;
@@ -165,6 +180,8 @@ export function directLight(bvh: Bvh, receivers: Receivers, light: Light, from: 
       return pointDirect(bvh, receivers, light, from, to, out, threshold);
     case "line":
       return lineDirect(bvh, receivers, light, from, to, out, threshold);
+    case "ring":
+      return ringDirect(bvh, receivers, light, from, to, out, threshold);
     case "area":
       return areaDirect(bvh, receivers, [light], from, to, out);
     case "sun":
@@ -354,6 +371,91 @@ function lineDirect(
       return !isBlocked(bvh, px, py, pz, x0 + vx * at + ax * 0.003, y0 + vy * at + ay * 0.003, z0 + vz * at + az * 0.003);
     };
     const lux = visibleSum(value, pieces, sum, sum / pieces < closeLook ? 1 : 4, seen) / pieces;
+    if (lux >= threshold) out[i - from] = lux;
+  }
+}
+
+/** Into how many pieces a ring is cut: more the closer it is. */
+const RING_PIECES = [16, 24, 32, 48, 64, 96, 128];
+/** Numbers for each of them: where it is, its c = 0, and the direction at c = 90 degrees. */
+const PIECE = 9;
+
+function ringPieces({ center, halfU, halfV, axis, front }: RingLight, count: number) {
+  const pieces = new Float64Array(count * PIECE);
+  for (let k = 0; k < count; k += 1) {
+    const angle = ((k + 0.5) / count) * 2 * Math.PI;
+    const [c, s] = [Math.cos(angle), Math.sin(angle)];
+    const along = front ?? normalize([halfV[0] * c - halfU[0] * s, halfV[1] * c - halfU[1] * s, halfV[2] * c - halfU[2] * s]);
+    pieces.set([...center.map((value, i) => value + halfU[i] * c + halfV[i] * s), ...along, ...cross(axis, along)], k * PIECE);
+  }
+  return pieces;
+}
+
+function ringDirect(
+  bvh: Bvh,
+  { samples, normals, twoSided }: Receivers,
+  light: RingLight,
+  from: number,
+  to: number,
+  out: Float32Array,
+  threshold: number,
+) {
+  const [cx, cy, cz] = light.center;
+  const [ax, ay, az] = light.axis;
+  const radius = Math.hypot(...light.halfU);
+  const plane = normalize(cross(light.halfU, light.halfV));
+  const { table } = light;
+  const symmetric = table.cPlanes === 1;
+  const closeLook = CLOSE_LOOK_LUX / Math.max(1e-6, light.output);
+  const cuts = new Map<number, Float64Array>();
+  const value = new Float64Array(RING_PIECES[RING_PIECES.length - 1]);
+
+  for (let i = from; i < to; i += 1) {
+    const o = i * 3;
+    const px = samples[o];
+    const py = samples[o + 1];
+    const pz = samples[o + 2];
+    const nx = normals[o];
+    const ny = normals[o + 1];
+    const nz = normals[o + 2];
+
+    const above = (px - cx) * plane[0] + (py - cy) * plane[1] + (pz - cz) * plane[2];
+    const beside = Math.sqrt(Math.max(0, (px - cx) ** 2 + (py - cy) ** 2 + (pz - cz) ** 2 - above * above));
+    const nearest = Math.max(0.01, Math.hypot(beside - radius, above));
+    if (table.peak < threshold * nearest * nearest) continue;
+    const wanted = (2 * Math.PI * radius) / (nearest * 0.45);
+    const pieces = RING_PIECES.find((count) => count >= wanted) ?? RING_PIECES[RING_PIECES.length - 1];
+    let cut = cuts.get(pieces);
+    if (!cut) cuts.set(pieces, (cut = ringPieces(light, pieces)));
+    let sum = 0;
+    for (let k = 0; k < pieces; k += 1) {
+      value[k] = 0;
+      const at = k * PIECE;
+      const dx = px - cut[at];
+      const dy = py - cut[at + 1];
+      const dz = pz - cut[at + 2];
+      const distanceSq = Math.max(MIN_DISTANCE_SQ, dx * dx + dy * dy + dz * dz);
+      const inverse = 1 / Math.sqrt(distanceSq);
+      let facing = -(dx * nx + dy * ny + dz * nz) * inverse;
+      if (facing <= 0) {
+        if (!twoSided || twoSided[i] === 0) continue;
+        facing *= -TRANSLUCENCY;
+      }
+      const cosGamma = (dx * ax + dy * ay + dz * az) * inverse;
+      if (cosGamma <= 0 && table.cutoff <= Math.PI / 2 + 0.01) continue;
+      const gamma = Math.acos(Math.min(1, Math.max(-1, cosGamma)));
+      const c = symmetric
+        ? 0
+        : Math.atan2(dx * cut[at + 6] + dy * cut[at + 7] + dz * cut[at + 8], dx * cut[at + 3] + dy * cut[at + 4] + dz * cut[at + 5]);
+      value[k] = (sampleTable(table, gamma, c) * facing) / distanceSq;
+      sum += value[k];
+    }
+    if (sum / pieces < threshold) continue;
+
+    const ring = cut;
+    const seen = (k: number) => !isBlocked(bvh, px, py, pz, ring[k * PIECE], ring[k * PIECE + 1], ring[k * PIECE + 2]);
+    // More looks than at a strip: it is as wide as it is deep, so something small can hide a part in the middle of its light.
+    const lux = visibleSum(value, pieces, sum, sum / pieces < closeLook ? 4 : 8, seen) / pieces;
     if (lux >= threshold) out[i - from] = lux;
   }
 }

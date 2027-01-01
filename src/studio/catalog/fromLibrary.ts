@@ -159,9 +159,31 @@ function shadeSize(family: Family, { label }: Photometry) {
   return undefined;
 }
 
-const isRun = (family: Family) => family.category === "lighting.linear";
+/** A glowing tube that hangs as one piece: bent into a ring, or upright. Nobody draws it from end to end. */
+function tubeForm(family: Family): "pendant-hoop" | "pendant-loop" | "pendant-tube" | null {
+  if (family.category !== "lighting.linear" || family.mounting !== "pendant") return null;
+  const upright = /\bhangs upright\b/i.test(family.description ?? "");
+  if (numberListSpec(family, "physical.ringDiametersIn")) return upright ? "pendant-loop" : "pendant-hoop";
+  return upright ? "pendant-tube" : null;
+}
 
-const formOf = (family: Family, row: Photometry): FixtureForm => (isRun(family) || !family.mounting ? "linear" : MOUNTED[family.mounting].form(row));
+const isRun = (family: Family) => family.category === "lighting.linear" && tubeForm(family) === null;
+
+const formOf = (family: Family, row: Photometry): FixtureForm =>
+  tubeForm(family) ?? (isRun(family) || !family.mounting ? "linear" : MOUNTED[family.mounting].form(row));
+
+/** A size that a tube comes in, inches, and how many feet of tube that is. */
+type Size = { inches: number; feet: number };
+
+/** Every diameter a ring is made in, or the lengths of an upright tube in whole feet. */
+function sizesOf(family: Family, row: Photometry): Size[] {
+  const rings = numberListSpec(family, "physical.ringDiametersIn");
+  // The printed width is from outside to outside, the tube is measured along its middle.
+  if (rings) return rings.value.map((inches) => ({ inches, feet: (Math.PI * (inches - (numberSpec(family, "physical.widthIn")?.value ?? 0))) / 12 }));
+  const [least = 12, most = 12, step = 1] = ["linear.minLengthIn", "linear.maxLengthIn", "linear.lengthIncrementIn"].map((key) => numberSpec(family, key)?.value);
+  const longest = Math.min(most, row.maxLengthIn?.value ?? most);
+  return Array.from({ length: Math.floor(longest / 12) }, (_, i) => ({ inches: (i + 1) * 12, feet: i + 1 })).filter(({ inches }) => inches >= least && (inches - least) % step === 0);
+}
 
 /** Half of its light goes up and half goes down. */
 const shinesBothWays = (form: FixtureForm, { label }: Photometry) => (form === "wall-up-down" || form === "pendant-ring") && /\bup and\b.*\bdown\b/i.test(label);
@@ -200,11 +222,10 @@ const beamOf = ({ peakDeg, peakCdPerLumen, half, tenth, sideHalf, sideTenth }: M
 
 const tidy = (value: number) => Math.round(value * 100) / 100;
 
-function optionOf(library: Library, family: Family, version: Version, row: Photometry, cite: (ref: SourceRef) => Citation): LightOption {
+function optionOf(library: Library, family: Family, version: Version, row: Photometry, cite: (ref: SourceRef) => Citation, size?: Size): LightOption {
   const form = formOf(family, row);
   const output = lightOutput(library, row);
-  const { lumens, inputPowerW: watts } = output;
-  let { lumensPerFt, wattsPerFt } = output;
+  let { lumens, inputPowerW: watts, lumensPerFt, wattsPerFt } = output;
   const { borrowedFrom } = version;
   const assumptions: string[] = [];
   if (borrowedFrom) {
@@ -222,6 +243,11 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
     wattsPerFt ??= watts && tidy(watts / (pieceLength / 12));
     assumptions.push(`Sold as one ${pieceLength} in piece; its output is spread over that length`);
   }
+  if (size) {
+    lumens = lumensPerFt && Math.round(lumensPerFt * size.feet);
+    watts = wattsPerFt && Math.round(wattsPerFt * size.feet * 10) / 10;
+    assumptions.push(`Lumens and watts are the sheet's for a foot of tube, times ${tidy(size.feet)} ft of it`);
+  }
 
   const citedText = ({ text, source }: { text: string; source: SourceRef }): CitedText => ({ text, citation: cite(source) });
   // Borrowed rows lend their beam and numbers. Code, CRI and ordering notes belong to the other light source.
@@ -233,9 +259,11 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
   const supply = row.supply ?? family.supply;
   const layout = row.distribution === "wall-wash" ? row.wallWash ?? family.wallWash : undefined;
 
+  const label = borrowedFrom ? withoutLight(row.label) : row.label;
+
   return {
-    id: row.id,
-    label: borrowedFrom ? withoutLight(row.label) : row.label,
+    id: size ? `${row.id}:${size.inches}` : row.id,
+    label: size ? `${size.inches} in, ${label}` : label,
     distribution: spreadOf(form, row),
     form,
     beamDeg: row.beamAngleDeg,
@@ -262,6 +290,7 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
     square: isSquareRow(family, form, row) || undefined,
     aims: aimsOf(form, row),
     ...(family.mounting === "pendant" ? hangingOf(family, row, cite) : {}),
+    span: size && inches(size.inches),
     shade: form === "pendant-shade" ? shadeSize(family, row) : undefined,
     bothWays: shinesBothWays(form, row) || undefined,
     opal: (form === "step" && /\bopal\b/i.test(`${row.label} ${family.description}`)) || undefined,
@@ -361,7 +390,9 @@ export function libraryLights(library: Library): LightFamily[] {
       controls: controlTypes((version.led === "tunable-white" ? methods("dimming.tunableMethods") : undefined) ?? methods("dimming.methods") ?? []),
       finishes: textListSpec(family, "finish.options")?.value ?? [],
       ratings: textListSpec(family, "environment.ratings")?.value,
-      options: version.rows.map((row) => optionOf(library, family, version, row, cite)),
+      options: tubeForm(family)
+        ? version.rows.flatMap((row) => sizesOf(family, row).map((size) => optionOf(library, family, version, row, cite, size)))
+        : version.rows.map((row) => optionOf(library, family, version, row, cite)),
       review: isVerified(family) && version.rows.every(isVerified) ? "verified" : "proposed",
       productUrl: family.productPage,
       iesUrls: family.photometricFiles,

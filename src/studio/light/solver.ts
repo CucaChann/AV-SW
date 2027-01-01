@@ -292,7 +292,7 @@ export type LayerSolution = {
 type Contribution = { light: Light; index: Uint32Array; value: Float32Array; scale: number; layer: number };
 
 /** Point a surface sample "sees" the light at. */
-function lightPoint(light: Light, x: number, y: number, z: number, out: Vec3) {
+export function lightPoint(light: Light, x: number, y: number, z: number, out: Vec3) {
   switch (light.kind) {
     case "point":
       out[0] = light.position[0];
@@ -309,6 +309,19 @@ function lightPoint(light: Light, x: number, y: number, z: number, out: Vec3) {
       out[0] = start[0] + vx * t;
       out[1] = start[1] + vy * t;
       out[2] = start[2] + vz * t;
+      return;
+    }
+    case "ring": {
+      // The middle of its light: toward the side of the ring that is closer, and more so the closer that is.
+      const { center, halfU, halfV } = light;
+      const [dx, dy, dz] = [x - center[0], y - center[1], z - center[2]];
+      const radiusSq = halfU[0] ** 2 + halfU[1] ** 2 + halfU[2] ** 2;
+      const u = dx * halfU[0] + dy * halfU[1] + dz * halfU[2];
+      const v = dx * halfV[0] + dy * halfV[1] + dz * halfV[2];
+      // Every piece counts with one over its distance squared, and that adds up to this.
+      const around = dx * dx + dy * dy + dz * dz + radiusSq;
+      const by = 2 / Math.max(1e-9, around + Math.sqrt(Math.max(0, around * around - 4 * (u * u + v * v))));
+      for (let i = 0; i < 3; i += 1) out[i] = center[i] + by * (u * halfU[i] + v * halfV[i]);
       return;
     }
     case "area":

@@ -119,6 +119,8 @@ function shapeOf(light: Light) {
       return `p${table}|${round(light.position)}|${round(light.axis)}|${round(light.front)}`;
     case "line":
       return `l${table}|${round(light.start)}|${round(light.end)}|${round(light.axis)}`;
+    case "ring":
+      return `r${table}|${round(light.center)}|${round(light.halfU)}|${round(light.halfV)}|${round(light.axis)}|${light.front ? round(light.front) : ""}`;
     case "area":
       return `a${table}|${round(light.center)}|${round(light.halfU)}|${round(light.halfV)}`;
     case "sun":

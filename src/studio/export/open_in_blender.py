@@ -605,23 +605,24 @@ def let_light_out(lamps):
     """
     A fixture's own parts never block its light: the lumens are for the whole
     fixture. In a room with very many fixtures some share a list, and then
-    don't shade each other either. `lamps` holds (lamp, form, parts).
+    don't shade each other either. `lamps` holds (lamps of a fixture, form, parts).
     """
     lists = []
     count = 0
-    for lamp, form, parts in lamps:
-        linking = getattr(lamp, "light_linking", None)
-        if form in BUILT_IN or linking is None:
+    for own_lamps, form, parts in lamps:
+        linkings = [getattr(lamp, "light_linking", None) for lamp in own_lamps]
+        if form in BUILT_IN or None in linkings:
             for part in parts:
                 part.visible_shadow = False
             continue
         if count < MAX_LISTS:
-            lists.append(bpy.data.collections.new("%s parts" % lamp.name))
+            lists.append(bpy.data.collections.new("%s parts" % own_lamps[0].name))
         own = lists[count % MAX_LISTS]
         count += 1
         for part in parts:
             own.objects.link(part)
-        linking.blocker_collection = own
+        for linking in linkings:
+            linking.blocker_collection = own
     for own in lists:
         leave_out(own)
 
@@ -697,13 +698,18 @@ def add_lights(scene, data, files, objects, collections):
                     add_glow(lens, {"even": True, "shines": True, "luminance": entry["luminance"]}, None, None)
             continue
         strip = entry.get("strip")
+        places = entry.get("places") or [entry["position"]]
         if strip:
             # A long bar on cables shines like a strip.
             as_run = dict(entry, litLength=strip["length"], lensWidth=strip["width"], diffuse=False)
-            lamp = add_run_light(collection, as_run, files, parent)
+            own_lamps = [add_run_light(collection, as_run, files, parent)]
+        elif is_run:
+            own_lamps = [add_run_light(collection, entry, files, parent)]
         else:
-            lamp = (add_run_light if is_run else add_fixture_light)(collection, entry, files, parent)
-        lamps.append((lamp, "step" if is_run else entry["form"], meshes))
+            # A ring has lamps all around it, each with its share of the light.
+            share = dict(entry, lumens=entry["lumens"] / len(places), candela=entry["candela"] / len(places))
+            own_lamps = [add_fixture_light(collection, dict(share, position=place), files, parent) for place in places]
+        lamps.append((own_lamps, "step" if is_run else entry["form"], meshes))
         if is_run:
             glow = {
                 "even": False,
@@ -724,7 +730,7 @@ def add_lights(scene, data, files, objects, collections):
             glow["ies_lumens"] = entry["ies"]["lumens"]
         for lens in meshes:
             if lens.get("studio_kind") == "lens":
-                add_glow(lens, glow, text, lamp.matrix_world.copy())
+                add_glow(lens, glow, text, own_lamps[0].matrix_world.copy())
     let_light_out(lamps)
 
 

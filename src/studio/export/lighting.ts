@@ -14,7 +14,8 @@ import {
 } from "../light/assemble";
 import type { LayerMix } from "../light/solver";
 import type { HideGroup } from "../engine/cutaway";
-import type { LightingScene, Room, StudioDocument } from "../model/types";
+import { isTube } from "../catalog/forms";
+import type { LightingScene, Room, StudioDocument, Vec3 } from "../model/types";
 import { sampleTable, type DistributionTable } from "../photometry/distribution";
 import type { Rgb } from "../photometry/color";
 import { wallBehind } from "../scene/frames";
@@ -96,6 +97,34 @@ export function lensLuminance({ product }: PlacedFixture, { lens, lensArea }: Pi
 export function tubeLuminance(placed: PlacedRun, { lens, glowWidth }: Pick<RunVisual, "lens" | "glowWidth">): number | null {
   if (!glowWidth || isFire(placed)) return null;
   return (runLumens(placed) / (Math.PI * glowWidth * placed.litLength)) * glowPeak(lens);
+}
+
+/** The same for a pendant that is a tube. With an IES file it shines as the file says, from lamps. */
+export const hungTubeLuminance = (placed: PlacedFixture, visual: Pick<FixtureVisual, "lens" | "lensArea">): number | null =>
+  isTube(placed.product.option) && !placed.product.measured && placed.product.lumens > 0 ? lensLuminance(placed, visual) : null;
+
+/**
+ * Where the lamps of a fixture go that stand in for its light, each with the
+ * same share of it: one in its middle, or some along a bar or around a ring.
+ */
+export function lampPlaces({ position, ends, ring }: PlacedFixture, apart = 0.35): Vec3[] {
+  if (ends) {
+    const [from, to] = ends;
+    const count = Math.max(1, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) / apart));
+    return Array.from({ length: count }, (_, i): Vec3 => {
+      const t = (i + 0.5) / count;
+      return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t];
+    });
+  }
+  if (ring) {
+    const [u, v] = ring;
+    const count = Math.min(16, Math.max(6, Math.round((2 * Math.PI * Math.hypot(...u)) / apart)));
+    return Array.from({ length: count }, (_, i): Vec3 => {
+      const [c, s] = [Math.cos((i / count) * 2 * Math.PI), Math.sin((i / count) * 2 * Math.PI)];
+      return [position[0] + u[0] * c + v[0] * s, position[1] + u[1] * c + v[1] * s, position[2] + u[2] * c + v[2] * s];
+    });
+  }
+  return [position];
 }
 
 /** Room surface a fixture is hidden with when the camera looks in from outside. */

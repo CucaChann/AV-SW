@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
 import { createCatalog, type LightFamily } from "../catalog/types";
 import { CUT_TONE, exposureFor } from "../engine/exposure";
 import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
 import { BANDS } from "../daylight/sky";
 import { automaticWhiteBalance, GLASS_TRANSMITTANCE } from "../light/assemble";
 import { cross } from "../light/lights";
-import { activeScene, addFixtures, addIes, addRun, updateFixture, updateRun } from "../model/operations";
+import { activeScene, addFixtures, addIes, addRun, defaultChoice, updateFixture, updateRun } from "../model/operations";
 import type { Moment, StudioDocument, Vec3 } from "../model/types";
 import type { Rgb } from "../photometry/color";
 import { buildScene } from "../scene/build";
@@ -18,6 +19,13 @@ import { bareRoom, catalog, choice, home, kitInput, template, withFixture } from
 const lightsOf = (document: StudioDocument) => buildLightsFile(kitInput(document));
 const luminance = ([r, g, b]: Vec3) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 const length = (v: Vec3) => Math.hypot(...v);
+
+const IES = [
+  "IESNA:LM-63-2002", "TILT=NONE",
+  "1 -1 1 5 1 1 1 0 0 0", "1 1 20",
+  "0 45 90 135 180", "0",
+  "100 300 400 300 100",
+].join("\n");
 
 /** Every number in the file, so that nothing undefined or infinite slips through. */
 function numbers(value: unknown): number[] {
@@ -123,6 +131,42 @@ describe("lights.json details", () => {
       bareRoom(),
     );
     expect(buildLightsFile(kitInput(document, products)).runs.map(({ diffuse }) => diffuse)).toEqual([true, false]);
+  });
+
+  it("lets a pendant that is a glowing tube shine by itself, and puts lamps around a ring that isn't one", () => {
+    const products = createCatalog([HOOP, LOOP, UPRIGHT, catalog.get("generic-pendant-ring") as LightFamily]);
+    const hang = (familyId: string) => ({ product: defaultChoice(products.get(familyId)!), mount: "pendant" as const, position: [0, 2.7, 0] as Vec3, normal: [0, -1, 0] as Vec3, drop: 1 });
+    const document = addFixtures(bareRoom(), [HOOP.id, LOOP.id, UPRIGHT.id, "generic-pendant-ring"].map(hang)).document;
+    const entries = buildLightsFile(kitInput(document, products)).fixtures;
+    for (const [i, lit] of [Math.PI * 0.97, Math.PI * 0.97, 0.92].entries()) {
+      const { luminance, places, strip, lumens } = entries[i];
+      expect([places, strip]).toEqual([undefined, undefined]);
+      // All of the light comes out of the tube, which the clasps of a ring cover a little of.
+      const share = (luminance! * Math.PI * Math.PI * 0.03 * lit) / lumens;
+      expect(share, entries[i].form).toBeGreaterThan(1);
+      expect(share, entries[i].form).toBeLessThan(1.05);
+    }
+    const [, , , ring] = entries;
+    expect(ring.luminance).toBeUndefined();
+    expect(ring.places!.length).toBeGreaterThanOrEqual(6);
+    for (const [x, y, z] of ring.places!) {
+      expect(y).toBeCloseTo(1.7, 4);
+      expect(Math.hypot(x, z)).toBeCloseTo(Math.hypot(ring.places![0][0], ring.places![0][2]), 4);
+    }
+    for (const axis of [0, 2]) expect(ring.places!.reduce((sum, place) => sum + place[axis], 0)).toBeCloseTo(0, 3);
+  });
+
+  it("gives a tube with an IES file lamps along it, because the file says where it shines", () => {
+    const products = createCatalog([UPRIGHT]);
+    const { document, id } = addIes(bareRoom(), { name: "tube.ies", text: IES });
+    const product = { ...defaultChoice(UPRIGHT), iesId: id };
+    const hung = addFixtures(document, [{ product, mount: "pendant", position: [0, 2.7, 0], normal: [0, -1, 0], drop: 1 }]).document;
+    const [{ places, luminance, ies }] = buildLightsFile(kitInput(hung, products)).fixtures;
+    expect(luminance).toBeUndefined();
+    expect(ies).toBeTruthy();
+    expect(places!.length).toBeGreaterThan(1);
+    for (const [x, , z] of places!) expect([x, z]).toEqual([0, 0]);
+    expect(places!.reduce((sum, [, y]) => sum + y, 0) / places!.length).toBeCloseTo(1.7, 3);
   });
 
   it("notes the opening a recessed fixture leaves in the ceiling", () => {

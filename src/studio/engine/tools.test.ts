@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { studioCatalog } from "../catalog";
 import { extentOf, lineOf } from "../catalog/bodies";
 import { isHangingLine } from "../catalog/forms";
@@ -13,6 +13,7 @@ import { feet, inches } from "../model/units";
 import { buildScene } from "../scene/build";
 import { getElementDefinition } from "../scene/elements";
 import { ceilingHeightAt, elementFrame, wallFrame, wallLength } from "../scene/frames";
+import type { OverlayItem } from "./overlay";
 import { pickSurface, type Pickable } from "./picking";
 import type { StudioEngine } from "./studioEngine";
 import { StudioTools } from "./tools";
@@ -263,6 +264,7 @@ function inside(document: StudioDocument, eye: Vec3, target: Vec3) {
   const store = new StudioStore(document);
   // What was built after a change counts as visible until the next picture.
   const picture = { late: false };
+  let drawn: OverlayItem[] = [];
   let built: { from: StudioDocument; meshes: Pickable[] } | null = null;
   const meshes = () => {
     if (built?.from !== store.document) {
@@ -302,7 +304,7 @@ function inside(document: StudioDocument, eye: Vec3, target: Vec3) {
       return assembleLights(store.document, buildScene(store.document), catalog, new LayerTable());
     },
     isOutside: above,
-    setOverlay: () => {},
+    setOverlay: (items: OverlayItem[]) => (drawn = items),
     pickLight: () => null,
     project,
     ray,
@@ -310,7 +312,7 @@ function inside(document: StudioDocument, eye: Vec3, target: Vec3) {
   };
   const tools = new StudioTools(engine as unknown as StudioEngine, store, () => catalog);
   const send = (name: string, { x, y }: { x: number; y: number }, marker?: string) =>
-    listeners.get(name)!({ button: 0, isPrimary: true, pointerId: 1, pointerType: "mouse", clientX: x, clientY: y, target: marker ? { dataset: { marker } } : canvas });
+    listeners.get(name)!({ button: 0, buttons: 0, isPrimary: true, pointerId: 1, pointerType: "mouse", clientX: x, clientY: y, target: marker ? { dataset: { marker } } : canvas });
   const page = (point: Vec3, aside = 0) => {
     const { x, y } = project(point)!;
     return { x: x + aside, y };
@@ -321,6 +323,14 @@ function inside(document: StudioDocument, eye: Vec3, target: Vec3) {
     plan: () => engine.plan,
     rig: engine.rig,
     picture,
+    /** The circles that are drawn over the picture now. */
+    circles: () => drawn.filter((item) => item.kind === "ring"),
+    /** Moves the pointer there without pressing, and waits for the next picture. */
+    point(at: Vec3) {
+      vi.stubGlobal("requestAnimationFrame", (draw: (time: number) => void) => (draw(0), 0));
+      send("pointermove", page(at));
+      vi.unstubAllGlobals();
+    },
     /** `aside` is in pixels. */
     click(point: Vec3, aside = 0) {
       const at = page(point, aside);
@@ -515,6 +525,27 @@ describe("lights that hang, that are on a wall and that are in the floor", () =>
     expect(edgeOf(now())).toBeLessThan(store.document.room.height);
     expect(edgeOf(now())).toBeGreaterThan(2.1);
     expect(now().position).toEqual(position);
+  });
+
+  it("shows a ring that hangs upright as it hangs, before it is placed and when it is selected", () => {
+    const family = catalog.families.find(({ options }) => options.some(({ form }) => form === "pendant-loop"))!;
+    const { store, tools, place, circles, point } = start(laid(), [0.4, 1.5, 2.3], [0.4, 1.4, -0.4]);
+    const at: Vec3 = [0.4, 0.75, -0.4];
+    tools.setTool({ kind: "fixture", product: defaultChoice(family) });
+    point(at);
+    const upright = () => circles().filter(({ normal }) => Math.abs(normal[1]) < 1e-6);
+    const [before] = upright();
+    const loop = place(family.id, at)!;
+    store.select({ kind: "fixture", id: loop.id });
+    tools.refresh();
+    const [after] = upright();
+    // Over the table, along it, so its flat side is seen from where people sit.
+    for (const { center, normal, radius } of [before, after]) {
+      expect(center[0]).toBeCloseTo(0.4, 1);
+      expect(center[1] - radius).toBeCloseTo(edgeOf(loop), 1);
+      expect(Math.abs(normal[2])).toBeCloseTo(1, 6);
+    }
+    expect(after.radius - before.radius).toBeCloseTo(0.02, 6);
   });
 
   it("aims a cylinder on a wall at what is pointed at", () => {

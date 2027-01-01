@@ -5,11 +5,12 @@
  * Coordinates are the app's own, which are also glTF's: metres, x to the east,
  * y up, z to the south.
  */
-import { barOf, globeOf } from "../catalog/bodies";
+import { barOf, globeOf, ringOf, tubeOf } from "../catalog/bodies";
+import { isTube } from "../catalog/forms";
 import { openingOf, type FixtureForm } from "../catalog/types";
 import { cutawayFrom } from "../engine/cutaway";
 import { exposureFor } from "../engine/exposure";
-import { buildFixture, buildRun, disposeVisual } from "../engine/fixtureMeshes";
+import { buildFixture, buildRun, disposeVisual, type FixtureVisual } from "../engine/fixtureMeshes";
 import { outdoorsOf } from "../daylight/daylight";
 import { BANDS, type Band } from "../daylight/sky";
 import { BAND_BRIGHTNESS, sunOf, type LightPlan, type PlacedFixture } from "../light/assemble";
@@ -21,7 +22,7 @@ import { luminanceOf, type Rgb } from "../photometry/color";
 import { lightList } from "../report/format";
 import { ceilingHeightAt } from "../scene/frames";
 import { shellOf } from "../scene/shell";
-import { isDiffuse, lensLuminance, runLumens, sceneLighting, tubeLuminance, type SceneLighting, type SurfaceLight } from "./lighting";
+import { hungTubeLuminance, isDiffuse, lampPlaces, lensLuminance, runLumens, sceneLighting, tubeLuminance, type SceneLighting, type SurfaceLight } from "./lighting";
 import { exportIesFiles, productLabel, type IesSet } from "./sceneFiles";
 
 export type ExportCamera = {
@@ -61,6 +62,10 @@ export type FixtureEntry = LightState & {
   position: Vec3;
   /** Its lens, for a light that hangs as a long bar. It runs along `front`. */
   strip?: { length: number; width: number };
+  /** For a light that shines from all around a ring, or along an upright tube: lamps at these places stand in for it, each with the same share. */
+  places?: Vec3[];
+  /** Only for a tube that glows to all sides: how bright it is at full output, cd/m2. It needs no lamp, it is one. */
+  luminance?: number;
   /** Aim. */
   axis: Vec3;
   /** Direction of the 0 degree plane: toward the wall for a wall washer. */
@@ -207,6 +212,13 @@ const stripOf = ([a, b]: [Vec3, Vec3], area: number) => {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   return { length: number(length), width: number(area / length) };
 };
+/** What Blender needs to know of a light that doesn't come from one place. */
+function spreadOut(placed: PlacedFixture, visual: FixtureVisual): Pick<FixtureEntry, "luminance" | "places" | "strip"> {
+  const luminance = hungTubeLuminance(placed, visual);
+  if (luminance !== null) return { luminance: number(luminance, 2) };
+  if (placed.ring || isTube(placed.product.option)) return { places: lampPlaces(placed).map(vector) };
+  return placed.ends ? { strip: stripOf(placed.ends, visual.lensArea) } : {};
+}
 const number = (value: number, digits = 4) => Number(value.toFixed(digits));
 const vector = (v: readonly number[]): Vec3 => [number(v[0], 5), number(v[1], 5), number(v[2], 5)];
 
@@ -225,6 +237,7 @@ export function buildLightsFile(input: LightsFileInput): LightsFile {
     const { fixture, product } = placed;
     const id = `fixture/${fixture.id}`;
     const visual = buildFixture(placed);
+    const spread = spreadOut(placed, visual);
     disposeVisual(visual.group);
     const cutoff = product.table.cutoff / RAD;
     return {
@@ -234,7 +247,7 @@ export function buildLightsFile(input: LightsFileInput): LightsFile {
       form: product.option.form,
       zone: zones.get(fixture.zoneId) ?? "",
       position: vector(placed.position),
-      ...(placed.ends ? { strip: stripOf(placed.ends, visual.lensArea) } : {}),
+      ...spread,
       axis: vector(placed.axis),
       front: vector(placed.front),
       lumens: number(product.lumens, 2),
@@ -450,7 +463,11 @@ function lampRadius({ fixture, product }: PlacedFixture, room: Room) {
     case "wall-globe":
       return globeOf(product).radius * 0.87;
     case "pendant-ring":
-      return 0.06;
+      return Math.min(0.03, ringOf(product).band / 2);
+    case "pendant-hoop":
+    case "pendant-loop":
+    case "pendant-tube":
+      return tubeOf(product).radius;
     case "pendant-bar":
       return barOf(product).thick * 0.3;
     case "sconce":

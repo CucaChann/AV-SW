@@ -37,7 +37,7 @@ import { buildFixture, buildRun, disposeVisual, partNames, runPart } from "../en
 import type { LightPlan, PlacedFixture, PlacedRun } from "../light/assemble";
 import { cross } from "../light/lights";
 import { activeScene } from "../model/operations";
-import type { Element, StudioDocument, Vec3 } from "../model/types";
+import type { Element, StudioDocument } from "../model/types";
 import { withZoneTitles } from "../model/zones";
 import { sampleTable, type DistributionTable } from "../photometry/distribution";
 import { getFinish, TEXTURE_DATA, type Finish } from "../scene/finishes";
@@ -46,7 +46,7 @@ import { kindOfSurface } from "../scene/shell";
 import { WORLD_FRAME, type Frame, type MeshData } from "../scene/meshBuilder";
 import type { Pane, SceneGeometry } from "../scene/types";
 import { cutHoles, type CeilingHole } from "./cutouts";
-import { hiddenWith, lensLuminance, normalizedColor, runLumens, sceneLighting, tubeLuminance, type SurfaceLight } from "./lighting";
+import { hiddenWith, lampPlaces, lensLuminance, normalizedColor, runLumens, sceneLighting, tubeLuminance, type SurfaceLight } from "./lighting";
 import { createNamer, elementGroup, EXPORT_GROUPS, FORM_NAMES, materialName, meshName, paneName, readable, type ExportGroup } from "./names";
 import { separateFaces } from "./overlaps";
 import { bakeRecolor, recolorFor } from "./recolor";
@@ -183,13 +183,12 @@ export async function buildExportScene(input: ExportSceneInput): Promise<ExportS
     }
     if (product.lumens > 0) {
       const bothWays = product.option.bothWays && !product.measured;
-      const cones: Array<{ at: Vec3; end?: "down" | "up" }> = bothWays
-        ? [{ at: placed.position, end: "down" }, { at: placed.position, end: "up" }]
-        : alongBar(placed).map((at) => ({ at }));
-      for (const [i, { at, end }] of cones.entries()) {
+      const places = lampPlaces(placed);
+      const cones = places.flatMap((at, i) => (bothWays ? (["down", "up"] as const) : [undefined]).map((end) => ({ at, end, number: places.length > 1 ? ` ${i + 1}` : "" })));
+      for (const { at, end, number } of cones) {
         // Each half of an up-and-down light already counts its own lumens.
-        const light = fixtureLight(placed, color, end ? level : level / cones.length, end);
-        light.name = `${short} light${end ? ` ${end}` : cones.length > 1 ? ` ${i + 1}` : ""}`;
+        const light = fixtureLight(placed, color, level / places.length, end);
+        light.name = `${short} light${end ? ` ${end}` : ""}${number}`;
         light.position.set(...at).sub(group.position);
         light.userData = tags({ studio_kind: "light", ...about, studio_lumens: round(product.lumens / cones.length, 1), studio_level: round(level, 3) });
         group.add(light);
@@ -672,17 +671,6 @@ export function spotCone(candelaPerLumen: number): { inner: number; outer: numbe
   const share = 1 / (2 * Math.PI * candelaPerLumen);
   if (3 * share <= 1) return { inner: 0, outer: Math.acos(1 - 3 * share) };
   return { inner: Math.acos(Math.min(1, Math.max(0, 1.5 * (1 - share)))), outer: Math.PI / 2 };
-}
-
-/** Where the lights of a fixture go: one in its middle, or a row of them in a long bar. */
-function alongBar({ position, ends }: PlacedFixture): Vec3[] {
-  if (!ends) return [position];
-  const [from, to] = ends;
-  const count = Math.max(1, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) / 0.35));
-  return Array.from({ length: count }, (_, i): Vec3 => {
-    const t = (i + 0.5) / count;
-    return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t];
-  });
 }
 
 /** `end` is for a light that shines both ways: glTF needs a cone for each. */

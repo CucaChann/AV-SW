@@ -8,7 +8,7 @@ import { isSquare, openingOf, tiltLimit, type LightFamily, type LightOption } fr
 
 type Shape = {
   family: Pick<LightFamily, "maxTilt" | "aperture" | "square" | "size">;
-  option: Pick<LightOption, "form" | "aims" | "aperture" | "square" | "wallWash" | "shade" | "label">;
+  option: Pick<LightOption, "form" | "aims" | "aperture" | "square" | "wallWash" | "shade" | "label" | "span">;
 };
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -145,8 +145,22 @@ export function lineOf({ family, option }: { family: Pick<LightFamily, "profile"
   return { width, height, round, behind: round ? height / 2 : height + 0.001, before: round ? height / 2 : LENS_RIM };
 }
 
-/** Bar that hangs level. */
-export function barOf({ family }: Shape) {
+/** What holds a cable on top of a glowing tube stands this far out of it, metres. */
+export const GRIP_HEIGHT = 0.012;
+
+/** Glowing tube of a pendant: half its thickness, and half the width of its ring or half its length. */
+export function tubeOf({ family, option }: Shape) {
+  const radius = clamp((family.size?.width ?? 0.03) / 2, 0.003, 0.06);
+  return { radius, half: clamp((option.span ?? 0.6) / 2, radius * 3, 2.5) };
+}
+
+/** What hangs level and is long, or is from above: a bar, or a ring that hangs upright. */
+export function barOf(version: Shape) {
+  const { family, option } = version;
+  if (option.form === "pendant-loop") {
+    const { radius, half } = tubeOf(version);
+    return { length: half * 2, thick: radius * 2 };
+  }
   return { length: clamp(family.size?.width ?? 1.2, 0.2, 4), thick: clamp(family.size?.height ?? 0.03, 0.01, 0.2) };
 }
 
@@ -206,6 +220,11 @@ export function extentOf(version: Shape): Extent {
   if (form === "pendant-bar") {
     const { length, thick } = barOf(version);
     return { above: thick + BEFORE_LENS, below: -BEFORE_LENS, radius: length / 2 };
+  }
+  if (form === "pendant-hoop" || form === "pendant-loop" || form === "pendant-tube") {
+    const { radius, half } = tubeOf(version);
+    const tall = form === "pendant-hoop" ? radius : half;
+    return { above: tall + GRIP_HEIGHT, below: tall, radius: form === "pendant-tube" ? radius : half };
   }
   const { radius, height, swings } = cylinderOf(version);
   if (form === "pendant-shade") {

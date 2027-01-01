@@ -11,6 +11,7 @@ import { cupProfile, gripProfile } from "./fixtureGlass";
 import { bodyMaterial, partMaterial, shadeMaterial } from "./fixtureMaterials";
 import { add, glowing } from "./fixtureParts";
 import { geometryOf, turn } from "./fixtureShapes";
+import { glowProfile, tubeGlow } from "./fixtureTubes";
 import { flameMaterial, flameShape } from "./flame";
 import { GlowLineMaterial } from "./glowLine";
 
@@ -67,7 +68,7 @@ export function buildLine(placed: PlacedRun, group: Group): RunVisual {
     const to = Math.max(from + 0.002, Math.min(off + litLength / 2, half - TUBE_CAP));
     place(add(group, tubeEnds(half, radius, from, to), bodyMaterial(finish)), centre);
     const { geometry, shine } = tubeShape(from, to, radius);
-    const tube = place(glowing(geometry, shadeMaterial(), (share) => 1 - TUBE_FADE + TUBE_FADE * share), centre);
+    const tube = place(glowing(geometry, shadeMaterial(), tubeGlow), centre);
     group.add(tube);
     // The caps and collars cover a little of it, and its light comes out of the rest.
     const open = shine - (placed.cables?.length ?? 0) * COLLAR.half * 2;
@@ -120,16 +121,15 @@ function addCables(group: Group, cables: Cable[], finish: string, tube: { radius
 
 /** Everything around the light, which runs along x. */
 const ALONG: Frame = { origin: [0, 0, 0], x: [0, 1, 0], y: [1, 0, 0], z: [0, 0, -1] };
-/** Length of the metal caps of a tube, metres, and how much dimmer it is close to them. */
+/** Length of the metal caps of a tube, metres. */
 const TUBE_CAP = 0.014;
-const TUBE_FADE = 0.14;
 
-/** The part of a tube along x that glows. `shine` is how long it would be if it were as bright at its ends as in the middle. */
+/** The part of a tube along x that glows. */
 function tubeShape(from: number, to: number, radius: number) {
   const b = new MeshBuilder();
-  const fade = Math.min(0.05, (to - from) * 0.2);
-  turn(b.placed(ALONG), [[radius, from], [radius, from + fade], [radius, to - fade], [radius, to]], { segments: 30, glow: [0, 1, 1, 0] });
-  return { geometry: geometryOf(b), shine: to - from - TUBE_FADE * fade };
+  const { profile, glow, shine } = glowProfile(from, to, radius);
+  turn(b.placed(ALONG), profile, { segments: 30, glow });
+  return { geometry: geometryOf(b), shine };
 }
 
 /** The caps of a tube that reaches as far as `half` to both sides, and what is dark of it. */

@@ -1,6 +1,7 @@
 /** From "this product with these options" to numbers the light solver can use. */
 import {
   beamTable,
+  hungTubeTable,
   lambertTable,
   linearOpticTable,
   measuredTable,
@@ -110,7 +111,11 @@ function oneWay(option: LightOption, beamDeg: number | undefined, lumens: number
     case "linear-optic":
       return cached(`optic:${beamDeg ?? 40}`, () => linearOpticTable(beamDeg ?? 40));
     case "omni":
-      return option.form === "linear" ? cached("tube", () => tubeTable()) : cached("omni", () => omniTable());
+      if (option.form === "linear") return cached("tube", () => tubeTable());
+      if (option.form === "pendant-hoop") return cached("hoop", () => hungTubeTable("hoop"));
+      if (option.form === "pendant-loop") return cached("loop", () => hungTubeTable("loop"));
+      if (option.form === "pendant-tube") return cached("upright tube", () => hungTubeTable("tube"));
+      return cached("omni", () => omniTable());
     case "shade":
       return cached("shade", () => shadeTable());
     case "spot": {

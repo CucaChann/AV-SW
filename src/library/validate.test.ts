@@ -382,10 +382,12 @@ describe("published light output", () => {
   });
 
   it("follows the sources of those facts like any other", () => {
-    const fields = ["outputByCct", "wallWash", "supply", "orderingNotes", "dimmingMethods", "notOfferedIn"];
+    const fields = ["outputByCct", "wallWash", "supply", "orderingNotes", "dimmingMethods", "notOfferedIn", "maxLengthIn"];
     for (const list of ["families", "photometry"] as const) {
-      for (const field of fields.slice(0, list === "families" ? 4 : 6)) {
+      for (const field of fields.slice(0, list === "families" ? 4 : 7)) {
         const file = detailedFile();
+        file.families[0].specs = { ...(file.families[0].specs as object), "linear.maxLengthIn": { value: 96, unit: "in", source: cited } };
+        file.photometry[0].maxLengthIn = { value: 72, source: cited };
         const fact = structuredClone(file[list][0][field]) as { source: typeof cited } & Array<{ source: typeof cited }>;
         (Array.isArray(fact) ? fact[0] : fact).source.sourceId = "acme-missing";
         file[list][0][field] = fact;
@@ -435,6 +437,17 @@ describe("published light output", () => {
     const empty = detailedFile();
     empty.photometry[0].wallWash = { source: cited };
     expect(issuesFor(empty)).toContain("give a setback, a spacing or a tilt");
+  });
+
+  it("only takes a greatest length for a version that isn't made as long as the others", () => {
+    const file = detailedFile();
+    file.photometry[0].maxLengthIn = { value: 72, source: cited };
+    const wrong = ["maxLengthIn is for a row that isn't made as long as the family's linear.maxLengthIn"];
+    expect(issuesFor(file)).toEqual(wrong);
+    file.families[0].specs = { ...(file.families[0].specs as object), "linear.maxLengthIn": { value: 96, unit: "in", source: cited } };
+    expect(issuesFor(file)).toEqual([]);
+    file.photometry[0].maxLengthIn = { value: 96, source: cited };
+    expect(issuesFor(file)).toEqual(wrong);
   });
 
   it("won't rule out what the row itself is", () => {

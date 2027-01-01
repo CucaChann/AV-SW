@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { beamTable, lambertTable, omniTable } from "../photometry/distribution";
+import { beamTable, buildTable, hungTubeTable, lambertTable, omniTable, tubeTable } from "../photometry/distribution";
 import { buildBvh, closestHit, HIT, isBlocked } from "./bvh";
-import { directLight, type Light, type LineLight, type PointLight, type Vec3 } from "./lights";
-import { LightField, LightSolver, RAY_BATCH } from "./solver";
+import { directLight, normalize, type Light, type LineLight, type PointLight, type RingLight, type Vec3 } from "./lights";
+import { LightField, lightPoint, LightSolver, RAY_BATCH } from "./solver";
 import { buildSurfaces, type SolverMesh } from "./surfaces";
 import { boxRoom, join, patch } from "./testScene";
 
@@ -175,6 +175,92 @@ describe("direct light", () => {
     // Past the end of the run, with nothing in the way.
     const free = (light: LineLight) => luxAt(light, [0.9, 1.2, 0], [0, 1, 0]);
     expect(Math.abs(free(run) / tiny.reduce((sum, light) => sum + free(light), 0) - 1)).toBeLessThan(0.02);
+  });
+
+  describe("from a ring", () => {
+    /** A glowing tube bent into a ring, level or upright. */
+    const hoop: RingLight = {
+      id: "r", layer: 0, kind: "ring", center: [0, 2, 0], halfU: [0.6, 0, 0], halfV: [0, 0, 0.6], axis: [0, -1, 0], front: null, table: tubeTable(), output: 1000,
+    };
+    const loop: RingLight = { ...hoop, halfV: [0, -0.6, 0], axis: [0, 0, -1] };
+    /** A band that shines down, more to one side than to the other. */
+    const band: RingLight = { ...hoop, front: [1, 0, 0], table: buildTable((g, c) => (g < Math.PI / 2 ? Math.cos(g) * (1 + 0.6 * Math.cos(c)) : 0), 36, 180) };
+    /** The same ring as very many small lamps. */
+    const inPieces = ({ center, halfU, halfV, axis, front, ...light }: RingLight, count = 2880) =>
+      Array.from({ length: count }, (_, k): PointLight => {
+        const [c, s] = [Math.cos((k * 2 * Math.PI) / count), Math.sin((k * 2 * Math.PI) / count)];
+        const along = front ?? normalize([halfV[0] * c - halfU[0] * s, halfV[1] * c - halfU[1] * s, halfV[2] * c - halfU[2] * s]);
+        const position: Vec3 = [center[0] + halfU[0] * c + halfV[0] * s, center[1] + halfU[1] * c + halfV[1] * s, center[2] + halfU[2] * c + halfV[2] * s];
+        return { ...light, kind: "point", position, axis, front: along };
+      });
+    const exactly = (light: RingLight, point: [number, number, number], normal?: [number, number, number]) => {
+      const pieces = inPieces(light);
+      return pieces.reduce((sum, piece) => sum + luxAt(piece, point, normal), 0) / pieces.length;
+    };
+
+    it("gives what a tube gives by the formula, right below the middle of its ring", () => {
+      // Every place on it is as far away and shines here squarely: I = lumens / pi^2, at the angle to the floor.
+      for (const height of [0.4, 1, 2]) {
+        const apart = Math.hypot(0.6, height);
+        const exact = ((1000 / Math.PI ** 2) * (height / apart)) / apart ** 2;
+        expect(luxAt({ ...hoop, center: [0, height, 0] }, [0, 0, 0]) / exact, `${height} m`).toBeCloseTo(1, 2);
+      }
+    });
+
+    it("agrees with thousands of small lamps in its place, on every side and close to it", () => {
+      const places: Array<[[number, number, number], [number, number, number]]> = [
+        [[0.2, 0, 0.1], [0, 1, 0]],
+        [[1.9, 0.9, -1.1], [-1, 0, 0]],
+        [[0.1, 2.7, 0.3], [0, -1, 0]],
+        [[0.7, 1.85, 0.1], [0, 1, 0]],
+        [[0.1, 1.9, 0.75], [0, 0, -1]],
+      ];
+      for (const [name, light] of Object.entries({ hoop, loop, band })) {
+        for (const [point, normal] of places) {
+          const wanted = exactly(light, point, normal);
+          expect(Math.abs(luxAt(light, point, normal) - wanted), `${name} at ${point}`).toBeLessThan(wanted * 0.02 + 0.05);
+        }
+      }
+    });
+
+    it("looks like one lamp with the beam of the whole piece from far away", () => {
+      const far: Array<[number, number, number]> = [[0, -1, 0], [0.9, -0.4, 0.2], [0.1, 0.3, 1], [0.7, 0, -0.7], [-0.5, 0.8, 0.1]];
+      const upright: LineLight = { ...hoop, kind: "line", start: [0, 1.4, 0], end: [0, 2.6, 0], axis: [1, 0, 0] };
+      for (const [form, light] of [["hoop", hoop], ["loop", loop], ["tube", upright]] as const) {
+        const whole = downlight({ position: [0, 2, 0], table: hungTubeTable(form) });
+        for (const way of far.map(normalize)) {
+          const point: [number, number, number] = [way[0] * 30, 2 + way[1] * 30, way[2] * 30];
+          const back: [number, number, number] = [-way[0], -way[1], -way[2]];
+          const wanted = luxAt({ ...whole, output: 1e6 }, point, back);
+          // An upright tube sends nothing straight down.
+          expect(Math.abs(luxAt({ ...light, output: 1e6 }, point, back) - wanted), `${form} toward ${way.map((v) => v.toFixed(1))}`).toBeLessThan(wanted * 0.015 + 0.05);
+        }
+      }
+    });
+
+    it("is half hidden by a board under half of it", () => {
+      const board = patch([-1, 1, -1], [0, 0, 2], [1, 0, 0], 0.5);
+      const bvh = buildBvh(board.positions, board.indices);
+      const out = new Float32Array(1);
+      directLight(bvh, { samples: new Float32Array([0, 0.9, 0]), normals: new Float32Array([0, 1, 0]) }, { ...hoop, center: [0.004, 2, 0] }, 0, 1, out);
+      expect((out[0] * 1000) / luxAt(hoop, [0, 0.9, 0])).toBeCloseTo(0.5, 1);
+    });
+
+    it("says where the middle of its light is, which is toward its closer side", () => {
+      const from = (light: RingLight, [x, y, z]: Vec3) => {
+        const out: [number, number, number] = [0, 0, 0];
+        lightPoint(light, x, y, z, out);
+        // Every place counts with one over its distance squared.
+        const pieces = inPieces(light, 720);
+        const weights = pieces.map(({ position }) => 1 / ((position[0] - x) ** 2 + (position[1] - y) ** 2 + (position[2] - z) ** 2));
+        const total = weights.reduce((sum, weight) => sum + weight, 0);
+        for (const axis of [0, 1, 2]) expect(out[axis]).toBeCloseTo(pieces.reduce((sum, { position }, k) => sum + position[axis] * weights[k], 0) / total, 4);
+        return out;
+      };
+      expect(from(hoop, [0, 0.5, 0])[0]).toBeCloseTo(0, 6);
+      expect(from(hoop, [0.9, 1.9, 0])[0]).toBeGreaterThan(0.3);
+      expect(from(loop, [0.2, 1, 0.4])[1]).toBeLessThan(1.9);
+    });
   });
 
   it("averages sunlight over the surface around a point, but not through a wall", () => {

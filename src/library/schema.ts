@@ -314,6 +314,8 @@ export const photometrySchema = z
     /** For products sold in sizes: aperture, or length of a fixed-length piece. */
     apertureIn: positive.optional(),
     lengthIn: positive.optional(),
+    /** The longest it is made with this output, where the family also comes longer. */
+    maxLengthIn: z.strictObject({ value: positive, source: sourceRefSchema }).optional(),
     notes: text.optional(),
     source: sourceRefSchema,
     measured: measuredLightSchema.optional(),

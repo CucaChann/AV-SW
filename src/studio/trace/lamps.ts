@@ -52,20 +52,26 @@ const CUTOFF = 16;
 const RADIUS = 17;
 const DIFFUSED = 18;
 const TYPE = 19;
-/** Length of a strip or size of a window. */
+/** Length of a strip, size of a window or radius of a ring. */
 const SIZE = 20;
-/** Disc of a lamp's opening, or the halves of a window. */
+/** Disc of a lamp's opening, the halves of a window, or two radii of a ring. */
 const DISC = 21;
 const LIMIT = 27;
+/** 1 for a tube bent into a ring: c = 0 is the way it runs at each place. */
+const BENT = 29;
 
 const POINT = 0;
 const LINE = 1;
 const AREA = 2;
 const SUN = 3;
+const RING = 4;
 
-/** Places along a strip tried at once, and further ones around where it is mirrored. */
+/** Places along a strip or around a ring tried at once, and further ones around where it is mirrored. */
 const ALONG = 4;
+const AROUND = 6;
 const MIRRORED = 2;
+/** Places of a ring that are looked at to find where it is mirrored. */
+const LOOKS = 12;
 const LEAST_DISTANCE_SQ = 0.0004;
 /** Lux that isn't worth a shadow ray. */
 const FAINT = 0.004;
@@ -167,6 +173,12 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
       const front = normalize(light.halfU);
       put(0, ...light.center, ...light.axis, ...front, ...cross(light.axis, front));
       put(TYPE, AREA, Math.max(Math.hypot(...light.halfU), Math.hypot(...light.halfV)), ...light.halfU, ...light.halfV);
+    } else if (light.kind === "ring") {
+      const front = light.front ?? normalize(light.halfV);
+      put(0, ...light.center, ...light.axis, ...front, ...cross(light.axis, front));
+      put(TYPE, RING, Math.max(1e-6, Math.hypot(...light.halfU)), ...light.halfU, ...light.halfV);
+      put(LIMIT, diffuse ? SHADE_LIMIT : STRIP_LIMIT);
+      put(BENT, light.front ? 0 : 1);
     } else {
       const across = perpendicular(light.axis, [0, 1, 0]);
       put(0, 0, 0, 0, ...light.axis, ...across, ...cross(light.axis, across));
@@ -183,10 +195,13 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
     const axis: Vec3 = [data[o + AXIS], data[o + AXIS + 1], data[o + AXIS + 2]];
     const table = tables[lamp];
     const ahead = dot(from, axis);
-    if (table.cutoff <= Math.PI / 2 + 0.01 && ahead < -reach) return false;
+    const ring = data[o + TYPE] === RING ? data[o + SIZE] : 0;
+    if (table.cutoff <= Math.PI / 2 + 0.01 && ahead < -reach - ring) return false;
     if (data[o + TYPE] === AREA) return true;
     let away = Math.hypot(...from);
-    if (data[o + TYPE] === LINE) {
+    if (ring > 0) {
+      away = Math.max(0, away - ring);
+    } else if (data[o + TYPE] === LINE) {
       const along: Vec3 = [data[o + FRONT], data[o + FRONT + 1], data[o + FRONT + 2]];
       const t = Math.min(data[o + SIZE], Math.max(0, dot(from, along)));
       away = Math.hypot(from[0] - along[0] * t, from[1] - along[1] * t, from[2] - along[2] * t);
@@ -378,7 +393,12 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
       y -= data[o + FRONT + 1] * t;
       z -= data[o + FRONT + 2] * t;
     }
-    return Math.sqrt(x * x + y * y + z * z);
+    const squared = x * x + y * y + z * z;
+    if (data[o + TYPE] !== RING) return Math.sqrt(squared);
+    const u = x * data[o + DISC] + y * data[o + DISC + 1] + z * data[o + DISC + 2];
+    const v = x * data[o + DISC + 3] + y * data[o + DISC + 4] + z * data[o + DISC + 5];
+    const radius = data[o + SIZE];
+    return Math.sqrt(Math.max(0, squared + radius * radius - 2 * Math.hypot(u, v)));
   };
   const mirrored = (lamp: number, alpha: number) => {
     const o = lamp * STRIDE;
@@ -431,6 +451,92 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
       let density = (ALONG * away) / ((away * away + (t - middle) * (t - middle)) * angle);
       if (extra > 0) density += (extra * width) / ((width * width + (t - center) * (t - center)) * turn);
       consider(place, o, data[o] + ux * t, data[o + 1] + uy * t, data[o + 2] + uz * t, 1 / (density * length), chance);
+    }
+  };
+
+  /** Where a ring shows in the gloss: its place as an angle, and how far that is from the surface; 0 when it doesn't. */
+  let shownAt = 0;
+  let shownFar = 0;
+  const findMirrored = (o: number, normal: number) => {
+    const along = 2 * (AT[V] * AT[normal] + AT[V + 1] * AT[normal + 1] + AT[V + 2] * AT[normal + 2]);
+    const rx = along * AT[normal] - AT[V];
+    const ry = along * AT[normal + 1] - AT[V + 1];
+    const rz = along * AT[normal + 2] - AT[V + 2];
+    // How close to the reflected ray the place at an angle is, as the cosine between them.
+    const closeness = (angle: number) => {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      const x = data[o] + data[o + DISC] * c + data[o + DISC + 3] * s - AT[P];
+      const y = data[o + 1] + data[o + DISC + 1] * c + data[o + DISC + 4] * s - AT[P + 1];
+      const z = data[o + 2] + data[o + DISC + 2] * c + data[o + DISC + 5] * s - AT[P + 2];
+      shownFar = Math.sqrt(x * x + y * y + z * z);
+      return (x * rx + y * ry + z * rz) / Math.max(1e-6, shownFar);
+    };
+    let best = -2;
+    let step = (2 * Math.PI) / LOOKS;
+    for (let k = 0; k < LOOKS; k += 1) {
+      const value = closeness(k * step);
+      if (value <= best) continue;
+      best = value;
+      shownAt = k * step;
+    }
+    // Closer in from there, halving the step each time.
+    for (let round = 0; round < 5; round += 1) {
+      step /= 2;
+      const middle = shownAt;
+      for (const side of [-1, 1]) {
+        const value = closeness(middle + side * step);
+        if (value <= best) continue;
+        best = value;
+        shownAt = middle + side * step;
+      }
+    }
+    closeness(shownAt);
+    if (best <= 0.2) shownFar = 0;
+  };
+
+  const considerRing = (place: number, o: number, chance: number, random: number) => {
+    const radius = data[o + SIZE];
+    const x = AT[P] - data[o];
+    const y = AT[P + 1] - data[o + 1];
+    const z = AT[P + 2] - data[o + 2];
+    const u = (x * data[o + DISC] + y * data[o + DISC + 1] + z * data[o + DISC + 2]) / radius;
+    const v = (x * data[o + DISC + 3] + y * data[o + DISC + 4] + z * data[o + DISC + 5]) / radius;
+    const beside = Math.hypot(u, v);
+    const above = Math.max(1e-4, x * x + y * y + z * z - beside * beside);
+    // Places are chosen as often as one over their distance squared asks for.
+    const middle = Math.atan2(v, u);
+    const close = Math.sqrt(((beside - radius) ** 2 + above) / ((beside + radius) ** 2 + above));
+    let extra = 0;
+    let sharp = 1;
+    if ((shines && AT[ALPHA] < 0.36) || coated) {
+      const normal = shines && AT[ALPHA] < 0.36 ? N : G;
+      findMirrored(o, normal);
+      if (shownFar > 0.02) {
+        extra = MIRRORED;
+        sharp = Math.min(1, Math.max(0.01, (normal === N ? AT[ALPHA] : COAT_ALPHA) * shownFar * 0.75) / radius);
+      }
+    }
+    for (let k = 0; k < AROUND + extra; k += 1) {
+      const shift = k % 2 === 0 ? random : 1 - random;
+      const angle = k < AROUND ? gathered(middle, close, (k + shift) / AROUND) : gathered(shownAt, sharp, (k - AROUND + shift) / extra);
+      const density = AROUND * gathering(close, angle - middle) + (extra > 0 ? extra * gathering(sharp, angle - shownAt) : 0);
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      if (data[o + BENT] === 1) {
+        // The tube runs another way at each place.
+        for (let i = 0; i < 3; i += 1) data[o + FRONT + i] = (data[o + DISC + 3 + i] * c - data[o + DISC + i] * s) / radius;
+        for (let i = 0; i < 3; i += 1) data[o + SIDE + i] = -(data[o + DISC + i] * c + data[o + DISC + 3 + i] * s) / radius;
+      }
+      consider(
+        place,
+        o,
+        data[o] + data[o + DISC] * c + data[o + DISC + 3] * s,
+        data[o + 1] + data[o + DISC + 1] * c + data[o + DISC + 4] * s,
+        data[o + 2] + data[o + DISC + 2] * c + data[o + DISC + 5] * s,
+        1 / density,
+        chance,
+      );
     }
   };
 
@@ -516,6 +622,7 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
           shines = AT[GLOSS] > 0 && !mirrored(lamp, AT[ALPHA]);
           coated = AT[COAT] > 0 && !mirrored(lamp, COAT_ALPHA);
           if (data[o + TYPE] === LINE) considerLine(i, o, chance, a);
+          else if (data[o + TYPE] === RING) considerRing(i, o, chance, a);
           else consider(i, o, data[o], data[o + 1], data[o + 2], 1, chance);
         }
         if (count === from) continue;
@@ -617,6 +724,14 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
     },
   };
 }
+
+/**
+ * Angles around a ring that gather at one of them: the `share` from 0 to 1 is
+ * spread evenly, `width` is 1 for no gathering at all and close to 0 for a lot.
+ */
+const gathered = (middle: number, width: number, share: number) => middle + 2 * Math.atan(width * Math.tan(Math.PI * (share - 0.5)));
+/** How many times more often than on average an angle this far from the middle comes up. */
+const gathering = (width: number, angle: number) => (2 * width) / (1 + width * width - (1 - width * width) * Math.cos(angle));
 
 const scaled = ([x, y, z]: Vec3, by: number): Vec3 => [x * by, y * by, z * by];
 

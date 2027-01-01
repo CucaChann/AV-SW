@@ -12547,6 +12547,15 @@
           },
           "notes": "Thickness of the tube, not of the ring."
         },
+        "physical.ringDiametersIn": {
+          "value": [18, 24, 30, 36],
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-solina-360-ring-pendant-2026",
+            "locator": "p.2 order table, Diameter",
+            "excerpt": "18\" Diameter 24\" Diameter 30\" Diameter 36\" Diameter"
+          }
+        },
         "physical.longestCableIn": {
           "value": 96,
           "unit": "in",
@@ -12648,8 +12657,7 @@
           }
         },
         {
-          "text": "This light is a ring. Order it by its diameter, from 18 to 36 in; the lumens are per foot of tube",
-          "warning": true,
+          "text": "Order it by its diameter, from 18 to 36 in; the sheet's lumens and watts are per foot of tube",
           "source": {
             "sourceId": "pureedge-solina-360-ring-pendant-2026",
             "locator": "p.2 order table, Diameter",
@@ -12717,6 +12725,16 @@
             "excerpt": "C & D = 1.2\""
           },
           "notes": "Thickness of the tube, not of the ring."
+        },
+        "physical.ringDiametersIn": {
+          "value": [18, 24, 30, 36, 42, 48, 54, 60, 72],
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-solina-360-hoop-suspension-2026",
+            "locator": "p.2 order table, Diameter",
+            "excerpt": "18\" Diameter 24\" Diameter 30\" Diameter 36\" Diameter 42\" Diameter 48\" Diameter 54\" Diameter 60\" Diameter 72\" Diameter"
+          },
+          "notes": "The drawing on p.2 measures the diameter from outside to outside."
         },
         "physical.longestCableIn": {
           "value": 96,
@@ -12801,6 +12819,15 @@
           }
         }
       },
+      "supply": {
+        "text": "24 V DC remote power supply, sold separately",
+        "voltageV": 24,
+        "source": {
+          "sourceId": "pureedge-solina-360-hoop-suspension-2026",
+          "locator": "p.2 order table, System",
+          "excerpt": "24VDC Remote Power Supply Required"
+        }
+      },
       "orderingNotes": [
         {
           "text": "The full code adds the diameter, the color and the finish, for example HSR-C-5W-D18-30K-SN",
@@ -12811,20 +12838,11 @@
           }
         },
         {
-          "text": "This light is a ring. Order it by its diameter, from 18 to 72 in; the lumens are per foot of tube",
-          "warning": true,
+          "text": "Order it by its diameter, from 18 to 72 in; the sheet's lumens and watts are per foot of tube",
           "source": {
             "sourceId": "pureedge-solina-360-hoop-suspension-2026",
             "locator": "p.2 order table, Diameter",
             "excerpt": "18\" Diameter 24\" Diameter 30\" Diameter 36\" Diameter 42\" Diameter 48\" Diameter 54\" Diameter 60\" Diameter 72\" Diameter"
-          }
-        },
-        {
-          "text": "Order the 24 V power supply separately",
-          "source": {
-            "sourceId": "pureedge-solina-360-hoop-suspension-2026",
-            "locator": "p.2 order table, System",
-            "excerpt": "24VDC Remote Power Supply Required"
           }
         },
         {
@@ -13371,12 +13389,11 @@
           }
         },
         {
-          "text": "The tube hangs upright. Its length is its height",
-          "warning": true,
+          "text": "The tube hangs upright, so its length is its height. It is made in steps of 2 in from 12 to 96 in",
           "source": {
             "sourceId": "pureedge-solina-360-vertical-pendant-2026",
-            "locator": "p.1 Description",
-            "excerpt": "LED cylindrical pendant"
+            "locator": "p.1 order table, nominal length",
+            "excerpt": "Order in 2 inch increments from 12 - 96\""
           }
         },
         {
@@ -49708,6 +49725,14 @@
           "excerpt": "COLOR TEMPERATURE 24K 27K 30K 35K 40K 24K 27K 27D 30K 30D 35K 40K 24K 27K 27D 30K 30D 35K 40K … LUMENS PER FOOT (lm/ft) 459 476 482 481 584 732 754 405 775 428 743 937 1054 1103 572 1114 619 1074 1349"
         }
       },
+      "maxLengthIn": {
+        "value": 72,
+        "source": {
+          "sourceId": "pureedge-solina-360-vertical-pendant-2026",
+          "locator": "p.1 order table, Wattage",
+          "excerpt": "Not available over 72\""
+        }
+      },
       "source": {
         "sourceId": "pureedge-solina-360-vertical-pendant-2026",
         "locator": "p.2 D table, 7W 30K column",
@@ -49737,6 +49762,14 @@
           }
         }
       ],
+      "maxLengthIn": {
+        "value": 72,
+        "source": {
+          "sourceId": "pureedge-solina-360-vertical-pendant-2026",
+          "locator": "p.1 order table, Wattage",
+          "excerpt": "Not available over 72\""
+        }
+      },
       "source": {
         "sourceId": "pureedge-solina-360-vertical-pendant-2026",
         "locator": "p.2 D table, 7W 27D column",
@@ -49766,6 +49799,14 @@
           }
         }
       ],
+      "maxLengthIn": {
+        "value": 72,
+        "source": {
+          "sourceId": "pureedge-solina-360-vertical-pendant-2026",
+          "locator": "p.1 order table, Wattage",
+          "excerpt": "Not available over 72\""
+        }
+      },
       "source": {
         "sourceId": "pureedge-solina-360-vertical-pendant-2026",
         "locator": "p.2 D table, 7W 30D column",
@@ -49923,6 +49964,14 @@
           "excerpt": "COLOR TEMPERATURE 24K 27K 30K 35K 40K 24K 27K 27D 30K 30D 35K 40K 24K 27K 27D 30K 30D 35K 40K … LUMENS PER FOOT (lm/ft) 402 418 423 422 512 642 661 355 680 375 652 822 924 967 502 978 543 943 1183"
         }
       },
+      "maxLengthIn": {
+        "value": 72,
+        "source": {
+          "sourceId": "pureedge-solina-360-vertical-pendant-2026",
+          "locator": "p.1 order table, Wattage",
+          "excerpt": "Not available over 72\""
+        }
+      },
       "source": {
         "sourceId": "pureedge-solina-360-vertical-pendant-2026",
         "locator": "p.2 C table, 7W 30K column",
@@ -49952,6 +50001,14 @@
           }
         }
       ],
+      "maxLengthIn": {
+        "value": 72,
+        "source": {
+          "sourceId": "pureedge-solina-360-vertical-pendant-2026",
+          "locator": "p.1 order table, Wattage",
+          "excerpt": "Not available over 72\""
+        }
+      },
       "source": {
         "sourceId": "pureedge-solina-360-vertical-pendant-2026",
         "locator": "p.2 C table, 7W 27D column",
@@ -49981,6 +50038,14 @@
           }
         }
       ],
+      "maxLengthIn": {
+        "value": 72,
+        "source": {
+          "sourceId": "pureedge-solina-360-vertical-pendant-2026",
+          "locator": "p.1 order table, Wattage",
+          "excerpt": "Not available over 72\""
+        }
+      },
       "source": {
         "sourceId": "pureedge-solina-360-vertical-pendant-2026",
         "locator": "p.2 C table, 7W 30D column",

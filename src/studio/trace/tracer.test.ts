@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { directLight, type Light, type Vec3 } from "../light/lights";
-import { beamTable, buildTable } from "../photometry/distribution";
+import { beamTable, buildTable, tubeTable } from "../photometry/distribution";
 import { MICRO_MIDDLE, MICRO_SIZE, MICRO_STEP, microPicture } from "../scene/micro";
 import { TraceCore, type TraceResult } from "./core";
 import { KIND, UNLIT, type TraceLamp } from "./room";
@@ -23,6 +23,9 @@ const strip: Light = {
   // Different along and across the strip.
   table: buildTable((g, c) => (g < Math.PI / 2 ? Math.cos(g) * (1 + 0.6 * Math.cos(c) ** 2) : 0), 36, 180),
 };
+/** A band that shines down, and a glowing tube bent into a ring that leans. */
+const band: Light = { ...base, kind: "ring", output: 1500, center: [0.1, 2, 0.4], halfU: [0.7, 0, 0], halfV: [0, 0, 0.7], axis: down, front: [1, 0, 0], table: buildTable((g, c) => (g < Math.PI / 2 ? Math.cos(g) * (1 + 0.6 * Math.cos(c)) : 0), 36, 180) };
+const hoop: Light = { ...band, center: [0.2, 1.6, 0.3], halfU: [0.5, 0, 0], halfV: [0, 0.3, 0.4], axis: [0, -0.8, 0.6], front: null, table: tubeTable() };
 const pane: Light = {
   ...base,
   kind: "area",
@@ -51,8 +54,20 @@ const shelf: Piece = { corners: [[-1.5, 1, 0.5], [0, 1, 0.5], [0, 1, -0.5], [-1.
 describe("direct light in the ray tracer", () => {
   const { room, lux } = makeRoom([{ corners: floor(0, 3) }, shelf]);
   const bvh = bvhOf(room);
-  /** Light of a strip or window added up in very small pieces. */
+  /** Light of a strip, a ring or a window added up in very small pieces. */
   const exact = (light: Light, x: number, z: number) => {
+    if (light.kind === "ring") {
+      const { center, halfU, halfV, axis, front, table, output } = light;
+      const count = 4000;
+      let sum = 0;
+      for (let i = 0; i < count; i += 1) {
+        const [c, s] = [Math.cos((i / count) * 2 * Math.PI), Math.sin((i / count) * 2 * Math.PI)];
+        const position = center.map((value, n) => value + halfU[n] * c + halfV[n] * s) as Vec3;
+        const along = front ?? (halfU.map((value, n) => (halfV[n] * c - value * s) / 0.5) as Vec3);
+        sum += solver({ ...base, kind: "point", output, position, axis, front: along, table }, x, z) / count;
+      }
+      return sum;
+    }
     if (light.kind !== "line" && light.kind !== "area") return solver(light, x, z);
     const steps = light.kind === "line" ? [4000, 1] : [120, 120];
     let sum = 0;
@@ -77,16 +92,18 @@ describe("direct light in the ray tracer", () => {
     seen(room, { ...darkness, lux, lamps: lights.map((light) => lamp(light)) }, lookAt([x + 0.3, 0.8, z], [x, 0, z]), samples);
 
   it("gives as many lux as the light solver", () => {
-    for (const [name, light] of Object.entries({ spot, strip, pane, sun })) {
+    for (const [name, light] of Object.entries({ spot, strip, band, hoop, pane, sun })) {
       for (const [x, z] of [[0.4, 0.2], [1.1, 0.6], [-0.4, 1.2], [0.9, -0.7]]) {
         const wanted = exact(light, x, z);
-        const { lux: found } = traced([light], x, z);
+        // A wide ring needs more tries to settle where the shelf hides a part of it.
+        const hidden = light.kind === "ring" && x < 0.5;
+        const { lux: found } = traced([light], x, z, hidden ? 8192 : 2048);
         if (wanted === 0) {
           expect(found).toBe(0);
           continue;
         }
-        expect(Math.abs(found / wanted - 1), `${name} at ${x}, ${z}`).toBeLessThan(0.002);
-        // The solver itself adds up a strip or window in a few steps, which shows where the shelf hides a part of it.
+        expect(Math.abs(found / wanted - 1), `${name} at ${x}, ${z}`).toBeLessThan(hidden ? 0.01 : 0.002);
+        // The solver itself adds up a strip, ring or window in a few steps, which shows where the shelf hides a part of it.
         if (x > 0.5) expect(Math.abs(solver(light, x, z) / wanted - 1), `${name} at ${x}, ${z}`).toBeLessThan(0.03);
       }
     }
@@ -106,6 +123,8 @@ describe("direct light in the ray tracer", () => {
     expect(noise / found).toBeLessThan(1e-6);
     const line = traced([strip], 1.1, 0.6);
     expect(line.noise / line.lux).toBeLessThan(0.03);
+    const ring = traced([band], 1.1, 0.6);
+    expect(ring.noise / ring.lux).toBeLessThan(0.03);
   });
 
   it("softens shadows by the size of the lamp", () => {
