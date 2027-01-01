@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { lineOf } from "../catalog/bodies";
 import { resolveProduct } from "../catalog/resolve";
+import { HANGING_BAR, SHELF_LIGHT } from "../catalog/testing/lines";
 import { createCatalog, type LightFamily, type LightOption } from "../catalog/types";
 import { addElement, addIes, addRun, removeSelection, updateElement } from "../model/operations";
 import type { StudioDocument } from "../model/types";
-import { inches } from "../model/units";
+import { formatLength, inches } from "../model/units";
 import { lambertTable } from "../photometry/distribution";
 import { writeIes } from "../photometry/ies";
 import { hasLengthChoice, linearSchedule } from "./linearSchedule";
@@ -377,6 +379,27 @@ describe("linear schedule without a length rule", () => {
     const room = new TestRoom();
     room.run(room.zone("Cove"), kurv, 72);
     expect(linearSchedule(room.document, sceneOf(room.document), own).rows[0].assumptions).toEqual(["Watts are typical"]);
+  });
+
+  it("says how a line of light hangs, and orders equal ones together only when they hang alike", () => {
+    const own = createCatalog([HANGING_BAR, SHELF_LIGHT]);
+    const room = new TestRoom();
+    const zone = room.zone("Dining");
+    const hung = (y: number, z: number) => room.run(zone, { familyId: HANGING_BAR.id, optionId: "o", cctK: 3000, finish: "" }, 48, { start: [-0.6096, y, z], end: [0.6096, y, z], normal: [0, -1, 0] });
+    const top = room.document.room.height;
+    hung(top - inches(40), 0);
+    hung(top - inches(40), 0.5);
+    hung(top - inches(30), 1);
+    const { rows } = linearSchedule(room.document, sceneOf(room.document), own);
+    expect(rows.map(({ quantity }) => quantity)).toEqual([2, 1]);
+    // The lens is 40 in below the ceiling. What the profile has above the lens isn't cable, and its rim is a little lower.
+    const { behind, before } = lineOf({ family: HANGING_BAR, option: HANGING_BAR.options[0] });
+    for (const [i, drop] of [inches(40), inches(30)].entries()) {
+      expect(rows[i].notes).toContain(`Hangs on ${formatLength(drop - behind, "imperial")} of cable, lower edge ${formatLength(top - drop - before, "imperial")} above the floor`);
+    }
+    room.document = { ...room.document, runs: [] };
+    room.run(zone, { familyId: SHELF_LIGHT.id, optionId: "o", cctK: 3000, finish: "" }, 48);
+    expect(linearSchedule(room.document, sceneOf(room.document), own).rows[0].notes.some((note) => note.startsWith("Hangs on"))).toBe(false);
   });
 
   it("copes with a run that has no length", () => {

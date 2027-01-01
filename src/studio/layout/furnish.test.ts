@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
 import { buildSurfaces } from "../light/surfaces";
 import { isOpening, startFromPlan } from "../model/fromPlan";
-import { addElement, addFixtures, standOnRugs } from "../model/operations";
+import { addElement, addFixtures, addRun, standOnRugs } from "../model/operations";
 import { assignRooms } from "../model/roomChange";
 import { parseStudioDocument } from "../model/schema";
 import { TEMPLATES } from "../model/templates";
-import type { Element, StudioDocument } from "../model/types";
+import type { Element, StudioDocument, Vec3 } from "../model/types";
 import { HOUSES } from "../plan/testing/houses";
 import { buildScene } from "../scene/build";
+import { findClips } from "../scene/clipping";
 import { ceilingHeightAt } from "../scene/frames";
+import { MeshBuilder } from "../scene/meshBuilder";
 import { roomOf } from "../scene/roomOf";
 import { shellOf } from "../scene/shell";
 import { furnish } from "./furnish";
@@ -80,6 +82,36 @@ describe("furnishing a home", () => {
     expect(shellOf(document.room).spaces.find(({ id }) => id === bedroom.id)!.ceiling.type).toBe("tray");
     // With furniture in it a room is left alone.
     expect(furnish(document, { rooms: [bedroom.id] }).notes).toEqual(["Already furnished, so left as it is: Bedroom 1"]);
+  });
+
+  it("stands nothing tall where a line of light hangs, and low pieces under it", () => {
+    /** Ends of a line across the middle of a piece, and what else the room got with the line there. */
+    const withLine = (before: StudioDocument, name: string, piece: string) => {
+      const rooms = [shellOf(before.room).spaces.find((space) => space.name === name)!.id];
+      const plain = furnish(before, { rooms }).document;
+      const { id } = added(before, plain).find(({ kind, modelId }) => (modelId ?? kind) === piece)!;
+      const { positions } = solidsOf(plain).find((solid) => solid.id === id)!;
+      const [xs, zs] = [0, 2].map((axis) => positions.filter((_, i) => i % 3 === axis));
+      const [left, right, back, front] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+      const [x, z] = [(left + right) / 2, (back + front) / 2];
+      const ends = right - left > front - back ? ([[left, 1.9, z], [right, 1.9, z]] as const) : ([[x, 1.9, back], [x, 1.9, front]] as const);
+      const [start, end] = ends.map((place) => [...place] as Vec3);
+      const hung = addRun(before, { product: { familyId: "hanging-bar", optionId: "o", cctK: 3000, finish: "" }, start, end, normal: [0, -1, 0] }).document;
+      // The line and its cables, up to the ceiling.
+      const [low, high] = [Math.min, Math.max].map((pick, i): Vec3 => [pick(start[0], end[0]) + (i ? 0.03 : -0.03), i ? 2.85 : 1.88, pick(start[2], end[2]) + (i ? 0.03 : -0.03)]);
+      const { positions: corners, indices } = new MeshBuilder().box(low, high).build();
+      const { document } = furnish(hung, { rooms });
+      const own = new Set(added(before, document).map((element) => element.id));
+      const line = { id: "line", positions: corners, indices };
+      const meets = (given: StudioDocument, ids: ReadonlySet<string>) => findClips([line, ...solidsOf(given).filter((solid) => ids.has(solid.id))]).filter(({ a, b }) => a === "line" || b === "line").length;
+      return { before: meets(plain, new Set([id])), after: meets(document, own), same: JSON.stringify(added(before, document)) === JSON.stringify(added(before, plain)) };
+    };
+    for (const [house, room, piece] of [["villa", "Study", "bookcase"], ["flat", "Living room", "bookcase"], ["manor", "Foyer", "plant-pachira-tree"]] as const) {
+      const { before, after } = withLine(home(house), room, piece);
+      expect(before, `the ${piece} would be in the way`).toBeGreaterThan(0);
+      expect(after, `${room} with a line of light`).toBe(0);
+    }
+    expect(withLine(home("villa"), "Great room", "coffee-table-stone-oak")).toEqual({ before: 0, after: 0, same: true });
   });
 
   it("raises a ceiling together with the lights in it", () => {

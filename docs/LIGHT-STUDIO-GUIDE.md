@@ -102,13 +102,14 @@ and Nora. [PRODUCT-LIBRARY.md](PRODUCT-LIBRARY.md) says what each of them covers
 **By hand.**
 
 - *Lights* (L): search the catalog, pick the version, color temperature and trim,
-  and click to place. The list starts with the brands you chose last. Lights snap
-  to rows and to each other. Accent lights turn toward the nearest wall; drag the
-  handle to aim them.
+  and click to place. The list starts with the brands you chose last. A light with
+  many versions lets you pick size, power and lens one by one. Lights snap to rows
+  and to each other. Accent lights turn toward the nearest wall; drag the handle to
+  aim them.
 - *Pendants*: click the ceiling, or the table or island they hang over. They
   start about 3 ft above a table, else about 7 ft above the floor. Change that
   with *Lower edge above floor* or the *Height* handle. Long ones turn with
-  *Turn*.
+  *Turn*. Glowing rings and upright tubes come in the sizes their maker sells.
 - *Wall lights* go where you click. *Step lights* go low on a wall or on the side
   of a stair, *in-ground lights* into the floor.
 - *Screw-in lamps* such as Ketra's: choose the lamp and what it *Goes into*. Or
@@ -116,6 +117,10 @@ and Nora. [PRODUCT-LIBRARY.md](PRODUCT-LIBRARY.md) says what each of them covers
 - *Swap product* puts another light in the place of the selected one.
 - *Linear* (K): click a shelf, cove, cabinet, mirror or stair that has a place
   for it, or draw it freely on a surface.
+- *Linear light on cables*: click where it starts, on the ceiling or on the table
+  or island it hangs over, then where it ends. Set how low it hangs with the
+  *Height* handle, *Lower edge above floor* or *Cable length*.
+- The search in *Lights* finds linear light too, and the other way around.
 - Drop the maker's `.ies` file on the room to give the selected light its
   measured beam. It belongs to that one version of the light.
 

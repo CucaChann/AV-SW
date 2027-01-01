@@ -73,7 +73,8 @@ that goes through something else, floats, or blocks a door.
    lumens in the product library. Of 309 versions compared with their printed
    center candela, 124 are within 1 %, 235 within 5 % and 290 within 10 %.
 2. Direct light is worked out at every point of the room with shadow rays, then
-   bounces between surfaces (`light/`). This runs in web workers.
+   bounces between surfaces (`light/`). Strips, bars, rings and tubes shine from
+   their whole length, other lights from one point. This runs in web workers.
 3. Each zone is kept separately, so dimming, scenes and colors change at once
    without calculating again.
 4. Sun and sky (`daylight/`): the sun stands where it does at that place, day and
@@ -86,8 +87,9 @@ that goes through something else, floats, or blocks a door.
 
 How it was checked: direct light agrees with Blender's Cycles within 0.1 %, light
 through windows within about 0.1 % at 54 points, and the ray tracer with exact
-sums within 0.2 %. The sun's position is within about 0.01 degrees of a published
-solar position algorithm.
+sums within 0.2 %. Glowing rings and tubes are within 3 % of Blender at most
+places. The sun's position is within about 0.01 degrees of a published solar
+position algorithm.
 
 Good for comparing options and showing a client. For code compliance or a sealed
 drawing, a lighting professional should check it in dedicated software.
@@ -137,6 +139,9 @@ then, place a generic light and load the IES file on it.
 - Lights are drawn at the size the library gives. Where a sheet prints none, such
   as for ceiling plates and brackets, they get an everyday size. Nobody has
   compared them with photos of the products.
+- The body of a light doesn't shade its own light in the quick picture and the
+  light levels. Right beside a glowing ring, or exactly level with it, they can
+  show up to half too much.
 - Finishes are typical ones, not measured samples of a specific material. The
   small structure of cloth, plaster and wood was set by eye.
 - The sky is a typical one over open land: trees and houses nearby aren't
