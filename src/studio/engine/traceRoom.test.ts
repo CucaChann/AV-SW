@@ -6,7 +6,9 @@ import { assembleLights, LayerTable } from "../light/assemble";
 import { TEMPLATES } from "../model/templates";
 import type { Rgb } from "../photometry/color";
 import { buildScene } from "../scene/build";
+import { shellOf } from "../scene/shell";
 import { KIND } from "../trace/room";
+import { cutawayFrom, wallOfRun } from "./cutaway";
 import { buildFixture, buildRun } from "./fixtureMeshes";
 import { TraceModel, type TraceMesh, type TraceTextures } from "./traceRoom";
 
@@ -17,8 +19,8 @@ function modelOf(id: string, meshes: TraceMesh[] = []) {
   const document = TEMPLATES.find((template) => template.id === id)!.build(catalog);
   const plan = assembleLights(document, buildScene(document), catalog, new LayerTable());
   const fixtures = plan.fixtures.map((placed) => ({ placed, visual: buildFixture(placed), wall: null }));
-  const runs = plan.runs.map((placed) => ({ placed, visual: buildRun(placed) }));
-  return { plan, model: new TraceModel({ meshes, panes: [], fixtures, runs, plan }, noTextures, new Map()) };
+  const runs = plan.runs.map((placed) => ({ placed, visual: buildRun(placed), wall: wallOfRun(document.room, document.elements, placed) }));
+  return { document, plan, runs, model: new TraceModel({ meshes, panes: [], fixtures, runs, plan }, noTextures, new Map()) };
 }
 
 describe("room for the ray tracer", () => {
@@ -59,5 +61,18 @@ describe("room for the ray tracer", () => {
       expect(lux[i + 2]).toBe(3 * lux[i]);
     }
     expect([...seen]).toEqual(ids.map((_, i) => i + 1));
+  });
+
+  it("leaves the light in millwork out together with its wall", () => {
+    const { document, model, plan, runs } = modelOf("kitchen");
+    const wall = runs.find((run) => run.wall)!.wall!;
+    const { normal, a } = shellOf(document.room).faces.get(wall)!;
+    const hidden = model.hiddenBy(cutawayFrom(document.room, [a[0] - normal[0] * 5, 1.6, a[1] - normal[1] * 5]))!;
+    const lamps = plan.lights.filter(({ kind }) => kind !== "sun").map(({ id }) => id);
+    const { objects } = model.room;
+    for (const { placed, wall: own } of runs) {
+      const lens = objects.findIndex(({ lamp }) => lamp === lamps.indexOf(`run/${placed.run.id}`));
+      expect(hidden[lens], placed.slot?.label).toBe(own === wall ? 1 : 0);
+    }
   });
 });

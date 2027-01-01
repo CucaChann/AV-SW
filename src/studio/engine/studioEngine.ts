@@ -53,7 +53,7 @@ import type { SceneGeometry, SceneMesh } from "../scene/types";
 import type { TraceOptions } from "../trace/client";
 import { UNLIT, type TraceView } from "../trace/room";
 import { CameraRig, viewKey, type CameraMode, type CameraPose } from "./cameraRig";
-import { cutawayFrom, type HideGroup } from "./cutaway";
+import { cutawayFrom, wallOfRun, type HideGroup } from "./cutaway";
 import { coarseTextures, DetailPictures, FineLayers } from "./detail";
 import { ExteriorView } from "./exterior";
 import { buildFixture, buildRun, disposeVisual, dressFixtures, fixtureMaterials, type FixtureVisual, type RunVisual } from "./fixtureMeshes";
@@ -147,10 +147,8 @@ type Drawn = Pickable & {
   shared: string[];
 };
 
-type Placed<T, V> = { placed: T; key: string; visual: V };
-
 /** `wall` is the one it hangs on. */
-type PlacedOnWall = Placed<PlacedFixture, FixtureVisual> & { wall: WallId | null };
+type Placed<T, V> = { placed: T; key: string; visual: V; wall: WallId | null };
 
 const FADE_SECONDS = 0.8;
 /** Plain light to see a room by before it has lamps, lux. */
@@ -223,7 +221,7 @@ export class StudioEngine {
   private meshes: Drawn[] = [];
   private drawnScene = new Map<SceneMesh, Drawn>();
   private drawnModels = new Map<string, Drawn>();
-  private fixtures = new Map<string, PlacedOnWall>();
+  private fixtures = new Map<string, Placed<PlacedFixture, FixtureVisual>>();
   private runs = new Map<string, Placed<PlacedRun, RunVisual>>();
   private loading = 0;
   private modelTimer = 0;
@@ -649,8 +647,8 @@ export class StudioEngine {
   }
 
   private syncFixtures(plan: LightPlan) {
-    const { room } = this.document!;
-    const fixtures = new Map<string, PlacedOnWall>();
+    const { room, elements } = this.document!;
+    const fixtures = new Map<string, Placed<PlacedFixture, FixtureVisual>>();
     for (const placed of plan.fixtures) {
       const { fixture, product } = placed;
       const key = JSON.stringify([fixture.position, fixture.normal, fixture.tilt, fixture.heading, fixture.drop, shownFinish(fixture.product), product.family.id, product.option.id, product.option.form, placed.cord]);
@@ -677,7 +675,7 @@ export class StudioEngine {
         visual = buildRun(placed);
         this.fixtureGroup.add(visual.group);
       }
-      runs.set(placed.run.id, { placed, key, visual: visual! });
+      runs.set(placed.run.id, { placed, key, visual: visual!, wall: wallOfRun(room, elements, placed) });
     }
     for (const [id, { visual }] of this.runs) if (!runs.has(id)) this.removeVisual(visual.group);
     this.runs = runs;
@@ -996,7 +994,7 @@ export class StudioEngine {
     this.roomPasses -= 1;
     if (this.roomPasses > 0) this.waitForRoom(200);
     for (const { mesh } of this.meshes) mesh.visible = true;
-    for (const { visual } of this.fixtures.values()) visual.group.visible = true;
+    for (const { visual } of this.placedLights()) visual.group.visible = true;
     this.exterior.mesh.visible = true;
     this.panes.setVisible(() => false);
     this.shared.uMirrorOn.value = 0;
@@ -1193,7 +1191,7 @@ export class StudioEngine {
   private traceView(traced: TracedRoom, width: number, height: number, lens = 0, focus = 3): TraceView {
     const { exposure, rig } = this;
     const eye = new Vector3().setFromMatrixPosition(rig.camera.matrixWorld);
-    const hidden = traced.hiddenBy(cutawayFrom(this.document!.room, [eye.x, eye.y, eye.z]));
+    const hidden = traced.hiddenBy(this.cutaway(eye));
     const dark = 0.028 / exposure;
     return {
       ...frameOf(rig.camera, width, height),
@@ -1409,7 +1407,7 @@ export class StudioEngine {
 
   /** Hides whatever stands between an outside viewpoint and the rooms. */
   private showFrom(eye: Vector3) {
-    const { outside, hides } = cutawayFrom(this.document!.room, [eye.x, eye.y, eye.z]);
+    const { outside, hides } = this.cutaway(eye);
     this.outside = outside;
     const lux = (this.photoDisplay ?? this.mode) === "lux";
     for (const drawn of this.meshes) {
@@ -1418,7 +1416,15 @@ export class StudioEngine {
     }
     this.exterior.mesh.visible = !outside && !lux;
     this.panes.setVisible(({ hideBehind }) => !lux && !hides(hideBehind));
-    for (const { wall, visual } of this.fixtures.values()) visual.group.visible = !hides(wall ?? undefined);
+    for (const { wall, visual } of this.placedLights()) visual.group.visible = !hides(wall ?? undefined);
+  }
+
+  private cutaway({ x, y, z }: Vector3) {
+    return cutawayFrom(this.document!.room, [x, y, z], this.rig.mode === "plan");
+  }
+
+  private placedLights() {
+    return [...this.fixtures.values(), ...this.runs.values()];
   }
 
   get isOutside() {
@@ -1523,7 +1529,8 @@ export class StudioEngine {
       const at = this.project(placed.position);
       if (at) consider("fixture", id, Math.max(0, Math.hypot(at.x - x, at.y - y) - at.scale * 0.05), placed.position);
     }
-    for (const [id, { placed }] of this.runs) {
+    for (const [id, { placed, visual }] of this.runs) {
+      if (!visual.group.visible) continue;
       const a = this.project(placed.start);
       const b = this.project(placed.end);
       if (!a || !b) continue;
@@ -1598,7 +1605,7 @@ export class StudioEngine {
     this.exterior.dispose();
     this.sunPicture.dispose();
     for (const { mesh } of this.meshes) mesh.geometry.dispose();
-    for (const { visual } of [...this.fixtures.values(), ...this.runs.values()]) disposeVisual(visual.group);
+    for (const { visual } of this.placedLights()) disposeVisual(visual.group);
     this.materials.dispose();
     this.furniture.dispose();
     this.fine.dispose();

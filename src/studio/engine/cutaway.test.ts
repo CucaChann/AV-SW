@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { studioCatalog } from "../catalog";
+import { autoLight } from "../layout/autoLight";
+import { furnish } from "../layout/furnish";
+import { assembleLights, LayerTable } from "../light/assemble";
+import { startFromPlan } from "../model/fromPlan";
+import { addRun } from "../model/operations";
 import type { Room, Vec3 } from "../model/types";
 import { FLAT } from "../plan/testing/houses";
+import { buildScene } from "../scene/build";
+import { lookOver } from "../scene/roomView";
 import { shellOf } from "../scene/shell";
-import { cutawayFrom } from "./cutaway";
+import { cutawayFrom, wallOfRun } from "./cutaway";
 
 const finishes = { floor: "a", ceiling: "b", north: "c", east: "c", south: "c", west: "c" };
 const box: Room = { width: 6, depth: 4, height: 2.7, ceiling: { type: "flat" }, finishes, baseboard: true };
@@ -45,9 +53,48 @@ describe("what is left out of a view from outside", () => {
     for (const { id, spaceId } of faces.values()) if (spaceId === "r0") expect(above.hides(id), id).toBe(false);
   });
 
+  it("is only the ceiling in the plan view, wherever it is moved to", () => {
+    const groups = [...shellOf(flat).faces.keys(), "ceiling"];
+    for (const [x, z] of [[8, 6], [3, 2], [-4, 20]]) expect(groups.filter(cutawayFrom(flat, [x, 20, z], true).hides)).toEqual(["ceiling"]);
+  });
+
   it("goes by the height of the room below", () => {
     const tall: Room = { ...flat, plan: { ...FLAT.plan, rooms: FLAT.plan.rooms.map((room) => (room.id === "r0" ? { ...room, height: 4 } : room)) } };
     expect(cutawayFrom(tall, [3, 3.5, 2]).outside).toBe(false);
     expect(cutawayFrom(tall, [8.4, 3.5, 2]).outside).toBe(true);
+  });
+});
+
+describe("linear light in a view from outside", () => {
+  const catalog = studioCatalog();
+  const furnished = furnish(startFromPlan(FLAT, { name: "Flat", height: 2.7 })).document;
+  const lit = autoLight(furnished, buildScene(furnished), catalog, {}).document;
+
+  it("goes with the piece it is in", () => {
+    const { meshes, ...rest } = buildScene(lit);
+    const { runs } = assembleLights(lit, { meshes, ...rest }, catalog, new LayerTable());
+    const { hides } = cutawayFrom(lit.room, lookOver(lit.room).position);
+    let gone = 0;
+    for (const placed of runs) {
+      const piece = meshes.filter(({ owner }) => owner.kind === "element" && owner.id === placed.slot?.ownerId);
+      if (piece.length === 0) continue;
+      const hidden = piece.every(({ hideBehind }) => hides(hideBehind));
+      expect(hides(wallOfRun(lit.room, lit.elements, placed) ?? undefined), placed.slot!.label).toBe(hidden);
+      if (hidden) gone += 1;
+    }
+    expect(gone).toBeGreaterThan(10);
+  });
+
+  it("goes with the wall it was drawn on", () => {
+    const wall = [...shellOf(lit.room).faces.values()].find(({ length }) => length > 3)!;
+    const at = (along: number, off: number): Vec3 => [wall.a[0] + wall.right[0] * along + wall.normal[0] * off, 1, wall.a[1] + wall.right[1] * along + wall.normal[1] * off];
+    const wallOf = (off: number, normal: Vec3) => {
+      const { document } = addRun({ ...lit, runs: [] }, { product: lit.runs[0].product, start: at(1, off), end: at(2, off), normal, zoneId: lit.zones[0].id });
+      return wallOfRun(document.room, document.elements, assembleLights(document, buildScene(document), catalog, new LayerTable()).runs[0]);
+    };
+    expect(wallOf(0.01, [wall.normal[0], 0, wall.normal[1]])).toBe(wall.id);
+    // On the side of an island in the middle of the room, and on the ceiling.
+    expect(wallOf(1.5, [wall.normal[0], 0, wall.normal[1]])).toBeNull();
+    expect(wallOf(0.3, [0, -1, 0])).toBeNull();
   });
 });

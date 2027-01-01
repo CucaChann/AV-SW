@@ -50,7 +50,7 @@ export type TraceSource = {
   meshes: TraceMesh[];
   panes: readonly Pane[];
   fixtures: Array<{ placed: PlacedFixture; visual: FixtureVisual; wall: WallId | null }>;
-  runs: Array<{ placed: PlacedRun; visual: RunVisual }>;
+  runs: Array<{ placed: PlacedRun; visual: RunVisual; wall: WallId | null }>;
   plan: LightPlan;
 };
 
@@ -284,7 +284,7 @@ export class TraceModel {
     const lampAt = new Map(lights.map((light, index) => [light.id, index]));
     const visuals = [
       ...fixtures.map(({ placed, visual, wall }) => ({ id: `fixture/${placed.fixture.id}`, group: visual.group, lens: visual.lens as Mesh | null, behind: wall ?? undefined })),
-      ...runs.map(({ placed, visual }) => ({ id: `run/${placed.run.id}`, group: visual.group, lens: visual.lens as Mesh | null, behind: undefined })),
+      ...runs.map(({ placed, visual, wall }) => ({ id: `run/${placed.run.id}`, group: visual.group, lens: visual.lens as Mesh | null, behind: wall ?? undefined })),
     ];
     for (const { id, group, lens, behind } of visuals) {
       const from = shapes.corners;
