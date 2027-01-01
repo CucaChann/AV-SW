@@ -45,17 +45,34 @@ export function createRays(tree: RayTree, kind: "best" | "javascript" = "best"):
   return (kind === "best" ? wasmRays(tree) : null) ?? plainRays(tree);
 }
 
+let compiled: WebAssembly.Module | null | undefined;
+
+/** The kernel, or null where the browser doesn't allow it. */
+function kernel(): WebAssembly.Module | null {
+  if (compiled === undefined) {
+    try {
+      compiled = new WebAssembly.Module(kernelBytes());
+    } catch {
+      compiled = null;
+    }
+  }
+  return compiled;
+}
+
+export const hasKernel = () => kernel() !== null;
+
 type Cast = (leaves: number, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, from: number, to: number, skip: number) => number;
 
 function wasmRays({ data, leavesAt, triangleAt }: RayTree): Rays | null {
-  const memory = new Float32Array(3);
-  let floats = memory;
+  const module = kernel();
+  if (!module) return null;
+  let floats: Float32Array;
   let ints: Int32Array;
   let closest: Cast;
   let blocked: Cast;
   try {
     const room = new WebAssembly.Memory({ initial: Math.ceil((NODES_AT + data.byteLength) / 65536) });
-    const { exports } = new WebAssembly.Instance(new WebAssembly.Module(kernelBytes()), { env: { memory: room } });
+    const { exports } = new WebAssembly.Instance(module, { env: { memory: room } });
     new Uint8Array(room.buffer, NODES_AT).set(new Uint8Array(data));
     floats = new Float32Array(room.buffer, 0, 3);
     ints = new Int32Array(room.buffer, leavesAt);

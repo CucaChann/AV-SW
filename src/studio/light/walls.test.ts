@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { HIT, type Bvh } from "./bvh";
 import { buildSurfaces } from "./surfaces";
 import { boxRoom, patch } from "./testScene";
@@ -28,5 +28,23 @@ describe("what light meets on its way", () => {
       if (HIT.triangle !== triangle) expect(Math.min(HIT.u, HIT.v, 1 - HIT.u - HIT.v)).toBeCloseTo(0, 3);
     }
     expect(underTheTable).toBeGreaterThan(50);
+  });
+
+  describe("where a page isn't allowed to use WebAssembly", () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("is asked of the boxes as they are, which are faster in JavaScript", async () => {
+      class Refused {
+        constructor() {
+          throw new Error("Refused by the content policy");
+        }
+      }
+      vi.stubGlobal("WebAssembly", { Module: Refused });
+      vi.resetModules();
+      const fresh = await import("./walls");
+      const plain = buildSurfaces(boxRoom(4, 2.7, 5, 0.3, 0.5)).bvh as Bvh;
+      expect(fresh.inKernel(plain)).toBe(plain);
+      expect(fresh.closestHit(plain, 0, 1, 0, 0, -1, 0)).toBe(true);
+    });
   });
 });
