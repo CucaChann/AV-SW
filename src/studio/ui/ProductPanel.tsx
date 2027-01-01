@@ -287,7 +287,7 @@ function LayoutMenu({ choice }: { choice: ProductChoice }) {
                 onClick={run(close, () =>
                   apply(
                     (doc) => washWall(doc, catalog, choice, id),
-                    ({ ids, spacing, setback }) => `${ids.length} lights, ${formatAbout(spacing, units)} apart and ${formatAbout(setback, units)} off the ${wall}`,
+                    ({ ids, how }) => `${ids.length} ${ids.length === 1 ? "light" : "lights"}, ${how}`,
                     "There is no room for a row there",
                   ),
                 )}
@@ -309,8 +309,8 @@ function LayoutMenu({ choice }: { choice: ProductChoice }) {
             onClick={run(close, () =>
               apply(
                 (doc) => fillCeiling(doc, catalog, choice, home ? here : undefined),
-                ({ columns, rows, widest }) => `${columns} by ${rows} grid. With this beam, up to ${formatAbout(widest, units, true)} apart stays even`,
-                "The ceiling already has lights at every grid point",
+                ({ how, widest }) => `${how}. With this beam, up to ${formatAbout(widest, units, true)} apart stays even`,
+                "The ceiling has no free spot for another light",
                 SPACING_CRITERION.citation,
               ),
             )}

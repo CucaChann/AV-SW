@@ -6,7 +6,7 @@ import { cross, dot, normalize } from "../light/lights";
 import { boundsOf, depthInside, distance, dot2, minus } from "../plan/geometry";
 import type { Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
-import { paramValue, type ElementSize } from "../scene/elements/builder";
+import { paramValue, type ElementDefinition, type ElementSize } from "../scene/elements/builder";
 import { ceilingHeightAt, elementFrame, faceOf, headingOf, headingToVector, nearestWall, wallBehind, wallHeight, wallLength, wallNormal } from "../scene/frames";
 import { roomAround } from "../scene/roomOf";
 import { getFurniture } from "../scene/furniture";
@@ -489,18 +489,36 @@ export function roomAhead(room: Room, from: Vec3, normal: Vec3, direction: Vec3)
   return Math.max(0, end - CHANNEL_LIFT);
 }
 
+/** Settings that were never touched keep their defaults. */
+const settingsOf = (definition: ElementDefinition, element: Element) => Object.fromEntries(definition.params.map(({ key }) => [key, paramValue(definition, element, key)]));
+
 /** Footprint and height of an element, from its kind or its furniture model. */
 export function elementSize(element: Element, room: Room, modelSize?: Vec3) {
   const definition = getElementDefinition(element.kind);
-  if (definition) {
-    // Settings that were never touched keep their defaults.
-    const params = Object.fromEntries(definition.params.map(({ key }) => [key, paramValue(definition, element, key)]));
-    return definition.size(params, roomAround(room, element));
-  }
+  if (definition) return definition.size(settingsOf(definition, element), roomAround(room, element));
   const scale = element.params.scale > 0 ? element.params.scale : 1;
   const [width, height, depth] = modelSize ?? getFurniture(element.modelId)?.size ?? [0.8, 0.8, 0.8];
   return { width: width * scale, height: height * scale, depth: depth * scale };
 }
+
+/** From a place on the ceiling to the edge of a speaker, a detector or an air slot up there; less than zero on it. */
+export function gapToDevice(room: Room, device: Element, at: Point): number {
+  const { width, depth } = elementSize(device, room);
+  const { origin, x: right, z: front } = elementFrame(room, device);
+  const from = minus(at, [origin[0], origin[2]]);
+  const [across, out] = [right, front].map(([x, , z]) => Math.abs(dot2(from, [x, z])));
+  const definition = getElementDefinition(device.kind);
+  if (definition?.round?.(settingsOf(definition, device))) return Math.hypot(across, out) - width / 2;
+  const [side, end] = [across - width / 2, out - depth / 2];
+  return side > 0 && end > 0 ? Math.hypot(side, end) : Math.max(side, end);
+}
+
+/** Built-ins that take up their whole place, from wall to front and from the floor to their top. */
+const SOLID: readonly string[] = ["closet", "bookcase"];
+
+/** How high the built-ins over a place on the floor are; 0 where there are none. */
+export const builtInAt = ({ room, elements }: StudioDocument, at: Point) =>
+  Math.max(0, ...elements.filter((piece) => SOLID.includes(piece.kind) && covers(room, piece, at, 0)).map((piece) => spanOf(room, piece)[1]));
 
 export type Move = { along?: number; elevation?: number; x?: number; z?: number; params?: Record<string, number> };
 

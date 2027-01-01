@@ -1,4 +1,5 @@
 /** "Light this room": a complete first layout from what the room, or each room of a home, contains, by published rules. */
+import { ceilingReach } from "../catalog/bodies";
 import { commonControl, productFor, standInNotes, type BrandChoice, type LayoutRole, type LightTarget, type PickedLayer } from "../catalog/roles";
 import { chosenFamily, resolveProduct } from "../catalog/resolve";
 import { tiltLimit, type Catalog, type Citation, type LightFamily, type LightOption } from "../catalog/types";
@@ -12,7 +13,7 @@ import { useOf, type RoomKind } from "../plan/roomKind";
 import { roomOf, type Placed } from "../scene/roomOf";
 import { shellOf, type Space } from "../scene/shell";
 import type { LightSlot, SceneGeometry, SlotKind } from "../scene/types";
-import { artLights, downlightGrid, mountingHeight, tiltRange, type Spot } from "./assist";
+import { artLights, downlightGrid, gridText, mountingHeight, tiltRange, type Spot } from "./assist";
 import { ART_AIMING_DEG, DOWNLIGHT_SPACING_FT, LARGE_ART_TWO_LIGHTS, SPACING_CRITERION } from "./rules";
 import { beamFor, spacingCriterion } from "./spacing";
 
@@ -110,13 +111,14 @@ export function autoLight(
     return choice;
   };
   // The lower the ceiling, the wider the beam has to be at the same distance from light to light.
-  const beams = new Map<number, { choice: ProductChoice; criterion: number }>();
+  const beams = new Map<number, { choice: ProductChoice; criterion: number; reach: number }>();
   const suited = (space: Space) => {
     const beamDeg = beamFor(DOWNLIGHT_SPACING_FT.value * METERS_PER_FOOT, mountingHeight(document, space));
     let own = beams.get(beamDeg);
     if (!own) {
       const choice = pick("general", { beamDeg });
-      beams.set(beamDeg, (own = { choice, criterion: spacingCriterion(resolveProduct(catalog, choice, document.ies).table) }));
+      const resolved = resolveProduct(catalog, choice, document.ies);
+      beams.set(beamDeg, (own = { choice, criterion: spacingCriterion(resolved.table), reach: ceilingReach(resolved) }));
     }
     return own;
   };
@@ -176,7 +178,7 @@ export function autoLight(
     const choice = product("accent");
     const family = catalog.get(choice.familyId);
     const option = family?.options.find((item) => item.id === choice.optionId);
-    const lights = artLights(document, element, family && option ? tiltLimit({ family, option }).degrees : 0);
+    const lights = family && option ? artLights(document, element, tiltLimit({ family, option }).degrees, ceilingReach({ family, option })) : artLights(document, element, 0);
     if (!lights) continue;
     // The beam that covers the piece, from the ones this product comes in at about the same output.
     const misfit = (item: LightOption) => Math.abs(item.beamDeg! - lights.beamDeg) + 10 * Math.abs(Math.log2((item.lumens ?? 1) / (option?.lumens ?? 1)));
@@ -202,14 +204,16 @@ export function autoLight(
 
   if (downlights) {
     const grids = spaces.map((space) => {
-      const { choice, criterion } = suited(space);
-      const grid = downlightGrid(document, { criterion, space });
+      const { choice, criterion, reach } = suited(space);
+      const grid = downlightGrid(document, { criterion, space, reach });
       const clear = grid.spots.filter((spot) => next.fixtures.every((item) => Math.hypot(item.position[0] - spot.position[0], item.position[2] - spot.position[2]) > 0.35));
       if (clear.length > 0) place(space, clear, choice, "Downlights", "general");
       return { ...grid, count: clear.length };
     });
-    if (grids.length > 0) {
-      const layout = grids.length === 1 ? `${grids[0].columns} by ${grids[0].rows} grid` : `${grids.reduce((sum, { count }) => sum + count, 0)} in ${plural(grids.filter(({ count }) => count > 0).length, "room")}`;
+    const count = grids.reduce((sum, grid) => sum + grid.count, 0);
+    if (count === 0) notes.push({ text: "Downlights: none, the ceiling has no free spot for them" });
+    else {
+      const layout = grids.length === 1 ? gridText(grids[0], count) : `${count} in ${plural(grids.filter((grid) => grid.count > 0).length, "room")}`;
       // Under the lowest ceiling they have to be closest.
       const widest = Math.min(...grids.map((grid) => grid.widest));
       notes.push({ text: `Downlights: ${layout}; up to ${formatAbout(widest, units, true)} apart stays even with ${beams.size > 1 ? "these beams" : "this beam"}`, citation: SPACING_CRITERION.citation });

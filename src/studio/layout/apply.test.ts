@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
+import { ceilingReach } from "../catalog/bodies";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { productFor } from "../catalog/roles";
 import { HANGING_BAR } from "../catalog/testing/lines";
 import { createCatalog, tiltLimit, type LightFamily, type LightOption } from "../catalog/types";
 import { addFixtures, addZone, defaultChoice, setZoneInScene } from "../model/operations";
+import { gapToDevice } from "../model/placement";
 import { TEMPLATES } from "../model/templates";
-import type { ControlType, ProductChoice, StudioDocument } from "../model/types";
+import type { ControlType, Element, ProductChoice, StudioDocument } from "../model/types";
 import { inches } from "../model/units";
 import { controlFindings } from "../report/findings";
 import { reportInput } from "../report/input";
 import { buildScene } from "../scene/build";
 import { placeFixture } from "../light/assemble";
 import { buildTable } from "../photometry/distribution";
-import { resolveProduct } from "../catalog/resolve";
+import { chosenVersion, resolveProduct } from "../catalog/resolve";
 import { canLightArt, fillCeiling, fitSlots, lightArt, lightEdges, productForJob, washWall } from "./apply";
 import { landing } from "./landing";
 import { zoneForNew } from "./zoning";
@@ -82,13 +84,39 @@ describe("zones for new lights", () => {
 describe("one-step layouts", () => {
   it("washes a wall with an even row", () => {
     const room = template("empty");
-    const { document, ids, spacing, setback } = washWall(room, catalog, pick("visual-comfort-element-3-wall-wash"), "west");
+    const { document, ids, spacing, setback, how } = washWall(room, catalog, pick("visual-comfort-element-3-wall-wash"), "west");
     expect(ids.length).toBeGreaterThan(2);
     expect(spacing).toBeLessThanOrEqual(setback + 1e-6);
+    expect(how).toMatch(/^2'-[\d/ ]+" apart and 3'-0" off the wall$/);
     const row = document.fixtures.filter((item) => ids.includes(item.id));
     expect(new Set(row.map((item) => item.position[0].toFixed(3))).size).toBe(1);
     expect(row.every((item) => item.tilt === 0)).toBe(true);
     expect(new Set(row.map((item) => item.zoneId)).size).toBe(1);
+  });
+
+  it("says nothing of a distance between lights when a short wall gets one", () => {
+    const room = template("empty");
+    const small = { ...room, room: { ...room.room, width: 0.8 } };
+    const { ids, how } = washWall(small, catalog, pick("visual-comfort-element-3-wall-wash"), "north");
+    expect(ids).toHaveLength(1);
+    expect(how).toBe("3'-0\" off the wall");
+  });
+
+  it("gives every product its own distance to what is in the ceiling", () => {
+    const room = template("empty");
+    const middle = (product: ProductChoice) => {
+      const { document, ids } = fillCeiling(room, catalog, product);
+      return document.fixtures.find(({ id }) => id === ids[0])!.position;
+    };
+    for (const product of [pick("dmf-m-series-downlight", (option) => (option.beamDeg ?? 0) > 35), pick("generic-pendant-cylinder"), pick("generic-track")]) {
+      const [x, , z] = middle(product);
+      const detector: Element = { id: "detector", kind: "smoke-detector", name: "Smoke detector", wall: null, ceiling: true, along: 0, x, z, rotation: 0, elevation: 0, params: {}, finishes: {} };
+      const { document, ids } = fillCeiling({ ...room, elements: [detector] }, catalog, product);
+      const gaps = document.fixtures.filter(({ id }) => ids.includes(id)).map(({ position }) => gapToDevice(document.room, detector, [position[0], position[2]]));
+      const reach = ceilingReach(chosenVersion(catalog, product)!);
+      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(reach + 0.05);
+      expect(Math.min(...gaps)).toBeLessThan(reach + 0.05 + inches(1));
+    }
   });
 
   it("keeps to the maker's distance, spacing and tilt for a wash", () => {

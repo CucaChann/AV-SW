@@ -381,5 +381,12 @@ export const outlineOf = (version: Shape) => (version.option.form === "ceiling-r
 /** Plate on the ceiling that a cable or a stem comes out of. */
 export const CANOPY = { radius: 0.054, height: 0.036 };
 
+/** What a light takes up on the ceiling itself, to all sides of its middle: its trim, the plate that its cable comes out of, or its piece of track. */
+export function ceilingReach(version: Shape): number {
+  const { form } = version.option;
+  if (FORMS[form].mount === "pendant") return CANOPY.radius;
+  return form === "track" ? railOf(rowOf(version) ?? { length: 0 }) / 2 : reachOf(version);
+}
+
 /** Shortest way from the ceiling to a pendant's light: the canopy and a little of the cable. */
 export const shortestDrop = (version: Shape) => extentOf(version).above + CANOPY.height + 0.004;

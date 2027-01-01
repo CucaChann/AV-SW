@@ -443,6 +443,27 @@ describe("checks on aim and position", () => {
     expect(titled(room.document, "Hangs lower than the maker's longest cable", own).map(({ tags }) => tags)).toEqual([["D3"]]);
   });
 
+  it("finds lights in the same place as a speaker, a detector or an air slot", () => {
+    const title = "Light on a ceiling device";
+    const { room, zone } = spots();
+    const device = (kind: string, name: string, change: Partial<Element>) =>
+      (room.document = addElement(room.document, element({ kind, name, wall: null, ceiling: true, elevation: 0, ...change })).document);
+    device("speaker-ceiling", "Speaker", { x: 1 });
+    device("speaker-ceiling", "Speaker", { x: 2 });
+    device("speaker-ceiling", "Square speaker", { x: 3, params: { shape: 1 } });
+    device("air-diffuser", "", { x: -2, rotation: 90 });
+    for (const x of [1, 2.05]) room.fixture(zone, spot, x, 0);
+    // Beside the round one there is room in the corners, beside the square one there isn't.
+    for (const x of [1, 3]) room.fixture(zone, spot, x + 0.12, 0.12);
+    room.fixture(zone, spot, -2, 0.5);
+    room.fixture(zone, spot, -1.5, 0);
+    expect(brief(titled(room.document, title))).toEqual([
+      ["problem", "D1, D2: in the same place as Speaker. Move them to one side."],
+      ["problem", "D4: in the same place as Square speaker. Move it to one side."],
+      ["problem", "D5: in the same place as Linear air diffuser. Move it to one side."],
+    ]);
+  });
+
   it("finds fixtures on the same spot", () => {
     const { room, zone } = spots();
     // 5 cm counts, 6 cm doesn't.

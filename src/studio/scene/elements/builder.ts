@@ -45,6 +45,8 @@ export type ElementDefinition = {
   betweenRooms?: true;
   /** Its height is given to its middle and stays there when its size changes, as for switches and outlets. */
   heightToMiddle?: boolean;
+  /** A circle as wide as its width, where others take up a rectangle. */
+  round?(params: Record<string, number>): boolean;
   /** `room` is the one it is in. */
   size(params: Record<string, number>, room: Room): ElementSize;
   build(builder: ElementBuilder): void;

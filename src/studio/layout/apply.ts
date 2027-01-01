@@ -1,14 +1,16 @@
 /** One-step layouts: wash a wall, light the art, fill the ceiling, fit the millwork. */
+import { ceilingReach } from "../catalog/bodies";
 import { isHangingLine } from "../catalog/forms";
 import { chosenVersion, resolveProduct } from "../catalog/resolve";
 import { productFor, type LayoutRole } from "../catalog/roles";
 import { tiltLimit, washTilt, type Catalog, type Citation } from "../catalog/types";
 import { addFixtures, addRun } from "../model/operations";
 import type { Element, ProductChoice, StudioDocument, Vec3, WallId } from "../model/types";
+import { formatAbout } from "../model/units";
 import { roomOf } from "../scene/roomOf";
 import type { Space } from "../scene/shell";
 import type { LightSlot } from "../scene/types";
-import { artLights, downlightGrid, tiltRange, wallWashRow, type Spot } from "./assist";
+import { artLights, downlightGrid, gridText, tiltRange, wallWashRow, type Spot } from "./assist";
 import { isOnMillwork, SLOT_LAYER } from "./autoLight";
 import { WALL_WASH_SETBACK_IN } from "./rules";
 import { spacingCriterion } from "./spacing";
@@ -32,21 +34,24 @@ function placeSpots(document: StudioDocument, catalog: Catalog, product: Product
   return items.length === 0 ? { document, ids: [] } : addFixtures(next, items);
 }
 
-/** Even row along one wall, as the product's sheet lays it out or by the general rule; `citation` says which. Aimable heads turn toward the wall. */
+/** Even row along one wall, as the product's sheet lays it out or by the general rule; `citation` says which, `how` where the lights are. Aimable heads turn toward the wall. */
 export function washWall(
   document: StudioDocument,
   catalog: Catalog,
   product: ProductChoice,
   wall: WallId,
-): Applied & { spacing: number; setback: number; citation: Citation } {
+): Applied & { spacing: number; setback: number; how: string; citation: Citation } {
   const resolved = resolveProduct(catalog, product, document.ies);
   const { distribution, wallWash } = resolved.option;
-  const { spots, spacing, setback } = wallWashRow(document.room, wall, { setback: wallWash?.setback, spacing: wallWash?.spacing });
+  const { spots, spacing, setback } = wallWashRow(document, wall, { setback: wallWash?.setback, spacing: wallWash?.spacing, reach: ceilingReach(resolved) });
   const tilt = distribution === "wall-wash" ? washTilt(resolved) : Math.min(30, tiltLimit(resolved).degrees);
+  const { units } = document.view;
+  const off = `${formatAbout(setback, units)} off the wall`;
   return {
     ...placeSpots(document, catalog, product, spots.map((spot) => ({ ...spot, tilt }))),
     spacing,
     setback,
+    how: spots.length === 1 ? off : `${formatAbout(spacing, units)} apart and ${off}`,
     citation: wallWash?.setback ? wallWash.citation : WALL_WASH_SETBACK_IN.citation,
   };
 }
@@ -59,18 +64,19 @@ export function canLightArt(catalog: Catalog, product: ProductChoice): boolean {
 
 /** One or two lights per piece of art. `how` tells where they ended up pointing. */
 export function lightArt(document: StudioDocument, catalog: Catalog, product: ProductChoice, art: Element[]): Applied & { how: string } {
-  const limit = tiltLimit(resolveProduct(catalog, product, document.ies)).degrees;
-  const spots = art.flatMap((element) => artLights(document, element, limit)?.spots ?? []);
+  const resolved = resolveProduct(catalog, product, document.ies);
+  const limit = tiltLimit(resolved).degrees;
+  const spots = art.flatMap((element) => artLights(document, element, limit, ceilingReach(resolved))?.spots ?? []);
   const how = limit > 0 ? `aimed at the art, ${tiltRange(spots)} from straight down` : "in front of the art";
   return { ...placeSpots(document, catalog, product, spots), how };
 }
 
-/** Even grid spaced for the product's own beam, skipping spots where a light already is. `space` is the room of a home. */
-export function fillCeiling(document: StudioDocument, catalog: Catalog, product: ProductChoice, space?: Space): Applied & { columns: number; rows: number; widest: number } {
-  const { table } = resolveProduct(catalog, product, document.ies);
-  const { spots, columns, rows, widest } = downlightGrid(document, { criterion: spacingCriterion(table), space });
+/** Even grid spaced for the product's own beam, skipping spots where a light already is. `space` is the room of a home, `how` tells what it came to. */
+export function fillCeiling(document: StudioDocument, catalog: Catalog, product: ProductChoice, space?: Space): Applied & { columns: number; rows: number; how: string; widest: number } {
+  const resolved = resolveProduct(catalog, product, document.ies);
+  const { spots, ...grid } = downlightGrid(document, { criterion: spacingCriterion(resolved.table), space, reach: ceilingReach(resolved) });
   const free = spots.filter((spot) => document.fixtures.every(({ position }) => Math.hypot(position[0] - spot.position[0], position[2] - spot.position[2]) > 0.35));
-  return { ...placeSpots(document, catalog, product, free), columns, rows, widest };
+  return { ...placeSpots(document, catalog, product, free), ...grid, how: gridText(grid, free.length) };
 }
 
 /** Linear light on each edge that has none yet. */

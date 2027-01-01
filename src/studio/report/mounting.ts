@@ -2,19 +2,21 @@
  * Lights that aren't on the surface they are meant to be on. Moving walls or
  * changing the ceiling can leave them behind, and a saved file can hold anything.
  */
+import { ceilingReach, reachOf } from "../catalog/bodies";
 import { dropOf } from "../light/assemble";
 import { dot } from "../light/lights";
 import { cableLength, hangRange } from "../model/hanging";
-import { dropRange } from "../model/placement";
+import { dropRange, gapToDevice } from "../model/placement";
 import type { Room, Vec3 } from "../model/types";
 import { formatLength } from "../model/units";
 import { depthInside } from "../plan/geometry";
-import { ceilingHeightAt, roomTop, wallBehind, wallFrame, wallHeight } from "../scene/frames";
+import { getElementDefinition } from "../scene/elements";
+import { ceilingHeightAt, elementFrame, roomTop, wallBehind, wallFrame, wallHeight } from "../scene/frames";
 import { kindOfSurface, openSpace, spaceNear } from "../scene/shell";
 import { theSurface } from "../scene/surfaceNames";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import { findingFor, lightNames, them, type Finding, type LightFacts } from "./findings";
-import { groupBy } from "./format";
+import { groupBy, oneLine } from "./format";
 import { closestStem, hangingLength, lineEdge, lowerEdge } from "./heights";
 import type { FixtureFacts, ReportInput, RunFacts } from "./input";
 import { productName } from "./product";
@@ -131,6 +133,25 @@ function sharedSpots(fixtures: FixtureFacts[]) {
 const asLight = (facts: FixtureFacts): LightFacts => ({ ...facts, kind: "fixture" });
 const asLine = (facts: RunFacts): LightFacts => ({ ...facts, kind: "run" });
 
+/** Lights that share their place on the ceiling with a speaker, a detector or an air slot, each with the name of that. */
+function onDevices({ document: { room, elements }, fixtures }: ReportInput) {
+  const overhead = fixtures.filter(({ fixture }) => fixture.normal[1] < -0.7);
+  // The piece of track under a head only stands for the track, which is laid out later.
+  const reach = ({ product }: FixtureFacts) => (product.option.form === "track" ? reachOf(product) : ceilingReach(product));
+  return elements
+    .filter(({ ceiling }) => ceiling)
+    .flatMap((device) => {
+      const level = elementFrame(room, device).origin[1];
+      const name = oneLine(device.name) || getElementDefinition(device.kind)?.label || "a device";
+      return overhead
+        .filter((facts) => {
+          const [x, y, z] = facts.fixture.position;
+          return Math.abs(y - level) <= SLACK && gapToDevice(room, device, [x, z]) < reach(facts) - SLACK / 4;
+        })
+        .map((facts) => ({ light: asLight(facts), name }));
+    });
+}
+
 export function mountingFindings(input: ReportInput, lights: LightFacts[]): Finding[] {
   const { room } = input.document;
   const found = surfaces(input.scene);
@@ -232,6 +253,18 @@ export function mountingFindings(input: ReportInput, lights: LightFacts[]): Find
         detail: `${lightNames(members)}: ${productName(product)} comes with stems of ${stems!.text}. Hang ${them(members)} on one of these, or ask for another length.`,
         citations: [stems!.citation],
         unverified: product.unverified,
+      }),
+    );
+  }
+
+  for (const group of groupBy(onDevices(input), ({ name }) => name)) {
+    const members = group.map(({ light }) => light);
+    findings.push(
+      findingFor(members, {
+        topic: `device ${group[0].name}`,
+        severity: "problem",
+        title: "Light on a ceiling device",
+        detail: `${lightNames(members)}: in the same place as ${group[0].name}. Move ${them(members)} to one side.`,
       }),
     );
   }

@@ -604,7 +604,7 @@ function ElementInspector({ element }: { element: Element }) {
 function SurfaceInspector({ id }: { id: SurfaceId }) {
   const { store, catalog, notify, openPanel } = useStudio();
   const { document } = useStudioState();
-  const { room, view } = document;
+  const { room } = document;
   const use = kindOfSurface(id);
   const finish = finishOf(room, id);
   const { reflectance } = getFinish(finish);
@@ -612,9 +612,10 @@ function SurfaceInspector({ id }: { id: SurfaceId }) {
   const reflects = Math.round((0.2126 * reflectance[0] + 0.7152 * reflectance[1] + 0.0722 * reflectance[2]) * 100);
   const paint = (surfaces: SurfaceId[], next: string) => store.change((doc) => updateRoom(doc, { finishes: painted(doc.room, surfaces, next) }));
   const wash = (wall: WallId) => {
-    const { document: next, ids, spacing, setback, citation } = washWall(store.document, catalog, productForJob(store.document, catalog, "wash"), wall);
+    const { document: next, ids, how, citation } = washWall(store.document, catalog, productForJob(store.document, catalog, "wash"), wall);
+    if (ids.length === 0) return notify("There is no room for a row there");
     store.change(() => next);
-    notify(`${ids.length} wall washers, ${formatAbout(spacing, view.units)} apart and ${formatAbout(setback, view.units)} off the wall`, citation);
+    notify(`${ids.length} ${ids.length === 1 ? "wall washer" : "wall washers"}, ${how}`, citation);
   };
   const space = shellOf(room).spaces.find(({ id: own, faces }) => (use === "wall" ? faces.some((face) => face.id === id) : id === (own ? `${use}/${own}` : use)));
   const everywhere = use === "wall" ? "all walls" : use === "floor" ? "all floors" : "all ceilings";

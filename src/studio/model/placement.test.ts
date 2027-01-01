@@ -13,7 +13,7 @@ import { shellOf } from "../scene/shell";
 import { Draft } from "./draft";
 import { startFromPlan } from "./fromPlan";
 import { addElement, addFixtures, defaultChoice, duplicateSelection, replaceProduct } from "./operations";
-import { dragElement, dragFixture, dragOnCeiling, dropRange, elementSize, fitAt, holdPiece, mountAccepts, movedTo, nudgeElement, nudgeFixture, pieceRange, placeFixtureAt, planeHit, slideRun, slideTo, snapCeiling, wallDistances } from "./placement";
+import { dragElement, dragFixture, dragOnCeiling, dropRange, elementSize, fitAt, gapToDevice, holdPiece, mountAccepts, movedTo, nudgeElement, nudgeFixture, pieceRange, placeFixtureAt, planeHit, slideRun, slideTo, snapCeiling, wallDistances } from "./placement";
 import { TEMPLATES } from "./templates";
 import type { CeilingSpec, Element, Fixture, StudioDocument } from "./types";
 import { inches } from "./units";
@@ -650,6 +650,22 @@ describe("things on the ceiling", () => {
       const heights = [-1, 1].flatMap((a) => [-1, 1].map((b) => ceilingHeightAt(tray, held.x + a * (half - 0.001), held.z + b * (half - 0.001))));
       expect(new Set(heights).size, `${held.x}, ${held.z}`).toBe(1);
     }
+  });
+
+  it("keep lights at their edge, which is round or has corners", () => {
+    const { room } = empty();
+    const [half, gap] = [size.width / 2, 0.1];
+    const round = speaker({ x: 1, z: -1 });
+    const square = { ...round, params: { shape: 1 } };
+    expect(gapToDevice(room, round, [1 + half + gap, -1])).toBeCloseTo(gap, 9);
+    expect(gapToDevice(room, round, [1 + half, -1 - half])).toBeCloseTo(half * (Math.SQRT2 - 1), 9);
+    expect(gapToDevice(room, square, [1 + half, -1 - half])).toBeCloseTo(0, 9);
+    expect(gapToDevice(room, square, [1 + half + gap, -1 - half - gap])).toBeCloseTo(gap * Math.SQRT2, 9);
+    expect(gapToDevice(room, square, [1, -1])).toBeCloseTo(-half, 9);
+    // A long one turns with its frame.
+    const slot = speaker({ kind: "air-diffuser", params: { length: 1.2 }, rotation: 90 });
+    expect(gapToDevice(room, slot, [0, 0.7])).toBeCloseTo(0.1, 2);
+    expect(gapToDevice(room, slot, [0.7, 0])).toBeGreaterThan(0.6);
   });
 
   it("move by exactly one step with the arrow keys", () => {

@@ -546,6 +546,7 @@ const ceilingSpeakerElement: ElementDefinition = {
   ],
   finishes: [plateFinish("Grille")],
   size: (p) => ({ width: inches(p.cone) + SPEAKER_RIM, height: 0.006, depth: inches(p.cone) + SPEAKER_RIM }),
+  round: (p) => p.shape === 0,
   build(b) {
     const size = inches(b.p("cone")) + SPEAKER_RIM;
     if (b.p("shape") === 0) grille(b, OVERHEAD, circle(size / 2, 48), circle(size / 2 - 0.0015, 24), circle(size / 2 - 0.0035, 48));
@@ -567,6 +568,7 @@ const accessPointElement: ElementDefinition = {
   params: [toggle("light", "Status light", true)],
   finishes: [plateFinish("Cover")],
   size: () => ({ width: ACCESS_POINT, height: 0.012, depth: ACCESS_POINT }),
+  round: () => true,
   build(b) {
     const r = ACCESS_POINT / 2;
     const cover = metal(b);
@@ -589,6 +591,7 @@ const smokeDetectorElement: ElementDefinition = {
   params: [],
   finishes: [plateFinish("Cover")],
   size: () => ({ width: DETECTOR, height: 0.036, depth: DETECTOR }),
+  round: () => true,
   build(b) {
     const r = DETECTOR / 2;
     const cover = metal(b);
@@ -611,6 +614,7 @@ const sprinklerElement: ElementDefinition = {
   params: [],
   finishes: [plateFinish("Cover")],
   size: () => ({ width: inches(3.25), height: 0.0045, depth: inches(3.25) }),
+  round: () => true,
   build(b) {
     const r = inches(3.25) / 2;
     // It hangs a little below the ceiling, so that warm air gets to what holds it.

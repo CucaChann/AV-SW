@@ -10,6 +10,7 @@ import { TEMPLATES } from "../model/templates";
 import type { Element, StudioDocument, Vec3 } from "../model/types";
 import { inches } from "../model/units";
 import { beamTable, lambertTable } from "../photometry/distribution";
+import { studioReport } from "../report";
 import { buildScene } from "../scene/build";
 import { dot } from "../light/lights";
 import { ceilingHeightAt, elementFrame } from "../scene/frames";
@@ -82,10 +83,11 @@ describe("the beam for general light", () => {
 });
 
 describe("wall washers", () => {
-  const { room } = plainRoom();
+  const document = plainRoom();
+  const { room } = document;
 
   it("stands 36 in off the wall, no wider apart than that, with half a space at the ends", () => {
-    const { spots, setback, spacing } = wallWashRow(room, "north");
+    const { spots, setback, spacing } = wallWashRow(document, "north");
     expect(setback).toBeCloseTo(inches(36), 9);
     expect(spacing).toBeLessThanOrEqual(setback + 1e-9);
     // 6 m wall: seven at 0.857 m, the first 0.43 m from the corner.
@@ -98,10 +100,10 @@ describe("wall washers", () => {
   });
 
   it("faces each wall and stays on the part asked for", () => {
-    expect(wallWashRow(room, "east").spots[0].heading).toBeCloseTo(90, 6);
-    expect(wallWashRow(room, "south").spots[0].heading).toBeCloseTo(180, 6);
-    expect(wallWashRow(room, "west").spots[0].heading).toBeCloseTo(270, 6);
-    const part = wallWashRow(room, "north", { from: 0, to: 1.5 });
+    expect(wallWashRow(document, "east").spots[0].heading).toBeCloseTo(90, 6);
+    expect(wallWashRow(document, "south").spots[0].heading).toBeCloseTo(180, 6);
+    expect(wallWashRow(document, "west").spots[0].heading).toBeCloseTo(270, 6);
+    const part = wallWashRow(document, "north", { from: 0, to: 1.5 });
     expect(part.spots.every((spot) => spot.position[0] > 0 && spot.position[0] < 1.5)).toBe(true);
   });
 });
@@ -262,6 +264,84 @@ describe("downlight grid", () => {
   });
 });
 
+describe("what is in the ceiling already", () => {
+  const device = (kind: string, x: number, z: number, change: Partial<Element> = {}): Element => ({
+    id: `${kind}-${x}-${z}`, kind, name: kind, wall: null, ceiling: true, along: 0, x, z, rotation: 0, elevation: 0, params: {}, finishes: {}, ...change,
+  });
+  const roomWith = (...elements: Element[]): StudioDocument => ({ ...plainRoom(), elements });
+  const at = (spots: Spot[]) => spots.map(({ position: [x, , z] }) => [x, z]);
+  const grid = (document: StudioDocument, reach?: number) => downlightGrid(document, { criterion: 0.64, columns: 3, rows: 2, reach }).spots;
+  const plain = at(grid(roomWith()));
+
+  it("has lights next to a detector, still in line with the others", () => {
+    const spots = at(grid(roomWith(device("smoke-detector", 0, 1.25))));
+    // 4 1/2 in across, a 4 in trim, and 2 in between them.
+    const aside = spots[4][0];
+    expect(aside).toBeGreaterThanOrEqual(inches(2.25) + 0.065 + 0.05);
+    expect(aside).toBeLessThan(inches(2.25) + 0.065 + 0.05 + inches(1));
+    expect(spots).toEqual(plain.map(([x, z], i) => [i === 4 ? aside : x, z]));
+    // A small trim stays closer to its place, and nothing moves for a detector between the lights.
+    expect(at(grid(roomWith(device("smoke-detector", 0, 1.25)), 0.03))[4][0]).toBeLessThan(aside);
+    expect(at(grid(roomWith(device("smoke-detector", 1, 0))))).toEqual(plain);
+  });
+
+  it("moves the whole row off a long air slot", () => {
+    const slot = device("air-diffuser", -2, -1.25, { params: { length: 1.8, slots: 2 } });
+    const spots = at(grid(roomWith(slot)));
+    expect(spots.slice(3)).toEqual(plain.slice(3));
+    const [[, z]] = spots;
+    expect(Math.abs(z + 1.25)).toBeGreaterThan(0.12);
+    expect(Math.abs(z + 1.25)).toBeLessThan(0.25);
+    expect(spots.slice(0, 3)).toEqual(plain.slice(0, 3).map(([x]) => [x, z]));
+  });
+
+  it("keeps the line down a hall straight", () => {
+    const document = roomWith(device("speaker-ceiling", 0, 0));
+    document.room = { ...document.room, width: 1.4, depth: 6 };
+    const spots = at(downlightGrid(document, { criterion: 0.64 }).spots);
+    expect(spots.length).toBeGreaterThan(3);
+    for (const [x] of spots) expect(x).toBeCloseTo(0, 9);
+  });
+
+  it("leaves a light out that has no place beside it", () => {
+    const document = roomWith(device("air-return-ceiling", 0, 0, { params: { width: 0.7, depth: 0.7 } }));
+    document.room = { ...document.room, width: 1.3, depth: 1.3 };
+    expect(downlightGrid({ ...document, elements: [] }, { criterion: 0.64 }).spots).toHaveLength(1);
+    expect(downlightGrid(document, { criterion: 0.64 }).spots).toEqual([]);
+  });
+
+  it("gives way in a row of wall washers, and in front of art", () => {
+    const washers = wallWashRow(roomWith(), "north").spots;
+    const [x, , z] = washers[3].position;
+    const row = wallWashRow(roomWith(device("sprinkler", x, z)), "north").spots;
+    expect(at(row).filter((_, i) => i !== 3)).toEqual(at(washers).filter((_, i) => i !== 3));
+    expect(row[3].position[2]).toBeCloseTo(z, 9);
+    expect(Math.abs(row[3].position[0] - x)).toBeGreaterThan(0.15);
+
+    const art: Element = { id: "art", kind: "art", name: "Art", wall: "north", along: 0.4, x: 0, z: 0, rotation: 0, elevation: 1, params: { width: 0.8, height: 1 }, finishes: {} };
+    const [light] = artLights(roomWith(art), art)!.spots;
+    const document = roomWith(art, device("smoke-detector", light.position[0], light.position[2]));
+    const [beside] = artLights(document, art)!.spots;
+    expect(Math.hypot(beside.position[0] - light.position[0], beside.position[2] - light.position[2])).toBeGreaterThan(0.17);
+    // It turned to the piece again.
+    const { axis } = fixtureAxes({ normal: [0, -1, 0], tilt: beside.tilt, heading: beside.heading });
+    const t = (-2.5 - beside.position[2]) / axis[2];
+    expect(beside.position[0] + axis[0] * t).toBeCloseTo(0.4, 4);
+    expect(beside.position[1] + axis[1] * t).toBeCloseTo(1.5, 4);
+  });
+
+  it("has no light over a closet that leaves only its top to be lit", () => {
+    const lights = (height: number) => {
+      const closet: Element = { id: "closet", kind: "closet", name: "Closet", wall: "north", along: 0, x: 0, z: 0, rotation: 0, elevation: 0, params: { width: 2.3, height, depth: 0.6 }, finishes: {} };
+      const document = roomWith(closet);
+      document.room = { ...document.room, width: 2.4, depth: 0.7 };
+      return downlightGrid(document, { criterion: 0.64 }).spots.length;
+    };
+    expect(lights(2.4)).toBe(0);
+    expect(lights(1.9)).toBeGreaterThan(0);
+  });
+});
+
 describe("light this room", () => {
   it.each(TEMPLATES.map((item) => item.id))("gives %s a complete, valid layout", (id) => {
     const document = template(id);
@@ -275,6 +355,10 @@ describe("light this room", () => {
       const products = [...result.document.fixtures, ...result.document.runs].filter((item) => item.zoneId === zone.id).map((item) => item.product.familyId);
       expect(new Set(products).size).toBe(1);
     }
+    // The note counts what is there, not the grid that was wanted.
+    const downlights = result.document.zones.find((zone) => zone.name === "Downlights")!;
+    const count = result.document.fixtures.filter((item) => item.zoneId === downlights.id).length;
+    expect(result.notes.map(({ text }) => text).join("; ")).toMatch(new RegExp(`Downlights: ${count} in a \\d by \\d grid`));
     // Every scene, the darkest included, leaves some light on.
     for (const scene of result.document.scenes) expect(Math.max(...Object.values(scene.zones).map((zone) => zone.level))).toBeGreaterThan(0);
     expect(() => parseStudioDocument(JSON.parse(JSON.stringify(result.document)))).not.toThrow();
@@ -408,6 +492,14 @@ describe("light this room with what the makers sell", () => {
       const { document, lights } = lit("bedroom", { recessed, linear: "QTL", color });
       expect(document.zones.map(({ name }) => name)).toEqual(expect.arrayContaining(["Downlights", "Accents"]));
       expect(new Set(lights.map(openingOf)).size, color).toBe(1);
+    }
+  });
+
+  it.each(["Element", "Rania", "Modular", "Finiré"])("sets no light into a speaker, a detector or an air slot: %s", (recessed) => {
+    for (const id of ["gallery", "kitchen", "bath", "great-room"]) {
+      const { document } = lit(id, { recessed, linear: "QTL" });
+      const found = studioReport(document, buildScene(document), full).checks;
+      expect(found.filter(({ title }) => title === "Light on a ceiling device").map(({ detail }) => detail), id).toEqual([]);
     }
   });
 
