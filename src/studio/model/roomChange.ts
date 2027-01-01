@@ -7,12 +7,11 @@ import { freeName, KIND_NAMES, roomKind, useOf, type RoomKind } from "../plan/ro
 import { placeRooms } from "../plan/rooms";
 import type { PlanDraft, PlanRoom, Point } from "../plan/types";
 import { ceilingHeightAt, elementFrame, faceOf, nearestWall, roomTop, wallBehind, wallHeight } from "../scene/frames";
-import { ceilingSlots } from "../scene/planRoom";
 import { roomOf } from "../scene/roomOf";
 import { hasPlan, isIn, shellOf, type Face } from "../scene/shell";
 import { getElementDefinition } from "../scene/elements";
-import type { LightSlot } from "../scene/types";
 import { wordList } from "../report/format";
+import { isOnCeiling, keepCoves, keepPaint } from "./coves";
 import { isFurniture } from "./emptyRooms";
 import { elementsFor, floorsFor, isOpening, sizeOf } from "./fromPlan";
 import { removeZone, updateZone } from "./operations";
@@ -115,7 +114,8 @@ export function updateEveryRoom(document: StudioDocument, patch: Partial<Pick<Ro
 export function updatePlan(document: StudioDocument, { plan: drawn, openings }: PlanDraft, catalog?: Catalog): StudioDocument {
   const { plan } = placeRooms(drawn);
   // Floors that were chosen stay; new rooms get what suits them.
-  const room: Room = { ...document.room, ...sizeOf(plan), plan, finishes: { ...floorsFor(plan), ...document.room.finishes } };
+  const bare: Room = { ...document.room, ...sizeOf(plan), plan, finishes: { ...floorsFor(plan), ...document.room.finishes } };
+  const room: Room = { ...bare, finishes: keepPaint(document.room, bare) };
   const before = document.elements.filter(isOpening);
   const rest = rehouseZones(refit(clearGone({ ...document, elements: document.elements.filter((element) => !isOpening(element)) }, room), room, catalog));
   return { ...rest, elements: [...elementsFor(room, openings, before), ...rest.elements] };
@@ -132,20 +132,6 @@ function spotOf(room: Room, item: Element | Fixture | LinearRun): Point {
   }
   const [from, to] = "mount" in item ? [item.position, item.position] : [item.start, item.end];
   return walk([(from[0] + to[0]) / 2, (from[2] + to[2]) / 2], [item.normal[0], item.normal[2]], IN_FRONT);
-}
-
-/** The edge of a ceiling that runs along the same wall as another one did. */
-function edgeNow(edges: readonly LightSlot[], was: LightSlot): LightSlot | undefined {
-  const ends = ({ start, end }: LightSlot): [Point, Point] => [[start[0], start[2]], [end[0], end[2]]];
-  const [a, b] = ends(was);
-  const middle: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  const [near] = edges
-    .map((edge) => {
-      const [c, d] = ends(edge);
-      return { edge, gap: dot2(toward(c, d), toward(a, b)) > 0.99 ? distanceToSegment(c, d, middle) : Infinity };
-    })
-    .sort((one, two) => one.gap - two.gap);
-  return near && near.gap < FAR ? near.edge : undefined;
 }
 
 /**
@@ -166,17 +152,8 @@ function clearGone(document: StudioDocument, room: Room): StudioDocument {
   };
   const elements = document.elements.filter(stays);
   const leaving = new Set(document.elements.filter((element) => !elements.includes(element)).map(({ id }) => id));
-  const [edgesGone, edges] = [gone, spaces].map((some) => some.flatMap(ceilingSlots));
-  const taken = new Set(document.runs.map(({ slotId }) => slotId));
-  const runs = document.runs.flatMap((run): LinearRun[] => {
-    if (!run.slotId) return stays(run) ? [run] : [];
-    const edge = edgesGone.find(({ id }) => id === run.slotId);
-    if (!edge) return leaving.has(run.slotId.split("/")[0]) ? [] : [run];
-    const next = edgeNow(edges, edge);
-    if (!next || taken.has(next.id)) return [];
-    taken.add(next.id);
-    return [{ ...run, slotId: next.id }];
-  });
+  // The light along a ceiling goes or stays with the ceiling.
+  const runs = document.runs.filter((run) => (run.slotId ? isOnCeiling(run) || !leaving.has(run.slotId.split("/")[0]) : stays(run)));
   return { ...document, elements, fixtures: document.fixtures.filter(stays), runs };
 }
 
@@ -299,11 +276,7 @@ function refit(document: StudioDocument, room: Room, catalog?: Catalog): StudioD
     return { ...run, normal, start: settled(first, start[1], gaps[0]), end: settled(last, end[1], gaps[1]) };
   };
 
-  const slots = new Set(shellOf(room).spaces.flatMap((space) => (hasPlan(room) ? ceilingSlots(space).map(({ id }) => id) : [])));
-  /** Edges of millwork go where the millwork goes. A flat ceiling has nowhere to hide light. */
-  const stays = ({ slotId }: LinearRun) => !slotId?.startsWith("room/") || (hasPlan(room) ? slots.has(slotId) : room.ceiling.type !== "flat");
-
-  return {
+  const next: StudioDocument = {
     ...document,
     room,
     fixtures: document.fixtures.map((fixture) => {
@@ -335,6 +308,9 @@ function refit(document: StudioDocument, room: Room, catalog?: Catalog): StudioD
       return { ...moved, position: [nx, y, nz] };
     }),
     elements: document.elements.map(place),
-    runs: document.runs.filter(stays).map(placeRun),
+    runs: document.runs.map(placeRun),
   };
+  if (hasPlan(room)) return keepCoves(next, before);
+  // A flat ceiling has nowhere to hide light.
+  return room.ceiling.type === "flat" ? { ...next, runs: next.runs.filter((run) => !isOnCeiling(run)) } : next;
 }

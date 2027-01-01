@@ -215,7 +215,7 @@ const DIRECTIONS = ["north", "northeast", "east", "southeast", "south", "southwe
 
 /** A place for light along every side of a ceiling's middle, each running left to right as seen from there. */
 function around({ id, name, faces }: Space, outline: Point[], kind: "cove" | "perimeter", label: string, y: number, normal: Vec3): LightSlot[] {
-  const used = new Map<string, number>();
+  const used = new Set<string>();
   return outline.map((a, i): LightSlot => {
     const b = outline[(i + 1) % outline.length];
     const d = toward(a, b);
@@ -225,12 +225,14 @@ function around({ id, name, faces }: Space, outline: Point[], kind: "cove" | "pe
       .filter(({ right }) => right[0] * d[0] + right[1] * d[1] > 0.99)
       .map((face) => ({ face, gap: Math.abs((middle[0] - face.a[0]) * face.normal[0] + (middle[1] - face.a[1]) * face.normal[1]) + distance(middle, [(face.a[0] + face.b[0]) / 2, (face.a[1] + face.b[1]) / 2]) * 0.01 }))
       .sort((one, two) => one.gap - two.gap);
-    const key = wall?.face.id ?? `${id}/${i}`;
-    const nth = (used.get(key) ?? 0) + 1;
-    used.set(key, nth);
+    const key = `room/ceiling-${wall?.face.id ?? `${id}/${i}`}`;
+    // A wall with several stretches has names like that as well.
+    let own = key;
+    for (let n = 2; used.has(own); n += 1) own = `${key}/${n}`;
+    used.add(own);
     // Its side of the room: the way out of the room from there.
     const side = DIRECTIONS[((Math.round(Math.atan2(d[1], d[0]) / (Math.PI / 4)) % 8) + 8) % 8];
-    return { id: `room/ceiling-${key}${nth > 1 ? `/${nth}` : ""}`, ownerId: "room", kind, label: `${label}, ${name}, ${side} side`, start: [a[0], y, a[1]], end: [b[0], y, b[1]], normal };
+    return { id: own, ownerId: "room", kind, label: `${label}, ${name}, ${side} side`, start: [a[0], y, a[1]], end: [b[0], y, b[1]], normal };
   });
 }
 

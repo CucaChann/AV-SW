@@ -3,12 +3,14 @@ import { studioCatalog } from "../catalog";
 import { extentOf, halfHeightOf, reachOf, shortestDrop } from "../catalog/bodies";
 import { FORMS } from "../catalog/forms";
 import { HOUSES } from "../plan/testing/houses";
-import { removeWall, setRoom } from "../plan/edit";
-import type { FloorPlan, PlanDraft } from "../plan/types";
+import { emptyDraft, moveWall, removeWall, setRoom, settle, splitWall } from "../plan/edit";
+import { distance, distanceToSegment, dot2 } from "../plan/geometry";
+import type { FloorPlan, PlanDraft, Point } from "../plan/types";
 import { buildScene } from "../scene/build";
 import { ceilingHeightAt, elementFrame, faceOf } from "../scene/frames";
+import { ceilingSlots } from "../scene/planRoom";
 import { roomOf } from "../scene/roomOf";
-import { isIn, shellOf } from "../scene/shell";
+import { finishOf, isIn, shellOf } from "../scene/shell";
 import { isOpening, openingsOf, startFromPlan } from "./fromPlan";
 import { addElement, addFixtures, addRun, addZone, defaultChoice } from "./operations";
 import { elementSize, mountFor } from "./placement";
@@ -27,6 +29,11 @@ const cove: CeilingSpec = { type: "tray", border: 0.6, rise: 0.25, trough: 0.15,
 const start = (draft: PlanDraft) => startFromPlan(draft, { name: "Home", height: 2.8 });
 const spaceOf = (room: Room, name: string) => shellOf(room).spaces.find((space) => space.name === name)!;
 const draftOf = (document: StudioDocument, plan: FloorPlan = document.room.plan!): PlanDraft => ({ plan, openings: openingsOf(document) });
+const lengthOf = ({ corners, walls }: FloorPlan, id: string) => {
+  const { from, to } = walls.find((wall) => wall.id === id)!;
+  const [a, b] = [from, to].map((end) => corners.find((corner) => corner.id === end)!);
+  return distance([a.x, a.z], [b.x, b.z]);
+};
 /** The plan with some corners somewhere else. */
 const bent = (plan: FloorPlan, move: (x: number, z: number) => [number, number]): FloorPlan => ({
   ...plan,
@@ -219,6 +226,61 @@ describe("a floor plan that changes", () => {
     expect(next.runs.map(({ slotId }) => slotId)).toEqual(lit.runs.map(({ slotId }) => slotId));
     // A flat ceiling has no cove for them.
     expect(updateRoom(lit, { ceiling: { type: "flat" } }).runs).toEqual([]);
+  });
+
+  describe.each(Object.entries(HOUSES))("with light in every cove of the %s", (_, draft) => {
+    const home = updateRoom(start(settle(emptyDraft(), draft)), { ceiling: cove });
+    const covesOf = ({ room }: StudioDocument) => shellOf(room).spaces.flatMap(ceilingSlots);
+    const lit = covesOf(home).reduce((document, slot) => addRun(document, { product: strip, slot }).document, home);
+    const walls = lit.room.plan!.walls;
+    const rooms = new Set(covesOf(home).map((slot) => roomOf(home.room, slot).id));
+    /** Every edge in rooms that had light has one, which is where that edge is now. */
+    const isLit = (next: StudioDocument) => {
+      const place = ({ start, end }: { start: Vec3; end: Vec3 }) => [start, end];
+      const edges = covesOf(next).filter((slot) => rooms.has(roomOf(next.room, slot).id));
+      expect(new Map(next.runs.map((run) => [run.slotId, place(run)]))).toEqual(new Map(edges.map((slot) => [slot.id, place(slot)])));
+      expect(next.runs).toHaveLength(edges.length);
+      expect(new Set(next.runs.map(({ tag }) => tag)).size).toBe(next.runs.length);
+    };
+
+    it("keeps all of it when a wall is cut", () => {
+      for (const { id } of walls) {
+        const next = updatePlan(lit, splitWall(draftOf(lit), id, lengthOf(lit.room.plan!, id) / 2));
+        isLit(next);
+        expect(next.runs.map(({ id: run }) => run)).toEqual(lit.runs.map(({ id: run }) => run));
+      }
+    });
+
+    it("has light along every edge when a wall moves by a foot", () => {
+      for (const { id } of walls) for (const by of [0.3, -0.3]) isLit(updatePlan(lit, moveWall(draftOf(lit), id, by)));
+    });
+  });
+
+  it("leaves an edge dark that has no light", () => {
+    const home = updateRoom(start(HOUSES.flat), { ceiling: cove });
+    const [dark, ...others] = buildScene(home).slots.filter(({ id }) => id.startsWith("room/ceiling-r0/"));
+    const lit = others.reduce((document, slot) => addRun(document, { product: strip, slot }).document, home);
+    const wall = dark.id.split("/")[2];
+    const next = updatePlan(lit, splitWall(draftOf(lit), wall, 1));
+    expect(next.runs.map(({ slotId }) => slotId)).toEqual(lit.runs.map(({ slotId }) => slotId));
+    expect(updatePlan(lit, moveWall(draftOf(lit), wall, -0.3)).runs).toHaveLength(lit.runs.length);
+  });
+
+  it("keeps the paint of a wall on it when it is cut, and when others end on it in new places", () => {
+    const home = start(HOUSES.villa);
+    const { faces } = shellOf(home.room);
+    const colors = new Map([...faces.keys()].map((id, i) => [id, ["paint-sage", "paint-navy", "paint-clay"][i % 3]]));
+    const painted: StudioDocument = { ...home, room: { ...home.room, finishes: { ...home.room.finishes, ...Object.fromEntries(colors) } } };
+    for (const { id } of home.room.plan!.walls) {
+      for (const draft of [splitWall(draftOf(painted), id, lengthOf(home.room.plan!, id) / 3), moveWall(draftOf(painted), id, -0.05)]) {
+        const { room } = updatePlan(painted, draft);
+        for (const face of shellOf(room).faces.values()) {
+          const middle = (of: { a: Point; b: Point }): Point => [(of.a[0] + of.b[0]) / 2, (of.a[1] + of.b[1]) / 2];
+          const was = [...faces.values()].filter(({ spaceId, normal }) => spaceId === face.spaceId && dot2(normal, face.normal) > 0.9).sort((one, two) => distanceToSegment(one.a, one.b, middle(face)) - distanceToSegment(two.a, two.b, middle(face)))[0];
+          expect([id, face.id, finishOf(room, face.id)]).toEqual([id, face.id, colors.get(was.id)]);
+        }
+      }
+    }
   });
 
   it("follows the ceiling of each room", () => {

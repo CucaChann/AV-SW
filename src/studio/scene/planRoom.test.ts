@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { madeUpHome } from "../layout/furnish/testing/homes";
 import { startFromPlan } from "../model/fromPlan";
 import type { CeilingSpec, Room } from "../model/types";
 import { HOUSES } from "../plan/testing/houses";
 import { buildScene } from "./build";
+import { ceilingSlots } from "./planRoom";
 import { shellOf } from "./shell";
 import type { SceneMesh } from "./types";
 
@@ -65,6 +67,14 @@ describe("the rooms of a floor plan", () => {
       }
       expect(new Set(slots.map(({ id }) => id)).size).toBe(slots.length);
       expect(new Set(meshes.map(({ id }) => id)).size).toBe(meshes.length);
+    }
+  });
+
+  it("have a name of its own for every edge of a ceiling, also where a wall has several stretches", () => {
+    for (let seed = 1; seed <= 80; seed += 1) {
+      const { room } = madeUpHome(seed);
+      const ids = shellOf({ ...room, ceiling: CEILINGS[1] }).spaces.flatMap(ceilingSlots).map(({ id }) => id);
+      expect([seed, ids.filter((id, i) => ids.indexOf(id) < i)]).toEqual([seed, []]);
     }
   });
 
