@@ -29,6 +29,9 @@ type RoleSpec = {
   aims?: boolean;
   /** Sits under a shelf, tread or cabinet, where a wide profile shows. */
   slim?: boolean;
+  /** What a light made for this job says of itself, and one made for the opposite. */
+  made?: RegExp;
+  not?: RegExp;
   fallback: { familyId: string; beamDeg?: number; output: number; watts: number };
 };
 
@@ -41,13 +44,13 @@ const linear = (brands: BrandChoice) => brands.linear;
 const ROLES: Record<LayoutRole, RoleSpec> = {
   general: { brand: recessed, forms: ["downlight", "adjustable"], distributions: ["spot"], beamDeg: 40, output: 800, fallback: { familyId: "generic-downlight", beamDeg: 40, output: 800, watts: 10 } },
   accent: { brand: recessed, forms: ["adjustable"], distributions: ["spot"], beamDeg: 25, output: 750, aims: true, fallback: { familyId: "generic-adjustable", beamDeg: 24, output: 750, watts: 10 } },
-  wash: { brand: recessed, forms: ["wall-washer"], distributions: ["wall-wash"], output: 750, fallback: { familyId: "generic-wall-washer", output: 750, watts: 10 } },
+  wash: { brand: recessed, forms: ["wall-washer"], distributions: ["wall-wash"], output: 750, not: /\bgraz/i, fallback: { familyId: "generic-wall-washer", output: 750, watts: 10 } },
   track: { brand: (brands) => brands.track, forms: ["track"], distributions: ["spot"], beamDeg: 25, output: 750, aims: true, fallback: { familyId: "generic-track", beamDeg: 24, output: 700, watts: 9 } },
   cove: { brand: linear, forms: ["linear"], distributions: ["linear-diffuse"], output: 230, fallback: { familyId: "generic-linear", output: 230, watts: 2.9 } },
   shelf: { brand: linear, forms: ["linear"], distributions: ["linear-diffuse"], output: 130, slim: true, fallback: { familyId: "generic-linear", output: 130, watts: 1.6 } },
   counter: { brand: linear, forms: ["linear"], distributions: ["linear-diffuse"], output: 260, slim: true, fallback: { familyId: "generic-linear", output: 260, watts: 3.2 } },
   path: { brand: linear, forms: ["linear"], distributions: ["linear-diffuse"], output: 80, slim: true, fallback: { familyId: "generic-linear", output: 70, watts: 1 } },
-  grazer: { brand: (brands) => brands.grazer || brands.linear, forms: ["linear"], distributions: ["linear-optic"], beamDeg: 30, output: 350, fallback: { familyId: "generic-grazer", beamDeg: 30, output: 350, watts: 5 } },
+  grazer: { brand: (brands) => brands.grazer || brands.linear, forms: ["linear"], distributions: ["linear-optic"], beamDeg: 30, output: 350, made: /\bgraz/i, fallback: { familyId: "generic-grazer", beamDeg: 30, output: 350, watts: 5 } },
 };
 
 /**
@@ -57,6 +60,7 @@ const ROLES: Record<LayoutRole, RoleSpec> = {
 const SPECIAL: ReadonlyArray<{ words: RegExp; cost: number }> = [
   // Rooms here start from an open ceiling; versions for a finished one trade output for that.
   { words: /\b(remodel|remodeler|retrofit|existing ceilings?)\b/i, cost: 0.2 },
+  { words: /\bdownlight for sloped ceilings\b/i, cost: 0.5 },
   // Housings that have to stay clear of insulation, trims with a look of their own, several heads in one frame.
   { words: /\bnon-ic\b/i, cost: 0.3 },
   { words: /\b(pinhole|hyperbolic|decorative)\b/i, cost: 0.3 },
@@ -66,9 +70,14 @@ const SPECIAL: ReadonlyArray<{ words: RegExp; cost: number }> = [
   { words: /\b(cells|lights) in a row\b/i, cost: 0.4 },
   // On a straight edge that people look at: a rigid profile with one flat lens, not a bending line, bare tape, or light to several sides.
   { words: /\bflexible\b/i, cost: 0.4 },
-  { words: /\bbare LED strip\b|\bbare strip\b|\bcloset rod\b/i, cost: 0.4 },
-  { words: /\b(three sides|two-sided|corner profile|to one side)\b/i, cost: 0.4 },
+  { words: /\b(bare LED strip|bare strip|closet rod|handrail)\b/i, cost: 0.4 },
+  { words: /\b(three sides|two-sided|corner profile|corner channel|to one side)\b/i, cost: 0.4 },
   { words: /\b(groove|mud-in)\b/i, cost: 0.2 },
+  // Lines of light that are built into drywall, where a cove, a shelf or a tread is already there.
+  { words: /\bplaster-in (ceiling )?(channels?|ring|slot)\b|\bperimeter slot\b/i, cost: 0.8 },
+  // Lenses and louvers against glare, and profiles cast solid for wet places.
+  { words: /\b(batwing|prismatic|(white|black|crosswise|lengthwise) louver)\b/i, cost: 0.2 },
+  { words: /\b(encapsulated|filled with polyurethane)\b/i, cost: 0.3 },
 ];
 
 /** Widest profile that still disappears under a shelf edge, metres. */
@@ -97,8 +106,13 @@ function misfit(role: RoleSpec, family: LightFamily, option: LightOption): numbe
   // Aimable fixtures cost more; keep them for the jobs that need to aim.
   if (!role.aims && option.form === "adjustable") value += 0.15;
   if (role.slim && (family.profile?.width ?? 0) > SLIM) value += 0.5;
-  for (const { words, cost } of SPECIAL) if (words.test(family.name) || words.test(family.description)) value += cost;
+  const said = `${family.name}\n${family.description}\n${option.label}`;
+  for (const { words, cost } of SPECIAL) if (words.test(said)) value += cost;
+  if (role.not?.test(said)) value += 0.4;
+  if (role.made && !role.made.test(said)) value += 0.4;
   if (option.square) value += 0.4;
+  // A picture can only be as good as what is known of the beam.
+  if (option.form === "linear" && !option.beamDeg && !option.measured) value += 0.1;
   // An oval beam is for one direction, a grid of lights needs the same in both.
   if (option.distribution === "spot" && option.measured) value += Math.max(0, steps(across(option.measured), 2 * option.measured.sideHalf) - 0.2);
   // Static white unless asked otherwise.

@@ -81,11 +81,26 @@ describe("what a first layout starts from", () => {
   });
 
   it("is a rigid profile with one flat lens on a shelf", () => {
-    for (const color of [undefined, "static", "warm-dim", "tunable"] as const) {
-      for (const role of ["cove", "shelf", "counter", "path"] as const) {
-        const { line } = pick(role, "QTL", color);
-        expect(line.description, `${role}, ${color}: ${line.name}`).not.toMatch(/flexible|three sides|two-sided|closet rod|bare/i);
+    for (const brand of ["QTL", "PureEdge Lighting"]) {
+      for (const color of [undefined, "static", "warm-dim", "tunable"] as const) {
+        for (const role of ["cove", "shelf", "counter", "path"] as const) {
+          const { line, option: chosen } = pick(role, brand, color);
+          const said = `${line.name}: ${line.description} ${chosen.label}`;
+          expect(said, `${role}, ${color}`).not.toMatch(/flexible|three sides|two-sided|closet rod|bare|plaster-in|encapsulated|batwing|(white|black|crosswise|lengthwise) louver/i);
+        }
       }
+    }
+  });
+
+  it("is made for a flat ceiling and for the wall it lights", () => {
+    for (const brand of brandsFor(bundled, "recessed")) {
+      expect(pick("general", brand).line.name, brand).not.toMatch(/sloped/i);
+      const washer = brandProduct("wash", bundled, { recessed: brand });
+      if (washer) expect(bundled.get(washer.familyId)!.description, brand).not.toMatch(/graz/i);
+    }
+    for (const brand of brandsFor(bundled, "grazer")) {
+      const grazer = bundled.get(brandProduct("grazer", bundled, { linear: brand })!.familyId)!;
+      expect(`${grazer.name} ${grazer.description}`, brand).toMatch(/graz/i);
     }
   });
 });
