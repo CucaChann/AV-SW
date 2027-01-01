@@ -6,7 +6,8 @@ what its numbers can and can't be used for, is in
 
 ## Start from a floor plan
 
-On the start screen, choose a file or drop it anywhere on the page:
+On the start screen, choose a file or drop it anywhere on the page. A plan can
+also be dropped on a room that is open.
 
 - **DXF**, or a **PDF saved straight from the drawing program**: best. Plans
   with solid black walls come out best of all.
@@ -40,7 +41,8 @@ Things that help while correcting:
   X delete, F fit, arrows, Delete, Ctrl Z.
 
 **Pictures of plans** need solid black or gray walls and enough sharpness: about
-20 pixels per foot, 70 with hatched walls. Photograph them straight from above.
+20 pixels per foot, 70 with hatched walls. Photograph them straight from above. A
+plan held a little at an angle is made square.
 Letters in pictures aren't read, so rooms come in as "Room 1", "Room 2"; click a
 room to give it a name. What a room is for decides how it is lit and furnished.
 
@@ -56,9 +58,16 @@ What to look out for:
 - Layers that are switched off in the file aren't read.
 
 The plan can be changed later: *Room*, then *Change walls, doors and windows*.
-What is on a wall moves with that wall, and a kitchen or closet that no longer
-fits is cut to length. Loose furniture stays where it was, so look at the rooms
-on both sides of a wall you moved.
+
+- What hangs on a wall or stands at it moves with that wall. Kitchens, closets and
+  bookcases get shorter where they have to.
+- Furniture keeps out of each other's way and out of doorways, and what belongs
+  together goes together: a bed with its nightstands, an island with its stools and
+  the lights over it. A message names what has no room any more.
+- Taking a room out takes its furniture and lights with it, and a message says how
+  many. Undo brings them back. A room that is joined to the next one keeps
+  everything.
+- *Turn* and *Fix the size* take furniture, lights and saved views along.
 
 ## Furnish it
 
@@ -76,7 +85,7 @@ windows and ways through clear.
   for them. Then the lights in and on the old furniture go with it. Keypads and
   other devices always stay.
 - Everything placed is an ordinary piece: move it, change it or delete it. One
-  undo takes all of it back.
+  undo takes all of it back. What stands on a table or a sideboard goes with it.
 
 Furnish first and light afterward, or the other way round. Rooms without windows
 are dark until they have lights, even by day.
@@ -93,7 +102,11 @@ accent and linear light with the brands you choose, for one room or all of them.
 It starts with DMF and QTL, and remembers what you chose last. It says what it
 placed and why. A white, warm-dim, tunable or full-color source can be asked for;
 where a brand has none, it says so. It takes each brand's plain lights first: round
-ones that sit flush in the ceiling, and straight profiles with a flat lens.
+ones that sit flush in the ceiling, and straight profiles with a flat lens. All of
+them have a CRI of 90 or more, and warm dim starts at 3000 K. Lights keep clear of
+speakers, detectors, sprinklers and other devices in the ceiling, and none go above
+tall closets and bookcases. Washing a wall with light is a step of its own: click
+the wall, or choose *Lay out a group* at a product.
 
 The brands are Lutron's (Ketra, Rania, Lumaris, Orluna, Finiré), DMF, QTL, Lucifer,
 PureEdge, Visual Comfort's (Element, Entra, Verse), Delta Light, Modular, WAC, CSL
@@ -125,6 +138,9 @@ and Nora. [PRODUCT-LIBRARY.md](PRODUCT-LIBRARY.md) says what each of them covers
   or island it hangs over, then where it ends. Set how low it hangs with the
   *Height* handle, *Lower edge above floor* or *Cable length*.
 - The search in *Lights* finds linear light too, and the other way around.
+- With a light selected, the panel shows how bright the middle of its beam is where
+  it lands, how wide the beam is there and how far away that is. Over a table or an
+  island it counts to that.
 - Drop the maker's `.ies` file on the room to give the selected light its
   measured beam. It belongs to that one version of the light.
 
@@ -148,7 +164,8 @@ time and sky: *Keep this time and sky for* that scene.
 - *Light levels* shows false color with a scale. *Meter* (M) reads single points,
   and the average at table height is shown for the room. Feet and footcandles or
   meters and lux: under *More*.
-- *More* also has *Best picture*, *Balanced* and *Fast* for slower computers.
+- *More* also has *Best picture*, *Balanced* and *Fast* for slower computers. The
+  view stays where it is.
 
 ## Pictures
 
@@ -166,6 +183,9 @@ on a Mac) while the one you want is open.
   sheet.
 - *Spare capacity* is what power supplies keep in reserve.
 - "At least" stands before a load when a light in it has no published watts.
+- *Checks* lists what can't stay as it is: a light on a ceiling device or over a
+  window, a channel made for drywall on a piece of wood, a piece that reaches past
+  its wall or stands in the way of a door.
 - An order code that says "package" is only the first part of the full code.
 
 Confirm every product with its maker before you order. Nobody has checked the
@@ -186,7 +206,8 @@ product data against the makers' documents yet.
 
 Rooms are kept in this browser, on this computer. *Save to a file* (Ctrl S)
 makes a copy that can be moved or sent. A plan is saved once it is built in 3D,
-not while you are still correcting it.
+not while you are still correcting it. It then stands under *Your rooms* on the
+start screen.
 
 ## Keys
 
