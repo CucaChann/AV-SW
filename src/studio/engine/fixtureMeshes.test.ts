@@ -1,11 +1,13 @@
 import { Box3, type BufferGeometry, Mesh, type MeshBasicMaterial, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { extentOf } from "../catalog/bodies";
+import { extentOf, rowOf } from "../catalog/bodies";
 import { isTube } from "../catalog/forms";
 import { GENERIC_FAMILIES } from "../catalog/generic";
+import { resolveProduct } from "../catalog/resolve";
 import { HANGING_BAR, HANGING_TUBE } from "../catalog/testing/lines";
+import { BARE_ROW, BOX_ROW, HEAD_ROW, LAMP_ROW, LEANING_BAR, LEANING_ROW, ROWS, TRIM_ROW } from "../catalog/testing/rows";
 import { createCatalog, type FixtureForm, type LightFamily, type LightOption, type PrintedSize } from "../catalog/types";
-import { assembleLights, LayerTable, type PlacedFixture, type PlacedRun } from "../light/assemble";
+import { assembleLights, LayerTable, placeFixture, type PlacedFixture, type PlacedRun } from "../light/assemble";
 import { addRun, defaultChoice, updateRun } from "../model/operations";
 import { TEMPLATES } from "../model/templates";
 import type { LinearRun, Vec3 } from "../model/types";
@@ -37,6 +39,13 @@ function light(form: FixtureForm, option: Partial<LightOption> = {}, place: Plac
     axis: place.axis ?? [0, -1, 0],
     front: place.front ?? [0, 0, 1],
   };
+}
+
+/** A light with several cells in a row, in its longest version. */
+function inRow(family: LightFamily, { position = [0.3, 2.7, -0.4], normal = [0, -1, 0], tilt = 0, heading = 0, finish = "White-Black", id = "f1" }: Place = {}): PlacedFixture {
+  const option = family.options[family.options.length - 1];
+  const product = { ...defaultChoice(family, option), finish };
+  return placeFixture({ ...sample.fixture, id, position, normal, tilt, heading, product }, resolveProduct(createCatalog([family]), product), 0);
 }
 
 /** The same light at the size a sheet prints. */
@@ -94,6 +103,10 @@ const LIGHTS: Array<[string, PlacedFixture]> = [
   ["step light behind an opal cover", sized(light("step", { opal: true }, ON_WALL), { width: 0.19, height: 0.19 })],
   ["table lamp", light("table-lamp", {}, STANDING)],
   ["floor lamp", light("floor-lamp", {}, { ...STANDING, position: [2, 0, 0.4] })],
+  ...ROWS.flatMap((family): Array<[string, PlacedFixture]> => [
+    [family.name, inRow(family)],
+    [`turned, leaning ${family.name}`, inRow(family, { tilt: family.maxTilt ?? 0, heading: 30, finish: "Brass" })],
+  ]),
 ];
 
 type Part = { mesh: Mesh<BufferGeometry>; corner(i: number): Vector3; normal(i: number): Vector3; triangles: Array<[number, number, number]> };
@@ -232,6 +245,79 @@ describe("fixtures", () => {
       expect(Math.abs(visual.lensArea / (glow - hidden) - 1), name).toBeLessThan(0.015);
       disposeVisual(visual.group);
     }
+  });
+
+  describe("with several cells in a row", () => {
+    const boxOf = (visual: FixtureVisual) => {
+      visual.group.updateMatrixWorld(true);
+      const box = new Box3();
+      visual.group.traverse((object) => object instanceof Mesh && box.expandByObject(object, true));
+      return box;
+    };
+
+    it("is as long and wide as it is sold, its long side across the way it faces", () => {
+      for (const family of [TRIM_ROW, BARE_ROW, BOX_ROW, HEAD_ROW]) {
+        const placed = inRow(family);
+        const row = rowOf(placed.product)!;
+        const box = boxOf(buildFixture(placed)).getSize(new Vector3());
+        // It faces north, so its long side runs from west to east.
+        // Plaster covers the edge around a trimless one.
+        const edge = row.bare ? 0.0072 : 0;
+        expect(box.x, family.id).toBeCloseTo(row.length + edge, 3);
+        expect(box.z, family.id).toBeCloseTo((row.kind === "heads" ? row.across : row.width) + edge, 3);
+        const turned = boxOf(buildFixture(inRow(family, { heading: 90 }))).getSize(new Vector3());
+        expect(turned.z, family.id).toBeCloseTo(row.length + edge, 3);
+      }
+    });
+
+    it("has one round lens for every cell, all in the one part that glows", () => {
+      for (const [name, placed] of LIGHTS.filter(([, { product }]) => rowOf(product))) {
+        const { places } = rowOf(placed.product)!;
+        const visual = buildFixture(placed);
+        const [lens] = partsOf(visual).filter(({ mesh }) => mesh === visual.lens);
+        const area = lens.triangles.reduce((sum, [a, b, c]) => sum + lens.corner(b).sub(lens.corner(a)).cross(lens.corner(c).sub(lens.corner(a))).length() / 2, 0);
+        // A circle with few corners is a little smaller than a round one.
+        expect(area / visual.lensArea, name).toBeGreaterThan(0.95);
+        expect(area / visual.lensArea, name).toBeLessThan(1.0001);
+        // Every lens starts at its own middle, where it is as bright as the light is.
+        const { uv } = visual.lens!.geometry.attributes;
+        const middles = new Set(Array.from({ length: uv.count }, (_, i) => i).filter((i) => uv.getY(i) === 0).map((i) => lens.corner(i).toArray().map((value) => value.toFixed(4)).join()));
+        expect(middles.size, name).toBe(places.length);
+        const middle = new Box3().setFromPoints(lens.triangles.flat().map((i) => lens.corner(i))).getCenter(new Vector3());
+        const aside = new Vector3(...placed.position).sub(middle).projectOnPlane(new Vector3(...placed.axis)).dot(new Vector3().crossVectors(new Vector3(...placed.front), new Vector3(0, 1, 0)));
+        expect(Math.abs(aside), name).toBeLessThan(0.0005);
+        disposeVisual(visual.group);
+      }
+    });
+
+    it("opens the ceiling as far as its trim, which covers the edge", () => {
+      const row = rowOf(inRow(TRIM_ROW).product)!;
+      const { hole } = buildFixture(inRow(TRIM_ROW, { heading: 90 }));
+      expect(hole).toMatchObject({ x: 0.3, y: 2.7, z: -0.4, square: true });
+      expect(hole!.radius).toBeLessThan(row.width / 2);
+      expect(hole!.radius).toBeGreaterThan(row.width / 2 - row.rim);
+      expect(hole!.radius + hole!.long!).toBeLessThan(row.length / 2);
+      expect(hole!.turn).toBeCloseTo(Math.PI / 2, 9);
+      expect(buildFixture(inRow(BOX_ROW)).hole).toBeNull();
+    });
+
+    it("leans around its long side, inside of its opening or below its plate", () => {
+      for (const family of [LEANING_ROW, LAMP_ROW, HEAD_ROW, LEANING_BAR]) {
+        const tilt = family.maxTilt!;
+        const [straight, leaning] = [buildFixture(inRow(family)), buildFixture(inRow(family, { tilt }))];
+        const facing = ({ group, lens }: FixtureVisual) => {
+          group.updateMatrixWorld(true);
+          return new Vector3().fromBufferAttribute(lens!.geometry.attributes.normal, 0).transformDirection(lens!.matrixWorld);
+        };
+        expect(facing(straight).y, family.id).toBeCloseTo(-1, 6);
+        // Toward the way it faces, which is north here. A lens deep in a cylinder turns only so far.
+        expect((Math.asin(-facing(leaning).z) * 180) / Math.PI, family.id).toBeCloseTo(Math.min(tilt, family === HEAD_ROW ? 28 : 90), 4);
+        expect(facing(leaning).x, family.id).toBeCloseTo(0, 6);
+        // What is built in never comes out of the ceiling.
+        if (family === LEANING_ROW || family === LAMP_ROW) expect(boxOf(leaning).min.y, family.id).toBeGreaterThan(2.7 - 0.0021);
+        expect(boxOf(leaning).getSize(new Vector3()).x, family.id).toBeCloseTo(boxOf(straight).getSize(new Vector3()).x, 3);
+      }
+    });
   });
 
   it("leaves only a thin rim around a trimless light", () => {

@@ -1,6 +1,7 @@
 /** How the parts of a fixture are put together. */
 import { type BufferGeometry, Float32BufferAttribute, type Group, type Material, Matrix4, Mesh, type MeshBasicMaterial, Vector3 } from "three";
-import { lensMaterial } from "./fixtureMaterials";
+import { TRACK } from "../catalog/bodies";
+import { lensMaterial, partMaterial } from "./fixtureMaterials";
 import { honeycomb, roundness, shape, turn } from "./fixtureShapes";
 
 export type FixtureVisual = {
@@ -58,6 +59,16 @@ export function frostedLens(radius: number, square: boolean) {
   return glowing(geometry, lensMaterial(), towardRim);
 }
 
+/** Round lenses side by side along x, which shine together as the one part of a light that glows. */
+export function lensRow(radius: number, places: readonly number[]) {
+  const geometry = shape("lens row", [radius, ...places], (b) => {
+    // Tiny ones look round with few corners.
+    const segments = radius < 0.006 ? 14 : roundness(radius);
+    for (const x of places) turn(b.placed({ origin: [x, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }), RINGS.map((t): [number, number] => [radius * t, 0]), { segments, glow: RINGS });
+  });
+  return glowing(geometry, lensMaterial(), towardRim);
+}
+
 /** The same and another one `apart` above it that faces up. */
 export function twoLenses(radius: number, square: boolean, apart: number) {
   const geometry = shape("two lenses", [radius, square, apart], (b) => {
@@ -67,6 +78,27 @@ export function twoLenses(radius: number, square: boolean, apart: number) {
     turn(b, back.map((t): [number, number] => [radius * t, apart]), { ...from, glow: back });
   });
   return glowing(geometry, lensMaterial(), towardRim).geometry;
+}
+
+/** Piece of track along x: two rails with a slot between them, an end cap, and the box where the power comes in. */
+const trackShape = (length: number) =>
+  shape("track", [length], (b) => {
+    const { width, height } = TRACK;
+    const [x, z] = [length / 2, width / 2];
+    for (const [near, far] of [[0.0062, z], [-z, -0.0062]]) {
+      b.box([-x, -height, near], [x, -0.0004, far], { step: 1, bevel: 0.0008, skip: ["+x", "-x"] });
+    }
+    for (const [from, to] of [[-x - 0.003, -x + 0.003], [x - 0.044, x + 0.003]]) {
+      b.box([from, -height - 0.0006, -z - 0.0005], [to, -0.0002, z + 0.0005], { step: 1, bevel: 0.0011 });
+    }
+  });
+
+/** Dark inside of the track with its two conductors. */
+const slotShape = (length: number) => shape("track slot", [length], (b) => b.quad([-length / 2, -TRACK.height + 0.009, -0.0064], [length, 0, 0], [0, 0, 0.0128], { step: 1 }));
+
+export function addRail(group: Group, length: number, body: Material) {
+  add(group, trackShape(length), body);
+  add(group, slotShape(length), partMaterial("hollow"));
 }
 
 /** Ring that holds the lens, leaning with it. */

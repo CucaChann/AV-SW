@@ -1,6 +1,6 @@
 /** Lights in a housing of their own: cylinders on the ceiling, on a wall, on a cable or a stem, with and without a shade, and lights in the floor. */
 import { Group, type MeshBasicMaterial, Vector3 } from "three";
-import { bezelOf, bracketOf, CANOPY, cylinderOf, extentOf, gapOf, KNUCKLE, shadeOf, type Cylinder } from "../catalog/bodies";
+import { bezelOf, bracketOf, CANOPY, cylinderOf, extentOf, gapOf, KNUCKLE, lipOf, shadeOf, type Cylinder } from "../catalog/bodies";
 import { shownFinish } from "../catalog/lamps";
 import { dropOf, jointOf, STAND, type PlacedFixture } from "../light/assemble";
 import type { Vec3 } from "../model/types";
@@ -24,11 +24,11 @@ type End = "flat" | "cable" | "stem" | "none" | "open";
  * Outside of a housing whose open end is at y = 0: a thin lip, eased edges, and
  * at the other end what holds it.
  */
-function housingShape({ radius: R, height: h, square }: Cylinder, end: End) {
-  return shape("housing", [R, h, square, end], (b) => {
+export function housingShape({ radius: R, height: h, square }: Pick<Cylinder, "radius" | "height" | "square">, end: End, stretch = 0) {
+  return shape("housing", [R, h, square, end, stretch], (b) => {
     const segments = roundness(R) + 4;
     const ease = Math.min(0.0022, R * 0.08, h * 0.2);
-    const lip = Math.min(0.0032, R * 0.12);
+    const lip = lipOf(R);
     const wall: Profile = [[R - lip, 0.004], [R - lip, 0.0006], [R - lip + 0.0005, 0], [R - ease, 0], [R - ease * 0.3, ease * 0.3], [R, ease]];
     const top: Profile =
       end === "flat"
@@ -37,10 +37,10 @@ function housingShape({ radius: R, height: h, square }: Cylinder, end: End) {
         : end === "open"
           ? [[R, h]]
           : [[R, h - ease], [R - ease * 0.3, h - ease * 0.3], [R - ease, h], [0, h]];
-    turn(b, [...wall, ...top], { square, segments });
+    turn(b, [...wall, ...top], { square, segments, stretch });
     if (end === "cable") turn(b, [[0.0072, h - 0.0002], [0.0072, h + 0.0062], [0.0062, h + 0.0074], [0.0046, h + 0.0078], [0.004, h + 0.0126], [0.0026, h + 0.013]], { segments: 20 });
     if (end === "stem") turn(b, [[0.0098, h - 0.0002], [0.0098, h + 0.0044], [0.0088, h + 0.0056], [0.0066, h + 0.0058]], { segments: 24 });
-    if (end === "flat") screw(b, [R - 0.0002, h - 0.012, 0], "x", 1, 0.0019, 0.0006);
+    if (end === "flat") screw(b, [R + stretch - 0.0002, h - 0.012, 0], "x", 1, 0.0019, 0.0006);
   });
 }
 
@@ -52,7 +52,7 @@ const depthOf = ({ radius, opening, height }: Cylinder) => Math.max(0.006, Math.
 /** Inside of a housing: a funnel from its lip to the opening, then a baffle up to the lens. */
 function insideShape({ radius: R, opening, square, lean, depth }: Recess, kind: ReflectorName) {
   return shape("housing inside", [R, opening, square, lean, depth, kind], (b) => {
-    const lip = Math.min(0.0032, R * 0.12);
+    const lip = lipOf(R);
     const rim = R - lip - 0.0001;
     const wide = rim - opening;
     /** Where the funnel ends and the baffle begins. */
@@ -115,7 +115,7 @@ type Dress = {
 };
 
 /** A whole housing with its lens, open end down at the origin of `group`. */
-function addHousing(group: Group, cylinder: Cylinder, { finish, beamDeg, lean = 0, end, glow }: Dress) {
+export function addHousing(group: Group, cylinder: Cylinder, { finish, beamDeg, lean = 0, end, glow }: Dress) {
   const kind = reflectorFor(finish);
   const { opening, square, flat, diffuser } = cylinder;
   if (diffuser) {
@@ -131,7 +131,7 @@ function addHousing(group: Group, cylinder: Cylinder, { finish, beamDeg, lean = 
   const reflector = new ReflectorMaterial(kind, lens.material);
   if (flat) {
     const rim = shape("disc inside", [cylinder.radius, opening, square, depth], (b) => {
-      const lip = Math.min(0.0032, cylinder.radius * 0.12);
+      const lip = lipOf(cylinder.radius);
       // The lens lies on it from above, far enough away that the two don't flicker.
       turn(b, [[opening - 0.0012, depth - 0.0014], [opening + 0.0004, 0.0009], [cylinder.radius - lip, 0.0006]], { square, segments: roundness(cylinder.radius) + 4, glow: [0.5, 0.2, 0.05] });
     });

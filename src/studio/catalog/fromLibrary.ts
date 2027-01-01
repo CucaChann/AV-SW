@@ -12,7 +12,7 @@ import type { ControlType } from "../model/types";
 import { inches } from "../model/units";
 import type { MeasuredBeam } from "../photometry/distribution";
 import { FORMS } from "./forms";
-import type { Citation, CitedText, ColorMode, FixtureForm, LightFamily, LightOption, PrintedSize } from "./types";
+import type { Citation, CitedText, ColorMode, FixtureForm, LightFamily, LightOption, PrintedRow, PrintedSize } from "./types";
 
 type LedMode = (typeof LED_COLOR_MODES)[number];
 type DimmingMethod = (typeof DIMMING_METHODS)[number];
@@ -299,7 +299,8 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
     square: isSquareRow(family, form, row) || undefined,
     aims: aimsOf(form, row),
     ...(family.mounting === "pendant" ? hangingOf(family, row, cite) : {}),
-    span: size && inches(size.inches),
+    span: size ? inches(size.inches) : form === "track" && row.lengthIn ? inches(row.lengthIn) : undefined,
+    cells: row.cellCount,
     shade: form === "pendant-shade" ? shadeSize(family, row) : undefined,
     bothWays: shinesBothWays(form, row) || undefined,
     opal: (form === "step" && /\bopal\b/i.test(`${row.label} ${family.description}`)) || undefined,
@@ -322,6 +323,33 @@ function sizeOf(family: Family): PrintedSize {
     housing: metres("physical.housingWidthIn"),
     diffuser: metres("physical.diffuserHeightIn"),
     cordStem: metres("physical.cordStemIn"),
+  };
+}
+
+/** Two lengths with different numbers of cells tell how far apart these are. */
+function pitchOf(rows: Photometry[]): number | undefined {
+  const counted = rows.flatMap(({ lengthIn, cellCount }) => (lengthIn && cellCount ? [{ lengthIn, cellCount }] : [])).sort((a, b) => a.lengthIn - b.lengthIn);
+  const [first, last] = [counted[0], counted[counted.length - 1]];
+  return first && last.cellCount > first.cellCount ? inches((last.lengthIn - first.lengthIn) / (last.cellCount - first.cellCount)) : undefined;
+}
+
+/** The row of a light that has several cells, lamps or heads. A bar for a track is one even where nobody counted them. */
+function rowOf(family: Family, rows: Photometry[]): PrintedRow | undefined {
+  if (groupOf(family) === "Linear") return undefined;
+  const value = (key: string) => numberSpec(family, key)?.value;
+  const [count, short, head] = [value("optics.cellCount"), value("physical.shortSideIn"), value("physical.headDiameterIn")];
+  const bar = family.mounting === "track" && rows.some(({ lengthIn }) => lengthIn);
+  if (!count && !short && !bar) return undefined;
+  const { name, description = "" } = family;
+  return {
+    // What turns on its own is a lamp, a cell stays as it is.
+    kind: head ? "heads" : family.mounting === "recessed-ceiling" && value("optics.rotationDeg") ? "lamps" : "cells",
+    short: short && inches(short),
+    count,
+    pitch: pitchOf(rows),
+    round: /\bround (light )?(cells|cups)\b/i.test(description) || undefined,
+    head: head && inches(head),
+    bare: /\btrimless\b/i.test(name) || undefined,
   };
 }
 
@@ -393,6 +421,7 @@ export function libraryLights(library: Library): LightFamily[] {
       square: (family.mounting === "pendant" && /^square\b/i.test(family.description ?? "")) || undefined,
       maxTilt: number("optics.maxTiltDeg"),
       size: groupOf(family) !== "Linear" && (width || height) ? sizeOf(family) : undefined,
+      row: rowOf(family, rows),
       lamp: family.mounting === "lamp" || undefined,
       // Tape is so thin that sheets often leave its height out.
       profile: groupOf(family) === "Linear" && width ? { width: inches(width), height: height ? inches(height) : 0.003, lens: aperture && inches(aperture) } : undefined,

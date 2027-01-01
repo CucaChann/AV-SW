@@ -57,6 +57,9 @@ export function finishParts(finish: string): { outside: string; /** Null when th
   if (inward) return { outside: inward[1], inside: inward[0] };
   const outward = both(/^(.+) with (.+) inside$/i) ?? both(/^(.+?) ?- ?(.+)$/);
   if (outward) return { outside: outward[0], inside: outward[1] };
+  // "Black Fixture Crystal Baffle"
+  const [, body, baffle] = /^(.+?) fixture,? (.+?) baffle$/i.exec(finish) ?? [];
+  if (body) return { outside: body, inside: baffle };
   const [, reflector] = /^reflector (.+)$/i.exec(finish) ?? [];
   return reflector ? { outside: "White", inside: reflector } : { outside: finish.split(" with ")[0], inside: null };
 }

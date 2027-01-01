@@ -5,7 +5,7 @@
  * split by color temperature when a zone mixes products. Moving a dimmer then
  * only changes how layers are added up, so scenes switch instantly.
  */
-import { barOf, BEFORE_LENS, ceilingRingOf, cylinderOf, gapOf, globeOf, headOf, KNUCKLE, panelOf, PLATE, ringOf, seatOf, SET_BACK, shortestDrop, tubeOf } from "../catalog/bodies";
+import { barOf, BEFORE_LENS, ceilingRingOf, cylinderOf, gapOf, globeOf, headOf, KNUCKLE, middleOfRow, panelOf, PLATE, ringOf, rowOf, seatOf, SET_BACK, shortestDrop, TRACK, tubeOf } from "../catalog/bodies";
 import { canLean, FORMS, isHangingLine, isTube } from "../catalog/forms";
 import type { Catalog, ColorMode } from "../catalog/types";
 import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
@@ -30,7 +30,7 @@ export type PlacedFixture = {
   axis: Vec3;
   front: Vec3;
   layer: number;
-  /** Ends of the glowing part of a bar or an upright tube; `position` is its middle. */
+  /** Ends of the glowing part of a bar, an upright tube or a long row of cells; `position` is its middle. */
   ends?: [Vec3, Vec3];
   /** For a light that comes from all around a ring: two of its radii at a right angle. `position` is its middle. */
   ring?: [Vec3, Vec3];
@@ -182,9 +182,15 @@ export function jointOf(fixture: Pick<Fixture, "position" | "normal" | "drop">, 
 }
 
 /** Where the light leaves a fixture: from its lens, or from the end of its housing. */
-function lightPlace(fixture: Fixture, product: ResolvedProduct, axis: Vec3): Vec3 {
+function lightPlace(fixture: Fixture, product: ResolvedProduct, { axis, front }: { axis: Vec3; front: Vec3 }): Vec3 {
   const { position: p, normal: n } = fixture;
   const { form } = product.option;
+  const row = rowOf(product);
+  if (row) {
+    // From the middle of its cells, which aren't always in the middle of it.
+    const below = FORMS[form].builtIn ? 0.008 : (form === "track" ? TRACK.height : 0) + row.height + BEFORE_LENS;
+    return away(away(p, n, below), cross(front, axis), middleOfRow(row));
+  }
   const joint = jointOf(fixture, product);
   if (joint) return away(joint, axis, KNUCKLE + cylinderOf(product).height + BEFORE_LENS);
   switch (form) {
@@ -234,10 +240,16 @@ function lightPlace(fixture: Fixture, product: ResolvedProduct, axis: Vec3): Vec
 
 export function placeFixture(fixture: Fixture, product: ResolvedProduct, layer: number): PlacedFixture {
   const { axis, front } = lightAxes(fixture, product);
-  const position = lightPlace(fixture, product, axis);
+  const position = lightPlace(fixture, product, { axis, front });
   const placed: PlacedFixture = { fixture, product, position, axis, front, layer };
   const ends = (along: Vec3, half: number): [Vec3, Vec3] => [away(position, along, -half), away(position, along, half)];
   const ring = (other: Vec3, radius: number): [Vec3, Vec3] => [away([0, 0, 0], front, radius), away([0, 0, 0], other, radius)];
+  const row = rowOf(product);
+  if (row) {
+    const half = ((row.places.length - 1) * row.pitch) / 2;
+    // A beam that isn't round would have to turn with a line, and a short row shines like one point.
+    return half * 2 >= LONG_ROW && product.table.cPlanes === 1 ? { ...placed, ends: ends(cross(front, axis), half) } : placed;
+  }
   switch (product.option.form) {
     case "pendant-bar":
       return { ...placed, ends: ends(front, barOf(product).length / 2 - BAR_END) };
@@ -259,6 +271,8 @@ export function placeFixture(fixture: Fixture, product: ResolvedProduct, layer: 
   }
 }
 
+/** From here on a row of cells shines as a line, metres from its first cell to its last. Shorter ones differ from a point only right in front of them, and a line takes many times as long to calculate. */
+const LONG_ROW = 0.25;
 /** At each end of a bar without light, metres. */
 export const BAR_END = 0.03;
 /** At each end of a tube that hangs upright is a metal cap this high, metres. */

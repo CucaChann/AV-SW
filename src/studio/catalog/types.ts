@@ -47,6 +47,23 @@ export type PrintedSize = {
   cordStem?: number;
 };
 
+/** Several light cells, lamps or heads next to each other in one light, sizes in metres. Its length is the width of the light, or the span of a version. */
+export type PrintedRow = {
+  /** Fixed cells in one body, lamps that each turn in an opening they share, or heads of their own below one plate. */
+  kind: "cells" | "lamps" | "heads";
+  /** How wide the body is across the row. */
+  short?: number;
+  count?: number;
+  /** From cell to cell. */
+  pitch?: number;
+  /** Cups instead of square cells. */
+  round?: boolean;
+  /** How wide each head is. */
+  head?: number;
+  /** Plastered in, without a flange around it. */
+  bare?: boolean;
+};
+
 /** Where a catalog number comes from, shown next to it in the interface. */
 export type Citation = {
   title: string;
@@ -94,8 +111,10 @@ export type LightOption = {
   /** Trim opening in metres, where it differs within the family. */
   aperture?: number;
   square?: boolean;
-  /** Width of a glowing ring from outside to outside, or length of a glowing tube that hangs upright, metres. */
+  /** Width of a glowing ring from outside to outside, length of a glowing tube that hangs upright, or of a bar for a track, metres. */
   span?: number;
+  /** How many light cells it has in a row, where that depends on its length. */
+  cells?: number;
   /** The metal shade around the end of a pendant. */
   shade?: { width: number; height: number };
   /** Shines the same way up as down; the lumens are for both together. */
@@ -150,6 +169,8 @@ export type LightFamily = {
   maxTilt?: number;
   /** Body of a light that isn't hidden in the ceiling. */
   size?: PrintedSize;
+  /** For lights with several cells, lamps or heads in a row. */
+  row?: PrintedRow;
   /** A lamp that screws into the light of another maker. */
   lamp?: boolean;
   /** Size of a linear profile, metres. `lens` is how wide its lens is, where the sheet says so. */

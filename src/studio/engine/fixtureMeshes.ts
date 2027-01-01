@@ -1,6 +1,6 @@
 /** Trims, lenses, shades and channels: what fixtures look like in the room. */
 import { type BufferGeometry, Group, type Material, Mesh, MeshBasicMaterial, Vector3 } from "three";
-import { headOf, plateOf, SET_BACK, TRACK } from "../catalog/bodies";
+import { headOf, plateOf, rowOf, SET_BACK, TRACK } from "../catalog/bodies";
 import { shownFinish } from "../catalog/lamps";
 import { type FixtureForm, isSquare, openingOf } from "../catalog/types";
 import { type PlacedFixture, type PlacedRun, TRACK_JOINT } from "../light/assemble";
@@ -8,8 +8,9 @@ import type { Vec3 } from "../model/types";
 import { buildInGround, buildPendantCylinder, buildSurface, buildWallCylinder } from "./fixtureCylinders";
 import { addPanel, buildBar, buildRing, buildWallGlobe, buildWallPanel } from "./fixtureGlass";
 import { bodyMaterial, lensMaterial, partMaterial, ReflectorMaterial, type ReflectorName, reflectorOf } from "./fixtureMaterials";
-import { add, type FixtureVisual, frostedLens, gimbalShape, glowing, holderShape, orient } from "./fixtureParts";
-import { knurled, type Profile, roundedBar, roundness, screw, shape, turn } from "./fixtureShapes";
+import { add, addRail, type FixtureVisual, frostedLens, gimbalShape, glowing, holderShape, orient } from "./fixtureParts";
+import { flange, knurled, type Profile, roundedBar, roundness, screw, shape, turn } from "./fixtureShapes";
+import { buildRow } from "./fixtureRows";
 import { buildCeilingRing, buildHoop, buildLoop, buildUprightTube } from "./fixtureTubes";
 import { GlowLineMaterial } from "./glowLine";
 import { buildLamp, buildPendant, buildSconce } from "./hungFixtures";
@@ -25,16 +26,8 @@ const radians = (degrees: number) => (degrees * Math.PI) / 180;
 /** Beams narrower than this get a honeycomb in front of the lens. */
 const NARROW = 22;
 
-/** Flange with an eased edge. Trimless lights only show the thin rim that the plaster runs up to. */
-function trimShape(r: number, square: boolean, trimless: boolean) {
-  return shape("trim", [r, square, trimless], (b) => {
-    const wide = clamp(0.004 + r * 0.22, 0.006, 0.012);
-    const rim: Profile = trimless
-      ? [[r - 0.0004, 0.005], [r - 0.0004, 0], [r + 0.0002, -0.0005], [r + 0.0034, -0.0004], [r + 0.0042, 0.0002]]
-      : [[r - 0.0004, 0.005], [r - 0.0004, -0.0009], [r + 0.0007, -0.0019], [r + wide - 0.0018, -0.0013], [r + wide - 0.0003, -0.0007], [r + wide, 0.0002]];
-    turn(b, rim, { square, segments: roundness(r) });
-  });
-}
+const trimShape = (r: number, square: boolean, trimless: boolean) =>
+  shape("trim", [r, square, trimless], (b) => turn(b, flange(r, clamp(0.004 + r * 0.22, 0.006, 0.012), trimless), { square, segments: roundness(r) }));
 
 type Recess = { r: number; lens: number; depth: number; lean: number; square: boolean };
 
@@ -117,26 +110,6 @@ function buildRecessed(placed: PlacedFixture, group: Group): FixtureVisual {
   };
 }
 
-/** Piece of track along x: two rails with a slot between them, an end cap, and the box where the power comes in. */
-const trackShape = () =>
-  shape("track", [], (b) => {
-    const { width, height, length } = TRACK;
-    const [x, z] = [length / 2, width / 2];
-    for (const [near, far] of [[0.0062, z], [-z, -0.0062]]) {
-      b.box([-x, -height, near], [x, -0.0004, far], { step: 1, bevel: 0.0008, skip: ["+x", "-x"] });
-    }
-    for (const [from, to] of [[-x - 0.003, -x + 0.003], [x - 0.044, x + 0.003]]) {
-      b.box([from, -height - 0.0006, -z - 0.0005], [to, -0.0002, z + 0.0005], { step: 1, bevel: 0.0011 });
-    }
-  });
-
-/** Dark inside of the track with its two conductors. */
-const slotShape = () =>
-  shape("track slot", [], (b) => {
-    const { height, length } = TRACK;
-    b.quad([-length / 2, -height + 0.009, -0.0064], [length, 0, 0], [0, 0, 0.0128], { step: 1 });
-  });
-
 /** Adapter in the track, a stem and a fork that holds the head at its middle. */
 function forkShape(R: number) {
   return shape("fork", [R], (b) => {
@@ -177,8 +150,7 @@ function buildTrack(placed: PlacedFixture, group: Group): FixtureVisual {
   // Track runs along the walls, across the way the head is turned.
   const rail = new Group();
   orient(rail, fixture.position, normal, Math.abs(front.x) > Math.abs(front.z) ? new Vector3(1, 0, 0) : new Vector3(0, 0, 1));
-  add(rail, trackShape(), body);
-  add(rail, slotShape(), partMaterial("hollow"));
+  addRail(rail, TRACK.length, body);
   const fork = new Group();
   orient(fork, fixture.position, normal, front);
   add(fork, forkShape(R), body);
@@ -328,6 +300,8 @@ export function buildFixture(placed: PlacedFixture): FixtureVisual {
   const { fixture, product } = placed;
   const group = new Group();
   group.name = `fixture/${fixture.id}`;
+  const row = rowOf(product);
+  if (row) return buildRow(placed, row, group);
   switch (product.option.form) {
     case "downlight":
     case "adjustable":

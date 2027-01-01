@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { studioCatalog } from "../catalog";
-import { extentOf, lineOf } from "../catalog/bodies";
+import { extentOf, lineOf, rowOf } from "../catalog/bodies";
 import { isHangingLine } from "../catalog/forms";
 import { chosenVersion } from "../catalog/resolve";
 import { assembleLights, LayerTable } from "../light/assemble";
@@ -325,6 +325,8 @@ function inside(document: StudioDocument, eye: Vec3, target: Vec3) {
     picture,
     /** The circles that are drawn over the picture now. */
     circles: () => drawn.filter((item) => item.kind === "ring"),
+    /** And the closed lines. */
+    outlines: () => drawn.filter((item) => item.kind === "line" && item.closed).map((item) => (item as Extract<OverlayItem, { kind: "line" }>).points),
     /** Moves the pointer there without pressing, and waits for the next picture. */
     point(at: Vec3) {
       vi.stubGlobal("requestAnimationFrame", (draw: (time: number) => void) => (draw(0), 0));
@@ -546,6 +548,29 @@ describe("lights that hang, that are on a wall and that are in the floor", () =>
       expect(Math.abs(normal[2])).toBeCloseTo(1, 6);
     }
     expect(after.radius - before.radius).toBeCloseTo(0.02, 6);
+  });
+
+  it("outlines a light with several cells as long as it is, before it is placed and when it is selected", () => {
+    const family = catalog.families.find(({ options, row }) => row && options[0].form === "downlight")!;
+    const { length, width } = rowOf({ family, option: family.options[0] })!;
+    const { store, tools, place, outlines, point } = start(template("empty"), [0, 1.2, 1.5], [0, 2.7, 0]);
+    const at: Vec3 = [0.3, store.document.room.height, -0.5];
+    tools.setTool({ kind: "fixture", product: defaultChoice(family) });
+    point(at);
+    const [before] = outlines();
+    const light = place(family.id, at)!;
+    store.select({ kind: "fixture", id: light.id });
+    tools.refresh();
+    const [after] = outlines();
+    for (const corners of [before, after]) {
+      const sides = corners.map((corner, i) => Math.hypot(...corner.map((value, axis) => corners[(i + 1) % 4][axis] - value))).sort((a, b) => a - b);
+      [width, width, length, length].forEach((side, i) => expect(sides[i]).toBeCloseTo(side + 0.04, 6));
+      const middle = [0, 1, 2].map((axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / 4);
+      expect(Math.hypot(middle[0] - light.position[0], middle[2] - light.position[2])).toBeLessThan(0.001);
+    }
+    // Its long side lies along the wall that it faces.
+    const [a, b] = after;
+    expect(Math.abs(b[0] - a[0])).toBeCloseTo(light.heading % 180 === 0 ? length + 0.04 : 0, 6);
   });
 
   it("aims a cylinder on a wall at what is pointed at", () => {

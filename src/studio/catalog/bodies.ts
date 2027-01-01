@@ -4,11 +4,11 @@
  * that they agree. Printed sizes come first; the rest are everyday ones.
  */
 import { FORMS } from "./forms";
-import { isSquare, openingOf, tiltLimit, type LightFamily, type LightOption } from "./types";
+import { isSquare, openingOf, tiltLimit, type LightFamily, type LightOption, type PrintedRow } from "./types";
 
-type Shape = {
-  family: Pick<LightFamily, "maxTilt" | "aperture" | "square" | "size">;
-  option: Pick<LightOption, "form" | "aims" | "aperture" | "square" | "wallWash" | "shade" | "label" | "span">;
+export type Shape = {
+  family: Pick<LightFamily, "maxTilt" | "aperture" | "square" | "size" | "row">;
+  option: Pick<LightOption, "form" | "aims" | "aperture" | "square" | "wallWash" | "shade" | "label" | "span" | "cells">;
 };
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -60,7 +60,7 @@ export function cylinderOf(version: Shape): Cylinder {
   const radius = clamp(width ? width / 2 : openingOf(version) / 2 + RIM, 0.012, 0.4);
   const opening = Math.min(radius - 0.0025, printed ? printed / 2 : width ? (flat ? radius * 0.9 : Math.min(WIDEST, radius * OPEN)) : openingOf(version) / 2);
   const diffuser = family.size?.diffuser && Math.min(family.size.diffuser, height * 0.9);
-  return { radius, height, opening, square: isSquare(version), flat, diffuser, swings: SWINGING.includes(form) && tiltLimit(version).degrees > LEANS };
+  return { radius, height, opening, square: isSquare(version), flat, diffuser, swings: SWINGING.includes(form) && !family.row && tiltLimit(version).degrees > LEANS };
 }
 
 /** Plate on the wall that holds a cylinder: no smaller than what it covers, so a slim one has a plate that is wider than itself. */
@@ -89,6 +89,74 @@ export function headOf(version: Shape) {
   const back = Math.min(0.075, long * 0.6);
   return { radius, opening: version.option.aperture ? opening : radius * 0.8, front: long - back, back };
 }
+
+/** Lights that can have several cells in a row: flat trims in the ceiling, boxes on it, and bars for a track. */
+const ROWS: ReadonlyArray<LightOption["form"]> = ["downlight", "adjustable", "wall-washer", "surface", "track"];
+/** Width and height of a bar for a track, where its sheet leaves them out. */
+const BAR = { width: 0.026, height: 0.035 };
+
+export type Row = {
+  kind: PrintedRow["kind"];
+  /** Outside of the body. Its long side lies across the way the light faces. */
+  length: number;
+  width: number;
+  /** From the ceiling or the track down to its lower edge; 0 for what is built in. */
+  height: number;
+  /** Edge of the body around its cells: a flange, or the wall of a box. */
+  rim: number;
+  /** Middles of the cells along the body, from its own middle. */
+  places: number[];
+  /** From cell to cell. */
+  pitch: number;
+  /** How wide a cell, a lamp or a head is. */
+  across: number;
+  round: boolean;
+  bare: boolean;
+};
+
+/**
+ * Where the cells, lamps or heads of a light are that has several in a row.
+ * Sheets print the body and how many there are, hardly ever the rest: cells
+ * share the length, and where they don't fill a box or a bar, they sit together
+ * at one end of it, as its maker draws it, with the driver beside them.
+ */
+export function rowOf(version: Shape): Row | null {
+  const { family, option } = version;
+  const { row } = family;
+  const long = option.span ?? family.size?.width;
+  if (!row || !long || !ROWS.includes(option.form)) return null;
+  const { builtIn } = FORMS[option.form];
+  const length = clamp(long, 0.04, 3);
+  const width = clamp(row.short ?? BAR.width, 0.01, length);
+  const height = builtIn ? 0 : clamp(family.size?.height ?? (option.form === "track" ? BAR.height : HEIGHTS.surface), 0.008, 0.6);
+  const rim = !builtIn ? lipOf(width / 2) + 0.0004 : row.bare ? 0.0006 : 0.003 + width * 0.08;
+  const body = { kind: row.kind, length, width, height, rim, round: row.round ?? false, bare: row.bare ?? false };
+  const spread = (count: number, pitch: number, from = 0) => Array.from({ length: count }, (_, i) => from + (i - (count - 1) / 2) * pitch);
+  const given = option.cells ?? row.count;
+  if (row.kind !== "cells") {
+    // One at each end, and others between them.
+    const count = Math.max(2, given ?? 2);
+    const pitch = (length - Math.min(length * 0.7, row.head ?? width)) / (count - 1);
+    return { ...body, places: spread(count, pitch), pitch, across: row.head ?? Math.min(width - 2 * rim, pitch * 0.9) };
+  }
+  const printed = option.aperture ?? family.aperture;
+  const across = Math.min(width - 2 * rim, printed ?? Infinity);
+  const room = length - 2 * rim;
+  const close = printed ? printed * 1.35 : across * 0.93;
+  const count = given ?? Math.max(1, Math.round(room / close));
+  const even = room / count;
+  /** Cells that stay as they are in a trim fill it, because their driver is above the ceiling. */
+  const fills = builtIn && tiltLimit(version).degrees === 0;
+  const pitch = Math.min(even, row.pitch ?? (fills || even <= (printed ? printed * 1.5 : width * 1.2) ? even : close));
+  const spare = room - count * pitch;
+  return { ...body, places: spread(count, pitch, builtIn || spare < pitch ? 0 : spare / 2), pitch, across };
+}
+
+/** Middle of the cells, from the middle of the body. */
+export const middleOfRow = ({ places }: Pick<Row, "places">) => (places[0] + places[places.length - 1]) / 2;
+
+/** How much of its width the lower edge of a housing takes, on each side. */
+export const lipOf = (radius: number) => Math.min(0.0032, radius * 0.12);
 
 /** Shade of a pendant, its rim below the end of the housing. */
 export function shadeOf({ family, option }: Shape) {
@@ -197,6 +265,21 @@ export function barOf(version: Shape) {
   return { length: clamp(family.size?.width ?? 1.2, 0.2, 4), thick: clamp(family.size?.height ?? 0.03, 0.01, 0.2) };
 }
 
+/** What a light that is longer than it is wide takes up, seen from above, and whether its long side runs across its heading instead of along it. A bar counts with its piece of track. */
+export function lieOf(version: Shape): { length: number; width: number; across: boolean } | null {
+  const row = rowOf(version);
+  if (row) {
+    const width = row.kind === "heads" ? Math.max(row.width, row.across) : row.width;
+    return version.option.form === "track" ? { length: railOf(row), width: Math.max(width, TRACK.width), across: true } : { length: row.length, width, across: true };
+  }
+  if (!FORMS[version.option.form].turns) return null;
+  const { length, thick } = barOf(version);
+  return { length, width: thick, across: false };
+}
+
+/** Piece of track that a bar is shown on. */
+export const railOf = ({ length }: Pick<Row, "length">) => Math.max(TRACK.length, length + 0.04);
+
 /** A sconce and a picture light are drawn at one size, like the lamps: to their sides, half their height, and out of the wall. */
 const DRAWN: Partial<Record<LightOption["form"], { reach: number; half: number; depth: number }>> = {
   sconce: { reach: 0.07, half: 0.13, depth: 0.18 },
@@ -280,6 +363,8 @@ export function extentOf(version: Shape): Extent {
 /** Room that a light needs to all sides, metres from its middle. */
 export function reachOf(version: Shape): number {
   const { form } = version.option;
+  const lies = lieOf(version);
+  if (lies?.across) return lies.length / 2;
   if (form === "in-ground") return bezelOf(version).radius;
   if (form === "wall-globe") return globeOf(version).radius;
   if (form === "wall-panel") return panelOf(version).width / 2;

@@ -2179,7 +2179,7 @@
         "status": "proposed",
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
-        "notes": "Entered as a track head with a spot beam because the pages print one beam angle and total lumens, not lm/ft. The bar itself is 302 or 429 mm long and cannot be aimed. Needs the Pista 48V track system. 3500K and 4000K on request. The 2700K pages opened carry an unexplained FFD_ prefix, so they are left out. The IES links are as offered; the 429 mm files are named with the 302 mm article number plus 16x."
+        "notes": "Entered as a track head with a spot beam because the pages print one beam angle and total lumens, not lm/ft. The bar itself is 302 or 429 mm long and cannot be aimed. Needs the Pista 48V track system. 3500K and 4000K on request. The 2700K pages opened carry an unexplained FFD_ prefix, so they are left out. The IES links are as offered; the 429 mm files are named with the 302 mm article number plus 16x. How many spots a bar has is only in the names of its files, 8X and 16X."
       }
     },
     {
@@ -6582,10 +6582,11 @@
       "lens": "Medium",
       "orderCode": "13461232",
       "lengthIn": 11.89,
+      "cellCount": 8,
       "source": {
         "sourceId": "modular-pista-linear-spots-302-medium-web",
-        "locator": "Page header under article number 13461232; Specifications 'Measured Beam Angle (°) 27.1' and 'Adjustability Not applicable'",
-        "excerpt": "LED 3000K Medium 1-10V Black Structure 9W 760lm 84lm/W CRI90"
+        "locator": "Page header under article number 13461232; Specifications 'Measured Beam Angle (°) 27.1' and 'Adjustability Not applicable'; name of the 3D file among the downloads",
+        "excerpt": "LED 3000K Medium 1-10V Black Structure 9W 760lm 84lm/W CRI90 … CAD3D_134610XX_SURF_PISTA-LINEAR-SPOTS-8X_01.dwg"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -6604,10 +6605,11 @@
       "lens": "Flood",
       "orderCode": "13461332",
       "lengthIn": 11.89,
+      "cellCount": 8,
       "source": {
         "sourceId": "modular-pista-linear-spots-302-flood-web",
-        "locator": "Page header under article number 13461332; Specifications 'Measured Beam Angle (°) 38.5' and 'Adjustability Not applicable'",
-        "excerpt": "LED 3000K Flood 1-10V Black Structure 9W 665lm 73lm/W CRI90"
+        "locator": "Page header under article number 13461332; Specifications 'Measured Beam Angle (°) 38.5' and 'Adjustability Not applicable'; name of the 3D file among the downloads",
+        "excerpt": "LED 3000K Flood 1-10V Black Structure 9W 665lm 73lm/W CRI90 … CAD3D_134610XX_SURF_PISTA-LINEAR-SPOTS-8X_01.dwg"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -6626,10 +6628,11 @@
       "lens": "Medium",
       "orderCode": "13460232",
       "lengthIn": 16.89,
+      "cellCount": 16,
       "source": {
         "sourceId": "modular-pista-linear-spots-429-medium-web",
-        "locator": "Page header under article number 13460232; Specifications 'Measured Beam Angle (°) 27.9' and 'Adjustability Not applicable'",
-        "excerpt": "LED 3000K Medium 1-10V Black Structure 19W 1530lm 80lm/W CRI90"
+        "locator": "Page header under article number 13460232; Specifications 'Measured Beam Angle (°) 27.9' and 'Adjustability Not applicable'; name of the 3D file among the downloads",
+        "excerpt": "LED 3000K Medium 1-10V Black Structure 19W 1530lm 80lm/W CRI90 … CAD3D_134600XX_PISTA-LS-16X_01.dwg"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },
@@ -6648,10 +6651,11 @@
       "lens": "Flood",
       "orderCode": "13460332",
       "lengthIn": 16.89,
+      "cellCount": 16,
       "source": {
         "sourceId": "modular-pista-linear-spots-429-flood-web",
-        "locator": "Page header under article number 13460332; Specifications 'Measured Beam Angle (°) 39.2' and 'Adjustability Not applicable'",
-        "excerpt": "LED 3000K Flood 1-10V Black Structure 19W 1415lm 74lm/W CRI90"
+        "locator": "Page header under article number 13460332; Specifications 'Measured Beam Angle (°) 39.2' and 'Adjustability Not applicable'; name of the 3D file among the downloads",
+        "excerpt": "LED 3000K Flood 1-10V Black Structure 19W 1415lm 74lm/W CRI90 … CAD3D_134600XX_PISTA-LS-16X_01.dwg"
       },
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
     },

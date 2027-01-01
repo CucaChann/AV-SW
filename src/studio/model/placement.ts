@@ -1,5 +1,5 @@
 /** Where things land when they are placed or dragged. */
-import { barOf, depthOf, extentOf, halfHeightOf, reachOf, shortestDrop, TRACK } from "../catalog/bodies";
+import { barOf, depthOf, extentOf, halfHeightOf, lieOf, reachOf, shortestDrop, TRACK } from "../catalog/bodies";
 import { FORMS } from "../catalog/forms";
 import { tiltLimit, washTilt, type LightFamily, type LightOption } from "../catalog/types";
 import { cross, dot, normalize } from "../light/lights";
@@ -52,8 +52,11 @@ export const mountFor = ({ form }: Pick<LightOption, "form">): FixtureMount => F
 /** What a light looks like, as far as its place depends on it. */
 export type Look = { family: LightFamily; option: LightOption };
 
-/** How far a light reaches from its middle. A long one lies along its heading, and a track head has its piece of track across it. */
+/** How far a light reaches from its middle. A long one lies along its heading or across it, and a track head has its piece of track across it. */
 const bodyOf = (look: Look, heading = 0): Reach => {
+  const lies = lieOf(look);
+  // Headings turn the other way than pieces do.
+  if (lies) return lies.across ? footprint(lies.length, lies.width, -heading) : footprint(lies.width, lies.length, -heading);
   const around = ring(reachOf(look));
   if (look.option.form === "track") {
     const [x, , z] = headingToVector(heading);
@@ -61,10 +64,7 @@ const bodyOf = (look: Look, heading = 0): Reach => {
     const track = Math.abs(x) > Math.abs(z) ? footprint(width, length) : footprint(length, width);
     return (direction) => Math.max(around(direction), track(direction));
   }
-  if (!FORMS[look.option.form].turns) return around;
-  const { length, thick } = barOf(look);
-  // Headings turn the other way than pieces do.
-  return footprint(thick, length, -heading);
+  return around;
 };
 
 /** Room a light keeps to every side. */
@@ -73,16 +73,17 @@ const roomFor = (look: Look | undefined, heading?: number): Reach => {
   return (direction) => Math.max(EDGE, body ? body(direction) + 0.012 : 0);
 };
 
-/** Nothing of it is in the way: it fits wherever its opening does. */
-const isOnlyAnOpening = ({ option }: Look) => FORMS[option.form].builtIn && !FORMS[option.form].wide;
+/** Nothing of it is in the way: it fits wherever its small opening does. */
+const isOnlyAnOpening = (look: Look) => FORMS[look.option.form].builtIn && !FORMS[look.option.form].wide && !lieOf(look);
 
 /** Whether all of what hangs, or of a ring in the ceiling, is inside the room. A wide one has no place in a closet. */
 function hasRoom(room: Room, [x, z]: Point, look: Look, heading = 0): boolean {
   if (isOnlyAnOpening(look)) return true;
   const spaces = openSpace(room, spaceNear(room, x, z));
   const reach = Math.max(0, reachOf(look) - 0.002);
-  const [dx, , dz] = headingToVector(heading);
-  const rim: Point[] = FORMS[look.option.form].turns
+  const lies = lieOf(look);
+  const [dx, , dz] = headingToVector(lies?.across ? heading + 90 : heading);
+  const rim: Point[] = lies
     ? [-1, -0.5, 0.5, 1].map((share) => [x + dx * reach * share, z + dz * reach * share])
     : Array.from({ length: 16 }, (_, i) => [x + reach * Math.cos((i * Math.PI) / 8), z + reach * Math.sin((i * Math.PI) / 8)]);
   return rim.every((point) => spaces.some((space) => isIn(space, point)));
@@ -156,16 +157,16 @@ export function placeFixtureAt(
   const look = { family, option };
   if (mount === "ceiling" || mount === "pendant") {
     const onCeiling = Math.abs(hit.point[1] - ceilingHeightAt(room, hit.point[0], hit.point[2])) < 0.02;
-    const { turns } = FORMS[option.form];
-    const lies = turns ? alongTheTable(document, hit.point) : towardWall(room, hit.point[0], hit.point[2]);
-    const [x, z] = holdInside(room, [hit.point[0], hit.point[2]], roomFor(look, lies));
+    const facing = FORMS[option.form].turns ? alongTheTable(document, hit.point) : towardWall(room, hit.point[0], hit.point[2]);
+    const [x, z] = holdInside(room, [hit.point[0], hit.point[2]], roomFor(look, facing));
     const [gridX, gridZ] = onGrid(room, x, z);
-    const snapped = onCeiling ? offTheStep(room, look, snapCeiling(document, x, z), lies) : { x: gridX, z: gridZ, guides: [] };
-    if (!hasRoom(room, [snapped.x, snapped.z], look, lies)) return null;
+    const snapped = onCeiling ? offTheStep(room, look, snapCeiling(document, x, z), facing) : { x: gridX, z: gridZ, guides: [] };
+    if (!hasRoom(room, [snapped.x, snapped.z], look, facing)) return null;
     const y = onCeiling ? ceilingHeightAt(room, snapped.x, snapped.z) : hit.point[1];
     const start = AIMED_AT_FIRST.includes(option.form) ? Math.min(30, tiltLimit(look).degrees) : 0;
     const position: Vec3 = [snapped.x, y, snapped.z];
-    const heading = turns ? lies : towardWall(room, snapped.x, snapped.z);
+    // A long one stays the way it was given its place.
+    const heading = lieOf(look) ? facing : towardWall(room, snapped.x, snapped.z);
     return {
       product,
       mount,

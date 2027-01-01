@@ -16999,7 +16999,7 @@
             "locator": "Product data in the page source, Height: 62 mm",
             "excerpt": "\"height\":{\"uid\":\"height\",\"name\":\"Height\",\"type\":\"selectbox\",\"value\":[\"62\"],\"group\":null,\"position\":0,\"image\":null,\"images\":[],\"unit\":\"mm\""
           },
-          "notes": "62 mm in inches. Size of the 230 V version. The US version has its own driver, so check the height on the US sheet."
+          "notes": "62 mm in inches. The drawing on the same page prints 72 mm. Size of the 230 V version. The US version has its own driver, so check the height on the US sheet."
         },
         "environment.ipRatings": {
           "value": ["IP20"],

@@ -11,7 +11,7 @@ import type { Fixture, ProductChoice, StudioDocument, Vec3 } from "../model/type
 import { fixtureSchedule } from "../report";
 import { buildScene } from "../scene/build";
 import { studioCatalog } from ".";
-import { barOf, bezelOf, cylinderOf, depthOf, extentOf, globeOf, halfHeightOf, headOf, panelOf, plateOf, reachOf, ringOf, shadeOf, shortestDrop, tubeOf } from "./bodies";
+import { barOf, bezelOf, cylinderOf, depthOf, extentOf, globeOf, halfHeightOf, headOf, panelOf, plateOf, railOf, reachOf, ringOf, rowOf, shadeOf, shortestDrop, TRACK, tubeOf } from "./bodies";
 import { FORMS, isHangingLine } from "./forms";
 import { holdersFor } from "./lamps";
 import { resolveProduct } from "./resolve";
@@ -128,6 +128,21 @@ describe("every light in the catalog", () => {
       const { size: printed } = product.family;
       const across = Math.max(size.x, size.z);
       const near = (value: number, wanted: number) => expect(Math.abs(value - wanted), `${id}: ${value} for ${wanted}`).toBeLessThan(0.004);
+      const row = rowOf(product);
+      if (row) {
+        // As long as the sheet says, or as the version is, with its light in the middle of what glows.
+        near(row.length, product.option.span ?? printed!.width!);
+        if (printed?.height) near(row.height, printed.height);
+        const wide = row.kind === "heads" ? Math.max(row.width, row.across) : row.width;
+        // Plaster covers the edge around a trimless one.
+        const edge = row.bare ? 0.007 : 0;
+        near(across, form === "track" ? railOf(row) + 0.006 : row.length + edge);
+        if (fixture.tilt === 0) near(Math.min(size.x, size.z), form === "track" ? Math.max(wide, TRACK.width) : wide + edge);
+        if (mount === "ceiling" && !builtIn) near(size.y, row.height + (form === "track" ? TRACK.height : 0));
+        const aside = new Vector3(...openingFaces(light)).cross(new Vector3(...light.front)).normalize();
+        expect(Math.abs(out.dot(aside)), id).toBeLessThan(0.001);
+        continue;
+      }
       switch (form) {
         case "surface":
         case "pendant-cylinder": {

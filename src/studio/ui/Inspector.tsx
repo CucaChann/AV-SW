@@ -1,8 +1,8 @@
 /** Settings of whatever is selected, floating over the picture so the view doesn't move. */
 import { useEffect, useReducer, useState, type ReactNode } from "react";
-import { extentOf, lineOf } from "../catalog/bodies";
+import { extentOf, lieOf, lineOf } from "../catalog/bodies";
 import { sameChange, sameVersion } from "../catalog/colors";
-import { canLean, FORMS, isHangingLine } from "../catalog/forms";
+import { canLean, isHangingLine } from "../catalog/forms";
 import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
 import { tiltLimit, type Catalog } from "../catalog/types";
 import { lightArt, lightEdges, productForJob, washWall } from "../layout/apply";
@@ -173,7 +173,8 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
   const set = (patch: Partial<Fixture>, key?: string) => store.change((doc) => updateFixture(doc, fixture.id, patch), key ? { key: `${key}/${fixture.id}` } : {});
   const product = resolveProduct(catalog, fixture.product, document.ies);
   const limit = tiltLimit(product);
-  const { turns } = FORMS[product.option.form];
+  const long = lieOf(product) !== null;
+  const aims = limit.degrees > 0 || product.option.distribution === "wall-wash";
   const placed = placeFixture(fixture, product, 0);
   const spot = landing(room, placed, tools?.beamHit(placed.position, placed.axis));
   // The view takes up another room or other furniture right after this panel, so this counts once more then.
@@ -192,14 +193,14 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
   // A long one that turns can come over something taller.
   const turn = (heading: number) => {
     const turned = { ...fixture, heading };
-    set({ heading, ...(turns ? movedTo(document, turned, fitAt(room, turned, x, z, product), product) : {}) }, "heading");
+    set({ heading, ...(long ? movedTo(document, turned, fitAt(room, turned, x, z, product), product) : {}) }, "heading");
   };
   return (
     <Shell kicker={fixture.tag} title={productTitle(catalog, fixture.product)} copies>
       <ProductSection item={fixture} />
       <ZoneField value={fixture.zoneId} onChange={(zoneId) => set({ zoneId })} />
-      {limit.degrees > 0 || turns || product.option.distribution === "wall-wash" ? (
-        <Section title={turns ? "Direction" : "Aim"}>
+      {aims || long ? (
+        <Section title={aims ? "Aim" : "Direction"}>
           {limit.degrees > 0 ? (
             <div className="st-field">
               <span>

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { rowOf } from "../catalog/bodies";
+import { BAR_ROW, BOX_ROW, TRIM_ROW } from "../catalog/testing/rows";
 import { CEILING_RING, HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
 import { createCatalog, type LightFamily } from "../catalog/types";
 import { CUT_TONE, exposureFor } from "../engine/exposure";
@@ -183,6 +185,24 @@ describe("lights.json details", () => {
     expect(recessed.opening?.center).toEqual([1, 2.7, -0.5]);
     expect(recessed.opening?.radius).toBeGreaterThan(0.01);
     expect(pendant.opening).toBeNull();
+  });
+
+  it("knows how long a trim with several cells is, and how small its cells are", () => {
+    const own = createCatalog([TRIM_ROW, BOX_ROW, BAR_ROW]);
+    const entry = (family: LightFamily, heading = 0) => {
+      const option = family.options[family.options.length - 1];
+      const document = addFixtures(bareRoom(), [{ product: defaultChoice(family, option), mount: "ceiling", position: [0.4, 2.7, 0.3], normal: [0, -1, 0], heading }]).document;
+      return { entry: buildLightsFile(kitInput(document, own)).fixtures[0], row: rowOf({ family, option })! };
+    };
+    const trim = entry(TRIM_ROW);
+    // Far enough around it to close the whole opening from above.
+    expect(trim.entry.opening!.radius).toBeGreaterThan(0.168 / 2 - trim.row.rim);
+    expect(trim.entry.radius).toBeLessThan(trim.row.across / 2);
+    expect(entry(BOX_ROW).entry.radius).toBeLessThan(0.05 / 2);
+    // The long bar shines along its cells.
+    const bar = entry(BAR_ROW).entry;
+    expect(bar.position[1]).toBeLessThan(2.7);
+    expect(numbers(bar).every(Number.isFinite)).toBe(true);
   });
 
   it("keeps a recessed light clear of the edge of its opening", () => {

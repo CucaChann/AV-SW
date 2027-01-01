@@ -112,6 +112,8 @@ and Nora. [PRODUCT-LIBRARY.md](PRODUCT-LIBRARY.md) says what each of them covers
   *Turn*. Glowing rings and upright tubes come in the sizes their maker sells.
 - *Rings in the ceiling* are placed with one click, too. Their size is the first
   thing to choose. They stay clear of walls and of the edges of a tray.
+- *Lights with several cells in a row*, such as double trims and bars for a track,
+  lie along the nearest wall. Turn them under *Aim* or *Direction*.
 - *Wall lights* go where you click. *Step lights* go low on a wall or on the side
   of a stair, *in-ground lights* into the floor.
 - *Screw-in lamps* such as Ketra's: choose the lamp and what it *Goes into*. Or

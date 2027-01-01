@@ -73,8 +73,9 @@ that goes through something else, floats, or blocks a door.
    lumens in the product library. Of 309 versions compared with their printed
    center candela, 124 are within 1 %, 235 within 5 % and 290 within 10 %.
 2. Direct light is worked out at every point of the room with shadow rays, then
-   bounces between surfaces (`light/`). Strips, bars, rings and tubes shine from
-   their whole length, other lights from one point. This runs in web workers.
+   bounces between surfaces (`light/`). Strips, bars, rings, tubes and long rows
+   of cells shine from their whole length, other lights from one point. This runs
+   in web workers.
 3. Each zone is kept separately, so dimming, scenes and colors change at once
    without calculating again.
 4. Sun and sky (`daylight/`): the sun stands where it does at that place, day and
@@ -137,8 +138,8 @@ then, place a generic light and load the IES file on it.
   studio shows a typical one and says so: light that falls to the floor, or an
   even glow behind an opal cover. Load the IES file where that matters.
 - Lights are drawn at the size the library gives. Where a sheet prints none, such
-  as for ceiling plates and brackets, they get an everyday size. Nobody has
-  compared them with photos of the products.
+  as for ceiling plates, brackets and the places of cells in a row, they get an
+  everyday one. Nobody has compared them with photos of the products.
 - The body of a light doesn't shade its own light in the quick picture and the
   light levels. Right beside a glowing ring, or exactly level with it, they can
   show up to half too much.

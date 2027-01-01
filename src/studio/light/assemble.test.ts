@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { resolveProduct } from "../catalog/resolve";
 import { HANGING_BAR, HANGING_TUBE, SHELF_LIGHT } from "../catalog/testing/lines";
+import { middleOfRow, rowOf, TRACK } from "../catalog/bodies";
+import { BAR_ROW, BOX_ROW, HEAD_ROW, TRIM_ROW } from "../catalog/testing/rows";
 import { CEILING_RING, HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
 import { createCatalog, type LightFamily } from "../catalog/types";
 import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
@@ -105,6 +107,42 @@ describe("lights that shine more than one way", () => {
     close(light.end, [0.77, 1.7, 0.1]);
     expect(light.output).toBe(2400);
     close(fixtures[0].position, [0.2, 1.7, 0.1]);
+  });
+
+  describe("from several cells in a row", () => {
+    const own = createCatalog([TRIM_ROW, BOX_ROW, HEAD_ROW, BAR_ROW, { ...BAR_ROW, id: "wash-row", options: BAR_ROW.options.map((option) => ({ ...option, distribution: "wall-wash" })) }]);
+    const shine = (familyId: string, size = 0, heading = 0) => {
+      const family = own.get(familyId)!;
+      const document = addFixtures({ ...room, fixtures: [] }, [{ product: defaultChoice(family, family.options[size]), mount: "ceiling", position: [0.2, 2.7, 0.1], normal: [0, -1, 0], heading }]).document;
+      const { lights, fixtures } = assembleLights(document, buildScene(document), own, new LayerTable());
+      return { light: lights.find(({ id }) => id === `fixture/${fixtures[0].fixture.id}`)!, placed: fixtures[0], row: rowOf(fixtures[0].product)! };
+    };
+
+    it("starts below the middle of its cells, and not of its body", () => {
+      close(shine("trim-row").placed.position, [0.2, 2.692, 0.1]);
+      close(shine("head-row").placed.position, [0.2, 2.7 - 0.112 - 0.005, 0.1]);
+      // It faces north, and its two cells are at its western end.
+      const { placed, row, light } = shine("box-row");
+      expect(middleOfRow(row)).toBeGreaterThan(0.03);
+      expect(light.kind).toBe("point");
+      expect(Math.abs(placed.position[0] - 0.2)).toBeCloseTo(middleOfRow(row), 9);
+      close([placed.position[1], placed.position[2]], [2.7 - 0.062 - 0.005, 0.1]);
+      const turned = shine("box-row", 0, 180).placed;
+      expect(turned.position[0] - 0.2).toBeCloseTo(0.2 - placed.position[0], 9);
+    });
+
+    it("shines along the cells of a long bar, and from one point for a short one", () => {
+      expect(shine("bar-row").light.kind).toBe("point");
+      const { light, placed, row } = shine("bar-row", 1);
+      if (light.kind !== "line") throw new Error(`A long bar is a line, not a ${light.kind}`);
+      // 24 cells that are 12.5 mm apart.
+      expect(Math.abs(light.end[0] - light.start[0])).toBeCloseTo(23 * 0.0125, 9);
+      expect((light.end[0] + light.start[0]) / 2).toBeCloseTo(placed.position[0], 9);
+      expect(light.start[1]).toBeCloseTo(2.7 - TRACK.height - row.height - 0.005, 9);
+      expect(light.output).toBe(2160);
+      // A beam that isn't round can't come from a line.
+      expect(shine("wash-row", 1).light.kind).toBe("point");
+    });
   });
 
   describe("as one glowing tube", () => {

@@ -5,7 +5,7 @@
  * Coordinates are the app's own, which are also glTF's: metres, x to the east,
  * y up, z to the south.
  */
-import { barOf, globeOf, ringOf, tubeOf } from "../catalog/bodies";
+import { barOf, globeOf, ringOf, rowOf, tubeOf } from "../catalog/bodies";
 import { isTube } from "../catalog/forms";
 import { openingOf, type FixtureForm } from "../catalog/types";
 import { cutawayFrom } from "../engine/cutaway";
@@ -441,7 +441,7 @@ function solvedLuminance(averages: SurfaceLight, lighting: SceneLighting) {
 
 /** Half the width of what glows, kept smaller where the fixture sits close to a surface. */
 function lampRadius({ fixture, product }: PlacedFixture, room: Room) {
-  const opening = Math.min(0.12, Math.max(0.012, openingOf(product) / 2));
+  const opening = Math.min(0.12, Math.max(0.012, (rowOf(product)?.across ?? openingOf(product)) / 2));
   const [x, y, z] = fixture.position;
   switch (product.option.form) {
     case "downlight":

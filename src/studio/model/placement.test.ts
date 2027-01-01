@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { barOf, cylinderOf, depthOf, extentOf, reachOf, shortestDrop, TRACK } from "../catalog/bodies";
+import { barOf, cylinderOf, depthOf, extentOf, lieOf, reachOf, shortestDrop, TRACK } from "../catalog/bodies";
 import { GENERIC_FAMILIES } from "../catalog/generic";
+import { BAR_ROW, BOX_ROW, HEAD_ROW, ROWS, TRIM_ROW } from "../catalog/testing/rows";
 import { CEILING_RING, HOOP, LOOP, UPRIGHT } from "../catalog/testing/tubes";
 import { createCatalog, type LightOption } from "../catalog/types";
 import { depthInside } from "../plan/geometry";
@@ -17,7 +18,7 @@ import { TEMPLATES } from "./templates";
 import type { CeilingSpec, Element, Fixture, StudioDocument } from "./types";
 import { inches } from "./units";
 
-const catalog = createCatalog([...GENERIC_FAMILIES, CEILING_RING, HOOP, LOOP, UPRIGHT]);
+const catalog = createCatalog([...GENERIC_FAMILIES, CEILING_RING, HOOP, LOOP, UPRIGHT, ...ROWS]);
 const empty = (): StudioDocument => TEMPLATES.find((item) => item.id === "empty")!.build(catalog);
 const family = (id: string) => catalog.get(id)!;
 
@@ -353,6 +354,50 @@ describe("the body of a light", () => {
     expect(put("generic-pendant-ring")).toBeNull();
     expect(put("generic-pendant-cylinder")).not.toBeNull();
     expect(put("generic-downlight")).not.toBeNull();
+  });
+
+  describe("with several cells in a row", () => {
+    const { width, depth, height } = doc.room;
+    const put = (from: StudioDocument, { id, options }: { id: string; options: LightOption[] }, x: number, z: number) => {
+      const option = options[options.length - 1];
+      return placeFixtureAt(from, family(id), option, defaultChoice(family(id), option), { point: [x, ceilingHeightAt(from.room, x, z), z], normal: [0, -1, 0] });
+    };
+
+    it("lies along the wall it is beside, as close to it as it is wide", () => {
+      for (const row of [TRIM_ROW, BOX_ROW, HEAD_ROW]) {
+        const { width: wide, length } = lieOf({ family: row, option: row.options[0] })!;
+        for (const [x, z, heading] of [[0.3, 0.01 - depth / 2, 0], [width / 2 - 0.01, 0.2, 90], [0.3, depth / 2 - 0.01, 180]]) {
+          const placed = put(doc, row, x, z)!;
+          expect(Math.abs(placed.heading!), row.id).toBe(heading);
+          const away = heading === 90 ? width / 2 - placed.position[0] : depth / 2 - Math.abs(placed.position[2]);
+          expect(away, row.id).toBeGreaterThan(wide / 2 + 0.01);
+          expect(away, row.id).toBeLessThan(Math.max(0.08, wide / 2 + 0.012) + 0.026);
+        }
+        // In a corner its end stays out of the other wall too.
+        const corner = put(doc, row, width / 2 - 0.02, 0.01 - depth / 2)!;
+        expect(width / 2 - corner.position[0], row.id).toBeGreaterThan(length / 2);
+      }
+    });
+
+    it("makes room when it is turned with its end to the wall", () => {
+      const [fixture] = addFixtures(doc, [put(doc, BOX_ROW, 0.3, 0.01 - depth / 2)!]).document.fixtures;
+      const [, , z] = fitAt(doc.room, { ...fixture, heading: 90 }, fixture.position[0], fixture.position[2], { family: BOX_ROW, option: BOX_ROW.options[0] });
+      expect(z + depth / 2).toBeCloseTo(0.168 / 2, 6);
+    });
+
+    it("stays on one side of a step in the ceiling, and out of a place that is too short", () => {
+      const side = tray.room.width / 2 - 0.6;
+      for (let x = side - 0.15; x < side + 0.15; x += 0.02) {
+        const placed = put(tray, TRIM_ROW, x, -depth / 2 + 1.2)!;
+        const reach = placed.heading! % 180 === 0 ? 0.084 : 0.025;
+        expect(Math.abs(placed.position[0] - side)).toBeGreaterThan(reach);
+        expect(placed.position[1]).toBeCloseTo(ceilingHeightAt(tray.room, placed.position[0], placed.position[2]), 9);
+      }
+      const closet: StudioDocument = { ...doc, room: { ...doc.room, width: 0.4, depth: 0.38 } };
+      expect(put(closet, TRIM_ROW, 0, 0)).not.toBeNull();
+      expect(put(closet, BAR_ROW, 0, 0)).toBeNull();
+      expect(height).toBeGreaterThan(2);
+    });
   });
 
   it("gives a ring in the ceiling a place for all of it, unlike a small opening", () => {

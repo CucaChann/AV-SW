@@ -1,12 +1,12 @@
 /** What the pointer does in the 3D view: select, move, aim, place and measure. */
-import { extentOf, lineOf, outlineOf } from "../catalog/bodies";
+import { extentOf, lineOf, outlineOf, rowOf, type Row } from "../catalog/bodies";
 import { FORMS, isHangingLine } from "../catalog/forms";
 import { tiltLimit, type Catalog } from "../catalog/types";
 import { resolveProduct } from "../catalog/resolve";
 import { zoneForNew } from "../layout/zoning";
 import { aimedAt, aimFixture } from "../light/aiming";
-import { dropOf, openingFaces } from "../light/assemble";
-import { cross, normalize } from "../light/lights";
+import { dropOf, fixtureAxes, openingFaces } from "../light/assemble";
+import { cross, dot, normalize } from "../light/lights";
 import { atHeight, cablesOf, hangLine, hangRange, lineFrom, lineTo, moveLine, settleLine, type Line } from "../model/hanging";
 import { addElement, addFixtures, addRun, moveElement, newId, updateFixture, updateRun } from "../model/operations";
 import {
@@ -62,6 +62,14 @@ const AIM = "#7fd3ff";
 const DRAG_START = 5;
 /** From the lower edge of what hangs to the handle that sets its height, metres. */
 const HANDLE_BELOW = 0.12;
+
+/** Rectangle around a light with several cells in a row, so far below what it is mounted on. */
+function aroundRow({ position, normal, heading = 0 }: Pick<Fixture, "position" | "normal"> & { heading?: number }, { kind, length, width, across }: Row, below = 0): Vec3[] {
+  const { axis, front } = fixtureAxes({ normal, tilt: 0, heading });
+  const side = cross(front, axis);
+  const [long, short] = [length / 2 + 0.02, (kind === "heads" ? Math.max(width, across) : width) / 2 + 0.02];
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => position.map((value, i) => value + normal[i] * below + side[i] * long * u + front[i] * short * v) as Vec3);
+}
 
 type Press = { id: number; x: number; y: number; moved: boolean; touch: boolean };
 type Drag =
@@ -799,7 +807,12 @@ export class StudioTools {
       if (placed) {
         const resolved = resolveProduct(this.catalog(), tool.product, document.ies);
         const radius = Math.max(0.04, outlineOf(resolved) + 0.02);
-        this.preview.push({ kind: "ring", center: placed.position, normal: placed.normal, radius, color: ACCENT, width: 3 });
+        const row = rowOf(resolved);
+        this.preview.push(
+          row
+            ? { kind: "line", points: aroundRow(placed, row), closed: true, color: ACCENT, width: 3 }
+            : { kind: "ring", center: placed.position, normal: placed.normal, radius, color: ACCENT, width: 3 },
+        );
         if (placed.drop) {
           // Where it will hang, and how high that is.
           const [px, py, pz] = placed.position;
@@ -966,7 +979,11 @@ export class StudioTools {
     const { fixture, product, position, axis } = placed;
     const hangs = fixture.mount === "pendant";
     const radius = hangs ? extentOf(product).radius + 0.02 : Math.max(0.045, outlineOf(product) + 0.025);
-    const items: OverlayItem[] = placed.ends
+    const row = rowOf(product);
+    const below = dot(position.map((value, i) => value - fixture.position[i]) as Vec3, fixture.normal);
+    const items: OverlayItem[] = row
+      ? [{ kind: "line", points: aroundRow(fixture, row, below), closed: true, color, width: selected ? 3 : 2 }]
+      : placed.ends
       ? [{ kind: "line", points: placed.ends, color, width: selected ? 5 : 3 }]
       : [{ kind: "ring", center: position, normal: placed.ring ? normalize(cross(...placed.ring)) : openingFaces(placed), radius, color, width: selected ? 3 : 2 }];
     if (!selected) return items;

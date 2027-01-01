@@ -63,10 +63,12 @@ export type TurnOptions = {
   segments?: number;
   /** Share of the lamp's brightness that shows on each point of the profile. It goes where the texture's v would be. */
   glow?: number[];
+  /** Square parts only: how much longer they are along x, to both sides. */
+  stretch?: number;
 };
 
 /** Turned part around the y axis, or one with four sides. Smooth except at corners sharper than 50 degrees. */
-export function turn(b: MeshBuilder, profile: Profile, { square = false, segments = 40, glow }: TurnOptions = {}) {
+export function turn(b: MeshBuilder, profile: Profile, { square = false, segments = 40, glow, stretch = 0 }: TurnOptions = {}) {
   const columns = columnsOf(square, segments);
   const flat = profile.slice(1).map(([r, y], j): [number, number] => {
     const [dr, dy] = [r - profile[j][0], y - profile[j][1]];
@@ -86,7 +88,7 @@ export function turn(b: MeshBuilder, profile: Profile, { square = false, segment
     let along = 0;
     let before: [number, number] | null = null;
     for (const column of columns) {
-      const at: [number, number] = [column.out[0] * r + column.ease[0] * ease, column.out[1] * r + column.ease[1] * ease];
+      const at: [number, number] = [column.out[0] * (r + stretch) + column.ease[0] * ease, column.out[1] * r + column.ease[1] * ease];
       if (before) along += Math.hypot(at[0] - before[0], at[1] - before[1]);
       before = at;
       b.vertex([at[0], y, at[1]], [column.facing[0] * out, up, column.facing[1] * out], glow ? 0 : along, glow ? glow[point] : y);
@@ -97,12 +99,20 @@ export function turn(b: MeshBuilder, profile: Profile, { square = false, segment
     const low = ring(j, blend(j, j - 1));
     const high = ring(j + 1, blend(j, j + 1));
     for (let i = 0; i + 1 < columns.length; i += 1) {
-      if (profile[j][0] > 1e-6) b.triangle(low + i, low + i + 1, high + i + 1);
-      if (profile[j + 1][0] > 1e-6) b.triangle(low + i, high + i + 1, high + i);
+      // What ends in a point has no triangles there; what is longer ends in a line.
+      const long = stretch > 0 && columns[i].out[0] !== columns[i + 1].out[0];
+      if (long || profile[j][0] > 1e-6) b.triangle(low + i, low + i + 1, high + i + 1);
+      if (long || profile[j + 1][0] > 1e-6) b.triangle(low + i, high + i + 1, high + i);
     }
   }
   return b;
 }
+
+/** Flange around an opening, with an eased edge. Plastered in, a light only shows the thin rim that the plaster runs up to. */
+export const flange = (r: number, wide: number, plaster: boolean): Profile =>
+  plaster
+    ? [[r - 0.0004, 0.005], [r - 0.0004, 0], [r + 0.0002, -0.0005], [r + 0.0034, -0.0004], [r + 0.0042, 0.0002]]
+    : [[r - 0.0004, 0.005], [r - 0.0004, -0.0009], [r + 0.0007, -0.0019], [r + wide - 0.0018, -0.0013], [r + wide - 0.0003, -0.0007], [r + wide, 0.0002]];
 
 /** Smooth line through points, for parts that a potter or a metal spinner shapes. */
 export function smoothed(points: Profile, steps = 4): Profile {
