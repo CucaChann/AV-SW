@@ -11,6 +11,7 @@ import { ceilingHeightAt, elementFrame, faceOf, headingOf, headingToVector, near
 import { roomAround } from "../scene/roomOf";
 import { getFurniture } from "../scene/furniture";
 import { isIn, openSpace, spaceNear, topOf } from "../scene/shell";
+import { isOpening } from "./fromPlan";
 import type { NewFixture } from "./operations";
 import type { Element, Fixture, FixtureMount, LinearRun, ProductChoice, Room, StudioDocument, Vec3, WallId } from "./types";
 import { bar, footprint, holdBetween, holdInside, ring, wallAhead, wallsAround, type Edge, type Reach } from "./within";
@@ -477,10 +478,20 @@ function hangs({ kind, modelId, elevation }: Element) {
   return definition ? definition.hangs === true : elevation > 0.05 || getFurniture(modelId)?.mount === "wall";
 }
 
+/** What of a piece has to fit on its wall. Of a door that is only the opening: where one is right at a corner, its casing ends at the next wall. */
+export function widthOnWall(piece: Element, { width }: Pick<ElementSize, "width">): number {
+  const definition = getElementDefinition(piece.kind);
+  return definition && isOpening(piece) ? paramValue(definition, piece, "width") : width;
+}
+
+/** How far from the middle of a wall something this wide can be. */
+const alongLimit = (room: Room, wall: WallId, width: number) => Math.max(0, (wallLength(room, wall) - width) / 2);
+
 /**
  * How far a piece can go with all of it still inside: its middle along its wall,
  * from the middle of that wall, or straight along the floor, and its bottom from
  * the floor. Where it is as big as the wall or the room, or bigger, there is only the middle.
+ * A door that was drawn in a corner can stay there.
  */
 export function pieceRange(room: Room, piece: Element, size = elementSize(piece, room)) {
   const reach = footprint(size.width, size.depth, piece.rotation);
@@ -495,7 +506,7 @@ export function pieceRange(room: Room, piece: Element, size = elementSize(piece,
     reach: { x: reach([1, 0]), z: reach([0, 1]) },
     /** The walls next to it. */
     around,
-    along: piece.wall ? Math.max(0, (wallLength(room, piece.wall) - size.width) / 2) : 0,
+    along: piece.wall ? Math.max(alongLimit(room, piece.wall, size.width), Math.min(Math.abs(piece.along), alongLimit(room, piece.wall, widthOnWall(piece, size)))) : 0,
     x: between(piece.x, around.west.distance, around.east.distance, reach([1, 0])),
     z: between(piece.z, around.north.distance, around.south.distance, reach([0, 1])),
     elevation: Math.max(0, top - size.height),
@@ -510,9 +521,9 @@ export function holdPiece(room: Room, piece: Element, size = elementSize(piece, 
     const [x, z] = piece.ceiling ? offStep(room, held, reach) : held;
     return { ...piece, x, z };
   }
-  const range = pieceRange(room, piece, size);
-  const along = clamp(piece.along, -range.along, range.along);
-  return { ...piece, along, elevation: hangs(piece) ? clamp(piece.elevation, 0, range.elevation) : piece.elevation };
+  const limit = alongLimit(room, piece.wall, size.width);
+  const along = clamp(piece.along, -limit, limit);
+  return { ...piece, along, elevation: hangs(piece) ? clamp(piece.elevation, 0, pieceRange(room, piece, size).elevation) : piece.elevation };
 }
 
 /**
@@ -603,10 +614,9 @@ export function nudgeElement(room: Room, element: Element, delta: Vec3, size: El
     return { x, z };
   }
   const right = elementFrame(room, element).x;
-  const moved = { ...element, along: element.along + delta[0] * right[0] + delta[2] * right[2] };
-  if (!hangs(element)) return { along: holdPiece(room, moved, size).along };
-  const { along, elevation } = holdPiece(room, { ...moved, elevation: element.elevation + delta[1] }, size);
-  return { along, elevation };
+  const range = pieceRange(room, element, size);
+  const along = clamp(element.along + delta[0] * right[0] + delta[2] * right[2], -range.along, range.along);
+  return hangs(element) ? { along, elevation: clamp(element.elevation + delta[1], 0, range.elevation) } : { along };
 }
 
 /** Distances from a ceiling point to the nearest wall in each direction, for dimension lines. */

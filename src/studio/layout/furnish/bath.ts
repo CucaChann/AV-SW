@@ -90,7 +90,7 @@ function tub(tools: Tools): boolean {
   ).sort((one, two) => two.score - one.score);
   return !!site.first(
     places.flatMap(({ face, u, width, depth, filler, window }) => {
-      const spot = from(onFace(face, u), 0, (filler && !window ? FILLER : 0.02) + depth / 2, window ? 180 : 0);
+      const spot = from(onFace(face, u), 0, (filler ? FILLER : 0.02) + depth / 2, window ? 180 : 0);
       // A tray across the tub would stand above the sill of a low window.
       return (rank === "main" && !window ? [1, 0] : [0]).map((board) => onFloor("tub", "Bathtub", spot, { params: { width, depth, height: 0.5, filler, board }, finishes: { metal, board: palette.wood } }));
     }),

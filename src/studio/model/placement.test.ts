@@ -479,6 +479,21 @@ describe("holding pieces inside", () => {
     }
   });
 
+  it("leaves a door in the corner it was drawn in, where its casing ends at the next wall", () => {
+    const { room, elements } = startFromPlan(HOUSES.manor, { name: "Manor", height: 2.9 });
+    const door = elements.find(({ name }) => name === "Door, Bedroom 1 to Great room")!;
+    const doorSize = elementSize(door, room);
+    const [dx, , dz] = elementFrame(room, door).x;
+    const step = (right: number) => nudgeElement(room, door, [dx * right, 0, dz * right], doorSize).along! - door.along;
+    expect(step(-0.0254)).toBeCloseTo(-0.0254, 9);
+    expect(step(0.0254)).toBeCloseTo(0, 9);
+    // Picked up and put back.
+    expect(dragElement(room, door, [dx * 0.01, 0, dz * 0.01], doorSize).along).toBeCloseTo(door.along, 9);
+    // From anywhere else it stops where all of the casing is still on the wall.
+    const { along } = dragElement(room, { ...door, along: 0 }, [dx * 9, 0, dz * 9], doorSize);
+    expect(door.along - along!).toBeCloseTo(0.055, 3);
+  });
+
   it("raises a picture that was let down to the floor, but no sideboard", () => {
     const { room } = empty();
     const up: [number, number, number] = [0, 0.0254, 0];

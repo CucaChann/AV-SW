@@ -3,6 +3,7 @@ import { studioCatalog } from "../catalog";
 import { buildSurfaces } from "../light/surfaces";
 import { isOpening, startFromPlan } from "../model/fromPlan";
 import { addElement, addFixtures, addRun, standOnRugs } from "../model/operations";
+import { holdPiece } from "../model/placement";
 import { assignRooms } from "../model/roomChange";
 import { parseStudioDocument } from "../model/schema";
 import { TEMPLATES } from "../model/templates";
@@ -59,6 +60,15 @@ describe("furnishing a home", () => {
     has("Hall", "rug", "art");
     has("Laundry", "kitchen");
     expect(notes).toEqual([]);
+  });
+
+  it("stands a tub where its filler has room, also under a window, so that an arrow key doesn't shift it", () => {
+    const tubs = homes.flatMap(([, before]) => {
+      const { room, elements } = furnish(before).document;
+      return elements.filter(({ kind }) => kind === "tub").map((tub) => [tub, holdPiece(room, tub)]);
+    });
+    expect(tubs.length).toBeGreaterThan(3);
+    for (const [tub, held] of tubs) expect([held.x, held.z]).toEqual([tub.x, tub.z]);
   });
 
   it("goes by what someone said a room is for", () => {

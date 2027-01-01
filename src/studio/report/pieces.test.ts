@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { furnish } from "../layout/furnish";
+import { madeUpHome } from "../layout/furnish/testing/homes";
+import { startFromPlan } from "../model/fromPlan";
 import { addElement, moveElement, removeSelection, updateElement } from "../model/operations";
 import { updateRoom } from "../model/roomChange";
 import { TEMPLATES } from "../model/templates";
 import type { Element, StudioDocument } from "../model/types";
 import { feet } from "../model/units";
+import { HOUSES } from "../plan/testing/houses";
+import { faceOf } from "../scene/frames";
 import { checks } from "./checks";
 import { catalog, emptyRoom, sceneOf } from "./testRoom";
 
@@ -40,6 +45,35 @@ describe("checks on pieces", () => {
     expect(told(updateElement(document, "shelves-left", { along: (width - room.width) / 2 }))).toEqual([]);
   });
 
+  it("has nothing to correct in homes that the program built and furnished itself", () => {
+    const homes = [...Object.entries(HOUSES).map(([name, draft]) => startFromPlan(draft, { name, height: 2.7432 })), ...[7, 9, 27, 102].map(madeUpHome)];
+    expect(homes.flatMap((home) => told(furnish(home).document))).toEqual([]);
+  });
+
+  it("says nothing about a door that was drawn right at a corner, or that is almost as wide as its wall", () => {
+    const home = startFromPlan(HOUSES.manor, { name: "Manor", height: 2.7432 });
+    expect(told(home)).toEqual([]);
+    const door = home.elements.find(({ name }) => name === "Door, Bedroom 1 to Great room")!;
+    expect(told(updateElement(home, door.id, { along: door.along + 0.3 }))).toEqual([
+      ["problem", "Reaches past the wall", 'Door, Bedroom 1 to Great room: 10 13/16" past the right corner of the east wall of Bedroom 1. Move it into the room, or make it smaller.'],
+    ]);
+    // The end of a hallway: the casing goes from corner to corner.
+    const door3ft = withPiece({ kind: "door", name: "Door", wall: "east", params: { width: 0.9 } });
+    expect(told(updateRoom(door3ft, { depth: 1 }))).toEqual([]);
+    expect(told(updateRoom(door3ft, { depth: 0.8 })).map(([, title]) => title)).toEqual(["Wider than its wall"]);
+  });
+
+  it("goes by what is there when a piece stands out to one side only", () => {
+    // The paper holder is on the right of the toilet, and its left side is free.
+    const toilet = { kind: "toilet", name: "Toilet", wall: "north" };
+    expect(told(withPiece({ ...toilet, along: 0.42 - 5 }))).toEqual([]);
+    expect(told(withPiece({ ...toilet, along: 5 - 0.42 }))).toEqual([["problem", "Reaches past the wall", 'Toilet: 2 3/8" past the right corner of the north wall. Move it into the room, or make it smaller.']]);
+    // A tub close to the wall with its filler on the side of the room, and turned the other way.
+    const tub = { kind: "tub", name: "Bathtub", z: 0.42 - 2.5 };
+    expect(told(withPiece({ ...tub, rotation: 180 }))).toEqual([]);
+    expect(told(withPiece(tub))).toEqual([["problem", "Reaches past the wall", 'Bathtub: 5 1/16" past the north wall. Move it into the room, or make it smaller.']]);
+  });
+
   it("points out furniture through a wall, going by its real shape when it is turned", () => {
     const sofa = { kind: "model", modelId: "sofa-boucle-modular", name: "Sofa" };
     // 2.6 m wide, so 0.3 m is through the wall. Turned a quarter it is only 0.975 m deep.
@@ -47,6 +81,17 @@ describe("checks on pieces", () => {
     expect(told(withPiece({ ...sofa, x: 4, rotation: 90 }))).toEqual([]);
     // The corners of the box around a round table stick out when it is turned, but the table doesn't.
     expect(told(withPiece({ kind: "model", modelId: "dining-table-marble-round", name: "Table", x: 4.3, rotation: 45 }))).toEqual([]);
+  });
+
+  it("names the wall that a piece goes through, and none that are farther on", () => {
+    const flat = startFromPlan(HOUSES.flat, { name: "Flat", height: 2.7432 });
+    // The living room is open to the kitchen, whose own east wall is farther to the west.
+    const { a, b, normal } = faceOf(flat.room, "r0/w4");
+    const [x, z] = [(a[0] + b[0]) / 2 + normal[0] * 0.3, (a[1] + b[1]) / 2 + normal[1] * 0.3];
+    const table = { ...blank, kind: "table", name: "Table", params: { width: 1, depth: 1 }, x, z };
+    expect(told(addElement({ ...flat, elements: [] }, table).document)).toEqual([
+      ["problem", "Reaches past the wall", 'Table: 7 7/8" past the east wall 1 of Living room. Move it into the room, or make it smaller.'],
+    ]);
   });
 
   it("points out what is higher than the ceiling, except a stair", () => {
