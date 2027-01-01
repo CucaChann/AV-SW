@@ -22,7 +22,9 @@ import { Button, Field, IconButton, Menu, MenuItem, Section, Select } from "./co
 import { Icon } from "./icons";
 import { BeamMark } from "./marks";
 import { ProductFields } from "./ProductFields";
-import { beamRange, brandsOf, filterLines, groupsOf, lightSourceLabel, outputRange, startingWith, type ProductLine } from "./productView";
+import { beamRange, brandsOf, groupsOf, lightSourceLabel, outputRange, searchLines, startingWith, type ProductLine } from "./productView";
+
+const isLinear = ({ group }: ProductLine) => group === "Linear";
 
 export function ProductPanel({ linear }: { linear: boolean }) {
   const { lines, tool } = useStudio();
@@ -33,15 +35,19 @@ export function ProductPanel({ linear }: { linear: boolean }) {
   const placing = tool.kind === "fixture" || tool.kind === "run" ? tool.product : null;
   const [choice, setChoice] = useState<ProductChoice | null>(placing);
 
-  const offered = useMemo(() => {
-    const all = lines.filter((line) => (line.group === "Linear") === linear);
-    return startingWith(all, favoriteBrands(brandsOf(all).map((item) => item.brand)));
-  }, [lines, linear]);
+  const [offered, others] = useMemo(
+    () =>
+      [true, false].map((here) => {
+        const all = lines.filter((line) => (isLinear(line) === linear) === here);
+        return startingWith(all, favoriteBrands(brandsOf(all).map((item) => item.brand)));
+      }),
+    [lines, linear],
+  );
   const brands = useMemo(() => brandsOf(offered), [offered]);
-  const found = useMemo(() => filterLines(offered, { text, brand, groups: group ? [group] : undefined }), [offered, text, brand, group]);
-  const open = choice && offered.find((line) => line.families.some((family) => family.id === choice.familyId));
+  const found = useMemo(() => searchLines(offered, others, { text, brand, groups: group ? [group] : undefined }), [offered, others, text, brand, group]);
+  const open = choice && lines.find((line) => line.families.some((family) => family.id === choice.familyId));
 
-  if (choice && open) return <ProductDetail line={open} choice={choice} onChoice={setChoice} onBack={() => setChoice(null)} linear={linear} />;
+  if (choice && open) return <ProductDetail line={open} choice={choice} onChoice={setChoice} onBack={() => setChoice(null)} linear={isLinear(open)} />;
   return (
     <div className="st-panel-body">
       <div className="st-search">
@@ -70,7 +76,7 @@ export function ProductPanel({ linear }: { linear: boolean }) {
       <ul className="st-products">
         {found.map((line) => (
           <li key={line.id}>
-            <LineRow line={line} onOpen={() => setChoice(defaultChoice(line.families[0]))} />
+            <LineRow line={line} away={isLinear(line) !== linear} onOpen={() => setChoice(defaultChoice(line.families[0]))} />
           </li>
         ))}
       </ul>
@@ -79,7 +85,7 @@ export function ProductPanel({ linear }: { linear: boolean }) {
   );
 }
 
-function LineRow({ line, onOpen }: { line: ProductLine; onOpen(): void }) {
+function LineRow({ line, away, onOpen }: { line: ProductLine; away: boolean; onOpen(): void }) {
   const { catalog } = useStudio();
   const [family] = line.families;
   const facts = [outputRange(line), beamRange(line)].filter(Boolean).join(", ");
@@ -88,7 +94,10 @@ function LineRow({ line, onOpen }: { line: ProductLine; onOpen(): void }) {
     <button type="button" className="st-product" onClick={onOpen}>
       <BeamMark catalog={catalog} family={family} option={family.options[0]} />
       <span>
-        <small>{line.brand}</small>
+        <small>
+          {line.brand}
+          {away ? <i>{isLinear(line) ? "Linear" : "Lights"}</i> : null}
+        </small>
         <b>{line.name}</b>
         <em>{[facts, sources].filter(Boolean).join(" · ")}</em>
       </span>

@@ -373,6 +373,15 @@
   align-items: end;
 }
 
+/* Two next to each other; the one that is left over gets the whole width. */
+.st-row.is-parts {
+  grid-template-columns: 1fr 1fr;
+}
+
+.st-row.is-parts > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .st-inline {
   display: flex;
   flex-wrap: wrap;
@@ -752,6 +761,16 @@
   font-size: 12px;
 }
 
+/* Found in the other list. */
+.st-product small i {
+  margin-left: 7px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--hover);
+  color: var(--text);
+  font-style: normal;
+}
+
 .st-product b {
   font-weight: 550;
   overflow-wrap: anywhere;
@@ -836,7 +855,8 @@
   font-size: 12px;
 }
 
-.st-ccts {
+.st-ccts,
+.st-parts {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -853,9 +873,37 @@
   color: var(--muted);
 }
 
-.st-ccts button.is-active {
+.st-ccts button.is-active,
+.st-parts button.is-active {
   box-shadow: inset 0 0 0 1.5px var(--text);
   color: var(--text);
+}
+
+.st-parts button {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 15px;
+  background: var(--raised);
+  color: var(--muted);
+  text-align: left;
+}
+
+/* Made with something else than what is chosen in the other rows. */
+.st-parts button.is-other {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.st-version {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.st-version small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .st-cct {

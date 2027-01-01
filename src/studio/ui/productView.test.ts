@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
 import { defaultChoice } from "../model/operations";
-import { beamRange, brandsOf, closestOption, filterLines, outputRange, productLines, startingWith, switchFamily } from "./productView";
+import { beamRange, brandsOf, closestOption, filterLines, outputRange, productLines, searchLines, startingWith, switchFamily } from "./productView";
 
 const catalog = studioCatalog();
 const lines = productLines(catalog);
@@ -28,6 +28,21 @@ describe("product browser", () => {
     // Not a whole order code, but what people know a strip by.
     expect(filterLines(lines, { text: "7WDC" }).map((item) => item.id)).toContain("pureedge-reveal-wall-wash-2");
     expect(filterLines(lines, { brand: "QTL", groups: ["Linear"] }).every((item) => item.brand === "QTL")).toBe(true);
+  });
+
+  it("finds what belongs in the other list too, and what is called so before what only mentions it", () => {
+    const linear = lines.filter(({ group }) => group === "Linear");
+    const lights = lines.filter(({ group }) => group !== "Linear");
+    const found = searchLines(lights, linear, { text: "opti optics" });
+    expect(found[0].id).toBe("qtl-opti-optics-02");
+    for (const text of ["OPTI-OPTICS", "optics opti", "qtl opti opt"]) expect(searchLines(lights, linear, { text })[0].id, text).toBe("qtl-opti-optics-02");
+    expect(new Set(found)).toEqual(new Set(filterLines(lines, { text: "opti optics" })));
+    expect(searchLines(linear, lights, { text: "dmf x series" })[0].brand).toBe("DMF");
+    // In its own list a product doesn't stand behind one of the other.
+    const lutron = searchLines(lights, linear, { text: "rania" }).map(({ group }) => group === "Linear");
+    expect(lutron.indexOf(true)).toBeGreaterThan(0);
+    expect(searchLines(lights, linear, { text: " " })).toEqual(lights);
+    expect(searchLines(lights, linear, { text: "optics", groups: ["Pendants"] }).every(({ group }) => group === "Pendants")).toBe(true);
   });
 
   it("describes output and beams in plain numbers", () => {

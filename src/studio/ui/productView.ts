@@ -56,27 +56,59 @@ export function startingWith(lines: ProductLine[], brands: readonly string[]): P
   return [...lines.filter((line) => brands.includes(line.brand)), ...lines.filter((line) => !brands.includes(line.brand))];
 }
 
+const searched = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean);
+
+/** Everything a product can be found by, put together once: the list is searched with every letter that is typed. */
+const haystacks = new WeakMap<ProductLine, string>();
+function haystackOf(line: ProductLine) {
+  const known = haystacks.get(line);
+  if (known !== undefined) return known;
+  const text = [
+    line.brand,
+    line.name,
+    ...line.families.flatMap((family) => [
+      family.manufacturer,
+      family.description,
+      family.lightSource ?? "",
+      ...family.options.flatMap((option) => [option.label, option.lens ?? "", option.orderCode ?? "", option.packageCode ?? ""]),
+    ]),
+  ]
+    .join(" ")
+    .toLowerCase();
+  haystacks.set(line, text);
+  return text;
+}
+
 /** Every word has to appear somewhere: brand, name, light source, beam, lens, order code or package. */
 export function filterLines(lines: ProductLine[], { text = "", brand = "", groups }: LineFilter): ProductLine[] {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  return lines.filter((line) => {
-    if (brand && line.brand !== brand) return false;
-    if (groups && !groups.includes(line.group)) return false;
-    if (words.length === 0) return true;
-    const haystack = [
-      line.brand,
-      line.name,
-      ...line.families.flatMap((family) => [
-        family.manufacturer,
-        family.description,
-        family.lightSource ?? "",
-        ...family.options.flatMap((option) => [option.label, option.lens ?? "", option.orderCode ?? "", option.packageCode ?? ""]),
-      ]),
-    ]
-      .join(" ")
-      .toLowerCase();
-    return words.every((word) => haystack.includes(word));
+  const words = searched(text);
+  return lines.filter((line) => (!brand || line.brand === brand) && (!groups || groups.includes(line.group)) && words.every((word) => haystackOf(line).includes(word)));
+}
+
+const wordsIn = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/** Whether each of the words starts a word of the name, and not the same one: "opti optics" isn't ALTA-OPTICS. */
+function isCalled({ brand, name }: ProductLine, words: string[]) {
+  const names = wordsIn(`${brand} ${name}`);
+  return words.every((word) => {
+    const at = names.findIndex((part) => part.startsWith(word));
+    if (at >= 0) names.splice(at, 1);
+    return at >= 0;
   });
+}
+
+/**
+ * What a search finds. What is called so comes before what only mentions it, and a product
+ * of the other list is found too: not everybody knows which of them it is in.
+ */
+export function searchLines(here: ProductLine[], elsewhere: ProductLine[], filter: LineFilter): ProductLine[] {
+  const found = filterLines(here, filter);
+  // The longest first, so that a short one doesn't take the word that only the long one fits.
+  const words = wordsIn(filter.text ?? "").sort((a, b) => b.length - a.length);
+  if (words.length === 0) return found;
+  const all = [found, filterLines(elsewhere, filter)];
+  const called = new Set(all.flat().filter((line) => isCalled(line, words)));
+  return [...all.flatMap((lines) => lines.filter((line) => called.has(line))), ...all.flatMap((lines) => lines.filter((line) => !called.has(line)))];
 }
 
 const whole = (value: number) => Math.round(value).toLocaleString("en-US");

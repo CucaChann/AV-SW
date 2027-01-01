@@ -1,6 +1,6 @@
 /** Version, light source, color, finish and data source of one product, wherever it is being chosen. */
 import { useState } from "react";
-import { inColor, inVersion } from "../catalog/colors";
+import { inColor } from "../catalog/colors";
 import { aboutHolder, holderName, holderOf, holdersFor, lampsFor, takesLamps } from "../catalog/lamps";
 import { chosenFamily, resolveProduct } from "../catalog/resolve";
 import type { LightFamily, LightOption } from "../catalog/types";
@@ -12,21 +12,9 @@ import { useStudio, useStudioState } from "./context";
 import { Field, IconButton, NumberInput, Select } from "./controls";
 import { iesProblem, pickTextFiles } from "./files";
 import { Icon } from "./icons";
-import { BeamMark, CctDot } from "./marks";
+import { CctDot } from "./marks";
 import { lampLabel, lightSourceLabel, switchFamily, withLamp, withoutLamp } from "./productView";
-
-const whole = (value: number) => Math.round(value).toLocaleString("en-US");
-const watts = (value: number) => (value < 10 ? value.toFixed(1).replace(/\.0$/, "") : String(Math.round(value)));
-
-/** Numbers of one version, in the order lighting people read them. */
-export function optionFacts(option: LightOption) {
-  return [
-    option.beamDeg && option.form !== "linear" ? `${Math.round(option.beamDeg)}°` : null,
-    option.lumensPerFt ? `${whole(option.lumensPerFt)} lm/ft` : option.lumens ? `${whole(option.lumens)} lm` : null,
-    option.wattsPerFt ? `${watts(option.wattsPerFt)} W/ft` : option.watts ? `${watts(option.watts)} W` : null,
-    option.cri ? `CRI ${option.cri}` : null,
-  ].filter((fact) => fact !== null);
-}
+import { VersionFields } from "./VersionFields";
 
 export function ProductFields({ choice, onChange, compact }: { choice: ProductChoice; onChange(choice: ProductChoice): void; compact?: boolean }) {
   const { catalog, lines } = useStudio();
@@ -69,30 +57,8 @@ export function ProductFields({ choice, onChange, compact }: { choice: ProductCh
             <NumberInput value={generic.watts} min={0} max={500} step={0.1} onCommit={(value) => onChange({ ...choice, generic: { ...generic, watts: value } })} />
           </Field>
         </div>
-      ) : byLamp ? null : compact ? (
-        <Field label="Version">
-          <Select value={option.id} onChange={(optionId) => onChange(inVersion(family, choice, optionId))}>
-            {family.options.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      ) : (
-        <ul className="st-options" role="radiogroup" aria-label="Version">
-          {family.options.map((item) => (
-            <li key={item.id}>
-              <button type="button" role="radio" aria-checked={item.id === option.id} className={item.id === option.id ? "is-active" : ""} onClick={() => onChange(inVersion(family, choice, item.id))}>
-                <BeamMark catalog={catalog} family={family} option={item} size={26} />
-                <span>
-                  {item.label}
-                  <small>{optionFacts(resolveProduct(catalog, inVersion(family, choice, item.id)).option).join(" · ")}</small>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      ) : byLamp ? null : (
+        <VersionFields family={family} option={option} choice={choice} onChange={onChange} compact={compact} />
       )}
       {family.cctOptions.length > 1 ? (
         <div className="st-field">
