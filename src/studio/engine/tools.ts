@@ -554,10 +554,15 @@ export class StudioTools {
     const direct = hit ? place(hit) : null;
     if (direct) return direct;
     const { mount } = FORMS[resolved.option.form];
-    // People point at the table that a pendant is for.
-    const over = mount === "pendant" && hit && hit.normal[1] > 0.7 ? this.ceilingOver(hit.point) : null;
+    // People point at the table that a pendant is for, or at what is on it.
+    const over = mount === "pendant" && hit && this.hasAbove(hit) ? this.ceilingOver(hit.point) : null;
     const point = over ?? (mount === "ceiling" || mount === "pendant" ? this.ceilingFromOutside(x, y) : null);
     return point && place({ point, normal: [0, -1, 0] });
+  }
+
+  /** Whether whoever points at this can mean the ceiling above it: a level surface, or any side of a piece that stands free, such as a bowl. */
+  private hasAbove({ normal, owner }: SurfaceHit) {
+    return normal[1] > 0.7 || (owner.kind === "element" && this.store.document.elements.some(({ id, wall }) => id === owner.id && wall === null));
   }
 
   private ceilingOver([x, , z]: Vec3): Vec3 | null {
@@ -687,7 +692,7 @@ export class StudioTools {
   /** The place that someone points at for something that hangs: on the ceiling, or on the table or the floor below. */
   private placeUnder(x: number, y: number): Vec3 | null {
     const hit = this.engine.pick(x, y);
-    const inside = hit && Math.abs(hit.normal[1]) > 0.7 && spaceAt(this.store.document.room, hit.point[0], hit.point[2]);
+    const inside = hit && (hit.normal[1] < -0.7 || this.hasAbove(hit)) && spaceAt(this.store.document.room, hit.point[0], hit.point[2]);
     return inside ? hit.point : this.ceilingFromOutside(x, y);
   }
 

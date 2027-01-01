@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
-import { extentOf } from "../catalog/bodies";
+import { extentOf, lineOf } from "../catalog/bodies";
+import { isHangingLine } from "../catalog/forms";
 import { chosenVersion } from "../catalog/resolve";
 import { assembleLights, LayerTable } from "../light/assemble";
 import { addElement, addFixtures, addRun, defaultChoice } from "../model/operations";
 import { elementSize } from "../model/placement";
 import { StudioStore } from "../model/store";
 import { TEMPLATES } from "../model/templates";
-import type { Element, Fixture, StudioDocument, Vec3 } from "../model/types";
+import type { Element, Fixture, LinearRun, StudioDocument, Vec3 } from "../model/types";
 import { feet, inches } from "../model/units";
 import { buildScene } from "../scene/build";
 import { getElementDefinition } from "../scene/elements";
@@ -429,6 +430,75 @@ describe("lights that hang, that are on a wall and that are in the floor", () =>
       expect(pendant.position[2]).toBeCloseTo(-0.3, 1);
       expect(edgeOf(pendant)).toBeCloseTo(1.65, 1);
     }
+  });
+
+  it("puts one over the side of a table too, but not over a wall", () => {
+    const island = { ...table, kind: "island", params: { width: 2, depth: 1, styled: 0 } };
+    const { place } = start(addElement(template("empty"), island).document, [0.4, 1.5, 2.3], [0.4, 0.9, -0.4]);
+    const pendant = place("generic-pendant-cylinder", [0.5, 0.5, 0.05])!;
+    expect(pendant.position[0]).toBeCloseTo(0.5, 1);
+    expect(pendant.position[2]).toBeCloseTo(0.1, 1);
+    expect(place("generic-pendant-cylinder", [1.2, 1.6, -template("empty").room.depth / 2])).toBeUndefined();
+  });
+
+  describe("as a line on cables", () => {
+    const family = catalog.families.find(({ options }) => options.some(isHangingLine))!;
+    const look = { family, option: family.options.find(isHangingLine)! };
+    const edge = ({ start: [, y] }: LinearRun) => y - lineOf(look).before;
+    /** Clicks on a few places with the line in hand, then takes the arrow again. */
+    const draw = (eye: Vec3, target: Vec3, places: Vec3[]) => {
+      const view = inside(laid(), eye, target);
+      const before = view.store.document.runs.length;
+      view.tools.setTool({ kind: "run", product: defaultChoice(family, look.option) });
+      for (const place of places) view.click(place);
+      view.tools.setTool({ kind: "select" });
+      return { ...view, run: () => view.store.document.runs[before] as LinearRun | undefined };
+    };
+
+    it("is drawn with two clicks on the table, or on the ceiling, along the middle of the table", () => {
+      const { height } = template("empty").room;
+      const from: Vec3 = [0.4, 1.5, 2.3];
+      const clicks: Array<[Vec3, Vec3, Vec3[]]> = [
+        [from, [0.4, 0.9, -0.4], [[-0.3, 0.75, -0.35], [1.08, 0.75, -0.48]]],
+        [[2, 7, 4.5], [0.4, 0.7, -0.4], [[-0.3, 0.75, -0.35], [1.08, 0.75, -0.48]]],
+        [[0.4, 1.2, 2.3], [0.4, 2, -0.4], [[-0.3, height, -0.35], [1.08, height, -0.48]]],
+      ];
+      for (const [eye, target, places] of clicks) {
+        const run = draw(eye, target, places).run()!;
+        expect(run, `from ${eye}`).toMatchObject({ slotId: null, normal: [0, -1, 0] });
+        for (const end of [run.start, run.end]) expect(end[2], `from ${eye}`).toBeCloseTo(-0.4, 6);
+        // As far past the middle as it began before it.
+        expect(run.start[0] + run.end[0], `from ${eye}`).toBeCloseTo(0.8, 6);
+        expect(Math.abs(run.end[0] - run.start[0])).toBeCloseTo(1.4, 1);
+        expect(edge(run)).toBeCloseTo(1.65, 1);
+      }
+    });
+
+    it("is moved, raised and stretched, and stays in the room", () => {
+      const { store, drag, run } = draw([0.4, 1.5, 2.3], [0.4, 1.4, -0.4], [[-0.3, 0.75, -0.4], [1.1, 0.75, -0.4]]);
+      const drawn = run()!;
+      store.select({ kind: "run", id: drawn.id });
+      const pull = (to: number) => {
+        const { start, end } = run()!;
+        const middle = (start[0] + end[0]) / 2;
+        drag([middle, edge(run()!) - 0.12, start[2]], [middle, to - 0.12, start[2]], 0, "height");
+        return edge(run()!);
+      };
+      expect(pull(1.4)).toBeCloseTo(1.4, 1);
+      expect(pull(0.3)).toBeGreaterThan(0.75);
+      const high = pull(2.6);
+      expect(high).toBeGreaterThan(2.3);
+      expect(high).toBeLessThan(store.document.room.height - 0.05);
+      expect(run()!.start[1]).toBe(run()!.end[1]);
+      pull(1.5);
+      const right = drawn.start[0] < drawn.end[0] ? "end" : "start";
+      const other = right === "end" ? "start" : "end";
+      const fixed = run()![other];
+      drag(run()![right], [9, run()![right][1], -0.4], 0, right);
+      expect(run()![right][0]).toBeLessThan(store.document.room.width / 2);
+      expect(run()![right][0]).toBeGreaterThan(store.document.room.width / 2 - 0.1);
+      expect(run()![other]).toEqual(fixed);
+    });
   });
 
   it("sets the height of a pendant by its handle, between the ceiling and the table", () => {
