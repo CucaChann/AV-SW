@@ -61,6 +61,9 @@ const SPECIAL: ReadonlyArray<{ words: RegExp; cost: number }> = [
   { words: /\bnon-ic\b/i, cost: 0.3 },
   { words: /\b(pinhole|hyperbolic|decorative)\b/i, cost: 0.3 },
   { words: /\b(each head|each LED module|two adjustable)\b/i, cost: 0.8 },
+  // Lights that hang out of their hole, and several small ones in a row.
+  { words: /\b(half-recessed|semi-recessed|hangs out of|swings out)\b/i, cost: 0.4 },
+  { words: /\b(cells|lights) in a row\b/i, cost: 0.4 },
   // On a straight edge that people look at: a rigid profile with one flat lens, not a bending line, bare tape, or light to several sides.
   { words: /\bflexible\b/i, cost: 0.4 },
   { words: /\bbare LED strip\b|\bbare strip\b|\bcloset rod\b/i, cost: 0.4 },
@@ -95,7 +98,7 @@ function misfit(role: RoleSpec, family: LightFamily, option: LightOption): numbe
   if (!role.aims && option.form === "adjustable") value += 0.15;
   if (role.slim && (family.profile?.width ?? 0) > SLIM) value += 0.5;
   for (const { words, cost } of SPECIAL) if (words.test(family.name) || words.test(family.description)) value += cost;
-  if (option.square) value += 0.3;
+  if (option.square) value += 0.4;
   // An oval beam is for one direction, a grid of lights needs the same in both.
   if (option.distribution === "spot" && option.measured) value += Math.max(0, steps(across(option.measured), 2 * option.measured.sideHalf) - 0.2);
   // Static white unless asked otherwise.

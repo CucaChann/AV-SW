@@ -70,6 +70,9 @@ export type LightOutput = {
   basis: "printed" | "file" | "light-loss" | "unknown";
 };
 
+/** Nobody measured more digits than this. */
+const tenths = (value: number) => Math.round(value * 10) / 10;
+
 export function lightOutput(library: Pick<Library, "photometry">, row: Photometry): LightOutput {
   const { lumens, lumensPerFt, inputPowerW, wattsPerFt, lightLoss, measured } = row;
   const power = { inputPowerW, wattsPerFt };
@@ -79,8 +82,8 @@ export function lightOutput(library: Pick<Library, "photometry">, row: Photometr
     if (!base) return { ...power, basis: "unknown" };
     const passes = 1 - lightLoss.pct / 100;
     return {
-      lumens: base.lumens && base.lumens * passes,
-      lumensPerFt: base.lumensPerFt && base.lumensPerFt * passes,
+      lumens: base.lumens && tenths(base.lumens * passes),
+      lumensPerFt: base.lumensPerFt && tenths(base.lumensPerFt * passes),
       // A cover takes light, not power.
       inputPowerW: inputPowerW ?? base.inputPowerW,
       wattsPerFt: wattsPerFt ?? base.wattsPerFt,
