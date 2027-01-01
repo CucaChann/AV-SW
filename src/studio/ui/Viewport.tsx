@@ -61,6 +61,7 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
   /** How much of the ray-traced picture is done. */
   const [traced, setTraced] = useState<number | null>(null);
   const [labels, setLabels] = useState(false);
+  const hud = useRef<HTMLDivElement>(null);
   /** Where the camera was when the engine was replaced. */
   const left = useRef<CameraPose | null>(null);
 
@@ -108,6 +109,14 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
   useEffect(() => engine?.setMode(cameraMode), [engine, cameraMode]);
   useEffect(() => tools?.refresh(), [tools, document, selection, cameraMode]);
 
+  // The inspector starts below these buttons, which take two rows where the picture is narrow.
+  useEffect(() => {
+    const row = hud.current!;
+    const measured = new ResizeObserver(() => row.closest<HTMLElement>(".st-stage")?.style.setProperty("--hud", `${row.offsetHeight}px`));
+    measured.observe(row);
+    return () => measured.disconnect();
+  }, []);
+
   const { missing } = status;
   useEffect(() => {
     if (missing.length > 0) notify(`${missing.length === 1 ? "One piece" : `${missing.length} pieces`} of furniture couldn't be loaded. Check the connection and reload.`);
@@ -124,7 +133,7 @@ export function Viewport({ quality, cameraMode, onCameraMode, onReady, poster }:
       {poster && !status.ready && !failure ? <div className="st-poster" style={{ backgroundImage: `url("${poster}")` }} /> : null}
 
       <div className="st-over">
-        <div className="st-hud">
+        <div className="st-hud" ref={hud}>
           <div>
             {hasPlan(document.room) ? <Rooms /> : null}
             <Views onShow={showView} />

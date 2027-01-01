@@ -1301,15 +1301,16 @@
 
 /* ------------------------------------------------------------- inspector */
 
+/* Between the buttons over the picture, which take one or two rows, and the scenes. */
 .st-inspector {
   position: absolute;
   z-index: 12;
-  top: 58px;
+  top: calc(var(--hud, 34px) + 24px);
   right: 12px;
   display: flex;
   flex-direction: column;
   width: 296px;
-  max-height: calc(100% - 70px);
+  max-height: calc(100% - var(--hud, 34px) - 90px);
   border-radius: 12px;
   background: var(--panel);
   box-shadow: var(--shadow);
@@ -1487,6 +1488,11 @@
 .st-over > * > *,
 .st-over > :not(.st-hud) {
   pointer-events: auto;
+}
+
+/* An open menu lies over the inspector. */
+.st-over:has(.st-menu-list) {
+  z-index: 13;
 }
 
 /* Two groups of buttons: at both ends of a row, or in two rows where they don't fit into one. */
@@ -1682,6 +1688,14 @@
   flex: none;
   min-height: 28px;
   padding: 3px 10px;
+}
+
+@media (min-width: 821px) {
+  /* Next to the inspector, which opens with the first light that is placed. */
+  .st-stage:has(.st-inspector) .st-hint {
+    max-width: calc(100% - 308px);
+    margin-right: 308px;
+  }
 }
 
 .st-progress {
@@ -2566,8 +2580,8 @@
     box-shadow: 0 -8px 30px #000a;
   }
 
-  .st-over:has(.st-menu-list.is-panel) {
-    z-index: 20;
+  .st-over:has(.st-menu-list) {
+    z-index: 21;
   }
 
   .st-daylight {
