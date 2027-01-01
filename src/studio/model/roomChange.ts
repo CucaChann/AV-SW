@@ -6,8 +6,9 @@ import type { PlanDraft, PlanRoom, Point } from "../plan/types";
 import { ceilingHeightAt, elementFrame, faceOf, nearestWall, roomTop, wallBehind, wallHeight } from "../scene/frames";
 import { ceilingSlots } from "../scene/planRoom";
 import { hasPlan, shellOf, type Face } from "../scene/shell";
+import { getElementDefinition } from "../scene/elements";
 import { elementsFor, floorsFor, isOpening, sizeOf } from "./fromPlan";
-import { holdPiece, onCeiling, TOUCHING } from "./placement";
+import { elementSize, holdPiece, onCeiling, TOUCHING } from "./placement";
 import { follow, holderFinder } from "./standing";
 import type { Element, LinearRun, Room, StudioDocument, Vec3, WallId } from "./types";
 import { bar, holdInside, ring, wallAhead } from "./within";
@@ -16,6 +17,32 @@ import { bar, holdInside, ring, wallAhead } from "./within";
 const FAR = 1.5;
 /** What was at the end of a wall may be this far past it now, metres. */
 const PAST = 0.3;
+
+/** A piece that a wall pushed along stops this far from it, clear of the baseboard. */
+const OFF_WALL = 0.02;
+
+/** A piece on a wall of a floor plan that is longer than the wall is now, such as a kitchen from corner to corner, cut to its length. */
+function cutToWall(room: Room, piece: Element, length: number): Element {
+  const over = elementSize(piece, room).width - length;
+  const spec = getElementDefinition(piece.kind)?.params.find(({ key }) => key === "width");
+  if (over <= 0 || !spec) return piece;
+  return { ...piece, params: { ...piece.params, width: Math.max(spec.min, (piece.params.width ?? spec.default) - over) } };
+}
+
+/**
+ * A piece at its new place, where all of it is inside. One that a wall pushes along
+ * leaves room for the baseboard. Where the walls around it are as they were, it stays
+ * exactly where it is, also when it stood closer to one than its size says.
+ */
+function holdClear(before: Room, piece: Element, room: Room, next: Element): Element {
+  const held = holdPiece(room, next);
+  const was = holdPiece(before, piece);
+  const moved = (["along", "elevation", "x", "z"] as const).some((key) => Math.abs(held[key] - next[key] - (was[key] - piece[key])) > 0.001);
+  if (!moved) return next;
+  if (piece.wall || piece.ceiling) return held;
+  const { width, height, depth } = elementSize(piece, room);
+  return holdPiece(room, next, { width: width + OFF_WALL * 2, height, depth: depth + OFF_WALL * 2 });
+}
 
 /** Changes the size, the ceiling or the looks of the room. */
 export function updateRoom(document: StudioDocument, patch: Partial<Room>): StudioDocument {
@@ -115,11 +142,14 @@ function refit(document: StudioDocument, room: Room): StudioDocument {
     const holder = holderOf(element);
     let next = holder ? { ...element, ...onto(holder).element(element) } : element;
     if (element.wall) {
-      const at = pointOn(faceOf(before, element.wall), element.along, 0);
+      const old = faceOf(before, element.wall);
+      const at = pointOn(old, element.along, 0);
       const face = wallNow(element.wall, at);
       next = { ...element, wall: face.id, along: acrossOf(face, at) };
+      // In a room without a plan it keeps its length: there, people try widths one after the other.
+      if (hasPlan(room) && face.length < old.length - 0.001) next = cutToWall(room, next, face.length);
     }
-    next = isOpening(element) && hasPlan(room) ? next : holdPiece(room, next);
+    next = isOpening(element) && hasPlan(room) ? next : holdClear(before, element, room, next);
     places.set(element, next);
     return next;
   };

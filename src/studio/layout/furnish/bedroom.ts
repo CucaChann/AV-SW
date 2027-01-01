@@ -6,7 +6,7 @@ import type { Tools } from "./palette";
 import { model, onFace, onFloor, onWall, sizeOf, type Item } from "./pieces";
 import { from, middleOf, type Spot } from "./shapes";
 import type { Site } from "./site";
-import { seatTwo } from "./living";
+import { furnishLiving, seatTwo } from "./living";
 import { addBookcase, addSideboard } from "./storage";
 
 type Bed = {
@@ -45,9 +45,13 @@ const RUNNER = { widths: [0.7, 0.5], depth: 1.5, from: 0.72 };
 /** From this size on, square metres, there is a bench, and from the second on two chairs to sit in. */
 const ROOMY = 18;
 const LARGE = 30;
+/** This large, it has a sofa and chairs of its own: one of the smaller groups. */
+const SUITE = 45;
+const SUITE_GROUP = 8;
 
-function bedOnly({ palette }: Tools, face: Face, u: number, { size, way }: Bed): Item {
-  if (way === "model") return { ...model("bed-upholstered", "Bed", from(onFace(face, u), 0, sizeOf("bed-upholstered").depth / 2 + 0.03)), main: true };
+/** `off` is how far from the wall it stands, for one that is whole from behind. */
+function bedOnly({ palette }: Tools, face: Face, u: number, { size, way }: Bed, off = 0): Item {
+  if (way === "model") return { ...model("bed-upholstered", "Bed", from(onFace(face, u), 0, off + sizeOf("bed-upholstered").depth / 2 + 0.03)), main: true };
   return { ...onWall("bed", "Bed", face, u, { params: { size, offset: way === "bare" ? 0.03 : OFF }, finishes: { frame: palette.upholstery, bedding: "linen-white", accent: palette.accent } }), main: true };
 }
 
@@ -58,11 +62,11 @@ function bench(wall: Spot, count: number): Item[] {
 }
 
 /** Everything that belongs to a bed, first with a wide rug under it, then with a smaller one or a runner on each side. */
-function bedAt(tools: Tools, face: Face, u: number, it: Bed): Item[][] {
+function bedAt(tools: Tools, face: Face, u: number, it: Bed, off = 0): Item[][] {
   const { site, palette, rank } = tools;
   const { size, way, wide } = it;
-  const wall = onFace(face, u);
-  const bed = bedOnly(tools, face, u, it);
+  const wall = from(onFace(face, u), 0, off);
+  const bed = bedOnly(tools, face, u, it, off);
   const night = sizeOf(NIGHTSTAND);
   const half = way === "model" ? sizeOf("bed-upholstered").width / 2 : size / 2 + 0.14;
   const spare = wide - half * 2;
@@ -117,21 +121,49 @@ function along(u0: number, u1: number, wide: number): number[] {
   return [middle, ...(Math.abs(middle) < reach ? [0] : []), ...Array.from({ length: steps }, (_, i) => ((i + 1) * reach) / steps).flatMap((by) => [middle - by, middle + by])];
 }
 
-const MOST_CHECKS = 30;
+/** Looking for ways through a room is slow. Every size of bed gets its own tries, so that a small one is found where no large one can be. */
+const MOST_CHECKS = 4;
 
-function placeBed(tools: Tools, largest: number): { face: Face; u: number; bed: Bed; items: Item[] } | null {
+type Placed = { face: Face; u: number; bed: Bed; /** From the wall to its head. */ off: number; items: Item[] };
+
+function placeBed(tools: Tools, largest: number): Placed | null {
   const { site } = tools;
   const places = BEDS.filter(({ size }) => size <= largest).flatMap((bed) =>
     site.space.faces.flatMap((face) => site.stretches(face, 0.02, 1.35, 0.4).flatMap(([u0, u1]) => along(u0, u1, bed.wide).map((u) => ({ face, u, bed, score: bed.worth + (tools.rank === "second" && bed.way === "model" ? 1.5 : 0) + comfort(site, face, u, bed) })))),
   );
-  let checks = 0;
+  const checks = new Map<Bed, number>();
   for (const { face, u, bed } of places.sort((one, two) => two.score - one.score)) {
-    if (!site.fits(bedOnly(tools, face, u, bed))) continue;
+    const tried = checks.get(bed) ?? 0;
+    if (tried >= MOST_CHECKS || !site.fits(bedOnly(tools, face, u, bed))) continue;
     const items = bedAt(tools, face, u, bed).find((set) => set.every((item) => site.fits(item, set)));
     if (!items) continue;
-    if (site.add(...items)) return { face, u, bed, items };
-    checks += 1;
-    if (checks > MOST_CHECKS) return null;
+    if (site.add(...items)) return { face, u, bed, off: 0, items };
+    checks.set(bed, tried + 1);
+  }
+  return null;
+}
+
+/** Beds that can stand in the middle of a room, with nightstands and without. */
+const FREE: readonly Bed[] = [{ size: 1.93, way: "model", wide: 3.35, worth: 7.8 }, { size: 1.93, way: "model", wide: 2.2, worth: 5 }];
+/** Behind the head of such a bed, for people to pass and to open a glass door. */
+const PAST_HEAD = [0.95, 1.4];
+
+/** Where doors and glass take up all walls: a bed that stands free, and looks as far as it can. */
+function placeFree(tools: Tools): Placed | null {
+  const { site } = tools;
+  const places = site.space.faces
+    .filter(({ length }) => length > 2.4)
+    .flatMap((face) => PAST_HEAD.flatMap((off) => along(-face.length / 2, face.length / 2, 2.4).map((u) => ({ face, u, off, score: Math.min(6, site.ahead(from(onFace(face, u), 0, 0.02))) - Math.abs(u) * 0.2 - off }))))
+    .sort((one, two) => two.score - one.score);
+  for (const bed of FREE) {
+    let checks = 0;
+    for (const { face, u, off } of places) {
+      if (!site.fits(bedOnly(tools, face, u, bed, off))) continue;
+      const items = bedAt(tools, face, u, bed, off).find((set) => set.every((item) => site.fits(item, set)));
+      if (!items) continue;
+      if (site.add(...items)) return { face, u, bed, off, items };
+      if (++checks > MOST_CHECKS) break;
+    }
   }
   return null;
 }
@@ -141,15 +173,17 @@ const largestFor = (size: number) => (size > 15 ? 2 : size > 9.5 ? 1.6 : 1);
 
 export function furnishBedroom(tools: Tools): boolean {
   const { site, rank } = tools;
-  const placed = placeBed(tools, largestFor(site.space.size));
+  const largest = largestFor(site.space.size);
+  const placed = placeBed(tools, largest) ?? (largest === 2 ? placeFree(tools) : null);
   if (!placed) return false;
-  const { face, u, bed, items } = placed;
-  const wall = onFace(face, u);
+  const { face, u, bed, off, items } = placed;
+  const wall = from(onFace(face, u), 0, off);
   hangDrapery(tools);
-  hangAbove(tools, face, u, bed.size * 1.05, items.find(({ element: { kind } }) => kind === "headboard")?.element.params.height ?? 1.14);
+  if (off === 0) hangAbove(tools, face, u, bed.size * 1.05, items.find(({ element: { kind } }) => kind === "headboard")?.element.params.height ?? 1.14);
+  const sits = site.space.size > SUITE && furnishLiving(tools, "art", SUITE_GROUP) > 0;
   if (site.space.size > 11 && !addSideboard(tools, "Dresser") && site.space.size > LARGE) addBookcase(tools, 1.8);
   if ((rank === "main" || site.space.size > ROOMY) && !items.some(({ element }) => element.name === "Bench")) site.first([2, 1].map((count) => bench(wall, count)));
-  if (rank === "main" && site.space.size > 20 && !(site.space.size > LARGE && seatTwo(tools))) readingCorner(tools);
+  if (!sits && rank === "main" && site.space.size > 20 && !(site.space.size > LARGE && seatTwo(tools))) readingCorner(tools);
   if (rank === "main") plant(tools);
   hangFree(tools, 1);
   return true;

@@ -83,7 +83,11 @@ const TAKES: Record<string, Sizes> = {
     // The nightstands hang on it, with a few things on top.
     return p("nightstands") && outer - inner > 0.25 ? [panel, [-outer, -inner, 0.1, 0.95, 0, 0.46], [inner, outer, 0.1, 0.95, 0, 0.46]] : [panel];
   },
-  bed: (p) => [[0.06 - p("size") / 2, p("size") / 2 - 0.06, 0, 0.3, 0.1, 1.96], [-p("size") / 2 - 0.14, p("size") / 2 + 0.14, 0.08, 1.08, 0, 2.16]],
+  bed: (p) => {
+    const w = p("size") / 2;
+    // Only the pillows are high: the rest fits under most windows.
+    return [[0.06 - w, w - 0.06, 0, 0.3, 0.1, 1.96], [-w - 0.14, w + 0.14, 0.08, 1.08, 0, 0.8], [-w - 0.14, w + 0.14, 0.08, 0.72, 0.8, 2.16]];
+  },
   table: (p) => {
     const [x, z] = [p("width") / 2, (p("shape") === 1 ? p("width") : p("depth")) / 2];
     return [[-x, x, 0, p("height"), -z, z]];

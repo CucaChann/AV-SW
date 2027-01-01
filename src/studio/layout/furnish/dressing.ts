@@ -68,7 +68,7 @@ export const hangAbove = (tools: Tools, face: Face, u: number, width: number, to
 /** Art on walls that are still empty, the largest first. */
 export function hangFree(tools: Tools, most: number, widest = 1.5) {
   const { site } = tools;
-  const walls = site.space.faces.flatMap((face) => site.stretches(face, 0.7, 2.2, 0.3).map(([u0, u1]) => ({ face, u: (u0 + u1) / 2, wide: u1 - u0 })));
+  const walls = site.space.faces.flatMap((face) => site.stretches(face, 0.7, 2.2, 0.3, true).map(([u0, u1]) => ({ face, u: (u0 + u1) / 2, wide: u1 - u0 })));
   let hung = 0;
   for (const { face, u, wide } of walls.filter(({ wide }) => wide >= 1.1).sort((one, two) => two.wide - one.wide)) {
     if (hung >= most) return;

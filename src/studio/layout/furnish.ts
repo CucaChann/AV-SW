@@ -4,7 +4,7 @@ import { isOpening } from "../model/fromPlan";
 import { elementSize } from "../model/placement";
 import { updateRoom } from "../model/roomChange";
 import { groundUnder } from "../model/standing";
-import type { Element, Room, StudioDocument } from "../model/types";
+import type { Element, Fixture, LinearRun, Room, StudioDocument, Vec3 } from "../model/types";
 import type { RoomKind } from "../plan/roomKind";
 import { doorwaysOf } from "../scene/doorways";
 import { elementFrame } from "../scene/frames";
@@ -46,6 +46,10 @@ export function furnish(given: StudioDocument, options: FurnishOptions = {}): { 
   for (const thing of things) {
     const { id } = roomOf(room, thing);
     placed.set(id, [...(placed.get(id) ?? []), itemOf(room, thing)]);
+  }
+  for (const light of [...document.fixtures, ...document.runs]) {
+    const { id } = roomOf(room, light);
+    placed.set(id, [...(placed.get(id) ?? []), ...lightAt(light)]);
   }
 
   const jobs = inOrder(jobsIn(room));
@@ -110,4 +114,22 @@ function itemOf(room: Room, element: Element): Item {
   const shape = element.wall ? rectangle(spot, -width / 2, width / 2, 0, depth) : rectangle(spot, -width / 2, width / 2, -depth / 2, depth / 2);
   const low = element.ceiling ? origin[1] - height : origin[1];
   return { element, spot, solids: element.kind === "rug" ? [] : [{ shape, low, high: low + height }], base: low < 0.05 ? shape : null };
+}
+
+/** Around a light nothing stands or hangs, metres to each side. */
+const AROUND = { wall: 0.15, pendant: 0.3, run: 0.06 };
+
+/** A light that is there already, as something furniture keeps clear of. Lights in the ceiling are in nobody's way. */
+function lightAt(light: Fixture | LinearRun): Item[] {
+  const around = (from: Vec3, to: Vec3, half: number, above = half): Item[] => {
+    const [dx, dz] = [to[0] - from[0], to[2] - from[2]];
+    const spot = { at: [(from[0] + to[0]) / 2, (from[2] + to[2]) / 2] as [number, number], turn: turnOf([dx, dz]) };
+    const long = Math.hypot(dx, dz) / 2 + half;
+    const element = { kind: "light", name: "Light", wall: null, along: 0, x: spot.at[0], z: spot.at[1], rotation: 0, elevation: 0, params: {}, finishes: {} };
+    return [{ element, spot, solids: [{ shape: rectangle(spot, -half, half, -long, long), low: Math.min(from[1], to[1]) - half, high: Math.max(from[1], to[1]) + above }], base: null }];
+  };
+  if ("start" in light) return light.slotId || light.normal[1] < -0.7 ? [] : around(light.start, light.end, AROUND.run);
+  const [x, y, z] = light.position;
+  if (light.mount === "pendant") return around([x, y - light.drop, z], light.position, AROUND.pendant, 0);
+  return light.normal[1] < -0.7 ? [] : around(light.position, light.position, AROUND.wall);
 }

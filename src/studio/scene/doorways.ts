@@ -21,6 +21,8 @@ export type Doorway = {
   floor: Point[];
   /** Corners of the part that leaves swing over: a rug there would stop them. None where nothing swings. */
   swing: Point[];
+  /** Stretches of that wall that a leaf covers when it stands wide open. */
+  behind: Array<[number, number]>;
   /** The room it leads to; null outdoors. */
   to: string | null;
 };
@@ -47,12 +49,12 @@ export function isWayThrough(element: Element) {
   return element.kind === "window" && element.elevation < GLASS_DOOR.sill && value(element, "width") >= GLASS_DOOR.width && value(element, "height") >= GLASS_DOOR.height;
 }
 
-/** How far the leaves of a door reach into the room it hangs in. Only one that leads outdoors can open outward. */
-function swing(element: Element, outdoors: boolean) {
-  if (element.kind !== "door" || (outdoors && value(element, "outward") === 1)) return 0;
+/** The leaves of a door that open into the room it hangs in: how wide they are, and on which sides they have hinges. Only one that leads outdoors can open outward. */
+function leavesOf(element: Element, outdoors: boolean) {
+  if (element.kind !== "door" || (outdoors && value(element, "outward") === 1)) return { wide: 0, left: false, right: false };
   const width = value(element, "width");
-  const leaves = value(element, "leaves") || (width > 1.2 ? 2 : 1);
-  return width / leaves + PAST_LEAF;
+  const two = (value(element, "leaves") || (width > 1.2 ? 2 : 1)) === 2;
+  return { wide: two ? width / 2 : width, left: two || value(element, "hinges") === 0, right: two || value(element, "hinges") === 1 };
 }
 
 /** Straight ahead from a place on a wall, to where the room ends. */
@@ -81,16 +83,18 @@ export function doorwaysOf({ room, elements }: Pick<StudioDocument, "room" | "el
     const half = value(element, "width") / 2;
     const [u0, u1] = [element.along - half, element.along + half];
     const next = beyond(room, face, u0, u1)?.walls ?? [];
+    const leaves = leavesOf(element, next.length === 0);
+    const behind: Doorway["behind"] = [...(leaves.left ? [[u0 - leaves.wide, u0] as [number, number]] : []), ...(leaves.right ? [[u1, u1 + leaves.wide] as [number, number]] : [])];
     const side = (own: Face, left: number, right: number, leaf: number, to: string | null): Doorway => {
       const space = spaceOf(own);
       const reached = useOf(space) === "closet" && depthAt(space, own, (left + right) / 2) < REACHED_INTO;
       const at = (u: number, v: number) => along(along(own.a, own.right, own.length / 2 + u), own.normal, v);
       const deep = Math.max(CLEAR_WAY, leaf);
       const part = (beside: number, depth: number) => [at(left - beside, 0), at(right + beside, 0), at(right + beside, depth), at(left - beside, depth)];
-      return { id: element.id, spaceId: own.spaceId, wall: own.id, u0: left, u1: right, floor: reached ? [] : part(BESIDE, deep), swing: leaf > 0 ? part(0.02, leaf) : [], to };
+      return { id: element.id, spaceId: own.spaceId, wall: own.id, u0: left, u1: right, floor: reached ? [] : part(BESIDE, deep), swing: leaf > 0 ? part(0.02, leaf) : [], behind: leaf > 0 ? behind : [], to };
     };
     return [
-      side(face, u0, u1, swing(element, next.length === 0), next[0]?.face.spaceId ?? null),
+      side(face, u0, u1, leaves.wide > 0 ? leaves.wide + PAST_LEAF : 0, next[0]?.face.spaceId ?? null),
       ...next.filter((wall) => wall.u1 - wall.u0 > Math.min(SLIVER, half)).map((wall) => side(wall.face, wall.u0, wall.u1, 0, face.spaceId)),
     ];
   });

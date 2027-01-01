@@ -101,6 +101,23 @@ describe("a floor plan that changes", () => {
     expect(isIn(bedroom, [rug.x, rug.z])).toBe(true);
   });
 
+  it("cuts a kitchen to a wall that got shorter", () => {
+    const empty = start(HOUSES.flat);
+    const south = spaceOf(empty.room, "Kitchen").faces.find(({ normal }) => normal[1] < -0.9)!;
+    const piece = { wall: south.id, along: 0, x: 0, z: 0, rotation: 0, elevation: 0, finishes: {} };
+    const home = addElement(empty, { ...piece, kind: "kitchen", name: "Cabinets", params: { width: south.length } }).document;
+    const partition = empty.room.plan!.corners.filter(({ x, z }) => Math.abs(x - south.a[0]) + Math.abs(x - south.b[0]) < south.length + 0.4 && z > 0 && x > -4);
+    expect(partition.length).toBeGreaterThan(0);
+    const next = updatePlan(home, draftOf(home, bent(home.room.plan!, (x, z) => [Math.abs(x - Math.max(...[south.a, south.b].map((p) => p[0]))) < 0.2 ? x - 0.5 : x, z])));
+    const [cabinets] = next.elements.filter(({ kind }) => kind === "kitchen");
+    const { length } = faceOf(next.room, cabinets.wall!);
+    expect(length).toBeCloseTo(south.length - 0.5, 1);
+    expect(elementSize(cabinets, next.room).width).toBeCloseTo(length, 3);
+    expect(cabinets.along).toBeCloseTo(0, 5);
+    // One that fits keeps its size.
+    expect(updatePlan(home, draftOf(home)).elements.find(({ kind }) => kind === "kitchen")!.params).toEqual({ width: south.length });
+  });
+
   it("keeps the looks of doors and windows, and gives new ones their own", () => {
     const { home } = furnished();
     const [first] = home.elements;

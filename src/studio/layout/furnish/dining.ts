@@ -58,41 +58,53 @@ function tableAt({ id, width, depth, round }: Table, { palette }: Tools, spot: S
   return { ...onFloor("table", "Dining table", spot, { params: { shape: round ? 1 : 0, width, depth, height: 0.75 }, finishes: { top: palette.wood, base: palette.wood } }), main: true };
 }
 
-/** A grid of places over the whole room. */
-function placesFor({ space }: Site): Point[] {
+/** A grid of places over the whole room, in steps of at least `least`. */
+function placesFor({ space }: Site, least: number): Point[] {
   const { left, top, right, bottom } = boundsOf(space.outline);
-  const step = Math.max(0.25, Math.sqrt(((right - left) * (bottom - top)) / 260));
+  const step = Math.max(least, Math.sqrt(((right - left) * (bottom - top)) / 260));
   const { point: middle } = roomiestPoint(space.outline, space.holes);
   // In step with the middle of the room, so that a table can stand exactly there.
   const line = (low: number, high: number, at: number) => Array.from({ length: Math.floor((high - low) / step) }, (_, i) => at + (i - Math.floor((at - low) / step)) * step).filter((n) => n > low && n < high);
   return line(left, right, middle[0]).flatMap((x) => line(top, bottom, middle[1]).map((z): Point => [x, z]));
 }
 
-/** Behind chairs: for people to sit down, or to walk past as well. */
-const [BEHIND, PASS_BEHIND] = [0.5, 0.8];
+/** Behind chairs: for people to sit down, or to walk past as well. In a small room chairs of a small table are turned to get in. */
+const [BEHIND, PASS_BEHIND, TIGHT_BEHIND] = [0.5, 0.8, 0.22];
+/** What comes later leaves this much, to push a chair back. */
+const PUSHED_BACK = 0.44;
+/** Seats at a small table. */
+const FEW = 4;
 
-/** How a table stands between walls: in the middle of two of them is best. */
-function comfort(site: Site, spot: Spot) {
-  const has = [0, 90, 180, 270].map((turn) => Math.min(4, site.ahead(from(spot, 0, 0, turn))));
-  return Math.abs(has[0] - has[2]) + Math.abs(has[1] - has[3]);
+/** How a table stands between walls: in the middle of two of them is best, or at one end of the room where other things need the rest. */
+function comfort(site: Site, spot: Spot, aside: boolean) {
+  const has = [0, 90, 180, 270].map((turn) => Math.min(aside ? 12 : 4, site.ahead(from(spot, 0, 0, turn))));
+  const uneven = [Math.abs(has[0] - has[2]), Math.abs(has[1] - has[3])];
+  return aside ? Math.min(...uneven) - Math.max(...has) * 2 : uneven[0] + uneven[1];
 }
 
-type DiningOptions = { /** Seats at most. */ seats?: number; /** A smaller table isn't worth it. */ least?: number; rug?: boolean; /** Whether the room is for sitting as well. */ shared?: boolean };
+type DiningOptions = { /** Seats at most. */ seats?: number; /** A smaller table isn't worth it. */ least?: number; rug?: boolean; /** Whether the room is for sitting as well. */ shared?: boolean; /** Close to a wall, to leave the middle of the room for something else. */ aside?: boolean };
 
 /** The largest table that people can sit down at. */
-export function furnishDining(tools: Tools, { seats = 10, least = 2, rug = true, shared = false }: DiningOptions = {}): Item | null {
+export function furnishDining(tools: Tools, options: DiningOptions = {}): Item | null {
+  return placeTable(tools, options, false) ?? (options.shared ? null : placeTable(tools, { ...options, seats: FEW }, true));
+}
+
+function placeTable(tools: Tools, { seats = 10, least = 2, rug = true, shared = false, aside = false }: DiningOptions, tight: boolean): Item | null {
   const { site, palette } = tools;
-  const places = placesFor(site);
+  const places = placesFor(site, tight ? 0.12 : 0.25);
   const turns = [...new Set(site.space.faces.filter(({ length }) => length > 1).map(({ normal }) => Math.round(turnOf(normal) % 180)))].slice(0, 4);
   for (const table of TABLES) {
     const count = table.around ?? table.sides * 2 + (table.ends ? 2 : 0);
     if (count > seats || count < least) continue;
-    const seat = PULLED_OUT + sizeOf(table.chair).depth + (shared ? PASS_BEHIND : BEHIND);
-    const [x, z] = [table.width / 2 + (table.ends || table.around ? seat : shared ? PASS_BEHIND : 0.45), table.depth / 2 + seat];
+    const around = (behind: number, beside: number): [number, number] => {
+      const seat = PULLED_OUT + sizeOf(table.chair).depth + behind;
+      return [table.width / 2 + (table.ends || table.around ? seat : beside), table.depth / 2 + seat];
+    };
+    const [x, z] = shared ? around(PASS_BEHIND, PASS_BEHIND) : tight ? around(TIGHT_BEHIND, TIGHT_BEHIND) : around(BEHIND, 0.45);
     const spots = places
       .flatMap((at) => turns.map((turn): Spot => ({ at, turn })))
       .filter((spot) => site.isOpen(rectangle(spot, -x, x, -z, z)))
-      .map((spot) => ({ spot, off: comfort(site, spot) }))
+      .map((spot) => ({ spot, off: comfort(site, spot, aside) }))
       .sort((one, two) => one.off - two.off);
     let checks = 0;
     for (const { spot } of spots) {
@@ -105,6 +117,8 @@ export function furnishDining(tools: Tools, { seats = 10, least = 2, rug = true,
       const mat = onFloor("rug", "Rug", spot, { params: { width: wide, depth: table.depth + 1.5 }, finishes: { pile: palette.rug, trim: palette.upholstery } });
       if (!(rug && site.add(...set, mat)) && !site.add(...set)) continue;
       dress(tools, top, table.id ? sizeOf(table.id).height : 0.75, table.width, table.depth, table.width > 1.7 ? "center" : "round");
+      const [far, deep] = around(tight ? TIGHT_BEHIND : PUSHED_BACK, 0);
+      site.keepFree(rectangle(spot, -far, far, -deep, deep));
       return top;
     }
   }

@@ -49,8 +49,9 @@ export function raised(room: Room, jobs: readonly Job[]): Room {
 /** A living room this large, square metres, is for more than one group of seats. */
 const LARGE = 34;
 
-/** What two chairs and no sofa are worth, and what cabinets together with a sofa are: more than anything else. */
+/** What two chairs and no sofa are worth, a table to eat at, and two things together that a room is for: more than anything else. */
 const CHAIRS = 2;
+const TABLE = 4;
 const BOTH = 100;
 
 /** Rooms made for looking at a screen. */
@@ -68,28 +69,39 @@ export function furnishRoom({ name, kinds, main }: Job, tools: Tools, jobs: read
   const { site } = tools;
   const has = (kind: RoomKind) => kinds.includes(kind);
   const missing = (what: string) => void all.push({ name, what, tight: site.space.size < TIGHT });
+  const placed = (what: RegExp) => site.items.some(({ element }) => what.test(element.name));
   const others = jobs.filter((job) => job.space.id !== site.space.id);
   const eatsElsewhere = others.some(({ kinds: all, space }) => all.includes("dining") || (all.includes("living") && space.size > LARGE));
   const cook = (most: KitchenOptions["most"]) => furnishKitchen(tools, { shared: kinds.length > 1, table: !eatsElsewhere, most });
   if (has("living")) {
     const sit = () => furnishLiving(tools, HAS_SCREEN.test(name) ? "screen" : main ? "fireplace" : "art");
-    let [cooked, seated] = [0, 0];
+    const dine = (least: number, seats?: number) => (furnishDining(tools, { least, seats, shared: true, aside: seats !== undefined }) ? TABLE : 0);
+    const both = (seats: number, table: number) => seats + table + (seats > CHAIRS && table > 0 ? BOTH : 0);
+    const sitFirst = () => both(sit(), has("dining") ? dine(2) : 0);
+    /** Where seats in the middle leave no place for a table that the name asks for, a smaller table comes first, at the side. */
+    const eatFirst = (has("dining") ? [6, 3] : []).map((seats) => () => {
+      const table = dine(2, seats);
+      return both(sit(), table);
+    });
     if (has("kitchen")) {
+      const and = (most: KitchenOptions["most"], use: () => number) => () => {
+        const [cooked, rest] = [cook(most), use()];
+        return cooked + rest * 1.5 + (cooked > 0 && rest > CHAIRS ? BOTH : 0);
+      };
       // An island, or a second wall of cabinets, only where it leaves room to sit.
-      const plans = (["island", "corner", "wall"] as const).map((most) => () => (cooked = cook(most)) + (seated = sit()) * 1.5 + (cooked > 0 && seated > CHAIRS ? BOTH : 0));
-      site.best(plans, BOTH);
-      [cooked, seated] = ["kitchen", "Sofa|Armchair"].map((what) => site.items.filter(({ element }) => element.kind === what || new RegExp(what).test(element.name)).length);
-      if (!cooked) missing("kitchen cabinets");
-    } else seated = sit();
-    if (!seated) missing("a sofa");
-    // A very large room, or one that is for both, has a table to eat at as well.
-    if (has("dining") || (site.space.size > LARGE && !others.some(({ kinds: all }) => all.includes("dining")))) furnishDining(tools, { least: 4, shared: true });
+      site.best([and("island", sitFirst), and("corner", sitFirst), and("wall", sitFirst), ...eatFirst.map((use) => and("wall", use))], has("dining") ? BOTH * 2.5 : BOTH);
+      if (!placed(/^Kitchen/)) missing("kitchen cabinets");
+    } else site.best([sitFirst, ...eatFirst], BOTH);
+    if (!placed(/^(Sofa|Armchair)/)) missing("a sofa");
+    if (has("dining") && !placed(/^(Dining table|Bar stool)/)) missing("a dining table");
+    // A very large room has a table to eat at as well.
+    if (!has("dining") && site.space.size > LARGE && !others.some(({ kinds: all }) => all.includes("dining"))) dine(4);
     for (let left = site.space.size - LARGE; left > 0; left -= LARGE) seatTwo(tools);
     finishLiving(tools);
     return all;
   }
   if (has("kitchen") && !cook("island")) missing("kitchen cabinets");
-  if (has("dining") && !furnishDining(tools) && !site.items.some(({ element }) => element.name === "Bar stool")) missing("a dining table");
+  if (has("dining") && !furnishDining(tools) && !placed(/^Bar stool/)) missing("a dining table");
   if (has("kitchen")) finishKitchen(tools);
   else if (has("dining")) finishDining(tools);
   switch (kinds[0]) {
@@ -103,7 +115,7 @@ export function furnishRoom({ name, kinds, main }: Job, tools: Tools, jobs: read
       break;
     }
     case "closet":
-      if (!furnishCloset(tools)) missing("closets");
+      if (!furnishCloset(tools)) missing("shelves and rods");
       break;
     case "office":
       if (!furnishOffice(tools)) missing("a desk");
@@ -123,10 +135,17 @@ export function furnishRoom({ name, kinds, main }: Job, tools: Tools, jobs: read
   return all;
 }
 
+/** Words such as BR, WC and W.I.C. are only readable in capitals. */
+const SHORTENED = /^([^AEIOUY\p{Ll}]{1,3}|\p{Lu}(\.\p{Lu})+)\.?$/u;
+const small = (word: string) => (SHORTENED.test(word) ? word : word.toLowerCase());
+
 /** A room in the middle of a sentence. Plans often have names in capitals. */
 function plainName(name: string) {
-  const plain = /\p{Ll}/u.test(name) ? name : name.charAt(0) + name.slice(1).toLowerCase();
-  return /^(the|my|our)\b|\d$/i.test(plain) ? plain : `the ${plain.charAt(0).toLowerCase()}${plain.slice(1)}`;
+  const shouted = !/\p{Ll}/u.test(name);
+  if (/^(the|my|our)\b/i.test(name)) return name;
+  if (/\d$/.test(name)) return shouted ? capital(name.split(" ").map(small).join(" ")) : name;
+  const [first, ...rest] = name.split(" ");
+  return `the ${[SHORTENED.test(first) ? first : first.charAt(0).toLowerCase() + first.slice(1), ...rest].map((word) => (shouted ? small(word) : word)).join(" ")}`;
 }
 
 export const list = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0]);

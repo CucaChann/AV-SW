@@ -56,6 +56,8 @@ export class Site {
   readonly items: Item[] = [];
   readonly sides: Side[];
   readonly doorways: Doorway[];
+  /** Those of the rooms it is open to: one of them can be right beside the end of a wall here. */
+  private readonly nextDoor: Doorway[];
   readonly holes: Hole[];
   private readonly strips: Array<{ hole: Hole; shape: Shape }>;
   /** Casings and sills of the windows, which stand out from the wall. */
@@ -78,6 +80,7 @@ export class Site {
   ) {
     this.sides = sidesOf(space);
     this.doorways = home.doorways.filter(({ spaceId }) => spaceId === space.id);
+    this.nextDoor = home.doorways.filter(({ spaceId }) => spaceId !== space.id && around.some(({ id }) => id === spaceId));
     this.holes = home.holes.filter(({ wall }) => space.faces.some(({ id }) => id === wall));
     // Glass doors of a closet are reached through: what hangs there may be close behind them.
     const reached = new Set(this.doorways.filter(({ floor }) => floor.length === 0).map(({ id }) => id));
@@ -168,7 +171,9 @@ export class Site {
     const drapery = element.kind === "drapery";
     for (const { shape, low, high } of solids) {
       if (high > height + 0.001 || !isWithin(this.space, this.sides, shape, margin, own)) return false;
-      if (low < DOOR_HEAD && high > 0.03 && this.doorways.some(({ id, floor }) => floor.length > 0 && gapBetween(shape, floor) < (drapery && this.isGlass(id) ? -0.2 : 0))) return false;
+      // People walk over a mat, but the leaf of a door would catch on it.
+      if (high <= 0.03 && base && this.doorways.some(({ swing }) => swing.length > 0 && gapBetween(base, swing) < 0)) return false;
+      if (low < DOOR_HEAD && high > 0.03 && [...this.doorways, ...this.nextDoor].some(({ id, floor }) => floor.length > 0 && gapBetween(shape, floor) < (drapery && this.isGlass(id) ? -0.2 : 0))) return false;
       if (!drapery && this.strips.some(({ hole, shape: strip }) => high > hole.low + 0.001 && low < hole.high && gapBetween(shape, strip) < 0)) return false;
       if (!drapery && this.casings.some(({ hole, shape: casing }) => high > hole.low - CASING && low < hole.high + CASING && gapBetween(shape, casing) < 0)) return false;
       for (const other of [...this.items, ...this.beside]) {
@@ -216,8 +221,8 @@ export class Site {
     return null;
   }
 
-  /** Stretches of a wall that are free between two heights, so deep into the room, from left to right. */
-  stretches(face: Face, low: number, high: number, depth = 0.05): Array<[number, number]> {
+  /** Stretches of a wall that are free between two heights, so deep into the room, from left to right. What people should see doesn't hang where an open door covers it. */
+  stretches(face: Face, low: number, high: number, depth = 0.05, seen = false): Array<[number, number]> {
     const spot = onFace(face);
     const half = face.length / 2;
     const taken: Array<[number, number]> = this.holes.filter((hole) => hole.wall === face.id && hole.low - 0.05 < high && hole.high + CASING > low).map(({ u0, u1 }) => [u0 - CASING, u1 + CASING]);
@@ -233,7 +238,8 @@ export class Site {
       if (span) taken.push([span[0] - BETWEEN, span[1] + BETWEEN]);
     };
     for (const { hole, shape } of [...this.strips, ...this.casings]) if (hole.low < high && hole.high > low) push(shape);
-    if (low < DOOR_HEAD) for (const { floor } of this.doorways) if (floor.length > 0) push(floor);
+    if (low < DOOR_HEAD) for (const { floor } of [...this.doorways, ...this.nextDoor]) if (floor.length > 0) push(floor);
+    if (seen) for (const { wall, behind } of this.doorways) if (wall === face.id) taken.push(...behind);
     for (const { solids } of [...this.items, ...this.beside]) for (const solid of solids) if (solid.low < high && solid.high > low) push(solid.shape);
     let at = -half + OFF_WALL;
     const free: Array<[number, number]> = [];

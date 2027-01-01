@@ -39,6 +39,13 @@ describe("floor in front of doors", () => {
     expect(other.swing).toHaveLength(0);
   });
 
+  it("knows where a leaf lies that stands wide open", () => {
+    const behind = (params: Record<string, number>) => sides(home, opening("door", wall, { height: 2.05, ...params })).map((side) => side.behind.map((span) => span.map((u) => +u.toFixed(2))));
+    expect(behind({ width: 0.9 })).toEqual([[[-1.35, -0.45]], []]);
+    expect(behind({ width: 0.9, hinges: 1 })).toEqual([[[0.45, 1.35]], []]);
+    expect(behind({ width: 1.6 })).toEqual([[[-1.6, -0.8], [0.8, 1.6]], []]);
+  });
+
   it("asks for less where two leaves share the way", () => {
     expect(size(sides(home, opening("door", wall, { width: 1.6, height: 2.05 }))[0].floor)).toEqual([0.9, 1.76]);
   });

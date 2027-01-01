@@ -27,6 +27,10 @@ describe("notes", () => {
   it("read well for plans with names in capitals", () => {
     expect(notesOn([small("PRIMARY BEDROOM", "a bed")])).toEqual(["The primary bedroom is too small for a bed"]);
     expect(notesOn([small("BEDROOM 2", "a bed")])).toEqual(["Bedroom 2 is too small for a bed"]);
+    expect(notesOn([small("MASTER BR", "a bed")])).toEqual(["The master BR is too small for a bed"]);
+    expect(notesOn([small("W.I.C.", "shelves and rods"), small("WC", "a vanity")])).toEqual(["The W.I.C. is too small for shelves and rods", "The WC is too small for a vanity"]);
+    expect(notesOn([small("GYM", ""), small("Spa", "")])).toEqual(["The gym and the spa stay empty: their names don't say what they are for"]);
+    expect(notesOn([small("Salón", "a sofa")])).toEqual(["The salón is too small for a sofa"]);
   });
 
   it("say why a room stays empty", () => {

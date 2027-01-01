@@ -156,11 +156,13 @@ function mats({ site }: Tools) {
 
 /** Smaller than this, a bath has no room to wash in. */
 const POWDER = 3.6;
+/** Names of rooms with a basin and a toilet only. */
+const FOR_GUESTS = /powder|toilet|w\.?c|aseo|half|\b(pwdr?|pdr|lav|lavatory|rest ?room)\b/i;
 
 export function furnishBath(tools: Tools, name: string): "all" | "vanity" | "none" {
   const { site } = tools;
   const { size } = site.space;
-  if (size < POWDER || /powder|toilet|w\.?c|aseo|half/i.test(name)) {
+  if (size < POWDER || FOR_GUESTS.test(name)) {
     const got = site.best([() => (vanity(tools, 0.9) ? 2 : 0) + (toilet(tools) ? 1 : 0), () => (toilet(tools) ? 1 : 0) + (vanity(tools, 0.9) ? 2 : 0)]);
     hangSmall(tools);
     return got === 3 ? "all" : got === 2 ? "vanity" : "none";

@@ -173,7 +173,7 @@ function looks(tools: Tools, focus: Focus): Look[] {
 
 type Try = { look: Look; group: Group; make: () => Seating; score: number };
 
-function triesFor(tools: Tools, focus: Focus): Try[] {
+function triesFor(tools: Tools, focus: Focus, most: number): Try[] {
   const { site, palette } = tools;
   const cloth = { rug: palette.rug, edge: palette.upholstery };
   return looks(tools, focus).flatMap((look) => {
@@ -182,7 +182,7 @@ function triesFor(tools: Tools, focus: Focus): Try[] {
     // Even on both sides of the middle, a group looks at home.
     const [left, right] = [-90, 90].map((turn) => site.ahead(from(spot, 0, Math.min(depth * 0.5, 2.4), turn)));
     const even = Math.min(1.6, Math.abs(left - right) * 0.35);
-    return GROUPS.flatMap((group): Try[] => {
+    return GROUPS.filter(({ worth }) => worth <= most).flatMap((group): Try[] => {
       const s = sizeOf(group.sofa);
       const score = look.worth + group.worth - even;
       if (group.way !== "facing") {
@@ -206,22 +206,23 @@ function triesFor(tools: Tools, focus: Focus): Try[] {
   });
 }
 
-/** Looking for ways through a room is slow, and what comes later is hardly worth it. */
-const MOST_CHECKS = 40;
+/** Looking for ways through a room is slow. Every group gets its own tries, so that a small one is found where no large one can be. */
+const MOST_CHECKS = 3;
 
 /** Tries the best ways to seat people first. Null when not even two of them fit. */
-function seat(tools: Tools, focus: Focus): { look: Look; seats: Item[]; worth: number } | null {
+function seat(tools: Tools, focus: Focus, most: number): { look: Look; seats: Item[]; worth: number } | null {
   const { site } = tools;
-  let checks = 0;
-  for (const { look, group: { worth }, make } of triesFor(tools, focus).sort((one, two) => two.score - one.score)) {
+  const checks = new Map<Group, number>();
+  for (const { look, group, make } of triesFor(tools, focus, most).sort((one, two) => two.score - one.score)) {
+    const tried = checks.get(group) ?? 0;
+    if (tried >= MOST_CHECKS) continue;
     const { sofas, rest } = make();
     if (!sofas.every((sofa) => site.fits(sofa))) continue;
     const seats = [...sofas, ...rest()];
     const all = [...seats, ...look.items];
     if (!all.every((item) => site.fits(item, all))) continue;
-    checks += 1;
-    if (site.add(...look.items, ...seats)) return { look, seats, worth };
-    if (checks > MOST_CHECKS) return null;
+    if (site.add(...look.items, ...seats)) return { look, seats, worth: group.worth };
+    checks.set(group, tried + 1);
   }
   return null;
 }
@@ -251,10 +252,10 @@ function flank({ site, palette }: Tools, { face, u, items }: Look) {
   return site.add(shelf(-1), shelf(1));
 }
 
-/** Furnishes a room, or what is left of it, for sitting together. Returns how well that went, 0 where nobody can sit. */
-export function furnishLiving(tools: Tools, focus: Focus): number {
+/** Furnishes a room, or what is left of it, for sitting together, with a group worth up to `most`. Returns how well that went, 0 where nobody can sit. */
+export function furnishLiving(tools: Tools, focus: Focus, most = Infinity): number {
   const { site } = tools;
-  const found = seat(tools, focus);
+  const found = seat(tools, focus, most);
   if (!found) return seatTwo(tools) ? 2 : 0;
   const { look, seats, worth } = found;
   endTables(site, seats.filter(({ main }) => main));
@@ -279,16 +280,20 @@ export function finishLiving(tools: Tools) {
   hangFree(tools, 2);
 }
 
+/** From one pair of chairs to other seats: closer together they look like a waiting room. */
+const APART = 3.2;
+
 /** Two armchairs and a table between them, for a small room or a corner. */
 export function seatTwo(tools: Tools): boolean {
   const { site } = tools;
   const c = sizeOf(BARREL);
+  const seats = site.items.filter(({ element }) => /^(Armchair|Sofa)/.test(element.name)).map(({ spot }) => spot.at);
   for (const face of [...site.space.faces].sort((one, two) => two.length - one.length)) {
     // Close to the wall, or away from a window that they would stand in front of.
     for (const [off, [u0, u1]] of [0, 0.62].flatMap((away) => site.stretches(face, 0.02, away ? 0.05 : 0.6, 1.1).map((free) => [away, free] as const))) {
       if (u1 - u0 < 2.3) continue;
       const spot = from(onFace(face, (u0 + u1) / 2), 0, off);
-      if (!site.isOpen(rectangle(spot, -1.15, 1.15, 0.05, 1.9))) continue;
+      if (seats.some(([x, z]) => Math.hypot(x - spot.at[0], z - spot.at[1]) < APART) || !site.isOpen(rectangle(spot, -1.15, 1.15, 0.05, 1.9))) continue;
       const chairs = [-1, 1].map((side) => mainly(model(BARREL, "Armchair", from(spot, side * 0.76, c.depth / 2 + 0.2, side < 0 ? 18 : -18))));
       if (site.add(...chairs, model("side-table-marble-round", "Side table", from(spot, 0, 0.42)))) return true;
     }
