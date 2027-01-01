@@ -67,7 +67,8 @@ const ROLES: Record<LayoutRole, RoleSpec> = {
 const SPECIAL: ReadonlyArray<{ words: RegExp; cost: number }> = [
   // Rooms here start from an open ceiling; versions for a finished one trade output for that.
   { words: /\b(remodel|remodeler|retrofit|existing ceilings?)\b/i, cost: 0.2 },
-  { words: /\bdownlight for sloped ceilings\b/i, cost: 0.5 },
+  // A brand may have nothing else that is close in beam and output, and every room here starts flat.
+  { words: /\bdownlight for sloped ceilings\b/i, cost: 1.5 },
   // Housings that have to stay clear of insulation, trims with a look of their own, several heads in one frame.
   { words: /\bnon-ic\b/i, cost: 0.3 },
   { words: /\b(pinhole|hyperbolic|decorative)\b/i, cost: 0.3 },

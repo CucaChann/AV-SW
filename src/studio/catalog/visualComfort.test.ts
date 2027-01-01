@@ -19,14 +19,20 @@ describe("Visual Comfort lights", () => {
   const numbersIn = (excerpt = "") => excerpt.replace(/(\d),(\d{3})/g, "$1$2").split(/[^\d.]+/).map(Number);
 
   const is48V = (id: string) => /-element-(point|rail|track)-/.test(id);
+  /** Lights known from a product page or an old sheet that leaves out the watts, or the CRI the lumens belong to. */
+  const noWatts = (id: string) => is48V(id) || /-(essence|encl-4|vale)-/.test(id);
+  const noCri = (id: string) => /-(essence|vale|element-multiples-open|element-4-pro-fixed)-/.test(id);
 
   it("offers as an order code only what the maker sells under that code", () => {
     for (const { id, orderCode, packageCode } of rows) {
       // The LED module of the new ENTRA and the trims of VERSE are articles. Everywhere else the maker prints parts of a code.
       if (orderCode) expect(orderCode, id).toMatch(/^(EN[23]MD-9(30|WD)AA|V3[RS](D|DS|W)WH)$/);
       // A 48 V head has one output, so the type of head names it.
-      if (is48V(id)) expect(packageCode, id).toMatch(/^([RS][12]F|R[12]A|T1)$/);
-      else if (packageCode) expect(packageCode, id).toMatch(/^([HML]|LV|L[HO](9?WD|9?TW52|9?TW41)?|L(05|07|08|11|12|15|17|19|24|27|29)(9WD|WD31|TW52|TW41)?)$/);
+      if (is48V(id)) expect(packageCode, id).toMatch(/^([RS][12]F|R[12]A|T1|L5|L12)$/);
+      // ESSENCE names an output by a number. SENA and VALE have an item number for each version.
+      else if (/-essence-/.test(id)) expect(packageCode, id).toMatch(/^\d{2,3}$/);
+      else if (/-(sena|vale)-/.test(id)) expect(packageCode, id).toMatch(/^(SN4[RS][AF]|GLST151|GLOST150)$/);
+      else if (packageCode) expect(packageCode, id).toMatch(/^([HMLX]|LV|L[HO](9?WD|9?TW52|9?TW41)?|L(05|07|08|10|11|12|15|17|19|20|24|27|29|36)(9WD|WD31|TW52|TW41)?)$/);
     }
     expect(version("element-2-adjustable", "element-2-adjustable-30deg-low").option.packageCode).toBe("LO");
     expect(version("element-2-adjustable:warm-dim-1800-3000", "element-2-adjustable-30deg-low-warm-dim").option.packageCode).toBe("LO9WD");
@@ -38,11 +44,14 @@ describe("Visual Comfort lights", () => {
     const kinds = new Map(sources.map(({ id, kind }) => [id, kind]));
     for (const row of rows) {
       expect(row.notes ?? "", row.id).not.toMatch(/doesn't print this version/);
-      // The pages of the 48 V heads print no watts, and each row says so. Everything else has them.
-      const watts = is48V(row.id) ? [] : [row.inputPowerW];
-      if (is48V(row.id)) expect([row.inputPowerW, row.notes], row.id).toEqual([undefined, expect.stringMatching(/no watts/i)]);
-      else expect(row.inputPowerW, row.id).toBeGreaterThan(0);
-      expect(row.cri, row.id).toBeGreaterThanOrEqual(80);
+      // Where the maker prints no watts or no CRI, the row says so. Everything else has them.
+      const power = row.inputPowerW ?? row.wattsPerFt;
+      if (!power) expect([noWatts(row.id), row.notes], row.id).toEqual([true, expect.stringMatching(/no watts/i)]);
+      if (is48V(row.id)) expect(power, row.id).toBeUndefined();
+      if (row.cri) expect(row.cri, row.id).toBeGreaterThanOrEqual(80);
+      else expect([noCri(row.id), row.notes], row.id).toEqual([true, expect.stringMatching(/CRI/)]);
+      // The EXO with two lamps: the sheet prints the watts of each.
+      const watts = power ? [/-exo-dual-/.test(row.id) ? power / 2 : power] : [];
       if (kinds.get(row.source.sourceId) === "photometric-file") {
         // The maker's test of this very version; what the sheet prints instead is in the note.
         expect([row.lumens, row.measured?.lumens], row.id).toEqual([undefined, expect.any(Number)]);
@@ -50,7 +59,7 @@ describe("Visual Comfort lights", () => {
         continue;
       }
       const printed = numbersIn(row.source.excerpt);
-      expect(printed, row.id).toEqual(expect.arrayContaining([row.lumens, ...watts]));
+      expect(printed, row.id).toEqual(expect.arrayContaining([row.lumens ?? row.lumensPerFt, ...watts]));
       if (row.centerBeamCd) expect(printed, row.id).toContain(row.centerBeamCd);
     }
   });
@@ -59,7 +68,10 @@ describe("Visual Comfort lights", () => {
     const borrowed = lines.filter(({ options }) => options.some(({ assumptions = [] }) => assumptions.join().includes("no output for this light source")));
     expect(borrowed.map(({ id }) => id).sort()).toEqual([
       "visual-comfort-element-1:warm-dim-1800-3000",
-      ...["point-adjustable", "point-fixed", "point-twist", "rail-adjustable", "rail-fixed", "track-adjustable"].map((name) => `visual-comfort-element-${name}:warm-dim-1800-3000`),
+      ...["point-adjustable", "point-fixed", "point-twist", "rail-adjustable", "rail-fixed", "rail-linear", "track-adjustable"].map((name) => `visual-comfort-element-${name}:warm-dim-1800-3000`),
+      "visual-comfort-encl-3-ic-remodel:warm-dim-1800-3000",
+      "visual-comfort-encl-4-remodel:warm-dim-1800-3000",
+      "visual-comfort-encl-4:warm-dim-1800-3000",
       "visual-comfort-reflections-remodel:warm-dim-2000-3000",
       "visual-comfort-reflections-retrofit:warm-dim-2000-3000",
       "visual-comfort-reflections:warm-dim-2000-3000",
@@ -120,28 +132,31 @@ describe("Visual Comfort lights", () => {
       ["element-3-dual:warm-dim-1800-3000", "LHWD", [18, 25, 40, 60], 2600, 34],
       ["element-3-dual:warm-dim-1800-3000", "LOWD", [18, 25, 40, 60], 1800, 24],
       ["element-4-fixed:warm-dim-1800-3000", "LHWD", [18, 25, 40, 60], 2374, 31],
-      ["element-4-fixed:warm-dim-1800-3000", "LOWD", [25, 40], 1300, 17],
-      ["element-4-fixed:tunable-white-2700-5000", "LHTW52", [25, 40], 2157, 28],
-      ["element-4-fixed:tunable-white-1800-4000", "LHTW41", [25, 40], 1900, 28],
+      ["element-4-fixed:warm-dim-1800-3000", "LOWD", [18, 25, 40, 60], 1300, 17],
+      ["element-4-fixed:tunable-white-2700-5000", "LHTW52", [18, 25, 40, 60], 2157, 28],
+      ["element-4-fixed:tunable-white-1800-4000", "LHTW41", [18, 25, 40, 60], 1900, 28],
       ["element-4-wall-wash:warm-dim-1800-3000", "LH", [undefined], 1875, 29],
       ["element-4-wall-wash:warm-dim-1800-3000", "LO", [undefined], 1000, 17],
       ["element-4-wall-wash:tunable-white-2700-5000", "LH", [undefined], 1742, 28],
       ["element-4-wall-wash:tunable-white-1800-4000", "LH", [undefined], 1550, 28],
-      ["element-4-pro-adjustable:warm-dim-1800-3000", "L12WD31", [25, 40], 826, 12],
-      ["element-4-pro-adjustable:warm-dim-1800-3000", "L17WD31", [25, 40], 1170, 17],
-      ["element-4-pro-adjustable:warm-dim-1800-3000", "L24WD31", [25, 40], 1569, 24],
-      ["element-4-pro-adjustable:tunable-white-2700-5000", "L17TW52", [25, 40], 987, 17],
+      ...([["08", 551, 464, 8], ["12", 826, 697, 12], ["17", 1170, 987, 17], ["24", 1569, 1393, 24], ["29", 2137, 1800, 29]] as const).flatMap(([name, warm, tunable, watts]): typeof printed => [
+        ["element-4-pro-adjustable:warm-dim-1800-3000", `L${name}WD31`, [18, 25, 40, 60], warm, watts],
+        ["element-4-pro-adjustable:tunable-white-2700-5000", `L${name}TW52`, [18, 25, 40, 60], tunable, watts],
+        ["element-4-pro-adjustable:tunable-white-1800-4000", `L${name}TW41`, [18, 25, 40, 60], tunable, watts],
+      ]),
       ["entra-3-adjustable:warm-dim-1800-3000", "LH9WD", [20, 40, 65], 981, 15],
       ["entra-3-adjustable:warm-dim-1800-3000", "LO9WD", [20, 40, 65], 721, 11],
       ["entra-3-cylinder-fixed:warm-dim-1800-3000", "L129WD", [18, 25, 40, 60], 1000, 12],
+      ["entra-3-cylinder-fixed:warm-dim-1800-3000", "L159WD", [18, 25, 40, 60], 1300, 15],
       ["entra-3-cylinder-fixed:warm-dim-1800-3000", "L199WD", [18, 25, 40, 60], 1600, 19],
+      ["entra-2-cylinder-fixed:warm-dim-1800-3000", "L089WD", [20, 30, 40, 60], 479, 8],
     ];
     for (const [name, packageCode, beams, lumens, watts] of printed) {
       const options = line(name).options.filter((option) => option.packageCode === packageCode);
-      // Square versions repeat the numbers of the round light.
+      // Square versions repeat the numbers of the round light, some of them in fewer beams.
       const beamsOf = (square: boolean) => options.filter(({ label }) => /\bsquare\b/.test(label) === square).map(({ beamDeg }) => beamDeg);
       expect(beamsOf(false), `${name} ${packageCode}`).toEqual(beams);
-      if (beamsOf(true).length) expect(beamsOf(true), `${name} ${packageCode} square`).toEqual(beams);
+      expect(beams, `${name} ${packageCode} square`).toEqual(expect.arrayContaining(beamsOf(true)));
       for (const option of options) expect([option.lumens, option.watts, option.cri], option.id).toEqual([lumens, watts, 90]);
     }
   });
@@ -153,29 +168,43 @@ describe("Visual Comfort lights", () => {
     expect(packages("element-2-adjustable:tunable-white-1800-4000")).toEqual(["LH9TW41"]);
     expect(packages("encl-3:warm-dim-1800-3000")).toEqual(["L12"]);
     for (const { colorMode, options, id } of lines) {
-      if (colorMode !== "static") expect(options.map(({ beamDeg }) => beamDeg), id).not.toContain(10);
+      if (colorMode !== "static" && id.includes("-element-")) expect(options.map(({ beamDeg }) => beamDeg), id).not.toContain(10);
     }
     const only = (mode: "warm-dim" | "tunable-white") =>
       rows.filter(({ notOfferedIn }) => notOfferedIn?.colorModes?.includes(mode)).map(({ id }) => id.replace("visual-comfort-", ""));
     const beams = ["20deg", "30deg", "40deg", "60deg"];
-    const tenDegrees = ["element-3-adjustable-10deg", "element-3-fixed-10deg", "element-4-adjustable-10deg-low"];
-    const newTenDegrees = ["element-3-remodel-non-ic", "element-3-shallow-adjustable", "element-3-low-profile", "element-3-remodel-fixed"].map((name) => `${name}-10deg-high`);
+    // The Xicato modules come in white of one color only.
+    const xicato = (name: string, degrees = [21, 43, 60]) => ["xicato", "xicato-artist"].flatMap((series) => degrees.map((degree) => `${name}-${degree}deg-${series}`));
+    const tenDegrees = ["element-3-adjustable-10deg", ...xicato("element-3-adjustable"), "element-3-fixed-10deg", ...xicato("element-3-fixed"), "element-4-adjustable-10deg-low", ...xicato("element-4-adjustable")];
+    const brightest = ["18deg", "25deg", "40deg", "60deg"].map((beam) => `element-4-pro-adjustable-${beam}-36w`);
+    const highAndLow = (name: string, output: string) => ["", "-90cri"].flatMap((cri) => beams.map((beam) => `${name}-${beam}-${output}${cri}`));
     expect(only("warm-dim")).toEqual([
-      ...[...beams, "wall-wash"].map((beam) => `element-2-adjustable-${beam}-high`),
+      ...highAndLow("element-2-adjustable", "high"),
+      "element-2-adjustable-wall-wash-high",
       ...[...beams, "wall-wash"].map((beam) => `element-2-adjustable-${beam}-high-square`),
       ...tenDegrees,
       ...["wall-wash", "20deg", "40deg"].map((beam) => `encl-3-${beam}-15w`),
-      ...beams.map((beam) => `element-2-shallow-${beam}-high`),
+      ...highAndLow("element-2-shallow", "high"),
       ...beams.map((beam) => `element-2-shallow-${beam}-high-square`),
-      ...[...beams, "wall-wash"].map((beam) => `element-2-remodel-${beam}-high`),
-      ...newTenDegrees,
+      ...highAndLow("element-2-remodel", "high"),
+      "element-2-remodel-wall-wash-high",
+      "element-3-remodel-non-ic-10deg-high",
+      ...xicato("element-3-remodel-non-ic", [43, 60]),
+      ...["element-3-shallow-adjustable", "element-3-low-profile", "element-3-remodel-fixed"].map((name) => `${name}-10deg-high`),
       "element-4-fixed-10deg-low",
+      ...xicato("element-4-fixed"),
+      ...brightest,
+      // On the 48 V rail warm dim comes with the 60° optic only.
+      "element-rail-linear-5in-30deg",
+      "element-rail-linear-12in-30deg",
     ]);
     expect(only("tunable-white")).toEqual([
-      ...beams.map((beam) => `element-2-adjustable-${beam}-low`),
+      ...highAndLow("element-2-adjustable", "low"),
       ...tenDegrees,
-      ...beams.map((beam) => `element-2-shallow-${beam}-low`),
+      ...highAndLow("element-2-shallow", "low"),
       "element-4-fixed-10deg-low",
+      ...xicato("element-4-fixed"),
+      ...brightest,
     ]);
   });
 
@@ -191,7 +220,9 @@ describe("Visual Comfort lights", () => {
     // The Reflections sheet has no table, but the maker tested the 5 in dome in two colors.
     expect(lumens("reflections", "reflections-5in", 2700)).toBeCloseTo((684 * 461.8) / 668.6, 6);
     const without = lines.filter(({ colorMode, options }) => colorMode === "static" && !options.every(({ outputByCct }) => outputByCct));
-    expect(without.map(({ id }) => id.replace("visual-comfort-", ""))).toEqual([
+    expect(without.map(({ id }) => id.replace("visual-comfort-", "")).filter((id) => !id.startsWith("essence-"))).toEqual([
+      // The tables have no factor for the 95 CRI of the Xicato Artist Series.
+      ...["3-adjustable", "3-remodel-non-ic", "3-fixed", "4-adjustable", "4-fixed"].map((name) => `element-${name}`),
       "element-multiples-trimmed",
       ...["point-adjustable", "point-twist", "point-fixed", "track-adjustable", "rail-adjustable", "rail-fixed"].map((name) => `element-${name}`),
       "exo-pendant",
@@ -205,6 +236,17 @@ describe("Visual Comfort lights", () => {
       "entra-2-remodel",
       "entra-3",
       "entra-3-remodel-2026",
+      // Product pages and old sheets without a table.
+      "encl-4",
+      "encl-4-remodel",
+      "encl-3-ic-remodel",
+      "element-4-pro-fixed",
+      "element-multiples-open",
+      "sena-4",
+      "element-rail-linear",
+      "ace-head",
+      "exo-dual-ceiling",
+      "vale-step",
     ]);
     // The cylinders come in 80 CRI at 3500 K and in 90 CRI below it.
     const cylinder = ([2700, 3000, 3500] as const).map((cctK) => version("entra-2-cylinder", "entra-2-cylinder-20deg", cctK));
@@ -257,6 +299,8 @@ describe("Visual Comfort lights", () => {
       "visual-comfort-element-3-wall-wash-tunable-4000-1800k",
       // The sheet has High Output, but the maker's page now lists only Low Output.
       ...["20deg-high", "40deg-high", "65deg-high", "20deg-high-warm-dim", "40deg-high-warm-dim", "65deg-high-warm-dim"].map((name) => `visual-comfort-entra-3-adjustable-${name}`),
+      // Its transformer may be loaded to a third only.
+      "visual-comfort-ace-head-40deg",
     ]);
   });
 
