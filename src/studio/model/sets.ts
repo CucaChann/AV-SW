@@ -12,8 +12,9 @@ import { elementFrame, faceOf } from "../scene/frames";
 import { getFurniture } from "../scene/furniture";
 import { roomOf } from "../scene/roomOf";
 import { openSpace, type Face } from "../scene/shell";
+import { onCeiling } from "./placement";
 import { OFF_FLOOR } from "./standing";
-import type { Element, Room, Vec3 } from "./types";
+import type { Element, Fixture, LinearRun, Room, Vec3 } from "./types";
 
 /** Pieces closer than this belong together: nobody walks between them, metres. */
 const TOGETHER = 0.2;
@@ -52,8 +53,12 @@ const isRug = ({ kind }: Element) => kind === "rug";
 const areaOf = (item: Item) => Math.max(0, ...bodiesOf(item).map(({ shape }) => Math.abs(signedArea(shape))));
 const isNear = (item: Item, shape: Shape, within: number) => bodiesOf(item).some((body) => gapBetween(body.shape, shape) < within);
 
-/** The loose piece that a light hangs over, such as a table: pendants go with it. */
-export function pieceUnder(room: Room, elements: readonly Element[], [x, , z]: Vec3): Element | undefined {
+/** The loose piece that a pendant or a line of light on cables hangs over, such as a table. The light goes where that goes. */
+export function hangsOver(room: Room, elements: readonly Element[], light: Fixture | LinearRun): Element | undefined {
+  const [from, to] = "mount" in light ? [light.position, light.position] : [light.start, light.end];
+  const [x, y, z] = from.map((value, axis) => (value + to[axis]) / 2) as Vec3;
+  const hangs = "mount" in light ? light.mount === "pendant" : !light.slotId && light.normal[1] < -0.7 && !onCeiling(room, [x, y, z]);
+  if (!hangs) return undefined;
   return elements.find((element) => {
     const item = element.wall || isRug(element) ? null : itemOf(room, element);
     return item && isNear(item, [[x, z], [x + 0.001, z]], 0);

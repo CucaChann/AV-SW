@@ -16,7 +16,7 @@ import { isFurniture } from "./emptyRooms";
 import { elementsFor, floorsFor, isOpening, sizeOf } from "./fromPlan";
 import { removeZone, updateZone } from "./operations";
 import { elementSize, holdLight, holdPiece, onCeiling, TOUCHING, wallRange, type Look } from "./placement";
-import { pieceUnder, setsOf, type PieceSet } from "./sets";
+import { hangsOver, setsOf, type PieceSet } from "./sets";
 import { follow, holderFinder } from "./standing";
 import { turnedWith } from "./turned";
 import type { Element, Fixture, LinearRun, Room, StudioDocument, Vec3, WallId } from "./types";
@@ -301,13 +301,12 @@ function refit(document: StudioDocument, room: Room, catalog?: Catalog, plan?: {
     for (const [element, next] of untangle(was, now, before, places, sets)) places.set(element, next);
   }
   const pieces = new Map(document.elements.map((element) => [element.id, element]));
-  /** Pendants hang over a table or an island, and go where that goes. */
   const loose = own.filter(({ wall, ceiling }) => !wall && !ceiling);
-  const withTable = (fixture: Fixture): Fixture => {
-    const table = fixture.mount === "pendant" && pieceUnder(before, loose, fixture.position);
-    if (!table) return fixture;
-    const [[x, y, z], [dx, dz]] = [fixture.position, offsetOf(before, room, table, place(table))];
-    return { ...fixture, position: [x + dx, y, z + dz] };
+  /** How far something went that hangs over a table or an island: as far as that. */
+  const withTable = (light: Fixture | LinearRun) => {
+    const table = hangsOver(before, loose, light);
+    const [dx, dz] = table ? offsetOf(before, room, table, place(table)) : [0, 0];
+    return ([x, y, z]: Vec3): Vec3 => [x + dx, y, z + dz];
   };
 
   /** Slides a run along with the wall or ceiling it is on, then in from the walls; shortens it when it no longer fits. */
@@ -318,7 +317,8 @@ function refit(document: StudioDocument, room: Room, catalog?: Catalog, plan?: {
       return owner ? { ...run, ...onto(owner).run(run) } : run;
     }
     const holder = holderOf(run);
-    const { start, end, normal } = holder ? { ...run, ...onto(holder).run(run) } : run;
+    const over = withTable(run);
+    const { start, end, normal } = holder ? { ...run, ...onto(holder).run(run) } : { ...run, start: over(run.start), end: over(run.end) };
     const half: Point = [(end[0] - start[0]) / 2, (end[2] - start[2]) / 2];
     let middle: Point = [(start[0] + end[0]) / 2, (start[2] + end[2]) / 2];
     const wall = holder ? null : wallBehind(before, start, normal);
@@ -336,11 +336,11 @@ function refit(document: StudioDocument, room: Room, catalog?: Catalog, plan?: {
     // The channel hangs from the ceiling by its own height.
     const hangs = normal[1] < -0.7 && gaps.every((gap) => Math.abs(gap) < TOUCHING);
     const [first, last] = [walk(middle, half, -reach(-1)), walk(middle, half, reach(1))];
-    const over = (at: Point) => ceilingHeightAt(room, ...at);
+    const above = (at: Point) => ceilingHeightAt(room, ...at);
     // One on cables stays as high as it is, and under a low ceiling far enough from it that it still counts as hanging.
     const free = !holder && !hangs && normal[1] < -0.7;
-    const top = free ? Math.min(over(first), over(last)) - Math.min(BELOW_CEILING, ...gaps.filter((gap) => gap > TOUCHING)) : roomTop(room);
-    const settled = (at: Point, y: number, gap: number): Vec3 => [at[0], hangs ? over(at) - gap : Math.min(top, y), at[1]];
+    const top = free ? Math.min(above(first), above(last)) - Math.min(BELOW_CEILING, ...gaps.filter((gap) => gap > TOUCHING)) : roomTop(room);
+    const settled = (at: Point, y: number, gap: number): Vec3 => [at[0], hangs ? above(at) - gap : Math.min(top, y), at[1]];
     return { ...run, normal, start: settled(first, start[1], gaps[0]), end: settled(last, end[1], gaps[1]) };
   };
 
@@ -350,7 +350,7 @@ function refit(document: StudioDocument, room: Room, catalog?: Catalog, plan?: {
     fixtures: document.fixtures.map((fixture) => {
       const look = catalog && chosenVersion(catalog, fixture.product);
       const holder = holderOf(fixture);
-      const moved = holder ? { ...fixture, ...onto(holder).fixture(fixture) } : withTable(fixture);
+      const moved = holder ? { ...fixture, ...onto(holder).fixture(fixture) } : { ...fixture, position: withTable(fixture)(fixture.position) };
       const [x, y, z] = moved.position;
       if (fixture.mount === "ceiling" || fixture.mount === "pendant") {
         const [nx, nz] = settle(before, fixture, room, moved, look);

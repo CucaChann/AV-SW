@@ -3,7 +3,7 @@ import { along, cross2, distance, dot2, minus } from "../plan/geometry";
 import type { FloorPlan, Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
 import { isOpening, sizeOf } from "./fromPlan";
-import { pieceUnder, setsOf } from "./sets";
+import { hangsOver, setsOf } from "./sets";
 import { holderFinder } from "./standing";
 import type { Element, Fixture, LinearRun, StudioDocument, Vec3 } from "./types";
 
@@ -72,9 +72,8 @@ function waysOfPieces({ room, elements }: StudioDocument, { quarters, place }: W
     for (const piece of pieces) if (!piece.wall) ways.set(piece, go);
   }
   const loose = [...ways.keys()];
-  const under = (item: Element | Fixture | LinearRun) => holderOf(item) ?? ("mount" in item && item.mount === "pendant" ? pieceUnder(room, loose, item.position) : null);
   return (item) => {
-    let piece = "kind" in item ? item : under(item);
+    let piece = "kind" in item ? item : (holderOf(item) ?? hangsOver(room, loose, item) ?? null);
     for (let next = piece && holderOf(piece); next; next = holderOf(next)) piece = next;
     return (piece && ways.get(piece)) ?? place;
   };

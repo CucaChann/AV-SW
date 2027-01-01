@@ -6,9 +6,10 @@ import { HOUSES } from "../plan/testing/houses";
 import type { PlanDraft } from "../plan/types";
 import { roomOf } from "../scene/roomOf";
 import { isOpening, openingsOf, startFromPlan } from "./fromPlan";
+import { addRun } from "./operations";
 import { updatePlan } from "./roomChange";
 import { wayOf } from "./turned";
-import type { StudioDocument } from "./types";
+import type { StudioDocument, Vec3 } from "./types";
 
 const plans = Object.entries(HOUSES).map(([name, house]) => [name, settle(emptyDraft(), house)] as const);
 
@@ -77,5 +78,18 @@ describe("a furnished home", () => {
       const [now, to] = [piece, sofa].map(({ id }) => next.elements.find((element) => element.id === id)!);
       expect([now.x - to.x, now.z - to.z]).toEqual([expect.closeTo(piece.x - sofa.x, 4), expect.closeTo(piece.z - sofa.z, 4)]);
     }
+  });
+
+  it("has its lights over the middle of the table still when it grew", () => {
+    const { id, x, z } = home.elements.find(({ name }) => name.startsWith("Coffee table"))!;
+    const pendant = { ...light, id: "pendant", mount: "pendant" as const, position: [x, 2.8, z] as Vec3, normal: [0, -1, 0] as Vec3, drop: 1 };
+    const over = { ...home, fixtures: [pendant] };
+    const withLine = addRun(over, { product: light.product, start: [x - 0.3, 1.6, z], end: [x + 0.3, 1.6, z], normal: [0, -1, 0], zoneId: light.zoneId }).document;
+    const next = updatePlan(withLine, scalePlan(draftOf(home), 1.1));
+    const now = next.elements.find((element) => element.id === id)!;
+    expect(Math.hypot(now.x - x, now.z - z)).toBeGreaterThan(0.1);
+    expect(next.fixtures[0].position).toEqual([expect.closeTo(now.x, 4), 2.8, expect.closeTo(now.z, 4)]);
+    const { start, end } = next.runs[0];
+    expect([(start[0] + end[0]) / 2, start[1], (start[2] + end[2]) / 2]).toEqual([expect.closeTo(now.x, 4), 1.6, expect.closeTo(now.z, 4)]);
   });
 });

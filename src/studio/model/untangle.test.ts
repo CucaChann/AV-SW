@@ -50,11 +50,12 @@ describe("furniture, when a wall of its home moves by a foot", () => {
     expect(right.params.width).toBeLessThan(pieces(homeOf("flat"), right.name)[0].params.width);
   });
 
-  it("moves in sets, with the pendants over them", () => {
+  it("moves in sets, with the lights that hang over them", () => {
     const bare = homeOf("manor");
     const [{ x, z }] = pieces(bare, "Kitchen island, Kitchen");
-    const product = { familyId: "generic-pendant-globe", optionId: "generic-pendant-globe", cctK: 2700, finish: "" };
-    const home = addFixtures(bare, [{ product, mount: "pendant", position: [x + 0.3, bare.room.height, z], normal: [0, -1, 0] }]).document;
+    const choice = (id: string) => ({ familyId: id, optionId: id, cctK: 2700, finish: "" });
+    const withPendant = addFixtures(bare, [{ product: choice("generic-pendant-globe"), mount: "pendant", position: [x + 0.3, bare.room.height, z], normal: [0, -1, 0] }]).document;
+    const home = addRun(withPendant, { product: choice("generic-linear"), start: [x - 0.5, 1.7, z], end: [x + 0.5, 1.7, z], normal: [0, -1, 0], zoneId: bare.zones[0].id }).document;
     // The wall of the kitchen comes closer to its island.
     const next = withWall(home, "w11", -0.3);
     const wayOf = (id: string) => next.elements.find((element) => element.id === id)!.x - home.elements.find((element) => element.id === id)!.x;
@@ -62,6 +63,7 @@ describe("furniture, when a wall of its home moves by a foot", () => {
     expect(island).toBeGreaterThan(0.1);
     for (const { id } of pieces(home, "Bar stool, Kitchen")) expect(wayOf(id)).toBeCloseTo(island, 2);
     expect(next.fixtures[0].position[0]).toBeCloseTo(x + 0.3 + island, 2);
+    expect(next.runs[0].start).toEqual([expect.closeTo(x - 0.5 + island, 2), 1.7, expect.closeTo(z, 2)]);
   });
 
   it("still tells the room of the light in its edges", () => {
