@@ -313,6 +313,9 @@ function withoutCuts(outline: Point[]): Array<[Point, Point]> {
   return edges.filter(([a, b]) => key(a) !== key(b) && !known.has(`${key(b)} ${key(a)}`));
 }
 
+/** Areas with holes are cut open by a slit thinner than a hair, which is right in the middle of a wall more often than not: this far beside it there is wall, metres. */
+const BESIDE = 0.01;
+
 /** Pieces of wall drawn as dark areas. */
 export function barsOfFills(ready: Ready, uses: (shape: Ready["shapes"][number]) => boolean): Bar[] {
   const bars: Bar[] = [];
@@ -324,11 +327,8 @@ export function barsOfFills(ready: Ready, uses: (shape: Ready["shapes"][number])
     const edges = withoutCuts(outline);
     const proof = (shape.shade < 0.55 ? 2 : 1.3) * (shape.sort === "wall" ? 1.5 : 1);
     const runs = edgesOf(edges, ready);
-    const pairs = pairsOf(runs, 400).filter(({ low, high, from, to }) => {
-      const way = ready.ways[low.way];
-      const p = placeOn(way, (from + to) / 2, (low.at + high.at) / 2);
-      return isInside(outline, p);
-    });
+    const isSolid = ({ low, high, from, to }: Pair) => [-BESIDE, BESIDE].some((off) => isInside(outline, placeOn(ready.ways[low.way], (from + to) / 2 + off, (low.at + high.at) / 2)));
+    const pairs = pairsOf(runs, 400).filter(isSolid);
     const own = choose(pairs.map((pair) => ({ ...pair, score: -pair.thick, proof })), "fill");
     // A piece shorter than it is thick is only the end of another one, unless it is all there is.
     const long = own.filter(({ from, to, thick }) => to - from >= thick * 0.95);

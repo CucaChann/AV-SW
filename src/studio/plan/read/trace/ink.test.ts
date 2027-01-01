@@ -77,4 +77,11 @@ describe("inkOf", () => {
     const cut = inkOf(picture(600, 400, (x, y) => (x > 40 && x < 80 && y > 250 ? 25 : 255)));
     expect(at(cut, 60, 380)).toBeGreaterThan(190);
   });
+
+  it("doesn't take thick walls around one room for a table with the room as the sheet on it", () => {
+    const isRing = (x: number, y: number) => x >= 60 && x < 540 && y >= 50 && y < 350 && (x < 86 || x >= 514 || y < 76 || y >= 324);
+    const room = inkOf(picture(600, 400, (x, y) => (isRing(x, y) ? 25 : 255)));
+    for (const [x, y] of [[73, 200], [300, 63], [527, 200], [300, 337]]) expect(at(room, x, y)).toBeGreaterThan(190);
+    for (const [x, y] of [[30, 200], [300, 200], [300, 380]]) expect(at(room, x, y)).toBeLessThan(12);
+  });
 });

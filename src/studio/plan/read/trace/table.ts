@@ -85,17 +85,17 @@ function hasEdge(marks: Uint8Array, levels: Float32Array, grid: Grid) {
 
 /**
  * Whether what is outside can be a table and no wall that runs along the edge of
- * the picture: it shows around most of the sheet, and is uneven, or wider than
- * any wall somewhere.
+ * the picture: it is darker than the sheet around most of it, and is uneven, or
+ * wider than any wall somewhere. Thick walls around one room have paper outside.
  */
-function isTable(marks: Uint8Array, levels: Float32Array, { columns, rows }: Grid) {
+function isTable(marks: Uint8Array, levels: Float32Array, { columns, rows }: Grid, bright: number) {
   const outside = Uint8Array.from(marks, (mark) => (mark === OUTSIDE ? 1 : 0));
   let [shown, all] = [0, 0];
   for (let i = 0; i < marks.length; i += 1) {
     const [x, y] = [i % columns, Math.floor(i / columns)];
     if (x > 0 && x < columns - 1 && y > 0 && y < rows - 1) continue;
     all += 1;
-    shown += outside[i];
+    if (levels[i] < bright) shown += outside[i];
   }
   if (shown < all * 0.45) return false;
   const light = levels.filter((_, i) => outside[i]).sort();
@@ -124,7 +124,7 @@ export function aroundSheet(filled: Float32Array, levels: Float32Array, grid: Gr
     if (!marks[i] && (x === 0 || x === columns - 1 || i < columns || i >= marks.length - columns)) outside += flood(marks, i, OUTSIDE, grid, () => true);
   }
   // What is left between is on the sheet: walls and dark rooms.
-  if (marks.length - outside < filledOut(marks, grid) * 0.93 || !hasEdge(marks, levels, grid) || !isTable(marks, levels, grid)) return null;
+  if (marks.length - outside < filledOut(marks, grid) * 0.93 || !hasEdge(marks, levels, grid) || !isTable(marks, levels, grid, bright)) return null;
   // The edge of the sheet itself goes as well.
   const reach = Math.max(1, Math.round(Math.max(columns, rows) * 0.008));
   let out = Uint8Array.from(marks, (mark) => (mark === OUTSIDE ? 1 : 0));

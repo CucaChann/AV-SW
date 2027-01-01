@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { findPlan } from "../detect";
 import { placeRooms, pointsOf } from "../rooms";
 import { drawPlan, PLAIN, type Style } from "../testing/draw";
 import { HOUSES } from "../testing/houses";
+import { planOf } from "../testing/planOf";
+import type { PlanDraft } from "../types";
 import { traceImage } from "./picture";
 import { compare } from "./testing/compare";
 import { print, type Paper } from "./testing/raster";
@@ -44,6 +47,15 @@ describe("traceImage", () => {
     // Mostly letters that touch furniture.
     expect(found.falseLines).toBeLessThan(0.1);
   }, 30_000);
+
+  it("finds every room where the walls are drawn right through, without a gap for a door", () => {
+    const thick = planOf([[0, 0, 6.687, 0, 0.3], [6.687, 0, 6.687, 6.453, 0.3], [6.687, 6.453, 0, 6.453, 0.3], [0, 6.453, 0, 0, 0.3]]);
+    const homes: Array<[name: string, draft: PlanDraft, rooms: number]> = [["villa", HOUSES.villa, 12], ["manor", HOUSES.manor, 10], ["one room with thick walls", { plan: placeRooms(thick).plan, openings: [] }, 1]];
+    for (const [name, { plan }, rooms] of homes) for (const scale of [60, 86.7]) {
+      const { pixels } = print(drawPlan({ plan, openings: [] }, { ...PLAIN, walls: "filled", labels: false }), { scale });
+      expect(findPlan(traceImage(pixels, { name, paper: null }), { meters: 1 / scale }).draft.plan.rooms, `${name}, ${scale}`).toHaveLength(rooms);
+    }
+  }, 60_000);
 
   it("describes the picture as a sheet in pixels, the same every time", () => {
     const { pixels } = print(drawPlan(HOUSES.flat, { ...PLAIN, walls: "filled" }), { scale: 45 });

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { boundsOf } from "../geometry";
 import { toSheet } from "../lay";
+import { openRings } from "../read/trace/solids";
 import type { Sheet, SheetLine, SheetText } from "../read/types";
 import { drawPlan, placeInBuilding, PLAIN, roughen, sheetOf, traced, type OnSheet, type Roughness, type Style } from "../testing/draw";
 import { BAY, FLAT, HOUSES, THINGS, VILLA } from "../testing/houses";
 import { movePlan, scorePlan } from "../testing/score";
-import type { PlanDraft } from "../types";
+import type { PlanDraft, Point } from "../types";
 import { findPlan } from "./index";
 
 type Home = keyof typeof HOUSES;
@@ -303,6 +304,23 @@ describe("wide openings in outer walls", () => {
     // The side of a washer, as long as the window is wide.
     const panes: Line[] = [["", 200, 355, 230, 355], ["", 200, 357, 230, 357], ...box(200, 322, 32, 29)];
     expect(seen(house([200, 230], panes, "LAUNDRY"))).toEqual([["window", 30]]);
+  });
+});
+
+describe("walls filled in one piece", () => {
+  const loop = (x: number, y: number, w: number, d: number): Point[] => [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
+  /** Walls of 6 in around rooms, without a gap for a door, cut open the way it is done for pictures. */
+  const solid = (w: number, d: number, across: number, down: number): Sheet => {
+    const [cellW, cellD] = [(w - 6) / across, (d - 6) / down];
+    const rooms = Array.from({ length: across * down }, (_, i) => loop(6 + (i % across) * cellW, 6 + Math.floor(i / across) * cellD, cellW - 6, cellD - 6).reverse());
+    return { ...byHand(box(0, 0, w, d)), lines: [], fills: [{ outline: openRings(loop(0, 0, w, d), rooms), shade: 0.1, layer: 0 }] };
+  };
+
+  it.each([[1, 1, 4], [2, 1, 5], [3, 1, 6], [2, 2, 6]])("are all found around %i by %i rooms of any size", (across, down, walls) => {
+    for (const w of [301, 360, 412.6]) for (const d of [240, 333, 500.2]) {
+      const { draft, notes } = findPlan(solid(w, d, across, down), INCH);
+      expect([draft.plan.rooms.length, draft.plan.walls.length, notes], `${w} by ${d} in`).toEqual([across * down, walls, []]);
+    }
   });
 });
 
