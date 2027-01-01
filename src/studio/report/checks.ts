@@ -6,6 +6,7 @@ import { isPlasteredIn } from "../catalog/roles";
 import { tiltLimit, type Catalog } from "../catalog/types";
 import type { StudioDocument } from "../model/types";
 import type { SceneGeometry } from "../scene/types";
+import { blockedDoors } from "./blocked";
 import { planDrivers, type DriverPlan } from "./driverPlan";
 import {
   allLights,
@@ -349,6 +350,7 @@ export function findChecks(input: ReportInput, plan: DriverPlan = planDrivers(in
     ...productFindings(lights),
     ...mountingFindings(input, lights),
     ...pieceFindings(input),
+    ...blockedDoors(input),
     ...controlFindings(input),
     ...tiltFindings(fixtures),
     ...runFindings(input, runs),
