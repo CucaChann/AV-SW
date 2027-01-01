@@ -66,6 +66,11 @@ that goes through something else, floats, or blocks a door.
   and glass took its walls.
 - There are five pictures to hang, so they repeat in a large home.
 
+When walls move later, `model/roomChange.ts` and `model/untangle.ts` take the
+furniture along and keep pieces out of each other's way. In 150 such changes of
+five furnished homes, 20 left something too close. A message names most of it.
+Ways around the furniture that got too narrow aren't noticed.
+
 ## How the light is calculated
 
 1. Every product version becomes a candela table (`photometry/`). It comes from
@@ -76,14 +81,16 @@ that goes through something else, floats, or blocks a door.
    bounces between surfaces (`light/`). Strips, bars, rings, tubes and long rows
    of cells shine from their whole length, other lights from one point. The surface
    a light is built into gets none of its light, however the lamp leans. This runs
-   in web workers.
+   in web workers, for the room the camera is in first. After a change, only lamps
+   that shine on or past what changed are worked out again.
 3. Each zone is kept separately, so dimming, scenes and colors change at once
    without calculating again.
 4. Sun and sky (`daylight/`): the sun stands where it does at that place, day and
    time; clear sky from the SPECTRL2 model, overcast from the CIE formula, plus
    dusk, night and moonlight. Windows let it in through their glass.
 5. The picture on screen uses the same numbers as the light levels (`engine/`),
-   developed with the same film curve as Blender's AgX.
+   developed with the same film curve as Blender's AgX. Exposure and automatic
+   white balance go by the rooms in view.
 6. *Ray traced* (`trace/`, `rays/`) follows light paths from the camera through
    mirrors, glass and glossy surfaces, with lamps at their real size.
 
