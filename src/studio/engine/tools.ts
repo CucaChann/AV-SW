@@ -38,7 +38,7 @@ import type { Element, Fixture, LinearRun, ProductChoice, Selection, Vec3, WallI
 import { formatIlluminance, formatLength } from "../model/units";
 import { getElementDefinition } from "../scene/elements";
 import type { ElementSize } from "../scene/elements/builder";
-import { ceilingHeightAt, elementFrame, headingToVector, nearestWall, roomTop, wallFrame } from "../scene/frames";
+import { ceilingHeightAt, elementFrame, headingToVector, nearestWall, wallFrame } from "../scene/frames";
 import { isIn, shellOf, spaceAt } from "../scene/shell";
 import type { LightSlot } from "../scene/types";
 import type { OverlayItem } from "./overlay";

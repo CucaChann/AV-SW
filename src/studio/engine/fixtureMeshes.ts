@@ -7,7 +7,7 @@ import { type PlacedFixture, type PlacedRun, TRACK_JOINT } from "../light/assemb
 import type { Vec3 } from "../model/types";
 import { buildInGround, buildPendantCylinder, buildSurface, buildWallCylinder } from "./fixtureCylinders";
 import { addPanel, buildBar, buildRing, buildWallGlobe, buildWallPanel } from "./fixtureGlass";
-import { bodyMaterial, lensMaterial, partMaterial, ReflectorMaterial, type ReflectorName, reflectorOf } from "./fixtureMaterials";
+import { bodyMaterial, lensMaterial, ReflectorMaterial, type ReflectorName, reflectorOf } from "./fixtureMaterials";
 import { add, addRail, type FixtureVisual, frostedLens, gimbalShape, glowing, holderShape, orient } from "./fixtureParts";
 import { flange, knurled, type Profile, roundedBar, roundness, screw, shape, turn } from "./fixtureShapes";
 import { buildRow } from "./fixtureRows";

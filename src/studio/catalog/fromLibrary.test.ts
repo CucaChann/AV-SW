@@ -338,6 +338,43 @@ describe("library products in the studio", () => {
     expect(ring({ specs: { "physical.widthIn": spec(0.55) } })).toMatchObject({ group: "Linear", flush: true, options: [{ form: "linear" }] });
   });
 
+  describe("with several cells in a row", () => {
+    const rowIn = (change: Partial<Family>, ...rows: Array<Partial<Photometry>>) => libraryLights(library([family(change)], (rows.length ? rows : [{}]).map((item, i) => row({ id: `v${i}`, ...item }))))[0].row;
+    const bar = { category: "lighting.fixture", mounting: "track" } as const;
+
+    it("is a row where its record counts the cells or says how wide the light is across them", () => {
+      expect(rowIn({})).toBeUndefined();
+      expect(rowIn({ specs: { "optics.cellCount": spec(4) } })).toMatchObject({ kind: "cells", count: 4 });
+      const narrow = rowIn({ specs: { "physical.shortSideIn": spec(2) } });
+      expect(narrow).toMatchObject({ kind: "cells", short: 0.0508 });
+      expect(narrow?.count).toBeUndefined();
+      // Cells of a strip of light are not worth drawing.
+      expect(rowIn({ category: "lighting.linear", mounting: "linear-recessed", specs: { "optics.cellCount": spec(40) } }, { distribution: "linear-diffuse", lumensPerFt: 300, lumens: undefined, inputPowerW: undefined })).toBeUndefined();
+    });
+
+    it("tells lamps and heads that turn from cells that don't", () => {
+      const two = { "optics.cellCount": spec(2) };
+      expect(rowIn({ specs: { ...two, "optics.rotationDeg": spec(355) } })?.kind).toBe("lamps");
+      expect(rowIn({ specs: { ...two, "physical.headDiameterIn": spec(3) } })).toMatchObject({ kind: "heads", head: expect.closeTo(0.0762, 6) });
+    });
+
+    it("works out how far apart they are from two lengths of a bar", () => {
+      const light = rowIn(bar, { lengthIn: 8, cellCount: 8 }, { lengthIn: 14, cellCount: 20, label: "14 in" });
+      expect(light?.pitch).toBeCloseTo(0.0127, 6);
+      expect(rowIn(bar, { lengthIn: 8, cellCount: 8 })?.pitch).toBeUndefined();
+      // A bar on a track is a row even where nobody counted its cells.
+      expect(rowIn(bar, { lengthIn: 8 })).toMatchObject({ kind: "cells" });
+      expect(rowIn(bar)).toBeUndefined();
+    });
+
+    it("has round cells and no trim where its record says so", () => {
+      const four = { "optics.cellCount": spec(4) };
+      expect(rowIn({ specs: four, description: "Four round cells behind a slot." })?.round).toBe(true);
+      expect(rowIn({ specs: four, name: "Acme Slot Trimless" })?.bare).toBe(true);
+      expect(rowIn({ specs: four })).toMatchObject({ round: undefined, bare: undefined });
+    });
+  });
+
   it("aims a track light unless the sheet says it is fixed", () => {
     const [light] = libraryLights(library([family({ mounting: "track" })], [row(), row({ id: "fixed", aiming: "fixed" }), row({ id: "aimed", aiming: "adjustable" })]));
     expect(light.options.map((option) => tiltLimit({ family: light, option }))).toEqual([

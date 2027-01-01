@@ -229,11 +229,18 @@ def beam_strength(nodes, text, lumens, direction, flat):
     return nodes.math("DIVIDE", beam, nodes.math("MAXIMUM", nodes.math("ABSOLUTE", z), 0.001))
 
 
-def shape_beam(light, text, lumens):
+def shape_beam(light, text, lumens, horizon=None):
+    """
+    Gives a light the beam of an IES file. A built-in light has its lens behind the
+    surface around it: nothing goes back past that `horizon`, however a lamp leans.
+    """
     nodes = Nodes(light)
     toward = nodes.add("ShaderNodeNewGeometry").outputs["Incoming"]
     turned = nodes.add("ShaderNodeVectorTransform", {0: toward}, vector_type="NORMAL", convert_from="WORLD", convert_to="OBJECT")
     strength = beam_strength(nodes, text, lumens, turned.outputs[0], light.type == "AREA")
+    if horizon is not None:
+        ahead = nodes.add("ShaderNodeVectorMath", {0: toward, 1: to_blender(horizon)}, operation="DOT_PRODUCT").outputs["Value"]
+        strength = nodes.math("MULTIPLY", strength, nodes.math("GREATER_THAN", ahead, 0.0))
     emission = nodes.add("ShaderNodeEmission", {"Strength": strength})
     nodes.add("ShaderNodeOutputLight", {"Surface": emission.outputs[0]})
 
@@ -544,7 +551,7 @@ def add_fixture_light(collection, entry, files, parent):
     watts = entry["lumens"] / LUMENS_PER_WATT / light_units["SPOT"]
     text = files.get(entry["ies"])
     if text is not None:
-        shape_beam(light, text, entry["ies"]["lumens"])
+        shape_beam(light, text, entry["ies"]["lumens"], entry.get("horizon"))
         if not wide:
             # The cone only saves Blender from looking where the beam doesn't go.
             light.spot_size = min(math.pi, math.radians(entry["spreadDeg"] + 2))
@@ -570,7 +577,7 @@ def add_run_light(collection, entry, files, parent):
     light.shape = "RECTANGLE"
     text = None if entry["diffuse"] else files.get(entry["ies"])
     if text is not None:
-        shape_beam(light, text, entry["ies"]["lumens"])
+        shape_beam(light, text, entry["ies"]["lumens"], entry.get("horizon"))
     # The beam turns together with the rectangle. For a file measured across the
     # run, a quarter turn puts the beam right and swapping the sides the rectangle.
     turn = file_turn(entry, text)

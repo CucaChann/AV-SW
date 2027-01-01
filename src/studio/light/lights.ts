@@ -12,7 +12,12 @@ type LightBase = {
   output: number;
   /** Not in the picture on screen, so it is solved after everything that is. */
   later?: boolean;
+  /** For a light that is built in: the way the surface around it faces. That surface and all behind it get none of its light, however a lamp leans in there. */
+  horizon?: Vec3;
 };
+
+/** Whether a place, seen from a light, is behind the surface that the light is built into. */
+const isBehind = (horizon: Vec3 | undefined, dx: number, dy: number, dz: number) => horizon !== undefined && dx * horizon[0] + dy * horizon[1] + dz * horizon[2] <= 0;
 
 export type PointLight = LightBase & {
   kind: "point";
@@ -224,7 +229,7 @@ function pointLux({ samples, normals, twoSided }: Receivers, light: PointLight, 
   const [ax, ay, az] = light.axis;
   const [fx, fy, fz] = light.front;
   const [sx, sy, sz] = cross(light.axis, light.front);
-  const { table } = light;
+  const { table, horizon } = light;
   // A hair less, or a point right behind a light that shines all around would stay dark.
   const cosCutoff = Math.cos(table.cutoff) - 1e-9;
   const symmetric = table.cPlanes === 1;
@@ -233,6 +238,7 @@ function pointLux({ samples, normals, twoSided }: Receivers, light: PointLight, 
     const dx = samples[o] - lx;
     const dy = samples[o + 1] - ly;
     const dz = samples[o + 2] - lz;
+    if (isBehind(horizon, dx, dy, dz)) return 0;
     const distanceSq = Math.max(MIN_DISTANCE_SQ, dx * dx + dy * dy + dz * dz);
     if (table.peak < threshold * distanceSq) return 0;
     const inverse = 1 / Math.sqrt(distanceSq);
@@ -334,6 +340,7 @@ function lineDirect(
     const nx = normals[o];
     const ny = normals[o + 1];
     const nz = normals[o + 2];
+    if (isBehind(light.horizon, px - x0, py - y0, pz - z0)) continue;
 
     const t = Math.min(1, Math.max(0, ((px - x0) * vx + (py - y0) * vy + (pz - z0) * vz) / (length * length)));
     const nearest = Math.max(0.01, Math.hypot(px - x0 - vx * t, py - y0 - vy * t, pz - z0 - vz * t));
@@ -418,6 +425,7 @@ function ringDirect(
     const nx = normals[o];
     const ny = normals[o + 1];
     const nz = normals[o + 2];
+    if (isBehind(light.horizon, px - cx, py - cy, pz - cz)) continue;
 
     const above = (px - cx) * plane[0] + (py - cy) * plane[1] + (pz - cz) * plane[2];
     const beside = Math.sqrt(Math.max(0, (px - cx) ** 2 + (py - cy) ** 2 + (pz - cz) ** 2 - above * above));

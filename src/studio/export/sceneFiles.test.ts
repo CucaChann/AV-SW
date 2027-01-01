@@ -157,7 +157,8 @@ describe("the product library", () => {
       expect(Math.max(...text.split("\n").map((line) => line.length)), file).toBeLessThanOrEqual(254);
       expect(parseIes(text).lumens / lumens, file).toBeCloseTo(1, 1);
     }
-  });
+    // More than a thousand files, and the library keeps growing.
+  }, 240_000);
 });
 
 describe("IES files", () => {

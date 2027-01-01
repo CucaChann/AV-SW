@@ -13,8 +13,8 @@ import { exposureFor } from "../engine/exposure";
 import { buildFixture, buildRun, disposeVisual, type FixtureVisual } from "../engine/fixtureMeshes";
 import { outdoorsOf } from "../daylight/daylight";
 import { BANDS, type Band } from "../daylight/sky";
-import { BAND_BRIGHTNESS, sunOf, type LightPlan, type PlacedFixture } from "../light/assemble";
-import type { AreaLight, SunLight } from "../light/lights";
+import { BAND_BRIGHTNESS, isSunkIn, sunOf, type LightPlan, type PlacedFixture } from "../light/assemble";
+import { normalize, type AreaLight, type SunLight } from "../light/lights";
 import { activeScene } from "../model/operations";
 import type { LightingScene, Moment, Room, Site, StudioDocument, Vec3 } from "../model/types";
 import { withZoneTitles } from "../model/zones";
@@ -60,7 +60,9 @@ export type FixtureEntry = LightState & {
   zone: string;
   /** Where light leaves the fixture. */
   position: Vec3;
-  /** Its lens, for a light that hangs as a long bar. It runs along `front`. */
+  /** For a built-in light: the way the surface around it faces. That surface gets none of its light. */
+  horizon?: Vec3;
+  /** Its lens, for a light that hangs as a long bar or has a long row of cells. It runs along `front`. */
   strip?: { length: number; width: number };
   /** For a light that shines from all around a ring, or along an upright tube: lamps at these places stand in for it, each with the same share. */
   places?: Vec3[];
@@ -68,7 +70,7 @@ export type FixtureEntry = LightState & {
   luminance?: number;
   /** Aim. */
   axis: Vec3;
-  /** Direction of the 0 degree plane: toward the wall for a wall washer. */
+  /** Direction of the 0 degree plane: toward the wall for a wall washer, along the lens of a long bar. */
   front: Vec3;
   /** At full output, as are watts and candela. */
   lumens: number;
@@ -208,6 +210,7 @@ const ABOUT =
   "Colors are linear sRGB with luminance 1, so they never change the lumens.";
 
 const RAD = Math.PI / 180;
+const direction = ([a, b]: [Vec3, Vec3]) => normalize([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
 const stripOf = ([a, b]: [Vec3, Vec3], area: number) => {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   return { length: number(length), width: number(area / length) };
@@ -247,9 +250,10 @@ export function buildLightsFile(input: LightsFileInput): LightsFile {
       form: product.option.form,
       zone: zones.get(fixture.zoneId) ?? "",
       position: vector(placed.position),
+      ...(isSunkIn(product) ? { horizon: vector(normalize(fixture.normal)) } : {}),
       ...spread,
       axis: vector(placed.axis),
-      front: vector(placed.front),
+      front: vector(spread.strip ? direction(placed.ends!) : placed.front),
       lumens: number(product.lumens, 2),
       watts: number(product.watts, 2),
       candela: number(product.table.peak * product.lumens, 1),

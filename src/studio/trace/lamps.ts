@@ -41,7 +41,7 @@ export const LIT = new Float64Array(12);
 /** Squared roughness of lacquer. */
 export const COAT_ALPHA = 0.0064;
 
-const STRIDE = 32;
+const STRIDE = 36;
 /** Places in a lamp's numbers. */
 const AXIS = 3;
 const FRONT = 6;
@@ -59,6 +59,8 @@ const DISC = 21;
 const LIMIT = 27;
 /** 1 for a tube bent into a ring: c = 0 is the way it runs at each place. */
 const BENT = 29;
+/** The way the surface around a built-in lamp faces; zeros for all others. */
+const HORIZON = 30;
 
 const POINT = 0;
 const LINE = 1;
@@ -157,6 +159,7 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
     tables.push(table);
     // A little to spare: straight behind a lamp that shines all around, rounding would leave a dark point.
     put(CUTOFF, Math.cos(table.cutoff) - 1e-6);
+    if (light.horizon) put(HORIZON, ...light.horizon);
     if (output > 0) groups[light.kind === "sun" ? 2 : light.kind === "area" ? 1 : 0].push(i);
     if (light.kind === "point") {
       put(0, ...light.position, ...light.axis, ...light.front, ...cross(light.axis, light.front));
@@ -282,6 +285,7 @@ export function createLampSet(lamps: TraceLamp[], boxes: Boxes, reaches: Reaches
     let dx = AT[P] - tx;
     let dy = AT[P + 1] - ty;
     let dz = AT[P + 2] - tz;
+    if (dx * data[o + HORIZON] + dy * data[o + HORIZON + 1] + dz * data[o + HORIZON + 2] < 0) return;
     const d2 = Math.max(LEAST_DISTANCE_SQ, dx * dx + dy * dy + dz * dz);
     const inverse = 1 / Math.sqrt(d2);
     dx *= inverse;

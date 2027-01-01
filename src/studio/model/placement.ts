@@ -7,7 +7,7 @@ import { boundsOf, depthInside, distance, dot2, minus } from "../plan/geometry";
 import type { Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ElementSize } from "../scene/elements/builder";
-import { ceilingHeightAt, elementFrame, faceOf, headingOf, headingToVector, nearestWall, roomTop, wallBehind, wallHeight, wallLength, wallNormal } from "../scene/frames";
+import { ceilingHeightAt, elementFrame, faceOf, headingOf, headingToVector, nearestWall, wallBehind, wallHeight, wallLength, wallNormal } from "../scene/frames";
 import { roomAround } from "../scene/roomOf";
 import { getFurniture } from "../scene/furniture";
 import { isIn, openSpace, spaceNear, topOf } from "../scene/shell";

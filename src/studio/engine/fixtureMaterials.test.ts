@@ -21,6 +21,7 @@ describe("finishes with two colors", () => {
     expect(names("White-Black")).toEqual(["White", "Black"]);
     expect(names("White - Gold Matt")).toEqual(["White", "Gold Matt"]);
     expect(names("White with black inside")).toEqual(["White", "black"]);
+    expect(names("Black Fixture Crystal Baffle")).toEqual(["Black", "Crystal"]);
   });
 
   it("leaves finishes of one color whole", () => {

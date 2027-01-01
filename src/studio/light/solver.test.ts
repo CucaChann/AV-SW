@@ -122,6 +122,24 @@ describe("direct light", () => {
     expect(luxAt(downlight(), [0, 3.5, 0], [0, -1, 0])).toBe(0);
   });
 
+  it("keeps a built-in light from the surface around it, however its lamp leans", () => {
+    const leaning = (Math.PI * 35) / 180;
+    const axis: Vec3 = [Math.sin(leaning), -Math.cos(leaning), 0];
+    const open = downlight({ position: [0, 2.692, 0], axis });
+    const lines: LineLight = { ...open, kind: "line", start: [-0.2, 2.692, 0], end: [0.2, 2.692, 0] };
+    const ring: RingLight = { ...open, kind: "ring", center: [0, 2.692, 0], halfU: [0.3, 0, 0], halfV: [0, 0, 0.3] };
+    for (const light of [open, lines, ring]) {
+      const builtIn: Light = { ...light, horizon: [0, -1, 0] };
+      // The ceiling it is in, which gets a bright patch without it, and one that is higher beside it.
+      for (const height of [2.7, 2.9]) {
+        expect(luxAt(light, [0.6, height, 0], [0, -1, 0]), light.kind).toBeGreaterThan(5);
+        expect(luxAt(builtIn, [0.6, height, 0], [0, -1, 0]), light.kind).toBe(0);
+      }
+      for (const x of [-1, 0, 1, 3]) expect(luxAt(builtIn, [x, 0, 0]), light.kind).toBe(luxAt(light, [x, 0, 0]));
+      expect(luxAt(builtIn, [2, 2.4, 0], [-1, 0, 0]), light.kind).toBe(luxAt(light, [2, 2.4, 0], [-1, 0, 0]));
+    }
+  });
+
   it("reaches the spot right above a light that shines all around", () => {
     const globe = downlight({ position: [0.3, 0, -0.2], table: omniTable() });
     for (let height = 0.5; height < 3; height += 0.13) {

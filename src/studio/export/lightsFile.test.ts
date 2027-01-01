@@ -185,6 +185,9 @@ describe("lights.json details", () => {
     expect(recessed.opening?.center).toEqual([1, 2.7, -0.5]);
     expect(recessed.opening?.radius).toBeGreaterThan(0.01);
     expect(pendant.opening).toBeNull();
+    // And that the ceiling around it gets none of its light.
+    expect(recessed.horizon).toEqual([0, -1, 0]);
+    expect(pendant.horizon).toBeUndefined();
   });
 
   it("knows how long a trim with several cells is, and how small its cells are", () => {
@@ -202,6 +205,8 @@ describe("lights.json details", () => {
     // The long bar shines along its cells.
     const bar = entry(BAR_ROW).entry;
     expect(bar.position[1]).toBeLessThan(2.7);
+    expect(bar.strip!.length).toBeGreaterThan(0.25);
+    expect(Math.abs(bar.front[0])).toBe(1);
     expect(numbers(bar).every(Number.isFinite)).toBe(true);
   });
 

@@ -109,6 +109,22 @@ describe("direct light in the ray tracer", () => {
     }
   });
 
+  it("gives the surface around a built-in lamp none of its light", () => {
+    const axis: Vec3 = [-0.6, 0.8, 0];
+    const leaning = { ...base, kind: "point" as const, output: 900, position: [1, 0.008, 0.9] as Vec3, axis, front: [0.8, 0.6, 0] as Vec3, table: beamTable({ beamDeg: 60 }) };
+    const row: Light = { ...leaning, kind: "line", start: [1, 0.008, 0.7], end: [1, 0.008, 1.1] };
+    for (const light of [leaning, row]) {
+      expect(traced([light], 0.7, 0.9).lux, light.kind).toBeGreaterThan(5);
+      expect(traced([{ ...light, horizon: [0, 1, 0] }], 0.7, 0.9).lux, light.kind).toBe(0);
+      const above: Light = { ...light, axis: [-axis[0], -axis[1], 0], ...(light.kind === "line" ? { start: [1, 1.9, 0.7], end: [1, 1.9, 1.1] } : { position: [1, 1.9, 0.9] }) } as Light;
+      const facing = traced([above], 1.2, 0.9).lux;
+      expect(facing, light.kind).toBeGreaterThan(50);
+      // Built into something above, the floor is in front of it; built into the floor, it isn't.
+      expect(traced([{ ...above, horizon: [0, -1, 0] }], 1.2, 0.9).lux, light.kind).toBe(facing);
+      expect(traced([{ ...above, horizon: [0, 1, 0] }], 1.2, 0.9).lux, light.kind).toBe(0);
+    }
+  });
+
   it("adds up many lamps by trying only a few of them", () => {
     const many = Array.from({ length: 24 }, (_, i): Light => ({ ...spot, position: [(i % 6) * 0.5 - 1.2, 2.4, Math.floor(i / 6) * 0.6 - 1], output: 200 + 40 * i }));
     for (const [x, z] of [[0.3, 0.1], [-0.8, 0], [-0.8, 0.9]]) {

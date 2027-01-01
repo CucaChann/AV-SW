@@ -281,9 +281,12 @@ export const TUBE_END = 0.04;
 /** How every piece of a glowing tube shines. */
 const TUBE = tubeTable();
 
+/** Its lens is behind the surface around it, which gets none of its light. A step light can have a hood in front of the wall. */
+export const isSunkIn = ({ option: { form } }: Pick<ResolvedProduct, "option">) => FORMS[form].builtIn && form !== "step";
+
 /** The light of a fixture for the solver, from where it really comes: a point, along a line, or all around a ring. */
 function lightOf({ fixture, product, position, axis, front, ends, ring, layer }: PlacedFixture): Light {
-  const light = { id: `fixture/${fixture.id}`, layer, output: product.lumens };
+  const light = { id: `fixture/${fixture.id}`, layer, output: product.lumens, ...(isSunkIn(product) ? { horizon: normalize(fixture.normal) } : {}) };
   // A loaded file was measured on the whole light as it hangs, a tube from the catalog shines the same at every place.
   const tube = isTube(product.option) && !product.measured;
   const table = tube ? TUBE : product.table;

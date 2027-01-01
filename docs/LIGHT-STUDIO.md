@@ -74,7 +74,8 @@ that goes through something else, floats, or blocks a door.
    center candela, 124 are within 1 %, 235 within 5 % and 290 within 10 %.
 2. Direct light is worked out at every point of the room with shadow rays, then
    bounces between surfaces (`light/`). Strips, bars, rings, tubes and long rows
-   of cells shine from their whole length, other lights from one point. This runs
+   of cells shine from their whole length, other lights from one point. The surface
+   a light is built into gets none of its light, however the lamp leans. This runs
    in web workers.
 3. Each zone is kept separately, so dimming, scenes and colors change at once
    without calculating again.

@@ -109,6 +109,22 @@ describe("lights that shine more than one way", () => {
     close(fixtures[0].position, [0.2, 1.7, 0.1]);
   });
 
+  it("knows the surface that a light is built into, which gets none of its light", () => {
+    type Place = Pick<Fixture, "mount" | "position" | "normal">;
+    const horizonOf = (familyId: string, place: Place) => {
+      const { document } = addFixtures({ ...room, fixtures: [] }, [{ product: defaultChoice(catalog.get(familyId)!), ...place, tilt: 20 }]);
+      const { lights } = assembleLights(document, buildScene(document), catalog, new LayerTable());
+      return lights.find(({ id }) => id.startsWith("fixture/"))?.horizon;
+    };
+    const ceiling: Place = { mount: "ceiling", position: [0.3, 2.7, 0.2], normal: [0, -1, 0] };
+    expect(horizonOf("generic-adjustable", ceiling)).toEqual([0, -1, 0]);
+    expect(horizonOf("generic-downlight", ceiling)).toEqual([0, -1, 0]);
+    expect(horizonOf("generic-in-ground", { mount: "floor", position: [0.3, 0, 0.2], normal: [0, 1, 0] })).toEqual([0, 1, 0]);
+    // These stand in front of it, and light it.
+    for (const id of ["generic-track", "generic-surface"]) expect(horizonOf(id, ceiling), id).toBeUndefined();
+    expect(horizonOf("generic-sconce", { mount: "wall", position: [0.3, 1.6, -2], normal: [0, 0, 1] })).toBeUndefined();
+  });
+
   describe("from several cells in a row", () => {
     const own = createCatalog([TRIM_ROW, BOX_ROW, HEAD_ROW, BAR_ROW, { ...BAR_ROW, id: "wash-row", options: BAR_ROW.options.map((option) => ({ ...option, distribution: "wall-wash" })) }]);
     const shine = (familyId: string, size = 0, heading = 0) => {
