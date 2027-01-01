@@ -3,6 +3,7 @@ import type { ControlType, ProductChoice } from "../model/types";
 import { defaultChoice } from "../model/operations";
 import type { MeasuredBeam } from "../photometry/distribution";
 import { groupBy, wordList } from "../report/format";
+import { isHangingLine } from "./forms";
 import { tiltLimit, type Catalog, type ColorMode, type FixtureForm, type LightFamily, type LightOption } from "./types";
 
 export type LayoutRole = "general" | "accent" | "wash" | "track" | "cove" | "shelf" | "counter" | "path" | "grazer";
@@ -96,8 +97,8 @@ function misfit(role: RoleSpec, family: LightFamily, option: LightOption): numbe
   if (!role.forms.includes(option.form) || !role.distributions.includes(option.distribution)) return null;
   // A lamp needs someone else's light around it, and that is for a person to choose.
   if (family.lamp) return null;
-  // Track bars come in one length; built-in light has to follow the millwork.
-  if (option.pieceLength) return null;
+  // Track bars come in one length; built-in light has to follow the millwork, and doesn't hang in the open.
+  if (option.pieceLength || isHangingLine(option)) return null;
   if (role.aims && tiltLimit({ family, option }).degrees < role.aims) return null;
   const output = option.form === "linear" ? option.lumensPerFt : option.lumens;
   if (!output) return null;

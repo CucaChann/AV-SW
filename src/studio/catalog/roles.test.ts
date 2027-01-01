@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "./generic";
 import { brandProduct, brandsFor, type BrandChoice, type LayoutRole } from "./roles";
+import { HANGING_BAR, SHELF_LIGHT } from "./testing/lines";
 import { createCatalog, type ColorMode, type LightFamily, type LightOption } from "./types";
 import { studioCatalog } from ".";
 
@@ -85,6 +86,14 @@ describe("what a first layout starts from", () => {
     const bends = { ...family("bends", "static", [option({ id: "bends", form: "adjustable", beamDeg: 30, lumens: 900 })]), maxTilt: 40 };
     const aims = (tilt?: number) => brandProduct("accent", createCatalog([stiff, bends]), { recessed: "Acme" }, { tilt })?.optionId;
     expect([aims(), aims(28), aims(35), aims(50)]).toEqual(["stiff", "stiff", "bends", undefined]);
+  });
+
+  it("is mounted on something, not hung in the open, along millwork and ceilings", () => {
+    const catalog = createCatalog([HANGING_BAR, SHELF_LIGHT]);
+    for (const role of ["cove", "shelf", "counter", "path"] as const) {
+      expect(brandProduct(role, createCatalog([HANGING_BAR]), { linear: "Acme" }), role).toBeNull();
+      expect(brandProduct(role, catalog, { linear: "Acme" })!.familyId, role).toBe(SHELF_LIGHT.id);
+    }
   });
 
   it("is a rigid profile with one flat lens on a shelf", () => {

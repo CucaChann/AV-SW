@@ -1,16 +1,17 @@
 /** Settings of whatever is selected, floating over the picture so the view doesn't move. */
 import { useState, type ReactNode } from "react";
-import { extentOf } from "../catalog/bodies";
+import { extentOf, lineOf } from "../catalog/bodies";
 import { sameChange, sameVersion } from "../catalog/colors";
-import { FORMS } from "../catalog/forms";
+import { FORMS, isHangingLine } from "../catalog/forms";
 import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
 import { tiltLimit, type Catalog } from "../catalog/types";
 import { lightArt, lightEdges, productForJob, washWall } from "../layout/apply";
 import { landing } from "../layout/landing";
 import { ART_AIMING_DEG } from "../layout/rules";
 import { dropOf, placeFixture } from "../light/assemble";
+import { atHeight, cableLength, cablesOf, hangRange, lowEnough, settleLine, type Line } from "../model/hanging";
 import { anchorRuns, canReplace, duplicateSelection, moveElement, moveToWall, removeSelection, replaceProduct, updateElement, updateFixture, updateRun } from "../model/operations";
-import { dropRange, elementSize, fitAt, holdPiece, movedTo, pieceRange, wallRange } from "../model/placement";
+import { dropRange, elementSize, fitAt, holdPiece, movedTo, pieceRange, roomAhead, wallRange } from "../model/placement";
 import { updateRoom } from "../model/roomChange";
 import type { Element, Fixture, LedPlacement, LinearRun, ProductChoice, Room, SurfaceId, Vec3, WallId } from "../model/types";
 import { formatAbout, formatIlluminance, formatLength, type UnitSystem } from "../model/units";
@@ -95,7 +96,7 @@ function ProductSection({ item }: { item: Fixture | LinearRun }) {
   const alike = [...document.fixtures, ...document.runs].filter(({ product }) => sameVersion(product, item.product));
   const change = (after: ProductChoice) => {
     const before = item.product;
-    if (!canReplace(item, after, catalog)) return notify(`That can't be mounted where ${item.tag} is`);
+    if (!canReplace(document, item, after, catalog)) return notify(`That can't be mounted where ${item.tag} is`);
     const lights = together ? alike : [item];
     store.change((doc) => replaceProduct(doc, lights.map(({ id }) => id), (own) => sameChange(catalog, own, before, after), catalog));
     if (!sameVersion(before, after) && lights.some(({ product }) => product.iesId)) notify("The IES file was for the other version, so this one uses catalog numbers");
@@ -259,6 +260,36 @@ function FixtureInspector({ fixture }: { fixture: Fixture }) {
   );
 }
 
+const TooLong = ({ holds, longest, units }: { holds: "cable" | "stem"; longest: number; units: UnitSystem }) => (
+  <p className="st-note is-warning">
+    The longest {holds} the maker lists is {formatLength(longest, units)}. Hang it higher, or ask for a longer one.
+  </p>
+);
+
+/** How low a line of light hangs, or how long its cables are, which comes to the same. */
+function LineHeight({ run, product, onHang }: { run: LinearRun; product: ResolvedProduct; onHang(line: Line): void }) {
+  const { document } = useStudioState();
+  const { units } = document.view;
+  const { before } = lineOf(product);
+  const [low, high] = hangRange(document, run, product);
+  const y = lowEnough(document.room, run, product);
+  const cable = cableLength(cablesOf(document.room, atHeight(run, y), product));
+  const longest = product.option.longestDrop?.length;
+  return (
+    <>
+      <div className="st-row">
+        <Field label="Lower edge above floor">
+          <LengthInput value={y - before} units={units} min={low - before} max={high - before} onCommit={(edge) => onHang(atHeight(run, edge + before))} />
+        </Field>
+        <Field label="Cable length">
+          <LengthInput value={cable} units={units} min={cable + y - high} max={cable + y - low} onCommit={(length) => onHang(atHeight(run, y + cable - length))} />
+        </Field>
+      </div>
+      {longest && cable > longest + 0.002 ? <TooLong holds="cable" longest={longest} units={units} /> : null}
+    </>
+  );
+}
+
 /** How high a pendant hangs, both as people ask for it and as it is ordered. */
 function PendantHeight({ fixture, product, onDrop }: { fixture: Fixture; product: ResolvedProduct; onDrop(drop: number): void }) {
   const { document } = useStudioState();
@@ -281,11 +312,7 @@ function PendantHeight({ fixture, product, onDrop }: { fixture: Fixture; product
           <LengthInput value={drop - above} units={units} min={least - above} max={most - above} onCommit={(length) => onDrop(length + above)} />
         </Field>
       </div>
-      {tooLong ? (
-        <p className="st-note is-warning">
-          The longest {holds} the maker lists is {formatLength(longest.length, units)}. Hang it higher, or ask for a longer one.
-        </p>
-      ) : null}
+      {tooLong ? <TooLong holds={holds} longest={longest.length} units={units} /> : null}
       {stems ? (
         <p className={closest === null ? "st-note" : "st-note is-warning"}>
           Comes with stems of {stems.text}.{closest === null ? "" : ` The closest is ${formatLength(closest, units)}.`}
@@ -317,9 +344,11 @@ function RunInspector({ run }: { run: LinearRun }) {
   const watts = product.wattsPerMeter * lit;
   const asymmetric = product.option.distribution === "wall-wash" || (product.option.measured?.peakDeg ?? 0) > 3;
   const owner = slot && (document.elements.find((element) => element.id === slot.ownerId)?.name ?? "Ceiling");
+  const hangs = isHangingLine(product.option);
+  const way = end.map((value, i) => (value - start[i]) / (length || 1)) as Vec3;
   const resize = (next: number) => {
-    const scale = next / length;
-    set({ end: start.map((value, i) => value + (end[i] - value) * scale) as Vec3 });
+    const line = { start, end: start.map((value, i) => value + way[i] * next) as Vec3 };
+    set(hangs ? settleLine(document, line, product) : { end: line.end });
   };
   return (
     <Shell kicker={run.tag} title={productTitle(catalog, run.product)} copies={!run.slotId}>
@@ -332,7 +361,7 @@ function RunInspector({ run }: { run: LinearRun }) {
           </p>
         ) : (
           <Field label="Channel length" hint={run.slotId ? "The edge this was on is gone, so the run stays where it was." : undefined}>
-            <LengthInput value={length} units={units} min={0.05} max={20} onCommit={resize} />
+            <LengthInput value={length} units={units} min={0.05} max={Math.max(0.05, Math.min(20, roomAhead(document.room, start, run.normal, way)))} onCommit={resize} />
           </Field>
         )}
         <div className="st-field">
@@ -345,15 +374,24 @@ function RunInspector({ run }: { run: LinearRun }) {
           </Field>
         ) : null}
       </Section>
-      <Section title="Aim">
-        <div className="st-field">
-          <span>
-            Lean <b>{Math.round(run.roll)}°</b>
-          </span>
-          <Slider value={run.roll} min={-90} max={90} step={5} onChange={(roll) => set({ roll }, "roll")} onSettle={() => store.settle()} label="Lean" valueText={`${Math.round(run.roll)} degrees`} />
-        </div>
-        {asymmetric ? <Toggle checked={run.flip === true} onChange={(flip) => set({ flip })} label="Turned around, to throw the other way" /> : null}
-      </Section>
+      {hangs ? (
+        <Section title="Height">
+          <LineHeight run={run} product={product} onHang={set} />
+        </Section>
+      ) : null}
+      {asymmetric || !hangs ? (
+        <Section title="Aim">
+          {hangs ? null : (
+            <div className="st-field">
+              <span>
+                Lean <b>{Math.round(run.roll)}°</b>
+              </span>
+              <Slider value={run.roll} min={-90} max={90} step={5} onChange={(roll) => set({ roll }, "roll")} onSettle={() => store.settle()} label="Lean" valueText={`${Math.round(run.roll)} degrees`} />
+            </div>
+          )}
+          {asymmetric ? <Toggle checked={run.flip === true} onChange={(flip) => set({ flip })} label="Turned around, to throw the other way" /> : null}
+        </Section>
+      ) : null}
       <dl className="st-facts">
         <div>
           <dt>Light</dt>

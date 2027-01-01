@@ -4,6 +4,7 @@
  */
 import { dropOf } from "../light/assemble";
 import { dot } from "../light/lights";
+import { cableLength, hangRange } from "../model/hanging";
 import { dropRange } from "../model/placement";
 import type { Room, Vec3 } from "../model/types";
 import { formatLength } from "../model/units";
@@ -14,8 +15,8 @@ import { theSurface } from "../scene/surfaceNames";
 import type { SceneGeometry, SceneMesh } from "../scene/types";
 import { findingFor, lightNames, them, type Finding, type LightFacts } from "./findings";
 import { groupBy } from "./format";
-import { closestStem, hangingLength, lowerEdge } from "./heights";
-import type { FixtureFacts, ReportInput } from "./input";
+import { closestStem, hangingLength, lineEdge, lowerEdge } from "./heights";
+import type { FixtureFacts, ReportInput, RunFacts } from "./input";
 import { productName } from "./product";
 
 /** Metres a light may sit off its surface before it is worth mentioning. */
@@ -128,6 +129,7 @@ function sharedSpots(fixtures: FixtureFacts[]) {
 }
 
 const asLight = (facts: FixtureFacts): LightFacts => ({ ...facts, kind: "fixture" });
+const asLine = (facts: RunFacts): LightFacts => ({ ...facts, kind: "run" });
 
 export function mountingFindings(input: ReportInput, lights: LightFacts[]): Finding[] {
   const { room } = input.document;
@@ -168,6 +170,7 @@ export function mountingFindings(input: ReportInput, lights: LightFacts[]): Find
   }
 
   const hanging = input.fixtures.filter(({ fixture }) => fixture.mount === "pendant");
+  const lines = input.runs.filter(({ cables }) => cables.length > 0);
   const sunken = hanging.filter((facts) => lowerEdge(facts) < -SLACK).map(asLight);
   if (sunken.length > 0) {
     findings.push(
@@ -180,9 +183,12 @@ export function mountingFindings(input: ReportInput, lights: LightFacts[]): Find
     );
   }
 
-  const inFurniture = hanging
-    .filter((facts) => lowerEdge(facts) >= -SLACK && dropOf(facts.fixture, facts.product) > dropRange(input.document, facts.fixture.position, facts.product, facts.fixture.heading)[1] + 0.05)
-    .map(asLight);
+  const inFurniture = [
+    ...hanging
+      .filter((facts) => lowerEdge(facts) >= -SLACK && dropOf(facts.fixture, facts.product) > dropRange(input.document, facts.fixture.position, facts.product, facts.fixture.heading)[1] + 0.05)
+      .map(asLight),
+    ...lines.filter((facts) => lineEdge(facts) >= -SLACK && facts.start[1] < hangRange(input.document, facts, facts.product)[0] - 0.05).map(asLine),
+  ];
   if (inFurniture.length > 0) {
     findings.push(
       findingFor(inFurniture, {
@@ -195,12 +201,12 @@ export function mountingFindings(input: ReportInput, lights: LightFacts[]): Find
   }
 
   // One line of pendants can come on a cable and on a stem.
-  const suspension = ({ product: { family, option } }: FixtureFacts) => `${family.id} ${option.hangsOn}`;
-  const tooLow = hanging.filter((facts) => hangingLength(facts) > (facts.product.option.longestDrop?.length ?? Infinity) + SLACK / 10);
-  for (const group of groupBy(tooLow, suspension)) {
-    const [{ product }] = group;
+  const suspension = ({ product: { family, option } }: Pick<LightFacts, "product">) => `${family.id} ${option.hangsOn}`;
+  const tooLong = ({ option }: LightFacts["product"], length: number) => length > (option.longestDrop?.length ?? Infinity) + SLACK / 10;
+  const tooLow = hanging.filter((facts) => tooLong(facts.product, hangingLength(facts)));
+  for (const members of groupBy([...tooLow.map(asLight), ...lines.filter(({ product, cables }) => tooLong(product, cableLength(cables))).map(asLine)], suspension)) {
+    const [{ product }] = members;
     const longest = product.option.longestDrop!;
-    const members = group.map(asLight);
     findings.push(
       findingFor(members, {
         topic: "cable",

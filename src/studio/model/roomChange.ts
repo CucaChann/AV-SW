@@ -18,6 +18,9 @@ const FAR = 1.5;
 /** What was at the end of a wall may be this far past it now, metres. */
 const PAST = 0.3;
 
+/** What hangs in the open stays at least this far below a ceiling that came down, metres. */
+const BELOW_CEILING = 0.1;
+
 /** A piece that a wall pushed along stops this far from it, clear of the baseboard. */
 const OFF_WALL = 0.02;
 
@@ -176,11 +179,13 @@ function refit(document: StudioDocument, room: Room): StudioDocument {
     const gaps = [start, end].map(([x, y, z]) => ceilingHeightAt(of, x, z) - y);
     // The channel hangs from the ceiling by its own height.
     const hangs = normal[1] < -0.7 && gaps.every((gap) => Math.abs(gap) < TOUCHING);
-    const settled = (y: number, share: number, gap: number): Vec3 => {
-      const [x, z] = walk(middle, half, share);
-      return [x, hangs ? ceilingHeightAt(room, x, z) - gap : Math.min(roomTop(room), y), z];
-    };
-    return { ...run, normal, start: settled(start[1], -reach(-1), gaps[0]), end: settled(end[1], reach(1), gaps[1]) };
+    const [first, last] = [walk(middle, half, -reach(-1)), walk(middle, half, reach(1))];
+    const over = (at: Point) => ceilingHeightAt(room, ...at);
+    // One on cables stays as high as it is, and under a low ceiling far enough from it that it still counts as hanging.
+    const free = !holder && !hangs && normal[1] < -0.7;
+    const top = free ? Math.min(over(first), over(last)) - Math.min(BELOW_CEILING, ...gaps.filter((gap) => gap > TOUCHING)) : roomTop(room);
+    const settled = (at: Point, y: number, gap: number): Vec3 => [at[0], hangs ? over(at) - gap : Math.min(top, y), at[1]];
+    return { ...run, normal, start: settled(first, start[1], gaps[0]), end: settled(last, end[1], gaps[1]) };
   };
 
   const slots = new Set(shellOf(room).spaces.flatMap((space) => (hasPlan(room) ? ceilingSlots(space).map(({ id }) => id) : [])));

@@ -1,6 +1,7 @@
 /** Edits to a studio document. Every function returns a new document and leaves the old one alone. */
-import { extentOf, reachOf } from "../catalog/bodies";
+import { extentOf, lineOf, reachOf } from "../catalog/bodies";
 import { inColor } from "../catalog/colors";
+import { isHangingLine } from "../catalog/forms";
 import { firstHolder } from "../catalog/lamps";
 import { chosenVersion } from "../catalog/resolve";
 import { tiltLimit, washTilt, type Catalog, type LightFamily, type LightOption } from "../catalog/types";
@@ -8,10 +9,11 @@ import { needsFlip } from "../light/aiming";
 import { cross, normalize } from "../light/lights";
 import { distance } from "../plan/geometry";
 import type { Point } from "../plan/types";
-import { elementFrame } from "../scene/frames";
+import { ceilingHeightAt, elementFrame } from "../scene/frames";
 import type { LightSlot } from "../scene/types";
+import { atHeight, hangLine, moveLine, settleLine } from "./hanging";
 import { newId } from "./ids";
-import { dropRange, firstDrop, fitAt, holdPiece, mountAccepts, mountFor, movedTo, onCeiling, pieceRange, slideRun } from "./placement";
+import { CHANNEL_LIFT, dropRange, firstDrop, fitAt, holdPiece, mountAccepts, mountFor, movedTo, onCeiling, pieceRange, slideRun } from "./placement";
 import { follow, groundUnder, holderFinder, loadOf, standsOnFloor, type Load } from "./standing";
 import type {
   ControlType,
@@ -271,7 +273,11 @@ export function duplicateSelection(document: StudioDocument, selection: Selectio
     if (!source || source.slotId) return { document, selection };
     const { start, end, normal } = source;
     const across = cross(normalize(normal), normalize([end[0] - start[0], end[1] - start[1], end[2] - start[2]]));
-    const aside = (step: number) => slideRun(room, source, [across[0] * step, across[1] * step, across[2] * step]);
+    const look = catalog && chosenVersion(catalog, source.product);
+    const aside = (step: number) => {
+      const delta: Vec3 = [across[0] * step, across[1] * step, across[2] * step];
+      return look && isHangingLine(look.option) ? moveLine(document, source, delta, look).line : slideRun(room, source, delta);
+    };
     const away = (place: { start: Vec3 }) => Math.hypot(place.start[0] - start[0], place.start[1] - start[1], place.start[2] - start[2]);
     const [one, other] = [aside(COPY_STEP), aside(-COPY_STEP)];
     // To the other side where a wall is in the way.
@@ -446,9 +452,31 @@ function dropAs(document: StudioDocument, item: Fixture, product: ProductChoice,
   return Math.min(most, Math.max(least, item.drop + extentOf(now).below - extentOf(next).below));
 }
 
+const middleOf = ({ start, end }: LinearRun) => start.map((value, i) => (value + end[i]) / 2) as Vec3;
+const hangs = (version: ReturnType<typeof versionOf>) => version !== null && isHangingLine(version.option);
+
+/** Cables need a ceiling right above them: there is none in millwork, under a shelf or on a wall. */
+function canHang({ room }: StudioDocument, run: LinearRun, catalog: Catalog) {
+  return hangs(versionOf(catalog, run.product)) || (!run.slotId && run.normal[1] < -0.7 && onCeiling(room, middleOf(run)));
+}
+
+/** Linear light as this product. What comes to hang goes down to where it is of use, and what hung goes back up to the ceiling. */
+function runAs(document: StudioDocument, run: LinearRun, product: ProductChoice, catalog: Catalog): LinearRun {
+  const [now, next] = [run.product, product].map((choice) => versionOf(catalog, choice));
+  const replaced = { ...run, product };
+  if (next && hangs(next)) {
+    // Its lower edge stays where it was. Nothing on cables leans.
+    const hung = now && hangs(now) ? settleLine(document, atHeight(run, run.start[1] + lineOf(next).before - lineOf(now).before), next) : hangLine(document, run, next);
+    return { ...replaced, ...hung, roll: 0 };
+  }
+  if (!next || !hangs(now)) return replaced;
+  const [x, , z] = middleOf(run);
+  return { ...replaced, ...atHeight(run, ceilingHeightAt(document.room, x, z) - CHANNEL_LIFT) };
+}
+
 /** Whether a light can become this product in the place where it is. */
-export const canReplace = (item: Fixture | LinearRun, product: ProductChoice, catalog: Catalog) =>
-  "slotId" in item || mountAs(item, product, catalog) !== null;
+export const canReplace = (document: StudioDocument, item: Fixture | LinearRun, product: ProductChoice, catalog: Catalog) =>
+  "slotId" in item ? !hangs(versionOf(catalog, product)) || canHang(document, item, catalog) : mountAs(item, product, catalog) !== null;
 
 /**
  * Swaps the product of the chosen lights, keeping positions, aim and zones. A
@@ -460,7 +488,7 @@ export function replaceProduct(document: StudioDocument, ids: string[], product:
   for (const item of [...document.fixtures, ...document.runs]) {
     if (!ids.includes(item.id)) continue;
     const next = typeof product === "function" ? product(item.product) : product;
-    if (canReplace(item, next, catalog)) wanted.set(item.id, next);
+    if (canReplace(document, item, next, catalog)) wanted.set(item.id, next);
   }
   if (wanted.size === 0) return document;
   return {
@@ -479,7 +507,7 @@ export function replaceProduct(document: StudioDocument, ids: string[], product:
     }),
     runs: document.runs.map((item) => {
       const next = wanted.get(item.id);
-      return next ? { ...item, product: next } : item;
+      return next ? runAs(document, item, next, catalog) : item;
     }),
   };
 }

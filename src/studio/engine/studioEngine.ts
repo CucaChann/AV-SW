@@ -59,6 +59,7 @@ import { ExteriorView } from "./exterior";
 import { buildFixture, buildRun, disposeVisual, dressFixtures, fixtureMaterials, type FixtureVisual, type RunVisual } from "./fixtureMeshes";
 import { FurnitureLibrary, placePart } from "./furniture";
 import { pictureSize } from "./glowLine";
+import { isFire } from "./linearMeshes";
 import { createSharedUniforms, MaterialLibrary, MAX_HOLES } from "./materials";
 import { averageOf, closestSamples } from "./nearby";
 import { Overlay, type OverlayItem } from "./overlay";
@@ -668,7 +669,7 @@ export class StudioEngine {
 
     const runs = new Map<string, Placed<PlacedRun, RunVisual>>();
     for (const placed of plan.runs) {
-      const key = JSON.stringify([placed.start, placed.end, placed.litStart, placed.litEnd, placed.axis, placed.run.product.finish, placed.product.family.id]);
+      const key = JSON.stringify([placed.start, placed.end, placed.litStart, placed.litEnd, placed.axis, placed.cables, placed.run.product.finish, placed.product.family.id]);
       const before = this.runs.get(placed.run.id);
       let visual = before?.visual;
       if (!before || before.key !== key) {
@@ -922,9 +923,9 @@ export class StudioEngine {
       const mix = this.mix.get(placed.layer);
       const id = `run/${placed.run.id}`;
       if (visual.glowWidth) {
-        // Fire is the same from all sides, and nothing is left of it when it is out.
+        // Fire and tubes are the same from all sides. Of a fire nothing is left when it is out.
         const { level, color } = mix ?? { level: 0, color: [0, 0, 0] };
-        show(visual.lens.material.color, id, 0, color, soften((placed.product.lumensPerMeter * level) / (Math.PI * visual.glowWidth), ceiling * 0.03));
+        show(visual.lens.material.color, id, isFire(placed) ? 0 : UNLIT.shade, color, soften((placed.product.lumensPerMeter * level) / (Math.PI * visual.glowWidth), ceiling * 0.03));
         continue;
       }
       if (!mix || mix.level <= 0) {

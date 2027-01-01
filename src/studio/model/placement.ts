@@ -3,7 +3,7 @@ import { barOf, depthOf, extentOf, halfHeightOf, reachOf, shortestDrop } from ".
 import { FORMS } from "../catalog/forms";
 import { tiltLimit, washTilt, type LightFamily, type LightOption } from "../catalog/types";
 import { cross, dot, normalize } from "../light/lights";
-import { boundsOf, depthInside, dot2, minus } from "../plan/geometry";
+import { boundsOf, depthInside, distance, dot2, minus } from "../plan/geometry";
 import type { Point } from "../plan/types";
 import { getElementDefinition } from "../scene/elements";
 import { paramValue, type ElementSize } from "../scene/elements/builder";
@@ -19,13 +19,13 @@ export type Ray = { origin: Vec3; direction: Vec3 };
 /** Dashed line showing what something lined up with. */
 export type Guide = [Vec3, Vec3];
 
-const SNAP = 0.06;
+export const SNAP = 0.06;
 /** Positions settle on whole inches. */
 const GRID = 0.0254;
 const EDGE = 0.08;
 
 export const toGrid = (value: number) => Math.round(value / GRID) * GRID;
-const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 /** Where a ray meets a plane in front of it. */
 export function planeHit(ray: Ray, point: Vec3, normal: Vec3): Vec3 | null {
@@ -202,7 +202,7 @@ const OVER_TABLE = 0.9;
 /** Tops this high; coffee tables are lower. */
 const TABLE: [number, number] = [0.65, 1.15];
 /** Air between a pendant and what is under it. */
-const AIR = 0.03;
+export const AIR = 0.03;
 
 /** Whether a piece takes up a place on the floor, or comes closer to it than `reach`. */
 function covers(room: Room, piece: Element, [x, z]: Point, reach: number) {
@@ -222,24 +222,33 @@ function spanOf(room: Room, piece: Element): [number, number] {
 
 const solid = ({ ceiling, kind }: Element) => !ceiling && kind !== "rug";
 
-/** Whether a piece is below some part of a pendant. */
-function isUnder(room: Room, piece: Element, [x, , z]: Vec3, look: Look, heading: number) {
-  if (!FORMS[look.option.form].turns) return covers(room, piece, [x, z], extentOf(look).radius);
+/** Places along something straight, closer together than any piece is wide. */
+export function placesAlong(from: Point, to: Point): Point[] {
+  const steps = Math.max(1, Math.ceil(distance(from, to) / 0.15));
+  return Array.from({ length: steps + 1 }, (_, i) => [from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps]);
+}
+
+/** Places that a pendant is over, and how far it reaches around each. */
+function placesUnder([x, , z]: Vec3, look: Look, heading: number): { places: Point[]; reach: number } {
+  if (!FORMS[look.option.form].turns) return { places: [[x, z]], reach: extentOf(look).radius };
   const { length, thick } = barOf(look);
   const [dx, , dz] = headingToVector(heading);
-  // Closer together than any piece is wide.
-  const steps = Math.ceil(length / 0.15);
-  return Array.from({ length: steps + 1 }, (_, i) => (i / steps - 0.5) * length).some((at) => covers(room, piece, [x + dx * at, z + dz * at], thick));
+  const half = length / 2;
+  return { places: placesAlong([x - dx * half, z - dz * half], [x + dx * half, z + dz * half]), reach: thick };
+}
+
+/** Top of the highest thing under any of these places that ends below a height, metres from the floor. */
+export function topUnder({ room, elements }: StudioDocument, places: Point[], reach: number, below: number): number {
+  const under = elements.filter((piece) => solid(piece) && places.some((place) => covers(room, piece, place, reach)));
+  return Math.max(0, ...under.map((piece) => spanOf(room, piece)[1]).filter((top) => top < below));
 }
 
 /** The least and the most that a pendant can hang down in its place: clear of the ceiling, and of what is under it. */
 export function dropRange(document: StudioDocument, position: Vec3, look: Look, heading = 0): [number, number] {
-  const { room, elements } = document;
   const { below } = extentOf(look);
   const least = shortestDrop(look);
-  const under = elements.filter((piece) => solid(piece) && isUnder(room, piece, position, look, heading)).map((piece) => spanOf(room, piece)[1]);
-  const highest = Math.max(0, ...under.filter((top) => top < position[1] - least));
-  return [least, Math.max(least, position[1] - highest - below - AIR)];
+  const { places, reach } = placesUnder(position, look, heading);
+  return [least, Math.max(least, position[1] - topUnder(document, places, reach, position[1] - least) - below - AIR)];
 }
 
 /** Tables, desks and islands, but no chair of the same height. */
@@ -248,13 +257,17 @@ const isTable = ({ kind, modelId }: Element) => kind === "table" || kind === "is
 /** Plates on a table and a bowl on an island are part of these pieces, but not what the height is measured from. */
 const bare = (piece: Element): Element => ({ ...piece, params: { ...piece.params, set: 0, styled: 0 } });
 
-/** How far down a new pendant hangs: over a table or an island as over a table, else so that people can walk under it. */
-export function firstDrop(document: StudioDocument, position: Vec3, look: Look, heading = 0): number {
-  const { room, elements } = document;
-  const [x, y, z] = position;
-  const below = elements.filter((piece) => isTable(piece) && covers(room, piece, [x, z], 0));
+/** How high above the floor the lower edge of something that hangs is at first: over a table or an island as over a table, else so that people can walk under it. */
+export function firstEdge({ room, elements }: StudioDocument, places: Point[]): number {
+  const below = elements.filter((piece) => isTable(piece) && places.some((place) => covers(room, piece, place, 0)));
   const table = Math.max(0, ...below.map((piece) => spanOf(room, bare(piece))[1]).filter((top) => top >= TABLE[0] && top <= TABLE[1]));
-  const edge = toGrid(table > 0 ? table + OVER_TABLE : OVERHEAD);
+  return toGrid(table > 0 ? table + OVER_TABLE : OVERHEAD);
+}
+
+/** How far down a new pendant hangs. */
+export function firstDrop(document: StudioDocument, position: Vec3, look: Look, heading = 0): number {
+  const [x, y, z] = position;
+  const edge = firstEdge(document, [[x, z]]);
   const { above, below: under } = extentOf(look);
   const [least, most] = dropRange(document, position, look, heading);
   const wanted = clamp(y - edge - under, least, most);
@@ -263,15 +276,21 @@ export function firstDrop(document: StudioDocument, position: Vec3, look: Look, 
   return listed.reduce((best, drop) => (Math.abs(drop - wanted) < Math.abs(best - wanted) ? drop : best), listed[0] ?? wanted);
 }
 
+/** The table or the island under a place: its middle, the way its long side runs, and half of its length and of its width. */
+export function tableUnder({ room, elements }: StudioDocument, place: Point): { middle: Point; along: Point; half: [number, number] } | null {
+  const table = elements.find((piece) => isTable(piece) && covers(room, piece, place, 0));
+  if (!table) return null;
+  const { width, depth } = elementSize(table, room);
+  const { origin, x, z } = elementFrame(room, table);
+  const [[dx, , dz], ...half] = width >= depth ? [x, width / 2, depth / 2] as const : [z, depth / 2, width / 2] as const;
+  return { middle: [origin[0], origin[2]], along: [dx, dz], half };
+}
+
 /** A long light starts out along the table or the island below it, else along its room. */
-function alongTheTable({ room, elements }: StudioDocument, [x, , z]: Vec3): number {
-  const table = elements.find((piece) => isTable(piece) && covers(room, piece, [x, z], 0));
-  if (table) {
-    const { width, depth } = elementSize(table, room);
-    const frame = elementFrame(room, table);
-    return Math.round(headingOf(width >= depth ? frame.x : frame.z)) % 360;
-  }
-  const { left, right, top, bottom } = boundsOf(spaceNear(room, x, z).outline);
+function alongTheTable(document: StudioDocument, [x, , z]: Vec3): number {
+  const table = tableUnder(document, [x, z]);
+  if (table) return Math.round(headingOf([table.along[0], 0, table.along[1]])) % 360;
+  const { left, right, top, bottom } = boundsOf(spaceNear(document.room, x, z).outline);
   return right - left >= bottom - top ? 90 : 0;
 }
 
@@ -403,12 +422,12 @@ export function nudgeFixture(room: Room, { position, normal, heading }: Turned, 
 /** Metres from the middle of a channel to the surface it is on. */
 export const CHANNEL_LIFT = 0.012;
 
-/** Moves linear light by `delta` along its surface. It stops when an end meets a wall, and follows the ceiling it is on. */
-export function slideRun(room: Room, { start, end, normal }: Pick<LinearRun, "start" | "end" | "normal">, delta: Vec3): { start: Vec3; end: Vec3 } {
+/** Moves linear light by `delta` along its surface. It stops when an end, or a side that is `half` its width away, meets a wall, and follows the ceiling it is on. */
+export function slideRun(room: Room, { start, end, normal }: Pick<LinearRun, "start" | "end" | "normal">, delta: Vec3, half = CHANNEL_LIFT): { start: Vec3; end: Vec3 } {
   const off = dot(delta, normal);
   // Judged by its middle, so it stays level where the ceiling has a step.
   const [x, y, z] = start.map((value, i) => (value + end[i]) / 2) as Vec3;
-  const reach = bar([(end[0] - start[0]) / 2, (end[2] - start[2]) / 2], CHANNEL_LIFT);
+  const reach = bar([(end[0] - start[0]) / 2, (end[2] - start[2]) / 2], half);
   const [nx, nz] = holdInside(room, [x + delta[0] - normal[0] * off, z + delta[2] - normal[2] * off], reach, [x, z]);
   const top = wallHeight(room, wallBehind(room, [x, y, z], normal));
   const dy =
@@ -421,6 +440,20 @@ export function slideRun(room: Room, { start, end, normal }: Pick<LinearRun, "st
         );
   const moved = (p: Vec3): Vec3 => [p[0] + nx - x, p[1] + dy, p[2] + nz - z];
   return { start: moved(start), end: moved(end) };
+}
+
+/** How far linear light can go from a place in a direction along its surface, before it meets a wall, the floor or the ceiling. */
+export function roomAhead(room: Room, from: Vec3, normal: Vec3, direction: Vec3): number {
+  const [x, y, z] = from;
+  const wall = Math.abs(normal[1]) < 0.7 ? wallBehind(room, from, normal) : null;
+  if (Math.abs(direction[1]) > 0.7) {
+    return Math.max(0, (direction[1] > 0 ? wallHeight(room, wall) - y : y) - CHANNEL_LIFT);
+  }
+  const way: Point = [direction[0], direction[2]];
+  const face = wall ? faceOf(room, wall) : null;
+  const onTheWall = face && Math.abs(dot2(minus([x, z], face.a), face.normal)) < TOUCHING;
+  const end = onTheWall ? Math.max(...[face.a, face.b].map((end) => dot2(minus(end, [x, z]), way))) : (wallAhead(room, [x, z], way)?.distance ?? Infinity);
+  return Math.max(0, end - CHANNEL_LIFT);
 }
 
 /** Footprint and height of an element, from its kind or its furniture model. */

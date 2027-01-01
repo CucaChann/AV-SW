@@ -1,10 +1,12 @@
-import { type BufferGeometry, Mesh, type MeshBasicMaterial, Vector3 } from "three";
+import { Box3, type BufferGeometry, Mesh, type MeshBasicMaterial, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
-import { createCatalog, type FixtureForm, type LightOption, type PrintedSize } from "../catalog/types";
+import { HANGING_BAR, HANGING_TUBE } from "../catalog/testing/lines";
+import { createCatalog, type FixtureForm, type LightFamily, type LightOption, type PrintedSize } from "../catalog/types";
 import { assembleLights, LayerTable, type PlacedFixture, type PlacedRun } from "../light/assemble";
+import { addRun, defaultChoice, updateRun } from "../model/operations";
 import { TEMPLATES } from "../model/templates";
-import type { Vec3 } from "../model/types";
+import type { LinearRun, Vec3 } from "../model/types";
 import { buildScene } from "../scene/build";
 import { LENS } from "../scene/elements/builder";
 import { buildFixture, buildRun, disposeVisual, fixtureMaterials, type FixtureVisual } from "./fixtureMeshes";
@@ -245,6 +247,77 @@ describe("linear lights", () => {
       expect(Math.max(...corners)).toBeLessThan(0.001);
     }
     disposeVisual(visual.group);
+  });
+
+  describe("on cables", () => {
+    const own = createCatalog([HANGING_BAR, HANGING_TUBE]);
+    const room = { ...TEMPLATES.find(({ id }) => id === "empty")!.build(catalog), runs: [] };
+    const line = (family: LightFamily, length = 2, change: Partial<LinearRun> = {}) => {
+      const { document, id } = addRun(room, { product: defaultChoice(family), start: [0.2, 1.6, -length / 2], end: [0.2, 1.6, length / 2], normal: [0, -1, 0] });
+      const changed = updateRun(document, id, change);
+      return assembleLights(changed, buildScene(changed), own, new LayerTable()).runs[0];
+    };
+    const boxOf = (parts: Mesh[]) => parts.reduce((box, mesh) => box.expandByObject(mesh, true), new Box3());
+
+    it("reaches from its lower edge to the ceiling, and no farther", () => {
+      const ceiling = room.room.height;
+      for (const [family, low] of [[HANGING_BAR, 1.6 - 0.0009], [HANGING_TUBE, 1.6 - 0.02]] as const) {
+        const visual = buildRun(line(family));
+        visual.group.updateMatrixWorld(true);
+        const { min, max } = boxOf(partsOf(visual).map(({ mesh }) => mesh));
+        expect(min.y).toBeLessThanOrEqual(low);
+        expect(min.y).toBeGreaterThan(low - 0.003);
+        expect(max.y).toBeLessThanOrEqual(ceiling + 1e-6);
+        expect(max.y).toBeGreaterThan(ceiling - 0.001);
+        expect(Math.max(-min.z, max.z)).toBeCloseTo(1, 2);
+        expect(Math.max(0.2 - min.x, max.x - 0.2)).toBeLessThan(0.06);
+        for (const part of partsOf(visual).filter(({ mesh }) => mesh !== visual.lens || family === HANGING_TUBE)) expect(insideOut(part), `${family.id} ${part.mesh.name}`).toBe(0);
+        disposeVisual(visual.group);
+      }
+    });
+
+    it("has a cable from every grip to its canopy, in one piece", () => {
+      const placed = line(HANGING_BAR, 2.6);
+      const visual = buildRun(placed);
+      visual.group.updateMatrixWorld(true);
+      const steel = partsOf(visual).filter(({ mesh }) => /steel/.test((mesh.material as { name: string }).name));
+      expect(steel).toHaveLength(1);
+      expect(placed.cables).toHaveLength(3);
+      const { position } = steel[0].mesh.geometry.attributes;
+      const heights = placed.cables!.map(({ foot }) => {
+        const own = Array.from({ length: position.count }, (_, i) => steel[0].corner(i)).filter(({ z }) => Math.abs(z - foot[2]) < 0.01);
+        return [Math.min(...own.map(({ y }) => y)) - foot[1], room.room.height - Math.max(...own.map(({ y }) => y))];
+      });
+      for (const [below, above] of heights) {
+        // Into the grip, and up into the canopy.
+        expect(below).toBeLessThan(0.0102);
+        expect(above).toBeLessThan(0.036);
+      }
+      disposeVisual(visual.group);
+    });
+
+    it("glows with as much light as the product gives, whatever covers its ends", () => {
+      for (const [length, change] of [[2, {}], [0.4, {}], [2, { led: "start", ledLength: 0.9 }]] as Array<[number, Partial<LinearRun>]>) {
+        const placed = line(HANGING_TUBE, length, change);
+        const visual = buildRun(placed);
+        visual.group.updateMatrixWorld(true);
+        const [lens] = partsOf(visual).filter(({ mesh }) => mesh === visual.lens);
+        const { color } = visual.lens.geometry.attributes;
+        let glow = 0;
+        for (const [a, b, c] of lens.triangles) {
+          const area = lens.corner(b).sub(lens.corner(a)).cross(lens.corner(c).sub(lens.corner(a))).length() / 2;
+          glow += (area / 3) * (color.getX(a) + color.getX(b) + color.getX(c));
+        }
+        const collars = placed.cables!.length * 0.012 * Math.PI * 0.04;
+        expect((visual.glowWidth! * placed.litLength) / (glow - collars), `${length} m`).toBeCloseTo(1, 1);
+        expect(Math.abs((visual.glowWidth! * placed.litLength) / (glow - collars) - 1)).toBeLessThan(0.012);
+        // Lit only where there are LEDs.
+        const { min, max } = boxOf([visual.lens]);
+        expect(min.z).toBeGreaterThanOrEqual(Math.min(placed.litStart[2], placed.litEnd[2]) - 1e-6);
+        expect(max.z).toBeLessThanOrEqual(Math.max(placed.litStart[2], placed.litEnd[2]) + 1e-6);
+        disposeVisual(visual.group);
+      }
+    });
   });
 
   it("burns with as much light as the product gives, from every side", () => {

@@ -1,4 +1,5 @@
 /** Which dimmer a new light goes on. */
+import { isHangingLine } from "../catalog/forms";
 import { chosenVersion } from "../catalog/resolve";
 import { commonControl } from "../catalog/roles";
 import type { Catalog, LightFamily, LightOption } from "../catalog/types";
@@ -51,7 +52,7 @@ export function zoneForNew(
   const home = (place && roomOf(document.room, place).id) || undefined;
   const inRoom = document.zones.filter(({ roomId }) => roomId === home);
   const { family, option } = chosenVersion(catalog, product) ?? {};
-  const name = slot ? SLOT_LAYER[slot.kind].layer : option ? FORM_ZONE[option.form] : "Lights";
+  const name = slot ? SLOT_LAYER[slot.kind].layer : option ? (isHangingLine(option) ? "Pendants" : FORM_ZONE[option.form]) : "Lights";
   const named = inRoom.filter((zone) => zone.name === name || zone.name.startsWith(`${name} `));
   const fit = named.find((zone) => works(family, zone));
   if (fit) return { document, zoneId: fit.id };

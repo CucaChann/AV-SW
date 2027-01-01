@@ -97,6 +97,12 @@ export function partNames(source: Material, finish: string): { part: string; mat
   return { part, material };
 }
 
+/** The same for a linear light, where only the channel has shades of its own, and the steel is what it hangs on. */
+export function runPart(source: Material): string {
+  const { part } = partNames(source, "");
+  return source.vertexColors ? "channel" : ({ body: "mounts", "shade carrier": "cable" } as Record<string, string>)[part] ?? part;
+}
+
 /** Every body material made so far, so the engine can give them the room's reflections. */
 export function fixtureMaterials(): MeshStandardMaterial[] {
   return [...made.values(), ...reflectors];

@@ -1,16 +1,21 @@
 /** Where the lights of a schedule sit and how high they hang, in the words that whoever mounts them needs. */
-import { extentOf } from "../catalog/bodies";
+import { extentOf, lineOf } from "../catalog/bodies";
 import { FORMS } from "../catalog/forms";
 import type { ResolvedProduct } from "../catalog/resolve";
 import { dropOf } from "../light/assemble";
+import { cableLength, type Cable } from "../model/hanging";
 import { onCeiling } from "../model/placement";
-import type { Fixture, Room } from "../model/types";
+import type { Fixture, Room, Vec3 } from "../model/types";
 import { formatLength, type UnitSystem } from "../model/units";
 
+type Line = { start: Vec3; cables: Cable[]; product: Pick<ResolvedProduct, "family" | "option"> };
 type Hung = { fixture: Fixture; product: Pick<ResolvedProduct, "family" | "option"> };
 
 /** Lowest point of a pendant above the floor, metres. */
 export const lowerEdge = ({ fixture, product }: Hung) => fixture.position[1] - dropOf(fixture, product) - extentOf(product).below;
+
+/** The same of a line of light on cables. */
+export const lineEdge = ({ start, product }: Line) => start[1] - lineOf(product).before;
 
 /** Cable or stem of a pendant from the ceiling to the light, metres. */
 export const hangingLength = ({ fixture, product }: Hung) => dropOf(fixture, product) - extentOf(product).above;
@@ -25,6 +30,13 @@ export function closestStem(hung: Hung): number | null {
   const now = hangingLength(hung);
   const closest = stems.lengths.reduce((best, length) => (Math.abs(length - now) < Math.abs(best - now) ? length : best));
   return Math.abs(closest - now) <= NEAR ? null : closest;
+}
+
+/** "Hangs on 3' 2" to 4' 1" of cable, lower edge 2' 11" above the floor", under a ceiling that isn't level. */
+export function lineMountingText(line: Line, units: UnitSystem): string {
+  const longest = formatLength(cableLength(line.cables), units);
+  const shortest = formatLength(Math.min(...line.cables.map((cable) => cableLength([cable]))), units);
+  return `Hangs on ${shortest === longest ? "" : `${shortest} to `}${longest} of cable, lower edge ${formatLength(lineEdge(line), units)} above the floor`;
 }
 
 /** "Hangs on 2' 4" of cable, lower edge 6' 11" above the floor". */

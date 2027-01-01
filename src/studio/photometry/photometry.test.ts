@@ -14,6 +14,7 @@ import {
   wallWashTable,
   type DistributionTable,
   type MeasuredBeam,
+  tubeTable,
 } from "./distribution";
 import { candelaAt, IesError, parseIes, writeIes } from "./ies";
 
@@ -78,8 +79,18 @@ describe("beam shapes", () => {
       measuredTable(LEANING, true),
       omniTable(),
       shadeTable(),
+      tubeTable(),
     ];
     for (const table of tables) expect(tableLumens(table)).toBeCloseTo(1, 3);
+  });
+
+  it("lets a tube shine to all sides, and not at all along itself", () => {
+    const table = tubeTable();
+    const rad = Math.PI / 180;
+    // For a body that is equally bright from everywhere, what counts is how much of it can be seen.
+    const most = 1 / Math.PI ** 2;
+    for (const c of [90, 270]) for (const g of [0, 40, 90, 140, 180]) expect(sampleTable(table, g * rad, c * rad), `${c} ${g}`).toBeCloseTo(most, 3);
+    for (const c of [0, 180]) for (const g of [0, 30, 60, 90, 150]) expect(sampleTable(table, g * rad, c * rad), `${c} ${g}`).toBeCloseTo(most * Math.abs(Math.cos(g * rad)), 3);
   });
 
   it("reproduces the published beam angle", () => {

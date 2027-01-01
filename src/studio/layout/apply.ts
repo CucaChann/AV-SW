@@ -1,5 +1,6 @@
 /** One-step layouts: wash a wall, light the art, fill the ceiling, fit the millwork. */
-import { resolveProduct } from "../catalog/resolve";
+import { isHangingLine } from "../catalog/forms";
+import { chosenVersion, resolveProduct } from "../catalog/resolve";
 import { productFor, type LayoutRole } from "../catalog/roles";
 import { tiltLimit, washTilt, type Catalog, type Citation } from "../catalog/types";
 import { addFixtures, addRun } from "../model/operations";
@@ -75,6 +76,9 @@ export function fillCeiling(document: StudioDocument, catalog: Catalog, product:
 /** Linear light on each edge that has none yet. */
 export function fitSlots(document: StudioDocument, catalog: Catalog, product: ProductChoice, slots: LightSlot[]): Applied {
   const ids: string[] = [];
+  const version = chosenVersion(catalog, product);
+  // Nothing hangs on cables in a shelf or a cove.
+  if (version && isHangingLine(version.option)) return { document, ids };
   let next = document;
   for (const slot of slots) {
     if (next.runs.some((run) => run.slotId === slot.id)) continue;

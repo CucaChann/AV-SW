@@ -33,7 +33,7 @@ import {
 } from "three";
 import { isArtwork, paintArtwork } from "../engine/artwork";
 import { shownFinish } from "../catalog/lamps";
-import { buildFixture, buildRun, disposeVisual, partNames } from "../engine/fixtureMeshes";
+import { buildFixture, buildRun, disposeVisual, partNames, runPart } from "../engine/fixtureMeshes";
 import type { LightPlan, PlacedFixture, PlacedRun } from "../light/assemble";
 import { cross } from "../light/lights";
 import { activeScene } from "../model/operations";
@@ -46,7 +46,7 @@ import { kindOfSurface } from "../scene/shell";
 import { WORLD_FRAME, type Frame, type MeshData } from "../scene/meshBuilder";
 import type { Pane, SceneGeometry } from "../scene/types";
 import { cutHoles, type CeilingHole } from "./cutouts";
-import { hiddenWith, lensLuminance, normalizedColor, runLumens, sceneLighting, type SurfaceLight } from "./lighting";
+import { hiddenWith, lensLuminance, normalizedColor, runLumens, sceneLighting, tubeLuminance, type SurfaceLight } from "./lighting";
 import { createNamer, elementGroup, EXPORT_GROUPS, FORM_NAMES, materialName, meshName, paneName, readable, type ExportGroup } from "./names";
 import { separateFaces } from "./overlaps";
 import { bakeRecolor, recolorFor } from "./recolor";
@@ -217,13 +217,15 @@ export async function buildExportScene(input: ExportSceneInput): Promise<ExportS
     const short = run.tag || "Linear";
     for (const { material, geometry: body } of bodyParts(visual.group, visual.lens, group.position)) {
       const mesh = new Mesh(made.keep(body), bodies.get(material, run.product.finish || "aluminum"));
-      mesh.name = `${short} channel`;
+      mesh.name = `${short} ${runPart(material)}`;
       mesh.userData = tags({ studio_kind: "body", ...about });
       group.add(mesh);
     }
-    // No spot light can stand in for a strip, so its lens carries the real brightness.
-    const luminance = runLumens(placed) / (Math.PI * visual.lensWidth * placed.litLength);
-    const lens = new Mesh(made.keep(lensStrip(placed, visual.lensWidth, group.position)), glow.get(zones.get(run.zoneId), color, luminance * level));
+    // No spot light can stand in for a strip or a tube, so its lens carries the real brightness.
+    const tube = tubeLuminance(placed, visual);
+    const luminance = tube ?? runLumens(placed) / (Math.PI * visual.lensWidth * placed.litLength);
+    const shape = tube === null ? lensStrip(placed, visual.lensWidth, group.position) : movedGeometry([visual.lens], group.position, true);
+    const lens = new Mesh(made.keep(shape), glow.get(zones.get(run.zoneId), color, luminance * level, tube === null ? undefined : visual.lens.geometry));
     lens.name = `${short} lens`;
     lens.userData = tags({ studio_kind: "lens", ...about, studio_lumens: round(runLumens(placed), 1), studio_level: round(level, 3) });
     group.add(lens);

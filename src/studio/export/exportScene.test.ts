@@ -1,6 +1,7 @@
 import {
   Box3,
   BoxGeometry,
+  type BufferGeometry,
   DirectionalLight,
   Group,
   Light,
@@ -16,7 +17,9 @@ import {
   type Material,
 } from "three";
 import { describe, expect, it } from "vitest";
-import { activeScene, addRun } from "../model/operations";
+import { HANGING_BAR, HANGING_TUBE } from "../catalog/testing/lines";
+import { createCatalog } from "../catalog/types";
+import { activeScene, addRun, defaultChoice } from "../model/operations";
 import type { Vec3 } from "../model/types";
 import type { Rgb } from "../photometry/color";
 import { getFinish, TEXTURE_DATA } from "../scene/finishes";
@@ -263,6 +266,33 @@ describe("lights in the 3D file", () => {
       const lumens = 2 * Math.PI * candelaPerLumen * (1 - Math.cos(inner) + (Math.cos(inner) - Math.cos(outer)) / 3);
       expect(lumens).toBeCloseTo(1, 6);
     }
+  });
+
+  it("names what a line hangs on, and lets a tube glow with all of its light", async () => {
+    const products = createCatalog([HANGING_BAR, HANGING_TUBE]);
+    const line = { start: [-0.8, 1.6, 0] as Vec3, end: [0.8, 1.6, 0] as Vec3, normal: [0, -1, 0] as Vec3 };
+    const { document } = [HANGING_BAR, HANGING_TUBE].reduce((room, family) => addRun(room.document, { product: defaultChoice(family), ...line }), { document: bareRoom(1), id: "" });
+    const input = kitInput(document, products);
+    const { scene } = await buildExportScene(input);
+    const parts = all(scene.getObjectByName("Linear") as Object3D).slice(1).map(({ name }) => name);
+    expect(parts).toEqual(["L1 Linear light", "L1 mounts", "L1 cable", "L1 channel", "L1 lens", "L2 Linear light", "L2 mounts", "L2 cable", "L2 lens"]);
+
+    const lens = scene.getObjectByName("L2 lens") as Mesh<BufferGeometry, MeshStandardMaterial>;
+    const { emissive, emissiveIntensity } = lens.material;
+    const luminance = emissiveIntensity * (0.2126 * emissive.r + 0.7152 * emissive.g + 0.0722 * emissive.b);
+    const { position } = lens.geometry.attributes;
+    const index = lens.geometry.index!;
+    const corner = (i: number) => new Vector3().fromBufferAttribute(position, index.getX(i));
+    let area = 0;
+    for (let i = 0; i < index.count; i += 3) area += corner(i + 1).sub(corner(i)).cross(corner(i + 2).sub(corner(i))).length() / 2;
+    const placed = input.plan.runs[1];
+    // A little is under the collars at its cables, and it is dimmer close to its ends.
+    const given = (luminance * Math.PI * area) / (runLumens(placed) * sceneLighting(document, input.plan, activeScene(document)).layer(placed.layer).level);
+    expect(given).toBeGreaterThan(1);
+    expect(given).toBeLessThan(1.04);
+    const [bar, tube] = buildLightsFile(input).runs;
+    expect(bar.luminance).toBeUndefined();
+    expect(tube.luminance! / luminance).toBeCloseTo(1, 2);
   });
 
   it("lets linear light glow with its real luminance", async () => {

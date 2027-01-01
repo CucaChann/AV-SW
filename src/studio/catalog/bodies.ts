@@ -132,6 +132,19 @@ export function ringOf({ family }: Shape) {
   return { radius, height, band: Math.min(0.034, radius * 0.2, Math.max(0.018, height * 0.7)) };
 }
 
+/** An everyday channel, where the library has no size. */
+const CHANNEL = { width: 0.016, height: 0.01 };
+/** The sides of a channel stand out this far beyond its lens, so that nobody looks straight into its edge. */
+export const LENS_RIM = 0.0009;
+
+/** A line of light from its end: how wide it is, and how far its body reaches behind and in front of the line its light comes from. */
+export function lineOf({ family, option }: { family: Pick<LightFamily, "profile">; option: Pick<LightOption, "distribution"> }) {
+  const { width, height } = family.profile ?? CHANNEL;
+  // A tube glows to all sides, from its middle.
+  const round = option.distribution === "omni";
+  return { width, height, round, behind: round ? height / 2 : height + 0.001, before: round ? height / 2 : LENS_RIM };
+}
+
 /** Bar that hangs level. */
 export function barOf({ family }: Shape) {
   return { length: clamp(family.size?.width ?? 1.2, 0.2, 4), thick: clamp(family.size?.height ?? 0.03, 0.01, 0.2) };

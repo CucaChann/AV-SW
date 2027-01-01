@@ -1,6 +1,6 @@
 /** The kinds of lights, and what follows from each. A new kind has to answer all of it, the compiler sees to that. */
 import type { FixtureMount } from "../model/types";
-import type { FixtureForm } from "./types";
+import type { FixtureForm, LightOption } from "./types";
 
 export type FormFacts = {
   /** What it is mounted on. */
@@ -45,3 +45,6 @@ export const FORMS: Record<FixtureForm, FormFacts> = {
 };
 
 export const isPendant = ({ form }: { form: FixtureForm }) => FORMS[form].mount === "pendant";
+
+/** A line of light that hangs on cables, over an island or a table. It is drawn from end to end and sold by length like other lines. */
+export const isHangingLine = ({ form, hangsOn }: Pick<LightOption, "form" | "hangsOn">) => form === "linear" && hangsOn !== undefined;

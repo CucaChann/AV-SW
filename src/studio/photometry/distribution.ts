@@ -300,6 +300,11 @@ export function omniTable(): DistributionTable {
   return buildTable(() => 1);
 }
 
+/** Glowing tube, as bright from everywhere: most of its light leaves it squarely, none goes along it. c = 0 runs along the tube. */
+export function tubeTable(): DistributionTable {
+  return buildTable((gamma, c) => Math.sqrt(Math.max(0, 1 - (Math.sin(gamma) * Math.cos(c)) ** 2)), 72, 180);
+}
+
 const bothWays = new WeakMap<DistributionTable, DistributionTable>();
 
 /** The same beam up and down, half of the lumens each way. One table for each beam, so that lights with the same one share it. */

@@ -7,6 +7,7 @@ import { bundledLibrary } from "../../library/load";
 import type { Library } from "../../library/schema";
 import type { Catalog } from "../catalog/types";
 import { assembleLights, LayerTable, type PlacedRun } from "../light/assemble";
+import type { Cable } from "../model/hanging";
 import type { Element, Fixture, LedPlacement, LinearRun, Room, StudioDocument, Vec3, Zone } from "../model/types";
 import { inSentence, withZoneTitles } from "../model/zones";
 import { getElementDefinition } from "../scene/elements";
@@ -42,6 +43,8 @@ export type RunFacts = {
   detached: boolean;
   start: Vec3;
   end: Vec3;
+  /** What it hangs on; empty when it is mounted on something. */
+  cables: Cable[];
   /** Channel length as drawn. */
   requestedIn: number;
   order: LengthOrder;
@@ -139,6 +142,7 @@ function runFacts(
     ...place(context.room, run, placed.slot, context.elements),
     start: placed.start,
     end: placed.end,
+    cables: placed.cables ?? [],
     requestedIn,
     order,
     lengthMode: chosen?.mode ?? null,

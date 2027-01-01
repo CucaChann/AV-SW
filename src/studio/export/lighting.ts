@@ -1,6 +1,7 @@
 /** Levels, colors and lamp sizes that the 3D file and the light list share. */
 import type { Mesh } from "three";
 import type { FixtureVisual } from "../engine/fixtureMeshes";
+import { isFire, type RunVisual } from "../engine/linearMeshes";
 import { daylightOf } from "../daylight/daylight";
 import {
   automaticWhiteBalance,
@@ -89,6 +90,12 @@ export function lensLuminance({ product }: PlacedFixture, { lens, lensArea }: Pi
       ? (product.lumens * sampleTable(product.table, Math.PI / 2, 0) * Math.PI) / lensArea
       : product.lumens / lensesOf(product) / (Math.PI * lensArea);
   return average * glowPeak(lens);
+}
+
+/** Brightness of a glowing tube at full output where it is brightest, cd/m2; null for linear light with a lens, and for fire. */
+export function tubeLuminance(placed: PlacedRun, { lens, glowWidth }: Pick<RunVisual, "lens" | "glowWidth">): number | null {
+  if (!glowWidth || isFire(placed)) return null;
+  return (runLumens(placed) / (Math.PI * glowWidth * placed.litLength)) * glowPeak(lens);
 }
 
 /** Room surface a fixture is hidden with when the camera looks in from outside. */

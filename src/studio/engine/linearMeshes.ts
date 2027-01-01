@@ -1,11 +1,16 @@
-/** Linear lights: an aluminium channel with a lens, or a burner with its fire. */
+/** Linear lights: an aluminium channel with a lens, a glowing tube, or a burner with its fire. Some of them hang on cables. */
 import { BufferGeometry, Float32BufferAttribute, type Group, Matrix4, Mesh, type MeshBasicMaterial, Vector3 } from "three";
+import { CANOPY, LENS_RIM, lineOf } from "../catalog/bodies";
 import type { PlacedRun } from "../light/assemble";
+import type { Cable } from "../model/hanging";
+import type { Vec3 } from "../model/types";
 import { LENS } from "../scene/elements/builder";
-import { MeshBuilder } from "../scene/meshBuilder";
-import { bodyMaterial } from "./fixtureMaterials";
-import { add } from "./fixtureParts";
-import { geometryOf } from "./fixtureShapes";
+import { MeshBuilder, type Frame } from "../scene/meshBuilder";
+import { canopyShape } from "./fixtureCylinders";
+import { cupProfile, gripProfile } from "./fixtureGlass";
+import { bodyMaterial, partMaterial, shadeMaterial } from "./fixtureMaterials";
+import { add, glowing } from "./fixtureParts";
+import { geometryOf, turn } from "./fixtureShapes";
 import { flameMaterial, flameShape } from "./flame";
 import { GlowLineMaterial } from "./glowLine";
 
@@ -13,7 +18,7 @@ export type RunVisual = {
   group: Group;
   lens: Mesh<BufferGeometry, GlowLineMaterial | MeshBasicMaterial>;
   lensWidth: number;
-  /** Only for fire, which glows the same from all sides: width of a flat strip that is as bright and gives off as much light, metres. */
+  /** Only for what glows the same from all sides, fire and tubes: width of a flat strip that is as bright and gives off as much light, metres. */
   glowWidth?: number;
 };
 
@@ -38,8 +43,8 @@ export function buildLine(placed: PlacedRun, group: Group): RunVisual {
   const centre = middle(placed.start, placed.end);
   const lit = middle(placed.litStart, placed.litEnd);
   const litLength = Math.max(0.002, placed.litLength);
+  const profile = lineOf(placed.product);
   // Millwork grooves are drawn for a small channel; a bigger profile would show through a thin shelf.
-  const profile = placed.product.family.profile ?? { width: 0.016, height: 0.01 };
   const size = placed.slot ? { width: Math.min(0.024, profile.width), height: Math.min(0.014, profile.height) } : profile;
   const lensWidth = Math.min(0.02, size.width * 0.75);
 
@@ -51,10 +56,28 @@ export function buildLine(placed: PlacedRun, group: Group): RunVisual {
     return { group, lens: fire, lensWidth, glowWidth };
   }
 
+  const finish = placed.run.product.finish || "aluminum";
+  if (placed.cables) addCables(group, placed.cables, finish, profile.round ? { radius: profile.width / 2, along } : null);
+  if (profile.round) {
+    const radius = profile.width / 2;
+    const half = length / 2;
+    /** From the middle of the tube to the middle of what is lit of it. */
+    const off = lit.clone().sub(centre).dot(along);
+    const from = Math.min(off, Math.max(off - litLength / 2, TUBE_CAP - half));
+    const to = Math.max(from + 0.002, Math.min(off + litLength / 2, half - TUBE_CAP));
+    place(add(group, tubeEnds(half, radius, from, to), bodyMaterial(finish)), centre);
+    const { geometry, shine } = tubeShape(from, to, radius);
+    const tube = place(glowing(geometry, shadeMaterial(), (share) => 1 - TUBE_FADE + TUBE_FADE * share), centre);
+    group.add(tube);
+    // The caps and collars cover a little of it, and its light comes out of the rest.
+    const open = shine - (placed.cables?.length ?? 0) * COLLAR.half * 2;
+    return { group, lens: tube, lensWidth: profile.width, glowWidth: (Math.PI * profile.width * Math.max(0.001, open)) / litLength };
+  }
+
   const lean = placed.slot ? leanOf(face, across) : 0;
   // In millwork it reaches back to the wood; elsewhere it is as deep as the product.
-  const channel = channelShape(length, size.width, lean, (placed.slot ? LENS : size.height + 0.001) - 0.0002, placed.slot ? JOINT : 0);
-  place(add(group, channel, bodyMaterial(placed.run.product.finish || "aluminum", true)), centre);
+  const channel = channelShape(length, size.width, lean, (placed.slot ? LENS : size.height + 0.001) - 0.0002, placed.slot ? JOINT : 0, !placed.cables);
+  place(add(group, channel, bodyMaterial(finish, true)), centre);
 
   const half = litLength / 2;
   const geometry = new BufferGeometry();
@@ -66,6 +89,60 @@ export function buildLine(placed: PlacedRun, group: Group): RunVisual {
   const lens = place(new Mesh<BufferGeometry, GlowLineMaterial>(geometry, new GlowLineMaterial()), lit.addScaledVector(face, 0.0004));
   group.add(lens);
   return { group, lens, lensWidth };
+}
+
+/** Parts on a cable: everything around an upright line through a place. */
+const upright = (origin: Vec3): Frame => ({ origin, x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] });
+
+/** A collar around a tube is this much thicker than it, and half as long as this, metres. */
+const COLLAR = { thick: 0.0016, half: 0.006 };
+
+/** Cables up to the ceiling with what holds them at both ends. The first one brings the current and comes out of a canopy. A glowing tube is held by collars. */
+function addCables(group: Group, cables: Cable[], finish: string, tube: { radius: number; along: Vector3 } | null) {
+  const body = bodyMaterial(finish);
+  const [parts, steel] = [new MeshBuilder(), new MeshBuilder()];
+  cables.forEach(({ foot, top }, i) => {
+    turn(parts.placed(upright(foot)), gripProfile(0), { segments: 14 });
+    if (tube) {
+      const { x, y, z } = tube.along;
+      const [near, far] = [tube.radius + 0.0001, tube.radius + COLLAR.thick];
+      const around = parts.placed({ origin: [foot[0], foot[1] - tube.radius, foot[2]], x: [0, 1, 0], y: [x, y, z], z: [z, 0, -x] });
+      turn(around, [[near, -COLLAR.half], [far, -COLLAR.half], [far, COLLAR.half], [near, COLLAR.half]], { segments: 30 });
+    }
+    if (i === 0) add(group, canopyShape(), body).position.set(...top);
+    else turn(parts.placed(upright(top)), cupProfile(0, 0.016), { segments: 24 });
+    const end = i === 0 ? CANOPY.height - 0.002 : 0.021;
+    steel.tube([[foot[0], foot[1] + 0.0095, foot[2]], [top[0], top[1] - end, top[2]]], i === 0 ? 0.0015 : 0.0009, { segments: 6, caps: false });
+  });
+  add(group, geometryOf(parts), body);
+  add(group, geometryOf(steel), partMaterial("steel"));
+}
+
+/** Everything around the light, which runs along x. */
+const ALONG: Frame = { origin: [0, 0, 0], x: [0, 1, 0], y: [1, 0, 0], z: [0, 0, -1] };
+/** Length of the metal caps of a tube, metres, and how much dimmer it is close to them. */
+const TUBE_CAP = 0.014;
+const TUBE_FADE = 0.14;
+
+/** The part of a tube along x that glows. `shine` is how long it would be if it were as bright at its ends as in the middle. */
+function tubeShape(from: number, to: number, radius: number) {
+  const b = new MeshBuilder();
+  const fade = Math.min(0.05, (to - from) * 0.2);
+  turn(b.placed(ALONG), [[radius, from], [radius, from + fade], [radius, to - fade], [radius, to]], { segments: 30, glow: [0, 1, 1, 0] });
+  return { geometry: geometryOf(b), shine: to - from - TUBE_FADE * fade };
+}
+
+/** The caps of a tube that reaches as far as `half` to both sides, and what is dark of it. */
+function tubeEnds(half: number, radius: number, from: number, to: number) {
+  const b = new MeshBuilder();
+  const around = b.placed(ALONG);
+  const back = b.placed({ origin: [0, 0, 0], x: [0, 1, 0], y: [-1, 0, 0], z: [0, 0, 1] });
+  const r = radius + 0.0012;
+  for (const [side, lit] of [[around, to], [back, -from]] as const) {
+    turn(side, [[radius - 0.002, half - TUBE_CAP], [r, half - TUBE_CAP], [r, half - 0.0006], [r - 0.0006, half], [0, half]], { segments: 30 });
+    if (lit < half - TUBE_CAP - 0.001) turn(side, [[radius, lit], [radius, half - TUBE_CAP + 0.001]], { segments: 30 });
+  }
+  return geometryOf(b);
 }
 
 /**
@@ -83,8 +160,6 @@ function leanOf(face: Vector3, across: Vector3) {
 
 /** The caps are this much larger than the channel. */
 const CAP = 0.0003;
-/** The sides stand out this far beyond the lens, so that nobody looks straight into its edge. */
-const RIM = 0.0009;
 /** Height of the joint between the wood and a channel in millwork: it hangs there on clips and looks as slim as it is. */
 const JOINT = 0.004;
 /** Clips are this wide and at most this far apart. */
@@ -93,8 +168,8 @@ const CLIPS_EVERY = 0.75;
 /** Shares of the metal's brightness. In the live view no shadow falls into so small a joint. */
 const TONES = { metal: 1, joint: 0.12, clip: 0.55, capped: 0.9 };
 
-/** Channel along x with its lens facing +y. Its back is `joint` away from the surface, which is `depth` behind the lens and leans by `lean`. */
-function channelShape(length: number, width: number, lean: number, depth: number, joint: number) {
+/** Channel along x with its lens facing +y. Its back is `joint` away from the surface, which is `depth` behind the lens and leans by `lean`. With `held` it sits there in clips. */
+function channelShape(length: number, width: number, lean: number, depth: number, joint: number, held: boolean) {
   const normal: [number, number] = [Math.cos(lean), Math.sin(lean)];
   const half = width / 2;
   /** Four corners around the channel: along the way it faces, and across. */
@@ -118,17 +193,17 @@ function channelShape(length: number, width: number, lean: number, depth: number
   const end = length / 2;
 
   b.slab(outline(0, -0.0001), -end, end, { back: joint > 0 });
-  const [low, high, outer, inner] = [-0.0001, RIM, half, half - 0.0012];
+  const [low, high, outer, inner] = [-0.0001, LENS_RIM, half, half - 0.0012];
   b.slab([[low, inner], [high, inner], [high, outer - 0.0004], [high - 0.0004, outer], [low, outer]], -end, end);
   b.slab([[low, -outer], [high - 0.0004, -outer], [high, -outer + 0.0004], [high, -inner], [low, -inner]], -end, end);
   paint(TONES.metal);
-  const cap = outline(CAP, RIM + 0.0001);
+  const cap = outline(CAP, LENS_RIM + 0.0001);
   b.slab(cap, end, end + 0.0014, { bevel: 0.0003, back: true });
   back.slab(cap.map(([a, c]): [number, number] => [a, -c]).reverse(), end, end + 0.0014, { bevel: 0.0003, back: true });
   paint(TONES.capped);
   if (joint > 0) b.slab(outline(-0.0026, -0.002, 0), -end + 0.0004, end - 0.0004, { back: true });
   paint(TONES.joint);
-  const clips = length > 0.12 ? Math.max(2, Math.ceil(length / CLIPS_EVERY)) : 0;
+  const clips = held && length > 0.12 ? Math.max(2, Math.ceil(length / CLIPS_EVERY)) : 0;
   const edge = Math.min(0.07, length * 0.2);
   for (let i = 0; i < clips; i += 1) {
     const x = -end + edge + ((length - edge * 2) * i) / Math.max(1, clips - 1);

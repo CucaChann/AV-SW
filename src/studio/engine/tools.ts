@@ -1,12 +1,13 @@
 /** What the pointer does in the 3D view: select, move, aim, place and measure. */
-import { extentOf } from "../catalog/bodies";
-import { FORMS } from "../catalog/forms";
+import { extentOf, lineOf } from "../catalog/bodies";
+import { FORMS, isHangingLine } from "../catalog/forms";
 import { openingOf, tiltLimit, type Catalog } from "../catalog/types";
 import { resolveProduct } from "../catalog/resolve";
 import { zoneForNew } from "../layout/zoning";
 import { aimedAt, aimFixture } from "../light/aiming";
 import { dropOf, openingFaces } from "../light/assemble";
 import { normalize } from "../light/lights";
+import { atHeight, cablesOf, hangLine, hangRange, lineFrom, lineTo, moveLine, settleLine, type Line } from "../model/hanging";
 import { addElement, addFixtures, addRun, moveElement, newId, updateFixture, updateRun } from "../model/operations";
 import {
   CHANNEL_LIFT,
@@ -21,6 +22,7 @@ import {
   nudgeFixture,
   placeFixtureAt,
   planeHit,
+  roomAhead,
   settleFurniture,
   slideRun,
   toGrid,
@@ -58,14 +60,15 @@ const QUIET = "#ffffff";
 const AIM = "#7fd3ff";
 /** Movement in pixels before a press counts as a drag. */
 const DRAG_START = 5;
-/** From the lower edge of a pendant to the handle that sets its height, metres. */
+/** From the lower edge of what hangs to the handle that sets its height, metres. */
 const HANDLE_BELOW = 0.12;
 
 type Press = { id: number; x: number; y: number; moved: boolean; touch: boolean };
 type Drag =
   | { kind: "fixture"; fixture: Fixture; look: Look; plane: Vec3; normal: Vec3; grab: Vec3 }
   | { kind: "element"; element: Element; load: Load; plane: Vec3; normal: Vec3; grab: Vec3; size: ElementSize }
-  | { kind: "run"; run: LinearRun; grab: Vec3; normal: Vec3 }
+  /** `hangs` is what a line on cables looks like. */
+  | { kind: "run"; run: LinearRun; grab: Vec3; normal: Vec3; hangs: Look | null }
   /** `load` is what turns along with the selected piece. */
   | { kind: "handle"; handle: string; load: Load | null };
 
@@ -107,6 +110,9 @@ function toOutline(point: Spot, outline: Spot[]) {
   });
   return { distance, inside: Math.abs(left) === outline.length };
 }
+
+const middleOf = ({ start, end }: Line) => start.map((value, i) => (value + end[i]) / 2) as Vec3;
+const lengthOf = ({ start, end }: Line) => Math.hypot(end[0] - start[0], end[1] - start[1], end[2] - start[2]);
 
 const isDevice = ({ kind }: Pick<Element, "kind">) => getElementDefinition(kind)?.group === "Devices";
 
@@ -260,7 +266,7 @@ export class StudioTools {
       // Runs attached to millwork move with it.
       if (!run || run.slotId) return null;
       const grab = planeHit(this.engine.ray(x, y), run.start, run.normal);
-      return grab ? { kind: "run", run, grab, normal: run.normal } : null;
+      return grab ? { kind: "run", run, grab, normal: run.normal, hangs: this.hangs(run.product) } : null;
     }
     const placed = this.engine.plan?.fixtures.find((item) => item.fixture.id === light.id);
     if (!placed) return null;
@@ -363,7 +369,9 @@ export class StudioTools {
         const point = planeHit(ray, drag.grab, drag.normal);
         if (!point) return;
         const delta: Vec3 = [point[0] - drag.grab[0], point[1] - drag.grab[1], point[2] - drag.grab[2]];
-        store.change((doc) => updateRun(doc, drag.run.id, slideRun(doc.room, drag.run, delta)), { key: `move/${drag.run.id}` });
+        const { line, guides } = drag.hangs ? moveLine(store.document, drag.run, delta, drag.hangs, true) : { line: slideRun(store.document.room, drag.run, delta), guides: [] };
+        this.guides = guides;
+        store.change((doc) => updateRun(doc, drag.run.id, line), { key: `move/${drag.run.id}` });
         return;
       }
       case "handle":
@@ -384,15 +392,28 @@ export class StudioTools {
       this.store.change((doc) => updateFixture(doc, selection.id, { tilt: Math.round(Math.min(limit, tilt)), heading: tidy }), { key: `aim/${selection.id}` });
       return;
     }
+    /** The height that someone points at, up and down in the upright plane through a place that faces the viewer. */
+    const pointedAt = (place: Vec3) => {
+      const { position, target } = this.engine.rig.pose();
+      const point = planeHit(ray, place, normalize([position[0] - target[0], 0, position[2] - target[2]]));
+      return point && toGrid(point[1] + HANDLE_BELOW);
+    };
+    if (handle === "height" && selection.kind === "run") {
+      const run = document.runs.find((item) => item.id === selection.id);
+      const look = run && this.hangs(run.product);
+      const edge = look && pointedAt(middleOf(run));
+      if (edge === null || edge === undefined || !look) return;
+      const [low, high] = hangRange(document, run, look);
+      const y = Math.min(high, Math.max(low, edge + lineOf(look).before));
+      this.store.change((doc) => updateRun(doc, run.id, atHeight(run, y)), { key: `height/${run.id}` });
+      return;
+    }
     if (handle === "height" && selection.kind === "fixture") {
       const placed = this.engine.plan?.fixtures.find((item) => item.fixture.id === selection.id);
-      const { position, target } = this.engine.rig.pose();
-      // Up and down in the upright plane that faces the viewer.
-      const point = placed && planeHit(ray, placed.position, normalize([position[0] - target[0], 0, position[2] - target[2]]));
-      if (!point) return;
+      const edge = placed && pointedAt(placed.position);
+      if (!placed || edge === null || edge === undefined) return;
       const { fixture, product } = placed;
       const [least, most] = dropRange(document, fixture.position, product, fixture.heading);
-      const edge = toGrid(point[1] + HANDLE_BELOW);
       const drop = Math.min(most, Math.max(least, fixture.position[1] - edge - extentOf(product).below));
       this.store.change((doc) => updateFixture(doc, selection.id, { drop }), { key: `height/${selection.id}` });
       return;
@@ -419,9 +440,13 @@ export class StudioTools {
       const own = handle === "start" ? run.start : run.end;
       const d: Vec3 = [own[0] - other[0], own[1] - other[1], own[2] - other[2]];
       const l = Math.hypot(...d) || 1;
-      const reach = Math.max(0.1, ((point[0] - other[0]) * d[0] + (point[1] - other[1]) * d[1] + (point[2] - other[2]) * d[2]) / l);
-      const next = d.map((value, i) => other[i] + (value / l) * reach) as Vec3;
-      this.store.change((doc) => updateRun(doc, run.id, handle === "start" ? { start: next } : { end: next }), { key: `stretch/${run.id}` });
+      const way = d.map((value) => value / l) as Vec3;
+      const wanted = (point[0] - other[0]) * way[0] + (point[1] - other[1]) * way[1] + (point[2] - other[2]) * way[2];
+      const reach = Math.max(0.1, Math.min(wanted, roomAhead(document.room, other, run.normal, way)));
+      const next = way.map((value, i) => other[i] + value * reach) as Vec3;
+      const line = handle === "start" ? { start: next, end: run.end } : { start: run.start, end: next };
+      const look = this.hangs(run.product);
+      this.store.change((doc) => updateRun(doc, run.id, look ? settleLine(doc, line, look) : line), { key: `stretch/${run.id}` });
     }
   }
 
@@ -653,7 +678,59 @@ export class StudioTools {
     return best;
   }
 
+  /** What a product looks like when it is a line of light on cables, else null. */
+  private hangs(product: ProductChoice): Look | null {
+    const look = resolveProduct(this.catalog(), product, this.store.document.ies);
+    return isHangingLine(look.option) ? look : null;
+  }
+
+  /** The place that someone points at for something that hangs: on the ceiling, or on the table or the floor below. */
+  private placeUnder(x: number, y: number): Vec3 | null {
+    const hit = this.engine.pick(x, y);
+    const inside = hit && Math.abs(hit.normal[1]) > 0.7 && spaceAt(this.store.document.room, hit.point[0], hit.point[2]);
+    return inside ? hit.point : this.ceilingFromOutside(x, y);
+  }
+
+  /** The first end of a line on cables. It stays at the height that was pointed at, so that the other end is found in the same plane. */
+  private hangingStart(x: number, y: number): Vec3 | null {
+    const point = this.placeUnder(x, y);
+    if (!point) return null;
+    const [px, pz] = lineFrom(this.store.document, [point[0], point[2]]);
+    return [px, point[1], pz];
+  }
+
+  /** The line on cables from the first click to the pointer. */
+  private hangingTo(look: Look, x: number, y: number): Line | null {
+    if (!this.runStart) return null;
+    const { document } = this.store;
+    const { point: start } = this.runStart;
+    // Whoever clicked on the ceiling first can still point at the table.
+    const point = planeHit(this.engine.ray(x, y), start, [0, 1, 0]) ?? this.placeUnder(x, y);
+    if (!point) return null;
+    const [ex, ez] = lineTo(document, [start[0], start[2]], [point[0], point[2]]);
+    return hangLine(document, { start, end: [ex, start[1], ez] }, look);
+  }
+
+  private addLine(product: ProductChoice, line: Line, normal: Vec3) {
+    const { store } = this;
+    const zone = zoneForNew(store.document, this.catalog(), product, null, line);
+    const { document, id } = addRun(zone.document, { product, ...line, normal, zoneId: zone.zoneId });
+    store.change(() => document, { selection: { kind: "run", id } });
+    this.onPlaced({ kind: "run", id });
+  }
+
+  private placeHanging(product: ProductChoice, look: Look, x: number, y: number) {
+    const line = this.hangingTo(look, x, y);
+    const point = this.runStart ? null : this.hangingStart(x, y);
+    this.runStart = point && { point, normal: [0, 1, 0] };
+    this.preview = [];
+    if (line && lengthOf(line) >= 0.05) this.addLine(product, line, [0, -1, 0]);
+    else this.refresh();
+  }
+
   private placeRun(product: ProductChoice, x: number, y: number) {
+    const look = this.hangs(product);
+    if (look) return this.placeHanging(product, look, x, y);
     const { store, engine } = this;
     if (!this.runStart) {
       const slot = this.slotAt(x, y, this.press?.touch ? 34 : 22);
@@ -678,10 +755,7 @@ export class StudioTools {
       return;
     }
     const lift = (p: Vec3) => p.map((value, i) => value + normal[i] * CHANNEL_LIFT) as Vec3;
-    const zone = zoneForNew(store.document, this.catalog(), product, null, { start: lift(start), end: lift(end) });
-    const { document, id } = addRun(zone.document, { product, start: lift(start), end: lift(end), normal, zoneId: zone.zoneId });
-    store.change(() => document, { selection: { kind: "run", id } });
-    this.onPlaced({ kind: "run", id });
+    this.addLine(product, { start: lift(start), end: lift(end) }, normal);
   }
 
   /** Second point of a drawn run, held to the room's axes. */
@@ -738,7 +812,9 @@ export class StudioTools {
         if (placed.normal[1] < -0.7) this.preview.push(...this.dimensions(placed.position));
       }
     } else if (tool.kind === "run") {
-      if (this.runStart) {
+      const look = this.hangs(tool.product);
+      if (look) this.previewHanging(look, x, y);
+      else if (this.runStart) {
         const end = this.runEnd(x, y);
         if (end) {
           const { point: start } = this.runStart;
@@ -773,6 +849,29 @@ export class StudioTools {
     this.refresh();
   }
 
+  /** Where a line on cables will hang, and how high that is. */
+  private previewHanging(look: Look, x: number, y: number) {
+    const { document } = this.store;
+    const { units } = document.view;
+    const line = this.hangingTo(look, x, y);
+    const start = this.runStart ? null : this.hangingStart(x, y);
+    const shown = line ?? (start && hangLine(document, { start, end: start }, look));
+    if (!shown) return;
+    const middle = middleOf(shown);
+    const up = { kind: "label" as const, id: "height", position: middle, text: `${formatLength(middle[1] - lineOf(look).before, units)} up`, tone: "accent" as const };
+    if (!line) {
+      const top: Vec3 = [middle[0], ceilingHeightAt(document.room, middle[0], middle[2]), middle[2]];
+      this.preview.push({ kind: "ring", center: middle, normal: [0, 1, 0], radius: 0.05, color: ACCENT, width: 3 }, { kind: "line", points: [top, middle], color: ACCENT, width: 2 }, up);
+      return;
+    }
+    this.preview.push(
+      { kind: "line", points: [line.start, line.end], color: ACCENT, width: 4 },
+      ...cablesOf(document.room, line, look).map(({ foot, top }) => ({ kind: "line" as const, points: [foot, top], color: ACCENT, width: 1.5 })),
+      up,
+      { kind: "label", id: "length", position: line.end, text: formatLength(lengthOf(line), units), tone: "accent" },
+    );
+  }
+
   private lifted(hit: SurfaceHit): Vec3 {
     return [hit.point[0] + hit.normal[0] * 0.004, hit.point[1] + hit.normal[1] * 0.004, hit.point[2] + hit.normal[2] * 0.004];
   }
@@ -794,7 +893,7 @@ export class StudioTools {
         items.push({ kind: "label", id: placed.run.id, position: middle, text: placed.run.tag, tone: "quiet" });
       }
     }
-    if (this.tool.kind === "run" && !this.runStart) {
+    if (this.tool.kind === "run" && !this.runStart && !this.hangs(this.tool.product)) {
       const used = new Set(document.runs.map((run) => run.slotId));
       for (const slot of engine.geometry?.slots ?? []) {
         if (!used.has(slot.id) && slot !== this.slot) items.push({ kind: "line", points: [slot.start, slot.end], color: AIM, width: 2 });
@@ -844,6 +943,10 @@ export class StudioTools {
         if (!placed.run.slotId && this.tool.kind === "select") {
           items.push({ kind: "handle", id: "start", position: placed.start, label: "Start", tone: "accent" });
           items.push({ kind: "handle", id: "end", position: placed.end, label: "End", tone: "accent" });
+          if (placed.cables && engine.rig.mode !== "plan") {
+            const [mx, my, mz] = middleOf(placed);
+            items.push({ kind: "handle", id: "height", position: [mx, my - lineOf(placed.product).before - HANDLE_BELOW, mz], label: "Height", tone: "accent" });
+          }
         }
       }
       return items;
@@ -967,7 +1070,8 @@ export class StudioTools {
       // Runs attached to millwork move with it.
       if (!run || run.slotId) return;
       const move = Math.abs(run.normal[1]) < 0.7 ? onWall : delta;
-      this.store.change((doc) => updateRun(doc, run.id, slideRun(doc.room, run, move)), { key });
+      const look = this.hangs(run.product);
+      this.store.change((doc) => updateRun(doc, run.id, look ? moveLine(doc, run, move, look).line : slideRun(doc.room, run, move)), { key });
     }
   }
 

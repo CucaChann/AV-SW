@@ -629,7 +629,8 @@ def let_light_out(lamps):
 def add_glow(lens, entry, text, placement):
     """
     What the lens itself looks like. It only glows for the camera and, for
-    shades, in reflections. The lamp in front of it does the lighting.
+    shades, in reflections. The lamp in front of it does the lighting. A glowing
+    tube has no lamp: it `shines` by itself.
     """
     old = lens.data.materials[0] if lens.data.materials else None
     picture = None
@@ -638,8 +639,9 @@ def add_glow(lens, entry, text, placement):
     material = bpy.data.materials.new(lens.name)
     nodes = Nodes(material)
     ray = nodes.add("ShaderNodeLightPath")
+    shines = entry.get("shines", False)
     if entry["even"]:
-        seen = nodes.math("SUBTRACT", 1.0, ray.outputs["Is Diffuse Ray"])
+        seen = 1.0 if shines else nodes.math("SUBTRACT", 1.0, ray.outputs["Is Diffuse Ray"])
         glow = entry["luminance"] / LUMENS_PER_WATT
         if picture is not None:
             glow = nodes.math("MULTIPLY", nodes.add("ShaderNodeTexImage", image=picture, extension="EXTEND").outputs[0], glow)
@@ -666,7 +668,7 @@ def add_glow(lens, entry, text, placement):
     both = nodes.add("ShaderNodeAddShader", {0: emission.outputs[0], 1: surface.outputs[0]})
     nodes.add("ShaderNodeOutputMaterial", {"Surface": both.outputs[0]})
     # Keeps Blender from treating the lens as a second lamp.
-    for_cycles(material, "emission_sampling", "NONE")
+    for_cycles(material, "emission_sampling", "FRONT" if shines else "NONE")
     lens.data.materials.clear()
     lens.data.materials.append(material)
     if old is not None and old.users == 0:
@@ -687,6 +689,12 @@ def add_lights(scene, data, files, objects, collections):
         parent = next((ob for ob in own if ob.type == "EMPTY"), None)
         meshes = [ob for ob in own if ob.type == "MESH"]
         if not entry["lumens"] > 0:
+            continue
+        if entry.get("luminance"):
+            # No lamp in Blender shines to all sides along a line, but the tube itself does.
+            for lens in meshes:
+                if lens.get("studio_kind") == "lens":
+                    add_glow(lens, {"even": True, "shines": True, "luminance": entry["luminance"]}, None, None)
             continue
         strip = entry.get("strip")
         if strip:

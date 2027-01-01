@@ -21,7 +21,7 @@ import { luminanceOf, type Rgb } from "../photometry/color";
 import { lightList } from "../report/format";
 import { ceilingHeightAt } from "../scene/frames";
 import { shellOf } from "../scene/shell";
-import { isDiffuse, lensLuminance, runLumens, sceneLighting, type SceneLighting, type SurfaceLight } from "./lighting";
+import { isDiffuse, lensLuminance, runLumens, sceneLighting, tubeLuminance, type SceneLighting, type SurfaceLight } from "./lighting";
 import { exportIesFiles, productLabel, type IesSet } from "./sceneFiles";
 
 export type ExportCamera = {
@@ -104,6 +104,8 @@ export type RunEntry = LightState & {
   length: number;
   litLength: number;
   lensWidth: number;
+  /** Only for a tube that glows to all sides: how bright it is at full output, cd/m2. It needs no lamp, it is one. */
+  luminance?: number;
   /** Whole lit length at full output. */
   lumens: number;
   lumensPerMeter: number;
@@ -256,6 +258,7 @@ export function buildLightsFile(input: LightsFileInput): LightsFile {
       const { run, product, litStart: a, litEnd: b } = placed;
       const id = `run/${run.id}`;
       const visual = buildRun(placed);
+      const luminance = tubeLuminance(placed, visual);
       disposeVisual(visual.group);
       return {
         id,
@@ -270,6 +273,7 @@ export function buildLightsFile(input: LightsFileInput): LightsFile {
         length: number(placed.length),
         litLength: number(placed.litLength),
         lensWidth: number(visual.lensWidth),
+        ...(luminance === null ? {} : { luminance: number(luminance, 2) }),
         lumens: number(runLumens(placed), 2),
         lumensPerMeter: number(product.lumensPerMeter, 2),
         ...state(lighting, placed.layer),

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { extentOf } from "../catalog/bodies";
+import { HANGING_BAR } from "../catalog/testing/lines";
 import { createCatalog, type LightFamily } from "../catalog/types";
-import { addElement, addIes, addRun } from "../model/operations";
+import { addElement, addIes, addRun, defaultChoice } from "../model/operations";
 import { updateRoom } from "../model/roomChange";
 import type { Element, StudioDocument, Vec3 } from "../model/types";
 import { inches } from "../model/units";
@@ -404,6 +405,24 @@ describe("checks on aim and position", () => {
     expect(rest).toEqual([]);
     expect(finding).toMatchObject({ severity: "check", tags: ["D2"], citations: [citation] });
     expect(finding.detail).toBe("D2: Test brand Test pendant is listed with up to 2'-0\" of stem. Hang it higher, or ask for a longer one.");
+  });
+
+  it("finds lines of light on cables that are too long, and ones that hang into furniture", () => {
+    const own = createCatalog([...catalog.families, HANGING_BAR]);
+    const { room } = runs();
+    room.document = addElement(room.document, element({ kind: "island", name: "Island", wall: null, elevation: 0, params: { width: 2.4, depth: 1, styled: 0 } })).document;
+    const hang = (y: number, z: number) => {
+      room.document = addRun(room.document, { product: defaultChoice(HANGING_BAR), start: [-0.5, y, z], end: [0.5, y, z], normal: [0, -1, 0] }).document;
+    };
+    hang(1.7, 0);
+    hang(0.85, 0);
+    hang(1.1, 1.5);
+    const into = titled(room.document, "Pendant hangs into furniture", own);
+    expect(into).toMatchObject([{ severity: "check", tags: ["L2"] }]);
+    const [long, ...rest] = titled(room.document, "Hangs lower than the maker's longest cable", own);
+    expect(rest).toEqual([]);
+    expect(long).toMatchObject({ severity: "check", tags: ["L2", "L3"], citations: [HANGING_BAR.options[0].longestDrop!.citation] });
+    expect(long.detail).toBe("L2, L3: Acme hanging-bar is listed with up to 5'-0\" of cable. Hang them higher, or ask for a longer one.");
   });
 
   it("finds stems in a length that the maker doesn't list", () => {

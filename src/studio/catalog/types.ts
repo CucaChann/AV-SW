@@ -96,7 +96,7 @@ export type LightOption = {
   bothWays?: boolean;
   /** A step light behind an opal cover, which glows instead of shining down. */
   opal?: boolean;
-  /** What a pendant hangs on, as far as its name says it. */
+  /** What a pendant or a hanging line of light hangs on, as far as its name says it. Nothing else has this. */
   hangsOn?: "cable" | "stem";
   /** The longest cable or stem it can be ordered with, metres. */
   longestDrop?: CitedText & { length: number };

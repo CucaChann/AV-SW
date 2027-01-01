@@ -6,6 +6,7 @@ import {
   measuredTable,
   omniTable,
   shadeTable,
+  tubeTable,
   upAndDown,
   wallWashTable,
   type DistributionTable,
@@ -109,7 +110,7 @@ function oneWay(option: LightOption, beamDeg: number | undefined, lumens: number
     case "linear-optic":
       return cached(`optic:${beamDeg ?? 40}`, () => linearOpticTable(beamDeg ?? 40));
     case "omni":
-      return cached("omni", () => omniTable());
+      return option.form === "linear" ? cached("tube", () => tubeTable()) : cached("omni", () => omniTable());
     case "shade":
       return cached("shade", () => shadeTable());
     case "spot": {

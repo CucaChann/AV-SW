@@ -1,6 +1,6 @@
 /** The 3D view with its camera, display and status controls. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { FORMS } from "../catalog/forms";
+import { FORMS, isHangingLine } from "../catalog/forms";
 import { chosenVersion } from "../catalog/resolve";
 import { HEAT_STOPS, heatPosition } from "../engine/materials";
 import type { CameraMode } from "../engine/cameraRig";
@@ -330,7 +330,8 @@ function Hint() {
     const family = catalog.get(tool.product.familyId);
     const option = chosenVersion(catalog, tool.product)?.option;
     const name = family ? `${family.review === "generic" ? "" : `${family.brand} `}${family.name}` : "the light";
-    if (tool.kind === "run") text = `${name}: click a blue edge, or click twice to draw your own run`;
+    if (option && isHangingLine(option)) text = `${name}: click where it starts, on the ceiling or on what it hangs over, then where it ends`;
+    else if (tool.kind === "run") text = `${name}: click a blue edge, or click twice to draw your own run`;
     else {
       text = `${name}: click ${option ? FORMS[option.form].place : "the ceiling"} to place one, again for more`;
     }

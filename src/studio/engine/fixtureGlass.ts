@@ -95,7 +95,10 @@ const barShape = (length: number, thick: number) =>
   });
 
 /** Cup on the ceiling that a cable comes out of, below `y`. The one that brings the current is wider. */
-const cupProfile = (y: number, wide: number): Profile => [[0.0014, y - 0.0215], [0.0034, y - 0.0205], [0.0042, y - 0.019], [0.0042, y - 0.0142], [wide - 0.003, y - 0.0138], [wide - 0.0008, y - 0.013], [wide, y - 0.0112], [wide, y - 0.0016], [wide - 0.001, y - 0.0008], [wide - 0.004, y - 0.0001]];
+export const cupProfile = (y: number, wide: number): Profile => [[0.0014, y - 0.0215], [0.0034, y - 0.0205], [0.0042, y - 0.019], [0.0042, y - 0.0142], [wide - 0.003, y - 0.0138], [wide - 0.0008, y - 0.013], [wide, y - 0.0112], [wide, y - 0.0016], [wide - 0.001, y - 0.0008], [wide - 0.004, y - 0.0001]];
+
+/** Grip on the back of a light that holds a cable, above `y`. */
+export const gripProfile = (y: number): Profile => [[0.004, y - 0.001], [0.004, y + 0.0085], [0.0032, y + 0.0096], [0.0014, y + 0.0102]];
 
 export function buildBar(placed: PlacedFixture, group: Group): FixtureVisual {
   const { fixture, product } = placed;
@@ -110,7 +113,7 @@ export function buildBar(placed: PlacedFixture, group: Group): FixtureVisual {
   add(group, shape("bar grips", [length, thick, drop], (b) => {
     for (const [i, z] of grips.entries()) {
       turn(b.placed(at(z)), cupProfile(drop, i === 0 ? 0.036 : 0.016), { segments: i === 0 ? 36 : 24 });
-      turn(b.placed(at(z)), [[0.004, top - 0.001], [0.004, top + 0.0085], [0.0032, top + 0.0096], [0.0014, top + 0.0102]], { segments: 14 });
+      turn(b.placed(at(z)), gripProfile(top), { segments: 14 });
     }
   }), body);
   add(group, shape("bar cables", [length, thick, drop], (b) => {

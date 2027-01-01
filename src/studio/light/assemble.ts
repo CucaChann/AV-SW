@@ -6,11 +6,12 @@
  * only changes how layers are added up, so scenes switch instantly.
  */
 import { barOf, BEFORE_LENS, cylinderOf, gapOf, globeOf, headOf, KNUCKLE, panelOf, PLATE, SET_BACK, shortestDrop } from "../catalog/bodies";
-import { FORMS } from "../catalog/forms";
+import { FORMS, isHangingLine } from "../catalog/forms";
 import type { Catalog, ColorMode } from "../catalog/types";
 import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
 import { daylightOf, type Daylight } from "../daylight/daylight";
 import { BANDS, bandShare, throughGlass, type Band } from "../daylight/sky";
+import { atHeight, cablesOf, lowEnough, type Cable } from "../model/hanging";
 import type { Fixture, LightingScene, LinearRun, Room, StudioDocument, Vec3, WallId } from "../model/types";
 import { cctToRgb, hexToLinear, luminanceOf, rgbToCct, tintUnder, unitLuminance, type Rgb } from "../photometry/color";
 import { buildTable, sampleTable } from "../photometry/distribution";
@@ -48,6 +49,8 @@ export type PlacedRun = {
   length: number;
   litLength: number;
   layer: number;
+  /** What it hangs on, for a line that hangs. */
+  cables?: Cable[];
 };
 
 export type LayerInfo = {
@@ -345,7 +348,11 @@ export function assembleLights(document: StudioDocument, scene: SceneGeometry, c
 
   const runs = document.runs.map((run) => {
     const product = resolveProduct(catalog, run.product, document.ies);
-    const placed = placeRun(run, product, scene.slots, 0);
+    const hangs = isHangingLine(product.option) && !run.slotId;
+    // Never so high that it is in the ceiling, whatever became of the room. And nothing on cables leans.
+    const hung = hangs ? { ...run, ...atHeight(run, lowEnough(document.room, run, product)), roll: 0 } : run;
+    const placed: PlacedRun = { ...placeRun(hung, product, scene.slots, 0), run };
+    if (hangs) placed.cables = cablesOf(document.room, placed, product);
     const lumens = product.lumensPerMeter * placed.litLength;
     placed.layer = layerFor(run.zoneId, product, lumens);
     if (lumens > 0) {

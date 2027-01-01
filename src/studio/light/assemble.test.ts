@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { resolveProduct } from "../catalog/resolve";
+import { HANGING_BAR, HANGING_TUBE, SHELF_LIGHT } from "../catalog/testing/lines";
 import { createCatalog, type LightFamily } from "../catalog/types";
 import { DEFAULT_OUTDOORS, daylightAt, daylightOf } from "../daylight/daylight";
 import { BANDS, bandShare, throughGlass, windowLight, type Sky } from "../daylight/sky";
@@ -144,6 +145,31 @@ describe("linear runs", () => {
     close(placed.litEnd, to);
     expect(placed.length).toBeCloseTo(2);
     expect(placed.litLength).toBeCloseTo(led === "full" ? 2 : 1.5);
+  });
+
+  describe("on cables", () => {
+    const own = createCatalog([HANGING_BAR, HANGING_TUBE, SHELF_LIGHT]);
+    const room = { ...TEMPLATES.find(({ id }) => id === "empty")!.build(catalog), runs: [] };
+    const hung = (id: string, y: number, change: Partial<LinearRun> = {}) => {
+      const document = { ...room, runs: [run({ product: defaultChoice(own.get(id)!), start: [-1, y, 0], end: [1, y, 0], normal: [0, -1, 0], ...change })] };
+      return assembleLights(document, buildScene(document), own, new LayerTable()).runs[0];
+    };
+
+    it("hangs where it was put, straight down from the ceiling", () => {
+      const placed = hung("hanging-bar", 1.7, { roll: 40 });
+      close(placed.start, [-1, 1.7, 0]);
+      close(placed.axis, [0, -1, 0]);
+      expect(placed.cables).toHaveLength(2);
+      for (const { top } of placed.cables!) expect(top[1]).toBeCloseTo(room.room.height, 9);
+      expect(hung("shelf-light", 1.7).cables).toBeUndefined();
+    });
+
+    it("never goes up into the ceiling, and never has cables in millwork", () => {
+      const high = hung("hanging-bar", 9);
+      expect(high.start[1]).toBeLessThan(room.room.height - 0.05);
+      expect(high.end[1]).toBe(high.start[1]);
+      expect(hung("hanging-bar", 1.7, { slotId: "gone/edge" }).cables).toBeUndefined();
+    });
   });
 
   it("never lights more than the channel holds", () => {

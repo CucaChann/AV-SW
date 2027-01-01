@@ -14,7 +14,7 @@ import { GlowLineMaterial } from "./glowLine";
 import { buildLamp, buildPendant, buildSconce } from "./hungFixtures";
 import { buildLine, type RunVisual } from "./linearMeshes";
 
-export { bodyMaterial, dressFixtures, fixtureMaterials, glowOf, partNames } from "./fixtureMaterials";
+export { bodyMaterial, dressFixtures, fixtureMaterials, glowOf, partNames, runPart } from "./fixtureMaterials";
 export type { FixtureVisual } from "./fixtureParts";
 export type { RunVisual } from "./linearMeshes";
 

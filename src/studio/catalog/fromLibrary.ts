@@ -261,7 +261,7 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
     aperture: row.apertureIn && inches(row.apertureIn),
     square: isSquareRow(family, form, row) || undefined,
     aims: aimsOf(form, row),
-    ...(FORMS[form].mount === "pendant" ? hangingOf(family, row, cite) : {}),
+    ...(family.mounting === "pendant" ? hangingOf(family, row, cite) : {}),
     shade: form === "pendant-shade" ? shadeSize(family, row) : undefined,
     bothWays: shinesBothWays(form, row) || undefined,
     opal: (form === "step" && /\bopal\b/i.test(`${row.label} ${family.description}`)) || undefined,

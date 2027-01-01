@@ -1,7 +1,7 @@
 /** Finding, configuring and placing lights: recessed, track and decorative in one panel, linear in another. */
 import { useMemo, useState } from "react";
 import { sameVersion } from "../catalog/colors";
-import { FORMS } from "../catalog/forms";
+import { FORMS, isHangingLine } from "../catalog/forms";
 import { holderName, withArticle } from "../catalog/lamps";
 import { chosenVersion } from "../catalog/resolve";
 import type { LightFamily } from "../catalog/types";
@@ -169,9 +169,12 @@ function ProductDetail({ line, choice, onChoice, onBack, linear }: { line: Produ
       : selection?.kind === "run" && linear
         ? document.runs.find((item) => item.id === selection.id)
         : undefined;
-  const fits = selected !== undefined && canReplace(selected, choice, catalog);
+  const fits = selected !== undefined && canReplace(document, selected, choice, catalog);
+  const option = chosenVersion(catalog, choice)?.option;
+  /** Nothing hangs on cables in millwork. */
+  const edges = linear && option !== undefined && !isHangingLine(option);
   const alike = selected
-    ? [...document.fixtures, ...document.runs].filter((item) => sameVersion(item.product, selected.product) && canReplace(item, choice, catalog)).map((item) => item.id)
+    ? [...document.fixtures, ...document.runs].filter((item) => sameVersion(item.product, selected.product) && canReplace(document, item, choice, catalog)).map((item) => item.id)
     : [];
 
   return (
@@ -189,7 +192,8 @@ function ProductDetail({ line, choice, onChoice, onBack, linear }: { line: Produ
         <Button primary wide icon="plus" onClick={() => setTool({ kind: linear ? "run" : "fixture", product: choice })}>
           {linear ? "Place it" : "Place one by one"}
         </Button>
-        {linear ? <FitMenu choice={choice} /> : <LayoutMenu choice={choice} />}
+        {linear ? null : <LayoutMenu choice={choice} />}
+        {edges ? <FitMenu choice={choice} /> : null}
         {selected && !fits ? <p className="st-note">This can't be mounted where {selected.tag} is.</p> : null}
         {selected && fits ? (
           <>

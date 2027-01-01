@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
 import { GENERIC_FAMILIES } from "../catalog/generic";
 import { productFor } from "../catalog/roles";
+import { HANGING_BAR } from "../catalog/testing/lines";
 import { createCatalog, tiltLimit, type LightFamily, type LightOption } from "../catalog/types";
 import { addFixtures, addZone, defaultChoice, setZoneInScene } from "../model/operations";
 import { TEMPLATES } from "../model/templates";
@@ -174,6 +175,15 @@ describe("one-step layouts", () => {
     expect(fitSlots(first.document, catalog, product, slots).ids).toHaveLength(0);
     const names = new Set(first.document.runs.map((run) => zoneName(first.document, run.zoneId)));
     expect([...names]).toEqual(expect.arrayContaining(["Cove", "Shelves"]));
+  });
+
+  it("hangs nothing on cables in millwork, and dims what hangs with the pendants", () => {
+    const room = { ...template("great-room"), runs: [] };
+    const own = createCatalog([...catalog.families, HANGING_BAR]);
+    const product = defaultChoice(HANGING_BAR);
+    expect(fitSlots(room, own, product, buildScene(room).slots)).toEqual({ document: room, ids: [] });
+    const zone = zoneForNew(room, own, product, null, { start: [-0.5, 1.7, 0], end: [0.5, 1.7, 0] });
+    expect(zoneName(zone.document, zone.zoneId)).toBe("Pendants");
   });
 });
 

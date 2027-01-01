@@ -450,16 +450,16 @@ describe("swapping a product", () => {
 
   it("leaves a light alone when the new product can't be mounted there", () => {
     const lamp = template("great-room").fixtures.find((item) => item.mount === "floor")!;
+    const both = { ...kitchen, fixtures: [...kitchen.fixtures, lamp] };
     for (const familyId of ["generic-table-lamp", "generic-floor-lamp", "generic-sconce", "generic-step"]) {
-      expect(edit.canReplace(ceilingLight, choice(familyId), catalog), familyId).toBe(false);
+      expect(edit.canReplace(both, ceilingLight, choice(familyId), catalog), familyId).toBe(false);
       // Nothing changed, so there is nothing to undo either.
       expect(swap(kitchen, ceilingLight.id, familyId), familyId).toBe(kitchen);
     }
-    expect(edit.canReplace(ceilingLight, choice("generic-pendant-globe"), catalog)).toBe(true);
-    expect(edit.canReplace(lamp, choice("generic-downlight"), catalog)).toBe(false);
-    expect(edit.canReplace(lamp, choice("generic-table-lamp"), catalog)).toBe(true);
+    expect(edit.canReplace(both, ceilingLight, choice("generic-pendant-globe"), catalog)).toBe(true);
+    expect(edit.canReplace(both, lamp, choice("generic-downlight"), catalog)).toBe(false);
+    expect(edit.canReplace(both, lamp, choice("generic-table-lamp"), catalog)).toBe(true);
     // Of several lights, those it does fit are swapped.
-    const both = { ...kitchen, fixtures: [...kitchen.fixtures, lamp] };
     const next = edit.replaceProduct(both, [ceilingLight.id, lamp.id], choice("generic-pendant-cone"), catalog);
     expect(light(next).product.familyId).toBe("generic-pendant-cone");
     expect(light(next, lamp.id)).toBe(lamp);
