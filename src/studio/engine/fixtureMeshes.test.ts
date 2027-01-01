@@ -80,6 +80,7 @@ const LIGHTS: Array<[string, PlacedFixture]> = [
   ["sconce", light("sconce", {}, ON_WALL)],
   ["picture light", light("picture", {}, ON_WALL)],
   ["step light", light("step", {}, ON_WALL)],
+  ["step light behind an opal cover", sized(light("step", { opal: true }, ON_WALL), { width: 0.19, height: 0.19 })],
   ["table lamp", light("table-lamp", {}, STANDING)],
   ["floor lamp", light("floor-lamp", {}, { ...STANDING, position: [2, 0, 0.4] })],
 ];

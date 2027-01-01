@@ -90,6 +90,9 @@ function catalogTable(option: LightOption, beamDeg: number | undefined, lumens: 
   return option.bothWays ? upAndDown(table) : table;
 }
 
+/** A step light is there for the floor in front of it, unless an opal cover spreads its light. */
+const shinesDown = ({ form, opal }: LightOption) => form === "step" && !opal;
+
 function oneWay(option: LightOption, beamDeg: number | undefined, lumens: number): DistributionTable {
   const { measured } = option;
   if (measured) {
@@ -110,8 +113,7 @@ function oneWay(option: LightOption, beamDeg: number | undefined, lumens: number
     case "shade":
       return cached("shade", () => shadeTable());
     case "spot": {
-      // A step light is there for the floor in front of it.
-      if (!beamDeg) return option.form === "step" ? cached("wash", () => wallWashTable()) : cached("lambert", () => lambertTable());
+      if (!beamDeg) return shinesDown(option) ? cached("wash", () => wallWashTable()) : cached("lambert", () => lambertTable());
       const input = { beamDeg, fieldDeg: option.fieldDeg, centerBeamCd: option.centerBeamCd, lumens };
       return cached(`spot:${JSON.stringify(input)}`, () => beamTable(input));
     }
@@ -217,7 +219,7 @@ export function resolveProduct(catalog: Catalog, choice: ProductChoice, files: L
     } else if (option.shapeOf) {
       assumptions.push(`The shape of the light is that of a typical ${option.shapeOf}`);
     } else if (option.distribution === "spot") {
-      if (!option.beamDeg) assumptions.push(`No beam angle is published, so ${option.form === "step" ? "the light is shown falling to the floor" : "a wide, even beam is shown"}; load the IES file for final numbers`);
+      if (!option.beamDeg) assumptions.push(`No beam angle is published, so ${shinesDown(option) ? "the light is shown falling to the floor" : "a wide, even beam is shown"}; load the IES file for final numbers`);
       else if (option.fieldDeg || (option.centerBeamCd && option.lumens)) assumptions.push("Beam rebuilt from published beam data");
       else assumptions.push("Beam rebuilt from the beam angle alone; load the IES file for final numbers");
     } else if (option.distribution === "linear-optic") {

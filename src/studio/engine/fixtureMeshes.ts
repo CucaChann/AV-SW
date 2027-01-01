@@ -6,7 +6,7 @@ import { type FixtureForm, isSquare, openingOf } from "../catalog/types";
 import { type PlacedFixture, type PlacedRun, TRACK_JOINT } from "../light/assemble";
 import type { Vec3 } from "../model/types";
 import { buildInGround, buildPendantCylinder, buildSurface, buildWallCylinder } from "./fixtureCylinders";
-import { buildBar, buildRing, buildWallGlobe, buildWallPanel } from "./fixtureGlass";
+import { addPanel, buildBar, buildRing, buildWallGlobe, buildWallPanel } from "./fixtureGlass";
 import { bodyMaterial, isDark, lensMaterial, partMaterial, ReflectorMaterial, type ReflectorName } from "./fixtureMaterials";
 import { add, type FixtureVisual, frostedLens, gimbalShape, glowing, holderShape, orient } from "./fixtureParts";
 import { knurled, type Profile, roundedBar, roundness, screw, shape, turn } from "./fixtureShapes";
@@ -256,6 +256,7 @@ function buildStep(placed: PlacedFixture, group: Group): FixtureVisual {
   orient(group, fixture.position, new Vector3(0, -1, 0), new Vector3(...fixture.normal).normalize());
   const { width, height, bare } = plateOf(product);
   const finish = shownFinish(fixture.product);
+  if (product.option.opal) return addPanel(group, { width, height, depth: 0.012 }, finish);
   const wide = clamp(width * 0.78, 0.018, 0.3);
   const tall = clamp(height * 0.255, 0.008, 0.03);
   const [x, y, z] = [wide / 2, height * 0.145, 0.0056];

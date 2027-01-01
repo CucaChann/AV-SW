@@ -264,6 +264,7 @@ function optionOf(library: Library, family: Family, version: Version, row: Photo
     ...(FORMS[form].mount === "pendant" ? hangingOf(family, row, cite) : {}),
     shade: form === "pendant-shade" ? shadeSize(family, row) : undefined,
     bothWays: shinesBothWays(form, row) || undefined,
+    opal: (form === "step" && /\bopal\b/i.test(`${row.label} ${family.description}`)) || undefined,
     pieceLength: pieceLength && inches(pieceLength),
     citation: cite(row.source),
     ...(row.measured ? { measured: beamOf(row.measured), measuredCitation: cite(row.measured.source) } : {}),

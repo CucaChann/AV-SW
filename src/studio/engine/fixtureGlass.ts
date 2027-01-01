@@ -188,11 +188,14 @@ function panelGlass(w: number, h: number, depth: number) {
   });
 }
 
-export function buildWallPanel(placed: PlacedFixture, group: Group): FixtureVisual {
-  const { fixture, product } = placed;
-  const { width, height, depth } = panelOf(product);
+export function buildWallPanel({ fixture, product }: PlacedFixture, group: Group): FixtureVisual {
   orient(group, fixture.position, DOWN, outOf(fixture.normal));
-  add(group, panelFrameShape(width, height, depth), bodyMaterial(shownFinish(fixture.product)));
+  return addPanel(group, panelOf(product), shownFinish(fixture.product));
+}
+
+/** Frame with a glowing opal glass in it, facing out of the wall. */
+export function addPanel(group: Group, { width, height, depth }: { width: number; height: number; depth: number }, finish: string): FixtureVisual {
+  add(group, panelFrameShape(width, height, depth), bodyMaterial(finish));
   const [w, h] = [width - FRAME * 2 + 0.001, height - FRAME * 2 + 0.001];
   const lens = glowing(panelGlass(w, h, depth - 0.006), shadeMaterial(), (share) => 0.8 + 0.3 * share);
   group.add(lens);

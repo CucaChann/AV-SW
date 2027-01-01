@@ -312,6 +312,14 @@ describe("library products in the studio", () => {
     // 45 degrees down against 45 degrees up.
     expect(toward(Math.PI / 4)).toBeGreaterThan(4 * sampleTable(product.table, Math.PI / 4, Math.PI));
   });
+
+  it("lets a step light behind an opal cover glow evenly", () => {
+    const light = family({ mounting: "step", description: "Guide light in a wall, behind an opal cover." });
+    const lights = libraryLights(library([light], [row({ beamAngleDeg: undefined })]));
+    const product = resolveProduct(createCatalog(lights), defaultChoice(lights[0]));
+    expect(product.assumptions.join()).toMatch(/a wide, even beam is shown/);
+    expect(sampleTable(product.table, Math.PI / 4, 0)).toBeCloseTo(sampleTable(product.table, Math.PI / 4, Math.PI), 6);
+  });
 });
 
 /** Light in all directions from a table made for one lumen. */

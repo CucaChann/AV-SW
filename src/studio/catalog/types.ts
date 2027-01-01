@@ -94,6 +94,8 @@ export type LightOption = {
   shade?: { width: number; height: number };
   /** Shines the same way up as down; the lumens are for both together. */
   bothWays?: boolean;
+  /** A step light behind an opal cover, which glows instead of shining down. */
+  opal?: boolean;
   /** What a pendant hangs on, as far as its name says it. */
   hangsOn?: "cable" | "stem";
   /** The longest cable or stem it can be ordered with, metres. */
