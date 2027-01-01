@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { studioCatalog } from "../catalog";
 import { fixtureAxes } from "../light/assemble";
+import { buildScene } from "../scene/build";
 import { addFixtures, addRun, defaultChoice, moveElement, removeSelection, standOnRugs, updateElement } from "./operations";
 import { holderFinder, loadOf } from "./standing";
 import { StudioStore } from "./store";
@@ -109,6 +110,17 @@ describe("moving a piece", () => {
     [room.width / 2 - 0.05, 1.6, -0.7].forEach((value, axis) => expect(moved.position[axis]).toBeCloseTo(value));
     expect(moved.normal).toEqual([-1, 0, 0]);
     expect(moved).toMatchObject({ heading: 30, tilt: 20 });
+  });
+
+  it("takes along the light in its edges, which is in the room where it was last", () => {
+    const shelves = roomWith({ id: "shelves", kind: "floating-shelves", wall: "north", elevation: 1, params: { count: 1 } });
+    const [{ id }] = buildScene(shelves).slots;
+    const edge = (document: StudioDocument) => buildScene(document).slots.find((slot) => slot.id === id)!;
+    const lit = addRun(shelves, { product: defaultChoice(catalog.get("generic-linear")!), slot: edge(shelves), zoneId: shelves.zones[0].id }).document;
+    for (const moved of [moveElement(lit, "shelves", { wall: "south", along: 0.4 }), moveElement(lit, "shelves", { wall: "east" }, loadOf(lit, lit.elements[0]))]) {
+      const [[run], now] = [moved.runs, edge(moved)];
+      for (const axis of [0, 1, 2]) expect([run.start[axis], run.end[axis], run.normal[axis]].map((value) => value.toFixed(6))).toEqual([now.start[axis], now.end[axis], now.normal[axis]].map((value) => value.toFixed(6)));
+    }
   });
 
   it("raises what stands on a shelf with the shelf", () => {

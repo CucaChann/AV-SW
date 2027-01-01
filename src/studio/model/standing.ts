@@ -166,12 +166,19 @@ export function groundUnder(room: Room, rugs: readonly Element[], item: Element 
 /** A piece and what goes along with it, all as they were when it was picked up. */
 export type Load = { piece: Element; fixtures: Fixture[]; elements: Element[]; runs: LinearRun[] };
 
+/** Light in the edges of these pieces. An edge gives it its place, but the one it keeps tells which room it is in. */
+function inEdgesOf(pieces: ReadonlySet<Element>) {
+  const ids = new Set([...pieces].map(({ id }) => id));
+  return ({ slotId }: LinearRun) => slotId !== null && ids.has(slotId.split("/")[0]);
+}
+
 /** What stands or hangs directly on a piece. */
 export function ridersOf(document: StudioDocument, piece: Element): Load {
   const holderOf = holderFinder(document);
   const among = new Set([piece]);
   const onIt = (item: Fixture | LinearRun | Element) => holderOf(item, among) === piece;
-  return { piece, fixtures: document.fixtures.filter(onIt), elements: document.elements.filter(onIt), runs: document.runs.filter(onIt) };
+  const inEdge = inEdgesOf(among);
+  return { piece, fixtures: document.fixtures.filter(onIt), elements: document.elements.filter(onIt), runs: document.runs.filter((run) => inEdge(run) || onIt(run)) };
 }
 
 /** Everything on a piece, and on what stands on it. */
@@ -184,7 +191,8 @@ export function loadOf(document: StudioDocument, piece: Element): Load {
   };
   // From the bottom up, so that a stack of books is known before the lamp on it.
   for (const element of [...document.elements].sort((a, b) => a.elevation - b.elevation)) if (onIt(element)) held.add(element);
-  return { piece, fixtures: document.fixtures.filter(onIt), elements: [...held].slice(1), runs: document.runs.filter(onIt) };
+  const inEdge = inEdgesOf(held);
+  return { piece, fixtures: document.fixtures.filter(onIt), elements: [...held].slice(1), runs: document.runs.filter((run) => inEdge(run) || onIt(run)) };
 }
 
 const degrees = (value: number) => (((Math.round(value * 1e6) / 1e6) % 360) + 360) % 360;
