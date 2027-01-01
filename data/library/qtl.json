@@ -15844,6 +15844,16 @@
           },
           "notes": "With the dust cover, without a decor panel; 3.42 in with one."
         },
+        "physical.longestCableIn": {
+          "value": 120,
+          "unit": "in",
+          "source": {
+            "sourceId": "qtl-boom-01-spec",
+            "locator": "p.7, D7, first list",
+            "excerpt": "If no suspension length provided, 36\" is standard … Suspension cable maximum length: 120\""
+          },
+          "notes": "36 in unless the order says otherwise."
+        },
         "linear.minLengthIn": {
           "value": 24,
           "unit": "in",
@@ -22964,6 +22974,16 @@
             "excerpt": "Dimensions 0.88\" x 0.60\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 120,
+          "unit": "in",
+          "source": {
+            "sourceId": "qtl-vers-02-sk-spec",
+            "locator": "p.8, first list",
+            "excerpt": "If no suspension length provided, 36” is standard … Suspension cable maximum length: 120” … Suspension cable is field cuttable"
+          },
+          "notes": "36 in unless the order says otherwise."
+        },
         "linear.minLengthIn": {
           "value": 12,
           "unit": "in",
@@ -23237,6 +23257,16 @@
             "excerpt": "Dimensions 0.88\" x 1.20\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 120,
+          "unit": "in",
+          "source": {
+            "sourceId": "qtl-vers-10-sk-spec",
+            "locator": "p.7, first list",
+            "excerpt": "If no suspension length provided, 36” is standard … Suspension cable maximum length: 120” … Suspension cable is field cuttable"
+          },
+          "notes": "36 in unless the order says otherwise."
+        },
         "linear.minLengthIn": {
           "value": 12,
           "unit": "in",
@@ -23507,6 +23537,16 @@
             "locator": "Technical Information",
             "excerpt": "Dimensions 0.88\" x 0.64\""
           }
+        },
+        "physical.longestCableIn": {
+          "value": 120,
+          "unit": "in",
+          "source": {
+            "sourceId": "qtl-vers-01-sk-spec",
+            "locator": "p.8, first list",
+            "excerpt": "If no suspension length provided, 36” is standard … Suspension cable maximum length: 120” … Suspension cable is field cuttable"
+          },
+          "notes": "36 in unless the order says otherwise."
         },
         "linear.minLengthIn": {
           "value": 12,
@@ -23781,6 +23821,16 @@
             "excerpt": "Dimensions 0.88\" x 0.60\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 120,
+          "unit": "in",
+          "source": {
+            "sourceId": "qtl-vers-03-sk-spec",
+            "locator": "p.8, first list",
+            "excerpt": "If no suspension length provided, 36” is standard … Suspension cable maximum length: 120” … Suspension cable is field cuttable"
+          },
+          "notes": "36 in unless the order says otherwise."
+        },
         "linear.minLengthIn": {
           "value": 12,
           "unit": "in",
@@ -24051,6 +24101,16 @@
             "locator": "Technical Information",
             "excerpt": "Dimensions 0.88\" x 0.84\""
           }
+        },
+        "physical.longestCableIn": {
+          "value": 120,
+          "unit": "in",
+          "source": {
+            "sourceId": "qtl-vers-04-sk-spec",
+            "locator": "p.8, first list",
+            "excerpt": "If no suspension length provided, 36” is standard … Suspension cable maximum length: 120” … Suspension cable is field cuttable"
+          },
+          "notes": "36 in unless the order says otherwise."
         },
         "linear.minLengthIn": {
           "value": 12,
@@ -24324,6 +24384,16 @@
             "excerpt": "Dimensions 0.88\" x 0.66\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 120,
+          "unit": "in",
+          "source": {
+            "sourceId": "qtl-vers-05-sk-spec",
+            "locator": "p.8, first list",
+            "excerpt": "If no suspension length provided, 36” is standard … Suspension cable maximum length: 120” … Suspension cable is field cuttable"
+          },
+          "notes": "36 in unless the order says otherwise."
+        },
         "linear.minLengthIn": {
           "value": 12,
           "unit": "in",
@@ -24595,6 +24665,16 @@
             "locator": "Technical Information",
             "excerpt": "Dimensions 0.88\" x 0.60\""
           }
+        },
+        "physical.longestCableIn": {
+          "value": 120,
+          "unit": "in",
+          "source": {
+            "sourceId": "qtl-vers-07-sk-spec",
+            "locator": "p.7, first list",
+            "excerpt": "If no suspension length provided, 36” is standard … Suspension cable maximum length: 120” … Suspension cable is field cuttable"
+          },
+          "notes": "36 in unless the order says otherwise."
         },
         "linear.minLengthIn": {
           "value": 12,
@@ -24868,6 +24948,16 @@
             "excerpt": "Dimensions 0.88\" x 0.60\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 120,
+          "unit": "in",
+          "source": {
+            "sourceId": "qtl-vers-08-sk-spec",
+            "locator": "p.8, first list",
+            "excerpt": "If no suspension length provided, 36” is standard … Suspension cable maximum length: 120” … Suspension cable is field cuttable"
+          },
+          "notes": "36 in unless the order says otherwise."
+        },
         "linear.minLengthIn": {
           "value": 12,
           "unit": "in",
@@ -25140,6 +25230,16 @@
             "excerpt": "Dimensions 0.88\" x 0.63\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 120,
+          "unit": "in",
+          "source": {
+            "sourceId": "qtl-vers-09-sk-spec",
+            "locator": "p.8, first list",
+            "excerpt": "If no suspension length provided, 36” is standard … Suspension cable maximum length: 120” … Suspension cable is field cuttable"
+          },
+          "notes": "36 in unless the order says otherwise."
+        },
         "linear.minLengthIn": {
           "value": 12,
           "unit": "in",
@@ -25411,6 +25511,16 @@
             "locator": "Technical Information",
             "excerpt": "Dimensions 0.88\" x 0.64\""
           }
+        },
+        "physical.longestCableIn": {
+          "value": 120,
+          "unit": "in",
+          "source": {
+            "sourceId": "qtl-vers-11-sk-spec",
+            "locator": "p.8, first list",
+            "excerpt": "If no suspension length provided, 36” is standard … Suspension cable maximum length: 120” … Suspension cable is field cuttable"
+          },
+          "notes": "36 in unless the order says otherwise."
         },
         "linear.minLengthIn": {
           "value": 12,

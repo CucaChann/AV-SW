@@ -4808,6 +4808,15 @@
             "excerpt": "0.9\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-cirrus-suspension-d1-2022",
+            "locator": "p.1, Installation",
+            "excerpt": "Includes adjustable 12' Coaxial and Aircraft Cables"
+          }
+        },
         "dimming.methods": {
           "value": ["forward-phase", "reverse-phase", "0-10v", "lutron-ecosystem"],
           "source": {
@@ -4997,6 +5006,15 @@
             "excerpt": "1.46\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-cirrus-suspension-r1-2026",
+            "locator": "p.1, Installation",
+            "excerpt": "Includes adjustable 12' Coaxial and Aircraft Cables"
+          }
+        },
         "dimming.methods": {
           "value": ["forward-phase", "reverse-phase", "0-10v"],
           "source": {
@@ -5152,6 +5170,15 @@
             "sourceId": "pureedge-cirrus-suspension-t1-2025",
             "locator": "p.1 section, height",
             "excerpt": "1.75\""
+          }
+        },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-cirrus-suspension-t1-2025",
+            "locator": "p.1, Installation",
+            "excerpt": "Includes adjustable 12' Coaxial and Aircraft Cables"
           }
         },
         "dimming.methods": {
@@ -5311,6 +5338,15 @@
             "sourceId": "pureedge-cirrus-suspension-wall-wash-2024",
             "locator": "p.3 channel section, height with shield",
             "excerpt": "1.25\""
+          }
+        },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-cirrus-suspension-wall-wash-2024",
+            "locator": "p.1, Installation",
+            "excerpt": "Includes adjustable 12ft coaxial cables"
           }
         },
         "dimming.methods": {
@@ -5625,6 +5661,15 @@
             "excerpt": "0.7\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-zipp-suspension-2022",
+            "locator": "p.1, Installation",
+            "excerpt": "Adjustable 12' coaxial and aircraft cables included"
+          }
+        },
         "dimming.methods": {
           "value": ["forward-phase", "reverse-phase", "0-10v", "lutron-ecosystem"],
           "source": {
@@ -5764,6 +5809,15 @@
             "sourceId": "pureedge-pipeline-1-suspension-2026",
             "locator": "p.5 drawing, diameter",
             "excerpt": "1.25\""
+          }
+        },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-pipeline-1-suspension-2026",
+            "locator": "p.1, Installation",
+            "excerpt": "Includes adjustable 12' coaxial cables"
           }
         },
         "dimming.methods": {
@@ -6110,6 +6164,15 @@
             "excerpt": "1.24\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-pipeline-2-suspension-2022",
+            "locator": "p.1, Installation",
+            "excerpt": "Includes adjustable 12' Coaxial Cables"
+          }
+        },
         "dimming.methods": {
           "value": ["forward-phase", "reverse-phase", "0-10v", "lutron-ecosystem"],
           "source": {
@@ -6273,6 +6336,15 @@
             "excerpt": "1.24\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-tie-stix-suspension-2026",
+            "locator": "p.1, Includes",
+            "excerpt": "12' of adjustable coaxial cables"
+          }
+        },
         "dimming.methods": {
           "value": ["reverse-phase"],
           "source": {
@@ -6432,6 +6504,15 @@
             "excerpt": "2.5\""
           }
         },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-glide-wood-suspension-2024",
+            "locator": "p.1, Installation",
+            "excerpt": "Includes adjustable 12ft coaxial cables"
+          }
+        },
         "dimming.methods": {
           "value": ["forward-phase", "reverse-phase", "0-10v"],
           "source": {
@@ -6570,6 +6651,15 @@
             "sourceId": "pureedge-glide-glass-suspension-2026",
             "locator": "p.3 drawing, side view",
             "excerpt": "2.5\""
+          }
+        },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-glide-glass-suspension-2026",
+            "locator": "p.1, Installation",
+            "excerpt": "Includes adjustable 12ft coaxial cables"
           }
         },
         "dimming.methods": {
@@ -6862,6 +6952,15 @@
             "sourceId": "pureedge-nova-suspension-2025",
             "locator": "p.6 channel section, height",
             "excerpt": "1.39\""
+          }
+        },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-nova-suspension-2025",
+            "locator": "p.8, Connectors",
+            "excerpt": "Includes 12 feet of adjustable aircraft cable and ceiling anchors"
           }
         },
         "dimming.methods": {
@@ -10385,6 +10484,15 @@
             "excerpt": "1.2\" Diameter Diffused Rigid Lens or Cora Weave Rigid Lens"
           }
         },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-solina-360-suspension-2026",
+            "locator": "p.1, Installation",
+            "excerpt": "Includes adjustable 12' coaxial cables"
+          }
+        },
         "dimming.methods": {
           "value": ["forward-phase", "reverse-phase", "0-10v"],
           "source": {
@@ -12439,6 +12547,15 @@
           },
           "notes": "Thickness of the tube, not of the ring."
         },
+        "physical.longestCableIn": {
+          "value": 96,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-solina-360-ring-pendant-2026",
+            "locator": "p.2, order table",
+            "excerpt": "with 8ft adjustable Aircraft Cable and 5\" Round Canopy"
+          }
+        },
         "optics.lensOptions": {
           "value": ["Cora Weave", "Diffused"],
           "source": {
@@ -12600,6 +12717,15 @@
             "excerpt": "C & D = 1.2\""
           },
           "notes": "Thickness of the tube, not of the ring."
+        },
+        "physical.longestCableIn": {
+          "value": 96,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-solina-360-hoop-suspension-2026",
+            "locator": "p.2, order table",
+            "excerpt": "with 8ft Adjustable Aircraft Cable and 5\" Round Canopy"
+          }
         },
         "optics.lensOptions": {
           "value": ["Cora Weave", "Diffused"],
@@ -13177,6 +13303,15 @@
           },
           "notes": "Thickness of the tube, not its height: the tube hangs upright and is 12 to 96 in tall."
         },
+        "physical.longestCableIn": {
+          "value": 96,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-solina-360-vertical-pendant-2026",
+            "locator": "p.1 Description",
+            "excerpt": "Includes 8' of field-cuttable coaxial cable"
+          }
+        },
         "led.cctOptionsK": {
           "value": [2400, 2700, 3000, 3500, 4000],
           "unit": "K",
@@ -13303,6 +13438,15 @@
             "excerpt": "12\" (30.5cm) WIDTH"
           },
           "notes": "Across the loops, as drawn for the 7 ft one; the loops are arranged on site. How far they hang down is not printed."
+        },
+        "physical.longestCableIn": {
+          "value": 144,
+          "unit": "in",
+          "source": {
+            "sourceId": "pureedge-flow-pipe-2026",
+            "locator": "p.1 Installation",
+            "excerpt": "Includes adjustable 12' 24V coaxial cables & two Aircraft Cables up to 12' long"
+          }
         },
         "optics.beamOptions": {
           "value": ["360°"],
