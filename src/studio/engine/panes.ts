@@ -64,25 +64,39 @@ void main() {
 
 type Group = {
   mesh: Mesh<BufferGeometry, ShaderMaterial>;
+  panes: Sheet[];
   point: Vector3;
   normal: Vector3;
   silver: boolean;
   oneSided: boolean;
-  area: number;
   hideBehind: Pane["hideBehind"];
+  /** Lent to it for as long as it is among the most prominent. */
   reflection: PlanarReflection | null;
 };
+
+/** One of the panes in a plane: from a corner along two of its sides. */
+type Sheet = { corner: Vector3; wide: Vector3; high: Vector3; area: number };
+
+/** Whether nothing stands between the camera and a place. */
+export type Sees = (x: number, y: number, z: number) => boolean;
+
+/** Places on a pane that are looked for, as shares of its width and height. */
+const SPOTS = [0.5, 0.08, 0.92].flatMap((s) => [0.5, 0.08, 0.92].map((t) => [s, t]));
 
 const a = new Vector3();
 const b = new Vector3();
 const c = new Vector3();
 const eye = new Vector3();
+const gaze = new Vector3();
+const spot = new Vector3();
 const towardEye = new Vector3();
 const frustum = new Frustum();
 const viewProjection = new Matrix4();
 
 export class PaneSet {
   readonly groups: Group[] = [];
+  /** A picture as large as the screen takes a lot of memory, so there are only as many as are drawn at a time. */
+  private readonly pictures: PlanarReflection[] = [];
 
   constructor(
     private readonly scene: Scene,
@@ -107,13 +121,15 @@ export class PaneSet {
     const normal = normalOf(first);
     const positions: number[] = [];
     const indices: number[] = [];
-    let area = 0;
+    const sheets: Sheet[] = [];
     for (const { corners } of panes) {
       const base = positions.length / 3;
       for (const corner of corners) positions.push(...corner);
       indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
-      a.fromArray(corners[0]);
-      area += b.fromArray(corners[1]).sub(a).length() * c.fromArray(corners[3]).sub(a).length();
+      const corner = new Vector3(...corners[0]);
+      const wide = new Vector3(...corners[1]).sub(corner);
+      const high = new Vector3(...corners[3]).sub(corner);
+      sheets.push({ corner, wide, high, area: wide.length() * high.length() });
     }
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
@@ -148,7 +164,7 @@ export class PaneSet {
     mesh.name = `pane/${first.id}`;
     mesh.renderOrder = 5;
     this.scene.add(mesh);
-    return { mesh, point: new Vector3(...first.corners[0]), normal, silver, oneSided: first.kind !== "glass", area, hideBehind: first.hideBehind, reflection: null };
+    return { mesh, panes: sheets, point: sheets[0].corner, normal, silver, oneSided: first.kind !== "glass", hideBehind: first.hideBehind, reflection: null };
   }
 
   setRoom(texture: Texture | null) {
@@ -164,40 +180,67 @@ export class PaneSet {
 
   /** Falls back to the room picture, for passes seen from somewhere other than the camera. */
   useRoomPicture() {
-    for (const { mesh } of this.groups) mesh.material.uniforms.uLive.value = 0;
+    for (const { mesh } of this.groups) {
+      mesh.material.uniforms.uLive.value = 0;
+      // Its picture can be another pane's next, and nothing may show a picture while that is drawn.
+      mesh.material.uniforms.tReflection.value = null;
+    }
+  }
+
+  /** How much glass of a plane is in view, for its distance: 0 for what is behind the camera or behind a wall. */
+  private prominence({ mesh, panes, point, normal, oneSided, silver }: Group, camera: PerspectiveCamera, sees: Sees) {
+    if (!mesh.visible) return 0;
+    const side = towardEye.copy(eye).sub(point).dot(normal);
+    if (oneSided && side <= 0.01) return 0;
+    // How far ahead the plane is in the middle of the picture.
+    const ahead = -side / gaze.dot(normal);
+    let seen = 0;
+    for (const pane of panes) {
+      const isSeen = SPOTS.some(([s, t]) => shows(placeOn(pane, s, t), sees)) || (ahead > 0 && ahead < camera.far && shows(nearestToMiddle(pane, ahead), sees));
+      if (isSeen) seen += pane.area / Math.max(0.25, placeOn(pane, 0.5, 0.5).distanceToSquared(eye));
+    }
+    return seen * (silver ? 12 : 1);
+  }
+
+  /** Gives these planes a picture each. One that had a picture keeps it, and the others get one of the right size if there is any. */
+  private lend(planes: Group[], sizeOf: (group: Group) => [number, number]) {
+    for (const group of this.groups) if (!planes.includes(group)) group.reflection = null;
+    const free = this.pictures.filter((picture) => planes.every(({ reflection }) => reflection !== picture));
+    for (const group of planes) {
+      const [width, height] = sizeOf(group);
+      if (!group.reflection) {
+        const fitting = free.findIndex(({ target }) => target.width === width && target.height === height);
+        [group.reflection] = free.splice(Math.max(0, fitting), 1);
+        if (!group.reflection) this.pictures.push((group.reflection = new PlanarReflection(false)));
+      }
+      group.reflection.setSize(width, height);
+    }
   }
 
   /**
    * Draws live reflections for the most prominent panes. `before` runs with the
    * mirrored eye position before each picture is drawn.
    */
-  render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, limit: number, width: number, height: number, before: (eye: Vector3) => void) {
+  render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, limit: number, width: number, height: number, before: (eye: Vector3) => void, sees: Sees = () => true) {
     eye.setFromMatrixPosition(camera.matrixWorld);
+    gaze.set(0, 0, -1).transformDirection(camera.matrixWorld);
     frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const ranked = this.groups
-      .filter((group) => {
-        if (!group.mesh.visible) return false;
-        const side = towardEye.copy(eye).sub(group.point).dot(group.normal);
-        return (!group.oneSided || side > 0.01) && frustum.intersectsObject(group.mesh);
-      })
-      .map((group) => {
-        const distance = Math.max(0.5, group.mesh.geometry.boundingSphere!.center.distanceTo(eye));
-        return { group, weight: (group.area / distance ** 2) * (group.silver ? 12 : 1) };
-      })
+      .map((group) => ({ group, weight: this.prominence(group, camera, sees) }))
+      .filter(({ weight }) => weight > 0)
       .sort((x, y) => y.weight - x.weight)
-      .slice(0, limit);
+      .slice(0, limit)
+      .map(({ group }) => group);
+    this.lend(ranked, ({ silver }) => [width, height].map((size) => Math.floor(size * (silver ? 1 : 0.6))) as [number, number]);
 
     this.useRoomPicture();
     const live: Group[] = [];
-    for (const { group } of ranked) {
-      group.reflection ??= new PlanarReflection(false);
-      const scale = group.silver ? 1 : 0.6;
-      group.reflection.setSize(width * scale, height * scale);
+    for (const group of ranked) {
       const side = towardEye.copy(eye).sub(group.point).dot(group.normal);
       const normal = side >= 0 ? group.normal : group.normal.clone().negate();
       group.mesh.visible = false;
       before(eye.clone().addScaledVector(normal, -2 * Math.abs(side)));
-      const drawn = group.reflection.render(renderer, scene, camera, group.point, normal);
+      const drawn = group.reflection!.render(renderer, scene, camera, group.point, normal);
       group.mesh.visible = true;
       if (drawn) live.push(group);
     }
@@ -210,18 +253,34 @@ export class PaneSet {
   }
 
   private clear() {
-    for (const { mesh, reflection } of this.groups) {
+    for (const { mesh } of this.groups) {
       this.scene.remove(mesh);
       mesh.geometry.dispose();
       mesh.material.dispose();
-      reflection?.dispose();
     }
     this.groups.length = 0;
   }
 
   dispose() {
     this.clear();
+    for (const picture of this.pictures) picture.dispose();
   }
+}
+
+const placeOn = ({ corner, wide, high }: Sheet, s: number, t: number) => spot.copy(corner).addScaledVector(wide, s).addScaledVector(high, t);
+
+/** The place on a pane nearest to the middle of the picture. From close by, it can be the only one in view. */
+function nearestToMiddle(pane: Sheet, ahead: number) {
+  const middle = spot.copy(eye).addScaledVector(gaze, ahead).sub(pane.corner);
+  const [s, t] = [pane.wide, pane.high].map((along) => Math.min(1, Math.max(0, middle.dot(along) / along.lengthSq())));
+  return placeOn(pane, s, t);
+}
+
+function shows(place: Vector3, sees: Sees) {
+  if (!frustum.containsPoint(place)) return false;
+  // A hair in front of it, as a mirror lies against what carries it.
+  const { x, y, z } = place.lerp(eye, 0.004);
+  return sees(x, y, z);
 }
 
 function normalOf(pane: Pane) {

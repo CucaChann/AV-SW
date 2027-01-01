@@ -36,6 +36,7 @@ import {
   type PlacedRun,
   withSun,
 } from "../light/assemble";
+import { isBlocked } from "../light/bvh";
 import { SolverClient, type SolverOptions, type SolverStatus } from "../light/client";
 import { cross, type SunLight } from "../light/lights";
 import type { LayerMix, LightField } from "../light/solver";
@@ -1228,6 +1229,8 @@ export class StudioEngine {
     this.panes.useRoomPicture();
     if (!lux && rig.mode !== "plan" && !this.outside) {
       const { perspective } = rig;
+      const walls = this.surfaces?.bvh;
+      const sees = (x: number, y: number, z: number) => !walls || !isBlocked(walls, eye.x, eye.y, eye.z, x, y, z);
       if (this.settings.floorReflection && this.floorIsPolished()) {
         this.floorMirror.setSize(width * 0.5, height * 0.5);
         const floor = this.meshes.filter((drawn) => drawn.owner.kind === "surface" && kindOfSurface(drawn.owner.id) === "floor");
@@ -1242,11 +1245,11 @@ export class StudioEngine {
           shared.uMirrorLevels.value = this.floorMirror.levels;
         }
         if (this.settings.paneReflections > 0) {
-          this.panes.render(renderer, this.scene, perspective, this.settings.paneReflections, width, height, (mirrored) => this.setLenses(mirrored, lens));
+          this.panes.render(renderer, this.scene, perspective, this.settings.paneReflections, width, height, (mirrored) => this.setLenses(mirrored, lens), sees);
         }
         shared.uMirrorOn.value = drawn ? 1 : 0;
       } else if (this.settings.paneReflections > 0) {
-        this.panes.render(renderer, this.scene, perspective, this.settings.paneReflections, width, height, (mirrored) => this.setLenses(mirrored, lens));
+        this.panes.render(renderer, this.scene, perspective, this.settings.paneReflections, width, height, (mirrored) => this.setLenses(mirrored, lens), sees);
       }
     }
     this.setLenses(eye, lens);
