@@ -59,7 +59,7 @@ export default defineConfig(({ mode }) => {
         },
       },
       // The product library is one large file.
-      chunkSizeWarningLimit: 7000,
+      chunkSizeWarningLimit: 16000,
     },
     test: {
       // Lighting a whole room takes seconds, and longer where several tests share a slow computer.
