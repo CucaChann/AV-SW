@@ -121,11 +121,11 @@ on a family counts for all of its rows, and a row's own takes its place. Only
 | `aiming` | row | `"fixed"` for a track light that can't be aimed |
 
 **Order codes.** `orderCode` is for a code or pattern someone can order by, such
-as `XMD10930FLT`. Many sheets only print the parts of a code. Then the part that
-names this output goes in `packageCode`, and `orderCode` stays empty. Schedules
-must never show a package as an order code. Length rules find a linear light by
-its package, so a row can have both. The name of an IES file is not an order
-code.
+as `11460341`, Modular's number for one head in one color and beam. Many sheets
+only print the parts of a code. Then the part that names this output goes in
+`packageCode`, and `orderCode` stays empty. Schedules must never show a package as
+an order code. Length rules find a linear light by its package, so a row can have
+both. The name of an IES file is not an order code.
 
 ```json
 "packageCode": "7WDC"
@@ -292,6 +292,33 @@ The validator also refuses facts that can't be right, such as a table without th
 row's own color temperature, a wall-wash layout on another kind of light, or a
 row that rules out its own light source.
 
+### Conventions for entering lights
+
+- **One family** is one body on one mounting. The same head on track and on a
+  ceiling plate makes two families.
+- **Mounting:** lights that hang from 48 V track are `pendant`, and
+  half-recessed ones `recessed-ceiling`.
+- **Zoom heads** get two rows, one for each printed end.
+- **White that is switched on the light** and has a single lumen value gets no
+  `cctK`, and a note that says so.
+- **Plates and glasses** that change the output get a row each.
+- **Light up and down:** the lumens are those of the whole light.
+- **Sizes:** for an in-ground light the visible face, for a step light its plate,
+  for a pendant the body without its cable. Depth has no key yet; it goes in
+  `notes`.
+- **No printed beam:** the row may stand, with a note. Light Studio then shows a
+  wide, even beam, or light falling to the floor for a step light. A step light
+  that glows needs the word "opal" in its description.
+- **Locators** start with the page. What was read from a drawing or a picture
+  says "(read by eye)" and has no excerpt.
+- **Light sold by the foot** has no `supply`, even when it hangs. An ordering note
+  says that its power supply is bought separately.
+- **Words count.** An automatic layout starts with plain lights. It keeps those for
+  later whose name, description or label says, for example, "remodel", "pinhole",
+  "half-recessed", "for sloped ceilings", "flexible", "mud-in", "plaster-in" or
+  "black louver". A linear light that is made for grazing should say so. The words
+  are in `src/studio/catalog/roles.ts`.
+
 ## Data rules
 
 1. **Every value has a source.** Specs are `{ value, unit, source }`, and every
@@ -371,28 +398,89 @@ get added with their spec-sheet sources.
 
 Everything in `data/library/` is `proposed` and needs a person to verify it.
 
-**Lighting, proposed by Claude in December 2026** from the makers' public sheets,
-pages and IES files (83 families in all, 578 light outputs):
+**Lighting, proposed by Claude in December 2026 and January 2027** from the makers'
+public sheets, pages and IES files: 616 product families with 7,537 light outputs
+from 1,892 sources. The first 578 outputs were read once. Of those added later,
+a second reader compared nearly all with their documents; only the rows that this
+second reader added were read once.
 
-| File | Families |
-| --- | --- |
-| `lutron.json` | Ketra D2, D2R, D3, LS0 Lightbar Slim and G2; Rania D2 and D2R; Lumaris tape and downlight; Orluna DE1, DE2 and CE2 |
-| `dmf.json` | X Series and M Series downlight, adjustable and wall wash |
-| `qtl.json` | MICRO 5, VERS, Q-CAP, ESSENTIALS, SW24 strip and QUOVA |
-| `delta-light.json` | Nime II, Spy 39, Artuur, Boxy R |
-| `modular.json` | Pista 48V, Minude, Smart Kup, Smart Lotis |
-| `pureedge.json` | MicroTrack 48V, TruLine .5A, Reveal Cove, Reveal Wall Wash 2 |
-| `lucifer.json` | Atomos Renew 2, CTM1 and CTM2 |
-| `visual-comfort.json` | Element 1 to 4, Entra, ENCL and Reflections |
+| File | Families | Light outputs | With a measured beam | Covers |
+| --- | --- | --- | --- | --- |
+| `lutron.json` | 31 | 385 | 62 | Ketra D2, D2R, D3, D4R, G2, LS0 Lightbar Slim, lamps and track heads; Rania D2, D2R, lamps and tape; Lumaris tape and downlight; Orluna DE1, DE2, CE1, CE2 and PE1; Finiré Prime and Finiré 3 in |
+| `dmf.json` | 50 | 803 | 803 | True 1; X, M, H, S and C Series; M Series Multiples, Non-IC and Classic; cylinders, shade pendants and coastal lights; 0.5 in Concealed Linear |
+| `qtl.json` | 88 | 2,110 | 2,094 | MICRO 5, ESSENTIALS, VERS (also suspended), BOOM, OPTI, PERI, QUOVA, POSH, Q-CAP, Q-WAY and LUCY; LED strips in static white, warm dim and tunable white; two power supplies |
+| `lucifer.json` | 64 | 1,373 | 1,311 | Atomos Renew, 0, 1 and 2 Series, Fraxion and High Flux; cylinders, Squilinder, Stellr and Stellaris; monopoints, track heads, sconces and step lights |
+| `pureedge.json` | 81 | 917 | 520 | TruLine, TruCirque, Reveal, Verge, Veil, Luca, Cirrus, Nova, Zipp, Pipeline, Tie Stix, Glide, Solina and Flow Pipe; light channels and strips, indoors and outdoors; MicroTrack 48V, T24 track and Vanishing Point heads |
+| `visual-comfort.json` | 49 | 750 | 572 | ELEMENT 1 to 4 in, Point, Rail and Track; ENTRA and ENCL 2 and 3 in with their cylinders; REFLECTIONS, VERSE, Exo pendants and the Tellium head |
+| `delta-light.json` | 122 | 416 | 14 | Recessed lights (Artuur, Carree, Deep Ringo, Entero, iMax, Nime, Mini Reo, Partou, Haloscan, Dot.com, Minigrid, Microgrid, Spy); ceiling, track and pendant lights; rings; wall, step and in-ground lights, many for outdoors |
+| `modular.json` | 34 | 290 | none | Smart Kup, Lotis and Cake; Nyto, Minude and Medard; Extruded Stripped; Pista 48V; Duell and Trapz wall lights |
+| `wac.json` | 86 | 375 | none | FQ, Aether, Ocularc, Volta, Pop-In, Ion and Lotos; Tube and Cube; track heads and monopoints; step, in-ground, deck and hardscape lights; under-cabinet strip |
+| `csl.json` | 6 | 76 | none | ECO 3 in and Forme 3 in |
+| `nora.json` | 5 | 42 | none | Iolite 1, 2 and 4 in |
+
+A measured beam comes from the maker's IES file. All other rows have the beam
+angle and candela that the sheet prints.
 
 What to know when checking them:
 
-- Excerpts were compared word for word with the downloaded documents. A few
-  tables are pictures and were read by eye; their records say so.
-- Lutron labels its Ketra, Rania and Orluna beam tables as simulated.
-- Modular's IES files could not be downloaded, so its beams use printed angles.
+- Excerpts were compared word for word with the downloaded documents. Numbers
+  from drawings and from tables that are pictures were read by eye. Their
+  locator says "(read by eye)" or "(image)"; most of them are QTL's.
+- Lutron labels its Ketra, Rania and Orluna beam tables as simulated. Its tape
+  and Lightbar files are simulations, too.
+- Lucifer prints lumens with the soft focus lens. Its narrow optics measure wider
+  than their names: a 15° optic mostly 17 to 26°.
+- QTL's lumens are for the satin finish. Warm dim and tunable white are one
+  two-white strip there; the power supply decides which of the two it is.
+- Visual Comfort's 48 V heads print one lumen value for each beam and no watts.
+- Delta Light values are only in where its US page and its international table
+  say the same. Article numbers in the notes are international ones, not US
+  order codes.
+- Modular has one US article number for every finish, color and beam. The links
+  to its IES files come from its product pages. Their server wasn't reachable, so
+  nobody has opened them.
+- WAC, CSL and Nora were read from a dealer's copies of their sheets, because
+  the makers' own sites weren't reachable. Some are old: the WAC Volta sheets are
+  from 2017 to 2019.
 - **USAI is missing on purpose.** Its site refuses automated reading, so its
   sheets need a person to download them.
+
+**Doubts to settle with the maker first.** Every record lists its own in
+`review.notes`; these would change an order or a design:
+
+- *Lucifer:* the listing of Cylinder 1, 2 and 3 on cable or stem says wet
+  locations, the order table sells dry and damp only.
+- *PureEdge:* the watts of the High Output Strip, Solina 360, the warm dim Lazer
+  Strip and the brightest Flex Neon don't agree with their own lumens per watt.
+  Ask before sizing a power supply.
+- *QTL:* LUCY is announced as coming soon and has no order codes. Order codes of
+  other lines were put together from the order tables. For profiles filled with
+  polyurethane, and for VERS-DROP at 3.0 W/ft, the sheet and the test report are
+  up to 50% apart; the rows have the tested value. Limits for hot places are only
+  in where they are 105 °F or lower.
+- *DMF:* the 950 lm setting of the H Series may be about 5% too bright here.
+- *Delta Light:* Backspace II is printed as 35 and as 335 mm; the lumens of
+  Spy 66 Clip at 28.8 W and of Artuur S at 2700 K don't fit the rest.
+- *WAC:* 855 lm at 3500 K for the square Aether 3.5 in wall wash looks like a
+  misprint.
+- *CSL:* the 10° optic of ECO measures about 20°, and the sheet doesn't say which
+  optic belongs to its wall wash.
+- *Nora:* the Iolite 4 in gimbal is rated for wet places in 2018 and for damp
+  ones in 2025.
+
+**Left out**, because the sheets print no lumens or no beam, contradict
+themselves, or don't fit the schema yet:
+
+- Lights whose color changes (RGB, RGBW), garden lights on stakes, bollards, and
+  fixtures with two different beams or with several lights in one frame.
+- Delta Light's profiles made to measure, and most decorative lights that take a
+  lamp.
+- QTL's FLEX lines, whose sheets contradict their tests, and SLIM-FLAT and
+  LATO-ENCAPSULATED, which have no test.
+- ELEMENT 4 in Pro fixed, ENCL 4 in and the ENTRA 3 in wall wash cylinder:
+  their pages print rounded names such as "1400 LMS", not lumens.
+- WAC's tape and its up-and-down cylinders, and CSL and Nora lines other than
+  those above.
 
 **Earlier records:**
 
@@ -414,11 +502,13 @@ What to know when checking them:
 2. Add Lutron control models (processors, Palladiom keypads, Sivoia QS, and the
    dimmers/modules that drive lighting loads), with `dimming.*` ratings from spec
    sheets.
-3. Add USAI and other makers from sheets and IES files a person downloads.
+3. Add USAI from sheets and IES files a person downloads, and the IES files of
+   Modular, Delta Light, WAC, CSL and Nora in place of their printed angles.
 4. Make Savant a full ecosystem (it currently exists only as a manufacturer).
-5. Finish migrating the legacy QTL catalog from `src/lib/qtlCatalog.ts` into
-   `data/library/qtl.json`; fixtures, light output and the PSU records are in
-   place, but tunable, warm-dim and color versions still need sourced data.
+5. Make room in the schema for what doesn't fit: light in color (QTL's RGB and
+   RGBW strips, the last part of the legacy catalog in `src/lib/qtlCatalog.ts`),
+   two beams or several lights in one fixture, bollards and lights on stakes, and
+   the share of light that goes up.
 6. Wire QTL Studio to the library rule engines after the floor-plan/QTL bridge
    lands, so UI code no longer performs product-capacity math.
 7. Show library records and rule results in the Library & Validation view.

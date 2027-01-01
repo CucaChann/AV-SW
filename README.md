@@ -44,15 +44,15 @@ Designs are saved in the `.avsw` project file.
 
 ## Light Studio (3D)
 
-**Light Studio (3D)** under Project Tools designs lighting in a realistic 3D room. No floor plan is needed.
+**Light Studio (3D)** under Project Tools designs lighting in realistic 3D, for a single room or a whole floor.
 
-- Start from a furnished room or an empty one, and change its size, ceiling, finishes, millwork and furniture.
-- Place real downlights, adjustables, wall washers, track and linear light from 13 brands, or let **Light this room** make a first layout. Pendants, sconces and lamps are placeholders that take your own numbers.
-- See the light each product really gives, in the picture and as footcandles or lux. Dim zones and switch scenes.
+- Start from a floor plan (DXF, PDF or a picture), a furnished room or an empty one. Change walls, ceilings, finishes, millwork and furniture.
+- Place real downlights, wall washers, track, linear light, pendants, wall and step lights from the product library, or let **Light the rooms** make a first layout.
+- See the light each product really gives, in the picture and as footcandles or lux. Dim zones, switch scenes, and go through the day from sunrise to night.
+- Take ray-traced pictures, or export to Blender, or as `.glb` for Unity and Unreal.
 - Get fixture and linear schedules, power supplies, loads and checks as CSV.
-- Export to Blender for photoreal renders, or as `.glb` for Unity and Unreal.
 
-It also builds as a website on its own (`npm run build:site`). See `docs/LIGHT-STUDIO.md`.
+It also builds as a website on its own (`npm run build:site`). [How to use it](docs/LIGHT-STUDIO-GUIDE.md) · [How it works](docs/LIGHT-STUDIO.md)
 
 ## Free development prerequisites
 
@@ -139,7 +139,7 @@ Floor plan design:
 - linear LED lines linked to QTL Studio runs
 
 Light Studio:
-- 3D rooms with calculated light, zones and scenes
+- 3D rooms and whole floors from a DXF, PDF or picture of a plan, with calculated light, daylight, zones and scenes
 - lighting families with published beams and output in the product library, all still to be verified by a person
 - schedules, power supplies and checks from the 3D design
 - Blender and `.glb` export

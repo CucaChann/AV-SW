@@ -141,9 +141,12 @@ builds it alone as a static website. `docs/LIGHT-STUDIO.md` describes the parts.
   in web workers, because game-engine lights can't show a measured beam or a lux value.
 - `src/studio/catalog/` turns library families with photometry into fixtures. The UI
   holds no product facts.
+- `src/studio/plan/` reads DXF, PDF and pictures of floor plans on the computer they
+  are on, finds walls, doors, windows and rooms with plain rules, and lets a person
+  correct them. The planner in `src/lib/` doesn't use it yet.
 - `src/studio/report/` sizes power supplies and checks loads with the rule engines in
-  `src/library/rules/`, the same ones QTL Studio uses.
-- Rooms are `.studio.json` files, separate from `.avsw` projects for now.
+  `src/library/rules/`. QTL Studio still has its own sizing.
+- Rooms and homes are `.studio.json` files, separate from `.avsw` projects for now.
 
 ## Design architecture
 1. Understand the architectural space.

@@ -51,11 +51,14 @@
 
 ## Light Studio: lighting design in 3D (started; see `docs/LIGHT-STUDIO.md`)
 - Rooms with millwork, furniture and realistic finishes (done)
+- Whole floors from a DXF, PDF or picture of a plan, corrected by hand (done; needs trying on real drawings)
 - Calculated light from product photometry or IES files, zones and scenes (done)
+- Daylight, dusk and night by place, date and time; ray-traced pictures (done)
 - Schedules, power supplies and checks from the 3D design (done)
 - Blender and `.glb` export (done), website build (done)
 - Verify the lighting product data with the makers' documents (needs a person)
-- Rooms drawn from the floor plan, several rooms in one project
+- Several floors in one home, with stairs between them
+- Shades that follow scenes and daylight
 - Rooms saved inside `.avsw` projects, with their lights in the project BOM
 - Keypads and processors for the zones of a room
 
