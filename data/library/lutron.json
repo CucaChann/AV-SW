@@ -683,6 +683,24 @@
       "publisher": "lutron",
       "url": "https://assets.lutron.com/a/documents/high-output-file---raw-ies.ies",
       "notes": "Beam values were measured from this file by Claude in December 2026. The file stays on the maker's site. The header names no product and gives \"Radiant Vision Systems ProSource\" as the test lab."
+    },
+    {
+      "id": "lutron-3662377",
+      "kind": "spec-sheet",
+      "title": "Ketra L4R Linear Recessed",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/l4r_spec_3662377.pdf",
+      "documentRevision": "P/N 3662377 Rev G",
+      "notes": "Read by Claude in January 2027."
+    },
+    {
+      "id": "lutron-3691355",
+      "kind": "spec-sheet",
+      "title": "Orluna A20 Lamp",
+      "publisher": "lutron",
+      "url": "https://assets.lutron.com/a/documents/3691355.pdf",
+      "documentRevision": "P/N 3691355 Rev C",
+      "notes": "Read by Claude in January 2027."
     }
   ],
   "ecosystems": [
@@ -6469,6 +6487,357 @@
         "proposedBy": "claude",
         "proposedOn": "2026-12-31",
         "notes": "The sheet has one lumen value for all beams, measured 1 in back with a white baffle at 3000 K, and no candela and no beam table; the S30 lamp sheet has them for the bare lamp. 92.2 lm/W times 8.5 W is about 784 lm, close to the 800 lm printed. The sheet is of 2023-2024 and the file of January 2025; a web search still showed the D4R on Lutron's pages, which were not read. The hole size and what the light clips to are not in the sheet. The deeper versions are taller: 6.0 in at 0.5 in, 6.5 in at 1 in and 7.1 in at 2 in back."
+      }
+    },
+    {
+      "id": "lutron-ketra-l4r",
+      "manufacturerId": "lutron",
+      "name": "Ketra L4R Linear Recessed",
+      "brand": "Ketra",
+      "category": "lighting.linear",
+      "description": "Recessed full-spectrum color line of light, 4 inches wide with a flush opal lens, flanged or flangeless, as single pieces of 2 to 12 ft or as a continuous line.",
+      "mounting": "linear-recessed",
+      "specs": {
+        "led.colorModes": {
+          "value": ["full-spectrum"],
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 1, Features",
+            "excerpt": "covers a wide range of 16.7 million … colors, including pastels, saturated colors and high CRI … whites spanning from 1,400K to 10,000K."
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "CRI (Ra)3 … >90 (R9 >90)"
+          }
+        },
+        "led.r9": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "CRI (Ra)3 … >90 (R9 >90)"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1400-10000"],
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 1, Features",
+            "excerpt": "whites spanning from 1,400K to 10,000K."
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 3, Ordering Guide, Control System",
+            "excerpt": "CCX (Clear Connect-Type X) … GT"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "Dimming Range … 0.1-100%"
+          }
+        },
+        "optics.lensOptions": {
+          "value": ["Flush Opal"],
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 3, Ordering Guide, Lens Option (the only one)",
+            "excerpt": "Lens Option … Flush Opal Lens … FO"
+          }
+        },
+        "linear.minLengthIn": {
+          "value": 24,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 4, Product Dimensions, Standalone table, Housing column",
+            "excerpt": "2 ft Nom … 24.00 … 609.60"
+          }
+        },
+        "linear.lengthIncrementIn": {
+          "value": 12,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 3, Ordering Guide, Fixture Length",
+            "excerpt": "Continuous Length Available, … in 1 ft increments >6 ft (1.83 m)"
+          },
+          "notes": "Single pieces are 2, 3, 4, 6, 8, 10 and 12 ft long."
+        },
+        "physical.widthIn": {
+          "value": 4,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 3, Mounting Options, Flangeless Width",
+            "excerpt": "Flangeless Width … 4.0 in (101.6 mm)"
+          },
+          "notes": "The flanged housing is 4.78 in wide (p. 3)."
+        },
+        "physical.housingHeightIn": {
+          "value": 5.25,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 3, Mounting Options, Housing Height",
+            "excerpt": "5.25 in (133.4 mm) … Housing Height"
+          }
+        },
+        "finish.options": {
+          "value": ["White", "Black"],
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 3, Ordering Guide, Finish",
+            "excerpt": "White … WH … Black … BK"
+          }
+        },
+        "environment.ratings": {
+          "value": ["damp"],
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 2, Environmental, Location",
+            "excerpt": "UL Damp Location, IP20, IC Rated"
+          },
+          "notes": "Not for outdoors."
+        },
+        "environment.ipRatings": {
+          "value": ["IP20"],
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 2, Environmental, Location",
+            "excerpt": "UL Damp Location, IP20, IC Rated"
+          }
+        },
+        "certification.listings": {
+          "value": ["UL", "cUL", "FCC Class B"],
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 2, Environmental, Certification",
+            "excerpt": "UL, cUL, RoHS, FCC Class B"
+          },
+          "notes": "IC rated, and rated for air handling plenums (UL 2043)."
+        },
+        "electrical.inputVoltage": {
+          "value": "120 V~ 60 Hz, 277 V~ 60 Hz",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 2, Electrical",
+            "excerpt": "Voltage … 120 V~ 60 Hz, 277 V~ 60 Hz"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "The full code adds system, lens, voltage, mounting, finish, configuration and length, for example CM-L4R04GTFO11FTGWHPR10002 for a 2 ft piece with 400 lm/ft at 120 V",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 3, Ordering guide",
+            "excerpt": "Order code: … CM-L4R04GTFO11FTGWHPR10002"
+          }
+        },
+        {
+          "text": "Codes with HW- are for HomeWorks, codes with CM for Athena",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 3, Ordering guide, Product Line",
+            "excerpt": "Commercial … CM … (Athena compatible) … Residential … HW- … (HomeWorks compatible)"
+          }
+        },
+        {
+          "text": "Choose flanged (FTG for a T-grid ceiling, FTR on threaded rods) or flangeless (NAC aircraft cable, NTR threaded rods, NEB brackets)",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 3, Ordering guide, Mounting",
+            "excerpt": "Flanged, T-Grid … FTG … Flanged, Threaded Rod … FTR … Flangeless, Aircraft Cable … NAC … Flangeless, Threaded Rod … NTR … Flangeless, External … NEB"
+          }
+        },
+        {
+          "text": "A continuous line is put together from a start, middle pieces and an end: SS1, SMN and SEN in the code; a single piece is PR1",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 3, Ordering guide, Configuration",
+            "excerpt": "Standalone … PR1 … Segment Start … SS1 … Segment End … SEN … Segment MID … SMN"
+          }
+        },
+        {
+          "text": "Single pieces are 2, 3, 4, 6, 8, 10 or 12 ft long, with no 5, 7, 9 or 11 ft. A continuous line is over 6 ft and goes by whole feet",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 3, Ordering guide, Fixture Length",
+            "excerpt": "Continuous Length Available, … in 1 ft increments >6 ft (1.83 m) … 2 ft (0.305 m) NOM … 3 ft (0.609 m) NOM … 4 ft (1.219 m) NOM … 6 ft (1.828 m) NOM … 8 ft (2.438 m) NOM … 10 ft (3.048 m) NOM … 12 ft (3.657 m) NOM"
+          }
+        },
+        {
+          "text": "It needs a Ketra N3 satellite. One takes up to 40 fixtures and 100 ft, with the cable counted",
+          "source": {
+            "sourceId": "lutron-3662377",
+            "locator": "p. 2, Electrical",
+            "excerpt": "Max. Qty of Fixtures … Per N3 … Max Total Run … 100 ft (30.48 m)"
+          }
+        }
+      ],
+      "source": { "sourceId": "lutron-3662377", "locator": "pp. 1-5" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2027-01-01",
+        "notes": "All measurements are at 3000 K and full power, for whites from 2700 to 5000 K (p. 2, footnote 1). The sheet prints no beam angle and no candela: the flush opal lens is taken as an even glow. It doesn't say at which of the two voltages the watts were measured. CRI and R9 are printed as minimums. The newest sheet found is dated 2023-2024. CM-L4R04GTFO11FTGWHPR10002 is the example code on p. 3, for Athena, so it is a note and not an order code. The package codes are the lumens, control and lens fields. On p. 4 two overall lengths of the flangeless table are misprinted (72.42 in for 8 ft and 96.42 in for 10 ft); only the 2 ft housing is used here. The Ketra L3I pendant (p/n 3662376) shines up only, which a record can't say yet, so it is not entered."
+      }
+    },
+    {
+      "id": "lutron-orluna-a20-lamp",
+      "manufacturerId": "lutron",
+      "name": "Orluna A20 Lamp (220-240 V)",
+      "brand": "Orluna",
+      "category": "lighting.fixture",
+      "description": "Tunable-white bulb in the A20 shape with light all around, for homes with 220-240 V and E27 sockets.",
+      "mounting": "lamp",
+      "specs": {
+        "led.colorModes": {
+          "value": ["tunable-white"],
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 3, Ordering guide, LED Type",
+            "excerpt": "Orluna Tunable White … -TW"
+          }
+        },
+        "led.cri": {
+          "value": 90,
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "CRI (Ra) 2 … >90 from 2700 K to 4000 K"
+          }
+        },
+        "led.r9": {
+          "value": 80,
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "R9 … >80 from 2200 K to 4000 K"
+          }
+        },
+        "led.tunableRangesK": {
+          "value": ["1800-4000"],
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "CCT Range … 1800 K to 4000 K"
+          }
+        },
+        "dimming.methods": {
+          "value": ["lutron-clear-connect-x"],
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "Dimming Protocol … Wireless RF / Lutron Clear Connect– … Type X (CCX)"
+          }
+        },
+        "dimming.minLevelsPct": {
+          "value": [0.1],
+          "unit": "%",
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 2, Optical Performance",
+            "excerpt": "Dimming Range … 0.1-100%"
+          }
+        },
+        "physical.widthIn": {
+          "value": 2.52,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 4, Product Dimensions",
+            "excerpt": "64 mm"
+          },
+          "notes": "The sheet prints 64 mm only."
+        },
+        "physical.heightIn": {
+          "value": 5.04,
+          "unit": "in",
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 4, Product Dimensions",
+            "excerpt": "128 mm"
+          },
+          "notes": "The sheet prints 128 mm only."
+        },
+        "environment.ipRatings": {
+          "value": ["IP20"],
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 2, Environmental",
+            "excerpt": "Location … IP20"
+          }
+        },
+        "finish.options": {
+          "value": ["White"],
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 3, Ordering guide, Housing Finish",
+            "excerpt": "White … WH"
+          }
+        },
+        "electrical.inputVoltage": {
+          "value": "220-240 V~ 50 Hz",
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 2, Electrical",
+            "excerpt": "Input Power … 220–240 V~ 50 Hz"
+          }
+        }
+      },
+      "orderingNotes": [
+        {
+          "text": "For 220-240 V at 50 Hz with an E27 socket only, not for North America. There use the Rania or Ketra A20 lamp",
+          "warning": true,
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 2, Electrical, and Mechanical, Base Type",
+            "excerpt": "Input Power … 220–240 V~ 50 Hz … Base Type … E27"
+          }
+        },
+        {
+          "text": "HWLE-A20WH-TW is for HomeWorks. For RadioRA 3 the code starts with RRLE-, for Athena and myRoom XC with CME-",
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 3, Ordering guide, Product",
+            "excerpt": "Order code: … HWLE-A20WH-TW … CME- … HWLE- … RadioRA 3 … RRLE-"
+          }
+        },
+        {
+          "text": "Needs constant power: no dimmer and no switch in front of it. It dims by radio",
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 2, Electrical, Wiring",
+            "excerpt": "CCX devices require continuous power … Bypass any dimmer or"
+          }
+        },
+        {
+          "text": "Outdoors only under a covered patio at home",
+          "source": {
+            "sourceId": "lutron-3691355",
+            "locator": "p. 2, Environmental, Outdoor / Indoor",
+            "excerpt": "Outdoor use available for residential … enclosed/covered patio applications … only"
+          }
+        }
+      ],
+      "source": { "sourceId": "lutron-3691355", "locator": "pp. 1-5" },
+      "review": {
+        "status": "proposed",
+        "proposedBy": "claude",
+        "proposedOn": "2027-01-01",
+        "notes": "The sheet measures at 4000 K, other Lutron lamps at 3000 K; out of the box this lamp is set to 3000 K (p. 2, footnote 5), and no output is printed for it. The beam table calls the candela \"Max Cd\" (51 cd); the plot has it to the side. CRI and R9 are printed as minimums. mm turned into inches."
       }
     }
   ],
@@ -19160,6 +19529,106 @@
       },
       "notes": "One lumen value for all beams, measured 1 in back in the ceiling with a white baffle.",
       "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2026-12-31" }
+    },
+    {
+      "id": "lutron-ketra-l4r-400",
+      "familyId": "lutron-ketra-l4r",
+      "label": "400 lm/ft",
+      "distribution": "linear-diffuse",
+      "colorMode": "full-spectrum",
+      "lumensPerFt": 400,
+      "wattsPerFt": 7.7,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "cri": 90,
+      "lens": "Flush opal",
+      "packageCode": "04GTFO",
+      "source": {
+        "sourceId": "lutron-3662377",
+        "locator": "p. 2, Optical Performance, Delivered Lumens, and Electrical, Power Consumption; footnote 1",
+        "excerpt": "L4R.04 … 400 lm/ft … L4R.04 … 7.7 W/ft … All performance measurements taken at 3000 K"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "lutron-ketra-l4r-600",
+      "familyId": "lutron-ketra-l4r",
+      "label": "600 lm/ft",
+      "distribution": "linear-diffuse",
+      "colorMode": "full-spectrum",
+      "lumensPerFt": 600,
+      "wattsPerFt": 10,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "cri": 90,
+      "lens": "Flush opal",
+      "packageCode": "06GTFO",
+      "source": {
+        "sourceId": "lutron-3662377",
+        "locator": "p. 2, Optical Performance, Delivered Lumens, and Electrical, Power Consumption; footnote 1",
+        "excerpt": "L4R.06 … 600 lm/ft … L4R.06 … 10 W/ft … All performance measurements taken at 3000 K"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "lutron-ketra-l4r-800",
+      "familyId": "lutron-ketra-l4r",
+      "label": "800 lm/ft",
+      "distribution": "linear-diffuse",
+      "colorMode": "full-spectrum",
+      "lumensPerFt": 800,
+      "wattsPerFt": 12.4,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "cri": 90,
+      "lens": "Flush opal",
+      "packageCode": "08GTFO",
+      "source": {
+        "sourceId": "lutron-3662377",
+        "locator": "p. 2, Optical Performance, Delivered Lumens, and Electrical, Power Consumption; footnote 1",
+        "excerpt": "L4R.08 … 800 lm/ft … L4R.08 … 12.4 W/ft … All performance measurements taken at 3000 K"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "lutron-ketra-l4r-1000",
+      "familyId": "lutron-ketra-l4r",
+      "label": "1000 lm/ft",
+      "distribution": "linear-diffuse",
+      "colorMode": "full-spectrum",
+      "lumensPerFt": 1000,
+      "wattsPerFt": 15.5,
+      "cctK": 3000,
+      "cctRangeK": "1400-10000",
+      "cri": 90,
+      "lens": "Flush opal",
+      "packageCode": "10GTFO",
+      "source": {
+        "sourceId": "lutron-3662377",
+        "locator": "p. 2, Optical Performance, Delivered Lumens, and Electrical, Power Consumption; footnote 1",
+        "excerpt": "L4R.10 … 1000 lm/ft … L4R.10 … 15.5 W/ft … All performance measurements taken at 3000 K"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
+    },
+    {
+      "id": "lutron-orluna-a20-lamp-omni",
+      "familyId": "lutron-orluna-a20-lamp",
+      "label": "Omni-directional",
+      "distribution": "omni",
+      "colorMode": "tunable-white",
+      "lumens": 600,
+      "inputPowerW": 8,
+      "cctK": 4000,
+      "cctRangeK": "1800-4000",
+      "cri": 90,
+      "orderCode": "HWLE-A20WH-TW",
+      "notes": "The brightest direction has 51 cd, to the side.",
+      "source": {
+        "sourceId": "lutron-3691355",
+        "locator": "p. 5, Photometric Data: 4000 K values only",
+        "excerpt": "Model Number … Wattage … Delivered Lumens … Max Cd … A20WH-TW … 8.0 W … 600 … 51"
+      },
+      "review": { "status": "proposed", "proposedBy": "claude", "proposedOn": "2027-01-01" }
     }
   ],
   "requirements": [
