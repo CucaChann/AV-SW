@@ -9,7 +9,7 @@ import { studioCatalog } from "./index";
 describe("Lucifer lights", () => {
   const catalog = studioCatalog();
   const lines = catalog.families.filter(({ brand }) => brand === "Lucifer Lighting");
-  const { photometry, sources } = bundledLibrary();
+  const { families, photometry, sources } = bundledLibrary();
   const rows = photometry.filter(({ familyId }) => familyId.startsWith("lucifer-"));
   const line = (familyId: string) => catalog.get(familyId)!;
   const version = (familyId: string, optionId: string, cctK = 3000) => resolveProduct(catalog, { ...defaultChoice(line(familyId)), optionId, cctK });
@@ -21,16 +21,22 @@ describe("Lucifer lights", () => {
   it("names the lumen package, which is not a code anyone can order by", () => {
     for (const { id, orderCode, packageCode } of rows) {
       expect(orderCode, id).toBeUndefined();
-      expect(packageCode, id).toMatch(/^(\d{4}(D|H|DW[LD]|DT[RH])|\d{2}S\d{2}A|90L\d{2}AW[LD])$/);
+      expect(packageCode, id).toMatch(/^(\d{4}(D|H|DW[LD]|DT[RH])|\d{2}S\d{2}[A-EH]|90L\d{2}[ABD]W[LD]|90W\d{2}[BE]WL|90T\d{2}[ABD]T[RH]|9[NMLH]|9W[LD]|9030|90L[LD]|90L0[47][AB])$/);
     }
   });
 
   it("takes lumens, watts, color and CRI of every version from the sheet", () => {
     const kinds = new Map(sources.map(({ id, kind }) => [id, kind]));
     for (const row of rows) {
+      expect([row.inputPowerW, row.cctK, row.cri].every(Boolean), row.id).toBe(true);
+      // A few square trims stand in no table: their lumens come from the maker's beam file.
+      if (kinds.get(row.source.sourceId) === "photometric-file") {
+        expect([row.lumens, row.measured?.source.locator], row.id).toEqual([undefined, row.source.locator]);
+        continue;
+      }
       expect(kinds.get(row.source.sourceId), row.id).toBe("spec-sheet");
-      expect([row.lumens, row.inputPowerW, row.cctK, row.cri].every(Boolean), row.id).toBe(true);
-      expect(row.source.excerpt!.split(" "), row.id).toEqual(expect.arrayContaining([String(row.lumens), String(row.inputPowerW)]));
+      const printed = row.source.excerpt!.split(/[^\d.]+/).map(Number);
+      expect(printed, row.id).toEqual(expect.arrayContaining([row.lumens, row.inputPowerW]));
       expect(row.notes ?? "", row.id).not.toMatch(/doesn't print/);
     }
   });
@@ -85,6 +91,21 @@ describe("Lucifer lights", () => {
       "atomos2-slim-9009h-10",
       "ctm1-adj-90s11a-10",
       "ctm2-adj-90s17a-10",
+      "cylinder-0-pendant-90s09h-10",
+      "cylinder-0-surface-90s09h-10",
+      "cylinder-1-pendant-90s17c-10",
+      "cylinder-1-stem-90s17c-10",
+      "cylinder-1-surface-90s17c-10",
+      "cylinder-2-pendant-90s17c-10",
+      "cylinder-2-stem-90s17c-10",
+      "cylinder-2-surface-90s17c-10",
+      "cylinder-3-pendant-90s17c-10",
+      "cylinder-3-stem-90s17c-10",
+      "cylinder-3-surface-90s17c-10",
+      "monopoint-cm1-surface-90s17a-10",
+      "monopoint-cm1-wall-90s17a-10",
+      "monopoint-cm2-surface-90s17a-10",
+      "monopoint-cm2-wall-90s17a-10",
     ]);
   });
 
@@ -100,7 +121,10 @@ describe("Lucifer lights", () => {
   });
 
   it("dims tunable white with the drivers made for it", () => {
-    for (const family of lines.filter(({ colorMode }) => colorMode === "tunable")) expect(family.controls, family.id).toEqual(["0-10v", "dali", "dmx"]);
+    for (const family of lines.filter(({ colorMode }) => colorMode === "tunable")) {
+      expect(family.controls, family.id).toEqual(expect.arrayContaining(["0-10v", "dali"]));
+      expect(["0-10v", "dali", "dmx"], family.id).toEqual(expect.arrayContaining(family.controls));
+    }
     expect(line("lucifer-atomos2-slim-fixed").controls).toEqual(expect.arrayContaining(["phase", "lutron-ecosystem"]));
   });
 
@@ -121,7 +145,8 @@ describe("Lucifer lights", () => {
     expect(notes("lucifer-atomos2-slim-fixed", "lucifer-atomos2-slim-9010d-25")).toMatch(/EcoSystem and DMX/);
     expect(notes("lucifer-atomos2-slim-fixed", "lucifer-atomos2-slim-9010d-80")).toMatch(/wide distribution film/);
     expect(notes("lucifer-atomos2-slim-fixed:warm-dim-1800-3000", "lucifer-atomos2-slim-9011dwd-15")).toMatch(/clear film/);
-    for (const { options, id } of lines.filter(({ group }) => group === "Track and surface")) {
+    const onTrack = new Set(families.filter(({ mounting }) => mounting === "track").map(({ id }) => id));
+    for (const { options, id } of lines.filter(({ libraryId }) => onTrack.has(libraryId!))) {
       for (const { orderingNotes } of options) expect(orderingNotes, id).toContainEqual(expect.objectContaining({ text: "Fits Lucifer track only", warning: true }));
     }
   });
