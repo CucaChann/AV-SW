@@ -1,18 +1,18 @@
-import { Box3, Mesh, Vector3, type BufferGeometry } from "three";
+import { Box3, Mesh, Vector3, type BufferGeometry, type Object3D } from "three";
 import { describe, expect, it } from "vitest";
-import { buildFixture, disposeVisual } from "../engine/fixtureMeshes";
+import { buildFixture, buildRun, disposeVisual } from "../engine/fixtureMeshes";
 import { buildLightsFile } from "../export/lightsFile";
 import { kitInput } from "../export/testRoom";
-import { dropOf, openingFaces, placeFixture, type PlacedFixture } from "../light/assemble";
-import { addFixtures, defaultChoice } from "../model/operations";
-import { placeFixtureAt } from "../model/placement";
+import { assembleLights, dropOf, LayerTable, openingFaces, placeFixture, type PlacedFixture } from "../light/assemble";
+import { addFixtures, addRun, defaultChoice, updateRun } from "../model/operations";
+import { CHANNEL_LIFT, placeFixtureAt } from "../model/placement";
 import { TEMPLATES } from "../model/templates";
 import type { Fixture, ProductChoice, StudioDocument, Vec3 } from "../model/types";
 import { fixtureSchedule } from "../report";
 import { buildScene } from "../scene/build";
 import { studioCatalog } from ".";
 import { barOf, bezelOf, cylinderOf, depthOf, extentOf, globeOf, halfHeightOf, headOf, panelOf, plateOf, reachOf, ringOf, shadeOf, shortestDrop, tubeOf } from "./bodies";
-import { FORMS } from "./forms";
+import { FORMS, isHangingLine } from "./forms";
 import { holdersFor } from "./lamps";
 import { resolveProduct } from "./resolve";
 import { isLinear, type FixtureForm, type LightFamily } from "./types";
@@ -229,6 +229,56 @@ describe("every light in the catalog", () => {
       expect(out.form, id).toBe(form);
       out.position.forEach((value, i) => expect(value, id).toBeCloseTo(position[i], 4));
       expect([out.lumens, out.watts, out.candela, out.spreadDeg, out.radius, ...out.axis, ...out.front].every(Number.isFinite), id).toBe(true);
+    }
+  });
+});
+
+/** One of each way a line of light is made: by record, size and how its light comes out. */
+const lines = [...new Map(catalog.families.flatMap((family) => family.options.filter((option) => isLinear(option)).map((option) => [`${family.libraryId ?? family.id} ${option.distribution} ${option.hangsOn}`, { family, option }] as const))).values()];
+
+describe("every line of light in the catalog", () => {
+  /** The same line on the ceiling, on a wall and on the floor. */
+  const PLACES: Array<{ start: Vec3; end: Vec3; normal: Vec3 }> = [
+    { start: [-0.8, height - CHANNEL_LIFT, 0.3], end: [0.8, height - CHANNEL_LIFT, 0.3], normal: [0, -1, 0] },
+    { start: [0.4, 0.5, -depth / 2 + CHANNEL_LIFT], end: [0.4, 2.1, -depth / 2 + CHANNEL_LIFT], normal: [0, 0, 1] },
+    { start: [-0.8, CHANNEL_LIFT, 0.3], end: [0.8, CHANNEL_LIFT, 0.3], normal: [0, 1, 0] },
+  ];
+
+  it.each(lines.filter(({ option }) => !isHangingLine(option)).map((line) => [line.option.id, line] as const))("%s: sits on its surface, or in it", (_, { family, option }) => {
+    for (const place of PLACES) {
+      for (const roll of [0, 25, -90]) {
+        const { document, id } = addRun(room, { product: defaultChoice(family, option), ...place });
+        const placed = assembleLights(updateRun(document, id, { roll }), buildScene(room), catalog, new LayerTable()).runs[0];
+        const { group, lens } = buildRun(placed);
+        group.updateMatrixWorld(true);
+        /** How far from the surface the nearest and the farthest corner of a part are. */
+        const reach = (meshes: Object3D[]) => {
+          let [low, high] = [Infinity, -Infinity];
+          const corner = new Vector3();
+          for (const mesh of meshes) {
+            if (!(mesh instanceof Mesh)) continue;
+            const { position } = (mesh as Mesh<BufferGeometry>).geometry.attributes;
+            for (let i = 0; i < position.count; i += 1) {
+              const at = mesh.localToWorld(corner.fromBufferAttribute(position, i)).toArray();
+              const off = at.reduce((sum, value, axis) => sum + (value - place.start[axis]) * place.normal[axis], CHANNEL_LIFT);
+              low = Math.min(low, off);
+              high = Math.max(high, off);
+            }
+          }
+          return { low, high };
+        };
+        const body = reach(group.children);
+        const light = reach([lens]);
+        expect(light.low, `${roll}°: its light is in the open`).toBeGreaterThan(0.0005);
+        if (family.flush) {
+          if (roll === 0) expect(body.high, "level with the surface").toBeLessThan(0.003);
+        } else {
+          // Touches the surface, and doesn't float in front of it either.
+          expect(body.low, `${roll}°: ends at its surface`).toBeGreaterThan(-0.0005);
+          expect(body.low, `${roll}°: is held by its surface`).toBeLessThan(0.0015);
+        }
+        disposeVisual(group);
+      }
     }
   });
 });

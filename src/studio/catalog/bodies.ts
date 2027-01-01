@@ -63,6 +63,12 @@ export function cylinderOf(version: Shape): Cylinder {
   return { radius, height, opening, square: isSquare(version), flat, diffuser, swings: SWINGING.includes(form) && tiltLimit(version).degrees > LEANS };
 }
 
+/** Plate on the wall that holds a cylinder: no smaller than what it covers, so a slim one has a plate that is wider than itself. */
+export function bracketOf(version: Shape) {
+  const { radius, height } = cylinderOf(version);
+  return { width: clamp(radius * 2.1, 0.07, 0.116), height: Math.min(0.116, height * 0.75) };
+}
+
 /** Lights that can hang on a joint. */
 const SWINGING: ReadonlyArray<LightOption["form"]> = ["surface", "pendant-cylinder"];
 
@@ -135,8 +141,8 @@ export function ringOf({ family }: Shape) {
   return { radius, height, band: Math.min(0.034, radius * 0.2, Math.max(0.018, height * 0.7)) };
 }
 
-/** An everyday channel, where the library has no size. */
-const CHANNEL = { width: 0.016, height: 0.01 };
+/** An everyday channel, where the library has no size. Its lens is where designs keep the place of a line of light. */
+const CHANNEL = { width: 0.016, height: 0.011 };
 /** The sides of a channel stand out this far beyond its lens, so that nobody looks straight into its edge. */
 export const LENS_RIM = 0.0009;
 
@@ -146,6 +152,23 @@ export function lineOf({ family, option }: { family: Pick<LightFamily, "profile"
   // A tube glows to all sides, from its middle.
   const round = option.distribution === "omni";
   return { width, height, round, behind: round ? height / 2 : height + 0.001, before: round ? height / 2 : LENS_RIM };
+}
+
+/** The clips that hold a channel stand out this far at its sides, metres. */
+export const CLIP_WIDTH = 0.0005;
+/** A glowing tube stands on posts, this far from a wall or ceiling, as its maker draws it, metres. */
+export const POST = 0.0127;
+
+/**
+ * From a surface to the lens of a line of light that is mounted on it, or to the
+ * middle of a tube, metres. One that leans, in degrees, stands out far enough
+ * that no edge of it goes into the surface.
+ */
+export function seatOf({ family, option }: { family: Pick<LightFamily, "profile" | "flush">; option: Pick<LightOption, "distribution"> }, lean = 0) {
+  const { width, round, behind } = lineOf({ family, option });
+  if (round) return behind + POST;
+  const angle = (lean * Math.PI) / 180;
+  return (family.flush ? 0.001 : behind) * Math.cos(angle) + (width / 2 + CLIP_WIDTH) * Math.abs(Math.sin(angle));
 }
 
 /** What holds a cable on top of a glowing tube stands this far out of it, metres. */
@@ -254,6 +277,7 @@ export function reachOf(version: Shape): number {
   if (form === "wall-globe") return globeOf(version).radius;
   if (form === "wall-panel") return panelOf(version).width / 2;
   if (form === "step") return plateOf(version).width / 2;
+  if (form === "wall-cylinder") return Math.max(cylinderOf(version).radius, bracketOf(version).width / 2);
   if (form === "downlight" || form === "adjustable" || form === "wall-washer") return openingOf(version) / 2 + 0.014;
   return DRAWN[form]?.reach ?? extentOf(version).radius;
 }

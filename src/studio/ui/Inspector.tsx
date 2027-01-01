@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 import { extentOf, lineOf } from "../catalog/bodies";
 import { sameChange, sameVersion } from "../catalog/colors";
-import { FORMS, isHangingLine } from "../catalog/forms";
+import { canLean, FORMS, isHangingLine } from "../catalog/forms";
 import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
 import { tiltLimit, type Catalog } from "../catalog/types";
 import { lightArt, lightEdges, productForJob, washWall } from "../layout/apply";
@@ -345,6 +345,7 @@ function RunInspector({ run }: { run: LinearRun }) {
   const asymmetric = product.option.distribution === "wall-wash" || (product.option.measured?.peakDeg ?? 0) > 3;
   const owner = slot && (document.elements.find((element) => element.id === slot.ownerId)?.name ?? "Ceiling");
   const hangs = isHangingLine(product.option);
+  const leans = !hangs && canLean(product);
   const way = end.map((value, i) => (value - start[i]) / (length || 1)) as Vec3;
   const resize = (next: number) => {
     const line = { start, end: start.map((value, i) => value + way[i] * next) as Vec3 };
@@ -379,16 +380,16 @@ function RunInspector({ run }: { run: LinearRun }) {
           <LineHeight run={run} product={product} onHang={set} />
         </Section>
       ) : null}
-      {asymmetric || !hangs ? (
+      {asymmetric || leans ? (
         <Section title="Aim">
-          {hangs ? null : (
+          {leans ? (
             <div className="st-field">
               <span>
                 Lean <b>{Math.round(run.roll)}°</b>
               </span>
               <Slider value={run.roll} min={-90} max={90} step={5} onChange={(roll) => set({ roll }, "roll")} onSettle={() => store.settle()} label="Lean" valueText={`${Math.round(run.roll)} degrees`} />
             </div>
-          )}
+          ) : null}
           {asymmetric ? <Toggle checked={run.flip === true} onChange={(flip) => set({ flip })} label="Turned around, to throw the other way" /> : null}
         </Section>
       ) : null}

@@ -1,6 +1,7 @@
 /** Linear lights: an aluminium channel with a lens, a glowing tube, or a burner with its fire. Some of them hang on cables. */
 import { BufferGeometry, Float32BufferAttribute, type Group, Matrix4, Mesh, type MeshBasicMaterial, Vector3 } from "three";
-import { CANOPY, LENS_RIM, lineOf } from "../catalog/bodies";
+import { CANOPY, CLIP_WIDTH, LENS_RIM, lineOf, POST } from "../catalog/bodies";
+import { isBurner } from "../catalog/forms";
 import type { PlacedRun } from "../light/assemble";
 import type { Cable } from "../model/hanging";
 import type { Vec3 } from "../model/types";
@@ -23,8 +24,7 @@ export type RunVisual = {
   glowWidth?: number;
 };
 
-/** The product that is a gas burner instead of a strip of LEDs. */
-export const isFire = ({ product }: PlacedRun) => product.family.id === "generic-flame";
+export const isFire = ({ product }: PlacedRun) => isBurner(product.family);
 
 const middle = (a: readonly number[], b: readonly number[]) => new Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
 
@@ -47,10 +47,11 @@ export function buildLine(placed: PlacedRun, group: Group): RunVisual {
   const profile = lineOf(placed.product);
   // Millwork grooves are drawn for a small channel; a bigger profile would show through a thin shelf.
   const size = placed.slot ? { width: Math.min(0.024, profile.width), height: Math.min(0.014, profile.height) } : profile;
-  const lensWidth = Math.min(0.02, size.width * 0.75);
+  const { lens: printed } = placed.product.family.profile ?? {};
+  const lensWidth = Math.min(printed ?? 0.02, printed ? size.width - RIM_WIDTH * 2 : size.width * 0.75);
 
   if (isFire(placed)) {
-    place(add(group, burnerShape(Math.max(length, litLength), placed.slot ? 0.0285 : 0.012), bodyMaterial("black")), centre);
+    place(add(group, burnerShape(Math.max(length, litLength), placed.slot ? 0.0285 : profile.behind), bodyMaterial("black")), centre);
     const { geometry, glowWidth } = flameShape(litLength, placed.run.id);
     const fire = place(new Mesh<BufferGeometry, MeshBasicMaterial>(geometry, flameMaterial()), lit.addScaledVector(face, -0.004));
     group.add(fire);
@@ -67,6 +68,7 @@ export function buildLine(placed: PlacedRun, group: Group): RunVisual {
     const from = Math.min(off, Math.max(off - litLength / 2, TUBE_CAP - half));
     const to = Math.max(from + 0.002, Math.min(off + litLength / 2, half - TUBE_CAP));
     place(add(group, tubeEnds(half, radius, from, to), bodyMaterial(finish)), centre);
+    if (!placed.cables && !placed.slot) place(add(group, tubePosts(half, radius), bodyMaterial(finish)), centre);
     const { geometry, shine } = tubeShape(from, to, radius);
     const tube = place(glowing(geometry, shadeMaterial(), tubeGlow), centre);
     group.add(tube);
@@ -145,6 +147,25 @@ function tubeEnds(half: number, radius: number, from: number, to: number) {
   return geometryOf(b);
 }
 
+/** Between the posts of a tube that is mounted on a wall or ceiling there is at most this much, metres. */
+const POSTS_EVERY = 1.22;
+
+/** What holds a tube along x on the surface behind it: posts under its caps and between them, and at one end the plate that the current comes out of. */
+function tubePosts(half: number, radius: number) {
+  const b = new MeshBuilder();
+  const foot = -radius - POST;
+  const ends = half - TUBE_CAP / 2;
+  const count = Math.max(1, Math.ceil((ends * 2) / POSTS_EVERY));
+  for (let i = 0; i <= count; i += 1) {
+    const post = b.placed({ origin: [-ends + (ends * 2 * i) / count, foot, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] });
+    turn(post, [[0.0075, 0.0002], [0.0075, 0.0018], [0.0045, 0.0022], [0.0045, POST + radius * 0.2]], { segments: 18 });
+  }
+  const plate = Math.min(0.08, half);
+  b.box([half - TUBE_CAP - 0.012 - plate, foot + 0.0002, -0.012], [half - TUBE_CAP - 0.012, foot + 0.006, 0.012], { step: 1, bevel: 0.0008 });
+  b.box([half - TUBE_CAP - 0.012 - plate * 0.62, foot + 0.005, -0.005], [half - TUBE_CAP - 0.012 - plate * 0.38, -radius * 0.8, 0.005], { step: 1, bevel: 0.0008 });
+  return geometryOf(b);
+}
+
 /**
  * Angle between the way the lens faces and the surface behind it. Slots under
  * shelves are aimed at the back of the shelf, but the channel is screwed to the
@@ -160,6 +181,8 @@ function leanOf(face: Vector3, across: Vector3) {
 
 /** The caps are this much larger than the channel. */
 const CAP = 0.0003;
+/** Thickness of the sides beside the lens. */
+const RIM_WIDTH = 0.0012;
 /** Height of the joint between the wood and a channel in millwork: it hangs there on clips and looks as slim as it is. */
 const JOINT = 0.004;
 /** Clips are this wide and at most this far apart. */
@@ -193,7 +216,7 @@ function channelShape(length: number, width: number, lean: number, depth: number
   const end = length / 2;
 
   b.slab(outline(0, -0.0001), -end, end, { back: joint > 0 });
-  const [low, high, outer, inner] = [-0.0001, LENS_RIM, half, half - 0.0012];
+  const [low, high, outer, inner] = [-0.0001, LENS_RIM, half, half - RIM_WIDTH];
   b.slab([[low, inner], [high, inner], [high, outer - 0.0004], [high - 0.0004, outer], [low, outer]], -end, end);
   b.slab([[low, -outer], [high - 0.0004, -outer], [high, -outer + 0.0004], [high, -inner], [low, -inner]], -end, end);
   paint(TONES.metal);
@@ -208,7 +231,7 @@ function channelShape(length: number, width: number, lean: number, depth: number
   for (let i = 0; i < clips; i += 1) {
     const x = -end + edge + ((length - edge * 2) * i) / Math.max(1, clips - 1);
     // Close behind the lens: further back, a leaning clip would come out of the channel's side.
-    const clip = joint > 0 ? outline(-0.0008, -0.0004, 0) : outline(0.0005, -0.0012);
+    const clip = joint > 0 ? outline(-0.0008, -0.0004, 0) : outline(CLIP_WIDTH, -0.0012);
     b.slab(clip, x - CLIP / 2, x + CLIP / 2, { bevel: 0.0002, back: true });
   }
   paint(TONES.clip);

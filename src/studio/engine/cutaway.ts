@@ -46,9 +46,9 @@ export function cutawayFrom(room: Room, [x, y, z]: Vec3, planView = false): Cuta
 }
 
 /** The wall that linear light goes with: the one its millwork is on, or that it was drawn on. In the ceiling it stays to be seen from above, as downlights do. */
-export function wallOfRun(room: Room, elements: readonly Element[], { slot, run, start, end }: PlacedRun): WallId | null {
+export function wallOfRun(room: Room, elements: readonly Element[], { slot, run }: Pick<PlacedRun, "slot" | "run">): WallId | null {
   if (slot) return elements.find(({ id }) => id === slot.ownerId)?.wall ?? null;
-  const middle = start.map((value, i) => (value + end[i]) / 2) as Vec3;
+  const middle = run.start.map((value, i) => (value + run.end[i]) / 2) as Vec3;
   const wall = wallBehind(room, middle, run.normal);
   if (!wall) return null;
   const { a, normal } = faceOf(room, wall);

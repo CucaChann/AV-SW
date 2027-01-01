@@ -5,13 +5,14 @@
  * split by color temperature when a zone mixes products. Moving a dimmer then
  * only changes how layers are added up, so scenes switch instantly.
  */
-import { barOf, BEFORE_LENS, cylinderOf, gapOf, globeOf, headOf, KNUCKLE, panelOf, PLATE, ringOf, SET_BACK, shortestDrop, tubeOf } from "../catalog/bodies";
-import { FORMS, isHangingLine, isTube } from "../catalog/forms";
+import { barOf, BEFORE_LENS, cylinderOf, gapOf, globeOf, headOf, KNUCKLE, panelOf, PLATE, ringOf, seatOf, SET_BACK, shortestDrop, tubeOf } from "../catalog/bodies";
+import { canLean, FORMS, isHangingLine, isTube } from "../catalog/forms";
 import type { Catalog, ColorMode } from "../catalog/types";
 import { resolveProduct, type ResolvedProduct } from "../catalog/resolve";
 import { daylightOf, type Daylight } from "../daylight/daylight";
 import { BANDS, bandShare, throughGlass, type Band } from "../daylight/sky";
 import { atHeight, cablesOf, lowEnough, type Cable } from "../model/hanging";
+import { CHANNEL_LIFT } from "../model/placement";
 import type { Fixture, LightingScene, LinearRun, Room, StudioDocument, Vec3, WallId } from "../model/types";
 import { cctToRgb, hexToLinear, luminanceOf, rgbToCct, tintUnder, unitLuminance, type Rgb } from "../photometry/color";
 import { buildTable, sampleTable, tubeTable } from "../photometry/distribution";
@@ -296,9 +297,13 @@ function rolled(normal: Vec3, along: Vec3, degrees: number): Vec3 {
 
 export function placeRun(run: LinearRun, product: ResolvedProduct, slots: LightSlot[], layer: number): PlacedRun {
   const slot = run.slotId ? slots.find((item) => item.id === run.slotId) ?? null : null;
-  const start = slot?.start ?? run.start;
-  const end = slot?.end ?? run.end;
   const normal = normalize(slot?.normal ?? run.normal);
+  const lean = canLean(product) ? run.roll : 0;
+  // Designs keep the place of an everyday channel; how far the light is from the surface depends on the product.
+  const out = slot || isHangingLine(product.option) ? 0 : seatOf(product, lean) - CHANNEL_LIFT;
+  const seated = (place: Vec3) => place.map((value, i) => value + normal[i] * out) as Vec3;
+  const start = slot?.start ?? seated(run.start);
+  const end = slot?.end ?? seated(run.end);
   const length = Math.hypot(end[0] - start[0], end[1] - start[1], end[2] - start[2]);
   const along = normalize([end[0] - start[0], end[1] - start[1], end[2] - start[2]]);
   const litLength = Math.min(length, run.led === "full" || run.ledLength === null ? length : Math.max(0.02, run.ledLength));
@@ -314,7 +319,7 @@ export function placeRun(run: LinearRun, product: ResolvedProduct, slots: LightS
     end,
     litStart: lit[0],
     litEnd: lit[1],
-    axis: rolled(normal, along, run.roll),
+    axis: rolled(normal, along, lean),
     length,
     litLength,
     layer,

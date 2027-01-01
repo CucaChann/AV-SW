@@ -1,6 +1,6 @@
 /** Lights in a housing of their own: cylinders on the ceiling, on a wall, on a cable or a stem, with and without a shade, and lights in the floor. */
 import { Group, type MeshBasicMaterial, Vector3 } from "three";
-import { bezelOf, CANOPY, cylinderOf, extentOf, gapOf, KNUCKLE, shadeOf, type Cylinder } from "../catalog/bodies";
+import { bezelOf, bracketOf, CANOPY, cylinderOf, extentOf, gapOf, KNUCKLE, shadeOf, type Cylinder } from "../catalog/bodies";
 import { shownFinish } from "../catalog/lamps";
 import { dropOf, jointOf, STAND, type PlacedFixture } from "../light/assemble";
 import type { Vec3 } from "../model/types";
@@ -335,7 +335,7 @@ export function buildWallCylinder(placed: PlacedFixture, group: Group): FixtureV
       b.slab(roundedBar(radius * 1.7, height * 0.8, 0.003), 0.0002, gap + (cylinder.square ? 0.0004 : radius * 0.5));
       return;
     }
-    const [w, h] = [Math.max(0.07, Math.min(0.116, radius * 2.1)), Math.min(0.116, height * 0.75)];
+    const { width: w, height: h } = bracketOf(product);
     b.slab(roundedBar(w - 0.006, h - 0.006, 0.004), 0.0002, 0.0025);
     b.slab(roundedBar(w, h, 0.0055), 0.0025, 0.0105, { bevel: 0.0014 });
     const [x, y] = [Math.min(0.017, radius * 0.5), Math.min(0.03, h * 0.32)];

@@ -386,7 +386,8 @@ export function libraryLights(library: Library): LightFamily[] {
       size: groupOf(family) !== "Linear" && (width || height) ? sizeOf(family) : undefined,
       lamp: family.mounting === "lamp" || undefined,
       // Tape is so thin that sheets often leave its height out.
-      profile: groupOf(family) === "Linear" && width ? { width: inches(width), height: height ? inches(height) : 0.003 } : undefined,
+      profile: groupOf(family) === "Linear" && width ? { width: inches(width), height: height ? inches(height) : 0.003, lens: aperture && inches(aperture) } : undefined,
+      flush: (groupOf(family) === "Linear" && (family.mounting === "linear-recessed" || /\bplaster-in\b/i.test(family.description ?? ""))) || undefined,
       controls: controlTypes((version.led === "tunable-white" ? methods("dimming.tunableMethods") : undefined) ?? methods("dimming.methods") ?? []),
       finishes: textListSpec(family, "finish.options")?.value ?? [],
       ratings: textListSpec(family, "environment.ratings")?.value,

@@ -151,8 +151,10 @@ export type LightFamily = {
   size?: PrintedSize;
   /** A lamp that screws into the light of another maker. */
   lamp?: boolean;
-  /** Size of a linear profile, metres. */
-  profile?: { width: number; height: number };
+  /** Size of a linear profile, metres. `lens` is how wide its lens is, where the sheet says so. */
+  profile?: { width: number; height: number; lens?: number };
+  /** A line of light that is set into drywall or wood, with its lens level with the surface. */
+  flush?: boolean;
   /** Dimming the maker lists; empty when the sheet doesn't say. */
   controls: ControlType[];
   finishes: string[];

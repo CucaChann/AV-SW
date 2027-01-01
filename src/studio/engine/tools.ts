@@ -433,7 +433,9 @@ export class StudioTools {
     if ((handle === "start" || handle === "end") && selection.kind === "run") {
       const run = document.runs.find((item) => item.id === selection.id);
       if (!run || run.slotId) return;
-      const point = planeHit(ray, run.start, run.normal);
+      // In the plane of the handles, which is as far out as the profile is deep.
+      const placed = this.engine.plan?.runs.find((item) => item.run.id === run.id);
+      const point = planeHit(ray, (placed ?? run).start, run.normal);
       if (!point) return;
       // Ends slide along the run, so it stays straight.
       const other = handle === "start" ? run.end : run.start;
